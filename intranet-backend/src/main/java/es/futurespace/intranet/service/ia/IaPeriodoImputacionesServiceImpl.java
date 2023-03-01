@@ -8,10 +8,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
@@ -23,11 +20,16 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.util.Pair;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -685,8 +687,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 if (estado) {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
-                    //Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
-                    //iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
@@ -775,4 +775,28 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
     }
 
+    /**
+     * Método que crea una lista de imputaciones vacías
+     *
+     */
+
+    @Override
+    @Scheduled(cron="0 0 0 * * MON")
+    public void createIaVacia() throws IntranetException{
+        List<EmEmpleados> activos= empleadosRepository.getAllEmployeesLimited();
+
+        Date actual= new Date(System.currentTimeMillis());
+        for(EmEmpleados empleado: activos) {
+            if (!iaPeriodoImputacionesRepository.existsByidCiaEmpleadoAndfechaInicioAndfechaFin(empleado.getIdCiaEmpleado(), actual, java.sql.Date.valueOf(actual.toLocalDate().plusDays(6)))) {
+                IaPeriodoImputaciones ia = new IaPeriodoImputaciones();
+                ia.setIdEstadoImputacion(1);
+                ia.setIdCiaUsuarioAlta(0);
+                ia.setFechaAlta(actual);
+                ia.setFechaInicio(actual);
+                ia.setFechaFin(java.sql.Date.valueOf(actual.toLocalDate().plusDays(6)));
+                ia.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                iaPeriodoImputacionesRepository.save(ia);
+            }
+        }
+    }
 }

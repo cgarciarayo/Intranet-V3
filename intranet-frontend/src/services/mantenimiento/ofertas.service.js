@@ -6,20 +6,34 @@ export const ofertasService = {
     updateOffer,
     emptyOffer,
     uploadOffer,
-    downloadOffer
+    downloadOffer,
+    activateOffer
 }
 
-function deleteOffers (idOffer) {
+function deleteOffers (idOferta) {
     return AXIOS({
         method: 'put',
         url: '/api/ofertas/bajaOferta',
-        data: idOffer,
+        data: idOferta,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
+// executes the request to activate an existing offer
+function activateOffer (idOferta) {
+
+    return AXIOS({
+      method: 'put',
+      url: '/api/ofertas/activarOferta',
+      params: {idOferta: idOferta},
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
+  }
 function createOffers (offers) {
     return AXIOS({
         method: 'post',

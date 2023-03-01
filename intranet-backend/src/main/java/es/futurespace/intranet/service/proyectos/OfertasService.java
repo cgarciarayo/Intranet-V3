@@ -20,10 +20,13 @@ public interface OfertasService {
     List<Long> getOfertasProyectoIdOnly(String userLoggedIn);
 
     // Método que da de baja ofertas en base de datos
-    Integer bajaOferta(Integer idOfertas, Date fechaBaja, String userLoggedIn) throws Exception;
+    Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception;
 
     //Método para dar de alta ofertas
     List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
+
+    // Método para activar las ofertas relativos a un proyecto
+    void activarOferta(int idOferta, String userLoggedIn) throws IntranetException;
 
     // Método que actualiza ofertas
     PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception;

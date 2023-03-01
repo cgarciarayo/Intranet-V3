@@ -886,6 +886,7 @@
                 </v-row>
                 <v-dialog
                     v-model="offerDialog"
+                    ref="offerDialog"
                     persistent
                     max-width="1000px"
                     @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
@@ -1020,6 +1021,7 @@
                         :items-per-page="itemsPerPage"
                         :call-edit="editOffer"
                         :call-delete="confirmDeleteOffer"
+                        :call-active-item="activateOffers"
                         :flag-ofertas="true"
                     >
                     </componente-tabla>
@@ -1101,6 +1103,7 @@
                         :items-per-page="itemsPerPage"
                         :call-edit="editOrder"
                         :call-delete="confirmDeleteOrder"
+                        :call-active-item="activateItem"
                         :flag-pedidos="true"
                     >
                     </componente-tabla>
@@ -1575,6 +1578,13 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       employeeIsOnlyRT: false,
+    }
+  },
+  watch:{
+    ordersDialog(newValue){
+      if(!newValue){
+        this.$refs.formOrder.currentOrderFile=""
+      }
     }
   },
   methods: {
@@ -2121,6 +2131,7 @@ export default {
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
+        this.currentOfferFile=[]
         this.offerDialog = false
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
@@ -2254,12 +2265,14 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
+        let idToDelete = item.idOferta
+
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
-                  ofertasService.deleteOffers(this.offers[i].idOferta)
+                  ofertasService.deleteOffers(idToDelete)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                         this.getProjectInfo()
@@ -2272,6 +2285,37 @@ export default {
         }
       }
     },
+    activateOffers(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateOffer(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateOffer(item) {
+      for (let i = 0; i < this.offers.length; i++) {
+        if (this.offers[i].idOferta === item.idOferta) {
+         let idActive = item.idOferta
+
+      this.message = this.$t('lActivatingItem')
+      this.dialogLoadSpinner = true;
+      ofertasService.activateOffer(idActive)
+          .then(() => {
+            this.getProjectInfo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.dialogLoadSpinner = false;
+          })
+    }}},
     getOffers() {
       return this.offers
     },
@@ -2294,6 +2338,7 @@ export default {
     createOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
+        this.currentOrderFile=[]
         pedidosService.createOrder(this.orderSelected).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
           pedidosService.uploadOrder(this.orderFile).then(() => {
@@ -2350,7 +2395,7 @@ export default {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           pedidosService.uploadOrder(this.orderFile).then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
@@ -2362,6 +2407,7 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
+
     },
     getOfferFileName(event) {
       this.offerFile = event ? event : null
@@ -2403,6 +2449,37 @@ export default {
         }
       }
     },
+    activateItem(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateOrder(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateOrder(item) {
+      for (let i = 0; i < this.orders.length; i++) {
+        if (this.orders[i].id === item.id) {
+          let idActive = item.id
+
+      this.message = this.$t('lActivatingItem')
+      this.dialogLoadSpinner = true;
+      pedidosService.activateOrder(idActive)
+          .then(() => {
+            this.getProjectInfo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.dialogLoadSpinner = false;
+          })
+    }}},
     save() {
       this.message = this.$t("lSavingProfitability");
       this.dialogLoadSpinner = true;

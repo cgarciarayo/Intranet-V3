@@ -4,6 +4,7 @@ export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
     getVacationRequest,
+    getVacationRequestEstado,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
@@ -51,6 +52,17 @@ function getVacationRequest (idCiaEmpleado) {
         method: 'get',
         url: '/api/vacaciones/solicitud',
         params: {idCiaEmpleado: idCiaEmpleado},
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getVacationRequestEstado (idCiaEmpleado,idEstadoVacaciones) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/solicitudes',
+        params: {idCiaEmpleado: idCiaEmpleado,idEstadoVacaciones: idEstadoVacaciones},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

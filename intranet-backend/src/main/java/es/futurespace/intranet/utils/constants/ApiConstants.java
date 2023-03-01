@@ -383,6 +383,11 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH = PATH + "validarImputacion";
 
     /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH = PATH + "emptyIa";
+
+    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH = PATH + "empleadosSinImputacion";
@@ -443,6 +448,11 @@ public class ApiConstants {
      * The constant OFERTASCONTROLLER_OBTENERVACIAS_PATH.
      */
     public static final String OFERTASCONTROLLER_OBTENERVACIAS_PATH = PATH + "getOfertaVacia";
+
+    /**
+     * The constant OFERTASCONTROLLER_ACTIVAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_ACTIVAR_PATH = PATH + "activarOferta";
 
     /**
      * The constant OFERTASCONTROLLER_GUARDAR_PATH.
@@ -515,6 +525,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_PATH.
      */
     public static final String VACACIONESCONTROLLER_SOLICITUD_PATH = PATH + "solicitud";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_ESTADOS_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_SOLICITUDES_PATH = PATH + "solicitudes";
 
     /**
      * The constant VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH.
@@ -715,6 +729,11 @@ public class ApiConstants {
      * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
      */
     public static final String PEDIDOCONTROLLER_ACTUALIZAR_PATH = PATH + "editarPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTIVAR_PATH = PATH + "activarPedido";
 
     /**
      * The constant PEDIDOCONTROLLER_OBTENERVACIO_PATH.
