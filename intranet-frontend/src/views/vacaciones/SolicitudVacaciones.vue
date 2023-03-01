@@ -85,6 +85,7 @@ const PAST = "Pasado"
 const PRESENT = "Presnte"
 const DAY_SELECTED = "Seleccionado"
 
+const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_PENDIENTE_PL = "Pendiente PL"
 const ESTADO_PENDIENTE_MANAGER = "Pendiente Manager"
 const ESTADO_PENDIENTE_RRHH = "Pendiente RRHH"
