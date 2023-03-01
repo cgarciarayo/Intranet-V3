@@ -183,7 +183,7 @@
     </v-card>
 
     <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
-    <!--
+
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
@@ -214,7 +214,7 @@
       <v-card-actions v-if="isOpen">
         <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
       </v-card-actions>
-    </v-card>-->
+    </v-card>
   </div>
 </template>
 <script>
@@ -406,6 +406,7 @@ export default {
       message: '',
 
       imputationsOtherProjects: null,
+      isOpen: false
     }
   },
   methods: {
@@ -1254,7 +1255,7 @@ export default {
     },
     //Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacionManager() {
-      imputacionesActividadService.getIasPendientesValidacionManager(4, this.$route.params.originView)
+      imputacionesActividadService.getIasPendientesValidacionManager( this.$route.params.originView)
 
           .then((result) => {
             if (result.data.length != undefined || result.data.length != 0) {
@@ -1267,8 +1268,10 @@ export default {
                     if (response.isConfirmed) {
                       this.buttonYesOrNo = false
                       this.iasPendientesValidarManager = true
+                      this.isOpen = true
                       //Acceso a la primera posición del objeto
                       this.iasPendientesManager = result.data
+                      console.log(response.data)
                       //this.removeImputacion('2022-02-28 2022-03-04')
                     } else {
                       this.buttonYesOrNo = false
@@ -1321,14 +1324,11 @@ export default {
     )
   },
   mounted() {
-    /*
-    //Accederá a este método en el caso de que se entre desde la vista de manager
-    if(this.$route.params.originView == 'Manager'){
-      this.dialogLoadSpinner = true
-      this.IAsPendienteValidacionManager()
-    }
 
-     */
+    //Accederá a este método en el caso de que se entre desde la vista de manager
+
+    this.IAsPendienteValidacionManager(this.$route.params.originView)
+
 
   },
 }

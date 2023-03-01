@@ -194,16 +194,20 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
 
     @Override
-    public Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
+    public Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(String vistaOrigen) throws IntranetException {
 
         List<CtRoles> roles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getRoles();
         List<String> nombreRoles = new ArrayList<>();
+        List<Integer> idPeriodosImputaciones = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
 
+        List<Integer> idEmpleados = new ArrayList<>();
+        List<Integer> idProyectos = new ArrayList<>();
+
+
         for (CtRoles rol : roles) {
-            String nombreRol = rol.getNombre();
-            nombreRoles.add(nombreRol);
+            nombreRoles.add(rol.getNombre());
         }
 
         Calendar c = Calendar.getInstance();
@@ -211,15 +215,40 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
 
-        List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
 
-        //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.MANAGER_VIEW))) {
+        if (vistaOrigen.equals(Constants.MANAGER_VIEW)) {
+            //Empleados de los que se es manager
+            idEmpleados = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
+
+            idProyectos = Collections.singletonList(0);
+
             //Obtengo los id's de los periodos de imputación desde una semana atrás, en estado pendiente, al proy 0, de la lista de empleados de los que soy manager
-            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idEstadoImputacion, 0, idEmpleadosManager);
+            idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
+
             //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
-            idImputacionesProyectos.addAll(idImputacionesProyectosManager);
+            idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+        } else if (vistaOrigen.equals(Constants.VALIDADOR_VIEW)) {
+
+            //Empleados de los que se es
+            idEmpleados = empleadosRepository.getIdCiaEmpleadosListByIdCiaValidador(SecurityUtils.getCurrentUser().getUid());
+
+            idProyectos = proyectosRepository.findIdProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
+
+            idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
+
+            //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
+            idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+        } else if (vistaOrigen.equals(Constants.RT_VIEW)) {
+
+            //Empleados de los que se es RT
+            idEmpleados = empleadosRepository.getIdCiaEmpleadosListByIdCiaRT(SecurityUtils.getCurrentUser().getUid());
+
+            idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
+
+            idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
+
+            //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
+            idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
         }
 
         //Mapa cuyo string hará referencia al periodo de imputación junto con la lista que contendrá la imputación de cada dia
@@ -230,69 +259,72 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> result = new TreeMap<>();
 
 
+
         mapIdEmpleadoPeriodo = new TreeMap<>();
 
-        //Recorro los empleados de los que se es Mánager
+        //Recorro los empleados a validar
 
-        for (Integer idEmpleado : idEmpleadosManager) {
+        for (Integer idProyecto : idProyectos) {
 
-            mapIdEmpleadoImputaciones = new TreeMap<>();
+            for (Integer idEmpleado : idEmpleados) {
 
-            //Accedo a las imputaciones del emplado al proyecto 0
-            List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, 0);
+                mapIdEmpleadoImputaciones = new TreeMap<>();
+
+                //Accedo a las imputaciones del emplado al proyecto 0
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
 
 
-            //En el caso de que existan imputaciones..
-            if (!iaHorasEmpleado.isEmpty()) {
+                //En el caso de que existan imputaciones..
+                if (!iaHorasEmpleado.isEmpty()) {
 
-                String periodoImputacionProyecto = null;
-                //Objeto de tipo Set para que no se seteen elementos repetidos
-                Set<Integer> idImputacionesProyecto = new TreeSet<>();
+                    String periodoImputacionProyecto = null;
+                    //Objeto de tipo Set para que no se seteen elementos repetidos
+                    Set<Integer> idImputacionesProyecto = new TreeSet<>();
 
-                //Lista con los ids de las imputaciones al proyecto 0 del empleado seleccionado
-                for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
-                    idImputacionesProyecto.add(validacionHoras.getIdImputacionProyecto());
-                }
+                    //Lista con los ids de las imputaciones al proyecto 0 del empleado seleccionado
+                    for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
+                        idImputacionesProyecto.add(validacionHoras.getIdImputacionProyecto());
+                    }
 
-                //Recorro la lista de ids seleccionados anteriormente
+                    //Recorro la lista de ids seleccionados anteriormente
 
-                for (Integer i : idImputacionesProyecto) {
+                    for (Integer i : idImputacionesProyecto) {
 
-                    List<ValidacionIAsHorasDTO> validacionHorasPeriodo = new ArrayList<>();
-                    //Dentro de cada iteracción de ids recorro la lista de validacion de horas
+                        List<ValidacionIAsHorasDTO> validacionHorasPeriodo = new ArrayList<>();
+                        //Dentro de cada iteracción de ids recorro la lista de validacion de horas
 
-                    //Iterador que usaré para comprobar si el empleado ha imputado a dicho proyecto
-                    Iterator<ValidacionIAsHorasDTO> iterator = iaHorasEmpleado.iterator();
-                    while (iterator.hasNext()) {
+                        //Iterador que usaré para comprobar si el empleado ha imputado a dicho proyecto
+                        Iterator<ValidacionIAsHorasDTO> iterator = iaHorasEmpleado.iterator();
+                        while (iterator.hasNext()) {
 
-                        ValidacionIAsHorasDTO validacionHoras = iterator.next();
+                            ValidacionIAsHorasDTO validacionHoras = iterator.next();
 
-                        //En el caso de que se cumple seteo todos los paráetros que necesito
-                        if (Objects.equals(validacionHoras.getIdImputacionProyecto(), i)) {
+                            //En el caso de que se cumple seteo todos los paráetros que necesito
+                            if (Objects.equals(validacionHoras.getIdImputacionProyecto(), i)) {
 
-                            ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
-                            ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
-                            validacionProyecto.setPeriodoImputacion(validacionPeriodo);
-                            validacionHoras.setImputacionProyecto(validacionProyecto);
+                                ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
+                                ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
+                                validacionProyecto.setPeriodoImputacion(validacionPeriodo);
+                                validacionHoras.setImputacionProyecto(validacionProyecto);
 
-                            //Periodo
-                            periodoImputacionProyecto = validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaInicio().toString() + ' '
-                                    + validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaFin().toString();
-                            validacionHorasPeriodo.add(validacionHoras);
-                            //Borramos el elemento seleccionado para que el iterador no vuelva a iterar sobre él
-                            iterator.remove();
+                                //Periodo
+                                periodoImputacionProyecto = validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaInicio().toString() + ' '
+                                        + validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaFin().toString();
+                                validacionHorasPeriodo.add(validacionHoras);
+                                //Borramos el elemento seleccionado para que el iterador no vuelva a iterar sobre él
+                                iterator.remove();
+                            }
                         }
+                        //Put al mapa
+                        mapIdEmpleadoImputaciones.put(periodoImputacionProyecto, validacionHorasPeriodo);
                     }
                     //Put al mapa
-                    mapIdEmpleadoImputaciones.put(periodoImputacionProyecto, validacionHorasPeriodo);
+                    mapIdEmpleadoPeriodo.put(idEmpleado, mapIdEmpleadoImputaciones);
                 }
-                //Put al mapa
-                mapIdEmpleadoPeriodo.put(idEmpleado, mapIdEmpleadoImputaciones);
             }
+            //Put al mapa
+            result.put(idProyecto, mapIdEmpleadoPeriodo);
         }
-        //Put al mapa
-        result.put(0, mapIdEmpleadoPeriodo);
-
         return result;
     }
 
@@ -308,12 +340,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String vistaOrigen)
             throws IntranetException {
 
-        if (vistaOrigen.equals(Constants.RT_VIEW)) {
-            this.checkRTPermissions();
-        }
-        if (vistaOrigen.equals(Constants.VALIDADOR_VIEW)) {
-            this.checkValidatorPermissions();
-        }
 
         List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()

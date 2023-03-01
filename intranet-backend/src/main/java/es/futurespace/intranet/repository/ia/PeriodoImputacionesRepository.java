@@ -238,12 +238,13 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      */
     @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
             "ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
+            "AND ia.imputacionProyecto.idEstadoImputacion IN (1,4) " +
+            "AND ia.imputacionProyecto.idProyecto IN (:idProyectos)" +
             "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
     List<Integer> getIdPeriodoImputacionesPendientesValidar(@Param("fechaFin") Date fechaFin,
-                                                            @Param("idEstadoImputacion") Integer idEstadoImputacion,
-                                                            @Param("idProyecto") Integer idProyecto,
+                                                            @Param("idProyectos") List idProyectos,
                                                             @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
     /**
      * Query para actualizar el estado de una imputación
      *
