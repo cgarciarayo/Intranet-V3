@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -118,6 +119,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
             SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
+        setProjectFinalState();
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -155,6 +157,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
@@ -237,6 +240,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             List<PrProyectos> data = query.getResultList();
 
             for (PrProyectos proyecto : data) {
+                proyecto.getIdEstadoProyecto();
                 proyecto.setProyectoPadre(null);
                 ClClientes cliente = new ClClientes();
                 cliente.setIdCliente(proyecto.getCliente().getIdCliente());
@@ -1205,6 +1209,26 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
+    public void setProjectFinalState() {
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+
+        try { //Acceder a todos los proyectos y actualizar
+            LocalDate today = LocalDate.now();
+            Date sqlToday = Date.valueOf(today);
+
+            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
+
+            for (PrProyectos proyecto : listaProyectos) {
+                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
+                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
+                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
+                }
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
 }
