@@ -44,7 +44,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.ERROR_GETTING_PAGINATION_DATA;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.ERROR_PARSING_DATES_OF_FILTERS;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**

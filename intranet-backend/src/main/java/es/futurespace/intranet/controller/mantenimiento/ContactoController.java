@@ -105,7 +105,6 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtContactos>> getContactos(Pageable pageable,
                                                           @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter) throws IntranetException {
@@ -132,7 +131,6 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
 
