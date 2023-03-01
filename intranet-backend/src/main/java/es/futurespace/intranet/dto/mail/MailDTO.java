@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.dto.mail;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -6,8 +6,7 @@ import java.util.Objects;
 /**
  * Clase con los campos que tiene un correo
  */
-public class Mail {
-
+public class MailDTO {
 
     private String to;
     private String[] ccArray;
@@ -15,15 +14,14 @@ public class Mail {
     private String subject;
     private String body;
 
-
-    public Mail(String to, String cc, String subject, String body) {
+    public MailDTO(String to, String cc, String subject, String body) {
         this.to = to;
         this.cc = cc;
         this.subject = subject;
         this.body = body;
     }
 
-    public Mail(String to, String[] ccArray, String subject, String body) {
+    public MailDTO(String to, String[] ccArray, String subject, String body) {
         this.to = to;
         this.ccArray = ccArray;
         this.subject = subject;
@@ -66,8 +64,8 @@ public class Mail {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Mail)) return false;
-        Mail mail = (Mail) o;
+        if (!(o instanceof MailDTO)) return false;
+        MailDTO mail = (MailDTO) o;
         return Objects.equals(getTo(), mail.getTo()) &&
                 Arrays.equals(ccArray, mail.ccArray) &&
                 Objects.equals(getCc(), mail.getCc()) &&

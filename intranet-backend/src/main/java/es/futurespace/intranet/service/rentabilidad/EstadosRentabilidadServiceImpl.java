@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepositor
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
+import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -32,7 +33,6 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -174,8 +174,8 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                 fechaFin, idCiaEmpleado,
                 idsProjects, idsUnits,
                 idsRT, idsRC, idsCliente);
-        String fechaIn = this.formatDate(fechaInicio);
-        String fechaFi = this.formatDate(fechaFin);
+        String fechaIn = DateUtil.formatDate(fechaInicio);
+        String fechaFi = DateUtil.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
         mapaAuxiliar.put(CONTENIDO, finalList);
@@ -199,8 +199,8 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         List<CalidadDTO> result = this.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
 
-        String fechaIn = this.formatDate(fechaInicio);
-        String fechaFi = this.formatDate(fechaFin);
+        String fechaIn = DateUtil.formatDate(fechaInicio);
+        String fechaFi = DateUtil.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
         mapaAuxiliar.put(CONTENIDO, result);
@@ -312,14 +312,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
     /**
-     * Método para formatear las fechas
-     **/
-    private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        return formato.format(fecha);
-    }
-
-    /**
      * Método para construir la lista de rentabilidad de proyectos
      **/
     private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
@@ -332,8 +324,8 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
             project.setUnidadEjecucion(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
-            project.setFechaInicio(this.formatDate(element.getProyecto().getFechaInicio()));
-            project.setFechaFin(this.formatDate(element.getProyecto().getFechaFin()));
+            project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
             project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
@@ -599,9 +591,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
             proyectoCalidad.setCodigo(project.getIdProyecto());
             proyectoCalidad.setNombre(project.getNombre());
-            proyectoCalidad.setFechaInicio(this.formatDate(project.getFechaInicio()));
-            proyectoCalidad.setFechaFin(this.formatDate(project.getFechaFin()));
-            proyectoCalidad.setFechaGarantia(project.getFechaGarantia() != null ? this.formatDate(project.getFechaGarantia()) : null);
+            proyectoCalidad.setFechaInicio(DateUtil.formatDate(project.getFechaInicio()));
+            proyectoCalidad.setFechaFin(DateUtil.formatDate(project.getFechaFin()));
+            proyectoCalidad.setFechaGarantia(project.getFechaGarantia() != null ? DateUtil.formatDate(project.getFechaGarantia()) : null);
             proyectoCalidad.setEstado(project.getEstadoProyecto().getNombre());
             Boolean oferta = proyectoRepository.oferta(proyectoCalidad.getCodigo());
             proyectoCalidad.setOferta(oferta);

@@ -454,6 +454,7 @@ public class LogConstants {
     public static final String EMPLOYEEWITHCODEROLE2 = "[{}] - Role validator set correctly to employee with code {}";
     public static final String EMPLOYEEWITHCODEROLE3 = "[{}] - Validation of validators for project {} has been passed correctly";
     public static final String LOG_OFERTA = "Oferta a crearse: {}";
+    public static final String LOG_OFERTA_ACTIVAR = "[{}] - activarOferta";
     public static final String LOG_NOOFERTA = "No se ha podido encontrar la oferta {}: \t{}";
     public static final String LOG_CREAEROFERTA = "REST request to create Oferta: {} by {}";
     public static final String LOG_ERROR_OFERTA = "Error durante el guardado, No se ha podido crear la oferta. Error Interno";
@@ -530,6 +531,8 @@ public class LogConstants {
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
+    public static final String LOG_PEDIDO9 = "[{}] - activarPedido";
+
 
     //////////////////////Rentabilidad service//////////////////////
     public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
@@ -778,6 +781,7 @@ public class LogConstants {
     public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
     public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
     public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
+    public static final String LOG_ACTIVAR_PEDIDOID = "[{}] {} -  Activar pedido con id: [{}]";
     public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
 
     //////////////////////ProyectosController controller//////////////////////
@@ -803,6 +807,7 @@ public class LogConstants {
     public static final String LOG_DELETE_OFERTASBYID = "[{}] {} - Dar de baja ofertas con id: [{}]";
     public static final String LOG_CREATE_OFERTAS = "[{}] {} - Dar de alta ofertas: [{}]";
     public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: [{}]";
+    public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: [{}]";
     public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
     public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
 
@@ -941,5 +946,17 @@ public class LogConstants {
     ////////////////////SecurityUtils/////////////////////////
     public static final String LOG_ERROR_ENCRIPTADO_STRING = "[{}] Error encrypting string. Reason: ";
 
+    /////// ImputacionesActividadServiceImpl ////////
+    public static final String LOG_LUNES_IMPUTADO = "Lunes imputado: ";
+    public static final String LOG_LUNES_SEMANA = "Lunes semana: ";
+    public static final String LOG_LUNES_ACTUAL = "Lunes actual: ";
+    public static final String LOG_LUNES_ANTERIOR = "Lunes anterior: ";
+    public static final String LOG_DOMINGO_IMPUTADO = " Domingo imputado: ";
+    public static final String LOG_DOMINGO_SEMANA = " Domingo semana: ";
+    public static final String LOG_DOMINGO_ACTUAL = " Domingo actual: ";
+    public static final String LOG_DOMINGO_ANTERIOR = " Domingo anterior: ";
+    public static final String LOG_ERROR_VALIDAR_FECHAS = "- Error al validar fechas ";
+    public static final String LOG_FECHA_INICIO = " fechaInicio: ";
+    public static final String LOG_FECHA_FIN = " fechaFin: ";
 
 }

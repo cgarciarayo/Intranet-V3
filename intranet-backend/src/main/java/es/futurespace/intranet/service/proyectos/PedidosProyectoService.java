@@ -19,6 +19,9 @@ public interface PedidosProyectoService {
     // Método para actualizar los pedidos relativos a un proyecto
     PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws IntranetException;
 
+    // Método para activar los pedidos relativos a un proyecto
+    void activarPedido(int idPedido, String userLoggedIn) throws IntranetException;
+
     // Método para eliminar un pedido
     void deletePedido(int idPedido, String userLoggedIn) throws IntranetException;
 

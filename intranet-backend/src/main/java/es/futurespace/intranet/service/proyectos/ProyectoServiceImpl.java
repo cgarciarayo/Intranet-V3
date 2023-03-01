@@ -21,6 +21,7 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -35,7 +36,6 @@ import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -165,8 +165,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                 empleado.setSegundoApellido(et.getEmpleado().getSegundoApellido());
                 empleado.setOficina(et.getEmpleado().getOficina());
                 empleado.setPuesto(et.getEmpleado().getPuesto());
-                empleado.setFechaInicio(et.getFechaInicio() != null ? this.formatDate(et.getFechaInicio()) : "");
-                empleado.setFechaFin(et.getFechaFin() != null ? this.formatDate(et.getFechaFin()) : "");
+                empleado.setFechaInicio(et.getFechaInicio() != null ? DateUtil.formatDate(et.getFechaInicio()) : "");
+                empleado.setFechaFin(et.getFechaFin() != null ? DateUtil.formatDate(et.getFechaFin()) : "");
                 empleado.setDedicacion(et.getDedicacion());
                 if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
                     empleadosEquipo.add(empleado);
@@ -208,12 +208,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_PROYECTO_CREADO, userLoggedIn);
-
-        try {
             //Datos del proyecto
             validateProject(proyectosDTO);
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
@@ -244,9 +240,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 this.validateResponsableTecnico(proyecto);
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
-            } else {
-                log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
-                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
             // Guardar proyecto
@@ -266,21 +259,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectosDTO.setOfertas(new ArrayList<>());
             proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
-            // Obtener datos de RT y RC
-            Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-            if (responsableTecnicoOptional.isPresent()) {
-                emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
-            }
-            Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-            if (responsableComercialOptional.isPresent()) {
-                emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
-            }
 
             return proyectosDTO;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
-        }
 
     }
 
@@ -1037,14 +1017,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
-    }
-
-    /**
-     * Método para formatear las fechas
-     **/
-    private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        return formato.format(fecha);
     }
 
 }

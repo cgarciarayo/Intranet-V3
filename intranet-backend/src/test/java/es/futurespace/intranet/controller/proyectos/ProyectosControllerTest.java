@@ -26,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -125,19 +126,13 @@ public class ProyectosControllerTest {
     }
 
     @Test
-    public void testCreateProyectoDTO() {
+    public void testCreateProyectoDTO() throws MessagingException, IntranetException {
         MockSecurityTest.mockSecurity();
         ResponseEntity<ProyectosDTO> result = null;
         ProyectosDTO proyectos = new ProyectosDTO();
-
-        try {
-            Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
-                    .thenReturn(proyectos);
-            result = proyectosController.createProyectoDTO(proyectos);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
+        Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
+                .thenReturn(proyectos);
+        result = proyectosController.createProyectoDTO(proyectos);
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result);
 

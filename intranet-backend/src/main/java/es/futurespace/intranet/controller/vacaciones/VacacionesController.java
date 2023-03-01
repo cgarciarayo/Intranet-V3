@@ -30,6 +30,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
@@ -130,7 +131,8 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
-            @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+            @Param("idCiaEmpleado") Integer idCiaEmpleado
+            ) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
@@ -167,6 +169,52 @@ public class VacacionesController {
         }
     }
 
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequestsEstado(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam(required = false) Integer idEstadoVacaciones
+    ) throws IntranetException {
+
+
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
+        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
+                && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+                    VacacionesController.class.getSimpleName());
+            throw new IntranetException(
+                    "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
+        } else {
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
+
+        try {
+            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
+
+            List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriodsEstado(userUidCia,idEstadoVacaciones);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
+                    .body(vacationRequestList);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
+
     /**
      * POST /vacaciones/solicitud
      * Guarda las solicitudes de la lista de solicitudes de vacaciones
@@ -181,26 +229,10 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
-                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException, MessagingException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST, userLoggedIn, RequestMethod.POST);
-            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
-
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(
-                    Constants.ENTITY_NAME_SOLICITUDES, String.valueOf(result.size()))).body(result);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(e);
-        }
+        Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
+        return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
     }
 
     /**

@@ -231,12 +231,6 @@ public final class Constants {
 
     public static final String NOMBRE_UE = "Ninguna";
 
-    public static final String ESTADO_IA = "C";
-    public static final String ESTADO_IA2 = "V";
-    public static final String ESTADO_IA3 = "P";
-    public static final String ESTADO_IA4 = "R";
-    public static final String ESTADO_IA5 = "M";
-
     public static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
     public static final String SENDING_EMAILS = "Enviando emails para: {}";
     public static final String ERROR_IN_ALARM = "Error en alarma: {}";
@@ -294,6 +288,8 @@ public final class Constants {
     public static final String OFERTA = "/oferta";
     public static final String BORRAR_OFERTA = "Borrado de ofertas";
     public static final String BORRAR_OFERTA2 = "Borrando ofertas";
+    public static final String ACTIVAR_OFERTA = "Activado de ofertas";
+    public static final String ACTIVAR_OFERTA2 = "Activando ofertas";
     public static final String BARRA1 = "20 Confeccion de la Oferta";
     public static final String BARRA2 = "21 Propuesta Tecnica-Oferta";
     public static final String BARRA3 = "25 Pedido de Cliente";

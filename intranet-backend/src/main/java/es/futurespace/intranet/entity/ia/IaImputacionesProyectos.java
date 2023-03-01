@@ -21,7 +21,6 @@ public class IaImputacionesProyectos implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idImputacionProyecto;
 
-
     @Column(name = "idPeriodoImputacion", nullable = false)
     private Integer idPeriodoImputacion;
 
