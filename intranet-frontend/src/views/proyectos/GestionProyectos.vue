@@ -372,7 +372,15 @@ export default {
       this.filterOferta= this.$refs.componenteCabecera.filterOferta
       this.filterPedido= this.$refs.componenteCabecera.filterPedido
     },
+    comprobarCheckbox(){
+      if(this.filterActive==false){
+        this.estadosSelected=[]
+      }else{
+        this.estadosSelected=this.$refs.componenteCabecera.estadosSelected
+      }
+    },
     clickSearchButton(){
+      this.comprobarCheckbox()
       this.getDataChild()
       this.toggleFilterCheckbox()
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
