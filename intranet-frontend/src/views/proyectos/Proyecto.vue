@@ -2526,8 +2526,8 @@ export default {
               this.dialogLoadSpinner = false;
             }).catch((error) => {
           this.dialogLoadSpinner = false
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.gestionAvisos('warning', this.$t('tLackOfData3FillIn'),
+              this.$t('tLackOfData3CreateAProject'), false, false)
         })
       } else {
         proyectoService.saveNewProject(this.proyectoDTO)
@@ -2548,6 +2548,7 @@ export default {
     },
     saveCreateProyect() {
       if (this.validate()) {
+        console.log(this.validate)
         this.save()
       } else {
         this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
