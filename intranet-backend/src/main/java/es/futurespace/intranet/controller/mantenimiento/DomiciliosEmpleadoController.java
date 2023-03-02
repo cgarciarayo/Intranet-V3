@@ -38,7 +38,6 @@ public class DomiciliosEmpleadoController {
     /**
      * obtiene todos los domicilios
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
@@ -52,7 +51,6 @@ public class DomiciliosEmpleadoController {
     /**
      * obtiene el domicilio habitual de un empleado
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_USER')")
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -68,7 +66,6 @@ public class DomiciliosEmpleadoController {
     /**
      * obtiene el domicilio provisional de un empleado
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 

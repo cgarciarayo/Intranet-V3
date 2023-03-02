@@ -63,7 +63,6 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 200 (OK) and the list of
      * tipoCliente in body
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposCliente>> getAllTipoCliente(@RequestParam boolean filtroActivo) throws IntranetException {
@@ -81,7 +80,6 @@ public class TipoClienteController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {

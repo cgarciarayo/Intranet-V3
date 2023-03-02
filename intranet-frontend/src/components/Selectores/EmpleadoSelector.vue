@@ -31,7 +31,7 @@
                 outlined
                 class="text-field-class"
                 v-model="search"
-                @change="updateFilter"
+                @input="updateFilter"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
@@ -236,7 +236,10 @@ export default {
       }
     },
     updateFilter() {
-      this.retrieveEmpleados()
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.retrieveEmpleados()
+      }, 500)
     },
     retrieveEmpleados: function (pageOptions) {
       this.elements = []
@@ -255,10 +258,11 @@ export default {
 
 
       if (this.$route.name !== GESTION_PROYECTOS) {
+
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
-        } else if (this.$route.params.originView == CONSULTA_PL ) {
-          this.originView = this.$route.name
+        } else if (this.$route.params.originView === CONSULTA_PL ) {
+          this.originView = this.$route.params.originView
         } else {
           if (this.$route.params.originView === undefined) {
             this.originView = this.$route.name
@@ -347,6 +351,7 @@ export default {
     },
   },
   mounted() {
+    console.log(this.$route.params.originView)
     this.retrieveEmpleados()
   }
 }
