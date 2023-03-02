@@ -631,6 +631,8 @@ const messages = {
     tLargoPlazo: 'Administración IAs a Largo Plazo',
     tLackOfIAWarning: 'Avisar de falta de imputación',
     tLackOfData2FillIn: 'Faltan datos por rellenar',
+    tLackOfData3FillIn: 'Falta adjuntar una oferta',
+    tLackOfData3CreateAProject: 'Por favor, adjunte una oferta en la pestaña de Documentación del proyecto',
     tLackOfData2CreateAProject: 'Los datos introducidos no son suficientes para guardar el proyecto. Revise los datos del proyecto y los responsables del mismo.',
     tLegendProfitabilityProject: 'Leyenda de la Rentabilidad de un proyecto',
     tListRequests: 'Listado solicitudes',
