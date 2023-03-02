@@ -131,7 +131,7 @@ public class ApiConstants {
     /**
      * The constant FICHAJESCONTROLLER_FICHAJEONLINE_PATH.
      */
-    public static final String FICHAJESCONTROLLER_FICHAJEONLINE_PATH = PATH + "fichajeOnline";
+    public static final String FICHAJESCONTROLLER_FICHAJEONLINE_PATH = PATH + "fichajesOnline";
 
     /**
      * The constant FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH.
