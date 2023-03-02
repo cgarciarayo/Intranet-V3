@@ -977,7 +977,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             emEmpleados = this.getEmpleadosPorManager(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
-            if (emEmpleados.getContent().isEmpty()) {
+            if (emEmpleados.getContent().isEmpty() && userTextFilter.isEmpty()) {
                 throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
             }
 

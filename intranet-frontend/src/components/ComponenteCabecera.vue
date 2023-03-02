@@ -1580,7 +1580,7 @@ export default {
     },
     nameIcon: {
       get: function () {
-        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false && this.searchVariableByName.includes('*P*')){
+        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
