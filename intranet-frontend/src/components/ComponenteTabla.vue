@@ -401,6 +401,14 @@
               :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
           >
           </tooltip-tabla>
+          
+          <tooltip-tabla  v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 14 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
+              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              textMaxLength= 25
+              :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
+          >
+          </tooltip-tabla>
+          
           <tooltip-tabla v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
               :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
               textMaxLength= 25
