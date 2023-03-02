@@ -217,6 +217,7 @@ export default {
         if(this.vistaSelector !== search){
           this.vistaSelector = search
           this.search = ''
+          this.elements = []
         }
       },
       deep: true,
@@ -351,7 +352,6 @@ export default {
     },
   },
   mounted() {
-    console.log(this.$route.params.originView)
     this.retrieveEmpleados()
   }
 }

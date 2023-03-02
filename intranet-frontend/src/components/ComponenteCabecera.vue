@@ -800,7 +800,7 @@ export default {
     flagPedido:{type:Boolean},
     flagUE:{type:Boolean},
     flagSelectorProject: {type:Boolean},
-    flagSelectorEmployee: {type:Boolean},
+    flagSelectorEmployee: {type:Boolean, default: false},
     flagNumDiasSobreesfuerzo: {type:Boolean},
     flagJustificacionSobreesfuerzo: {type:Boolean},
     flagRC:{type:Boolean},
