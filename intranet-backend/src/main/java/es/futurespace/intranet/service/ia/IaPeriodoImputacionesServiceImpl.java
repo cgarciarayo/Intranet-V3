@@ -323,7 +323,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 }
             }
             //Put al mapa
-            result.put(idProyecto, mapIdEmpleadoPeriodo);
+            if(mapIdEmpleadoPeriodo.size() != 0){
+                result.put(idProyecto, mapIdEmpleadoPeriodo);
+            }
         }
         return result;
     }

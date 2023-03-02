@@ -165,7 +165,7 @@
     <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects)!= 0 "
+    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects)!== 0 "
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in imputationsOtherProjects" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
@@ -187,26 +187,27 @@
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in iasPendientesManager" :key="i">
 
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
         <v-row class="d-flex flex-row justify-space-between">
-          <h3 class="ma-5" > {{ e }} </h3>
+          <h3 class="ma-5"> {{ e }} </h3>
         </v-row>
         <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
-          <h4 class="ml-2">{{periodo}}</h4>
+          <h4 class="ml-2">{{ periodo }}</h4>
           <componente-tabla
-            v-if="iasPendientesValidarManager"
-            :headers="getHeaders(imp)"
-            :elements="loadDataPro0(imp)"
-            :callReject="confirmRejectIAPro0"
-            :callAccept="confirmValidatePro0"
-            :loading-data="showLoading"
-            :flag-validacion-ia-rt-val="true"
-            :no-paginacion="true"
-            :obj="imp"
-        ></componente-tabla>
+              v-if="iasPendientesValidarManager"
+              :headers="getHeaders(imp)"
+              :elements="loadDataPro0(imp)"
+              :callReject="confirmRejectIAPro0"
+              :callAccept="confirmValidatePro0"
+              :loading-data="showLoading"
+              :flag-validacion-ia-rt-val="true"
+              :no-paginacion="true"
+              :obj="imp"
+          ></componente-tabla>
         </v-card>
 
 
@@ -418,13 +419,13 @@ export default {
     },
     funcionamientoBtn(idProyecto, idTipoIAValidar) {
       let existe = false
-      if (this.mapProyectos.size == 0) {
+      if (this.mapProyectos.size === 0) {
         this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
       } else {
         for (let [key, value] of this.mapProyectos) {
-          if (key == [idProyecto, idTipoIAValidar].toString()) {
+          if (key === [idProyecto, idTipoIAValidar].toString()) {
             existe = true
-            if (value == true) {
+            if (value === true) {
               this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), false)
             } else {
               this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
@@ -438,18 +439,10 @@ export default {
       this.$forceUpdate();
     },
     logicaVShow(proyecto, idTipoIAValidar) {
-      if (this.mapProyectos.get([proyecto.imputacionProyecto.idProyecto, idTipoIAValidar].toString())) {
-        return true
-      } else {
-        return false
-      }
+      return !!this.mapProyectos.get([proyecto.imputacionProyecto.idProyecto, idTipoIAValidar].toString());
     },
     isProyect0(proyect) {
-      if (proyect == 0) {
-        return true
-      } else {
-        return false
-      }
+      return proyect === 0;
     },
 
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -531,9 +524,7 @@ export default {
       let datePeriodoValidacion = new Date(date)
       let datePeriodoImputacion = new Date(datePeriodoValidacion)
       datePeriodoImputacion.setDate(datePeriodoImputacion.getDate() - 6)
-      let fecha = new Date(datePeriodoValidacion).toISOString().substring(0, 10)
-
-      return fecha
+      return new Date(datePeriodoValidacion).toISOString().substring(0, 10)
     },
     getIAs() {
       this.message = this.$t('lOnlyLoading')
@@ -592,7 +583,7 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
-                  .finally(()=>{
+                  .finally(() => {
                     this.desactivarSpinner()
                   })
 
@@ -1113,8 +1104,8 @@ export default {
     confirmValidateIA(obj) {
 
       let imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-          imputacion => (obj.nombreActividad == imputacion.imputacionProyecto.tipoActividad.nombre) &&
-              obj.idProyecto == imputacion.imputacionProyecto.idProyecto
+          imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
+              obj.idProyecto === imputacion.imputacionProyecto.idProyecto
       )
       //this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
       this.validateIA(imputacionIndividual, true, '')
@@ -1137,7 +1128,7 @@ export default {
             p.then(() => {
               //En el caso de que el método previa venga de rechazar o validar una imputacion pendiente
               //Al proeycto 0, comeFromPro0 será 1. En caso contrario será 'undefined'
-              if (comeFromPro0 == undefined) {
+              if (comeFromPro0 === undefined) {
                 this.getIAs()
               } else {
                 let periodo = ia[0].fechaImputacion + ' ' + ia[ia.length - 1].fechaImputacion
@@ -1161,13 +1152,13 @@ export default {
 
       if (Object.entries(this.iasItems).length !== 0 && this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined) {
         imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad == imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto == imputacion.imputacionProyecto.idProyecto
+            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
+                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
         )
       } else {
         imputacionIndividual = this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad == imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto == imputacion.imputacionProyecto.idProyecto
+            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
+                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
         )
       }
 
@@ -1255,11 +1246,10 @@ export default {
     },
     //Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacionManager() {
-      imputacionesActividadService.getIasPendientesValidacionManager( this.$route.params.originView)
+      imputacionesActividadService.getIasPendientesValidacionManager(this.$route.params.originView)
 
           .then((result) => {
-            if (result.data.length != undefined || result.data.length != 0) {
-              this.desactivarSpinner()
+            if (Object.values(result.data).length !== 0) {
               this.iasPendientesValidarManager = true
               this.gestionAvisos('warning', 'IAs rechazadas pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
                   '¿Desea validar ahora?', true, true)
@@ -1280,8 +1270,13 @@ export default {
                   })
             } else {
               this.iasPendientesValidarManager = false
-              this.desactivarSpinner()
             }
+          })
+          .catch((error) => {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
+          .finally(() => {
+            this.desactivarSpinner()
           })
     },
 
@@ -1290,7 +1285,7 @@ export default {
       for (let proyecto in this.iasPendientesManager) {
         for (let empleado in this.iasPendientesManager[proyecto]) {
           for (let periodoImputacion in this.iasPendientesManager[proyecto][empleado]) {
-            if (periodoImputacion == imputation) {
+            if (periodoImputacion === imputation) {
               delete this.iasPendientesManager[proyecto][empleado][periodoImputacion]
             }
           }
@@ -1307,7 +1302,7 @@ export default {
       return this.$vuetify.theme.dark;
     },
     isManager() {
-      return this.$route.params.originView == 'Manager'
+      return this.$route.params.originView === 'Manager'
     },
   },
   created() {
@@ -1315,7 +1310,7 @@ export default {
     this.inicializacionFechas()
     this.userRoles()
     this.$watch(
-        () => this.$route.params.originView, (toParams, previousParam) => {
+        () => this.$route.params.originView, () => {
           this.userRoles()
           this.iasItems = []
           this.iasRechazadasItems = []
@@ -1326,7 +1321,8 @@ export default {
   mounted() {
 
     //Accederá a este método en el caso de que se entre desde la vista de manager
-
+    this.activarSpinner()
+    this.message = this.$t('lLoading')
     this.IAsPendienteValidacionManager(this.$route.params.originView)
 
 
