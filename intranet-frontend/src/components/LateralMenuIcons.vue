@@ -173,24 +173,16 @@
         }}</v-list-item-title>
       </v-list-item>
       <!--Medidas de conciliacion -->
-      <!-- Medidas de conciliacion Madrid -->
-      <!-- <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank"> -->
-      <v-list-item @click="linkToMeasures" target="_blank">
+      <!-- Busca el documento adecuado según oficina -->
+      <v-list-item @click="linkToDocument('Conciliación')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.conciliationMeasure.title")
         }}</v-list-item-title>
       </v-list-item>
-      <!-- Medidas de conciliacion Cuenca -->
-      <!--<v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item> -->
+
       <!-- Trae a un amigo -->
-      <v-list-item
-        :href="traeteAUnAmigo"
-        target="_blank"
-      >
+      <!-- <v-list-item :href="traeteAUnAmigo" target="_blank">  -->
+        <v-list-item @click="linkToDocument('Traete')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.comeWithFriend")
         }}</v-list-item-title>
@@ -1045,9 +1037,9 @@ export default {
         }
       }
     },
-    linkToMeasures(){
-      console.log('Entra')
-        this.tipoDocumento = 'Conciliación'
+    linkToDocument(tipoDocumento){
+        //this.tipoDocumento = 'Conciliación'
+        this.tipoDocumento = tipoDocumento
         comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
           .then((response) => {
             this.url = response.data

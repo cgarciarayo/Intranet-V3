@@ -67,7 +67,7 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO4 = "Calendario";
     public static final String TIPO_DOCUMENTO5 = "Comunicación";
     public static final String TIPO_DOCUMENTO6 = "Permisos";
-
+    public static final String TIPO_DOCUMENTO7 = "Traete";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
@@ -96,6 +96,8 @@ public final class Constants {
     public static final String CONCILIACION = "%Conciliación%";
 
     public static final String CALENDARIO = "%Calendario%";
+
+    public static final String TRAETE = "%Traete%";
 
     public static final String COMUNICACION = "%Comunicación%";
 
