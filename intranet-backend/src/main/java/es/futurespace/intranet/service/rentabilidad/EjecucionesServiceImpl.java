@@ -226,6 +226,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         // obtener los puestos -> coste hora en un mapa
         Map<Integer, Double> puestoCoste = puestosRepository.findAll()
                 .stream()
+                .filter(puesto -> puesto.getCosteHora() != null && puesto.getCosteHora() > 0)
                 .collect(Collectors.groupingBy(CtPuestos::getIdPuesto, Collectors.summingDouble(CtPuestos::getCosteHora)));
         // asignar los valores correspondientes al DTO
         CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
