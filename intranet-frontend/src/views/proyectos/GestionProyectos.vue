@@ -34,6 +34,7 @@
                          :flag-kick-off-date="true"
     ></componente-cabecera>
     <componente-tabla-paginacion-back
+        ref="componenteTabla"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
@@ -133,8 +134,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     addItem() {
       this.$router.push('/intranet/gestionProyectos/proyecto/');
@@ -204,9 +206,12 @@ export default {
                 this.filteredElements = true;
               }
               this.loadingData = false
+              console.log(response.data)
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
+              this.optionsTable.page = response.data.number + 1
+              this.$refs.componenteTabla.pageOptions.page = this.optionsTable.page
             })
             .catch((error) => {
               this.waitingForProjects=false
@@ -373,7 +378,7 @@ export default {
       this.filterPedido= this.$refs.componenteCabecera.filterPedido
     },
     comprobarCheckbox(){
-      if(this.filterActive==false){
+      if(this.filterActive===false){
         this.estadosSelected=[]
       }else{
         this.estadosSelected=this.$refs.componenteCabecera.estadosSelected
@@ -430,6 +435,3 @@ export default {
 }
 </script>
 
-<style>
-
-</style>
