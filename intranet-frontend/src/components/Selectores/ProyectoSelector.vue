@@ -31,7 +31,7 @@
                 outlined
                 class="text-field-class"
                 v-model="search"
-                @change="updateFilter"
+                @input="updateFilter"
                 append-icon="mdi-magnify"
                 :label="$t('lFilterProjects')"
                 single-line
@@ -219,7 +219,11 @@ export default {
       this.retrieveProyectos(this.optionsTable)
     },
     updateFilter() {
-      this.retrieveProyectos()
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.retrieveProyectos()
+      }, 500)
+
     },
     retrieveProyectos(pageOptions) {
       this.elements = []
@@ -308,6 +312,7 @@ export default {
     //Actualización de variables al cerrar el dialog
     dialogProyectoSelector(newValue){
       if(!newValue){
+        this.search = ''
         this.$refs.componenteTableSelecable.selectedObject = []
       }
     },

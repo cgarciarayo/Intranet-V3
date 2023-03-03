@@ -977,7 +977,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             emEmpleados = this.getEmpleadosPorManager(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
-            if (emEmpleados.getContent().isEmpty()) {
+            if (emEmpleados.getContent().isEmpty() && userTextFilter.isEmpty()) {
                 throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
             }
 
@@ -1016,7 +1016,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             emEmpleados = this.getEmpleadosPorAdmin(userTextFilter, page, activos);
         }
 
-        if (emEmpleados != null) {
+        if (emEmpleados.getContent().size() != 0) {
             return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
         } else {
             throw new IntranetException(ErroresEnum.THERE_ARE_NOT_EMPLOYEES);

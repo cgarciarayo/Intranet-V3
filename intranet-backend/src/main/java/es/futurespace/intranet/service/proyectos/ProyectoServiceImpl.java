@@ -408,11 +408,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
             if (estadoRentabilidad == null) {
-                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
+                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)  && proyectosDTO.getOfertas().size()==0) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
-            } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
+            } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && proyectosDTO.getOfertas()==null) {
                 log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
@@ -424,9 +424,9 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
-                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                                //proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
@@ -448,6 +448,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Guardar Proyecto
             //setProjectFinalState();
+
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                     proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),

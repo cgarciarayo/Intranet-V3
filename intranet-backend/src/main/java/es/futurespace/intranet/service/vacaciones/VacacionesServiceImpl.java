@@ -1356,9 +1356,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             case RT:
                 List<Integer> idsEmpleadosPorProyectos;
                 if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
-                    if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))) {
-                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-                    } else {
+
                         idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
                         idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
                         for (Integer id : idsEmpleadosPorProyectos) {
@@ -1366,7 +1364,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                 idEmpleadosList.add(id);
                             }
                         }
-                    }
+
                 } else {
                     if (!idProyectos.isEmpty()) {
                         idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
@@ -1385,9 +1383,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             case VALIDADOR:
                 List<Integer> idsEmpleadosPorProyectosValidador;
                 if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
-                    if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_VALIDADOR.getNombre()))) {
-                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-                    } else {
+
                         idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
                         idsEmpleadosPorProyectosValidador = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
                         for (Integer id : idsEmpleadosPorProyectosValidador) {
@@ -1395,7 +1391,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                 idEmpleadosList.add(id);
                             }
                         }
-                    }
+
                 } else {
                     if (!idProyectos.isEmpty()) {
                         idsEmpleadosPorProyectosValidador = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
