@@ -174,17 +174,18 @@
       </v-list-item>
       <!--Medidas de conciliacion -->
       <!-- Medidas de conciliacion Madrid -->
-      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
+      <!-- <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank"> -->
+      <v-list-item @click="linkToMeasures" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.conciliationMeasure.title")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Medidas de conciliacion Cuenca -->
-      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
+      <!--<v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.conciliationMeasure.title")
         }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item> -->
       <!-- Trae a un amigo -->
       <v-list-item
         :href="traeteAUnAmigo"
@@ -928,6 +929,7 @@
 
 <script>
 import { AUTH_LOGOUT } from '@/store/actions/auth';
+import { comunicacionService } from '@/services/comunicacion/comunicacion.service'
 export default {
   props: {
     mini: { type: Boolean },
@@ -1043,6 +1045,15 @@ export default {
         }
       }
     },
+    linkToMeasures(){
+      console.log('Entra')
+        this.tipoDocumento = 'Conciliación'
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
   },
   computed:{
     isDark(){
