@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="componenteTabla">
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -78,7 +78,6 @@
               class="text-field-class"
               v-model="selectEstadoVacaciones"
               :items="itemsEstadoVacaciones"
-
               item-text="estado"
               :label="$t('lState')"
               clearable
@@ -1589,11 +1588,9 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-
       dataSearched:'',
-
        //Estado de vacaciones:
-       selectEstadoVacaciones:'',
+      selectEstadoVacaciones: '',
       page:1,
       pageCount:0,
       itemsPerPage:10,
