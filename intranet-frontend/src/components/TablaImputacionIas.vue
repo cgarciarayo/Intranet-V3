@@ -758,7 +758,6 @@ export default {
       return disabled
     },
     sumaFila(item) {
-      console.log(item)
       item.sumaFila = (
           parseFloat((item.L.hora).toString().replace(",", ".")) + parseFloat((item.M.hora).toString().replace(",", ".")) +
           parseFloat((item.X.hora).toString().replace(",", ".")) + parseFloat((item.J.hora).toString().replace(",", ".")) +
@@ -1007,12 +1006,12 @@ export default {
         dias.S.tipoJornada = diaSemanal[5].tipoJornada !== undefined ? diaSemanal[5].tipoJornada : 'Jornada Normal'
         dias.D.tipoJornada = diaSemanal[6].tipoJornada !== undefined ? diaSemanal[6].tipoJornada : 'Jornada Normal'
       }
-      console.log(item)
+
       item.dias = dias
       dias.sumaFila = this.sumaFila(item.dias)
       item.dias = dias
       item.dias = [item.dias]
-      console.log(item)
+
 
       return item
     },

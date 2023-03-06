@@ -458,7 +458,6 @@ export default {
       diaFuture: false,
       diasFuture: [],
       diasFestivos: [],
-      diasFestivosOFuture: []
     }
   },
   computed: {
@@ -1120,8 +1119,10 @@ export default {
         let index = this.fechasActual.indexOf(element.fechaCalendario)
         if (index !== -1) {
           if (element.idTipoDia !== null) {
-            if (element.idTipoDia === 1 || element.idTipoDia === 2) {
-              this.diasFestivosOFuture.push({dia: element.fechaCalendario, idTipoDia: element.idTipoDia});
+            if (element.idTipoDia === 1) {
+              this.diasFuture.push({dia: element.fechaCalendario, idTipoDia: element.idTipoDia});
+            } else {
+              this.diasFestivos.push({dia: element.fechaCalendario, idTipoDia: element.idTipoDia});
             }
           }
         }
@@ -1141,26 +1142,29 @@ export default {
         D: {hora: '', tipoJornada: ''}
       }
 
-
       let idTipoDia = null
 
+      fechaFestiva.forEach((fecha) => {
+        this.calendario.data.forEach(element => {
+          let index = this.fechasActual.indexOf(element.fechaCalendario)
+          if (index !== -1) {
 
-      this.calendario.data.forEach(element => {
-        let index = this.fechasActual.indexOf(element.fechaCalendario)
-        if (index !== -1) {
-          if (fechaFestiva !== null && fechaFestiva.dia === element.fechaCalendario) {
-            idTipoDia = fechaFestiva.idTipoDia
-            if (element.tipoJornada == null) {
-              diaSemanal[index] = {hora: 8, tipoJornada: 'Jornada Normal'}
-            } else {
+            if (fecha !== null && fecha.dia === element.fechaCalendario) {
+              idTipoDia = fecha.idTipoDia
+
+              console.log(element.tipoDia.nombre)
               //Relleno con el dia festivo o future
               diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoDia.nombre}
+
             }
-            //Relleno con los colores de tipo de jornada
-          } else if (element.tipoJornada !== null) {
-            diaSemanal[index] = {hora: 0, tipoJornada: element.tipoJornada.nombre}
+              //Relleno con los colores de tipo de jornada
+            else if (element.tipoJornada !== null && fecha.dia != element.fechaCalendario) {
+              if(diaSemanal[index] === undefined){
+                diaSemanal[index] = {hora: 0, tipoJornada: element.tipoJornada.nombre}
+              }
+            }
           }
-        }
+        })
       })
 
       //Relleno de los dias del perido
@@ -1204,7 +1208,7 @@ export default {
       }
 
       //Borrado del primer elemento del array
-      this.diasFestivosOFuture.shift()
+      //this.diasFestivosOFuture.shift()
 
       imputacion.dias = dias
       dias.sumaFila = this.sumaFila(imputacion.dias, false)
@@ -1227,12 +1231,11 @@ export default {
             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
               this.compruebaSiExistenDiasFestivosYFuture()
-              this.diasFestivosOFuture.forEach(() => {
-                this.creaImputacionFestiva(this.diasFestivosOFuture[0])
-              })
 
-              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
-              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+              this.creaImputacionFestiva(this.diasFuture)
+              this.creaImputacionFestiva(this.diasFestivos)
+
+              this.rowsBeginning = this.rows
               this.saveButton = true
 
             } else {
