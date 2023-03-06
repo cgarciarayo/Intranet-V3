@@ -154,16 +154,8 @@
           $t("menu.rrhh.calendar.title")
         }}</v-list-item-title>
       </v-list-item>
-      <!-- Calendario Cuenca -->
-      <!--
-      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item> 
-      -->
       <!-- Corporate Benefits-->
-        <v-list-item @click="linkToDocument('Corporate')" target="_blank">
+        <v-list-item @click="linkToDocumentNoOfi('Corporate')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.corporateBenefits")
         }}</v-list-item-title>
@@ -178,7 +170,7 @@
 
       <!-- Trae a un amigo -->
       <!-- <v-list-item :href="traeteAUnAmigo" target="_blank">  -->
-        <v-list-item @click="linkToDocument('Traete')" target="_blank">
+        <v-list-item @click="linkToDocumentNoOfi('Traete')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.comeWithFriend")
         }}</v-list-item-title>
@@ -188,21 +180,19 @@
     <!-- Sistemas -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor"
-            >mdi-code-not-equal</v-icon
-          ></v-list-item-icon
-        >
+        <v-list-item-icon class="mx-0">
+          <v-icon dense color="iconColor">mdi-code-not-equal</v-icon>
+            </v-list-item-icon>
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.system.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item :href="incidencias" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('SMAX')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.system.incidents")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item :href="resources" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Recursos')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.system.resources")
         }}</v-list-item-title>
@@ -210,32 +200,19 @@
     </v-list-group>
 
     <!-- RGPD-->
-    <v-list-item
-        style="color:white"
-        :href="rgpd"
-        target="_blank"
-    >
-      <v-list-item-icon class="mx-0"
-      ><v-icon dense color="iconColor"
-      >mdi-folder-plus-outline</v-icon
-      ></v-list-item-icon
-      >
+    <v-list-item @click="linkToDocumentNoOfi('RGPD')" target="_blank">
+      <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-folder-plus-outline</v-icon>
+      </v-list-item-icon>
       <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.rgpd")
         }}</v-list-item-title>
     </v-list-item>
 
     <!-- Normas ISO -->
-    <v-list-item
-        style="color:white"
-        :href="normasIso"
-        target="_blank"
-    >
-      <v-list-item-icon class="mx-0"
-      ><v-icon dense color="iconColor"
-      >mdi-lock-outline</v-icon
-      ></v-list-item-icon
-      >
+    <v-list-item @click="linkToDocumentNoOfi('ISO')" target="_blank">
+      <v-list-item-icon class="mx-0">
+        <v-icon dense color="iconColor">mdi-lock-outline</v-icon>
+      </v-list-item-icon>
       <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.normasIso")
         }}</v-list-item-title>
@@ -894,21 +871,10 @@
     <v-divider color="white" class="ml-5 mr-6 my-6"></v-divider>
 
     <v-list-item>
-        <v-list-item-icon class="mx-0"
-          >
-          <v-icon 
-            dense 
-            color="iconColor"
-          >
-            mdi-logout-variant
-          </v-icon>
-          </v-list-item-icon
-        >
-        <v-list-item-title 
-          class="pl-3 menu-title-bold pointer" 
-          @click="logout()" 
-          style="color:white; cursor: pointer"
-        >
+        <v-list-item-icon class="mx-0">
+          <v-icon  dense color="iconColor">mdi-logout-variant</v-icon>
+        </v-list-item-icon>
+        <v-list-item-title class="pl-3 menu-title-bold pointer"  @click="logout()" style="color:white; cursor: pointer" >
           {{$t('menu.tooltips.logOut')}}
         </v-list-item-title>
     </v-list-item>
@@ -934,7 +900,6 @@ export default {
       isDirector: false,
       isManager: false,
       isPL: false,
-      resources: "https://drive.google.com/drive/folders/0B_7EFnQGBZXed0FIM0FVc2F2eG8?resourcekey=0-6ncZgqRoEz_LaB7vcfpp8Q",
       certificateFuture: "",
       securityCertificate: "",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
@@ -948,8 +913,6 @@ export default {
       solicitudFormacionMadrid: "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ",
       solicitudFormacionCuenca: "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit",
       cursosOnline: "https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/featured",
-      rgpd: "https://drive.google.com/drive/folders/10GHrWGEBekQ26FZ4vkOG99gULupyfEOj",
-      normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
       cuenca: false,
     };

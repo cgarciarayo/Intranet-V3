@@ -76,11 +76,13 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO13 = "Wekan";
     public static final String TIPO_DOCUMENTO14 = "Corporate";
     public static final String TIPO_DOCUMENTO15 = "Asesoria";
+    public static final String TIPO_DOCUMENTO16 = "Recursos";
+    public static final String TIPO_DOCUMENTO17 = "SMAX";
+    public static final String TIPO_DOCUMENTO18 = "RGPD";
+    public static final String TIPO_DOCUMENTO19 = "ISO";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
-
-
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
@@ -104,7 +106,7 @@ public final class Constants {
     public static final String CONCILIACION = "%Conciliación%";
     public static final String CORPORATE = "%Corporate%";
     public static final String ASESORIA = "%Asesoria%";
-
+    public static final String RECURSOS = "%Recursos%";
     public static final String CALENDARIO = "%Calendario%";
     public static final String GIT = "%Git%";
     public static final String MANTIS = "%Mantis%";
@@ -112,18 +114,15 @@ public final class Constants {
     public static final String JENKINS = "%Jenkins%";
     public static final String SONAR = "%Sonar%";
     public static final String WEKAN = "%Wekan%";
+    public static final String SMAX = "%SMAX%";
+    public static final String RGPD = "%RGPD%";
+    public static final String ISO = "%ISO%";
     public static final String TRAETE = "%Traete%";
-
     public static final String COMUNICACION = "%Comunicación%";
-
     public static final String PERMISOS = "%Permisos%";
-
     public static final String PATRON_FECHA = "LLL-yyyy";
-
     public static final String FICHAJES_LITERAL = "fichajes";
-
     public static final String CONTENIDO_LITERAL = "contenido";
-
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
     public static final String FECHA_INPUT = "fechas";
