@@ -86,7 +86,7 @@
           $t("menu.tools.jenkins")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://reporte.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocument('Mantis')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.mantis")
         }}</v-list-item-title>

@@ -70,6 +70,7 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO7 = "Traete";
     public static final String TIPO_DOCUMENTO8 = "Git";
     public static final String TIPO_DOCUMENTO9 = "Jenkins";
+    public static final String TIPO_DOCUMENTO10 = "Mantis";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
@@ -99,7 +100,7 @@ public final class Constants {
 
     public static final String CALENDARIO = "%Calendario%";
     public static final String GIT = "%Git%";
-
+    public static final String MANTIS = "%Mantis%";
     public static final String JENKINS = "%Jenkins%";
     public static final String TRAETE = "%Traete%";
 
