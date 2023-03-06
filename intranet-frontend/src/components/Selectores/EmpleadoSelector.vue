@@ -209,7 +209,6 @@ export default {
     dialogEmpleadoSelector(newValue){
       if(!newValue){
         this.$refs.componenteTablaSelecable.selectedObject = []
-        this.search = ''
       }
     },
     //En el caso en el que cambie la ruta, se resetean los parámetros

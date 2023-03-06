@@ -312,7 +312,6 @@ export default {
     //Actualización de variables al cerrar el dialog
     dialogProyectoSelector(newValue){
       if(!newValue){
-        this.search = ''
         this.$refs.componenteTableSelecable.selectedObject = []
       }
     },
