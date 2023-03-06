@@ -77,12 +77,11 @@
         </v-list-item-title>
       </template>
       <v-list-item @click="linkToDocument('Git')" target="_blank">
-      <!-- <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">-->
         <v-list-item-title style="color:white">{{
           $t("menu.tools.gitLab")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://jenkins.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocument('Jenkins')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.jenkins")
         }}</v-list-item-title>
