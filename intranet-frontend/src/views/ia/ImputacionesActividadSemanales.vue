@@ -1152,7 +1152,6 @@ export default {
             if (fecha !== null && fecha.dia === element.fechaCalendario) {
               idTipoDia = fecha.idTipoDia
 
-              console.log(element.tipoDia.nombre)
               //Relleno con el dia festivo o future
               diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoDia.nombre}
 
