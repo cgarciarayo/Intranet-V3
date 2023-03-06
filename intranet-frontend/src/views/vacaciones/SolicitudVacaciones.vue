@@ -29,7 +29,6 @@
                       :itemsEstadoVacaciones="estadosArray"
                       :call-delete="cancelVacationRequestDialog" 
                       :flag-title="true"
-                      :flagEstadosVacaciones="true"
                       :card-title="this.$t('lRecordHolidays')" 
                       :flag-historial-vacaciones="true">
     </componente-tabla>
@@ -120,6 +119,7 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
+      selectEstadoVacaciones: '',
       showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
@@ -207,7 +207,6 @@ export default {
     },
     searchVacations(){
       // Activamos el LoadSpinner
-      //this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
       if(this.selectEstado==="Pendiente PL") this.idEstadoVacaciones=10 
@@ -221,8 +220,11 @@ export default {
       if(this.selectEstado === "Disfrutada") this.idEstadoVacaciones=18;
       if(this.selectEstado === "Disfrutada/Pendiente") this.idEstadoVacaciones=19;
       if(this.selectEstado === "") this.idEstadoVacaciones == null
-      if(typeof this.selectEstado === "undefined") this.selectEstado === ""
+      if(typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
+      this.dialogLoadSpinner = true
       if(this.selectEstado != "undefined"){
+        console.log(this.dataTable)
+
           vacacionesService.getVacationRequestEstado(this.idCiaEmpleado,this.idEstadoVacaciones)
           .then((response) => {
             try {
@@ -230,6 +232,7 @@ export default {
               this.vacationRequestsList = response.data
               this.calculateDays()
               this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
             } catch (e) {
               console.log(e)
             }
@@ -241,6 +244,8 @@ export default {
           })
         }
         if(this.selectEstado === null){
+          console.log(this.dataTable)
+
           vacacionesService.getVacationRequest(this.idCiaEmpleado)
           .then((response) => {
             try {
@@ -248,6 +253,7 @@ export default {
               this.vacationRequestsList = response.data
               this.calculateDays()
               this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
             } catch (e) {
               console.log(e)
             }
@@ -852,7 +858,6 @@ export default {
     this.searchVacations()
     this.$watch(
         this.$refs.componenteTabla.selectEstadoVacaciones = []
-      
     )
 
   
