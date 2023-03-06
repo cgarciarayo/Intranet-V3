@@ -76,32 +76,32 @@
           {{$t("menu.tools.title")}}
         </v-list-item-title>
       </template>
-      <v-list-item @click="linkToDocument('Git')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Git')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.gitLab")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('Jenkins')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Jenkins')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.jenkins")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('Mantis')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Mantis')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.mantis")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('Nexus')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Nexus')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.nexus")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('Sonar')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Sonar')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('Wekan')" target="_blank">  
+      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">  
         <v-list-item-title style="color:white">{{
           $t("menu.tools.wekan")
         }}</v-list-item-title>
@@ -134,10 +134,7 @@
         }}</v-list-item-title>
       </template>
       <!-- Asesoria Madrid -->
-      <v-list-item
-        :href="asesoria"
-        target="_blank"
-      >
+      <v-list-item @click="linkToDocument('Asesoria')" target="_blank"> 
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.advisory")
         }}</v-list-item-title>
@@ -941,7 +938,6 @@ export default {
       certificateFuture: "",
       securityCertificate: "",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
-      asesoria: "https://comunicaciones.futurespace.es/2021/10/01/servicio-de-atencion-al-empleado/",
       incidencias: "https://smax.tecnitia.com/idm-service/idm/v0/login?tenant=333306248&code=BKHU8IooBSi3bIZTFRZ1ws4WrVOfMf2mwvOkZKHdYKt7QogqGwHsWQLueDpNo1Ng%2Bwu0hAJm9Jh%2BeK%2F%2Behk4vwoH9GfJD7vypCtYZ6ZGAq78%2BpfdvcXNxvzIlyJ9bLEqsvQVvkPcKehZt9680kDaXnHcmlCDAYC9J4chhZfFtwhWgrxO4QUOO6hRkeEs%2F0b0gX4dww%2B%2FXufaGqxQ6AWjyR2H%2BE%2Bb5SO8XrehT87zTiHJ%2Fq3Mwhuaq3jbcKFYkYWvhYp1FYsNKOR4gtiX9L60ccOdHMdw9iRtKWBwvkyc2rqcgAZMnjWlUIWCYQ8LdMIWnItLDYqFaUU8BmOnZG3aFSW1I2mDiNHZ06sjkpMeybFDDzcAFV5edGOAW9HVHoy8SWfYyDA70y8S%2FUPuumL7RIrImYFLc%2F%2B%2B1B8QsnDkPStnoJ%2B83aMa541MFVXHrBl51Ks7I2pRBWidYXdOJBM06poVxwPJp2OwlkSkAUir7ZP6iCu1nJpsyCdDw5AoNjG72cvQH8Qr1gUNJZ0HaHLmAKdqFDhHnJlceee3MSI8o8lRRgnkRhx11sfGCT7XHxkP%2F%2FKM4PqLCdPnQnizmgSTMy%2F7YG9CHVbZnftzXcMvdocKkyv9zrdSSJMAPKE4wlFM8KSaqGFeWwms0hX244nG4hnavGn8oyX37gaLnpgeQpc5y%2Fj8NcphH4mhMZkQDaCKDpB4cUPw2v4Qu3%2B0ufFW8gKPg7tQUoXNtHdVM1HjMN4NUxA1%2F7vOGZyV3wHELksZoQZk%2FscoKJVpuTeJ3BU6imQsp1iQORBbeY1BZmkow61lyUVCF5z6iMdiegzlLXEgH4%2F9eX00K1Z959mrIgXqToJD4QRhqS%2BiWF5UrE5l4Em0j1%2BfV36ZPZcwaPGimamqm3%2ByeEZXTbiXDEbgeszZFJaiIWx35PUy5seTMD8J3hG%2FMLlZ0gsmeT4mDihRX%2FS%2BXcGKUezCtyS6vWGyk25R51K%2F2oS9cpmW3AZJsWebVi1Wy63f93cJMhRXqXUpuiFNSx%2BSaSZX4pv58Jsu1rf36F2Mi00IXqK762F%2B397C7dkmJxJeX5Dju2hK15RbeDIESQLQJClGLUZhFUjgf5SGCUEoEHL9dM02XCRw5aYnt3cz6NSfTOLTKBsb6HrNT2J%2BJes9H1J4u2TqyGxA&tryLocal=true",
       team: "",
       logotiposFS: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZM0VCTElkYnJwTVk?resourcekey=0-9VyH9SezI4Xhjtzwb9plZg",
@@ -1033,6 +1029,14 @@ export default {
     linkToDocument(tipoDocumento){
         this.tipoDocumento = tipoDocumento
         comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
+      linkToDocumentNoOfi(tipoDocumento){
+        this.tipoDocumento = tipoDocumento
+        comunicacionService.getUrlByNameAndIdOficina(null,this.tipoDocumento)
           .then((response) => {
             this.url = response.data
             this.goTo(this.url)

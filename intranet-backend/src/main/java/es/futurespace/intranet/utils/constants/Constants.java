@@ -75,6 +75,7 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO12 = "Sonar";
     public static final String TIPO_DOCUMENTO13 = "Wekan";
     public static final String TIPO_DOCUMENTO14 = "Corporate";
+    public static final String TIPO_DOCUMENTO15 = "Asesoria";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
@@ -102,6 +103,7 @@ public final class Constants {
 
     public static final String CONCILIACION = "%Conciliación%";
     public static final String CORPORATE = "%Corporate%";
+    public static final String ASESORIA = "%Asesoria%";
 
     public static final String CALENDARIO = "%Calendario%";
     public static final String GIT = "%Git%";
