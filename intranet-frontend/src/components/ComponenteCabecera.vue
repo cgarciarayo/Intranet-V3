@@ -800,7 +800,7 @@ export default {
     flagPedido:{type:Boolean},
     flagUE:{type:Boolean},
     flagSelectorProject: {type:Boolean},
-    flagSelectorEmployee: {type:Boolean},
+    flagSelectorEmployee: {type:Boolean, default: false},
     flagNumDiasSobreesfuerzo: {type:Boolean},
     flagJustificacionSobreesfuerzo: {type:Boolean},
     flagRC:{type:Boolean},
@@ -1580,7 +1580,7 @@ export default {
     },
     nameIcon: {
       get: function () {
-        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false && this.searchVariableByName.includes('*P*')){
+        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
