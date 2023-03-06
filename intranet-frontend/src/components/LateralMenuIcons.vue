@@ -91,17 +91,17 @@
           $t("menu.tools.mantis")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://nexus.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocument('Nexus')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.nexus")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://sonar.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocument('Sonar')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
-      </v-list-item>          
-      <v-list-item @click="goTo('https://wekan.futurespace.es/', '_blank')">
+      </v-list-item>
+      <v-list-item @click="linkToDocument('Wekan')" target="_blank">  
         <v-list-item-title style="color:white">{{
           $t("menu.tools.wekan")
         }}</v-list-item-title>
@@ -166,7 +166,7 @@
       </v-list-item> 
       -->
       <!-- Corporate Benefits-->
-      <v-list-item :href="corporateBenefits" target="_blank">
+        <v-list-item @click="linkToDocument('Corporate')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.corporateBenefits")
         }}</v-list-item-title>
@@ -940,12 +940,6 @@ export default {
       resources: "https://drive.google.com/drive/folders/0B_7EFnQGBZXed0FIM0FVc2F2eG8?resourcekey=0-6ncZgqRoEz_LaB7vcfpp8Q",
       certificateFuture: "",
       securityCertificate: "",
-      calendarioMadrid: "https://drive.google.com/file/d/1zMUtOiXYZDKuh6AQMu7MTyACMCNCkhN8/view?usp=sharing",
-      calendarioCuenca: "https://drive.google.com/file/d/1TjWzyAIby7nG6Ts5Nc6qln-3t7lSgINe/view?usp=sharing",
-      medidasConciliacionMadrid: "https://drive.google.com/file/d/1kYdiBaeUCBAlO6zx1WsMCtOrZsWbBTqR/view",
-      medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
-      traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
-      corporateBenefits: "https://comunicaciones.futurespace.es/2021/11/26/en-future-space-disfruta-del-black-friday-los-365-dias-del-ano/",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
       asesoria: "https://comunicaciones.futurespace.es/2021/10/01/servicio-de-atencion-al-empleado/",
       incidencias: "https://smax.tecnitia.com/idm-service/idm/v0/login?tenant=333306248&code=BKHU8IooBSi3bIZTFRZ1ws4WrVOfMf2mwvOkZKHdYKt7QogqGwHsWQLueDpNo1Ng%2Bwu0hAJm9Jh%2BeK%2F%2Behk4vwoH9GfJD7vypCtYZ6ZGAq78%2BpfdvcXNxvzIlyJ9bLEqsvQVvkPcKehZt9680kDaXnHcmlCDAYC9J4chhZfFtwhWgrxO4QUOO6hRkeEs%2F0b0gX4dww%2B%2FXufaGqxQ6AWjyR2H%2BE%2Bb5SO8XrehT87zTiHJ%2Fq3Mwhuaq3jbcKFYkYWvhYp1FYsNKOR4gtiX9L60ccOdHMdw9iRtKWBwvkyc2rqcgAZMnjWlUIWCYQ8LdMIWnItLDYqFaUU8BmOnZG3aFSW1I2mDiNHZ06sjkpMeybFDDzcAFV5edGOAW9HVHoy8SWfYyDA70y8S%2FUPuumL7RIrImYFLc%2F%2B%2B1B8QsnDkPStnoJ%2B83aMa541MFVXHrBl51Ks7I2pRBWidYXdOJBM06poVxwPJp2OwlkSkAUir7ZP6iCu1nJpsyCdDw5AoNjG72cvQH8Qr1gUNJZ0HaHLmAKdqFDhHnJlceee3MSI8o8lRRgnkRhx11sfGCT7XHxkP%2F%2FKM4PqLCdPnQnizmgSTMy%2F7YG9CHVbZnftzXcMvdocKkyv9zrdSSJMAPKE4wlFM8KSaqGFeWwms0hX244nG4hnavGn8oyX37gaLnpgeQpc5y%2Fj8NcphH4mhMZkQDaCKDpB4cUPw2v4Qu3%2B0ufFW8gKPg7tQUoXNtHdVM1HjMN4NUxA1%2F7vOGZyV3wHELksZoQZk%2FscoKJVpuTeJ3BU6imQsp1iQORBbeY1BZmkow61lyUVCF5z6iMdiegzlLXEgH4%2F9eX00K1Z959mrIgXqToJD4QRhqS%2BiWF5UrE5l4Em0j1%2BfV36ZPZcwaPGimamqm3%2ByeEZXTbiXDEbgeszZFJaiIWx35PUy5seTMD8J3hG%2FMLlZ0gsmeT4mDihRX%2FS%2BXcGKUezCtyS6vWGyk25R51K%2F2oS9cpmW3AZJsWebVi1Wy63f93cJMhRXqXUpuiFNSx%2BSaSZX4pv58Jsu1rf36F2Mi00IXqK762F%2B397C7dkmJxJeX5Dju2hK15RbeDIESQLQJClGLUZhFUjgf5SGCUEoEHL9dM02XCRw5aYnt3cz6NSfTOLTKBsb6HrNT2J%2BJes9H1J4u2TqyGxA&tryLocal=true",
