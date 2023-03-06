@@ -465,7 +465,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
 
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
-
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
                 }
             }
