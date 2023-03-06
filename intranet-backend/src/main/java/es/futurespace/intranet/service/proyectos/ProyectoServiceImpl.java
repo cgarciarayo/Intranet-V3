@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
@@ -473,13 +474,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Guardar Proyecto
             //setProjectFinalState();
 
+            comprobarDocumentacion(proyectosDTO,proyecto);
+
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                     proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
                     proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
                     proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
                     proyecto.getIdCiaRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaKickOff());
-
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
@@ -603,6 +605,20 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         return proyectosDTOList;
     }
+    public PrProyectos comprobarDocumentacion(ProyectosDTO pr,PrProyectos proyecto){
+        CtEstadosProyecto estado= new CtEstadosProyecto();
+        if(pr.getOfertas()!=null){
+            if(pr.getPedidos()!=null){
+                proyecto.setIdEstadoProyecto(PEDIDO);
+            }else {
+                estado.setIdEstadoProyecto(ACUERDO);
+                proyecto.setIdEstadoProyecto(ACUERDO);
+            }
+        }
+        return proyecto;
+    }
+
+
 
     /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
