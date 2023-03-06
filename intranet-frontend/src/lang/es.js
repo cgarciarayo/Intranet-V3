@@ -1211,7 +1211,7 @@ const messages = {
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
-    e1201: 'El número de días solicitados excede el número de días de vacaciones disponibles',
+    e1201: 'Ha habido un error en el flujo de la solicitud. Informe a administración del problema.',
     e1203: 'El número de días solicitados no corresponde con el número de días consumidos',
     e1204: 'Hay algún campo nulo en la solicitud',
     e1205: 'El estado de la solicitud es inválido para esta operación',
