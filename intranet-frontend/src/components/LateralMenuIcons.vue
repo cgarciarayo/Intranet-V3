@@ -76,7 +76,8 @@
           {{$t("menu.tools.title")}}
         </v-list-item-title>
       </template>
-      <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocument('Git')" target="_blank">
+      <!-- <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">-->
         <v-list-item-title style="color:white">{{
           $t("menu.tools.gitLab")
         }}</v-list-item-title>
@@ -152,22 +153,21 @@
         }}</v-list-item-title>
       </v-list-item>
       <!-- Calendario Madrid -->
-      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
+      <v-list-item @click="linkToDocument('Calendario')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.calendar.title")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Calendario Cuenca -->
+      <!--
       <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.calendar.title")
         }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item> 
+      -->
       <!-- Corporate Benefits-->
-      <v-list-item
-        :href="corporateBenefits"
-        target="_blank"
-      >
+      <v-list-item :href="corporateBenefits" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.corporateBenefits")
         }}</v-list-item-title>
@@ -1038,7 +1038,6 @@ export default {
       }
     },
     linkToDocument(tipoDocumento){
-        //this.tipoDocumento = 'Conciliación'
         this.tipoDocumento = tipoDocumento
         comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
           .then((response) => {
