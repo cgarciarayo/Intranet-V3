@@ -468,13 +468,13 @@ public class ProyectoServiceImpl implements ProyectoService {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
                 }
+
             }
 
 
             //Guardar Proyecto
             //setProjectFinalState();
-
-            comprobarDocumentacion(proyectosDTO,proyecto);
+                comprobarDocumentacion(proyectosDTO, proyecto);
 
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
@@ -605,16 +605,31 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         return proyectosDTOList;
     }
+    /**
+     * Método que comprueba si existe documentación en un proyecto y cambia el estado del mismo, si procede
+     *
+     * @return proyecto con el estado actualizado
+     */
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr,PrProyectos proyecto){
         CtEstadosProyecto estado= new CtEstadosProyecto();
-        if(pr.getOfertas()!=null){
-            if(pr.getPedidos()!=null){
-                proyecto.setIdEstadoProyecto(PEDIDO);
-            }else {
-                estado.setIdEstadoProyecto(ACUERDO);
-                proyecto.setIdEstadoProyecto(ACUERDO);
+        if(proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
+            if (pr.getOfertas().size() != 0) {
+                if (pr.getPedidos().size() != 0) {
+                    estado.setIdEstadoProyecto(PEDIDO);
+                    proyecto.setIdEstadoProyecto(PEDIDO);
+                } else {
+                    estado.setIdEstadoProyecto(ACUERDO);
+                    proyecto.setIdEstadoProyecto(ACUERDO);
+                }
             }
         }
+        if(proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
+            if (pr.getPedidos().size() != 0) {
+                estado.setIdEstadoProyecto(PEDIDO);
+                proyecto.setIdEstadoProyecto(PEDIDO);
+            }
+        }
+        proyecto.setEstadoProyecto(estado);
         return proyecto;
     }
 
