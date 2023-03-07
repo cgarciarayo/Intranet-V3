@@ -583,8 +583,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param email
      * @return idCiaEmpleado
      */
-    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email ORDER BY e.fechaAltaCia DESC")
-    List<Integer> findIdByEmail(@Param("email") String email);
+    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > NOW()) AND e.fechaAltaCia < NOW()")
+    Optional<Integer> findIdByEmail(@Param("email") String email);
 
     /**
      * Busca los empleados que tienen el rol Responsable Técnico
