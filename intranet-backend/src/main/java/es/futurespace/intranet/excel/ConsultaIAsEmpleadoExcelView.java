@@ -206,7 +206,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
                     Float horasDia;
                     Cell cellHoras = row.createCell(iColumn);
-                    if (i < imputaciones.size() && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate())) {
+                    if (i < imputaciones.size() && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate()) && cellActividad.getStringCellValue().equals(imputaciones.get(i).getActividad())) {
                         horasDia = imputaciones.get(i).getHorasImputadas();
                         cellHoras.setCellValue(horasDia);
                         cellHoras.setCellStyle(setBackgroundStyle(imputaciones.get(i).getEstado(), workbook));
@@ -227,7 +227,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 // Total horas imputadas por proyecto-actividad
                 cellTotal.setCellValue(horasTotales);
                 tiempoTotal.add(horasTotales);
-            } while (i < imputaciones.size() && (!Objects.equals(imputaciones.get(i - 1).getCodigo(), imputaciones.get(i).getCodigo()) || !Objects.equals(imputaciones.get(i - 1).getActividad(), imputaciones.get(i).getActividad())));
+            } while (i < imputaciones.size() && !Objects.equals(imputaciones.get(i - 1).getActividad(), imputaciones.get(i).getActividad()));
 
             // Total horas imputadas
             iRow++;

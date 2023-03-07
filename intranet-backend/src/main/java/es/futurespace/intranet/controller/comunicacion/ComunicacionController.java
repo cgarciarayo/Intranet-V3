@@ -140,7 +140,7 @@ public class ComunicacionController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
+        if (idOficina == null) idOficina=1;
         String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
         return new ResponseEntity<>(url, HttpStatus.OK);
     }
