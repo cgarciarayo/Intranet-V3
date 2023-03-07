@@ -235,6 +235,12 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.OTROSR).get(0);
                 case Constants.TIPO_DOCUMENTO23:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PLANTILLASP).get(0);
+                case Constants.TIPO_DOCUMENTO24:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.FUTUREBITES).get(0);
+                case Constants.TIPO_DOCUMENTO25:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CURSOSO).get(0);
+                case Constants.TIPO_DOCUMENTO26:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUDFORMACION).get(0);
                 default:
                     return null;
             }
