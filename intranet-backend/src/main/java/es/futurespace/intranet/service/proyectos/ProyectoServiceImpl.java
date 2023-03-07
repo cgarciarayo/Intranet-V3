@@ -469,13 +469,13 @@ public class ProyectoServiceImpl implements ProyectoService {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
                 }
-
             }
 
 
             //Guardar Proyecto
             //setProjectFinalState();
-                comprobarDocumentacion(proyectosDTO, proyecto);
+
+            comprobarDocumentacion(proyectosDTO,proyecto);
 
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
@@ -679,7 +679,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
-            return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
+            return equiposTrabajoRepository.getEmpleadosByIdProyectos(projectsIds);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

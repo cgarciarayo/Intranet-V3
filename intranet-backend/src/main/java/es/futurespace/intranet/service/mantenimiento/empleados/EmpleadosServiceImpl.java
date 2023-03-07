@@ -10,7 +10,9 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -65,6 +67,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     private final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
+    private final ValidadoresRepository validadoresRepository;
+
+    private final EquiposTrabajoRepository equiposTrabajoRepository;
+
     private final GestionTarjetasService gestionTarjetasService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
@@ -72,7 +78,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -82,6 +88,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.proyectoService = proyectoService;
         this.proyectoRepository = proyectoRepository;
         this.calendarioVacacionesRepository = calendarioVacacionesRepository;
+        this.validadoresRepository = validadoresRepository;
+        this.equiposTrabajoRepository = equiposTrabajoRepository;
     }
 
     /**
@@ -983,7 +991,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             //Rol de Validador
         } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.VALIDADOR))) {
-            emEmpleados = this.getEmpleadosPorValidador(userTextFilter, page, activos);
+            emEmpleados = this.getEmpleadosPorValidador(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
             //Rol de Resp comercial
         } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.RC)) {
@@ -1079,19 +1087,21 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return emEmpleados;
     }
 
-    public Page<EmEmpleados> getEmpleadosPorValidador(String userTextFilter, Pageable page, boolean activos) {
+    public Page<EmEmpleados> getEmpleadosPorValidador(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
         Page<EmEmpleados> emEmpleados;
+        List<Integer> proyectosComoValidador = validadoresRepository.findProjectsByValidador(idCiaEmpleadoLogueado);
+        List<Integer> idCiaEmpleadosEnEquipoDeTrabajo = equiposTrabajoRepository.getEmpleadosByIdProyectos(proyectosComoValidador);
         if (activos) {
             if (userTextFilter.isEmpty()) {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
+                emEmpleados = empleadosRepository.getEmpleadosActivosByIdCiaList(page, idCiaEmpleadosEnEquipoDeTrabajo);
             } else {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoByIdCiaList(page, userTextFilter, idCiaEmpleadosEnEquipoDeTrabajo);
             }
         } else {
             if (userTextFilter.isEmpty()) {
-                emEmpleados = empleadosRepository.getEmpleadosValidadores(page);
+                emEmpleados = empleadosRepository.getEmpleadosByIdCiaList(page, idCiaEmpleadosEnEquipoDeTrabajo);
             } else {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoByIdCiaList(page, userTextFilter, idCiaEmpleadosEnEquipoDeTrabajo);
             }
         }
         return emEmpleados;

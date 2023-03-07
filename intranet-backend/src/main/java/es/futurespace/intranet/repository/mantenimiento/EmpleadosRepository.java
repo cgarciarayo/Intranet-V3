@@ -48,6 +48,31 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleado(Pageable pageable,
                                                                   @Param("userTextFilter") String userTextFilter);
 
+    @Query(value="SELECT e FROM EmEmpleados e where e.idCiaEmpleado IN (:idCiaEmpleados)")
+    Page<EmEmpleados> getEmpleadosByIdCiaList(Pageable pageable, @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    /**
+     * Selector de empleados, ADMIN
+     * @param pageable
+     * @param userTextFilter
+     * @return
+     */
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND" +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleadoByIdCiaList(Pageable pageable,
+                                                                  @Param("userTextFilter") String userTextFilter, @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    Page<EmEmpleados> getEmpleadosActivosByIdCiaList(Pageable pageable, @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleadoByIdCiaList(Pageable pageable,
+                                                           @Param("userTextFilter") String userTextFilter,
+                                                                      @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
     @Query(value="SELECT * FROM EM_EMPLEADOS", nativeQuery = true)
     Page<EmEmpleados> getEmpleados(Pageable pageable);
 
@@ -80,37 +105,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaManager =:idCiaManager " +
             "AND e.idCiaManager =:idCiaManager")
     Page<EmEmpleados> getEmEmpleadosByManager(Pageable pageable, @Param("idCiaManager") Integer idCiaManager);
-
-    /**
-     * Querys para validadores - SELECTOR DE EMPLEADOS
-     * @param pageable
-     * @return
-     */
-    @Query("SELECT e FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
-            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
-            ">= current_date) ORDER BY e.idCiaEmpleado ")
-    Page<EmEmpleados> getEmpleadosValidadoresActivos(Pageable pageable);
-
-    @Query("SELECT e FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
-            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) and " +
-            "(e.fechaBajaCia is NULL or e.fechaBajaCia >= current_date) and " +
-            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)" +
-            " ORDER BY e.idCiaEmpleado ")
-    Page<EmEmpleados> getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
-
-    @Query("SELECT e FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
-            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) ORDER BY e.idCiaEmpleado ")
-    Page<EmEmpleados> getEmpleadosValidadores(Pageable pageable);
-
-    @Query("SELECT e FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
-            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) and " +
-            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)" +
-            " ORDER BY e.idCiaEmpleado ")
-    Page<EmEmpleados> getEmpleadosValidadoresByNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     /**
      * Querys para jefes de proyectos - SELECTOR DE EMPLEADOS
