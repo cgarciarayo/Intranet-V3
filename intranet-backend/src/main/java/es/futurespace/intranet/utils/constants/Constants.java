@@ -87,6 +87,7 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO24 = "FutureB";
     public static final String TIPO_DOCUMENTO25 = "CursosO";
     public static final String TIPO_DOCUMENTO26 = "SolicitudF";
+    public static final String TIPO_DOCUMENTO27 = "RRHHBlog";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
@@ -133,6 +134,7 @@ public final class Constants {
     public static final String OTROSR = "%Otros Recursos%";
     public static final String CURSOSO = "%Cursos Online%";
     public static final String SOLICITUDFORMACION = "%Solicitud Formacion%";
+    public static final String RRHHBLOG = "%Blog RRHH%";
     public static final String COMUNICACION = "%Comunicación%";
     public static final String PERMISOS = "%Permisos%";
     public static final String PATRON_FECHA = "LLL-yyyy";
