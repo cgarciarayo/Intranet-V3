@@ -898,7 +898,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         int newPresentDays = pendingPresentDays - consumedPresentDays;
         int newOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
 
-        if (newPastDays < 0 || newPastDays > totalDays || newPresentDays < 0 || newPresentDays > totalDays || newOverexertionDays < 0 || newOverexertionDays > totalDays || (newPastDays + newPresentDays + newOverexertionDays) > totalDays) {
+        if (newPastDays < 0
+                || newPastDays > totalDays
+                || newPresentDays < 0
+                || newPresentDays > totalDays
+                || newOverexertionDays < 0
+                || newOverexertionDays > totalDays
+                || (newPastDays + newPresentDays + newOverexertionDays) > totalDays) {
             log.error(LogConstants.LOG_CALCULE_VD, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
         }
