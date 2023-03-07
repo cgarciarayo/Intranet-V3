@@ -80,6 +80,10 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO17 = "SMAX";
     public static final String TIPO_DOCUMENTO18 = "RGPD";
     public static final String TIPO_DOCUMENTO19 = "ISO";
+    public static final String TIPO_DOCUMENTO20 = "Logotipos";
+    public static final String TIPO_DOCUMENTO21 = "Identidad";
+    public static final String TIPO_DOCUMENTO22 = "OtrosR";
+    public static final String TIPO_DOCUMENTO23 = "PlantillasP";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
@@ -114,10 +118,17 @@ public final class Constants {
     public static final String JENKINS = "%Jenkins%";
     public static final String SONAR = "%Sonar%";
     public static final String WEKAN = "%Wekan%";
+
     public static final String SMAX = "%SMAX%";
+
     public static final String RGPD = "%RGPD%";
+
     public static final String ISO = "%ISO%";
+    public static final String IDENTIDAD = "%Identidad%";
+    public static final String LOGOTIPOS = "%Logotipos%";
+    public static final String PLANTILLASP = "%Presentaciones%";
     public static final String TRAETE = "%Traete%";
+    public static final String OTROSR = "%Otros Recursos%";
     public static final String COMUNICACION = "%Comunicación%";
     public static final String PERMISOS = "%Permisos%";
     public static final String PATRON_FECHA = "LLL-yyyy";
@@ -181,7 +192,6 @@ public final class Constants {
     public static final String ESTADO_FECHA = "fechaInicio";
     public static final String ESTADO_FECHA2 = "fechaFin";
     public static final String ESTADO_FECHA3 = "calendarios";
-
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
