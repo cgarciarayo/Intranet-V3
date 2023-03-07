@@ -391,7 +391,7 @@
           </v-row>
         </template>
 
-      
+      <!--
        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
         <tooltip-tabla 
               :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
@@ -399,17 +399,24 @@
           >
           </tooltip-tabla>
        </template>
-        <!-- Tabla historial solicitud de vacaciones
+       -->
+        <!-- Tabla historial solicitud de vacaciones -->
 
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
           
-          <tooltip-tabla  v-if="item.idEstadoVacaciones == 14"
+          <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 13 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
+              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              textMaxLength= 25
+              :conditionalText="item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')"
+          >
+          </tooltip-tabla>
+          <tooltip-tabla  v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 14 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
               :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
               textMaxLength= 25
               :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
           >
           </tooltip-tabla>
-          <tooltip-tabla  v-else-if="item.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
+          <tooltip-tabla  v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
               :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
               textMaxLength= 25
               :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
@@ -423,12 +430,12 @@
           </tooltip-tabla>
           
           <tooltip-tabla v-else
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+          :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
               textMaxLength= 25
           >
           </tooltip-tabla>
         </template>
-          -->
+      
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
