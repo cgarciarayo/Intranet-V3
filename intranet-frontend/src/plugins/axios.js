@@ -21,6 +21,12 @@ AXIOS.interceptors.request.use((config) => {
 })
 
 AXIOS.interceptors.response.use((response) => {
+        // if a new token is given
+        if (response.headers['x-auth-token-renewed']) {
+            // update the token
+            store.commit(REFRESH_TOKEN, response.headers['x-auth-token-renewed'])
+        }
+
         // return the response
         return response
     },
@@ -43,18 +49,9 @@ AXIOS.interceptors.response.use((response) => {
         // otherwise, trace the status of the response, and process the error
         console.error('Something went wrong. Status: ', error.response.status)
         // if the url path doesn't include auth and the error is a 401 (unauthorized), redirect to the login
-        if (!error.config.url.includes('auth') && error.response.status === 401) {
+        if (!error.config.url.includes('auth') && (error.response.status === 401 || error.response.status === 403)) {
             // execute the logout, marking it as expired
-            //store.commit('activateSesionDialog')
-            sessionStorage.setItem('token', store.getters.refreshToken)
-            store.dispatch(REFRESH_TOKEN, store.getters.refreshToken).then()
-            sessionStorage.removeItem('refreshToken')
-            store.commit('activateSesionDialog', true)
-        } else if (error.response.status === 403) {
-            sessionStorage.removeItem('refreshToken')
-            // is status is forbidden, redirect to 403 view
             store.dispatch(AUTH_LOGOUT, true).then()
-            router.push('/').then()
         } else {
             // for other errors, reject the response
             return Promise.reject(error)
