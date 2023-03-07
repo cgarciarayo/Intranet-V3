@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
@@ -417,6 +418,17 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
 
+            if (estadoRentabilidad == null) {
+                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO)  && (proyectosDTO.getOfertas().size()==0 || proyectosDTO.getPedidos().size()==0)) {
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                    throw new IntranetException(OFFER_VALUE_IS_NULL);
+                }
+            } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO) && (proyectosDTO.getOfertas()==null || proyectosDTO.getPedidos()==null)) {
+                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                throw new IntranetException(OFFER_VALUE_IS_NULL);
+            }
+
+
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
                 if (proyectoBeforeUpdate.getIdEstadoProyecto() > proyecto.getIdEstadoProyecto()) {
@@ -425,22 +437,36 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                //proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
+
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
+
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
+
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
 
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
-
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
                 }
             }
@@ -449,13 +475,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Guardar Proyecto
             //setProjectFinalState();
 
+            comprobarDocumentacion(proyectosDTO,proyecto);
+
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                     proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
                     proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
                     proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
                     proyecto.getIdCiaRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaKickOff());
-
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
@@ -579,6 +606,35 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         return proyectosDTOList;
     }
+    /**
+     * Método que comprueba si existe documentación en un proyecto y cambia el estado del mismo, si procede
+     *
+     * @return proyecto con el estado actualizado
+     */
+    public PrProyectos comprobarDocumentacion(ProyectosDTO pr,PrProyectos proyecto){
+        CtEstadosProyecto estado= new CtEstadosProyecto();
+        if(proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
+            if (pr.getOfertas().size() != 0) {
+                if (pr.getPedidos().size() != 0) {
+                    estado.setIdEstadoProyecto(PEDIDO);
+                    proyecto.setIdEstadoProyecto(PEDIDO);
+                } else {
+                    estado.setIdEstadoProyecto(ACUERDO);
+                    proyecto.setIdEstadoProyecto(ACUERDO);
+                }
+            }
+        }
+        if(proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
+            if (pr.getPedidos().size() != 0) {
+                estado.setIdEstadoProyecto(PEDIDO);
+                proyecto.setIdEstadoProyecto(PEDIDO);
+            }
+        }
+        proyecto.setEstadoProyecto(estado);
+        return proyecto;
+    }
+
+
 
     /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
@@ -623,7 +679,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
-            return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
+            return equiposTrabajoRepository.getEmpleadosByIdProyectos(projectsIds);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
