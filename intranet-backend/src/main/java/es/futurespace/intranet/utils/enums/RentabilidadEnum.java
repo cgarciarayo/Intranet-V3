@@ -5,46 +5,57 @@ package es.futurespace.intranet.utils.enums;
  */
 public enum RentabilidadEnum {
 
-    GRADO_AVANCE(1, "Grado de avance"),
-    DISTRIBUCION_INGRESOS(2, "Distribución de ingresos"),
-    HORAS_TOTAL(3, "Horas total"),
-    HORAS_OTROS(4, "Horas otros"),
-    HORAS_PL(5, "Horas PL"),
-    HORAS_DESIGNER(6, "Horas Designer"),
-    HORAS_DEVELOPER(7, "Horas Developer"),
-    OTROS_COSTES(8, "Otros costes"),
-    COSTES_TOTAL(9, "Coste total"),
-    MARGEN_BRUTO(10, "Margen bruto"),
-    PORC_RENTABILIDAD(11, "% Rentabilidad"),
-    DISTRIBUCION_INICIAL(12, "Distribucion de ingresos inicial"),
-    HORAS_BECARIO(13, "Horas Becario"),
-    HORAS_ANALISTA_INTELIGENCIA(14, "Horas Analista de Inteligencia"),
-    HORAS_ANALISTA_JR_INTELIGENCIA(15, "Horas Analista Junior de Inteligencia"),
-    HORAS_ANALISTA_DATOS(16, "Horas Analista de Datos"),
-    HORAS_ANALISTA_JR_DATOS(17, "Horas Analista Junior de Datos"),
-    NO_ENCONTRADO(-1, "No encontrado");
+    /*Grado de avance*/
+    GRADO_AVANCE(1),
+    /*Distribución de ingresos*/
+    DISTRIBUCION_INGRESOS(2),
+    /*Horas total*/
+    HORAS_TOTAL(3),
+    /*Horas otros*/
+    HORAS_OTROS(4),
+    /*Horas PL*/
+    HORAS_PL(5),
+    /*Horas Designer*/
+    HORAS_DESIGNER(6),
+    /*Horas Developer*/
+    HORAS_DEVELOPER(7),
+    /*Otros costes*/
+    OTROS_COSTES(8),
+    /*Coste total*/
+    COSTES_TOTAL(9),
+    /*Margen bruto*/
+    MARGEN_BRUTO(10),
+    /*% Rentabilidad*/
+    PORC_RENTABILIDAD(11),
+    /*Distribución de ingresos inicial*/
+    DISTRIBUCION_INICIAL(12),
+    /*Horas Becario*/
+    HORAS_BECARIO(13),
+    /*Horas Analista de Inteligencia*/
+    HORAS_ANALISTA_INTELIGENCIA(14),
+    /*Horas Analista Junior de Inteligencia*/
+    HORAS_ANALISTA_JR_INTELIGENCIA(15),
+    /*Horas Analista de Datos*/
+    HORAS_ANALISTA_DATOS(16),
+    /*Horas Analista Junior de Datos*/
+    HORAS_ANALISTA_JR_DATOS(17),
+    /*No encontrado*/
+    NO_ENCONTRADO(-1);
 
     private final int idTipoCal;
-    private final String descripcion;
 
-    RentabilidadEnum(int idTipoCal, String descripcion) {
+    RentabilidadEnum(int idTipoCal) {
         this.idTipoCal = idTipoCal;
-        this.descripcion = descripcion;
     }
 
     public int getIdTipoCal() {
         return idTipoCal;
     }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
-
     @Override
     public String toString() {
         return "RentabilidadEnum{" +
                 "idTipoCal=" + idTipoCal +
-                ", descripcion='" + descripcion + '\'' +
                 '}';
     }
 
