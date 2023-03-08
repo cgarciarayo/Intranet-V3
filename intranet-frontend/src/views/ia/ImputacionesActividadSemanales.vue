@@ -1116,6 +1116,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     compruebaSiExistenDiasFestivosYFuture() {
+
       //Verificacion dias festivos
       this.calendario.data.forEach((element) => {
         let index = this.fechasActual.indexOf(element.fechaCalendario)
@@ -1259,8 +1260,21 @@ export default {
           proyecto.dias[0].V.tipoJornada = FUTURE
         }
       }
-      console.log(proyecto)
+
       return proyecto
+    },
+    compruebaSiExistenDiasDeVacacionesValidados() {
+      vacacionesService.getSolicitudVacacionesEmpleadoValidadas()
+          .then((result) => {
+            console.log('hola')
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+
+          })
     },
     getIASemanaActual() {
       //IA de la semana actual
@@ -1268,9 +1282,13 @@ export default {
           .then((resultIA) => {
             this.desactivaSpinner()
 
+
             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
+
               this.compruebaSiExistenDiasFestivosYFuture()
+              this.compruebaSiExistenDiasDeVacacionesValidados()
+
 
               this.creaImputacionFestiva(this.diasFuture)
               this.creaImputacionFestiva(this.diasFestivos)
@@ -1304,10 +1322,6 @@ export default {
 
                 proyecto = this.cargaDiasFestivos(proyecto)
 
-
-                console.log(proyecto)
-
-
                 this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
                 if (this.rows.length >= 2) {
@@ -1337,7 +1351,6 @@ export default {
               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
               this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
 
-
             } else {
 
               this.estadoIARechazada = resultRechazada.data.estadoImputacion.nombre
@@ -1349,11 +1362,9 @@ export default {
 
                 proyecto.activities = this.proyecto0.activities
 
-
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
-
 
                 proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",")
                 proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",")
@@ -1363,7 +1374,6 @@ export default {
                 proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",")
                 proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",")
                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], true);
-
 
                 this.rowsRechazada.push(JSON.parse(JSON.stringify({...proyecto})))
                 this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
@@ -1426,7 +1436,6 @@ export default {
 
                         this.getIASemanaActual()
                         this.getIAsRechazadas()
-
                       })
                 })
           });
