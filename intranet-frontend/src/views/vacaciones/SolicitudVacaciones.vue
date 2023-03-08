@@ -20,16 +20,16 @@
                                    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad"
                                    :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
     <componente-tabla ref="componenteTabla"
-                      class="mb-8" 
-                      :flag-search-by-state="true" 
+                      class="mb-8"
+                      :flag-search-by-state="true"
                       :flag-historial-solicitudes-vacaciones="true"
-                      :elements="dataTable" 
+                      :elements="dataTable"
                       :headers="headers"
                       :searchFunction="searchVacations"
                       :itemsEstadoVacaciones="estadosArray"
-                      :call-delete="cancelVacationRequestDialog" 
+                      :call-delete="cancelVacationRequestDialog"
                       :flag-title="true"
-                      :card-title="this.$t('lRecordHolidays')" 
+                      :card-title="this.$t('lRecordHolidays')"
                       :flag-historial-vacaciones="true">
     </componente-tabla>
     <v-row ref="rowCalendar">
@@ -209,8 +209,8 @@ export default {
       // Activamos el LoadSpinner
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
-      if(this.selectEstado==="Pendiente PL") this.idEstadoVacaciones=10 
-      if(this.selectEstado==="Pendiente Manager")  this.idEstadoVacaciones=11  
+      if(this.selectEstado==="Pendiente PL") this.idEstadoVacaciones=10
+      if(this.selectEstado==="Pendiente Manager")  this.idEstadoVacaciones=11
       if(this.selectEstado==="Pendiente RRHH")  this.idEstadoVacaciones=12
       if(this.selectEstado === "Rechazada PL") this.idEstadoVacaciones=13;
       if(this.selectEstado === "Rechazada Manager") this.idEstadoVacaciones=14;
@@ -222,7 +222,7 @@ export default {
       if(this.selectEstado === "") this.idEstadoVacaciones == null
       if(typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
       this.dialogLoadSpinner = true
-      if(this.selectEstado != "undefined"){
+      if(this.selectEstado !== "undefined"){
         console.log(this.dataTable)
 
           vacacionesService.getVacationRequestEstado(this.idCiaEmpleado,this.idEstadoVacaciones)
@@ -266,7 +266,7 @@ export default {
         }
 
     },
-  
+
     updateCounters(selectedDate, isSubtraction) {
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
           item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
@@ -799,7 +799,7 @@ export default {
     },
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
-      this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones  
+      this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
     },
     saveVacationRequests(idCiaEmpleado) {
 
@@ -856,11 +856,14 @@ export default {
     this.fetchUserVacationData(this.idCiaEmpleado)
     this.fetchVacationCalendar(this.idCiaEmpleado)
     this.searchVacations()
+    this.getDatosFromCabecera()
+
+    this.searchVacations()
     this.$watch(
         this.$refs.componenteTabla.selectEstadoVacaciones = []
     )
 
-  
+
 
   },
   options() {
