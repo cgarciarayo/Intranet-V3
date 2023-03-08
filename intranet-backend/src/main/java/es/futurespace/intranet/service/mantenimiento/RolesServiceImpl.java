@@ -25,8 +25,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_RESP_COMERCIAL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
@@ -229,6 +228,8 @@ public class RolesServiceImpl implements RolesService {
                     idRoles.add(rol); //Lo añado a la lista
                 }
             } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol()) && optionalProyectosRC.isPresent()) {
+                idRoles.add(rol);
+            }else if(rol.equals(ROLE_ADMIN.getIdRol())){
                 idRoles.add(rol);
             }
         });

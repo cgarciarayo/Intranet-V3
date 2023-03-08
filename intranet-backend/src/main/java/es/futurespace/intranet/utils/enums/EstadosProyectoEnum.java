@@ -11,11 +11,15 @@ public enum EstadosProyectoEnum {
     PEDIDO(6, "PEDIDO"),
     FINALIZADO(351, "FINALIZADO"),
     PERDIDA(5, "PERDIDA"),
-    CIERRE(7, "CIERRE");
+    CIERRE(7, "CIERRE"),
+    PREOPORTUNIDAD(8858, "PREOPORTUNIDAD"),
+    CUALIFICACION(8859, "CUALIFICACIÓN"),
+    PROSPECTO(1,"PROSPECTO");
 
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_ACTIVOS = EnumSet.of(PROPUESTA, ACUERDO, PEDIDO);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_CERRADOS = EnumSet.of(FINALIZADO, PERDIDA, CIERRE);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_CON_RENTABILIDAD = EnumSet.of(ACUERDO, PEDIDO);
+    public static final EnumSet<EstadosProyectoEnum> ESTADOS_ADMIN = EnumSet.of(PREOPORTUNIDAD,CUALIFICACION,PROSPECTO);
 
     private final int idEstadoProyecto;
     private final String nombre;
