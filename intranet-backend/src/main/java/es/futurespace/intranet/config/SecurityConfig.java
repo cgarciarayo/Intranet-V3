@@ -57,10 +57,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String userSearchFilter;
 
     // Usuarios utilizados para pruebas
-    @Value("${guest-users.in-memory.standard.username}")
-    private String standardUsername;
-    @Value("${guest-users.in-memory.standard.password}")
-    private String standardPassword;
+    @Value("${guest-users.in-memory.standard.madrid.username}")
+    private String firstStandardUsername;
+    @Value("${guest-users.in-memory.standard.madrid.password}")
+    private String firstStandardPassword;
+    @Value("${guest-users.in-memory.standard.madrid.username}")
+    private String secondStandardUsername;
+    @Value("${guest-users.in-memory.standard.madrid.password}")
+    private String secondStandardPassword;
     @Value("${guest-users.in-memory.pl.username}")
     private String plUsername;
     @Value("${guest-users.in-memory.pl.password}")
@@ -117,8 +121,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         // inicializamos la autenticación en memoria para usuarios de prueba en entornos que no sean de producción
         if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_PRODUCTION)) {
             auth.inMemoryAuthentication()
-                    .withUser(standardUsername)
-                    .password(passwordEncoder().encode(standardPassword))
+                    .withUser(firstStandardUsername)
+                    .password(passwordEncoder().encode(firstStandardPassword))
+                    .roles(AuthoritiesConstants.USER)
+                    .and()
+                    .withUser(secondStandardUsername)
+                    .password(passwordEncoder().encode(secondStandardPassword))
                     .roles(AuthoritiesConstants.USER)
                     .and()
                     .withUser(plUsername)
