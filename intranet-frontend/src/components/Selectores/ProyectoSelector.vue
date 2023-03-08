@@ -13,6 +13,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <v-dialog
         v-model="dialogProyectoSelector"
         persistent
@@ -51,6 +55,7 @@
             :total-pages="optionsTable.totalPages"
             :elements="elements"
             :headers="headers"
+            @getAllElements="getAllElements"
             @updateData="retrieveProyectos"
             @saveObjects="saveProyectos">
         </componente-tabla-selecable-pagination>
@@ -82,11 +87,13 @@
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
+import loadSpinner from "@/components/LoadSpinner";
 
 export default {
   name: 'proyectoSelector',
   components: {
     dialogAvisos,
+    loadSpinner,
     componenteTablaSelecablePagination
   },
   props: {
@@ -123,6 +130,9 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      dialogLoadSpinner: false,
+      message: '',
+
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       esRT: false,
@@ -144,6 +154,16 @@ export default {
 
       optionsTable: {
         page: 1,
+        itemsPerPage: 5,
+        totalItems: 0,
+        totalPages: 0,
+        sortBy: ['proyecto.idProyecto'],
+        sortDesc: [true],
+        sorting: 'idProyecto' + ',' + 'asc'
+      },
+
+      optionsTableAllElements: {
+        page: 0,
         itemsPerPage: 5,
         totalItems: 0,
         totalPages: 0,
@@ -197,10 +217,18 @@ export default {
       ],
 
       filterActive: true,
+      selectedAllElements: [],
     }
   },
 
   methods: {
+
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
 
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
@@ -214,14 +242,52 @@ export default {
       }
 
     },
-    toggleFilterCheckbox() {
+    getAllElements() {
 
+      this.message = 'Cargando proyectos...'
+      this.activaSpinner()
+
+      this.$refs.componenteTableSelecable.selectedObject = []
+      this.optionsTableAllElements.itemsPerPage = this.optionsTable.totalItems
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTableAllElements))
+      optionsAux.page = optionsAux.page - 1
+      let params = {
+        pageOptions: optionsAux,
+        userTextFilter: this.search.toString(),
+        filterActive: this.filterActive,
+        originView: this.$route.name
+      }
+      gestionProyectosService.getSelectorProjects(params)
+          .then((response) => {
+
+            if (response.data.content.length !== 0) {
+              this.$refs.componenteTableSelecable.selectedObject  = response.data.content
+            } else {
+              if (this.dialogProyectoSelector) {
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
+              }
+            }
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(()=>{
+            this.desactivarSpinner()
+          })
+    },
+    toggleFilterCheckbox() {
       this.retrieveProyectos(this.optionsTable)
     },
     updateFilter() {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
         this.retrieveProyectos()
+        if(this.$refs.componenteTableSelecable.allElementsSelected){
+          console.log('ha entrado')
+          this.getAllElements()
+        }
       }, 500)
 
     },
@@ -229,7 +295,7 @@ export default {
       this.elements = []
       this.loadingData = true
 
-      if (pageOptions == undefined) {
+      if (pageOptions === undefined) {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 5
       } else {
@@ -250,7 +316,7 @@ export default {
       gestionProyectosService.getSelectorProjects(params)
           .then((response) => {
 
-            if (response.data.content.length != 0) {
+            if (response.data.content.length !== 0) {
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
@@ -275,9 +341,16 @@ export default {
     },
     /**Almacena los elementos traídos desde el hijo */
     saveProyectos(proyectos) {
-      this.selectedProyecto = proyectos
+
+      if(this.$refs.componenteTableSelecable.allElementsSelected){
+        this.selectedProyecto = this.$refs.componenteTableSelecable.selectedObject
+      }else{
+        this.selectedProyecto = proyectos
+      }
+
     },
     save() {
+      console.log(Object.prototype.toString.call(this.selectedProyecto))
       switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
@@ -290,6 +363,7 @@ export default {
           // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
           // "Number", "RegExp" y "String"
       }
+      console.log(this.selectedProyecto)
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
 
@@ -336,7 +410,6 @@ export default {
       deep: true,
       immediate: true
     }
-
   },
   mounted() {
     if (this.proyectosList != null)
