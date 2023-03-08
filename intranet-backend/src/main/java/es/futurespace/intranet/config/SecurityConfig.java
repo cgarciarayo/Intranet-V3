@@ -61,9 +61,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String firstStandardUsername;
     @Value("${guest-users.in-memory.standard.madrid.password}")
     private String firstStandardPassword;
-    @Value("${guest-users.in-memory.standard.madrid.username}")
+    @Value("${guest-users.in-memory.standard.cuenca.username}")
     private String secondStandardUsername;
-    @Value("${guest-users.in-memory.standard.madrid.password}")
+    @Value("${guest-users.in-memory.standard.cuenca.password}")
     private String secondStandardPassword;
     @Value("${guest-users.in-memory.pl.username}")
     private String plUsername;

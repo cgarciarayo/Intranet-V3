@@ -20,11 +20,15 @@
                                    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad"
                                    :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
     <componente-tabla ref="componenteTabla"
-    class="mb-8" :flag-search-by-state="true" :flag-historial-solicitudes-vacaciones="true"
-                      :elements="dataTable" :headers="headers"
+                      class="mb-8" 
+                      :flag-search-by-state="true" 
+                      :flag-historial-solicitudes-vacaciones="true"
+                      :elements="dataTable" 
+                      :headers="headers"
                       :searchFunction="searchVacations"
                       :itemsEstadoVacaciones="estadosArray"
-                      :call-delete="cancelVacationRequestDialog" :flag-title="true"
+                      :call-delete="cancelVacationRequestDialog" 
+                      :flag-title="true"
                       :card-title="this.$t('lRecordHolidays')" 
                       :flag-historial-vacaciones="true">
     </componente-tabla>
@@ -71,7 +75,7 @@ import LoadSpinner from "@/components/LoadSpinner";
 import DialogAvisos from "@/components/Avisos/Dialog";
 
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
-import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteTabla from "@/components/ComponenteTabla";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
 
 /* Constantes de calendario */
@@ -104,7 +108,7 @@ export default {
     //Calendar,
     LoadSpinner,
     cabeceraSolicitudVacaciones,
-    componenteTabla,
+    ComponenteTabla,
     CalendarioSolicitudVacaciones,
     DialogAvisos
   },
@@ -115,7 +119,7 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-
+      selectEstadoVacaciones: '',
       showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
@@ -203,8 +207,8 @@ export default {
     },
     searchVacations(){
       // Activamos el LoadSpinner
-      //this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
+      this.getDatosFromCabecera()
       if(this.selectEstado==="Pendiente PL") this.idEstadoVacaciones=10 
       if(this.selectEstado==="Pendiente Manager")  this.idEstadoVacaciones=11  
       if(this.selectEstado==="Pendiente RRHH")  this.idEstadoVacaciones=12
@@ -215,10 +219,12 @@ export default {
       if(this.selectEstado === "Cancelada") this.idEstadoVacaciones=17;
       if(this.selectEstado === "Disfrutada") this.idEstadoVacaciones=18;
       if(this.selectEstado === "Disfrutada/Pendiente") this.idEstadoVacaciones=19;
-      this.getDatosFromCabecera()
       if(this.selectEstado === "") this.idEstadoVacaciones == null
-      if(typeof this.selectEstado === "undefined") this.selectEstado === ""
+      if(typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
+      this.dialogLoadSpinner = true
       if(this.selectEstado != "undefined"){
+        console.log(this.dataTable)
+
           vacacionesService.getVacationRequestEstado(this.idCiaEmpleado,this.idEstadoVacaciones)
           .then((response) => {
             try {
@@ -226,6 +232,7 @@ export default {
               this.vacationRequestsList = response.data
               this.calculateDays()
               this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
             } catch (e) {
               console.log(e)
             }
@@ -237,6 +244,8 @@ export default {
           })
         }
         if(this.selectEstado === null){
+          console.log(this.dataTable)
+
           vacacionesService.getVacationRequest(this.idCiaEmpleado)
           .then((response) => {
             try {
@@ -244,6 +253,7 @@ export default {
               this.vacationRequestsList = response.data
               this.calculateDays()
               this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
             } catch (e) {
               console.log(e)
             }
@@ -256,10 +266,7 @@ export default {
         }
 
     },
-    getDatosFromCabecera(){
-      /**Para acceder a variables del hijo */
-      this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
-    },
+  
     updateCounters(selectedDate, isSubtraction) {
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
           item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
@@ -790,6 +797,10 @@ export default {
       globalThis.isDaySelectedPast = daySelected <= today;
 
     },
+    getDatosFromCabecera(){
+      /**Para acceder a variables del hijo */
+      this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones  
+    },
     saveVacationRequests(idCiaEmpleado) {
 
       if (this.selectedDatesList.length === 0) return
@@ -845,7 +856,10 @@ export default {
     this.fetchUserVacationData(this.idCiaEmpleado)
     this.fetchVacationCalendar(this.idCiaEmpleado)
     this.searchVacations()
-    this.getDatosFromCabecera()
+    this.$watch(
+        this.$refs.componenteTabla.selectEstadoVacaciones = []
+    )
+
   
 
   },
