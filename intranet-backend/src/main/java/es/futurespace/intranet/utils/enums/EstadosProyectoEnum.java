@@ -16,6 +16,7 @@ public enum EstadosProyectoEnum {
     CUALIFICACION(8859, "CUALIFICACIÓN"),
     PROSPECTO(1,"PROSPECTO");
 
+
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_ACTIVOS = EnumSet.of(PROPUESTA, ACUERDO, PEDIDO);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_CERRADOS = EnumSet.of(FINALIZADO, PERDIDA, CIERRE);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_CON_RENTABILIDAD = EnumSet.of(ACUERDO, PEDIDO);

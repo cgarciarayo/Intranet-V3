@@ -232,6 +232,7 @@ public class RolesServiceImpl implements RolesService {
             }else if(rol.equals(ROLE_ADMIN.getIdRol())){
                 idRoles.add(rol);
             }
+
         });
 
         return new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve

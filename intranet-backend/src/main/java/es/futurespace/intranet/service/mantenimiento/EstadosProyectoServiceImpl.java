@@ -50,7 +50,8 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                 isAdmin=true;
                 break;
             }
-        } 
+        }
+
         
         Integer[] ids = new Integer[0];
         if(!isAdmin){
