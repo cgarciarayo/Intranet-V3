@@ -1633,14 +1633,11 @@ export default {
     getValidators(item) {
       switch(item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
         case 10:
-          console.log("validador es: ",item.solicitudesVacaciones);
+        case 13:
           return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
         case 11:
-          return item.solicitudesVacaciones.empleado.nombreCompletoManager
-        case 13:
-          return item.solicitudesVacaciones.empleado.nombreCompletoManager 
         case 14:
-          return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
+          return item.solicitudesVacaciones.empleado.nombreCompletoManager
         default:
           return null
       }
