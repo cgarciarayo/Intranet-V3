@@ -34,8 +34,14 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      */
     @Override
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) {
-        return filterActive ?
-                estadosProyectoRepository.findAllEstadosProyectoActivos() : estadosProyectoRepository.findAll();
+        List<CtEstadosProyecto> estados;
+        if(filterActive) {
+            estados = estadosProyectoRepository.findAllEstadosProyectoActivos();
+        } else {
+            estados = estadosProyectoRepository.findAllEstadosNotAdmin();
+        }
+
+        return estados;
     }
 
     /**
