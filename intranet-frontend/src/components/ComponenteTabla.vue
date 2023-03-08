@@ -403,32 +403,10 @@
         <!-- Tabla historial solicitud de vacaciones -->
 
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
-          
-          <tooltip-validators  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 13 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
+          <tooltip-generico
               :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              :tooltipText="item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')"
-          >
-          </tooltip-validators>
-          <tooltip-validators  v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 14 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
-              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              :tooltipText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
-          >
-          </tooltip-validators>
-          <tooltip-validators  v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
-              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              :tooltipText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
-          >
-          </tooltip-validators>
-          <tooltip-validators v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
-              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              :tooltipText="item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')"
-          >
-          </tooltip-validators>          
-          <tooltip-validators v-else
-              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-
-          >
-          </tooltip-validators>
+              :tooltipText="getValidators(item)"
+          />    
         </template>
       
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
@@ -1488,7 +1466,7 @@
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import TooltipTabla from '../components/TooltipTabla.vue'
-import TooltipValidators from '../components/ui/TooltipValidators.vue'
+import TooltipGenerico from '../components/ui/TooltipGenerico.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -1498,7 +1476,7 @@ export default {
   name: "ComponenteTabla",
   components: {
     TooltipTabla,
-    TooltipValidators,
+    TooltipGenerico,
     Badge,
     dialogAvisos,
     infoProyectosImputacionActividad
@@ -1652,6 +1630,21 @@ export default {
     }
   },
   methods:{
+    getValidators(item) {
+      switch(item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
+        case 10:
+          console.log("validador es: ",item.solicitudesVacaciones);
+          return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
+        case 11:
+          return item.solicitudesVacaciones.empleado.nombreCompletoManager
+        case 13:
+          return item.solicitudesVacaciones.empleado.nombreCompletoManager 
+        case 14:
+          return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
+        default:
+          return null
+      }
+    },
     getIcon(id){
       switch (id){
         case 0:
