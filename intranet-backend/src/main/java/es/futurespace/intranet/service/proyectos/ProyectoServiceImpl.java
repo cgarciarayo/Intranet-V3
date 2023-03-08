@@ -473,9 +473,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Guardar Proyecto
-            //setProjectFinalState();
-
-            comprobarDocumentacion(proyectosDTO,proyecto);
+            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
+            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                comprobarDocumentacion(proyectosDTO, proyecto);
+            }
 
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
