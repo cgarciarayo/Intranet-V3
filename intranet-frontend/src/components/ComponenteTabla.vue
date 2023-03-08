@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="componenteTabla">
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -70,15 +70,13 @@
         </v-card-title>
 
       <!-- Cabecera para el input de búsqueda por estado -->
-      <v-card-title v-if="flagSearchByState && historial" >
-        
+      <v-card-title  v-if="flagSearchByState && historial">
        <v-row cols="12" sm="3">
         <v-autocomplete
               outlined
               class="text-field-class"
               v-model="selectEstadoVacaciones"
               :items="itemsEstadoVacaciones"
-
               item-text="estado"
               :label="$t('lState')"
               clearable
@@ -392,28 +390,25 @@
             <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
           </v-row>
         </template>
+
+      <!--
+       <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+        <tooltip-tabla 
+              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              textMaxLength= 25
+          >
+          </tooltip-tabla>
+       </template>
+       -->
         <!-- Tabla historial solicitud de vacaciones -->
-        
+
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
-          <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-              :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
-          >
-          </tooltip-tabla>
-          <tooltip-tabla v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-              :conditionalText="item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')"
-          >
-          </tooltip-tabla>
-          <tooltip-tabla v-else
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-          >
-          </tooltip-tabla>
+          <tooltip-generico
+              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              :tooltipText="getValidators(item)"
+          />    
         </template>
-          
+      
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
@@ -774,7 +769,7 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
+        <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
               placeholder="Porcentaje"
@@ -785,7 +780,7 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadActualFinal="{ item }">
+        <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
               </p>
@@ -839,7 +834,7 @@
         <template v-if="viewAlarm" v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
               :tooltipText= "item.nombre"
-              :conditional-text = "item.descripcion"
+              :conditional-text= "item.descripcion"
               textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -1471,6 +1466,7 @@
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipGenerico from '../components/ui/TooltipGenerico.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -1480,6 +1476,7 @@ export default {
   name: "ComponenteTabla",
   components: {
     TooltipTabla,
+    TooltipGenerico,
     Badge,
     dialogAvisos,
     infoProyectosImputacionActividad
@@ -1581,11 +1578,9 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-
       dataSearched:'',
-
        //Estado de vacaciones:
-       selectEstadoVacaciones:'',
+      selectEstadoVacaciones: '',
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1635,6 +1630,18 @@ export default {
     }
   },
   methods:{
+    getValidators(item) {
+      switch(item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
+        case 10:
+        case 13:
+          return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
+        case 11:
+        case 14:
+          return item.solicitudesVacaciones.empleado.nombreCompletoManager
+        default:
+          return null
+      }
+    },
     getIcon(id){
       switch (id){
         case 0:
