@@ -393,6 +393,13 @@
           </v-row>
         </template>
         <!-- Tabla historial solicitud de vacaciones -->
+
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+          <tooltip-generico
+              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              :tooltipText="getValidators(item)"
+          />
+        </template>
         
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
           <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
