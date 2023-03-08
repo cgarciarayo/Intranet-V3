@@ -120,7 +120,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
             SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
-        setProjectFinalState();
+//        setProjectFinalState();
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -1206,26 +1206,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                 pr.getEstadoProyecto().getNombre()))
                 .collect(Collectors.toList()),
                 page, projects.getTotalElements());
-    }
-    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
-    public void setProjectFinalState() {
-        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
-
-        try { //Acceder a todos los proyectos y actualizar
-            LocalDate today = LocalDate.now();
-            Date sqlToday = Date.valueOf(today);
-
-            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
-
-            for (PrProyectos proyecto : listaProyectos) {
-                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
-                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
-                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-                }
-            }
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-        }
     }
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
     public void setProjectFinalState() {
