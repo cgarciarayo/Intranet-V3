@@ -274,6 +274,7 @@ const messages = {
     lOnlySaving: 'Guardando...',
     lOnlyLoading: 'Cargando...',
     lLoading: 'Cargando... Por favor, espere',
+    lNotAvailable: 'No hay datos disponibles',
     lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
     lDataError: 'No hay datos para exportar',
     lManager: 'Mánager',
@@ -1469,6 +1470,8 @@ const messages = {
 
     //Error genérico
     e9999: 'Ha habido un error',
+
+    
 }
 
 export default messages

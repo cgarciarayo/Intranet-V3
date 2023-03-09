@@ -35,7 +35,7 @@
         hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
         :loading="loading"
         :class="{headerTablaDark: isDark, headerTablaLight: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-        :loading-text="$t('lLoading')"
+        :loading-text="$t('prueba')"
         :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :header-props="{ sortIcon: null }"

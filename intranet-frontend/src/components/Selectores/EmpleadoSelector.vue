@@ -333,6 +333,7 @@ export default {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             } else {
+
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
@@ -371,7 +372,7 @@ export default {
             if (response.data.content.length !== 0) {
 
               this.$refs.componenteTablaSelecable.selectedObject = response.data.content
-
+              this.dialogEmpleadoSelector=false
             } else {
               if (this.dialogEmpleadoSelector) {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
@@ -380,8 +381,8 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            // this.gestionAvisos('error', this.$t('tErrorAlert'),
+            //     this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()

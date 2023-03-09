@@ -40,7 +40,7 @@
           :option.sync="pageOptions"
 
 
-          :loading-text="$t('lLoading')"
+          :loading-text="$t('lNotAvailable')"
           :search="search"
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
@@ -108,7 +108,7 @@
           :option.sync="pageOptions"
 
           :single-select="selection"
-          :loading-text="$t('lLoading')"
+          :loading-text="$t('lNotAvailable')"
           :search="search"
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
