@@ -48,7 +48,7 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
     public int deleteTipoCalculoRentabilidad(Integer idTipoCalculoRentabilidad) throws IntranetException {
         int numeroBorrados;
         try {
-            numeroBorrados = tipoCalculoRentabilidadRepository.removeByIdTipoCalculoRentabilidad(idTipoCalculoRentabilidad);
+            numeroBorrados = tipoCalculoRentabilidadRepository.removeCtTipoCalculoRentabilidadByIdTipoCalculoRent(idTipoCalculoRentabilidad);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -63,7 +63,7 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
 
     @Override
     public CtTipoCalculoRentabilidad getTipoCalculoRentabilidadById(Integer idTipoCalculoRentabilidad) throws IntranetException {
-        return tipoCalculoRentabilidadRepository.findByIdTipoCalculoRentabilidad(idTipoCalculoRentabilidad);
+        return tipoCalculoRentabilidadRepository.findByIdTipoCalculoRent(idTipoCalculoRentabilidad);
     }
 
 

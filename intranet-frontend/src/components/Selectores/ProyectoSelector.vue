@@ -285,7 +285,6 @@ export default {
       this.timer = setTimeout(() => {
         this.retrieveProyectos()
         if(this.$refs.componenteTableSelecable.allElementsSelected){
-          console.log('ha entrado')
           this.getAllElements()
         }
       }, 500)

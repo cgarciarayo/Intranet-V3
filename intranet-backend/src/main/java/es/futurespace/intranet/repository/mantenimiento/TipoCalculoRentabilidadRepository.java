@@ -10,11 +10,11 @@ import javax.transaction.Transactional;
 @Transactional
 public interface TipoCalculoRentabilidadRepository extends JpaRepository<CtTipoCalculoRentabilidad, Integer> {
 
-    CtTipoCalculoRentabilidad findByIdTipoCalculoRentabilidad(Integer idTipoCalculoRentabilidad);
+    CtTipoCalculoRentabilidad findByIdTipoCalculoRent(Integer idTipoCalculoRentabilidad);
 
     CtTipoCalculoRentabilidad findByDescripcion(String descripcion);
 
-    int removeByIdTipoCalculoRentabilidad(Integer idTipoCalculoRentabilidad);
+    int removeCtTipoCalculoRentabilidadByIdTipoCalculoRent(Integer idTipoCalculoRentabilidad);
 
     boolean existsByDescripcion(String descripcion);
 }
