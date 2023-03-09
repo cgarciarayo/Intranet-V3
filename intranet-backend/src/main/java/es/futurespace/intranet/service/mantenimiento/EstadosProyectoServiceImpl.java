@@ -1,28 +1,36 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.swing.text.StyledEditorKit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 @Service
 public class EstadosProyectoServiceImpl implements EstadosProyectoService {
-
     private final AuthenticationFacade principal;
     private final EstadosProyectoRepository estadosProyectoRepository;
+    private final RolesService rolesService;
+
 
     @Autowired
-    public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository, AuthenticationFacade principal) {
+    public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository, AuthenticationFacade principal, RolesService rolesService) {
         this.estadosProyectoRepository = estadosProyectoRepository;
         this.principal = principal;
+        this.rolesService = rolesService;
     }
 
     /**
@@ -33,16 +41,35 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @return la lista de estadosProyecto con status 200 (OK)
      */
     @Override
-    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) {
-        List<CtEstadosProyecto> estados;
-        if(filterActive) {
-            estados = estadosProyectoRepository.findAllEstadosProyectoActivos();
-        } else {
-            estados = estadosProyectoRepository.findAllEstadosNotAdmin();
+    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
+        Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
+        EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
+        Boolean isAdmin= false;
+        for (Integer rol:empleado.getIdRoles()){
+            if(RolesEnum.ROLE_ADMIN.getIdRol()==rol){
+                isAdmin=true;
+                break;
+            }
         }
 
-        return estados;
+        
+        Integer[] ids = new Integer[0];
+        if(!isAdmin){
+            List<EstadosProyectoEnum> estados = new ArrayList<>(EstadosProyectoEnum.ESTADOS_ADMIN);
+            ids = estados.stream()
+                    .map(EstadosProyectoEnum::getIdEstadoProyecto)
+                    .toArray(Integer[]::new);
+        }
+        
+        List<CtEstadosProyecto> result;
+        if(isAdmin) {
+            result = estadosProyectoRepository.findAllEstadosProyectoActivos(ids);
+        } else {
+            result = estadosProyectoRepository.findAllEstadosNotAdmin(ids);
+        }
+        return result;
     }
+
 
     /**
      * Método que devuelve una lista con los estados de proyecto que corresponden a un proyecto activo o a cualquier
