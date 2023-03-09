@@ -70,6 +70,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         return result;
     }
 
+
     /**
      * Método que devuelve una lista con los estados de proyecto que corresponden a un proyecto activo o a cualquier
      * proyecto
