@@ -212,7 +212,6 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public EmpleadosDTO getEmpleadoWithRoles(Integer idCiaEmpleado) throws IntranetException {
-
         //Lista de roles que tiene el empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
         //Proyectos Activos de los que el empleado es RT y RC

@@ -67,7 +67,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         } else {
             result = estadosProyectoRepository.findAllEstadosNotAdmin(ids);
         }
-
         return result;
     }
 
