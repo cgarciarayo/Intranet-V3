@@ -982,6 +982,7 @@ export default {
     this.getDocumentation();
   },
   mounted() {
+    this.getRoles();
     this.getUserLoggedIn()
   }
 };
