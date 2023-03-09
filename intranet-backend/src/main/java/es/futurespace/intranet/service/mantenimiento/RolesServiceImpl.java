@@ -25,8 +25,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_RESP_COMERCIAL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
@@ -204,6 +203,7 @@ public class RolesServiceImpl implements RolesService {
         }
     }
 
+
     /**
      * Método que retorna un objeto EmpleadosDTO con el idCia del empleado y los roles
      *
@@ -213,7 +213,6 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public EmpleadosDTO getEmpleadoWithRoles(Integer idCiaEmpleado) throws IntranetException {
-
         //Lista de roles que tiene el empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
         //Proyectos Activos de los que el empleado es RT y RC
@@ -230,7 +229,10 @@ public class RolesServiceImpl implements RolesService {
                 }
             } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol()) && optionalProyectosRC.isPresent()) {
                 idRoles.add(rol);
+            }else if(rol.equals(ROLE_ADMIN.getIdRol())){
+                idRoles.add(rol);
             }
+
         });
 
         return new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve

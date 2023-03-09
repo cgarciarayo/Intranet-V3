@@ -393,6 +393,13 @@
           </v-row>
         </template>
         <!-- Tabla historial solicitud de vacaciones -->
+
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+          <tooltip-generico
+              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              :tooltipText="getValidators(item)"
+          />
+        </template>
         
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
           <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
@@ -774,7 +781,7 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
+        <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
               placeholder="Porcentaje"
@@ -785,7 +792,7 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadActualFinal="{ item }">
+        <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
               </p>
