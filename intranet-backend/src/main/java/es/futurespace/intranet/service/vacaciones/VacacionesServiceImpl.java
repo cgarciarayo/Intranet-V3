@@ -20,7 +20,6 @@ import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
@@ -103,7 +102,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
-    private final RolesEmpleadoRepository rolesEmpleadoRepository;
     private final EmailService mailService;
 
     @Autowired
@@ -114,7 +112,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
                                  ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 RolesEmpleadoRepository rolesEmpleadoRepository, EmailService mailService) {
+                                 EmailService mailService) {
 
         this.mailService = mailService;
         this.empleadosService = empleadosService;
@@ -130,7 +128,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.consultaAdminVacaciones = consultaAdminVacaciones;
         this.consultaDiasVacacionesPasadas = consultaDiasVacacionesPasadas;
-        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1523,12 +1520,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             } else if (!isEmployeeInProject) {
                 result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
             } else {
-                /*List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(userUidCia);
-                if (rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
-                    result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
-                } else {*/
-                    result = EstadoVacacionesEnum.PENDIENTE_PL;
-               // }
+                result = EstadoVacacionesEnum.PENDIENTE_PL;
             }
         } else {
             if (!fechaFinSolicitud.toLocalDate().isAfter(today)) {

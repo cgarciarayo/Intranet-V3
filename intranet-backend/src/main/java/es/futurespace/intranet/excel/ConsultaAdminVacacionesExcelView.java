@@ -30,6 +30,8 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     private String[] cFechas;
     private String[] cEmpleado;
 
+    private static final String PROYECTOS = "proyectos";
+
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
@@ -58,11 +60,11 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             Cell cell = headerRow.createCell(0);
             cell.setCellValue(noHolidays);
         } else {
-            if (!mapAuxiliar.containsKey("proyectos")) {
-                mapAuxiliar.put("proyectos", null);
+            if (!mapAuxiliar.containsKey(PROYECTOS)) {
+                mapAuxiliar.put(PROYECTOS, null);
             }
             crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"),
-                    (List<String>) mapAuxiliar.get("proyectos"));
+                    (List<String>) mapAuxiliar.get(PROYECTOS));
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
                 iHeader = 5;

@@ -39,18 +39,6 @@ public class ApiConstants {
      */
     public static final String ORIGIN_VIEW = PATH + "{originView}";
 
-    /////////////////////////////APP CONTROLLER///////////////////////////////
-
-    /**
-     * The constant APPCONTROLLER_PATH.
-     */
-    public static final String APPCONTROLLER_PATH = PATH + "app";
-
-    /**
-     * The constant APPCONTROLLER_OBTERNERVERSION_PATH.
-     */
-    public static final String APPCONTROLLER_OBTENERVERSION_PATH = PATH + "getVersion";
-
     /////////////////////////////COMUNICACION CONTROLLER///////////////////////////////
 
     /**
