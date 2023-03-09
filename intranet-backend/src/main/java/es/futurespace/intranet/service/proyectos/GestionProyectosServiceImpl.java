@@ -120,7 +120,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
             SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
-        setProjectFinalState();
+//        setProjectFinalState();
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 

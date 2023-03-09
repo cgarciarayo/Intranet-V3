@@ -391,8 +391,9 @@ public enum ErroresEnum {
     COMPANY_COUNTRY_NULL("1918", "Company country is null"),
     COMPANY_REGION_NULL("1919", "Company region is null"),
 
-
-
+    //Rentabilidad 2 (1926 - 1999)
+    RENTABILITY_CALCULATION_TYPE_NOT_FOUND("1926", "Rentability calculation type not found"),
+    RENTABILITY_CALCULATION_TYPE_ALREADY_EXISTS("1926", "Rentability calculation type already exists"),
 
 
 

@@ -101,7 +101,7 @@
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">  
+      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.wekan")
         }}</v-list-item-title>
@@ -134,7 +134,7 @@
         }}</v-list-item-title>
       </template>
       <!-- Asesoria Madrid -->
-      <v-list-item @click="linkToDocument('Asesoria')" target="_blank"> 
+      <v-list-item @click="linkToDocument('Asesoria')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.advisory")
         }}</v-list-item-title>
@@ -982,6 +982,7 @@ export default {
     this.getDocumentation();
   },
   mounted() {
+    this.getRoles();
     this.getUserLoggedIn()
   }
 };
