@@ -24,6 +24,8 @@ public interface VacacionesService {
     List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
     List<ValidacionesVacacionesDTO> getUserVacationPeriodsEstado(Integer idCiaEmpleado,Integer idEstadoVacaciones) throws IntranetException;
 
+    List<ValidacionesVacacionesDTO> getVacacionesValidadasEmpleado() throws IntranetException;
+
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones
     VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
     //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
