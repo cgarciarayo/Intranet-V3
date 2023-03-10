@@ -34,6 +34,7 @@
                          :flag-kick-off-date="true"
     ></componente-cabecera>
     <componente-tabla-paginacion-back
+        ref="componenteTabla"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
@@ -133,8 +134,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     addItem() {
       this.$router.push('/intranet/gestionProyectos/proyecto/');
@@ -155,8 +157,6 @@ export default {
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
 
-      console.log(this.clientesSelectedFilter)
-      
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
@@ -206,9 +206,12 @@ export default {
                 this.filteredElements = true;
               }
               this.loadingData = false
+              console.log(response.data)
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
+              this.optionsTable.page = response.data.number + 1
+              this.$refs.componenteTabla.pageOptions.page = this.optionsTable.page
             })
             .catch((error) => {
               this.waitingForProjects=false
@@ -285,7 +288,7 @@ export default {
     },
     exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
                   status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
-
+        console.log(status)
         this.sorting()
         let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
         optionsAux.page = optionsAux.page-1
@@ -339,6 +342,7 @@ export default {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
             this.estadosProyecto = response.data
+
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),
@@ -348,7 +352,7 @@ export default {
 
     toggleFilterCheckbox() {
       this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
-      this.estadosSelected = []
+      //this.estadosSelected = []
       this.getEstadosProyecto()
     },
 
@@ -373,7 +377,15 @@ export default {
       this.filterOferta= this.$refs.componenteCabecera.filterOferta
       this.filterPedido= this.$refs.componenteCabecera.filterPedido
     },
+    comprobarCheckbox(){
+      if(this.filterActive===false){
+        this.estadosSelected=[]
+      }else{
+        this.estadosSelected=this.$refs.componenteCabecera.estadosSelected
+      }
+    },
     clickSearchButton(){
+      this.comprobarCheckbox()
       this.getDataChild()
       this.toggleFilterCheckbox()
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
@@ -423,6 +435,3 @@ export default {
 }
 </script>
 
-<style>
-
-</style>

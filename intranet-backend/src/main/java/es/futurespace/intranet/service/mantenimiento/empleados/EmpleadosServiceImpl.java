@@ -10,7 +10,9 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -65,6 +67,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     private final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
+    private final ValidadoresRepository validadoresRepository;
+
+    private final EquiposTrabajoRepository equiposTrabajoRepository;
+
     private final GestionTarjetasService gestionTarjetasService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
@@ -72,7 +78,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -82,6 +88,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.proyectoService = proyectoService;
         this.proyectoRepository = proyectoRepository;
         this.calendarioVacacionesRepository = calendarioVacacionesRepository;
+        this.validadoresRepository = validadoresRepository;
+        this.equiposTrabajoRepository = equiposTrabajoRepository;
     }
 
     /**
@@ -886,11 +894,17 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays, int consumedPresentDays, Integer pendingPresentDays, int consumedOverexertionDays, Integer pendingOverexertionDays, Integer totalDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        int newPastDays = pendingPastDays + consumedPastDays;
-        int newPresentDays = pendingPresentDays + consumedPresentDays;
-        int newOverexertionDays = pendingOverexertionDays + consumedOverexertionDays;
+        int newPastDays = pendingPastDays - consumedPastDays;
+        int newPresentDays = pendingPresentDays - consumedPresentDays;
+        int newOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
 
-        if (newPastDays < 0 || newPastDays > totalDays || newPresentDays < 0 || newPresentDays > totalDays || newOverexertionDays < 0 || newOverexertionDays > totalDays || (newPastDays + newPresentDays + newOverexertionDays) > totalDays) {
+        if (newPastDays < 0
+                || newPastDays > totalDays
+                || newPresentDays < 0
+                || newPresentDays > totalDays
+                || newOverexertionDays < 0
+                || newOverexertionDays > totalDays
+                || (newPastDays + newPresentDays + newOverexertionDays) > totalDays) {
             log.error(LogConstants.LOG_CALCULE_VD, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
         }
@@ -977,13 +991,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             emEmpleados = this.getEmpleadosPorManager(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
-            if (emEmpleados.getContent().isEmpty()) {
+            if (emEmpleados.getContent().isEmpty() && userTextFilter.isEmpty()) {
                 throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
             }
 
             //Rol de Validador
         } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.VALIDADOR))) {
-            emEmpleados = this.getEmpleadosPorValidador(userTextFilter, page, activos);
+            emEmpleados = this.getEmpleadosPorValidador(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
             //Rol de Resp comercial
         } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.RC)) {
@@ -1016,7 +1030,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             emEmpleados = this.getEmpleadosPorAdmin(userTextFilter, page, activos);
         }
 
-        if (emEmpleados != null) {
+        if (emEmpleados.getContent().size() != 0) {
             return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
         } else {
             throw new IntranetException(ErroresEnum.THERE_ARE_NOT_EMPLOYEES);
@@ -1079,19 +1093,21 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return emEmpleados;
     }
 
-    public Page<EmEmpleados> getEmpleadosPorValidador(String userTextFilter, Pageable page, boolean activos) {
+    public Page<EmEmpleados> getEmpleadosPorValidador(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
         Page<EmEmpleados> emEmpleados;
+        List<Integer> proyectosComoValidador = validadoresRepository.findProjectsByValidador(idCiaEmpleadoLogueado);
+        List<Integer> idCiaEmpleadosEnEquipoDeTrabajo = equiposTrabajoRepository.getEmpleadosByIdProyectos(proyectosComoValidador);
         if (activos) {
             if (userTextFilter.isEmpty()) {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
+                emEmpleados = empleadosRepository.getEmpleadosActivosByIdCiaList(page, idCiaEmpleadosEnEquipoDeTrabajo);
             } else {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoByIdCiaList(page, userTextFilter, idCiaEmpleadosEnEquipoDeTrabajo);
             }
         } else {
             if (userTextFilter.isEmpty()) {
-                emEmpleados = empleadosRepository.getEmpleadosValidadores(page);
+                emEmpleados = empleadosRepository.getEmpleadosByIdCiaList(page, idCiaEmpleadosEnEquipoDeTrabajo);
             } else {
-                emEmpleados = empleadosRepository.getEmpleadosValidadoresByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoByIdCiaList(page, userTextFilter, idCiaEmpleadosEnEquipoDeTrabajo);
             }
         }
         return emEmpleados;

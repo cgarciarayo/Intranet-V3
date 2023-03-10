@@ -1,12 +1,13 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -28,14 +29,16 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     }
 
     @Override
-    public void updateUltimaFecha(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
+    public void updateUltimaFecha(String username) throws IntranetException {
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         emDatosSesionRepository.actualizarUltimaFechaAutenticacion(idCiaEmpleado);
     }
 
     @Override
-    public boolean primeraIncorporacion(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
+    public boolean primeraIncorporacion(String username) throws IntranetException {
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
             emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
             return true;
@@ -50,37 +53,31 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
      * @param username
      */
     @Override
-    public boolean updateInicioSesionFallidos(String username) {
-        try {
-            Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-            Integer numeroIniciosFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
-            Integer habilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
-            Date fechaDesbloqueo = null;
+    public boolean updateInicioSesionFallidos(String username) throws IntranetException {
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
-            if (numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
+        Integer numeroIniciosFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
+        Integer habilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
+        Date fechaDesbloqueo = null;
 
-            if (numeroIniciosFallidos <= Constants.INICIOS_FALLIDOS_PERMITIDOS && habilitada == Constants.CUENTA_HABILITADA) {
-                numeroIniciosFallidos++;
-                emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
-                log.error(LogConstants.LOG_ERROR_INICIO_FALLIDO, numeroIniciosFallidos);
-            }
-            if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_HABILITADA) {
-                fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
-                emDatosSesionRepository.actualizarFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
-                emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
-                log.error(LogConstants.LOG_ERROR_BLOQUEO_CUENTA, username, fechaDesbloqueo);
+        if (numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
 
-            } else if (numeroIniciosFallidos >= (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_DESHABILITADA) {
-                numeroIniciosFallidos++;
-                emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
-                log.error(LogConstants.LOG_ERROR_CONTADOR_FALLOS, username, numeroIniciosFallidos);
-            }
-        } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-            log.error(LogConstants.LOG_ERROR_USER_NOT_EXIST, username, indexOutOfBoundsException.getMessage());
-            return false;
-        } catch (BadCredentialsException badCredentialsException) {
-            log.error(LogConstants.LOG_ERROR_CRED_FALLO);
-            return false;
+        if (numeroIniciosFallidos <= Constants.INICIOS_FALLIDOS_PERMITIDOS && habilitada != null && habilitada == Constants.CUENTA_HABILITADA) {
+            numeroIniciosFallidos++;
+            emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
+            log.error(LogConstants.LOG_ERROR_INICIO_FALLIDO, username, numeroIniciosFallidos);
+        }
+        if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada != null && habilitada == Constants.CUENTA_HABILITADA) {
+            fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
+            emDatosSesionRepository.actualizarFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
+            emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
+            log.error(LogConstants.LOG_ERROR_BLOQUEO_CUENTA, username, username, fechaDesbloqueo);
+
+        } else if (numeroIniciosFallidos >= (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada != null && habilitada == Constants.CUENTA_DESHABILITADA) {
+            numeroIniciosFallidos++;
+            emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
+            log.error(LogConstants.LOG_ERROR_CONTADOR_FALLOS, username, username, numeroIniciosFallidos);
         }
         return true;
     }
@@ -92,17 +89,17 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
      * @param username Nombre de usuario
      */
     @Override
-    public boolean desbloqueaCuentaByUsername(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
+    public boolean desbloqueaCuentaByUsername(String username) throws IntranetException {
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         Integer cuentaHabilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
         Date fechaDesbloqueo = emDatosSesionRepository.obtenerFechaDesbloqueo(idCiaEmpleado);
 
-        if (fechaDesbloqueo != null && cuentaHabilitada == Constants.CUENTA_DESHABILITADA && idCiaEmpleado != null
-                && fechaDesbloqueo.before(new Date(System.currentTimeMillis()))) {
+        if (fechaDesbloqueo != null && cuentaHabilitada == Constants.CUENTA_DESHABILITADA && fechaDesbloqueo.before(new Date(System.currentTimeMillis()))) {
             // Inicio de sesion correcto con la cuenta bloqueada posterior a la fecha de desbloqueo
             emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
             emDatosSesionRepository.actualizarInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
-            log.info(LogConstants.LOG_INFO_CUENTA, username);
+            log.info(LogConstants.LOG_INFO_CUENTA, username, username);
             return true;
         } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
             // Inicio de sesion correcto con la cuenta desbloqueada

@@ -26,6 +26,15 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
     List<PrValidadores> findActiveValidadoresByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
     /**
+     * Método para todos los proyectos a los que está asociado un validador
+     *
+     * @param idCiaEmpleado idCia del empleado validador
+     * @return la lista de proyectos a las que está asignado.
+     */
+    @Query("SELECT v.idProyecto FROM PrValidadores v WHERE v.idCiaEmpleado = :idCiaEmpleado")
+    List<Integer> findProjectsByValidador(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
      * Método para dar de baja a un validador activo de un proyecto, solo tiene efecto si tiene la fechaFin a null
      *
      * @param idProyecto    id del proyecto en cuestión
@@ -36,5 +45,7 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
             "v.idCiaEmpleado = :idCiaEmpleado AND ISNULL(v.fechaFin)", nativeQuery = true)
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
 
 }

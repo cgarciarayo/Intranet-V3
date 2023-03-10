@@ -48,7 +48,6 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
                                                                @RequestParam(value = "userTextFilter", required = false,
@@ -71,7 +70,6 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() throws IntranetException {
@@ -88,7 +86,6 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() throws IntranetException {
@@ -111,7 +108,6 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(

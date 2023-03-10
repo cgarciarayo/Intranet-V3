@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="componenteTabla">
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -71,14 +71,26 @@
 
       <!-- Cabecera para el input de búsqueda por estado -->
       <v-card-title v-if="flagSearchByState && historial" >
-        <v-text-field class="text-field-class"
-                      outlined v-model="search"
-                      append-icon="mdi-magnify"
-                      :label="$t('ttSearchByState')"
-                      single-line
-                      hide-details
-        >
-        </v-text-field>
+
+       <v-row cols="12" sm="3">
+        <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="selectEstadoVacaciones"
+              :items="itemsEstadoVacaciones"
+
+              item-text="estado"
+              :label="$t('lState')"
+              clearable
+              @click:clear="selectEstadoVacaciones = ''"
+              >
+            </v-autocomplete>
+            <v-btn v-if="searchFunction"
+                  class="mb-4 ml-3" right
+                  color="primary"
+                  @click="find">{{ $t('bSearch') }}
+              </v-btn>
+          </v-row>
 
       </v-card-title>
 
@@ -381,6 +393,13 @@
           </v-row>
         </template>
         <!-- Tabla historial solicitud de vacaciones -->
+
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+          <tooltip-generico
+              :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
+              :tooltipText="getValidators(item)"
+          />
+        </template>
         
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
           <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
@@ -762,7 +781,7 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
+        <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
               placeholder="Porcentaje"
@@ -773,7 +792,7 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <template v-slot:item.rentabilidadActualFinal="{ item }">
+        <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
               </p>
@@ -1459,6 +1478,7 @@
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipGenerico from '../components/ui/TooltipGenerico.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -1468,6 +1488,7 @@ export default {
   name: "ComponenteTabla",
   components: {
     TooltipTabla,
+    TooltipGenerico,
     Badge,
     dialogAvisos,
     infoProyectosImputacionActividad
@@ -1497,6 +1518,8 @@ export default {
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
     flagHistorialSolicitudesVacaciones:{type:Boolean},
+    itemsEstadoVacaciones:{type:Array},
+    searchFunction:{type:Function},
     flagSearchByState:{type:Boolean},
     callCheck:{type:Function},
     flagEmpleadoData:{Type:Boolean},
@@ -1570,6 +1593,8 @@ export default {
 
       dataSearched:'',
 
+      //Estado de vacaciones:
+      selectEstadoVacaciones:'',
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1619,6 +1644,18 @@ export default {
     }
   },
   methods:{
+    getValidators(item) {
+      switch(item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
+        case 10:
+        case 13:
+          return item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')
+        case 11:
+        case 14:
+          return item.solicitudesVacaciones.empleado.nombreCompletoManager
+        default:
+          return null
+      }
+    },
     getIcon(id){
       switch (id){
         case 0:
@@ -1765,7 +1802,6 @@ export default {
      * Metodo que cambia el estado de la alarma en la BBDD
      */
     changeEstado(item) {
-      console.log('ha entrado')
       alarmaService
           .updateAlarma(item)
           .then(() => {
@@ -1913,6 +1949,10 @@ export default {
     actualizarEstados(item){
       this.$emit('actualizarEstados', item)
     },
+    find(){
+        this.searchFunction()
+    },
+
   },
   computed:{
     searchData:{

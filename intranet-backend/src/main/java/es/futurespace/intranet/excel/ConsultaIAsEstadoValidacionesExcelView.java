@@ -156,7 +156,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     for (PeriodoDTO periodo : periodos) {
                         Cell cellEstadoPeriodo = row.createCell(iColumn++);
                         cellEstadoPeriodo.setCellValue(periodo.getEstado().equals(Constants.VALIDADA_STR) ? periodo.getEstado() : LANGUAGE_FILE.getString("lPending"));
-                        cellEstadoPeriodo.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : PENDIENTE, workbook));
+                        cellEstadoPeriodo.setCellStyle(setBackgroundStyle(periodo.getEstado().equals(Constants.VALIDADA_STR) ? periodo.getEstado() : PENDIENTE, workbook));
                     }
                 }
 
@@ -235,8 +235,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
                     for (PeriodoDTO periodo : periodos) {
                         Cell cellEstadoPro = row.createCell(iColumn++);
-                        cellEstadoPro.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : LANGUAGE_FILE.getString("lPending"));
-                        cellEstadoPro.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : PENDIENTE, workbook));
+                        cellEstadoPro.setCellValue(periodo.getEstado().equals(Constants.VALIDADA_STR) ? periodo.getEstado() : LANGUAGE_FILE.getString("lPending"));
+                        cellEstadoPro.setCellStyle(setBackgroundStyle(periodo.getEstado().equals(Constants.VALIDADA_STR) ? periodo.getEstado() : PENDIENTE, workbook));
 
                     }
 

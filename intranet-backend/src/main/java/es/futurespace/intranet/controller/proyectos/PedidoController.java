@@ -6,7 +6,6 @@ import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -18,7 +17,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -54,7 +52,6 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -73,7 +70,6 @@ public class PedidoController {
      * @return ResponseEntity con status 200 (OK) y body con la lista de pedidos
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERTODOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) throws IntranetException {
@@ -271,6 +267,30 @@ public class PedidoController {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+    /**
+     * PUT /activarPedido: Pone fechaBaja a un pedido determinado
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido activado,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTIVAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> activarPedido(@RequestParam("idPedido") Integer idPedido) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
+            pedidosProyectoService.activarPedido(idPedido, userLoggedIn);
+            return new ResponseEntity<>(idPedido, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
+
 
     /**
      * GET /getPedidovacio:  devuelve un pedido vacio

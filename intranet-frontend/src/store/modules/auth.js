@@ -7,7 +7,6 @@ import {
     CLEAR_TOKEN,
     CLEAR_USER,
     REFRESH_TOKEN,
-    REFRESH_TOKEN_NEW,
     SET_ERROR
 } from '@/store/actions/auth'
 import {authService} from '@/services/auth.service'
@@ -126,35 +125,6 @@ const actions = {
     [SET_ERROR]({commit}, data) {
         commit(AUTH_ERROR, data)
     },
-    [REFRESH_TOKEN]({commit}, token) {
-        state.token = state.refreshToken
-        return new Promise((resolve, reject) => {
-            commit(AUTH_ERROR, null);
-            // authService.refreshToken()
-            //     .then((response) => {
-            //         //Session storage update
-            //         sessionStorage.setItem('refreshToken', response.data.refreshtoken)
-            //         sessionStorage.setItem('token', response.data.Authorization)
-            //
-            //         //State update
-            //         state.refreshToken = response.data.refreshtoken
-            //         state.token = response.data.Authorization
-            //
-            //         //commit(REFRESH_TOKEN_NEW, token);
-            //         resolve(response);
-            //         // and move to the home view
-            //         //router.push('/intranet/inicio').then();
-            //     })
-            //     .catch(error => {
-            //         commit(AUTH_ERROR, error.response.data.error)
-            //         sessionStorage.removeItem('token')
-            //         sessionStorage.removeItem('refreshToken')
-            //         sessionStorage.removeItem('user')
-            //         reject(error)
-            //     })
-        })
-    },
-
 }
 
 const mutations = {
@@ -165,19 +135,14 @@ const mutations = {
     // updates the token state
     [AUTH_SUCCESS]: (state, data) => {
         state.token = sessionStorage.getItem('token')
-        state.refreshToken = sessionStorage.getItem('refreshToken')
         state.username = data.username
         state.user = sessionStorage.getItem('user')
     },
     // refreshes the token with a new one
-    [REFRESH_TOKEN_NEW]: (state, token) => {
+    [REFRESH_TOKEN]: (state, token) => {
         // update the token stored in the state
         state.token = token
-        // take the token from the local storage
-        const tokenData = JSON.parse(sessionStorage.getItem('refreshToken') || '{}')
-        // update the token in the local storage
-        tokenData.token = token
-        sessionStorage.removeItem('refreshToken')
+        sessionStorage.setItem('token', token)
     },
     //updates the expiredSessionDialog
     activateSesionDialog(state, value){

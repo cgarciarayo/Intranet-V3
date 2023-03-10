@@ -58,7 +58,6 @@ public class SectoresController {
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el usuario loggeado es null
      */
-    //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
     @GetMapping(value = ApiConstants.SECTORESCONTROLLER_OBTENERSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> getSector(@PathVariable Integer idSector) throws IntranetException {

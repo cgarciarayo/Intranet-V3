@@ -39,18 +39,6 @@ public class ApiConstants {
      */
     public static final String ORIGIN_VIEW = PATH + "{originView}";
 
-    /////////////////////////////APP CONTROLLER///////////////////////////////
-
-    /**
-     * The constant APPCONTROLLER_PATH.
-     */
-    public static final String APPCONTROLLER_PATH = PATH + "app";
-
-    /**
-     * The constant APPCONTROLLER_OBTERNERVERSION_PATH.
-     */
-    public static final String APPCONTROLLER_OBTENERVERSION_PATH = PATH + "getVersion";
-
     /////////////////////////////COMUNICACION CONTROLLER///////////////////////////////
 
     /**
@@ -131,7 +119,7 @@ public class ApiConstants {
     /**
      * The constant FICHAJESCONTROLLER_FICHAJEONLINE_PATH.
      */
-    public static final String FICHAJESCONTROLLER_FICHAJEONLINE_PATH = PATH + "fichajeOnline";
+    public static final String FICHAJESCONTROLLER_FICHAJEONLINE_PATH = PATH + "fichajesOnline";
 
     /**
      * The constant FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH.
@@ -383,6 +371,11 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH = PATH + "validarImputacion";
 
     /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH = PATH + "emptyIa";
+
+    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH = PATH + "empleadosSinImputacion";
@@ -443,6 +436,11 @@ public class ApiConstants {
      * The constant OFERTASCONTROLLER_OBTENERVACIAS_PATH.
      */
     public static final String OFERTASCONTROLLER_OBTENERVACIAS_PATH = PATH + "getOfertaVacia";
+
+    /**
+     * The constant OFERTASCONTROLLER_ACTIVAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_ACTIVAR_PATH = PATH + "activarOferta";
 
     /**
      * The constant OFERTASCONTROLLER_GUARDAR_PATH.
@@ -515,6 +513,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_PATH.
      */
     public static final String VACACIONESCONTROLLER_SOLICITUD_PATH = PATH + "solicitud";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_ESTADOS_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_SOLICITUDES_PATH = PATH + "solicitudes";
 
     /**
      * The constant VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH.
@@ -572,6 +574,11 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
+
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO =  PATH + "vacacionesEmpleadoValidadas";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
@@ -715,6 +722,11 @@ public class ApiConstants {
      * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
      */
     public static final String PEDIDOCONTROLLER_ACTUALIZAR_PATH = PATH + "editarPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTIVAR_PATH = PATH + "activarPedido";
 
     /**
      * The constant PEDIDOCONTROLLER_OBTENERVACIO_PATH.

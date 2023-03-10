@@ -1,6 +1,8 @@
 package es.futurespace.intranet.utils;
 
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -45,6 +47,22 @@ public class DateUtil {
         c.setTime(fecha);
         c.add(Calendar.DATE, dias);
         return new Date(c.getTimeInMillis());
+    }
+
+    /**
+     * Validar que la fecha de inicio no sea posterior a la fecha fin.
+     *
+     * @param fechaInicio the fechaInicio
+     * @param fechaFin the fechaFin
+     * @throws IntranetException the intranet exception
+     */
+    public static void validarInicioAnteriorFin(Date fechaInicio, Date fechaFin) throws IntranetException {
+        // Comprueba que la fecha de inicio es menor a la fecha final
+        if (fechaInicio.after(fechaFin)) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
+                    LogConstants.LOG_FECHA_INICIO + fechaInicio +
+                    LogConstants.LOG_FECHA_FIN + fechaFin.toString());
+        }
     }
 
 }

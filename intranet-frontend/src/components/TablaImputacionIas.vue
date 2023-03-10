@@ -419,7 +419,8 @@ export default {
 
       imputaciones: [],
       infoHelp: false, //Modal para v-dialog con la información,
-      actividadDesarrollo: null
+      actividadDesarrollo: null,
+      diasAuxiliar: [],
     }
   },
   computed: {
@@ -577,10 +578,11 @@ export default {
                 result.data.proyecto.activities = this.proyectoOriginal.activities
                 result.data.proyecto.actividad = item.actividad;
                 result.data.proyecto.idEstado = 2;
+                this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
                 this.rows.splice(
                     this.rows.indexOf(item),
                     1,
-                    this.addDefaultDayTime(result.data.proyecto, true, true)
+                    this.addDefaultDayTime(result.data.proyecto, false, true)
                 )
               } else {
                 result.data.proyecto.idEstado = 2
@@ -605,10 +607,11 @@ export default {
 
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
+        this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
         this.rows.splice(
             this.rows.indexOf(item),
             1,
-            this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
+            this.addDefaultDayTime({...this.proyectoOriginal}, false, true)
         );
 
       } else {
@@ -634,10 +637,12 @@ export default {
                   result.data.proyecto.activities = this.proyectoOriginal.activities
                   result.data.proyecto.idEstado = 2;
 
+                  this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
+
                   this.rows.splice(
                       this.rows.indexOf(item),
                       1,
-                      this.addDefaultDayTime(result.data.proyecto, true, true)
+                      this.addDefaultDayTime(result.data.proyecto, false, true)
                   );
                 } else {
                   result.data.proyecto.idEstado = 2
@@ -753,7 +758,6 @@ export default {
       return disabled
     },
     sumaFila(item) {
-
       item.sumaFila = (
           parseFloat((item.L.hora).toString().replace(",", ".")) + parseFloat((item.M.hora).toString().replace(",", ".")) +
           parseFloat((item.X.hora).toString().replace(",", ".")) + parseFloat((item.J.hora).toString().replace(",", ".")) +
@@ -945,6 +949,7 @@ export default {
           : ''
     },
     addDefaultDayTime(item, horasDefault, actual) {
+
       let diaSemanal = []
       let fechas = []
       let dias = {
@@ -978,22 +983,10 @@ export default {
         }
       }
 
-      if (!horasDefault) {
-        dias.L.hora = Number(diaSemanal[0].hora).toString().replace(".", ",")
-        dias.M.hora = Number(diaSemanal[1].hora).toString().replace(".", ",")
-        dias.X.hora = Number(diaSemanal[2].hora).toString().replace(".", ",")
-        dias.J.hora = Number(diaSemanal[3].hora).toString().replace(".", ",")
-        dias.V.hora = Number(diaSemanal[4].hora).toString().replace(".", ",")
-        dias.S.hora = Number(diaSemanal[5].hora).toString().replace(".", ",")
-        dias.D.hora = Number(diaSemanal[6].hora).toString().replace(".", ",")
 
-        dias.L.tipoJornada = diaSemanal[0].tipoJornada
-        dias.M.tipoJornada = diaSemanal[1].tipoJornada
-        dias.X.tipoJornada = diaSemanal[2].tipoJornada
-        dias.J.tipoJornada = diaSemanal[3].tipoJornada
-        dias.V.tipoJornada = diaSemanal[4].tipoJornada
-        dias.S.tipoJornada = diaSemanal[5].tipoJornada
-        dias.D.tipoJornada = diaSemanal[6].tipoJornada
+      if (!horasDefault) {
+
+        dias = this.diasAuxiliar
 
       } else {
         dias.L.hora = 0
@@ -1018,6 +1011,7 @@ export default {
       dias.sumaFila = this.sumaFila(item.dias)
       item.dias = dias
       item.dias = [item.dias]
+
 
       return item
     },

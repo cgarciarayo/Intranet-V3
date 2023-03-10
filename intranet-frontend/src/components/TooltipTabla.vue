@@ -2,7 +2,7 @@
     <v-tooltip
         bottom
         open-delay="200"
-        close-dealy="200"
+        close-delay="200"
         content-class="custom-tooltip"
         :disabled="tooltipText && tooltipText.length < textMaxLength"
     >

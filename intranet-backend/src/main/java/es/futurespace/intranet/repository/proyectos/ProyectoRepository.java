@@ -151,7 +151,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      *
      * @return lista con los proyectos activos
      */
-    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
     List<PrProyectos> getAllActiveProjects();
 
     /**

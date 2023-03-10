@@ -89,7 +89,6 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIAPorSemana(@RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
@@ -369,9 +368,6 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
-            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQuery(@PathVariable String originView,
@@ -524,7 +520,6 @@ public class ImputacionesActividadController {
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsManagers una lista con los ids de los managers
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONESMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
                                                                       @RequestParam Date fechaFin,
@@ -545,7 +540,6 @@ public class ImputacionesActividadController {
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsRT       una lista con los ids de los responsables técnicos
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
                                                            @RequestParam Date fechaFin,
@@ -558,7 +552,6 @@ public class ImputacionesActividadController {
     /**
      * Consulta IAs empleado con estado
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERCONSULTAIASEMPLEADOSESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
@@ -712,5 +705,12 @@ public class ImputacionesActividadController {
             log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         }
+    }
+
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> createEmptyIa()
+            throws IntranetException {
+        iaPeriodoImputacionesService.createIaVacia();
+        return ResponseEntity.ok().build();
     }
 }

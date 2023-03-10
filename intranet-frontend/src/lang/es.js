@@ -146,6 +146,7 @@ const messages = {
     lEmailSent: 'Email Enviado Correctamente',
     lEmailTemplate: 'Plantilla del E-mail',
     lEmployees: 'Empleados',
+    lEmployeesLoading :'Cargando empleados...',
     lEmployee: 'Empleado',
     lGuests: 'Invitados',
     lEmployeeCompleteName: 'Nombre Completo Empleado',
@@ -353,6 +354,7 @@ const messages = {
     lPeriodAllocationIs: 'El periodo a validar es',
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
+    lProjectsLoading: 'Cargando proyectos...',
     lPerformingSearch: 'Realizando búsqueda',
     lPerformingOperation: 'Realizando operación',
     lTypeProject: 'Tipo de proyecto',
@@ -631,6 +633,8 @@ const messages = {
     tLargoPlazo: 'Administración IAs a Largo Plazo',
     tLackOfIAWarning: 'Avisar de falta de imputación',
     tLackOfData2FillIn: 'Faltan datos por rellenar',
+    tLackOfData3FillIn: 'Compruebe el flujo de Proyectos',
+    tLackOfData3CreateAProject: 'Por favor, compruebe que el cambio de estado es válido según el estado actual y la documentación aportada para el mismo.',
     tLackOfData2CreateAProject: 'Los datos introducidos no son suficientes para guardar el proyecto. Revise los datos del proyecto y los responsables del mismo.',
     tLegendProfitabilityProject: 'Leyenda de la Rentabilidad de un proyecto',
     tListRequests: 'Listado solicitudes',
@@ -1209,7 +1213,7 @@ const messages = {
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
-    e1201: 'El número de días solicitados excede el número de días de vacaciones disponibles',
+    e1201: 'Ha habido un error en el flujo de la solicitud. Informe a administración del problema.',
     e1203: 'El número de días solicitados no corresponde con el número de días consumidos',
     e1204: 'Hay algún campo nulo en la solicitud',
     e1205: 'El estado de la solicitud es inválido para esta operación',

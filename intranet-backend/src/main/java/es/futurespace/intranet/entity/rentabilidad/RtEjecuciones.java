@@ -50,4 +50,15 @@ public class RtEjecuciones {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
+
+    /**
+     * Metodo creado para que en caso de que sea nulo devuelva 0 el valor
+     * @return valor
+     */
+    public Double getValor(){
+        if(this.valor == null){
+            return Double.valueOf(0);
+        }
+        return this.valor;
+    }
 }

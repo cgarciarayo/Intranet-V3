@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -43,7 +44,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.ERROR_GETTING_PAGINATION_DATA;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.ERROR_PARSING_DATES_OF_FILTERS;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
@@ -95,25 +97,16 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return - Un objeto Page con los elementos a mostrar en la lista
      * @throws IntranetException - Si salta un error en los métodos privados
      */
-    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
-            throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            if (solicitudListaProyectosDTO.getPageable() == null) {
-                log.error(LogConstants.LOG_GETGETSTIONPROYECTOS, userLoggedIn);
-                throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
-            }
-            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
 
-            return this.createGestionProyectosDTO(proyectos);
-        } catch (IntranetException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
+        if (solicitudListaProyectosDTO.getPageable() == null) {
+            throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
+        Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
 
+        return this.createGestionProyectosDTO(proyectos);
     }
+
 
     /**
      * Este método del servicio obtiene de la base de datos la lista de proyectos para el Panel de gestión de proyectos.
@@ -127,6 +120,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
             SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
+//        setProjectFinalState();
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -144,7 +138,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
                     "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
-                    "p.idEstadoProyecto=ep.idEstadoProyecto ");
+                    "p.idEstadoProyecto=ep.idEstadoProyecto");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
@@ -164,6 +158,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
@@ -246,6 +241,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             List<PrProyectos> data = query.getResultList();
 
             for (PrProyectos proyecto : data) {
+                proyecto.getIdEstadoProyecto();
                 proyecto.setProyectoPadre(null);
                 ClClientes cliente = new ClClientes();
                 cliente.setIdCliente(proyecto.getCliente().getIdCliente());
@@ -651,7 +647,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
-                " idProyecto IN (SELECT idProyecto from PR_OFERTAS as o group by idProyecto having count(*) > 0) ");
+                " idProyecto IN (SELECT idProyecto from PR_OFERTAS as o WHERE o.fechaBaja IS NULL group by idProyecto having count(*) > 0) ");
 
         return false;
     }
@@ -680,7 +676,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
-                " idProyecto IN (SELECT idProyecto from PR_PEDIDOS as pe group by idProyecto having count(*) > 0) ");
+                " idProyecto IN (SELECT idProyecto from PR_PEDIDOS as pe WHERE pe.fechaBaja IS NULL group by idProyecto having count(*) > 0 )");
 
         return false;
     }
@@ -785,6 +781,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
+
         for (PrProyectos proyecto : listaProyectos) {
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
         }
@@ -1101,9 +1098,24 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         /**
          * Se evaluará por roles y por procedencia de la petición para saber a qué query llamar
          */
-        try {
-            //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
-            if (listRoles.contains(ROLE_ADMIN.getNombre()) && (originView.equals("semanalIA") || originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))) {
+        //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
+        if (listRoles.contains(ROLE_ADMIN.getNombre()) && (originView.equals("semanalIA") || originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))) {
+            if (activos) {
+                if (!userTextFilter.isEmpty()) {
+                    projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
+                } else {
+                    projects = proyectoRepository.findActiveProjectsSelector(page);
+                }
+            } else {
+                if (!userTextFilter.isEmpty()) {
+                    projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
+                } else {
+                    projects = proyectoRepository.findAllProjectsSelector(page);
+                }
+            }
+        } else {
+            if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
+
                 if (activos) {
                     if (!userTextFilter.isEmpty()) {
                         projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
@@ -1117,102 +1129,102 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         projects = proyectoRepository.findAllProjectsSelector(page);
                     }
                 }
+
+            }
+            //Entra desde una de RT y además tiene rol de RT
+            else if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
+                    listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
+
+                if (activos) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsSelectorByRT(page, idCiaEmpleado);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                    } else {
+                        projects = proyectoRepository.findAllProjectsSelectorByRT(page, idCiaEmpleado);
+                    }
+                }
+
+            } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
+                    && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
+
+                if (activos) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsSelectorByRC(page, idCiaEmpleado);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                    } else {
+                        projects = proyectoRepository.findAllProjectsSelectorByRC(page, idCiaEmpleado);
+                    }
+                }
+
+            } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
+
+                if (activos) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsByValidador(page, idCiaEmpleado);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findAllProjectsByValidador(page, idCiaEmpleado);
+                    }
+                }
+
             } else {
-                if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
-
-                    if (activos) {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findActiveProjectsSelector(page);
-                        }
+                //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
+                if (activos) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
                     } else {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findAllProjectsSelector(page);
-                        }
+                        projects = proyectoRepository.findActiveProjectsSelector(page);
                     }
-
-                }
-                //Entra desde una de RT y además tiene rol de RT
-                else if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
-                            listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
-
-                        if (activos) {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findActiveProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
-                            } else {
-                                projects = proyectoRepository.findActiveProjectsSelectorByRT(page, idCiaEmpleado);
-                            }
-                        } else {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findAllProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
-                            } else {
-                                projects = proyectoRepository.findAllProjectsSelectorByRT(page, idCiaEmpleado);
-                            }
-                        }
-
-                    } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
-                            && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
-
-                        if (activos) {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findActiveProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
-                            } else {
-                                projects = proyectoRepository.findActiveProjectsSelectorByRC(page, idCiaEmpleado);
-                            }
-                        } else {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findAllProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
-                            } else {
-                                projects = proyectoRepository.findAllProjectsSelectorByRC(page, idCiaEmpleado);
-                            }
-                        }
-
-                    } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
-
-                        if (activos) {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findActiveProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
-                            } else {
-                                projects = proyectoRepository.findActiveProjectsByValidador(page, idCiaEmpleado);
-                            }
-                        } else {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findAllProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
-                            } else {
-                                projects = proyectoRepository.findAllProjectsByValidador(page, idCiaEmpleado);
-                            }
-                        }
-
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
                     } else {
-                        //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
-                        if (activos) {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
-                            } else {
-                                projects = proyectoRepository.findActiveProjectsSelector(page);
-                            }
-                        } else {
-                            if (!userTextFilter.isEmpty()) {
-                                projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
-                            } else {
-                                projects = proyectoRepository.findAllProjectsSelector(page);
-                            }
-                        }
+                        projects = proyectoRepository.findAllProjectsSelector(page);
                     }
                 }
+            }
+        }
 
 
-            return new PageImpl<>(projects.getContent().stream().map(
-                            pr -> new SelectorProyectosDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(),
-                                    pr.getEstadoProyecto().getNombre()))
-                    .collect(Collectors.toList()),
-                    page, projects.getTotalElements());
+        return new PageImpl<>(projects.getContent().stream().map(
+                        pr -> new SelectorProyectosDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(),
+                                pr.getEstadoProyecto().getNombre()))
+                .collect(Collectors.toList()),
+                page, projects.getTotalElements());
+    }
+    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
+    public void setProjectFinalState() {
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+
+        try { //Acceder a todos los proyectos y actualizar
+            LocalDate today = LocalDate.now();
+            Date sqlToday = Date.valueOf(today);
+
+            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
+
+            for (PrProyectos proyecto : listaProyectos) {
+                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
+                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
+                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
+                }
+            }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
 }

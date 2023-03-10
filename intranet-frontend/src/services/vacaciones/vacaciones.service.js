@@ -4,6 +4,7 @@ export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
     getVacationRequest,
+    getVacationRequestEstado,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
@@ -20,6 +21,7 @@ export const vacacionesService = {
     getPastVacationDays,
     exportConsultaDiasVacacionesPasadas,
     getOverlaps,
+    getSolicitudVacacionesEmpleadoValidadas
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
     return AXIOS({
@@ -51,6 +53,17 @@ function getVacationRequest (idCiaEmpleado) {
         method: 'get',
         url: '/api/vacaciones/solicitud',
         params: {idCiaEmpleado: idCiaEmpleado},
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getVacationRequestEstado (idCiaEmpleado,idEstadoVacaciones) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/solicitudes',
+        params: {idCiaEmpleado: idCiaEmpleado,idEstadoVacaciones: idEstadoVacaciones},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -118,6 +131,17 @@ function getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones) {
         method: 'get',
         url: '/api/vacaciones/idEstadoVacaciones',
         params:{idEstadoVacaciones:idEstadoVacaciones},
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getSolicitudVacacionesEmpleadoValidadas() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/vacacionesEmpleadoValidadas',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

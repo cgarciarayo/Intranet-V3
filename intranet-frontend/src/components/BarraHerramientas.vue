@@ -45,7 +45,7 @@
               <span>{{$t('menu.tooltips.signing')}}</span>
             </v-tooltip>
           </template>
-          <fichaje-menu ref="fichajeMenu" @getStatusColor="getStatusColor" :open="isOpenSigning" :user="user" ></fichaje-menu>
+          <fichaje-menu ref="fichajeMenu" @getStatusColor="changeStatusColor" :open="isOpenSigning" :user="user" ></fichaje-menu>
         </v-menu>
         <v-divider  class="mx-4" vertical></v-divider>
 
@@ -89,7 +89,7 @@
             </v-list-item>
           </v-list>
           <perfil :open="isMyAccountOpenedMini" />
-          <fichaje-menu ref="fichajeMenu" @getStatusColor="getStatusColor" :open="isOpenSigning" :user="user"></fichaje-menu>
+          <fichaje-menu ref="fichajeMenu" @getStatusColor="changeStatusColor" :open="isOpenSigning" :user="user"></fichaje-menu>
         </v-menu>
       </v-toolbar-items>
     </v-app-bar>
@@ -106,6 +106,7 @@
 
 <script>
 
+import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
 import Perfil from "@/components/Perfil";
 import FichajeMenu from "@/components/FichajeMenu";
 import { AUTH_LOGOUT } from '@/store/actions/auth';
@@ -122,12 +123,10 @@ export default {
   data () {
     return {
       themeSwitch: false,
-
       isMyAccountOpened:false,
       isMyAccountOpenedMini:false,
       statusColor: null,
       isOpenSigning:false,
-
       menuMovil: [
         {title: "Perfil", icon:'mdi-account' },
         {title: "Fichaje", icon:'mdi-history'},
@@ -188,7 +187,7 @@ export default {
     goTo (link) {
       window.open(link)
     },
-    getStatusColor(estadoFichaje){
+    changeStatusColor(estadoFichaje){
       switch(estadoFichaje){
         case 0: 
           this.statusColor = 'green'
@@ -203,7 +202,34 @@ export default {
           break
       }
     },
+    getEstadoFichaje(){
+      let fichaje=2
+      fichajesOnlineService.statusEmpleado()
+          .then((response) => {
+            if (response.data == null){
+              fichaje = 1
+            }else{
+              fichaje = response.data.acTipoFichaje.tipoFichaje
+              if (fichaje>2 || fichaje===1){ //estado 2 = OFF
+                this.changeStatusColor(2)
+              }
+              else if(fichaje===2){
+                this.changeStatusColor(1) //estado 1 = pausa 
+              }
+              else{
+                this.changeStatusColor(0)//estado 0 = ON
+              }
+            }
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
   },
+  mounted(){
+    this.getEstadoFichaje()
+  }
 }
 </script>
 

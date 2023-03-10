@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.ServletContext;
+import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.util.Date;
@@ -50,7 +51,7 @@ public class OfertasController {
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@NotNull @PathVariable Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
@@ -129,7 +130,23 @@ public class OfertasController {
             log.error(e);
             throw new IntranetException(e);
         }
-    }
+    }/*
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> setBajaOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
+            ofertasService.bajaOferta(idOferta, userLoggedIn);
+            return new ResponseEntity<>(idOferta, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }*/
 
     /**
      * POST /crearOfertas: Da de alta una oferta
@@ -173,6 +190,29 @@ public class OfertasController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(e);
+        }
+    }
+
+    /**
+     * PUT /activarOferta: Pone fechaBaja a una oferta determinada
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body el oferta activada,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTIVAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> activarOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_OFERTAID, userLoggedIn, RequestMethod.PUT, idOferta);
+            ofertasService.activarOferta(idOferta, userLoggedIn);
+            return new ResponseEntity<>(idOferta, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 

@@ -1,17 +1,9 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.EnableScheduling;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
-import java.sql.Date;
-import java.time.LocalDate;
-import java.util.List;
 
 @Service
 @EnableScheduling
@@ -24,27 +16,5 @@ public class ProyectosCron {
         this.proyectoRepository = proyectoRepository;
     }
 
-    /**
-     * Establece un proyecto como finalizado una vez haya pasado la fecha fin del mismo
-     */
-    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
-    private void setProjectFinalState() {
-        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
 
-        try { //Acceder a todos los proyectos y actualizar
-            LocalDate today = LocalDate.now();
-            Date sqlToday = Date.valueOf(today);
-
-            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
-
-            for (PrProyectos proyecto : listaProyectos) {
-                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
-                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
-                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-                }
-            }
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
 }
