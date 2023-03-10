@@ -32,7 +32,6 @@ AXIOS.interceptors.response.use((response) => {
     },
     async (error) => {
 
-        console.log('Ha entrado al error', error)
 
         //Se ha introducido los datos de la excepción en el header porque en el front de la intranet se cogen del front
         // y tras el cambio de estructura al mandar las expce

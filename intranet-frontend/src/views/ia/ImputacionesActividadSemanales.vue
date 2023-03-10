@@ -232,6 +232,7 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
+import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 
 const ESTADO_VALIDADA = 3
 const PENDIENTE = 'Pendiente'
@@ -427,7 +428,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 3,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -460,6 +461,8 @@ export default {
       diaFuture: false,
       diasFuture: [],
       diasFestivos: [],
+      diasVacacionesValidados: [],
+      diasVacacionesImputacion: []
     }
   },
   computed: {
@@ -1133,6 +1136,7 @@ export default {
     },
     creaImputacionFestiva(fechaFestiva) {
 
+
       let diaSemanal = []
       //Objeto dias referente a la semana
       let dias = {
@@ -1147,27 +1151,58 @@ export default {
 
       let idTipoDia = null
 
-      fechaFestiva.forEach((fecha) => {
-        this.calendario.data.forEach(element => {
-          let index = this.fechasActual.indexOf(element.fechaCalendario)
-          if (index !== -1) {
 
-            if (fecha !== null && fecha.dia === element.fechaCalendario) {
+      this.fechasActual.forEach((fechaDia, index) => {
+        fechaFestiva.forEach((fecha) => {
+          let foundFestivo = this.calendario.data.find((element) => element.fechaCalendario === fecha.dia && fechaDia === fecha.dia)
+
+
+          // La fecha a evaluar  se encuentra en el calendario creada
+          if (foundFestivo !== undefined) {
+
+            //Dias festivos y future
+            if (fecha.dia === fechaDia && fecha.idTipoDia !== undefined) {
+
               idTipoDia = fecha.idTipoDia
-
               //Relleno con el dia festivo o future
-              diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoDia.nombre}
+              diaSemanal[index] = {hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoDia.nombre}
 
-            }
-            //Relleno con los colores de tipo de jornada
-            else if (element.tipoJornada !== null && fecha.dia != element.fechaCalendario) {
+            //Dias de vacaciones que tienen una jornada específica asociada (que se encuentran en el calendario creados)
+            } else if (fecha.tipoDia === 'vacaciones') {
+              idTipoDia = 3
               if (diaSemanal[index] === undefined) {
-                diaSemanal[index] = {hora: 0, tipoJornada: element.tipoJornada.nombre}
+                diaSemanal[index] = {hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoJornada.nombre}
               }
             }
+
+
+          } else {
+
+            //No encuentra el festivo pero buscamamos a ver si la fecha actual tiene algún tipo de jornada asociada
+
+            let found = this.calendario.data.find((element) => element.fechaCalendario === fechaDia && fechaDia !== fecha.dia)
+
+            if (found !== undefined) {
+              //La fecha tiene alguna jornada asociada
+              if (found.tipoJornada !== null) {
+                if (diaSemanal[index] === undefined) {
+                  diaSemanal[index] = {hora: 0, tipoJornada: found.tipoJornada.nombre}
+                }
+              }
+            } else {
+              //La fecha no tiene ningun tipo de jornada asociada
+              if (fecha.tipoDia === 'vacaciones') {
+                idTipoDia = 3
+                if (diaSemanal[index] === undefined) {
+                  diaSemanal[index] = {hora: 8, tipoJornada: 'Jornada Normal'}
+                }
+              }
+            }
+
           }
         })
       })
+
 
       //Relleno de los dias del perido
       for (let i = 0; i <= 6; i++) {
@@ -1207,6 +1242,12 @@ export default {
             imputacion.actividad = activity
           }
         })
+      } else if (idTipoDia === 3) {
+        this.proyecto0.activities.forEach((activity) => {
+          if (activity.idTipoActividad === 1) {
+            imputacion.actividad = activity
+          }
+        })
       }
 
       //Borrado del primer elemento del array
@@ -1226,55 +1267,124 @@ export default {
     },
     cargaDiasFestivos(proyecto) {
 
-      if (proyecto.actividad.idTipoActividad == 2) {
-        if (proyecto.dias[0].L.hora != 0) {
+      if (proyecto.actividad.idTipoActividad === 2) {
+        if (proyecto.dias[0].L.hora !== 0) {
           proyecto.dias[0].L.tipoJornada = FESTIVO
         }
-        if (proyecto.dias[0].M.hora != 0) {
+        if (proyecto.dias[0].M.hora !== 0) {
           proyecto.dias[0].M.tipoJornada = FESTIVO
         }
-        if (proyecto.dias[0].X.hora != 0) {
+        if (proyecto.dias[0].X.hora !== 0) {
           proyecto.dias[0].X.tipoJornada = FESTIVO
         }
-        if (proyecto.dias[0].J.hora != 0) {
+        if (proyecto.dias[0].J.hora !== 0) {
           proyecto.dias[0].J.tipoJornada = FESTIVO
         }
-        if (proyecto.dias[0].V.hora != 0) {
+        if (proyecto.dias[0].V.hora !== 0) {
           proyecto.dias[0].V.tipoJornada = FESTIVO
         }
       }
-      if (proyecto.actividad.idTipoActividad == 13) {
-        if (proyecto.dias[0].L.hora != 0) {
+      if (proyecto.actividad.idTipoActividad === 13) {
+        if (proyecto.dias[0].L.hora !== 0) {
           proyecto.dias[0].L.tipoJornada = FUTURE
         }
-        if (proyecto.dias[0].M.hora != 0) {
+        if (proyecto.dias[0].M.hora !== 0) {
           proyecto.dias[0].M.tipoJornada = FUTURE
         }
-        if (proyecto.dias[0].X.hora != 0) {
+        if (proyecto.dias[0].X.hora !== 0) {
           proyecto.dias[0].X.tipoJornada = FUTURE
         }
-        if (proyecto.dias[0].J.hora != 0) {
+        if (proyecto.dias[0].J.hora !== 0) {
           proyecto.dias[0].J.tipoJornada = FUTURE
         }
-        if (proyecto.dias[0].V.hora != 0) {
+        if (proyecto.dias[0].V.hora !== 0) {
           proyecto.dias[0].V.tipoJornada = FUTURE
         }
       }
 
       return proyecto
     },
+    creaDiasDeVacaciones(sol) {
+
+      //Solo un periodo en la solicitud
+      if (sol.periodosVacaciones.length === 1) {
+        //En el caso de que solo se haya solicitado un dia en ese periodo
+        if (sol.periodosVacaciones[0].fechaInicio === sol.periodosVacaciones[0].fechaFin) {
+          return sol.periodosVacaciones[0].fechaInicio
+          //En el caso de que se hayan solicitado varios días
+        } else {
+          return this.getDiasEntreFechaInicioYFechaFin(sol.periodosVacaciones[0].fechaInicio, sol.periodosVacaciones[0].fechaFin)
+        }
+        //Varios periodos en la solicitud
+      } else {
+
+        let fechasArray = []
+
+        sol.periodosVacaciones.forEach((periodo) => {
+          if (periodo.fechaInicio === periodo.fechaFin) {
+            fechasArray.push(periodo.fechaInicio)
+          } else {
+            fechasArray.push(this.getDiasEntreFechaInicioYFechaFin(periodo.fechaInicio, periodo.fechaFin))
+          }
+        })
+
+        return fechasArray
+
+      }
+
+    },
+    getDiasEntreFechaInicioYFechaFin(fechaInicio, fechaFin) {
+
+      const moment = require('moment');
+      let fInicio = moment(fechaInicio)
+      let fFin = moment(fechaFin)
+
+      let fechasArray = []
+
+      while (fInicio <= fFin) {
+        fechasArray.push(moment(fInicio).format('YYYY-MM-DD'))
+        fInicio.add(1, 'days')
+      }
+
+      return fechasArray
+    },
     compruebaSiExistenDiasDeVacacionesValidados() {
+
       vacacionesService.getSolicitudVacacionesEmpleadoValidadas()
           .then((result) => {
-            console.log('hola')
+            if (result.data.length !== 0) {
+              result.data.forEach((sol) => {
+                let dia = this.creaDiasDeVacaciones(sol)
+                if (Array.isArray(dia)) {
+                  dia.forEach((d) => {
+                    this.diasVacacionesValidados.push(d)
+                  })
+                } else {
+                  this.diasVacacionesValidados.push(dia)
+                }
+              })
+            }
           })
           .catch((error) => {
+            console.log(error)
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
 
           })
+
+    },
+    creaImputacionDiasVacaciones() {
+      if (this.diasVacacionesValidados.length !== 0) {
+        //Verificacion dias de vacaciones
+        this.diasVacacionesValidados.forEach((fecha) => {
+          let index = this.fechasActual.indexOf(fecha)
+          if (index !== -1) {
+            this.diasVacacionesImputacion.push({dia: fecha, tipoDia: 'vacaciones'})
+          }
+        })
+      }
     },
     getIASemanaActual() {
       //IA de la semana actual
@@ -1287,11 +1397,13 @@ export default {
 
 
               this.compruebaSiExistenDiasFestivosYFuture()
-              this.compruebaSiExistenDiasDeVacacionesValidados()
-
 
               this.creaImputacionFestiva(this.diasFuture)
               this.creaImputacionFestiva(this.diasFestivos)
+
+              this.creaImputacionDiasVacaciones()
+              this.creaImputacionFestiva(this.diasVacacionesImputacion)
+
 
               this.rowsBeginning = this.rows
               this.saveButton = true
@@ -1452,6 +1564,8 @@ export default {
     this.user = JSON.parse(this.$store.getters.user);
 
     this.cargarInformacionNecesariaParaLasIAs()
+
+    this.compruebaSiExistenDiasDeVacacionesValidados()
 
   }
 }
