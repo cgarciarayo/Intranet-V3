@@ -588,10 +588,11 @@ public class EmailService {
      */
     public void avisoRC(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
+        List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
         MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre()));
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, tomanager, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
@@ -690,15 +691,16 @@ public class EmailService {
      * @param fechaFin    fecha de fin del período de imputación
      * @throws MessagingException Si falla el envio de correos
      */
-    public void emailAvisoRechazoIA(String trId, EmEmpleados emp, PrProyectos proyecto,
+    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,EmEmpleados empmanager,PrProyectos proyecto,
                                     String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
 
         List<String> to = Collections.singletonList(emp.getEmail());
+        List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         MailBean mailBean = MailTemplateLoader.generateBody(trId,
                 new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo));
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, tomanager, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
