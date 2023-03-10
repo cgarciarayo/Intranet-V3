@@ -148,7 +148,7 @@ public class VacacionesController {
             log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
-                    "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
+                    "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         } else {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
             userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
