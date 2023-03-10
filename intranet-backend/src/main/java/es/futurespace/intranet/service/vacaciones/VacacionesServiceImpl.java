@@ -147,10 +147,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
         try {
-
                 List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
                 return getValidacionesVacacionesDTOS(periodosVacaciones);
-
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -180,6 +178,14 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    @Override
+    public List<ValidacionesVacacionesDTO> getVacacionesValidadasEmpleado() throws IntranetException {
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+
+        List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdCiaEmpleadoValidadas(idCiaEmpleado);
+        return getValidacionesVacacionesDTOS(periodosVacaciones);
     }
 
     /**

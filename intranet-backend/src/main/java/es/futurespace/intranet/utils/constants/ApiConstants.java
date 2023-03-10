@@ -576,6 +576,11 @@ public class ApiConstants {
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
 
     /**
+     * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO =  PATH + "vacacionesEmpleadoValidadas";
+
+    /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH = PATH + "consultaDiasVacacionesPasadas";
