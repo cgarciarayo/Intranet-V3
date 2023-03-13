@@ -2,12 +2,12 @@ package es.futurespace.intranet.utils.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 
 public class ProyectosUtil {
 
-    public static PrProyectos generarPrProyectoDesdeFichaProyectoDTO (FichaProyectoDTO fichaProyectoDTO) throws IntranetException {
+    private ProyectosUtil() {}
+
+    public static PrProyectos generarPrProyectoDesdeFichaProyectoDTO (FichaProyectoDTO fichaProyectoDTO) {
         PrProyectos prProyectos = new PrProyectos();
         prProyectos.setIdProyecto(fichaProyectoDTO.getIdProyecto());
         prProyectos.setNombre(fichaProyectoDTO.getNombre().toUpperCase());
@@ -27,7 +27,6 @@ public class ProyectosUtil {
         prProyectos.setIdTipoGestorDocumental(fichaProyectoDTO.getIdTipoGestorDocumental());
         prProyectos.setIdCompania(fichaProyectoDTO.getIdCompania());
         prProyectos.setFechaKickOff(fichaProyectoDTO.getFechaKickOff());
-        prProyectos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
         return prProyectos;
     }
 }
