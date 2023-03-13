@@ -291,9 +291,10 @@ public class EmailService {
      * @param rechazo         motivo del rechazo
      * @throws MessagingException Si falla el envio de correos
      */
-    public void solicitudVacacionesRechazada(String trId, EmEmpleados emp, List<PrProyectos> proyectos, List<String> periodos, Integer estadoSolicitud, String rechazo) throws MessagingException {
+    public void solicitudVacacionesRechazada(String trId, EmEmpleados emp, EmEmpleados empManager,List<PrProyectos> proyectos, List<String> periodos, Integer estadoSolicitud, String rechazo) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+        List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
 
         // Rechazada por PL
         if (estadoSolicitud.equals(RECHAZADA_PL.getIdEstadoVacaciones())) {
@@ -301,7 +302,7 @@ public class EmailService {
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
             log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3), tomanager, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LogConstants.LOG_MAIL_SENT, trId);
         }
         // Rechazo por manager
@@ -691,16 +692,24 @@ public class EmailService {
      * @param fechaFin    fecha de fin del período de imputación
      * @throws MessagingException Si falla el envio de correos
      */
-    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,EmEmpleados empmanager,PrProyectos proyecto,
+    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,PrProyectos proyecto, List<PrProyectos> proyectosEmpleadoList,
                                     String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
-
         List<String> to = Collections.singletonList(emp.getEmail());
-        List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
+        List<String> emailPLs = new ArrayList<>();
+        for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+            if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                //Que el PL no este ya en el to y que no se añada varias veces el PL
+                if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
+                    emailPLs.add(emailPL);
+                }
+            }
+        }
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         MailBean mailBean = MailTemplateLoader.generateBody(trId,
                 new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo));
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, tomanager, null, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, emailPLs, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
