@@ -1772,7 +1772,6 @@ export default {
      * Metodo que cambia el estado de la alarma en la BBDD
      */
     changeEstado(item) {
-      console.log('ha entrado')
       alarmaService
           .updateAlarma(item)
           .then(() => {
