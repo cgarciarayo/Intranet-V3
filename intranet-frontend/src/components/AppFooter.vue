@@ -121,7 +121,11 @@
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
           <v-col cols="12" md="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
-            <p class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</p>
+            <p class="incidencias">
+              {{ new Date().getFullYear() }} - 
+              {{ $t('tIntranet') }}  
+              <!-- TODO: Carga dinámica de la versión de la aplicación -->
+            </p>
           </v-col>
         </v-row>
       </v-col>
@@ -137,14 +141,6 @@ export default {
     return {
       version: String,
     }
-  },
-  created () {
-    menuService.versionIntranet()
-      .then((response) => {
-        this.version = response.data
-      })
-      .catch(() => {
-      })
   },
   computed:{
     isDarkTheme(){

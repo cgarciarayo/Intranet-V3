@@ -198,23 +198,29 @@ export default {
     return {
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
-        page: 1,
+        page: 0,
         itemsPerPage: 5,
       },
       objectsList: [],
-      selectedObject: []
+      selectedObject: [],
+      allElementsSelected: false
     }
   },
   methods: {
     toggleSelectAllItemsInAssignTable(event) {
-      if (event) {
-        this.saveObjects()
+      if (event.value) {
+        this.allElementsSelected = true
+        this.getAllElements()
       } else {
+        this.allElementsSelected = false
         this.selectedObject = []
       }
     },
     updateData() {
       this.$emit('updateData', this.pageOptions)
+    },
+    getAllElements() {
+      this.$emit('getAllElements')
     },
     /**Envía al padre los objetos seleccionados en la tabla */
     saveObjects() {

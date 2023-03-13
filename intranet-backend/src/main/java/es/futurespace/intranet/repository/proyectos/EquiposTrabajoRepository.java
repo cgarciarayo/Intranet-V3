@@ -33,7 +33,7 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     //Query para seleccionar todos los ids de los empleados asignados a una lista de proyectos, sin duplicados
     @Query(value = "SELECT DISTINCT pe.empleado.idCiaEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
-    List<Integer> getEmployeesIdsByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
+    List<Integer> getEmpleadosByIdProyectos(@Param("projectsIds") List<Integer> projectsIds);
 
     //Query para seleccionar todos los los empleados asignados a una lista de proyectos, sin duplicados
     @Query(value = "SELECT DISTINCT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")

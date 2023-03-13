@@ -1039,7 +1039,7 @@ const messages = {
           },
           Request:{
             title:'Solicitudes',
-            subtitle:'Perosnaliza tu área',
+            subtitle:'Personaliza tu área',
             personal:'Personales',
             permissions:'Permisos FS'
           }

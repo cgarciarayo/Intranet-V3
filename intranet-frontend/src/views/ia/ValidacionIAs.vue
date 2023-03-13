@@ -1319,6 +1319,8 @@ export default {
     )
   },
   mounted() {
+
+    this.getIAs()
     /*
     //Accederá a este método en el caso de que se entre desde la vista de manager
     if(this.$route.params.originView == 'Manager'){

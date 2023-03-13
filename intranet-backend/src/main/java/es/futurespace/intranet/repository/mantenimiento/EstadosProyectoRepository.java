@@ -11,9 +11,12 @@ import java.util.List;
 
 public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyecto, Integer> {
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL or ep.fechaAlta < current_date and" +
-            " ep.idCiaUsuarioBaja is null")
-    List<CtEstadosProyecto>  findAllEstadosProyectoActivos();
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.fechaBaja is NULL or ep.fechaAlta < current_date and" +
+            " ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids)")
+    List<CtEstadosProyecto>  findAllEstadosProyectoActivos(@Param("ids") Integer... estados);
+
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto NOT IN (:ids)")
+    List<CtEstadosProyecto>  findAllEstadosNotAdmin(@Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto IN (:ids)")
     List<CtEstadosProyecto> getEstadosProyectoById(@Param("ids") Integer... estados);

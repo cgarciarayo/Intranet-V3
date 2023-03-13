@@ -12,7 +12,7 @@ import java.util.List;
 public interface EstadosProyectoService {
 
     //Obtiene todos los EstadosProyecto
-    List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive);
+    List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException;
 
     //Da de alta un ctEstadosProyecto
     CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws IntranetException;

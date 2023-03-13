@@ -256,7 +256,6 @@ export default {
   },
   mounted() {
     this.getValidations()
-    console.log('ha entrado')
   },
 }
 </script>

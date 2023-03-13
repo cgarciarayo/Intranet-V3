@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class SearchUtils {
-    public <T> Specification<T> buildSpecificationFromQuery(String query) {
+    public static <T> Specification<T> buildSpecificationFromQuery(String query) {
         GenericSpecificationsBuilder<T> builder = new GenericSpecificationsBuilder<>();
         String operationSetExper = String.join("|", SearchOperation.SIMPLE_OPERATION_SET);
         Pattern pattern = Pattern.compile("(\\w+?)(" + operationSetExper + ")(\\p{Punct}?)(\\w+?)(\\p{Punct}?),", Pattern.UNICODE_CHARACTER_CLASS);

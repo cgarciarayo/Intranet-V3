@@ -201,6 +201,48 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.COMUNICACION).get(0);
                 case Constants.TIPO_DOCUMENTO6:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PERMISOS).get(0);
+                case Constants.TIPO_DOCUMENTO7:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.TRAETE).get(0);
+                case Constants.TIPO_DOCUMENTO8:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.GIT).get(0);
+                case Constants.TIPO_DOCUMENTO9:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.JENKINS).get(0);
+                case Constants.TIPO_DOCUMENTO10:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.MANTIS).get(0);
+                case Constants.TIPO_DOCUMENTO11:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.NEXUS).get(0);
+                case Constants.TIPO_DOCUMENTO12:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SONAR).get(0);
+                case Constants.TIPO_DOCUMENTO13:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.WEKAN).get(0);
+                case Constants.TIPO_DOCUMENTO14:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CORPORATE).get(0);
+                case Constants.TIPO_DOCUMENTO15:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ASESORIA).get(0);
+                case Constants.TIPO_DOCUMENTO16:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RECURSOS).get(0);
+                case Constants.TIPO_DOCUMENTO17:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SMAX).get(0);
+                case Constants.TIPO_DOCUMENTO18:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RGPD).get(0);
+                case Constants.TIPO_DOCUMENTO19:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ISO).get(0);
+                case Constants.TIPO_DOCUMENTO20:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.LOGOTIPOS).get(0);
+                case Constants.TIPO_DOCUMENTO21:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.IDENTIDAD).get(0);
+                case Constants.TIPO_DOCUMENTO22:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.OTROSR).get(0);
+                case Constants.TIPO_DOCUMENTO23:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PLANTILLASP).get(0);
+                case Constants.TIPO_DOCUMENTO24:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.FUTUREBITES).get(0);
+                case Constants.TIPO_DOCUMENTO25:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CURSOSO).get(0);
+                case Constants.TIPO_DOCUMENTO26:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUDFORMACION).get(0);
+                case Constants.TIPO_DOCUMENTO27:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RRHHBLOG).get(0);
                 default:
                     return null;
             }

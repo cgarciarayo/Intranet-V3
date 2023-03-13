@@ -76,32 +76,32 @@
           {{$t("menu.tools.title")}}
         </v-list-item-title>
       </template>
-      <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocumentNoOfi('Git')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.gitLab")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://jenkins.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocumentNoOfi('Jenkins')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.jenkins")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://reporte.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocumentNoOfi('Mantis')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.mantis")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://nexus.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocumentNoOfi('Nexus')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.nexus")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://sonar.futurespace.es', '_blank')">
+      <v-list-item @click="linkToDocumentNoOfi('Sonar')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
-      </v-list-item>          
-      <v-list-item @click="goTo('https://wekan.futurespace.es/', '_blank')">
+      </v-list-item>
+      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.wekan")
         }}</v-list-item-title>
@@ -134,62 +134,40 @@
         }}</v-list-item-title>
       </template>
       <!-- Asesoria Madrid -->
-      <v-list-item
-        :href="asesoria"
-        target="_blank"
-      >
+      <v-list-item @click="linkToDocumentNoOfi('Asesoria')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.advisory")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Blog -->
-      <v-list-item
-        :href="rrhhBlog"
-        target="_blank"
-      >
+      <v-list-item @click="linkToDocumentNoOfi('RRHHBlog')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.blog")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Calendario Madrid -->
-      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Calendario Cuenca -->
-      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
+      <v-list-item @click="linkToDocument('Calendario')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.calendar.title")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Corporate Benefits-->
-      <v-list-item
-        :href="corporateBenefits"
-        target="_blank"
-      >
+        <v-list-item @click="linkToDocumentNoOfi('Corporate')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.corporateBenefits")
         }}</v-list-item-title>
       </v-list-item>
       <!--Medidas de conciliacion -->
-      <!-- Medidas de conciliacion Madrid -->
-      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
+      <!-- Busca el documento adecuado según oficina -->
+      <v-list-item @click="linkToDocument('Conciliación')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.conciliationMeasure.title")
         }}</v-list-item-title>
       </v-list-item>
-      <!-- Medidas de conciliacion Cuenca -->
-      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item>
+
       <!-- Trae a un amigo -->
-      <v-list-item
-        :href="traeteAUnAmigo"
-        target="_blank"
-      >
+      <!-- <v-list-item :href="traeteAUnAmigo" target="_blank">  -->
+        <v-list-item @click="linkToDocumentNoOfi('Traete')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.comeWithFriend")
         }}</v-list-item-title>
@@ -199,21 +177,19 @@
     <!-- Sistemas -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor"
-            >mdi-code-not-equal</v-icon
-          ></v-list-item-icon
-        >
+        <v-list-item-icon class="mx-0">
+          <v-icon dense color="iconColor">mdi-code-not-equal</v-icon>
+            </v-list-item-icon>
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.system.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item :href="incidencias" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('SMAX')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.system.incidents")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item :href="resources" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Recursos')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.system.resources")
         }}</v-list-item-title>
@@ -221,32 +197,19 @@
     </v-list-group>
 
     <!-- RGPD-->
-    <v-list-item
-        style="color:white"
-        :href="rgpd"
-        target="_blank"
-    >
-      <v-list-item-icon class="mx-0"
-      ><v-icon dense color="iconColor"
-      >mdi-folder-plus-outline</v-icon
-      ></v-list-item-icon
-      >
+    <v-list-item @click="linkToDocumentNoOfi('RGPD')" target="_blank">
+      <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-folder-plus-outline</v-icon>
+      </v-list-item-icon>
       <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.rgpd")
         }}</v-list-item-title>
     </v-list-item>
 
     <!-- Normas ISO -->
-    <v-list-item
-        style="color:white"
-        :href="normasIso"
-        target="_blank"
-    >
-      <v-list-item-icon class="mx-0"
-      ><v-icon dense color="iconColor"
-      >mdi-lock-outline</v-icon
-      ></v-list-item-icon
-      >
+    <v-list-item @click="linkToDocumentNoOfi('ISO')" target="_blank">
+      <v-list-item-icon class="mx-0">
+        <v-icon dense color="iconColor">mdi-lock-outline</v-icon>
+      </v-list-item-icon>
       <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.normasIso")
         }}</v-list-item-title>
@@ -287,11 +250,8 @@
       <!-- Comunicación -->
       <v-list-group style="color:white" no-action>
         <template v-slot:activator>
-          <v-list-item-icon class="mx-0"
-            ><v-icon dense color="iconColor"
-              >mdi-wechat</v-icon
-            ></v-list-item-icon
-          >
+          <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-wechat</v-icon>
+            </v-list-item-icon>
           <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
             $t("menu.dividers.communication.title")
           }}</v-list-item-title>
@@ -299,22 +259,24 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{  $t("menu.dividers.communication.liveOnAir") }}</v-list-item-title>
         </v-list-item> -->
-        <v-list-item :href="logotiposFS" target="_blank">
+
+        <!--Logotipos-->
+        <v-list-item @click="linkToDocumentNoOfi('Logotipos')" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.communication.logotipos")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item :href="manualIdentidad" target="_blank">
+          <v-list-item @click="linkToDocumentNoOfi('Identidad')" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.communication.manualIdentidad")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item :href="otrosRecursos" target="_blank">
+        <v-list-item @click="linkToDocumentNoOfi('OtrosR')" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.communication.otrosRecursos")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item :href="plantillasPresentaciones" target="_blank">
+        <v-list-item @click="linkToDocumentNoOfi('PlantillasP')" target="_blank">
           <v-list-item-title style="color:white">{{
             $t("menu.dividers.communication.templates")
           }}</v-list-item-title>
@@ -327,11 +289,7 @@
         </v-list-item> -->
       </v-list-group>
       <!-- Eventos -->
-      <v-list-item
-        style="color:white"
-        :href="blogFutureBites"
-        target="_blank"
-      >
+      <v-list-item @click="linkToDocumentNoOfi('FutureB')" target="_blank">
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
             >mdi-volume-medium</v-icon
@@ -344,11 +302,11 @@
       <!-- Formación -->
       <v-list-group style="color:white" no-action>
         <template v-slot:activator>
-          <v-list-item-icon class="mx-0"
-            ><v-icon dense color="iconColor"
-              >mdi-pencil-box-multiple-outline</v-icon
-            ></v-list-item-icon
-          >
+          <v-list-item-icon class="mx-0">
+            <v-icon dense color="iconColor"
+              >mdi-pencil-box-multiple-outline</v-icon>
+          </v-list-item-icon>
+
           <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
             $t("menu.dividers.training.title")
           }}</v-list-item-title>
@@ -356,20 +314,16 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
         </v-list-item> -->
-        <v-list-item :href="cursosOnline" target="_blank">
+        <v-list-item @click="linkToDocumentNoOfi('CursosO')" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.training.courses")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item v-if="madrid" :href="solicitudFormacionMadrid" target="_blank">
+        <!-- Solicitudes de formación según oficina-->
+        <v-list-item @click="linkToDocument('SolicitudF')" target="_blank">
           <v-list-item-title style="color:white">{{
             $t("menu.dividers.training.request")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item v-if="cuenca" :href="solicitudFormacionCuenca" target="_blank">
-          <v-list-item-title style="color:white">{{
-              $t("menu.dividers.training.request")
-            }}</v-list-item-title>
         </v-list-item>
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.courses") }}</v-list-item-title>
@@ -905,21 +859,10 @@
     <v-divider color="white" class="ml-5 mr-6 my-6"></v-divider>
 
     <v-list-item>
-        <v-list-item-icon class="mx-0"
-          >
-          <v-icon 
-            dense 
-            color="iconColor"
-          >
-            mdi-logout-variant
-          </v-icon>
-          </v-list-item-icon
-        >
-        <v-list-item-title 
-          class="pl-3 menu-title-bold pointer" 
-          @click="logout()" 
-          style="color:white; cursor: pointer"
-        >
+        <v-list-item-icon class="mx-0">
+          <v-icon  dense color="iconColor">mdi-logout-variant</v-icon>
+        </v-list-item-icon>
+        <v-list-item-title class="pl-3 menu-title-bold pointer"  @click="logout()" style="color:white; cursor: pointer" >
           {{$t('menu.tooltips.logOut')}}
         </v-list-item-title>
     </v-list-item>
@@ -928,6 +871,7 @@
 
 <script>
 import { AUTH_LOGOUT } from '@/store/actions/auth';
+import { comunicacionService } from '@/services/comunicacion/comunicacion.service'
 export default {
   props: {
     mini: { type: Boolean },
@@ -944,29 +888,9 @@ export default {
       isDirector: false,
       isManager: false,
       isPL: false,
-      resources: "https://drive.google.com/drive/folders/0B_7EFnQGBZXed0FIM0FVc2F2eG8?resourcekey=0-6ncZgqRoEz_LaB7vcfpp8Q",
       certificateFuture: "",
       securityCertificate: "",
-      calendarioMadrid: "https://drive.google.com/file/d/1zMUtOiXYZDKuh6AQMu7MTyACMCNCkhN8/view?usp=sharing",
-      calendarioCuenca: "https://drive.google.com/file/d/1TjWzyAIby7nG6Ts5Nc6qln-3t7lSgINe/view?usp=sharing",
-      medidasConciliacionMadrid: "https://drive.google.com/file/d/1kYdiBaeUCBAlO6zx1WsMCtOrZsWbBTqR/view",
-      medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
-      traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
-      corporateBenefits: "https://comunicaciones.futurespace.es/2021/11/26/en-future-space-disfruta-del-black-friday-los-365-dias-del-ano/",
-      rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
-      asesoria: "https://comunicaciones.futurespace.es/2021/10/01/servicio-de-atencion-al-empleado/",
-      incidencias: "https://smax.tecnitia.com/idm-service/idm/v0/login?tenant=333306248&code=BKHU8IooBSi3bIZTFRZ1ws4WrVOfMf2mwvOkZKHdYKt7QogqGwHsWQLueDpNo1Ng%2Bwu0hAJm9Jh%2BeK%2F%2Behk4vwoH9GfJD7vypCtYZ6ZGAq78%2BpfdvcXNxvzIlyJ9bLEqsvQVvkPcKehZt9680kDaXnHcmlCDAYC9J4chhZfFtwhWgrxO4QUOO6hRkeEs%2F0b0gX4dww%2B%2FXufaGqxQ6AWjyR2H%2BE%2Bb5SO8XrehT87zTiHJ%2Fq3Mwhuaq3jbcKFYkYWvhYp1FYsNKOR4gtiX9L60ccOdHMdw9iRtKWBwvkyc2rqcgAZMnjWlUIWCYQ8LdMIWnItLDYqFaUU8BmOnZG3aFSW1I2mDiNHZ06sjkpMeybFDDzcAFV5edGOAW9HVHoy8SWfYyDA70y8S%2FUPuumL7RIrImYFLc%2F%2B%2B1B8QsnDkPStnoJ%2B83aMa541MFVXHrBl51Ks7I2pRBWidYXdOJBM06poVxwPJp2OwlkSkAUir7ZP6iCu1nJpsyCdDw5AoNjG72cvQH8Qr1gUNJZ0HaHLmAKdqFDhHnJlceee3MSI8o8lRRgnkRhx11sfGCT7XHxkP%2F%2FKM4PqLCdPnQnizmgSTMy%2F7YG9CHVbZnftzXcMvdocKkyv9zrdSSJMAPKE4wlFM8KSaqGFeWwms0hX244nG4hnavGn8oyX37gaLnpgeQpc5y%2Fj8NcphH4mhMZkQDaCKDpB4cUPw2v4Qu3%2B0ufFW8gKPg7tQUoXNtHdVM1HjMN4NUxA1%2F7vOGZyV3wHELksZoQZk%2FscoKJVpuTeJ3BU6imQsp1iQORBbeY1BZmkow61lyUVCF5z6iMdiegzlLXEgH4%2F9eX00K1Z959mrIgXqToJD4QRhqS%2BiWF5UrE5l4Em0j1%2BfV36ZPZcwaPGimamqm3%2ByeEZXTbiXDEbgeszZFJaiIWx35PUy5seTMD8J3hG%2FMLlZ0gsmeT4mDihRX%2FS%2BXcGKUezCtyS6vWGyk25R51K%2F2oS9cpmW3AZJsWebVi1Wy63f93cJMhRXqXUpuiFNSx%2BSaSZX4pv58Jsu1rf36F2Mi00IXqK762F%2B397C7dkmJxJeX5Dju2hK15RbeDIESQLQJClGLUZhFUjgf5SGCUEoEHL9dM02XCRw5aYnt3cz6NSfTOLTKBsb6HrNT2J%2BJes9H1J4u2TqyGxA&tryLocal=true",
       team: "",
-      logotiposFS: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZM0VCTElkYnJwTVk?resourcekey=0-9VyH9SezI4Xhjtzwb9plZg",
-      manualIdentidad: "https://drive.google.com/file/d/18MPSSdWdNXZvT3NwN2YY_LKWejNPO3DE/view",
-      plantillasPresentaciones: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZYkR2ODE2NzN0VFU?resourcekey=0-2e-yaJmBQmfZKk4n_Q_vEQ",
-      otrosRecursos: "https://drive.google.com/drive/folders/1Nzu1VkH-_Pw8Lels5vZgGJAHS8Y0k86E",
-      blogFutureBites: "https://www.futurespace.es/blog-future-bites/",
-      solicitudFormacionMadrid: "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ",
-      solicitudFormacionCuenca: "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit",
-      cursosOnline: "https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/featured",
-      rgpd: "https://drive.google.com/drive/folders/10GHrWGEBekQ26FZ4vkOG99gULupyfEOj",
-      normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
       cuenca: false,
     };
@@ -1001,18 +925,6 @@ export default {
         if (a.idDocumento === 8) {
           this.certificateFuture = a.url;
         }
-        // if (a.idDocumento === 14) {
-        //   this.calendarioMadrid = a.url;
-        // }
-        if (a.idDocumento === 2) {
-          this.medidasConciliacionMadrid = a.url;
-        }
-        if (a.idDocumento === 3) {
-          this.plantillasPresentaciones = a.url;
-        }
-        if (a.idDocumento === 5) {
-          this.solicitudFormacion = a.url;
-        }
       }
     },
     getRoles() {
@@ -1043,6 +955,22 @@ export default {
         }
       }
     },
+    linkToDocument(tipoDocumento){
+        this.tipoDocumento = tipoDocumento
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
+      linkToDocumentNoOfi(tipoDocumento){
+        this.tipoDocumento = tipoDocumento
+        comunicacionService.getUrlByNameAndIdOficina(null,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
   },
   computed:{
     isDark(){
@@ -1054,6 +982,7 @@ export default {
     this.getDocumentation();
   },
   mounted() {
+    this.getRoles();
     this.getUserLoggedIn()
   }
 };

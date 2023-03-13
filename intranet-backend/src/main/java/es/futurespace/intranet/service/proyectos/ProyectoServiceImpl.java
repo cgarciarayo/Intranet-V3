@@ -437,6 +437,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
 
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
@@ -472,9 +473,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Guardar Proyecto
-            //setProjectFinalState();
-
-            comprobarDocumentacion(proyectosDTO,proyecto);
+            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
+            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                comprobarDocumentacion(proyectosDTO, proyecto);
+            }
 
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
@@ -605,16 +607,31 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         return proyectosDTOList;
     }
+    /**
+     * Método que comprueba si existe documentación en un proyecto y cambia el estado del mismo, si procede
+     *
+     * @return proyecto con el estado actualizado
+     */
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr,PrProyectos proyecto){
         CtEstadosProyecto estado= new CtEstadosProyecto();
-        if(pr.getOfertas()!=null){
-            if(pr.getPedidos()!=null){
-                proyecto.setIdEstadoProyecto(PEDIDO);
-            }else {
-                estado.setIdEstadoProyecto(ACUERDO);
-                proyecto.setIdEstadoProyecto(ACUERDO);
+        if(proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
+            if (pr.getOfertas().size() != 0) {
+                if (pr.getPedidos().size() != 0) {
+                    estado.setIdEstadoProyecto(PEDIDO);
+                    proyecto.setIdEstadoProyecto(PEDIDO);
+                } else {
+                    estado.setIdEstadoProyecto(ACUERDO);
+                    proyecto.setIdEstadoProyecto(ACUERDO);
+                }
             }
         }
+        if(proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
+            if (pr.getPedidos().size() != 0) {
+                estado.setIdEstadoProyecto(PEDIDO);
+                proyecto.setIdEstadoProyecto(PEDIDO);
+            }
+        }
+        proyecto.setEstadoProyecto(estado);
         return proyecto;
     }
 
@@ -663,7 +680,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
-            return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
+            return equiposTrabajoRepository.getEmpleadosByIdProyectos(projectsIds);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
