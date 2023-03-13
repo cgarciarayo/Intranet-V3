@@ -498,6 +498,13 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                         @Param("diasSobreesfuerzo") Integer diasSobreesfuerzo,
                                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+    @Modifying
+    @Query("UPDATE EmEmpleados e SET e.diasVacacionesTotal =:diasVacacionesTotal, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    void updateTotalDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                                        @Param("diasVacacionesTotal") Integer diasVacacionesTotal,
+                                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
     // Establece el contador de diasVacacionesPasado a 0 a todos los empleado que tengan dias de vacaciones del año anterio
     // y ademas esos dias caduquen (flag vacacionesPasadoNoCaducan false)
     @Modifying

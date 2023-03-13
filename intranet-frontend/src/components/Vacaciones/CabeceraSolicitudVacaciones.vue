@@ -96,8 +96,8 @@
               <v-tooltip content-class="custom-tooltip" top :max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
-                      v-show="infoVacaciones.vacacionesTotal>=0 && infoVacaciones.vacacionesTotal>=(infoVacaciones.vacacionesPresente
-                       + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo)"
+                      v-show="infoVacaciones.vacacionesTotal >= 0 && infoVacaciones.vacacionesTotal >=
+                      (infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo)"
                       v-bind="attrs"
                       v-on="on"
                   >

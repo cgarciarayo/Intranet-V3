@@ -1320,11 +1320,14 @@ export default {
   },
   mounted() {
 
+    this.getIAs()
+    /*
     //Accederá a este método en el caso de que se entre desde la vista de manager
     this.activarSpinner()
     this.message = this.$t('lLoading')
     this.IAsPendienteValidacionManager(this.$route.params.originView)
 
+     */
 
   },
 }

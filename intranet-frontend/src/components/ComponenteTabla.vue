@@ -138,15 +138,14 @@
                     :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
-
-        <template v-slot:[`header.nombreActividad`] ="{header}" v-if="infoActividad">
+        <template #[`header.nombreActividad`] ="{header}" v-if="infoActividad">
           <div class="d-flex flex-row justify-start help-button" >
             <v-icon class="mr-2" @click="infoHelp = true" :color="isDark ? 'white' : '#1B1B1B'" >mdi-help-circle</v-icon>
             <span >{{ header.text }}</span>
           </div>
         </template>
 
-        <template v-slot:[`item.fullName`]="{ item }">          
+        <template #[`item.fullName`]="{ item }">          
           <tooltip-tabla v-if="item.tooltip != null"
             :tooltipText= "item.tooltip">
           </tooltip-tabla>
@@ -162,15 +161,15 @@
         
 
         <!-- PUESTOS -->
-        <template v-slot:[`item.costeHora`]="{item}"> 
+        <template #[`item.costeHora`]="{item}"> 
           <span>{{ item.costeHora }} </span>
         </template>
-        <template v-slot:[`item.conRentabilidad`]="{item}"> 
+        <template #[`item.conRentabilidad`]="{item}"> 
           <span v-if="item.conRentabilidad">{{ 'Si' }} </span>
           <span v-else>{{ 'No' }} </span>
         </template>
         <!-- Sobreesfuerzo -->
-        <template v-slot:[`item.emSolicitor`]="{item}">
+        <template #[`item.emSolicitor`]="{item}">
           <tooltip-tabla v-if="item.segundoApellido != null"
             :tooltipText= "item.emSolicitor.nombre + ' ' + item.emSolicitor.primerApellido + ' ' + item.emSolicitor.segundoApellido"
             textMaxLength= 25
@@ -182,7 +181,7 @@
         </template>
         
         <!-- Dias de sobreesfuerzo -->
-        <template v-slot:[`item.estadoSolicitud`]="{item}">
+        <template #[`item.estadoSolicitud`]="{item}">
 
           <badge v-if="item.estadoSolicitud.estado === 'Pendiente'"
                  :title="item.estadoSolicitud.estado"
@@ -207,9 +206,9 @@
         </template>
 
         <!-- Validacion sobreesfuerzo -->
-        <template v-slot:[`item.validarSobreesfuerzo`] = "{item}">
+        <template #[`item.validarSobreesfuerzo`] = "{item}">
           <v-tooltip  bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-btn  icon small color="green" @click="confirmarValidate(item)"
                       v-bind="attrs"
                       v-on="on"
@@ -220,7 +219,7 @@
             <span>{{$t('tValidate')}}</span>
           </v-tooltip>
           <v-tooltip bottom >
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-btn  icon small color="red" @click="confirmarRechazo(item)"
                       v-bind="attrs"
                       v-on="on">
@@ -231,16 +230,13 @@
           </v-tooltip>
         </template>
         <!-- Validacion IA -->
-        <template v-slot:[`item.nombreActividad`]="{ item }">   
+        <template #[`item.nombreActividad`]="{ item }">   
           <tooltip-tabla v-if="item.nombreActividad != null"
             :tooltipText= "item.nombreActividad"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        
-
-
-        <template v-slot:[`item.validadores.nombre`]="{ item }">   
+        <template #[`item.validadores.nombre`]="{ item }">   
           <tooltip-tabla
             :tooltipText= "item.validadores.nombre"
             textMaxLength= 25
@@ -248,21 +244,21 @@
         </template>
 
         <!-- Tarjetas -->
-        <template v-slot:[`item.tipoTarjeta`]="{ item }"> 
+        <template #[`item.tipoTarjeta`]="{ item }"> 
           <tooltip-tabla v-if="item.tipoTarjeta != null"
             :tooltipText= "item.tipoTarjeta"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.procedencia`]="{ item }">
+        <template #[`item.procedencia`]="{ item }">
           <tooltip-tabla v-if="item.procedencia != null"
             :tooltipText= "item.procedencia"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-<!--  ANTES.  NO QUITAR FALTA IMPLEMENTAR       <template v-slot:[`item.nombre`]="{ item }">
+<!--  ANTES.  NO QUITAR FALTA IMPLEMENTAR       <template #[`item.nombre`]="{ item }">
           <v-tooltip max-width="50%" top>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
             </template>
             <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
@@ -270,7 +266,7 @@
           </v-tooltip>
         </template> -->
         <!-- TODO ¿Tooltips para enlaces videos? -->
-       <!--  <template v-slot:[`item.url`]="{ item }">
+       <!--  <template #[`item.url`]="{ item }">
           <tooltip-tabla v-if="!flagOfertas"
             :tooltipText= "item.url"
             textMaxLength= 25
@@ -299,37 +295,37 @@
           </template> 
         </template> -->
         <!-- FICHAJE -->
-        <template v-slot:[`item.acTipoFichaje.nombre`]="{ item }">   
+        <template #[`item.acTipoFichaje.nombre`]="{ item }">   
           <tooltip-tabla v-if="item.acTipoFichaje.nombre != null"
             :tooltipText= "item.acTipoFichaje.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.acTipoProcedencia.nombre`]="{ item }">   
+        <template #[`item.acTipoProcedencia.nombre`]="{ item }">   
           <tooltip-tabla v-if="item.acTipoProcedencia.nombre != null"
             :tooltipText= "item.acTipoProcedencia.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.value`]="{ item }">
+        <template #[`item.value`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.value"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.tarjeta`]="{ item }">
+        <template #[`item.tarjeta`]="{ item }">
           <tooltip-tabla v-if="item.tarjeta != null"
             :tooltipText= "item.tarjeta"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.nombreCompleto`]="{ item }">
+        <template #[`item.nombreCompleto`]="{ item }">
           <tooltip-tabla v-if="item.nombreCompleto != null"
             :tooltipText= "item.nombreCompleto"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.tarjetaControlAcceso`]="{ item }">
+        <template #[`item.tarjetaControlAcceso`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.tarjetaControlAcceso"
             textMaxLength= 25
@@ -337,32 +333,32 @@
         </template>
         <!-- MANTENIMIENTO -->
         <!-- TODO. NO QUITAR FALTA IMPLEMENTAR-->
-<!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
+<!--         <template #[`item.tipoCliente.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.tipoCliente.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.sector.nombre`]="{ item }">
+        <template #[`item.sector.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.sector.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template> -->
-<!--         <template v-slot:[`item.empleadoTAM`]="{ item }">
+<!--         <template #[`item.empleadoTAM`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.empleadoTAM.idCiaEmpleado + ' - ' + item.empleadoTAM.nombre + ' ' + item.empleadoTAM.primerApellido + ' ' + item.empleadoTAM.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
         </template> -->
 
-        <template v-slot:[`item.primerApellido`]="{ item }">
+        <template #[`item.primerApellido`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.primerApellido"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.segundoApellido`]="{ item }">
+        <template #[`item.segundoApellido`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.segundoApellido"
             textMaxLength= 25
@@ -370,11 +366,11 @@
         </template>
 
         <!-- Historial solicitud de vacaciones -->
-        <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+        <template #[`item.solicitudesVacaciones.fechaAlta`]="{item}">
           <!--{{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}-->
           {{formatDateFechaAlta(item.solicitudesVacaciones.fechaAlta)}}
         </template>
-        <template v-slot:[`item.periodosVacaciones`]="{item}">
+        <template #[`item.periodosVacaciones`]="{item}">
           <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center my-4">
             <v-row>
             <div style="width: 110px !important;"><span>{{formatDatePeriodo(periodo.fechaInicio) }}</span></div>
@@ -383,10 +379,10 @@
             </v-row>
           </div>
         </template>
-        <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
+        <template #[`item.diasTotalesPeriodo`]="{item}">
           <span class="ml-10">{{ item.diasTotalesPeriodo}}</span>
         </template>
-        <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
+        <template v-if="callShowSolape" #[`item.showSolape`]="{item}">
           <v-row>
             <span class="align-end mt-5">{{ $t('lSeeOverlap') }}</span>
             <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
@@ -394,42 +390,22 @@
         </template>
         <!-- Tabla historial solicitud de vacaciones -->
 
-        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+        <template #[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
           <tooltip-generico
               :descriptionText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
               :tooltipText="getValidators(item)"
           />
         </template>
-        
-        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
-          <tooltip-tabla  v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager"
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-              :conditionalText="item.solicitudesVacaciones.empleado.nombreCompletoManager"
-          >
-          </tooltip-tabla>
-          <tooltip-tabla v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)"
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-              :conditionalText="item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ')"
-          >
-          </tooltip-tabla>
-          <tooltip-tabla v-else
-              :tooltipText= "item.solicitudesVacaciones.estadoVacaciones.descripcion"
-              textMaxLength= 25
-          >
-          </tooltip-tabla>
-        </template>
           
-        <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
+        <template #[`item.empleado.idCiaEmpleado`]="{item}">
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
 
         <!-- Validación de vacaciones RRHH-->
-        <template v-slot:[`item.solicitudesVacaciones.idCiaEmpleado`]="{item}">
+        <template #[`item.solicitudesVacaciones.idCiaEmpleado`]="{item}">
           <span style="font-weight: bold" class="codigoEmpleadoLight">{{item.solicitudesVacaciones.idCiaEmpleado}}</span>
         </template>
-        <template v-slot:[`item.solicitudesVacaciones.empleado`]="{item}">
+        <template #[`item.solicitudesVacaciones.empleado`]="{item}">
           <tooltip-tabla v-if="item.segundoApellido != null"
             :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
             textMaxLength= 25
@@ -442,18 +418,18 @@
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->
-        <template v-slot:[`item.diasTotalesConsumidos`]="{item}">
+        <template #[`item.diasTotalesConsumidos`]="{item}">
             <span class="ml-10">{{item.diasTotalesConsumidos}}</span>
         </template>
 
-        <template v-slot:[`item.validar`] = "{item}">
+        <template #[`item.validar`] = "{item}">
           <span v-if="flagValidacionVacacionesPL">{{$t('tReview')}}</span>
           <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
             <v-icon >mdi-calendar-search</v-icon>
           </v-btn>
 
           <v-tooltip v-if="flagValidacionVacacionesManager" bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-btn  icon small color="green" @click="confirmarValidate(item)"
                      v-bind="attrs"
                      v-on="on"
@@ -467,7 +443,7 @@
           </v-tooltip>
 
           <v-tooltip bottom v-if="flagValidacionVacacionesManager">
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-btn  icon small color="red" @click="confirmarRechazo(item)"
                      v-bind="attrs"
                      v-on="on">
@@ -480,14 +456,14 @@
 
         </template>
 
-        <template v-slot:[`item.rechazarM`] = "{item}">
+        <template #[`item.rechazarM`] = "{item}">
           <span v-if="flagValidacionVacacionesPL">{{$t('tReview')}}</span>
           <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
             <v-icon >mdi-calendar-search</v-icon>
           </v-btn>
 
           <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado === 'Cancelada' || item.estadoSolicitud.estado === 'Validada' || item.estadoSolicitud.estado === 'Rechazada'"
                      @click="confirmarRechazo(item)"
                      class="ml-5"
@@ -501,7 +477,7 @@
 
         </template>
 
-        <template v-slot:[`item.empleado`]="{item}">
+        <template #[`item.empleado`]="{item}">
           <tooltip-tabla v-if="item.empleado.segundoApellido != null"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
             textMaxLength= 25
@@ -515,14 +491,14 @@
                          textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.manager`]="{ item }">
+        <template #[`item.manager`]="{ item }">
           <tooltip-tabla
                   :tooltipText= "item.manager"
                   textMaxLength= 25
                 ></tooltip-tabla>
         </template>
 
-        <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
+        <template #[`item.estadoSolicitud.estado`]= "{item}">
 
           <badge v-if="item.estadoSolicitud.estado === 'Pendiente'"
                  :title="item.estadoSolicitud.estado"
@@ -545,7 +521,7 @@
                  :type="'solicitudCancelada'">
           </badge>
         </template>
-        <template v-slot:[`item.estadoVacaciones`]= "{item}">
+        <template #[`item.estadoVacaciones`]= "{item}">
 
           <badge v-if="item.estadoVacaciones.estado === 'Pendiente'"
                  :title="item.estadoVacaciones.estado"
@@ -570,37 +546,37 @@
         </template>
 
 
-        <template v-slot:[`item.cliente`]="{ item }">
+        <template #[`item.cliente`]="{ item }">
           <tooltip-tabla
             :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.email`]="{ item }">
+        <template #[`item.email`]="{ item }">
           <tooltip-tabla  v-if="item.email != null"
             :tooltipText= "item.email"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.manNombre`]="{ item }">
+        <template #[`item.manNombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.manNombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.manPrimerApellido`]="{ item }">
+        <template #[`item.manPrimerApellido`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.manPrimerApellido"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.empleadoDirector`]="{ item }">
+        <template #[`item.empleadoDirector`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.empleadoDirector.idCiaEmpleado+ ' - ' + item.empleadoDirector.nombre + ' ' + item.empleadoDirector.primerApellido + ' ' + item.empleadoDirector.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.empleadoPM`]="{ item }">
+        <template #[`item.empleadoPM`]="{ item }">
           <tooltip-tabla
             v-if = "item.empleadoPM.idCiaEmpleado !== null"
             :tooltipText= "item.empleadoPM.idCiaEmpleado+ ' - ' + item.empleadoPM.nombre + ' ' + item.empleadoPM.primerApellido + ' ' + item.empleadoPM.segundoApellido"
@@ -608,50 +584,50 @@
           ></tooltip-tabla>
         </template>
 
-        <template v-slot:[`item.descripcion`]="{ item }">
+        <template #[`item.descripcion`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.descripcion"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.clave`]="{ item }">
+        <template #[`item.clave`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.clave"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
         <!-- PROYECTOS -->
-        <template v-slot:[`item.unidadEjecucion`]="{ item }">
+        <template #[`item.unidadEjecucion`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.unidadEjecucion"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+        <template #[`item.proyecto.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.proyecto.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+        <template #[`item.proyecto.estadoProyecto.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.proyecto.estadoProyecto.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+        <template #[`item.proyecto.cliente.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.proyecto.cliente.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.roles`]="{ item }">
+        <template #[`item.roles`]="{ item }">
             <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
               {{ ctRoles }}
               <br>
             </span>
         </template>
-        <template v-slot:[`item.puesto.nombre`]="{ item }">
+        <template #[`item.puesto.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.puesto.nombre"
             textMaxLength= 25
@@ -659,7 +635,7 @@
         </template>
         <!--  Pendiente de ordenar  -->
           <!--Validacion Sobreesfuerzo-->
-        <template v-slot:[`item.justificacion`]="{ item }">
+        <template #[`item.justificacion`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.justificacion"
             textMaxLength= 25
@@ -670,35 +646,35 @@
 
 
 
-        <template v-slot:[`item.idCiaEmpleado`]="{item}">
+        <template #[`item.idCiaEmpleado`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{item.idCiaEmpleado}}
             </span>
         </template>
 
-        <template v-slot:[`item.tipo`]="{item}">
+        <template #[`item.tipo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{item.tipo}}
             </span>
         </template>
 
-        <template v-slot:[`item.codigo`]="{item}">
+        <template #[`item.codigo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{item.codigo}}
             </span>
         </template>
-        <template v-slot:[`item.full_nameRC`]="{ item }">
+        <template #[`item.full_nameRC`]="{ item }">
           {{ item.responsableComercial.nombre }}
           {{ item.responsableComercial.primerApellido }}
           {{ item.responsableComercial.segundoApellido }}
         </template>
-        <template v-slot:[`item.full_nameRT`]="{ item }">
+        <template #[`item.full_nameRT`]="{ item }">
           {{ item.responsableTecnico.nombre }}
           {{ item.responsableTecnico.primerApellido }}
           {{ item.responsableTecnico.segundoApellido }}
         </template>
         <!-- PROYECTO (DOCUMENTACIÓN) -->
-        <template v-slot:[`item.url`]="{ item }">
+        <template #[`item.url`]="{ item }">
           <tooltip-tabla v-if="!flagOfertas"
             :tooltipText= "item.url"
             textMaxLength= 25
@@ -724,7 +700,7 @@
             </a>
           </template>
         </template>
-        <template v-slot:[`item.uri`]="{ item }">
+        <template #[`item.uri`]="{ item }">
           <tooltip-tabla v-if="!flagPedidos"
             :tooltipText= "item.uri"
             textMaxLength= 25
@@ -747,30 +723,30 @@
             </a>
         </template>
         </template>
-        <template v-slot:[`item.autor`]="{ item }">
+        <template #[`item.autor`]="{ item }">
             <tooltip-tabla        
               :tooltipText= "flagPedidos ? item.empleadoAlta.nombre + ' ' + item.empleadoAlta.primerApellido + ' ' + item.empleadoAlta.segundoApellido : item.autor"
               textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.numeroVersion`]="{ item }">
+        <template #[`item.numeroVersion`]="{ item }">
           <template>
             {{ item.numeroVersion }}
           </template>
         </template>
-        <template v-slot:[`item.numeroRevision`]="{ item }">
+        <template #[`item.numeroRevision`]="{ item }">
           <template>
             {{ item.numeroRevision }}
           </template>
         </template>
-        <template v-slot:[`item.estadoOferta`]="{ item }">
+        <template #[`item.estadoOferta`]="{ item }">
           <template>
             {{ item.estadoOferta.nombre}}
           </template>
         </template>
 
         <!------------- slots para rentabilidad ------------------->
-        <template v-slot:[`item.valorOferta`]="{ item }">
+        <template #[`item.valorOferta`]="{ item }">
             <v-text-field
                 v-model="item.valorOferta"
                 placeholder="Cantidad"
@@ -781,7 +757,7 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+        <template #[`item.rentabilidadMinimaObjetivo`]="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
               placeholder="Porcentaje"
@@ -792,7 +768,7 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+        <template #[`item.rentabilidadActualFinal`]="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
               </p>
@@ -809,7 +785,7 @@
                 {{ item.rentabilidadActualFinal + ' %' }}
               </p>
         </template>
-        <template v-slot:[`item.rentabilidadInicial`]="{ item }">
+        <template #[`item.rentabilidadInicial`]="{ item }">
           <v-text-field
             v-model="item.rentabilidadInicial"
             placeholder="Porcentaje"
@@ -820,40 +796,39 @@
             :disabled="disabledRentInicalyValorOferta"
         ></v-text-field>
         </template>
-        <template v-slot:[`item.oferta`]="{ item }">
+        <template #[`item.oferta`]="{ item }">
             <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
-        <template v-slot:[`item.pedido`]="{ item }">
+        <template #[`item.pedido`]="{ item }">
             <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
 
          
-        <template v-if="!viewAlarm" v-slot:[`item.nombre`]="{ item }">
-          <tooltip-tabla
-            v-if ="(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
-            textMaxLength= 25
-          ></tooltip-tabla>
-          <tooltip-tabla
-            v-else
-            :tooltipText= "item.nombre"
-            textMaxLength= 25
-          ></tooltip-tabla>
-        </template>
-
-        <template v-if="viewAlarm" v-slot:[`item.nombre`]="{ item }">
-          <tooltip-tabla
-              :tooltipText= "item.nombre"
-              :conditional-text = "item.descripcion"
+        <template v-if="!viewAlarm" #[`item.nombre`]="{ item }">
+          <div v-if="!viewAlarma">
+            <tooltip-tabla
+              v-if ="(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
+              :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
               textMaxLength= 25
-          ></tooltip-tabla>
+            ></tooltip-tabla>
+            <tooltip-tabla
+              v-else
+              :tooltipText= "item.nombre"
+              textMaxLength= 25
+            ></tooltip-tabla>
+          </div>
+          <div v-else>
+            <tooltip-tabla
+                :tooltipText= "item.nombre"
+                :conditional-text = "item.descripcion"
+                textMaxLength= 25
+            ></tooltip-tabla>
+          </div>
         </template>
-
-
         <!-- consultado estado validacion -->
-        <template v-if="flagValidacionIA"  v-slot:body="{ items }">
+        <template v-if="flagValidacionIA"  #body="{ items }">
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
@@ -882,7 +857,7 @@
         </template>
         
         <!-- Consulta validacion vacaciones -->
-        <template v-else-if="flagValidacion"  v-slot:body="{ items }">
+        <template v-else-if="flagValidacion"  #body="{ items }">
           <tr v-for="(item,d) in items" :key="d">
             <td
                 v-for="(header,n) in headers"
@@ -916,7 +891,7 @@
         </template>
 
         <!-- Datos de ejecución -->
-        <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
+        <template v-else-if="flagRentabilidadProyectoDatosEjecucion" #body="{ items, headers }">
           <tbody>
             <tr v-for="(item,idx) in items" :key="idx">
               <td v-for="(header,key) in headers" :key="key">
@@ -1128,33 +1103,33 @@
         </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <!-- TODO -->
-        <template v-slot:[`item.empleadoTAM`]="{item}">
+        <template #[`item.empleadoTAM`]="{item}">
           <tooltip-tabla v-if="item.empleadoTAM!=null"
             :tooltipText="item.empleadoTAM.idCiaEmpleado + ' - ' +item.empleadoTAM.nombre + ' ' +item.empleadoTAM.primerApellido + ' ' +item.empleadoTAM.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.tipoAlarma`]="{ item }">
+        <template #[`item.tipoAlarma`]="{ item }">
           <tooltip-tabla
             :tooltipText="item.tipoAlarma ? $t('lPeriodicAlarm') : $t('lEventAlarm')"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
         <!-- personalizacion de columna periodicidad-->
-        <template v-slot:[`item.periodicidad`]="{ item }">
+        <template #[`item.periodicidad`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? item.periodicidad : 0 }}
           </v-container>
         </template>
         <!-- personalizacion de columna tipo notificacion-->
-        <template v-slot:[`item.tipoNotificacion`]="{ item }">
+        <template #[`item.tipoNotificacion`]="{ item }">
           <tooltip-tabla
             :tooltipText="item.tipoAlarma ? item.tipoNotificacion : $t('lNotificationTypeEmailSent')"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
-        <template v-if="viewAlarm" v-slot:[`item.estadoAlarma`]="{ item }">
+        <template v-if="viewAlarm" #[`item.estadoAlarma`]="{ item }">
           <v-row >
             <v-col style="max-width: 70px">
               <span class="switch-estado">OFF</span>
@@ -1171,31 +1146,33 @@
             </v-col>
           </v-row>
         </template>
-        <template v-else v-slot:[`item.estado`]="{ item }">
-          <tooltip-tabla
-                  :tooltipText= "item.estado"
-                  textMaxLength= 25
-          ></tooltip-tabla>
-        </template>
-        <template v-slot:[`item.fechaInicio`]="{ item }">
+        <template v-if="!viewAlarm" #[`item.estado`]="{ item }">
+          <span v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null">
+            Activado
+          </span>
+          <span v-else>
+            Desactivado
+          </span>
+        </template>        
+        <template #[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio ? item.fechaInicio.split('-').reverse().join('.') : null }} </span>
           <span v-else-if="item.fechaInicio ? item.fechaInicio.includes('/') : null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
         </template>
-        <template v-slot:[`item.fechaFin`]="{ item }">
+        <template #[`item.fechaFin`]="{ item }">
           <span v-if="item.fechaFin ? item.fechaFin.includes('-') : null"> {{ item.fechaFin ? item.fechaFin.split('-').reverse().join('.') : null }} </span>
           <span v-else-if="item.fechaFin ? item.fechaFin.includes('/') : null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
         </template>
-        <template v-slot:[`item.fechaGarantia`]="{ item }">
+        <template #[`item.fechaGarantia`]="{ item }">
           <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('-') : null"> {{ item.fechaGarantia ? item.fechaGarantia.split('-').reverse().join('.') : null }} </span>
           <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('/') : null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
         </template>
-        <template v-slot:[`item.fechaModi`]="{ item }">
+        <template #[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{ item.fechaModi ? (new Date(item.fechaModi).toLocaleString()).split('/').join('.') : null }}</span>
         </template>
-        <template v-slot:[`item.fechaPublicacion`]="{ item }">
+        <template #[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion ? item.fechaPublicacion.split('-').reverse().join('.') : null }}</span>
         </template> 
-        <template v-slot:[`item.horaFichaje`]="{item}">
+        <template #[`item.horaFichaje`]="{item}">
           {{ item.horaFichaje ? new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
           useGrouping:false})+ ':'
@@ -1203,10 +1180,10 @@
             .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping:false})
           : null }}
         </template>
-        <template v-slot:[`item.fechaBajaCia`]="{ item }">
+        <template #[`item.fechaBajaCia`]="{ item }">
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
-        <template v-slot:[`item.nombreEstado`]="{ item }">
+        <template #[`item.nombreEstado`]="{ item }">
           <badge v-if="item.nombreEstado === 'Pendiente'"
                  :title="item.nombreEstado"
                  :type="'solicitudPendiente'">
@@ -1228,67 +1205,60 @@
                  :type="'solicitudRechazada'">
           </badge>
         </template>
-        <template v-slot:[`item.fechaJornada`]="{item}">
+        <template #[`item.fechaJornada`]="{item}">
           {{ item.fechaJornada ? new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') : null }}
         </template>
-        <template v-slot:[`item.tiempoTotal`]="{item}">
+        <template #[`item.tiempoTotal`]="{item}">
           {{secondsToHms(item.tiempoTotal)}}
         </template>
         <!--  Formatos de fechas       -->
-        <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
+        <template #[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio ?
                 item.proyecto.fechaInicio.split('-').reverse().join('.')
               : null }}</span>
         </template>
-        <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
+        <template #[`item.proyecto.fechaFin`]="{ item }">
             <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin ?
                 item.proyecto.fechaFin.split('-').reverse().join('.')
               : null }}</span>
         </template>
-        <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
+        <template #[`item.proyecto.fechaGarantia`]="{ item }">
             <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia ?
                 item.proyecto.fechaGarantia.split('-').reverse().join('.')
               : null }}</span>
         </template>
         <!--  id Proyecto       -->
-        <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
+        <template #[`item.proyecto.idProyecto`]="{ item }">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}
             </span>
 
         </template>
         <!--  Iconos de oferta       -->
-        <template v-slot:[`item.tieneOferta`]="{ item }">
+        <template #[`item.tieneOferta`]="{ item }">
           <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
 
-        <template v-if="!viewAlarm" v-slot:[`item.estado`]="{ item }">
-          <span v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null">
-             Activado
-          </span>
-          <span v-else>
-            Desactivado
-          </span>
-        </template>
+
         <!-- actions to menu for redirect -->
-        <template v-if="redirect" v-slot:[`item.actions`]="{ item }">
+        <template v-if="redirect" #[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
                   :disabled="item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4"
@@ -1299,9 +1269,9 @@
                 </v-icon>
         </template>
 
-        <template v-else-if="flagHistorialSolicitudesVacaciones" v-slot:[`item.actions`]="{ item }">
+        <template v-else-if="flagHistorialSolicitudesVacaciones" #[`item.actions`]="{ item }">
           <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
           <v-icon
            @click="callDelete(item)"
            style="color: red"
@@ -1317,7 +1287,7 @@
             <span>Cancelar solicitud</span>
           </v-tooltip>
           <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+            <template #activator="{ on, attrs }">
               <v-icon
                   :disabled="!item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')"
                   :class="{iconNotice: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada'),
@@ -1336,9 +1306,9 @@
           </v-tooltip>
         </template>
 
-        <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`] = "{item}">
+        <template v-else-if="flagValidacionIaRtVal" #[`item.actions`] = "{item}">
           <v-menu offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on }">
+            <template #activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
@@ -1358,9 +1328,9 @@
           </v-menu>
         </template>
 
-        <template v-else-if="flagEmployeeWithoutIa" v-slot:[`item.actions`]="{item}">
+        <template v-else-if="flagEmployeeWithoutIa" #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on }">
+            <template #activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
@@ -1377,9 +1347,9 @@
 
 
 
-        <template v-else-if="flagClientRent" v-slot:[`item.actions`]="{item}">
+        <template v-else-if="flagClientRent" #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on }">
+            <template #activator="{ on }">
               <v-btn :disabled="item.estado === 'FINALIZADO'" icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
@@ -1394,9 +1364,9 @@
           </v-menu>
         </template>
 
-        <template v-else-if="viewAlarm" v-slot:[`item.actions`]="{item}">
+        <template v-else-if="viewAlarm" #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on }">
+            <template #activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
@@ -1412,9 +1382,9 @@
         </template>
 
         <!-- acciones de menu -->
-        <template v-else v-slot:[`item.actions`]="{item}">
+        <template v-else #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
-            <template v-slot:activator="{ on }">
+            <template #activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
@@ -1887,9 +1857,6 @@ export default {
       let year = fecha.getFullYear()
       let month = null;
       let day = fecha.getDate()
-
-
-
       switch(numMonth) {
         case 0:
           month = "Enero";
@@ -1928,9 +1895,7 @@ export default {
           month = "Diciembre";
           break;
       }
-
       fecha = day + ' de ' + month + ' ' + year
-
       return fecha
     },
     calculateDays(item){
@@ -2031,20 +1996,14 @@ export default {
     if(this.flagRentabilidadProyectoDatosEjecucion){
       this.itemsPerPage = this.elements.length
     }
-
-
-
-
   },
   created() {
     this.historial = !this.flagHistorialSolicitudesVacaciones;
   },
 }
 </script>
-
 <style scoped>
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
-
 </style>

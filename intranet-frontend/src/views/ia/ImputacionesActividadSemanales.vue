@@ -1398,8 +1398,8 @@ export default {
 
               this.compruebaSiExistenDiasFestivosYFuture()
 
-              this.creaImputacionFestiva(this.diasFuture)
-              this.creaImputacionFestiva(this.diasFestivos)
+              if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFuture)}
+              if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFestivos)}
 
               this.creaImputacionDiasVacaciones()
               this.creaImputacionFestiva(this.diasVacacionesImputacion)
