@@ -133,7 +133,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
-        //setProjectFinalState();
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
@@ -209,7 +208,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (idProyecto == null)
             throw new IntranetException(PROJECT_ID_IS_NULL);
         log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
-        //setProjectFinalState();
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
@@ -231,7 +229,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
 
         // Guardar proyecto
-        // setProjectFinalState();
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
@@ -279,7 +276,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
 
                 // Guardar proyecto
-                //setProjectFinalState();
                 PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
@@ -486,7 +482,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
                 Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
                 Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
-                //setProjectFinalState();
                 this.validateResponsableComercial(proyecto);
                 if (proyectosDTO.getValidadores() != null) {
                     this.validateResponsableTecnico(proyecto);
