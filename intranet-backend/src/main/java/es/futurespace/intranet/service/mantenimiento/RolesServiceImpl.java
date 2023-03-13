@@ -11,6 +11,7 @@ import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +69,7 @@ public class RolesServiceImpl implements RolesService {
             } else {
                 emList = empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
             }
-            return emList.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+            return emList.stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -92,7 +93,7 @@ public class RolesServiceImpl implements RolesService {
             validateIdRol(idRol, userLoggedIn);
             Page<EmEmpleados> empleadosPage = empleadosRepository.findPageEmpleadosWithIdRol(idRol, pageable, userTextFilter);
 
-            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
+            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
