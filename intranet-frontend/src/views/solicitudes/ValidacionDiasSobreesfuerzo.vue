@@ -195,7 +195,7 @@ export default {
     },
 
     confirmarValidacion(solicitud) {
-      console.log('ha entrado')
+
       this.gestionAvisos('question', this.$t('tOverexertionDaysValidation'), this.$t('lOverexertionValidationAccept'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
