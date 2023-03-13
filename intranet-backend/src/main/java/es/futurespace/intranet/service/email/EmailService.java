@@ -291,18 +291,33 @@ public class EmailService {
      * @param rechazo         motivo del rechazo
      * @throws MessagingException Si falla el envio de correos
      */
-    public void solicitudVacacionesRechazada(String trId, EmEmpleados emp, EmEmpleados empManager,List<PrProyectos> proyectos, List<String> periodos, Integer estadoSolicitud, String rechazo) throws MessagingException {
+    public void solicitudVacacionesRechazada(String trId, EmEmpleados emp,List<PrProyectos> proyectos, List<String> periodos, Integer estadoSolicitud, String rechazo) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
+        List<String> emailPLs = new ArrayList<>();
+        List<String> emailPLsManager = new ArrayList<>();
 
+
+
+        for (PrProyectos proyectoAux : proyectos) {
+            if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                //Que el PL no este ya en el to y que no se añada varias veces el PL
+                if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
+                    emailPLs.add(emailPL);
+                    emailPLsManager = Arrays.asList(emailPL,emp.getManager().getEmail());
+
+                }
+
+            }
+        }
         // Rechazada por PL
         if (estadoSolicitud.equals(RECHAZADA_PL.getIdEstadoVacaciones())) {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
             log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), tomanager, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3), emailPLs, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LogConstants.LOG_MAIL_SENT, trId);
         }
         // Rechazo por manager
@@ -312,7 +327,7 @@ public class EmailService {
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
             log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3),emailPLsManager, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LogConstants.LOG_MAIL_SENT, trId);
 
             // Correo a los PL
