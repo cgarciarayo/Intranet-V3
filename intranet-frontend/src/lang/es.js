@@ -102,6 +102,7 @@ const messages = {
     lDenieddAccessDoesNotHavePermissions: 'No tiene permisos para acceder a esta página',
     lDedicationPercentage: '% Dedicación',
     lDegreeOfProgress: 'Grado de avance',
+    
     lDeleteAlert: 'Operación de borrado realizada correctamente',
     lDeleteCalendarItem: '¿Desea eliminar el tipo de día "%1" de las fechas seleccionadas?',
     lDeleteDocument: '¿Desea eliminar este documento?',

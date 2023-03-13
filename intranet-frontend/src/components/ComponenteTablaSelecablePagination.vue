@@ -30,7 +30,7 @@
           hide-default-footer
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
-          :loading="this.elements.length === 0"
+          :loading="loadingData"
           class="elevation-0"
           show-select
           return-object
@@ -98,7 +98,7 @@
           hide-default-footer
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
-          :loading="this.elements.length === 0"
+          :loading="loadingData"
           class="elevation-0"
           show-select
           :sort-by="itemKey"
@@ -193,6 +193,7 @@ export default {
     itemKey: {type: String, required: true},
     selection: {type: Boolean, required: true},
     options: {type: Object},
+    loadingData:{type:Boolean},
   },
   data() {
     return {
