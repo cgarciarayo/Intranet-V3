@@ -27,6 +27,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -219,27 +220,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Datos del proyecto
         validateProject(proyectosDTO);
-        FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-        PrProyectos proyecto = new PrProyectos();
-        proyecto.setIdProyecto(fpro.getIdProyecto());
-        proyecto.setNombre(fpro.getNombre().toUpperCase());
-        proyecto.setFechaInicio(fpro.getFechaInicio());
-        proyecto.setFechaFin(fpro.getFechaFin());
-        proyecto.setFechaGarantia(fpro.getFechaGarantia());
-        proyecto.setLugar(fpro.getLugar());
-        proyecto.setObservaciones(fpro.getObservaciones());
-        proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-        proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-        proyecto.setIdCliente(fpro.getIdCliente());
-        proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-        proyecto.setIdCiaRT(fpro.getIdCiaRT());
-        proyecto.setIdCiaRC(fpro.getIdCiaRC());
-        proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-        proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-        proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-        proyecto.setIdCompania(fpro.getIdCompania());
-        proyecto.setFechaKickOff(fpro.getFechaKickOff());
-        proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
 
         //Validar responsables y validadores
         this.validateResponsableComercial(proyecto);
@@ -284,28 +265,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             try {
                 //Datos del proyecto
                 validateProject(proyectosDTO);
-                FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-                PrProyectos proyecto = new PrProyectos();
-                proyecto.setIdProyecto(fpro.getIdProyecto());
-                proyecto.setNombre(fpro.getNombre().toUpperCase());
-                proyecto.setFechaInicio(fpro.getFechaInicio());
-                proyecto.setFechaFin(fpro.getFechaFin());
-                proyecto.setFechaGarantia(fpro.getFechaGarantia());
-                proyecto.setLugar(fpro.getLugar());
-                proyecto.setObservaciones(fpro.getObservaciones());
-                proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-                proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-                proyecto.setIdCliente(fpro.getIdCliente());
-                proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-                proyecto.setIdCiaRT(fpro.getIdCiaRT());
-                proyecto.setIdCiaRC(fpro.getIdCiaRC());
-                proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-                proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-                proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-                proyecto.setIdCompania(fpro.getIdCompania());
-                proyecto.setFechaKickOff(fpro.getFechaKickOff());
-                proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
+                PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
 
                 //Validar responsables y validadores
                 this.validateResponsableComercial(proyecto);
@@ -367,29 +327,9 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_ID_IS_NULL);
             }
 
-            FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto = new PrProyectos();
-            proyecto.setIdProyecto(fpro.getIdProyecto());
-            proyecto.setNombre(fpro.getNombre().toUpperCase());
-            proyecto.setFechaInicio(fpro.getFechaInicio());
-            proyecto.setFechaFin(fpro.getFechaFin());
-            proyecto.setFechaGarantia(fpro.getFechaGarantia());
-            proyecto.setLugar(fpro.getLugar());
-            proyecto.setObservaciones(fpro.getObservaciones());
-            proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-            proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-            proyecto.setIdCliente(fpro.getIdCliente());
-            proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-            proyecto.setIdCiaRT(fpro.getIdCiaRT());
-            proyecto.setIdCiaRC(fpro.getIdCiaRC());
-            proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-            proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-            proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-            proyecto.setIdCompania(fpro.getIdCompania());
-            proyecto.setFechaKickOff(fpro.getFechaKickOff());
-            proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
 
-            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(fpro.getIdProyecto());
+            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
             //Validar responsables y validadores
 
