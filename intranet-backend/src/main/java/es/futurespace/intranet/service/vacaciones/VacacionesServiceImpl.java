@@ -1503,10 +1503,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha posterior a la caducidad y los dias a pasado caducan */
             if (fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado) {
-                if (diasSobreEsfuerzo > 0) {         // Quedan dias de sobreesfuerzo
-                    diasSobreEsfuerzo--;
-                } else if (diasPresente > 0) {     // NO quedan dias de sobreesfuerzo pero si a presente
+                if (diasPresente > 0) {         // Quedan dias de sobreesfuerzo
                     diasPresente--;
+                } else if (diasSobreEsfuerzo > 0) {     // NO quedan dias de sobreesfuerzo pero si a presente
+                    diasSobreEsfuerzo--;
                 } else {
                     return Optional.empty();
                 }
@@ -1515,10 +1515,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             else {
                 if (diasPasado > 0) {                     // Quedan dias PASADO
                     diasPasado--;
-                } else if (diasSobreEsfuerzo > 0) {         // NO quedan dias a pasado pero si de sobreesfuerzo
-                    diasSobreEsfuerzo--;
-                } else if (diasPresente > 0) {             // NO quedan dias PASADO pero SI dias PRESENTE
+                } else if (diasPresente > 0) {         // NO quedan dias a pasado pero si de sobreesfuerzo
                     diasPresente--;
+                } else if (diasSobreEsfuerzo > 0) {             // NO quedan dias PASADO pero SI dias PRESENTE
+                    diasSobreEsfuerzo--;
                 } else {                                           // NO quedan dias
                     return Optional.empty();
                 }
