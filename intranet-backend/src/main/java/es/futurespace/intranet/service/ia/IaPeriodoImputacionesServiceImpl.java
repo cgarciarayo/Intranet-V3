@@ -200,23 +200,17 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         List<CtRoles> roles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getRoles();
-        List<String> nombreRoles = new ArrayList<>();
+
         List<Integer> idPeriodosImputaciones = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
 
         List<Integer> idEmpleados = new ArrayList<>();
         List<Integer> idProyectos = new ArrayList<>();
 
-
-        for (CtRoles rol : roles) {
-            nombreRoles.add(rol.getNombre());
-        }
-
         Calendar c = Calendar.getInstance();
         c.add(Calendar.DATE, -7);
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
-
 
         if (vistaOrigen.equals(Constants.MANAGER_VIEW)) {
             //Empleados de los que se es manager
@@ -246,8 +240,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             idEmpleados = empleadosRepository.getIdCiaEmpleadosListByIdCiaRT(SecurityUtils.getCurrentUser().getUid());
 
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
-
-            idProyectos.add(0);
 
             idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 

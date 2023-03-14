@@ -417,7 +417,7 @@ export default {
     }
   },
   methods: {
-    formateoFechasPeriodo(periodo){
+    formateoFechasPeriodo(periodo) {
       let arrayPeriodo = periodo.split(' ')
       return "Periodo desde: " + dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[0]) + " hasta: " +
           dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[1])
@@ -596,6 +596,7 @@ export default {
               })
                   .finally(() => {
                     this.desactivarSpinner()
+
                   })
 
             }
@@ -609,6 +610,11 @@ export default {
         })
             .finally(() => {
               this.desactivarSpinner()
+              if (Object.values(this.iasItems).length === 0 && Object.values(this.iasRechazadasItems).length === 0) {
+                this.activarSpinner()
+                this.message = this.$t('lLoading')
+                this.IAsPendienteValidacion(this.$route.params.originView)
+              }
             })
       }
     },
@@ -818,8 +824,7 @@ export default {
       }
       this.getIAs()
     },
-    validateAllPendiente(empleados){
-      console.log(empleados)
+    validateAllPendiente(empleados) {
       Object.values(empleados).forEach((empleado) => {
         Object.values(empleado).forEach((periodo) => {
           this.validateIA(periodo, true, '', 1)
@@ -1183,8 +1188,8 @@ export default {
             this.desactivarSpinner()
           })
     },
-    ocultarCards(){
-      if(this.iasPendientes.length !== 0){
+    ocultarCards() {
+      if (Object.values(this.iasPendientes.length) === 0) {
         this.iasPendientesValidar = false
       }
     },
@@ -1212,13 +1217,12 @@ export default {
 
       let imputacion = this.iasPendientes[obj.proyecto][obj.empleado][obj.periodo]
       let periodo = this.getPeriodo(obj.periodo)
-      console.log(periodo)
 
-      this.rejectIA(imputacion, false,periodo.fechaInicio, periodo.fechaFin, 1)
+      this.rejectIA(imputacion, false, periodo.fechaInicio, periodo.fechaFin, 1)
     },
-    getPeriodo(periodo){
+    getPeriodo(periodo) {
       let array = periodo.split(' ')
-      return{fechaInicio: array[0], fechaFin: array[1]}
+      return {fechaInicio: array[0], fechaFin: array[1]}
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0) {
@@ -1257,12 +1261,20 @@ export default {
     getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
       this.activarSpinner()
       this.idProyectoSeleccionado = idProyecto;
-      imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
-        this.employeesWithoutIAs = response.data
-      }).catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
+      imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin)
+          .then((response) => {
+            this.employeesWithoutIAs = response.data
+            if(this.employeesWithoutIAs.length !== 0){
+              this.dialogEmployeesIAs = true
+            }
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
 
     confirmarEnviarRecordatorio(item) {
@@ -1303,7 +1315,7 @@ export default {
           .then((result) => {
             if (Object.values(result.data).length !== 0) {
               this.iasPendientesValidar = true
-              this.gestionAvisos('warning', 'IAs rechazadas pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
+              this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones de periodos pasados pendientes de validar,' +
                   '¿Desea validar ahora?', true, true)
               this.$refs.modalDialog.popUpPromise()
                   .then((response) => {
@@ -1337,6 +1349,9 @@ export default {
           for (let periodoImputacion in this.iasPendientes[proyecto][empleado]) {
             if (periodoImputacion === imputation) {
               delete this.iasPendientes[proyecto][empleado][periodoImputacion]
+              if (Object.values(this.iasPendientes[proyecto][empleado]).length === 0) {
+                delete this.iasPendientes[proyecto][empleado]
+              }
             }
           }
         }
@@ -1371,10 +1386,7 @@ export default {
   mounted() {
 
     //Accederá a este método en el caso de que se entre desde la vista de manager
-    this.activarSpinner()
-    this.message = this.$t('lLoading')
-    this.IAsPendienteValidacion(this.$route.params.originView)
-
+    this.getIAs()
 
   },
 }
