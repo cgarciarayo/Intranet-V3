@@ -165,7 +165,7 @@
     <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects)!== 0 "
+    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects) !== 0 "
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in imputationsOtherProjects" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
@@ -187,9 +187,11 @@
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidar">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="iasPendientesValidar"
-            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile v-for="(item,i) in iasPendientes" :key="i">
+    <v-row v-for="(item,i) in iasPendientes" :key="i">
+      <v-col cols="12">
+      <v-card  elevation="0" color="background3" v-show="i !== undefined"
+               class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+               tile >
 
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ i }} </h3>
@@ -216,12 +218,14 @@
           ></componente-tabla>
         </v-card>
 
+        <v-card-actions v-if="isOpen">
+          <v-btn color="primary" @click="validateAllPendiente(item)">Validar todas</v-btn>
+        </v-card-actions>
 
       </v-card>
-      <v-card-actions v-if="isOpen">
-        <v-btn color="primary" @click="validateAllPendiente(item)">Validar todas</v-btn>
-      </v-card-actions>
-    </v-card>
+      </v-card>
+      </v-col>
+    </v-row>
   </div>
 </template>
 <script>
@@ -1151,13 +1155,25 @@ export default {
     },
     //Método para confirmar validacion al proyecto 0
     confirmValidateIAPendiente(obj) {
-
-      let imputacion = this.iasPendientes[obj.proyecto][obj.empleado][obj.periodo]
-
-      this.validateIA(imputacion, true, '', 1)
+      this.validateIA(obj, true, '', 1)
     },
 
-    validateIA(ia, estado, comentario, comeFromPro0) {
+    validateIA(ia, estado, comentario, comeFromIAsPasadas) {
+
+      let imputacion = null
+      let periodo = ''
+      let empleado = ''
+      let proyecto = ''
+
+      if(comeFromIAsPasadas){
+        imputacion = this.iasPendientes[ia.proyecto][ia.empleado][ia.periodo]
+        periodo = ia.periodo
+        empleado = ia.empleado
+        proyecto = ia.proyecto
+        if(imputacion !== null){
+          ia = imputacion
+        }
+      }
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
       //Reseteo variables del dialog
@@ -1169,13 +1185,12 @@ export default {
             const p = new Promise(r => setTimeout(r, 2000));
             p.then(() => {
               //En el caso de que el método previa venga de rechazar o validar una imputacion pendiente
-              //Al proeycto 0, comeFromPro0 será 1. En caso contrario será 'undefined'
-              if (comeFromPro0 === undefined) {
+              //Al proeycto 0, comeFromIAsPasadas será 1. En caso contrario será 'undefined'
+              if (comeFromIAsPasadas === undefined) {
                 this.getIAs()
               } else {
-                let periodo = ia[0].fechaImputacion + ' ' + ia[ia.length - 1].fechaImputacion
                 this.activarSpinner()
-                this.removeImputacion(periodo)
+                this.removeImputacion(proyecto, empleado, periodo)
                 this.ocultarCards()
               }
             })
@@ -1214,18 +1229,16 @@ export default {
     },
     //Método para confirmar rechazo de imp al proyecto 0
     confirmRejectIAPendiente(obj) {
-
-      let imputacion = this.iasPendientes[obj.proyecto][obj.empleado][obj.periodo]
       let periodo = this.getPeriodo(obj.periodo)
-
-      this.rejectIA(imputacion, false, periodo.fechaInicio, periodo.fechaFin, 1)
+      this.rejectIA(obj, false, periodo.fechaInicio, periodo.fechaFin, 1)
     },
     getPeriodo(periodo) {
       let array = periodo.split(' ')
       return {fechaInicio: array[0], fechaFin: array[1]}
     },
     //Método de rechazo del IA
-    rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0) {
+    rejectIA(ia, estado, fechaInicio, fechaFin, comeFromIAsPasadas) {
+
 
       this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
           this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
@@ -1235,7 +1248,7 @@ export default {
               this.flagTextArea = false
               this.buttonAccpetOrReject = false
               this.textAreaValidation = ''
-              this.validateIA(ia, estado, result.value, comeFromPro0)
+              this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
             }
           })
           .finally(() => {
@@ -1325,6 +1338,7 @@ export default {
                       this.isOpen = true
                       //Acceso a la primera posición del objeto
                       this.iasPendientes = result.data
+                      console.log(this.iasPendientes)
                     } else {
                       this.buttonYesOrNo = false
                       this.iasPendientesValidar = false
@@ -1343,17 +1357,13 @@ export default {
     },
 
     //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
-    removeImputacion(imputation) {
-      for (let proyecto in this.iasPendientes) {
-        for (let empleado in this.iasPendientes[proyecto]) {
-          for (let periodoImputacion in this.iasPendientes[proyecto][empleado]) {
-            if (periodoImputacion === imputation) {
-              delete this.iasPendientes[proyecto][empleado][periodoImputacion]
-              if (Object.values(this.iasPendientes[proyecto][empleado]).length === 0) {
-                delete this.iasPendientes[proyecto][empleado]
-              }
-            }
-          }
+    removeImputacion(proyecto, empleado, periodo) {
+
+      delete this.iasPendientes[proyecto][empleado][periodo]
+      if(Object.keys(this.iasPendientes[proyecto][empleado]).length === 0){
+        delete this.iasPendientes[proyecto][empleado]
+        if(Object.keys(this.iasPendientes[proyecto]).length === 0){
+          delete this.iasPendientes[proyecto]
         }
       }
       this.desactivarSpinner()
@@ -1384,14 +1394,11 @@ export default {
     )
   },
   mounted() {
-
     //Accederá a este método en el caso de que se entre desde la vista de manager
     this.getIAs()
-
   },
 }
 </script>
-
 <style>
 .card-formValidacionIA {
   padding-right: 20px;
