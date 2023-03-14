@@ -1479,15 +1479,15 @@ public class VacacionesServiceImpl implements VacacionesService {
     /**
      * Dados los parámetros de entrada, calcula como quedaría los contadores de vacaciones del empleado tras solicitar
      * las fechas de la lista fechasSolicitadas. La prioridad a la hora de descontar de los contadores es, de mayor a
-     * menor: dias a pasado, dias de sobreesfuerzo y dias a presente. Devuelve el estado final de los contadores en
+     * menor: días a pasado, días de sobreesfuerzo y días a presente. Devuelve el estado final de los contadores en
      * un optional de Triple<diasPresente,diasPasado,diasSobreEsfuerzo>
-     * En caso de haber algun error de calculo, devuelve un Optional vacío
+     * En caso de haber algún error de cálculo, devuelve un Optional vacío
      *
      * @param fechasSolicitadas         lista de fechas que el empleado solicita (DEBEN ESTAR ORDENADAS)
-     * @param caducidad                 fecha de caducidad de los dias pasadoEmpleado
-     * @param diasPresenteEmpleado      dias de vacaciones para el año en curso de los que dispone el empleado
-     * @param diasPasadoEmpleado        dias de vacaciones pendientes del año anterior de los que dispone el empleado
-     * @param diasSobreEsfuerzoEmpleado dias de sobreesfuerzo disponibles del empleado para gastar en vacaciones
+     * @param caducidad                 fecha de caducidad de los días pasadoEmpleado
+     * @param diasPresenteEmpleado      días de vacaciones para el año en curso de los que dispone el empleado
+     * @param diasPasadoEmpleado        días de vacaciones pendientes del año anterior de los que dispone el empleado
+     * @param diasSobreEsfuerzoEmpleado días de sobreesfuerzo disponibles del empleado para gastar en vacaciones
      * @param caducanDiasPasado         flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
@@ -1501,27 +1501,15 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         for (Date fecha : fechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
-            /* Caso especial en el que se solicita fecha posterior a la caducidad y los dias a pasado caducan */
-            if (fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado) {
-                if (diasPresente > 0) {         // Quedan dias de sobreesfuerzo
-                    diasPresente--;
-                } else if (diasSobreEsfuerzo > 0) {     // NO quedan dias de sobreesfuerzo pero si a presente
-                    diasSobreEsfuerzo--;
-                } else {
-                    return Optional.empty();
-                }
-            }
-            /* Caso común en el que se intenta consumir algun dia por orden de preferencia */
-            else {
-                if (diasPasado > 0) {                     // Quedan dias PASADO
-                    diasPasado--;
-                } else if (diasPresente > 0) {         // NO quedan dias a pasado pero si de sobreesfuerzo
-                    diasPresente--;
-                } else if (diasSobreEsfuerzo > 0) {             // NO quedan dias PASADO pero SI dias PRESENTE
-                    diasSobreEsfuerzo--;
-                } else {                                           // NO quedan dias
-                    return Optional.empty();
-                }
+            /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
+            if((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)){
+                diasPasado--;
+            } else if (diasPresente > 0) {          // No quedan días a pasado pero sí días a presente
+                diasPresente--;
+            } else if (diasSobreEsfuerzo > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
+                diasSobreEsfuerzo--;
+            } else {                                // No quedan dias
+                return Optional.empty();
             }
         }
 
