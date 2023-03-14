@@ -125,7 +125,7 @@ public final class Constants {
 
     public static final String RGPD = "%RGPD%";
 
-    public static final String ISO = "%ISO%";
+    public static final String ISO = "%Normas ISO%";
     public static final String IDENTIDAD = "%Identidad%";
     public static final String LOGOTIPOS = "%Logotipos%";
     public static final String PLANTILLASP = "%Presentaciones%";
