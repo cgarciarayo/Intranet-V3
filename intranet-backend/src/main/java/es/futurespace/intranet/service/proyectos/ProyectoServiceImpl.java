@@ -42,10 +42,7 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -365,35 +362,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
-                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && Arrays.asList(FINALIZADA,PERDIDA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && Arrays.asList(FINALIZADA,PROPUESTA,CIERRE).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && Arrays.asList(PERDIDA,CIERRE,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && Arrays.asList(CIERRE,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && Arrays.asList(FINALIZADA,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && Arrays.asList(FINALIZADA,CIERRE,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto())) {
 
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
@@ -522,8 +496,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @return proyecto con el estado actualizado
      */
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
-        CtEstadosProyecto estado = new CtEstadosProyecto();
-        estado = proyecto.getEstadoProyecto();
+        CtEstadosProyecto estado = proyecto.getEstadoProyecto();
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
             if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (pr.getOfertas().size() != 0)) {
                 if (pr.getPedidos().size() != 0) {
