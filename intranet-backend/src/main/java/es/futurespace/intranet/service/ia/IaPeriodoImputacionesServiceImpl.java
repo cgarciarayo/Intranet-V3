@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -195,7 +196,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
 
     @Override
-    public Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(String vistaOrigen) throws IntranetException {
+    public Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(String vistaOrigen) throws IntranetException {
 
         List<CtRoles> roles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getRoles();
@@ -227,7 +228,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
 
             //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-            idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+            idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, Arrays.asList(0));
         } else if (vistaOrigen.equals(Constants.VALIDADOR_VIEW)) {
 
             //Empleados de los que se es
@@ -246,6 +247,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
 
+            idProyectos.add(0);
+
             idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 
             //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
@@ -255,9 +258,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         //Mapa cuyo string hará referencia al periodo de imputación junto con la lista que contendrá la imputación de cada dia
         Map<String, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
         //Mapa que relacionará el idCia del empelado con el mapa anterior
-        Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>> mapIdEmpleadoPeriodo;
+        Map<String, Map<String, List<ValidacionIAsHorasDTO>>> mapIdEmpleadoPeriodo;
         //Mapa que relacionará al proyecto 0 con el mapa anterior
-        Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> result = new TreeMap<>();
+        Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>> result = new TreeMap<>();
 
 
 
@@ -267,6 +270,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         for (Integer idProyecto : idProyectos) {
 
+            PrProyectos proyecto = proyectosRepository.findProyectoById(idProyecto);
+
             for (Integer idEmpleado : idEmpleados) {
 
                 mapIdEmpleadoImputaciones = new TreeMap<>();
@@ -274,6 +279,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Accedo a las imputaciones del emplado al proyecto 0
                 List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
 
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado).get();
 
                 //En el caso de que existan imputaciones..
                 if (!iaHorasEmpleado.isEmpty()) {
@@ -320,12 +326,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                         mapIdEmpleadoImputaciones.put(periodoImputacionProyecto, validacionHorasPeriodo);
                     }
                     //Put al mapa
-                    mapIdEmpleadoPeriodo.put(idEmpleado, mapIdEmpleadoImputaciones);
+                    mapIdEmpleadoPeriodo.put(
+                            idEmpleado.toString() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido(),
+                            mapIdEmpleadoImputaciones);
                 }
             }
             //Put al mapa
             if(mapIdEmpleadoPeriodo.size() != 0){
-                result.put(idProyecto, mapIdEmpleadoPeriodo);
+                result.put(idProyecto.toString() + " - " + proyecto.getNombre() , mapIdEmpleadoPeriodo);
             }
         }
         return result;

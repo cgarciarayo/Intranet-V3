@@ -27,7 +27,7 @@
         :flag-week-date="true"
         :searchFunction="getIAs"/>
     <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3"
-            v-show="!iasPendientesValidarManager">
+            v-show="!iasPendientesValidar">
       <v-row>
         <v-col cols="6" md="6">
           <span>{{ $t('lPeriodAllocationIs') }}: </span>
@@ -184,25 +184,31 @@
 
     <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
 
-    <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
+    <v-row class="ma-5 pb-2" v-show="iasPendientesValidar">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager"
+    <v-card elevation="0" color="background3" v-show="iasPendientesValidar"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile v-for="(item,i) in iasPendientesManager" :key="i">
+            tile v-for="(item,i) in iasPendientes" :key="i">
+
+      <v-row class="d-flex flex-row justify-space-between">
+        <h3 class="ma-5"> {{ i }} </h3>
+      </v-row>
 
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
-        <v-row class="d-flex flex-row justify-space-between">
-          <h3 class="ma-5"> {{ e }} </h3>
-        </v-row>
+
         <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
-          <h4 class="ml-2">{{ periodo }}</h4>
+
+          <v-row class="d-flex flex-row justify-space-between">
+            <h3 class="ma-5"> {{ formateoFechasPeriodo(periodo) }} </h3>
+          </v-row>
+
           <componente-tabla
-              v-if="iasPendientesValidarManager"
+              v-if="iasPendientesValidar"
               :headers="getHeaders(imp)"
-              :elements="loadDataPro0(imp)"
-              :callReject="confirmRejectIAPro0"
-              :callAccept="confirmValidatePro0"
+              :elements="loadDataPendientes(imp, i, e, periodo)"
+              :callReject="confirmRejectIAPendiente"
+              :callAccept="confirmValidateIAPendiente"
               :loading-data="showLoading"
               :flag-validacion-ia-rt-val="true"
               :no-paginacion="true"
@@ -213,7 +219,7 @@
 
       </v-card>
       <v-card-actions v-if="isOpen">
-        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAllPendiente(item)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
   </div>
@@ -399,8 +405,8 @@ export default {
         },
       ],
 
-      iasPendientesValidarManager: false,
-      iasPendientesManager: [],
+      iasPendientesValidar: false,
+      iasPendientes: [],
 
       //Spinner
       dialogLoadSpinner: false,
@@ -411,6 +417,11 @@ export default {
     }
   },
   methods: {
+    formateoFechasPeriodo(periodo){
+      let arrayPeriodo = periodo.split(' ')
+      return "Periodo desde: " + dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[0]) + " hasta: " +
+          dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[1])
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -530,7 +541,7 @@ export default {
       this.message = this.$t('lOnlyLoading')
       this.activarSpinner()
 
-      this.iasPendientesValidarManager = false
+      this.iasPendientesValidar = false
       this.showIAs = true
       this.showLoading = true
       if (this.$refs.componenteCabecera.periodOfValidation.first.length === 0) {
@@ -700,7 +711,8 @@ export default {
     },
 
     //Métodos para mapear el objeto y representarlo en la tabla
-    loadDataPro0(object) {
+    loadDataPendientes(object, proyecto, empleado, periodo) {
+
       let data = []
       let idList = []
       const myData = Object.keys(object).map(key => {
@@ -712,14 +724,16 @@ export default {
           idList.push(myD.imputacionProyecto.idTipoActividad)
         }
       }
-      data = this.loadIAsPro0(myData, idList)
+      data = this.loadIAsPendientes(myData, idList, proyecto, empleado, periodo)
       return data
     },
-    loadIAsPro0(data, list) {
-
+    loadIAsPendientes(data, list, proyectoImputado, empleadoImputado, periodoImputacion) {
 
       let fecha = new Date(data[0].fechaImputacion)
       let fechas = []
+      let proyecto = proyectoImputado
+      let empleado = empleadoImputado
+      let periodo = periodoImputacion
 
       fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
       fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
@@ -780,6 +794,9 @@ export default {
         newArray.push({
           idCiaEmpleado: idCia,
           nombre: nombre,
+          proyecto: proyecto,
+          empleado: empleado,
+          periodo: periodo,
           nombreActividad: nombreActividad,
           horasLunes: horasL,
           horasMartes: horasM,
@@ -800,6 +817,14 @@ export default {
         this.validateIA(item[i], true, '')
       }
       this.getIAs()
+    },
+    validateAllPendiente(empleados){
+      console.log(empleados)
+      Object.values(empleados).forEach((empleado) => {
+        Object.values(empleado).forEach((periodo) => {
+          this.validateIA(periodo, true, '', 1)
+        })
+      })
     },
     loadIAs(data, list, fechas) {
 
@@ -1103,16 +1128,28 @@ export default {
     //Metodo para confirmar la validacion
     confirmValidateIA(obj) {
 
-      let imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-          imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
-              obj.idProyecto === imputacion.imputacionProyecto.idProyecto
-      )
+      let imputacionIndividual = []
+
+      if (Object.entries(this.iasItems).length !== 0 && this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined) {
+        imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
+            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
+                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+        )
+      } else {
+        imputacionIndividual = this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
+            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
+                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+        )
+      }
       //this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
       this.validateIA(imputacionIndividual, true, '')
     },
     //Método para confirmar validacion al proyecto 0
-    confirmValidatePro0(obj) {
-      this.validateIA(obj, true, '', 1)
+    confirmValidateIAPendiente(obj) {
+
+      let imputacion = this.iasPendientes[obj.proyecto][obj.empleado][obj.periodo]
+
+      this.validateIA(imputacion, true, '', 1)
     },
 
     validateIA(ia, estado, comentario, comeFromPro0) {
@@ -1134,6 +1171,7 @@ export default {
                 let periodo = ia[0].fechaImputacion + ' ' + ia[ia.length - 1].fechaImputacion
                 this.activarSpinner()
                 this.removeImputacion(periodo)
+                this.ocultarCards()
               }
             })
 
@@ -1144,6 +1182,11 @@ export default {
           .finally(() => {
             this.desactivarSpinner()
           })
+    },
+    ocultarCards(){
+      if(this.iasPendientes.length !== 0){
+        this.iasPendientesValidar = false
+      }
     },
     //Metodo para confirmar rechazo
     confirmRejectIA(obj) {
@@ -1165,8 +1208,17 @@ export default {
       this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
     },
     //Método para confirmar rechazo de imp al proyecto 0
-    confirmRejectIAPro0(obj) {
-      this.rejectIA(obj, false, obj[0].fechaImputacion, obj[obj.length - 1].fechaImputacion, 1)
+    confirmRejectIAPendiente(obj) {
+
+      let imputacion = this.iasPendientes[obj.proyecto][obj.empleado][obj.periodo]
+      let periodo = this.getPeriodo(obj.periodo)
+      console.log(periodo)
+
+      this.rejectIA(imputacion, false,periodo.fechaInicio, periodo.fechaFin, 1)
+    },
+    getPeriodo(periodo){
+      let array = periodo.split(' ')
+      return{fechaInicio: array[0], fechaFin: array[1]}
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0) {
@@ -1245,31 +1297,29 @@ export default {
       });
     },
     //Método ejecutado en el caso de que se sea Mánager
-    IAsPendienteValidacionManager() {
-      imputacionesActividadService.getIasPendientesValidacionManager(this.$route.params.originView)
+    IAsPendienteValidacion() {
+      imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView)
 
           .then((result) => {
             if (Object.values(result.data).length !== 0) {
-              this.iasPendientesValidarManager = true
+              this.iasPendientesValidar = true
               this.gestionAvisos('warning', 'IAs rechazadas pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
                   '¿Desea validar ahora?', true, true)
               this.$refs.modalDialog.popUpPromise()
                   .then((response) => {
                     if (response.isConfirmed) {
                       this.buttonYesOrNo = false
-                      this.iasPendientesValidarManager = true
+                      this.iasPendientesValidar = true
                       this.isOpen = true
                       //Acceso a la primera posición del objeto
-                      this.iasPendientesManager = result.data
-                      console.log(response.data)
-                      //this.removeImputacion('2022-02-28 2022-03-04')
+                      this.iasPendientes = result.data
                     } else {
                       this.buttonYesOrNo = false
-                      this.iasPendientesValidarManager = false
+                      this.iasPendientesValidar = false
                     }
                   })
             } else {
-              this.iasPendientesValidarManager = false
+              this.iasPendientesValidar = false
             }
           })
           .catch((error) => {
@@ -1282,11 +1332,11 @@ export default {
 
     //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
     removeImputacion(imputation) {
-      for (let proyecto in this.iasPendientesManager) {
-        for (let empleado in this.iasPendientesManager[proyecto]) {
-          for (let periodoImputacion in this.iasPendientesManager[proyecto][empleado]) {
+      for (let proyecto in this.iasPendientes) {
+        for (let empleado in this.iasPendientes[proyecto]) {
+          for (let periodoImputacion in this.iasPendientes[proyecto][empleado]) {
             if (periodoImputacion === imputation) {
-              delete this.iasPendientesManager[proyecto][empleado][periodoImputacion]
+              delete this.iasPendientes[proyecto][empleado][periodoImputacion]
             }
           }
         }
@@ -1320,14 +1370,11 @@ export default {
   },
   mounted() {
 
-    this.getIAs()
-    /*
     //Accederá a este método en el caso de que se entre desde la vista de manager
     this.activarSpinner()
     this.message = this.$t('lLoading')
-    this.IAsPendienteValidacionManager(this.$route.params.originView)
+    this.IAsPendienteValidacion(this.$route.params.originView)
 
-     */
 
   },
 }
