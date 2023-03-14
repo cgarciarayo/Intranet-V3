@@ -213,9 +213,9 @@ public class CompromisosServiceImpl implements CompromisosService {
     public CtCompromisos activarCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
         try {
 
-            CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
-
             if (compromiso != null) {
+
+                CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
                 validateNombre(compromiso.getNombre(), userLoggedIn);
 
                 //Actualizamos fecha de baja

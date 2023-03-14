@@ -21,6 +21,9 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
     private static final String SI = "Si";
     private static final String NO = "No";
 
+    private static final String RT_NAMES = "rTNames";
+    private static final String PRO_NAMES = "proNames";
+
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
 
@@ -104,7 +107,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         ////////////////////// PARÁMETROS  /////////////////////////
 
         // en caso de que se haya establecido más parámetros además de las fechas, los imprimimos.
-        if (map.containsKey("rTNames") || map.containsKey("proNames")) {
+        if (map.containsKey(RT_NAMES) || map.containsKey(PRO_NAMES)) {
 
             iRow += 2;
             iColumn = 0;
@@ -113,9 +116,9 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
             cellParametros.setCellValue(LANGUAGE_FILE.getString("lConsultParameters"));
             cellParametros.setCellStyle(headers);
 
-            if (map.containsKey("rTNames")) {
+            if (map.containsKey(RT_NAMES)) {
 
-                List<String> rts = (List<String>) map.get("rTNames");
+                List<String> rts = (List<String>) map.get(RT_NAMES);
 
                 iRow++;
                 iColumn = 0;
@@ -132,9 +135,9 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 }
             }
 
-            if (map.containsKey("proNames")) {
+            if (map.containsKey(PRO_NAMES)) {
 
-                List<String> projects = (List<String>) map.get("proNames");
+                List<String> projects = (List<String>) map.get(PRO_NAMES);
 
                 iRow++;
                 iColumn = 0;

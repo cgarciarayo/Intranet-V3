@@ -453,7 +453,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         } else if (controlVista == 2) {
             validateImputacionActividadDTOControlVista2(imputacionActividadDTO);
         } else {
-            validarFechasImputacion(imputacionActividadDTO);
+            //validarFechasImputacion(imputacionActividadDTO);
 
             //Comprobación de que no se ha imputado a un proyecto fuera de fecha de garantía o fuera de fecha fin en su defecto
             List<ImputacionDTO> listImputaciones = imputacionActividadDTO.getImputaciones();

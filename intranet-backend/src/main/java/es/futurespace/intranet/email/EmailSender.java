@@ -64,7 +64,7 @@ public class EmailSender {
             msg.setSentDate(new Date());
             msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to, false));
             MimeBodyPart messageBodyPart = new MimeBodyPart();
-            htmlBody = htmlBody.replaceAll("cid:", "cid:" + cid);
+            htmlBody = htmlBody.replace("cid:", "cid:" + cid);
             messageBodyPart.setContent(htmlBody, "text/html; charset=utf-8");
             Multipart multipart = new MimeMultipart("related");
             multipart.addBodyPart(messageBodyPart);

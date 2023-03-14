@@ -134,13 +134,13 @@
         }}</v-list-item-title>
       </template>
       <!-- Asesoria Madrid -->
-      <v-list-item @click="linkToDocument('Asesoria')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Asesoria')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.advisory")
         }}</v-list-item-title>
       </v-list-item>
       <!-- Blog -->
-      <v-list-item @click="linkToDocument('RRHHBlog')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('RRHHBlog')" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.rrhh.blog")
         }}</v-list-item-title>

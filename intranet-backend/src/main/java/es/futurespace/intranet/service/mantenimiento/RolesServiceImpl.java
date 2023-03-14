@@ -11,6 +11,7 @@ import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +26,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_RESP_COMERCIAL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
@@ -69,7 +69,7 @@ public class RolesServiceImpl implements RolesService {
             } else {
                 emList = empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
             }
-            return emList.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+            return emList.stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -93,7 +93,7 @@ public class RolesServiceImpl implements RolesService {
             validateIdRol(idRol, userLoggedIn);
             Page<EmEmpleados> empleadosPage = empleadosRepository.findPageEmpleadosWithIdRol(idRol, pageable, userTextFilter);
 
-            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
+            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -204,6 +204,7 @@ public class RolesServiceImpl implements RolesService {
         }
     }
 
+
     /**
      * Método que retorna un objeto EmpleadosDTO con el idCia del empleado y los roles
      *
@@ -213,7 +214,6 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public EmpleadosDTO getEmpleadoWithRoles(Integer idCiaEmpleado) throws IntranetException {
-
         //Lista de roles que tiene el empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
         //Proyectos Activos de los que el empleado es RT y RC
@@ -230,7 +230,10 @@ public class RolesServiceImpl implements RolesService {
                 }
             } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol()) && optionalProyectosRC.isPresent()) {
                 idRoles.add(rol);
+            }else if(rol.equals(ROLE_ADMIN.getIdRol())){
+                idRoles.add(rol);
             }
+
         });
 
         return new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve
