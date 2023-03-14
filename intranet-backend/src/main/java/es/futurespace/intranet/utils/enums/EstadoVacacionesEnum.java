@@ -39,11 +39,18 @@ public enum EstadoVacacionesEnum {
         return descripcion;
     }
 
-    public boolean isPendiente(Integer idEstadoVacaciones) {
+    public static boolean isPendiente(Integer idEstadoVacaciones) {
         return Arrays.asList(
                 PENDIENTE_PL.getIdEstadoVacaciones(),
                 PENDIENTE_MANAGER.getIdEstadoVacaciones(),
                 PENDIENTE_RRHH.getIdEstadoVacaciones()).contains(idEstadoVacaciones);
+    }
+
+    public static boolean isRechazada(Integer idEstadoVacaciones) {
+        return Arrays.asList(
+                RECHAZADA_PL.getIdEstadoVacaciones(),
+                RECHAZADA_MANAGER.getIdEstadoVacaciones(),
+                RECHAZADA_RRHH.getIdEstadoVacaciones()).contains(idEstadoVacaciones);
     }
 
     @Override

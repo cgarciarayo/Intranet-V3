@@ -558,7 +558,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     public List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
-            return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
+            return managers.stream().map(m -> EmpleadosUtil.generarEmpleadosDTO(m)).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -1277,7 +1277,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+            return empleados.stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
