@@ -1189,7 +1189,7 @@ export default {
           })
     },
     ocultarCards() {
-      if (Object.values(this.iasPendientes.length) === 0) {
+      if (Object.values(this.iasPendientes).length === 0) {
         this.iasPendientesValidar = false
       }
     },
