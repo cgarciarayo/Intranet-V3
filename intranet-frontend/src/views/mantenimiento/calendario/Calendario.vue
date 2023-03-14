@@ -559,7 +559,12 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                this.deleteCalendar(this.selectedCalendarItemsList)
+                // console.log(this.selectedTypeOfDay.currentValue)
+                // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
+                //   this.saveVacationData(datosVacaciones)
+                // }else{
+                  this.deleteCalendar(this.selectedCalendarItemsList)
+                
               }
             })
       }
@@ -752,7 +757,8 @@ export default {
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
-            this.fetchCalendar(this.selectedOffice.id, this.selectedYear, this.selectedTypeOfDay.currentValue.nombre)
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -769,6 +775,7 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -777,6 +784,20 @@ export default {
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           })
     },
+    // deleteFechaCaducidad(selectedCalendarItemsList) {
+    //   calendarioService.deleteFechaCaducidad(selectedCalendarItemsList)
+    //       .then(() => {
+    //         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+    //         //this.cancelCalendar()
+    //         this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+    //       })
+    //       .catch((error) => {
+    //         this.gestionAvisos('error', this.$t('tErrorAlert'),
+    //             this.$t('e' + error.response.headers["errorKey"]), false, false)
+    //         this.cancelCalendar()
+    //         this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+    //       })
+    // },
     isWorkdayHoursModified() {
       return this.horasJornadaNormal.currentValue !== this.horasJornadaNormal.defaultValue
           || this.horasJornadaIntensiva.currentValue !== this.horasJornadaIntensiva.defaultValue

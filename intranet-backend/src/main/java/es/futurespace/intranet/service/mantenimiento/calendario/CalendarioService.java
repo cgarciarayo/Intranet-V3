@@ -37,7 +37,7 @@ public interface CalendarioService {
     List<CaCalendarios> saveOrUpdateCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException, MessagingException;
 
     // Elimina los eventos de los dias del calendario según la lista de entrada
-    List<CaCalendarios> deleteCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException;
+    List<CaCalendarios> deleteCalendar(List<CaCalendarios> calendariosList) throws IntranetException;
 
     //Devuelve los dias laborables de una oficina entre dos fechas
     Integer findWorkingDaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException;

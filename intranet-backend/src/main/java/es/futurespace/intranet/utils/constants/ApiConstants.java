@@ -1344,6 +1344,10 @@ public class ApiConstants {
     public static final String CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH = PATH + "calendario/tipoJornada";
 
     /**
+     * The constant CALENDARIOCONTROLLER_BORRARFECHACADUCIDAD.
+     */
+    public static final String CALENDARIOCONTROLLER_BORRARFECHACADUCIDAD= PATH + "calendario/fechaCaducidad";
+    /**
      * The constant CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH.
      */
     public static final String CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH = PATH + "calendario/datosVacaciones";
