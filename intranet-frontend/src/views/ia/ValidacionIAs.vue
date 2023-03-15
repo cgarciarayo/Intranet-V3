@@ -87,7 +87,7 @@
     <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,key) in iasItems" :key="key">
       <v-row class="d-flex flex-row justify-space-between">
-        <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
+        <h3 class="ma-5"> {{ createStringProject(item,key) }} </h3>
         <div>
           <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
@@ -250,7 +250,6 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
       //current day
       today: new Date(),
       iasItems: [],
@@ -1188,13 +1187,11 @@ export default {
               this.buttonAccpetOrReject = false
               this.textAreaValidation = ''
               this.validateIA(ia, estado, result.value, comeFromPro0)
-            }
-          })
-          .finally(() => {
+      
             this.message = this.$t('lPerformingOperation')
-            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-          })
-
+            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin,result.value)
+          }
+        })
     },
 
     createStringProject(object, id) {
@@ -1309,6 +1306,7 @@ export default {
   },
   created() {
     //this.dateSelection(new Date())
+    console.log(this.idCiaEmpleado)
     this.inicializacionFechas()
     this.userRoles()
     this.$watch(

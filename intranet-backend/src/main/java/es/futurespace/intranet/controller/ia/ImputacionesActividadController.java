@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -15,6 +16,7 @@ import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -32,10 +34,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
@@ -61,12 +60,14 @@ public class ImputacionesActividadController {
     private final IaImputacionesHorasService iaImputacionesHorasService;
 
     private final EmailService emailService;
+    private final EquiposTrabajoService equiposTrabajoService;
+
 
     @Autowired
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,
                                            EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                            CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService,
-                                           IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService) {
+                                           IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService,EquiposTrabajoService equiposTrabajoService) {
 
         this.imputacionesActividadService = imputacionesActividadService;
         this.empleadosService = empleadosService;
@@ -76,6 +77,8 @@ public class ImputacionesActividadController {
         this.iaPeriodoImputacionesService = iaPeriodoImputacionesService;
         this.iaImputacionesHorasService = iaImputacionesHorasService;
         this.emailService = emailService;
+        this.equiposTrabajoService = equiposTrabajoService;
+
     }
 
     /**
@@ -668,7 +671,9 @@ public class ImputacionesActividadController {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-            emailService.emailAvisoRechazoIA(SecurityUtils.getCurrentUserLogin(), empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
+            List<PrProyectos> responsableTecnico = proyectoRepository.findProyectoByRT(proyecto.getIdCiaRT());
+
+            emailService.emailAvisoRechazoIA(SecurityUtils.getCurrentUserLogin(), empleado,proyecto, responsableTecnico,fechaInicio,fechaFin, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             log.error(e);
