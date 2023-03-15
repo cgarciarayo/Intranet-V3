@@ -218,11 +218,10 @@
           ></componente-tabla>
         </v-card>
 
+      </v-card>
         <v-card-actions v-if="isOpen">
           <v-btn color="primary" @click="validateAllPendiente(item)">Validar todas</v-btn>
         </v-card-actions>
-
-      </v-card>
       </v-card>
       </v-col>
     </v-row>
@@ -829,9 +828,10 @@ export default {
       this.getIAs()
     },
     validateAllPendiente(empleados) {
+      console.log(empleados)
       Object.values(empleados).forEach((empleado) => {
         Object.values(empleado).forEach((periodo) => {
-          this.validateIA(periodo, true, '', 1)
+          this.validateIA(periodo, true, '', false)
         })
       })
     },
