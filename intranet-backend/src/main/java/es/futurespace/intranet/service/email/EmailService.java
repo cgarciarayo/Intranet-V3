@@ -57,7 +57,6 @@ public class EmailService {
     public void solicitudVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        MailBean mailBean;
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
         // Dia solicitado MENOR o IGUAL a fecha actual
@@ -68,7 +67,7 @@ public class EmailService {
                 //Correo para PL
                 //Aviso a los PL's en copia
                 //Que el PL no sea el mismo empleado
-                if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+                if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
                     String emailPL = proyectoAux.getResponsableTecnico().getEmail();
                     //Que el PL no este ya en el to y que no se añada varias veces el PL
                     if (!toSubList.contains(emailPL) && !emailPLs.contains(emailPL)) {
@@ -78,45 +77,33 @@ public class EmailService {
             }
             // Correo para RRHH y el Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to, emailPLs, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to, emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante sin proyecto
         else if (proyectosEmpleadoList.isEmpty()) {
             // Correo para Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
-            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-                //Correo para PL
-                //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
-                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(emp.getIdCiaEmpleado());
-                if (!rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
+            //Correo para PL
+            //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
+            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(emp.getIdCiaEmpleado());
+            if (!rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
+                for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                     String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
                     String emailPL = proyectoAux.getResponsableTecnico().getEmail();
                     log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, emailPL);
-                    mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
-                    log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-                    mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                    log.debug(LogConstants.LOG_MAIL_SENT, trId);
+                    enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
+                            new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
                 }
-
             }
         }
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
-        mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesEmpleado(periodos.toString()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString()));
     }
 
     /**
@@ -132,7 +119,6 @@ public class EmailService {
     public void cancelaVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        MailBean mailBean;
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
@@ -141,37 +127,25 @@ public class EmailService {
                 String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
                 String emailPL = proyectoAux.getResponsableTecnico().getEmail();
                 log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, emailPL);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCanceladaPL(empleado, proyectoIdNombre, periodos.toString()));
-                log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LogConstants.LOG_MAIL_SENT, trId);
+                enviarCorreo(Collections.singletonList(emailPL), null, null, trId, new TagSolicitudVacacionesCanceladaPL(empleado, proyectoIdNombre, periodos.toString()));
             }
         }
         // Solicitud cancelada PENDIENTE de VALIDACION MANAGER
         else if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
             // Aviso manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
         }
         // Solicitud cancelada PENDIENTE de VALIDACION RRHH o esta VALIDADA
         else if (estadoSolicitud.equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones())) {
             //Aviso a RRHH y Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(0, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(0, 2), null, null, trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
         }
 
         // Confirmación al empleado de cancelación de solicitud de vacaciones
         log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(2));
-        mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString()));
     }
 
     /**
@@ -188,8 +162,6 @@ public class EmailService {
     public void recordatorioValidacion(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, String periodo, Integer estadoSolicitud, boolean urgente) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
-        MailBean mailBean;
-
         // Validacion pendiente PL
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
@@ -197,31 +169,25 @@ public class EmailService {
                 String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
                 String emailPL = proyectoAux.getResponsableTecnico().getEmail();
                 log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, emailPL);
-                MailTagBuilder tag = urgente ? new TagSolicitudVacacionesRecordatorioPLUrgente(empleado, proyectoIdNombre, periodo) : new TagSolicitudVacacionesRecordatorioPL(empleado, proyectoIdNombre, periodo);
-                mailBean = MailTemplateLoader.generateBody(trId, tag);
-                log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LogConstants.LOG_MAIL_SENT, trId);
+                enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
+                        urgente ? new TagSolicitudVacacionesRecordatorioPLUrgente(empleado, proyectoIdNombre, periodo) : new TagSolicitudVacacionesRecordatorioPL(empleado, proyectoIdNombre, periodo)
+                        );
             }
         }
         // Validacion pendiente Manager
         else if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
             // Aviso manager
             log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(1));
-            MailTagBuilder tag = urgente ? new TagSolicitudVacacionesRecordatorioUrgente(empleado, periodo) : new TagSolicitudVacacionesRecordatorio(empleado, periodo);
-            mailBean = MailTemplateLoader.generateBody(trId, tag);
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(1, 2), null, null, trId,
+                    urgente ? new TagSolicitudVacacionesRecordatorioUrgente(empleado, periodo) : new TagSolicitudVacacionesRecordatorio(empleado, periodo)
+            );
         }
         // Validadcion pendiente RRHH
         else if (estadoSolicitud.equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || estadoSolicitud.equals(DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones())) {
             log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(0));
-            MailTagBuilder tag = urgente ? new TagSolicitudVacacionesRecordatorioUrgente(empleado, periodo) : new TagSolicitudVacacionesRecordatorio(empleado, periodo);
-            mailBean = MailTemplateLoader.generateBody(trId, tag);
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(0, 1), null, null, trId,
+                    urgente ? new TagSolicitudVacacionesRecordatorioUrgente(empleado, periodo) : new TagSolicitudVacacionesRecordatorio(empleado, periodo)
+                    );
         }
     }
 
@@ -237,47 +203,30 @@ public class EmailService {
     public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<String> periodos, Integer estadoSolicitud) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        MailBean mailBean;
-
         // Validad por PL
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             // Correo a empleado solicitud validada por PL
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidadaByPL(periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(periodos.toString()));
             // Aviso a manager para validar
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Validada por MANAGER
         else if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo a empleado solicitud validada por manager
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidadaByManager(manager, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByManager(manager, periodos.toString()));
             // Aviso a RRHH para validar
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(0));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(0, 1), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Validada por RRHH
         else if (estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones()) || estadoSolicitud.equals(DISFRUTADA.getIdEstadoVacaciones())) {
             // Correo a empleado solicitud validada por RRHH
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidada(periodos.toString()));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidada(periodos.toString()));
         }
     }
 
@@ -315,56 +264,43 @@ public class EmailService {
         if (estadoSolicitud.equals(RECHAZADA_PL.getIdEstadoVacaciones())) {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), emailPLs, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3), emailPLs, null, trId,
+                    new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
         }
         // Rechazo por manager
         else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones())) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3),emailPLsManager, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3),emailPLsManager, null, trId,
+                    new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
 
             // Correo a los PL
             for (PrProyectos pro : proyectos) {
                 String proyectoIdNombre = pro.getIdProyecto() + " - " + pro.getNombre();
                 String emailPL = pro.getResponsableTecnico().getEmail();
                 log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, emailPL);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManagerPL(empleado, proyectoIdNombre, periodos.toString(), manager, rechazo));
-                log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LogConstants.LOG_MAIL_SENT, trId);
+                enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
+                        new TagSolicitudVacacionesRechazadaByManagerPL(empleado, proyectoIdNombre, periodos.toString(), manager, rechazo));
             }
         }
         // Rechazo por RRHH
         else if (estadoSolicitud.equals(RECHAZADA_RRHH.getIdEstadoVacaciones())) {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
             // Correo a los PL
             for (PrProyectos pro : proyectos) {
                 String proyectoIdNombre = pro.getIdProyecto() + " - " + pro.getNombre();
                 String emailPL = pro.getResponsableTecnico().getEmail();
                 log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, emailPL);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, proyectoIdNombre, periodos.toString(), rechazo));
-                log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LogConstants.LOG_MAIL_SENT, trId);
+                enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
+                        new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, proyectoIdNombre, periodos.toString(), rechazo));
             }
             // Correo al manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+            enviarCorreo(to.subList(1, 2), null, null, trId,
+                    new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
         }
     }
 
@@ -378,10 +314,7 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_BANK_ACCOUNT_CHANGED, trId, to.get(0));
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudCambioCuentaBancaria(empleado));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagSolicitudCambioCuentaBancaria(empleado));
     }
 
     /**
@@ -395,10 +328,7 @@ public class EmailService {
      */
     public void alarmaProyecto(String trId, List<String> to, String subject, String body) throws MessagingException {
         log.debug(LogConstants.LOG_MAIL_PROJECT_ALARM, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAlarmaProyecto(subject, body));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagAlarmaProyecto(subject, body));
     }
 
     /**
@@ -413,10 +343,7 @@ public class EmailService {
     public void cronFichajesOvertime(String trId, EmEmpleados emp, Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
     }
 
     /**
@@ -432,18 +359,12 @@ public class EmailService {
         List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
-        MailBean mailBean;
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
         // Correo a empleado
-        mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
         // Correo a manager
-        mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to.subList(0, 1), null, null, trId,
+                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
     }
 
     /**
@@ -455,10 +376,7 @@ public class EmailService {
     public void cronVacacionesReminder(String trId) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearReminder());
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null,trId, new TagCronVacacionesNextYearReminder());
     }
 
     /**
@@ -471,10 +389,7 @@ public class EmailService {
     public void cronVacacionesSuccess(String trId) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearSuccess());
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagCronVacacionesNextYearSuccess());
     }
 
     /**
@@ -487,10 +402,7 @@ public class EmailService {
     public void cronVacacionesError(String trId) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearError());
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagCronVacacionesNextYearError());
     }
 
     /**
@@ -504,10 +416,7 @@ public class EmailService {
     public void avisoTarjetasErrorDeleteCard(String trId, AcTarjetas card, String modulos) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CARD_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorDeleteCard(card.getIdCiaEmpleado().toString(), modulos));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagAvisoTarjetaErrorDeleteCard(card.getIdCiaEmpleado().toString(), modulos));
     }
 
     /**
@@ -521,10 +430,7 @@ public class EmailService {
     public void avisoTarjetasErrorCardsMatch(String trId, String error) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CARD_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorCardsMatch(error));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagAvisoTarjetaErrorCardsMatch(error));
     }
 
     /**
@@ -537,10 +443,7 @@ public class EmailService {
     public void avisoTarjetasErrorSignsRaspberry(String trId, String error) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
         log.debug(LogConstants.LOG_MAIL_CARD_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorSingsRaspberry(error));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagAvisoTarjetaErrorSingsRaspberry(error));
     }
 
     /**
@@ -554,10 +457,7 @@ public class EmailService {
     public void avisoAsignacion(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre()));
     }
 
     /**
@@ -571,10 +471,7 @@ public class EmailService {
     public void avisoAsignacionValidador(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre()));
     }
 
     /**
@@ -588,10 +485,7 @@ public class EmailService {
     public void avisoRT(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre()));
     }
 
     /**
@@ -606,10 +500,7 @@ public class EmailService {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, tomanager, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre()));
     }
 
     /**
@@ -627,10 +518,7 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
         log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), motivo));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), motivo));
     }
 
     /**
@@ -648,10 +536,7 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
         log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudSobreesfuerzoValidada(manager, empleado, ss.getNumeroDias().toString()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzoValidada(manager, empleado, ss.getNumeroDias().toString()));
     }
 
     /**
@@ -669,10 +554,7 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
         log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudSobreesfuerzoRechazada(manager, empleado, ss.getNumeroDias().toString(), motivoRechazo));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzoRechazada(manager, empleado, ss.getNumeroDias().toString(), motivoRechazo));
     }
 
     /**
@@ -690,11 +572,8 @@ public class EmailService {
 
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+        enviarCorreo(to, null, null, trId,
                 new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
     /**
@@ -721,11 +600,8 @@ public class EmailService {
             }
         }
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+        enviarCorreo(to, emailPLs, null, trId,
                 new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, emailPLs, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
     /**
@@ -740,26 +616,17 @@ public class EmailService {
      */
     public void emailAvisoManagerRtIARechazadaEditada(String trId, EmEmpleados emp, PrProyectos proyecto,
                                                       String fechaInicio, String fechaFin) throws MessagingException {
-
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+        enviarCorreo(to, null, null, trId,
                 new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException {
-
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), env.getProperty(MailConstants.ENV_MAIL_ASESORIA), emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_RESICENSE_UPDATE, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+        enviarCorreo(to, null, null, trId,
                 new TagSolicitudCambioDomicilio(emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido()));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
-
     }
 
     /**
@@ -772,30 +639,17 @@ public class EmailService {
      * @throws MessagingException
      */
     public void emailInicioPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException {
-
-        List<String> to = Arrays.asList(emp.getEmail());
+        List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
-                new TagCronIaStartValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
-
-
+        enviarCorreo(to, null, null, trId, new TagCronIaStartValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
     }
 
     public void emailFinalPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException {
-
-        List<String> to = Arrays.asList(emp.getEmail());
+        List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
-                new TagCronIaEndValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
-
+        enviarCorreo(to, null, null, trId, new TagCronIaEndValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
     }
 
     /**
@@ -808,30 +662,17 @@ public class EmailService {
      * @throws MessagingException
      */
     public void emailInicioPeriodoValidacionRT(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException {
-
-        List<String> to = Arrays.asList(emp.getEmail());
+        List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
-                new TagCronIaStartValidationsRT(nombreEmpleado, fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
-
-
+        enviarCorreo(to, null, null, trId, new TagCronIaStartValidationsRT(nombreEmpleado, fechaInicio, fechaFin));
     }
 
     public void emailFinalPeriodoValidacionRT(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException {
-
-        List<String> to = Arrays.asList(emp.getEmail());
+        List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
-        MailBean mailBean = MailTemplateLoader.generateBody(trId,
-                new TagCronIaEndValidationsRT(nombreEmpleado, fechaInicio, fechaFin));
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
-
+        enviarCorreo(to, null, null, trId, new TagCronIaEndValidationsRT(nombreEmpleado, fechaInicio, fechaFin));
     }
 
 
@@ -843,12 +684,16 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void cronRecordatorioRellenarIA(String trId, EmEmpleados emp) throws MessagingException {
-
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagRecordatorioIAViernes());
+        enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes());
+    }
+
+
+    private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, cc, bcc, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
 
