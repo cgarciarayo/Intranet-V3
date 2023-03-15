@@ -127,11 +127,11 @@ function deleteCalendar (calendarioList) {
     })
 }
 
-function deleteFechaCaducidad (calendarioList) {
+function deleteFechaCaducidad (datosVacaciones, calendarioList) {
     return AXIOS({
         method: 'delete',
         url: '/api/calendario/fechaCaducidad',
-        data: calendarioList,
+        params: { datosVacaciones: datosVacaciones, calendarioList: calendarioList },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

@@ -561,9 +561,11 @@ export default {
               if (result.isConfirmed) {
                 // console.log(this.selectedTypeOfDay.currentValue)
                 // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
-                //   this.saveVacationData(datosVacaciones)
-                // }else{
-                  this.deleteCalendar(this.selectedCalendarItemsList)
+                //  this.deleteFechaCaducidad(this.selectedCalendarItemsList)
+                // }
+                // else{
+                   this.deleteCalendar(this.selectedCalendarItemsList)
+                // }
                 
               }
             })
@@ -775,21 +777,23 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
+            
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
           })
     },
-    // deleteFechaCaducidad(selectedCalendarItemsList) {
-    //   calendarioService.deleteFechaCaducidad(selectedCalendarItemsList)
+    // deleteFechaCaducidad(calendarItemsList) {
+    //   calendarioService.deleteFechaCaducidad(calendarItemsList)
     //       .then(() => {
     //         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
     //         //this.cancelCalendar()
     //         this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+    //         this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
     //       })
     //       .catch((error) => {
     //         this.gestionAvisos('error', this.$t('tErrorAlert'),

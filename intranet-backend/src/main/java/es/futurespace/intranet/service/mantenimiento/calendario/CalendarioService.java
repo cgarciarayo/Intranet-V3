@@ -50,4 +50,5 @@ public interface CalendarioService {
 
     // Obtiene los calendarios de un empleado en un rango de fechas
     List<CaCalendarios> getCalendarsByEmployeeAndDates(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException;
+
 }

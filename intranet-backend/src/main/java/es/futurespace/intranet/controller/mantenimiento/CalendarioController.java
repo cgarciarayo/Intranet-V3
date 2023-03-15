@@ -226,7 +226,6 @@ public class CalendarioController {
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
-
     }
 
     /**
@@ -257,9 +256,9 @@ public class CalendarioController {
     }
 
 //    @ResponseBody
-//    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_BORRARFECHACADUCIDAD,
+//    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
 //            produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<CaCalendariosVacaciones> deleteFechaCaducidad(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
+//    public void deleteFechaCaducidad(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
 //
 //        String userLogin = SecurityUtils.getCurrentUserLogin();
 //        ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -267,8 +266,7 @@ public class CalendarioController {
 //        try {
 //            log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
 //
-//            CaCalendariosVacaciones resultList = calendarioService.deleteFechaCaducidad(calendariosList);
-//            return new ResponseEntity<>(resultList, HttpStatus.OK);
+//            List<CaCalendarios> resultList = calendarioService.deleteCalendar(calendariosList);
 //        } catch (IntranetException e) {
 //            log.info(e);
 //            throw e;
