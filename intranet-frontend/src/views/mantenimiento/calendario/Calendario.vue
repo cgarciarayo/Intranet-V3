@@ -549,7 +549,8 @@ export default {
 
     },
     validateDeleteCalendar() {
-      if (this.selectedCalendarItemsList.length !== 0) {
+      if (this.selectedCalendarItemsList.length != 0) {
+        console.log('no vacio')
         this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
@@ -559,17 +560,20 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
+                console.log('confirmado')
                 // console.log(this.selectedTypeOfDay.currentValue)
                 // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
                 //  this.deleteFechaCaducidad(this.selectedCalendarItemsList)
                 // }
-                // else{
-                   this.deleteCalendar(this.selectedCalendarItemsList)
+                // else
+              this.deleteCalendar(this.selectedCalendarItemsList)
+              
+              
                 // }
                 
               }
-            })
-      }
+            })     
+      }   
     },
     validateSaveCalendar() {
       if (this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" || this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
@@ -774,9 +778,10 @@ export default {
     deleteCalendar(calendarItemsList) {
       calendarioService.deleteCalendar(calendarItemsList)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert1'), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
             
           })
           .catch((error) => {
@@ -784,7 +789,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
+            
           })
     },
     // deleteFechaCaducidad(calendarItemsList) {
