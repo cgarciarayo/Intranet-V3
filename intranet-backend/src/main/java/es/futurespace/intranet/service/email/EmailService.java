@@ -791,7 +791,7 @@ public class EmailService {
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
         MailBean mailBean = MailTemplateLoader.generateBody(trId,
-                new TagCronIaStartValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
+                new TagCronIaEndValidationsManager(nombreEmpleado, fechaInicio, fechaFin));
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
         mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
