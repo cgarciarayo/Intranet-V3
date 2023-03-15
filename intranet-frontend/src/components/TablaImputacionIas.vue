@@ -660,7 +660,7 @@ export default {
       this.message = this.$t('lUpdating')
       this.activaSpinner()
 
-      /*var currentDate = new Date()
+      var currentDate = new Date()
       currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
       currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
@@ -673,7 +673,7 @@ export default {
         this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
         item[0].idProyecto = 0
         console.log(item)
-      }*/ 
+      }
       
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
