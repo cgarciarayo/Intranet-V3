@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="mb-12">
         <!-- <dialog-avisos
             ref="modalDialog"
             :string="stringAviso"
@@ -15,8 +15,8 @@
         </dialog-avisos> -->
         <v-card color="background3" flat class="pa-4">
             <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
-            <v-row id="rentabilidad-estados">
-                <v-col cols="3">
+            <v-row id="rentabilidad-estados" class="px-12">
+                <v-col xs="12" sm="6" md="3" class="px-6">
                     <v-text-field
                         type="number"
                         class="boldCell"
@@ -25,24 +25,27 @@
                         :label="$t('lOfferValue')"
                     />
                 </v-col>
-                <v-col cols="3">
+                <v-col xs="12" sm="6" md="3" class="px-6">
                     <v-text-field
+                        type="number"
                         class="boldCell"
                         v-model="estadoRentabilidad.rentabilidadInicial"
                         outlined
                         :label="$t('lCostEffectivenessInitial')"
                     />
                 </v-col>
-                <v-col cols="3">
+                <v-col xs="12" sm="6" md="3"  class="px-6">
                     <v-text-field
+                        type="number"
                         class="boldCell"
                         v-model="estadoRentabilidad.rentabilidadMinimaObjetivo"
                         outlined
                         :label="$t('lCostEffectivenessMinimumTarget')"
                     />
                 </v-col>
-                <v-col cols="3">
+                <v-col xs="12" sm="6" md="3" class="px-6">
                     <v-text-field
+                        type="number"
                         class="boldCell"
                         v-model="estadoRentabilidad.rentabilidadActualFinal"
                         :label="$t('lCostEffectivenessActual')"
@@ -72,9 +75,7 @@
                                     <v-text-field
                                         v-model="item[header.value].cellValue"
                                         :outlined="isOutlined(header)"
-                                        :class="{
-                                            boldCell: !isOutlined(header)
-                                        }"
+                                        :class="{ boldCell: !isOutlined(header) }"
                                         :solo="!isOutlined(header)"
                                         :readonly="!item[header.value].isEditable"
                                         :filled="!item[header.value].isEditable"
@@ -91,12 +92,12 @@
                     </template>
                 </v-data-table>    
             </v-row>
-
         </v-card>
     </div>
 </template>
 <script>
     import validations from "@/mixins/validations";
+    import data from "./respuesta_rentabilidad_mock.json"
     // import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
     // import {empleadosService} from "@/services/mantenimiento/empleados.service";
     // import dialogAvisos from "@/components/Avisos/Dialog"
@@ -108,127 +109,74 @@
         },
         data() {
             return {
-                serviceResponse: {},
-                estadoRentabilidad: {
-                    valorOferta: 102021,
-		            rentabilidadInicial: 35,
-		            rentabilidadMinimaObjetivo: 15,
-		            rentabilidadActualFinal: 20
-                },
-                headersEjecucion: [
-                    {text:"", value: "name", class: "header-description"},
-                    {text:"2023 Marzo", value: "mar2023", },
-                    {text:"2023 Abril", value: "abr2023"},
-                    {text:"Total Proyecto", value: "total"}
-                ],
-                itemsEjecucion: [
-                    {
-                        idRow: 1,
-                        name:  { cellValue: "Grado Avance", id: 0,isEditable: false },
-                        mar2023: { cellValue: 15, id: 1, isEditable: false },
-                        abr2023: { cellValue: 85, id: 1, isEditable: true },
-                        total: { cellValue: 100, id: 1, isEditable: false },
-                    },
-                    {
-                        idRow: 2,
-                        name:  { cellValue: "Distribución Ingresos", id: null,isEditable: false },
-                        mar2023: { cellValue: 10000, id: 1, isEditable: false },
-                        abr2023: { cellValue: 10000, id: 1, isEditable: false },
-                        total: { cellValue: 20000, id: 1, isEditable: false },
-                    }, 
-                    {                                       
-                        idRow: 3,
-                        name:  { cellValue: "Horas Total", id: null,isEditable: false },
-                        mar2023: { cellValue: 40, id: 1, isEditable: false },
-                        abr2023: { cellValue: 40, id: 1, isEditable: false },
-                        total: { cellValue: 80, id: 1, isEditable: false },
-                    },
-                    {                                       
-                        idRow: 4,
-                        name:  { cellValue: "Horas Otros", id: null,isEditable: false },
-                        mar2023: { cellValue: 0, id: 1, isEditable: false },
-                        abr2023: { cellValue: 0, id: 1, isEditable: true },
-                        total: { cellValue: 0, id: 1, isEditable: false },
-                    },
-                    {
-                        idRow: 5,
-                        name:  { cellValue: "Horas Project Leader", id: null,isEditable: false },
-                        mar2023: { cellValue: 6, id: 1, isEditable: false },
-                        abr2023: { cellValue: 6, id: 1, isEditable: true },
-                        total: { cellValue: 12, id: 1, isEditable: false },                                                    
-                    }, 
-                    {
-                        idRow: 6,
-                        name:  { cellValue: "Horas Designer", id: null,isEditable: false },
-                        mar2023: { cellValue: 4, id: 1, isEditable: false },
-                        abr2023: { cellValue: 4, id: 1, isEditable: true },
-                        total: { cellValue: 8, id: 1, isEditable: false },                                                    
-                    }, 
-                    {                                       
-                        idRow: 7,
-                        name:  { cellValue: "Horas Developer", id: null,isEditable: false },
-                        mar2023: { cellValue: 7, id: 1, isEditable: false },
-                        abr2023: { cellValue: 7, id: 1, isEditable: true },
-                        total: { cellValue: 14, id: 1, isEditable: false }, 
-                    }, 
-                    {                                       
-                        idRow: 8,
-                        name:  { cellValue: "Horas Becario", id: null,isEditable: false },
-                        mar2023: { cellValue: 23, id: 1, isEditable: false },
-                        abr2023: { cellValue: 23, id: 1, isEditable: true },
-                        total: { cellValue: 46, id: 1, isEditable: false }, 
-                    }, 
-                    {                                       
-                        idRow: 9,
-                        name:  { cellValue: "Otros Costes", id: null,isEditable: false },
-                        mar2023: { cellValue: 0, id: 1, isEditable: true },
-                        abr2023: { cellValue: 0, id: 1, isEditable: true },
-                        total: { cellValue: 0, id: 1, isEditable: false }, 
-                    }, 
-                    {                                       
-                        idRow: 10,
-                        name:  { cellValue: "Coste Total", id: null,isEditable: false },
-                        mar2023: { cellValue: 0, id: 1, isEditable: false },
-                        abr2023: { cellValue: 0, id: 1, isEditable: false },
-                        total: { cellValue: 0, id: 1, isEditable: false }, 
-                    },  
-                    {                                       
-                        idRow: 11,
-                        name:  { cellValue: "Margen Bruto", id: null,isEditable: false },
-                        mar2023: { cellValue: 0, id: 1, isEditable: false },
-                        abr2023: { cellValue: 0, id: 1, isEditable: false },
-                        total: { cellValue: 0, id: 1, isEditable: false }, 
-                    },  
-                    {                                       
-                        idRow: 12,
-                        name:  { cellValue: "% Rentabilidad", id: null,isEditable: false },
-                        mar2023: { cellValue: 0, id: 1, isEditable: false },
-                        abr2023: { cellValue: 0, id: 1, isEditable: false },
-                        total: { cellValue: 0, id: 1, isEditable: false }, 
-                    },                 
-                ],
+                estadoRentabilidad: data.estadoRentabilidad,
+                ejecuciones: data.ejecuciones[0],
+                headersEjecucion: [],
+                itemsEjecucion: [],
             }
         },
 
         methods: {
-            mapHeadersEjecucion(dataEjecucion) {
-                // TODO
-                // primer header es 'descripcion valores'
-                // ultimo header es 'totales proyecto'
-                // insertamos un header por mes
+            mapHeadersEjecucion() {
+                this.headersEjecucion.push({text:"", value: "name", class: "header-description", width: "220px"})
+                let headerNames = Object.keys(this.ejecuciones)
+                for (let name of headerNames) {
+                    let header = {
+                        text: name,
+                        value: name[5]+name[6]+name[7]+name.substring(0,4),
+                        width: "140",
+                        align: "right"
+                    }
+                    this.headersEjecucion.push(header) 
+                }
+                this.headersEjecucion[this.headersEjecucion.length-1].text = "Total Proyecto"
+                this.headersEjecucion[this.headersEjecucion.length-1].value = "total"
+                this.headersEjecucion[this.headersEjecucion.length-1].width = "180"
             },
-            mapItemsEjecucion(dataEjecucion) {
-                // TODO
-                // vamos sacando cada row insertando valor y idEjecucion
+
+            mapItemsEjecucion() {
+                let items = []
+
+                for (let row of this.ejecuciones["Total Proyecto"]) {
+                    items.push({ idRow: this.ejecuciones["Total Proyecto"].indexOf(row) + 1})                
+                    items[this.ejecuciones["Total Proyecto"].indexOf(row)].name = { cellValue: row.descripcion, id: null, isEditable: false }
+                }
+
+                for (let month in this.ejecuciones) {
+                    if (month !== 'Total Proyecto') {
+                        for (let cell of this.ejecuciones[month]) {
+                            for (let row of items) {
+                                if (row.name.cellValue === cell.descripcion) {
+                                    items[items.indexOf(row)][month[5]+month[6]+month[7]+month.substring(0,4)] = {
+                                        cellValue: +cell.valor,
+                                        id: +cell.idEjecucion,
+                                        isEditable: cell.editable
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else {
+                       for (let cell of this.ejecuciones[month]) {
+                            for (let row of items) {
+                                if (row.name.cellValue === cell.descripcion) {
+                                    items[items.indexOf(row)].total = {
+                                        cellValue: +cell.valor,
+                                        id: +cell.idEjecucion,
+                                        isEditable: cell.editable
+                                    }
+                                }
+                            }                        
+                       } 
+                    }
+                }
+                this.itemsEjecucion = items            
             },
             isOutlined(header) {
                 return header.value !== 'name' && header.value !== 'total'
             },
-            isEditable(header, item) {               
-                return !(header.value === 'mar2023' || !this.isOutlined(header) || item.idRow > 9) 
-            },
 
-            // UPDATES
+            // HOT UPDATES
             updateTable() {
                 // TODO
                 // actualizacióin de los valores computados tras cambio
@@ -239,8 +187,12 @@
             },
 
             // TODO
-            updateCostes() {},
-            updateMargenes() {},
+            updateCostes() { 
+                //TODO
+            },
+            updateMargenes() {
+                //TODO
+            },
             updateTotals() {
                 if (this.itemsEjecucion.length > 0) {
                     for (let item of this.itemsEjecucion) {
@@ -252,7 +204,6 @@
                             }
                         }
                         this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = totalSum
-
                     }
                 }
                 
@@ -261,9 +212,12 @@
         },
         mounted() {
             // activamos spinner
-            // llamamos al servicio y lo insertamos en data/serviceResponse
-            // mapeamos headers e items desde serviceResponse
-            // desactivamos spinner y pintamos
+            // llamamos al servicio y lo insertamos en el data
+
+            // mapeamos headers e items desde data
+                this.mapHeadersEjecucion()
+                this.mapItemsEjecucion()
+            // desactivamos spinner y pintamos            
         }
 
     }
@@ -274,16 +228,18 @@
         text-align: right;
         padding-right: 5px;
     }
-    #rentabilidad-tabla-ejecucion .header-description {
-       width: 250px !important;
-    }
+
     #rentabilidad-tabla-ejecucion .header-description > span {
         display: none !important;
     }
     .boldCell {
         font-weight: 600 !important;
     }
-    #rentabilidad-tabla-ejecucion .v-input__slot {
+    #rentabilidad-tabla-ejecucion th span {
+        font-size: 16px !important;
+        
+    }
+    #rentabilidad-tabla-ejecucion .v-input__slot  {
         font-size: 14px !important;
         min-height: 30px;
     }
@@ -291,6 +247,7 @@
         display: none !important;
     }
     #rentabilidad-tabla-ejecucion input {
-        padding: 0 !important
+        padding: 0 !important;
+        text-align: right;
     }
 </style>

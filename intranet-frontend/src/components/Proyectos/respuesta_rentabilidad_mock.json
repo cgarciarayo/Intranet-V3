@@ -12,7 +12,7 @@
 					"idEjecucion": 1,
 					"valor": "15",
 					"descripcion": "Grado Avance",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 2,
