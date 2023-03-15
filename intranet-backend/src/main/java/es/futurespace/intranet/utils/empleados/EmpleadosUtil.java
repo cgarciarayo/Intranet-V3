@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils.empleados;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
@@ -31,5 +32,19 @@ public class EmpleadosUtil {
         }
 
         return empleadoManagerSelectorDTO;
+    }
+
+    public static EmpleadosDTO generarEmpleadosDTO (EmEmpleados emEmpleados){
+        EmpleadosDTO empleadosDTO = new EmpleadosDTO();
+        empleadosDTO.setIdCiaEmpleado(emEmpleados.getIdCiaEmpleado());
+        empleadosDTO.setNombre(emEmpleados.getNombre());
+        empleadosDTO.setPrimerApellido(emEmpleados.getPrimerApellido());
+        empleadosDTO.setSegundoApellido(emEmpleados.getSegundoApellido());
+        empleadosDTO.setEmail(emEmpleados.getEmail());
+        empleadosDTO.setRoles(emEmpleados.getRoles());
+        empleadosDTO.setOficina(emEmpleados.getOficina());
+        empleadosDTO.setPuesto(emEmpleados.getPuesto());
+
+        return empleadosDTO;
     }
 }

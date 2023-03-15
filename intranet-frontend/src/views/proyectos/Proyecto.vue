@@ -1115,7 +1115,7 @@
         </v-tabs-items>
         <v-row class="d-flex flex-row mx-3 my-3">
           <v-btn
-              right
+              left
               class="mr-3"
               color="primary"
               @click="saveCreateProyect"

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.security.events;
 
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.EmDatosSesionService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,10 @@ public class CustomAuthenticationFailureListener implements ApplicationListener<
     public void onApplicationEvent(AuthenticationFailureBadCredentialsEvent failureEvent) {
         String username = failureEvent.getAuthentication().getName();
         log.error("*****  Se ha producido un error al autenticar al usuario: {}  *****", username);
-        emDatosSesionService.updateInicioSesionFallidos(username);
+        try {
+            emDatosSesionService.updateInicioSesionFallidos(username);
+        } catch (IntranetException e) {
+            log.error(e);
+        }
     }
 }

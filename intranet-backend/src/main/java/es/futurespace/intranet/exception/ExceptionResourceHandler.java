@@ -20,7 +20,7 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {IntranetException.class})
     protected ResponseEntity<Object> intranetExceptionHandler(IntranetException e) {
         // payload containing exception details
-        ApiException apiException = new ApiException(
+        ApiExceptionBody apiExceptionBody = new ApiExceptionBody(
                 e.getOriginalException() != null ? e.getOriginalException().getLocalizedMessage() : e.getMessage(),
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 e.getErrorKey() == null ? ErroresEnum.UNKNOWN_INTERNAL_ERROR.getCode() : e.getErrorKey(),
@@ -35,7 +35,7 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
         }
 
         // Return response entity
-        return new ResponseEntity<>(apiException, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(apiExceptionBody, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(value = {Exception.class})
     protected ResponseEntity<Object> genericExceptionHandler(Exception e) {
         // payload containing exception details
-        ApiException apiException = new ApiException(
+        ApiExceptionBody apiExceptionBody = new ApiExceptionBody(
                 StringUtils.hasText(e.getLocalizedMessage()) ? e.getLocalizedMessage() : ErroresEnum.UNKNOWN_INTERNAL_ERROR.getValue(),
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 ErroresEnum.UNKNOWN_INTERNAL_ERROR.getCode(),
@@ -57,6 +57,6 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
         log.error(exceptionMsg, e);
 
         // Return response entity
-        return new ResponseEntity<>(apiException, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(apiExceptionBody, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

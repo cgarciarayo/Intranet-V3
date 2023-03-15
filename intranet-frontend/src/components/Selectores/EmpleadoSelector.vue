@@ -13,6 +13,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <v-dialog
         v-model="dialogEmpleadoSelector"
         persistent
@@ -52,6 +56,7 @@
             :total-pages="optionsTable.totalPages"
             :elements="elements"
             :headers="headers"
+            @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
         </componente-tabla-selecable-pagination>
@@ -83,6 +88,7 @@
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
+import loadSpinner from "@/components/LoadSpinner";
 
 const GESTION_PROYECTOS = 'proyectos';
 
@@ -96,7 +102,11 @@ const SOLICITUD_SOBREESFUERZO = 'solicitudSobreesfuerzo'
 
 
 export default {
-  components: {dialogAvisos, componenteTablaSelecablePagination},
+  components: {
+    dialogAvisos,
+    componenteTablaSelecablePagination,
+    loadSpinner
+  },
   name: 'empleadoSelector',
   props: {
     dialogEmpleadoSelector: {
@@ -122,12 +132,12 @@ export default {
       type: Boolean,
       default: false,
     },
-    flagSelectorRC:{
+    flagSelectorRC: {
       type: Boolean,
       default: false
     },
-    flagManagers:{
-      type:Boolean,
+    flagManagers: {
+      type: Boolean,
       default: false
     },
   },
@@ -144,6 +154,10 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      dialogLoadSpinner: false,
+      message: '',
+
+
       optionsTable: {
         page: 1,
         itemsPerPage: 5,
@@ -153,6 +167,19 @@ export default {
         sortDesc: [true],
         sorting: 'idCiaEmpleado' + ',' + 'asc'
       },
+
+      optionsTableAllElements: {
+        page: 0,
+        itemsPerPage: 5,
+        totalItems: 0,
+        totalPages: 0,
+        sortBy: ['empleado.idCiaEmpleado'],
+        sortDesc: [true],
+        sorting: 'idCiaEmpleado' + ',' + 'asc'
+      },
+
+      selectedAllElements: [],
+
 
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
@@ -200,21 +227,21 @@ export default {
       ],
 
       filterActive: true,
-      vistaOrigen: "" ,
+      vistaOrigen: "",
       idCiaEmpleado: null,
     }
   },
   watch: {
     //Actualización de variables al cerrar el dialog
-    dialogEmpleadoSelector(newValue){
-      if(!newValue){
+    dialogEmpleadoSelector(newValue) {
+      if (!newValue) {
         this.$refs.componenteTablaSelecable.selectedObject = []
       }
     },
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
-      handler: function(search) {
-        if(this.vistaSelector !== search){
+      handler: function (search) {
+        if (this.vistaSelector !== search) {
           this.vistaSelector = search
           this.search = ''
           this.elements = []
@@ -225,6 +252,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -232,7 +265,7 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if( !this.buttonYesOrNo ){
+      if (!this.buttonYesOrNo) {
         this.$refs.modalDialog.popUp()
       }
     },
@@ -240,6 +273,10 @@ export default {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
         this.retrieveEmpleados()
+        if (this.$refs.componenteTablaSelecable.allElementsSelected) {
+          this.getAllElements()
+        }
+
       }, 500)
     },
     retrieveEmpleados: function (pageOptions) {
@@ -262,7 +299,7 @@ export default {
 
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
-        } else if (this.$route.params.originView === CONSULTA_PL ) {
+        } else if (this.$route.params.originView === CONSULTA_PL) {
           this.originView = this.$route.params.originView
         } else {
           if (this.$route.params.originView === undefined) {
@@ -280,7 +317,6 @@ export default {
       }
 
 
-
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
@@ -288,6 +324,7 @@ export default {
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
       }
+
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
@@ -308,13 +345,60 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
+
+    getAllElements: function () {
+
+      this.message = 'Cargando empleados...'
+      this.activaSpinner()
+
+      this.$refs.componenteTablaSelecable.selectedObject = []
+      this.optionsTableAllElements.itemsPerPage = this.optionsTable.totalItems
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTableAllElements))
+      optionsAux.page = optionsAux.page - 1
+
+
+      let params = {
+        pageOptions: optionsAux,
+        userTextFilter: this.search.toString(),
+        filterActive: this.filterActive,
+        originView: this.originView,
+        idCiaEmpleado: this.idCiaEmpleado
+      }
+
+      empleadosService.getSelectorEmpleados(params)
+          .then((response) => {
+            if (response.data.content.length !== 0) {
+
+              this.$refs.componenteTablaSelecable.selectedObject = response.data.content
+
+            } else {
+              if (this.dialogEmpleadoSelector) {
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
+              }
+            }
+          })
+          .catch((error) => {
+            console.log(error)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
+    },
     cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
     /**Almacena los elementos traídos desde el hijo */
     saveEmpleados(empleados) {
-      this.selectedEmpleado = empleados
+
+      if (this.$refs.componenteTablaSelecable.allElementsSelected) {
+        this.selectedEmpleado = this.$refs.componenteTablaSelecable.selectedObject
+      } else {
+        this.selectedEmpleado = empleados
+      }
     },
     save() {
       if (this.singleSelection) {
@@ -334,7 +418,7 @@ export default {
     toggleFilterCheckbox() {
       this.retrieveEmpleados(this.optionsTable)
     },
-    reset(){
+    reset() {
       this.retrieveEmpleados()
     }
   },
@@ -352,6 +436,7 @@ export default {
     },
   },
   mounted() {
+    console.log(this.$route.params.originView)
     this.retrieveEmpleados()
   }
 }

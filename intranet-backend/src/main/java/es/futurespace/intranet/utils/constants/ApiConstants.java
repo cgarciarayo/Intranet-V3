@@ -39,18 +39,6 @@ public class ApiConstants {
      */
     public static final String ORIGIN_VIEW = PATH + "{originView}";
 
-    /////////////////////////////APP CONTROLLER///////////////////////////////
-
-    /**
-     * The constant APPCONTROLLER_PATH.
-     */
-    public static final String APPCONTROLLER_PATH = PATH + "app";
-
-    /**
-     * The constant APPCONTROLLER_OBTERNERVERSION_PATH.
-     */
-    public static final String APPCONTROLLER_OBTENERVERSION_PATH = PATH + "getVersion";
-
     /////////////////////////////COMUNICACION CONTROLLER///////////////////////////////
 
     /**
@@ -586,6 +574,11 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
+
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO =  PATH + "vacacionesEmpleadoValidadas";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.

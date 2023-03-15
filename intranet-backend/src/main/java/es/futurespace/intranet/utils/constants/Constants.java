@@ -67,12 +67,30 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO4 = "Calendario";
     public static final String TIPO_DOCUMENTO5 = "Comunicación";
     public static final String TIPO_DOCUMENTO6 = "Permisos";
-
+    public static final String TIPO_DOCUMENTO7 = "Traete";
+    public static final String TIPO_DOCUMENTO8 = "Git";
+    public static final String TIPO_DOCUMENTO9 = "Jenkins";
+    public static final String TIPO_DOCUMENTO10 = "Mantis";
+    public static final String TIPO_DOCUMENTO11 = "Nexus";
+    public static final String TIPO_DOCUMENTO12 = "Sonar";
+    public static final String TIPO_DOCUMENTO13 = "Wekan";
+    public static final String TIPO_DOCUMENTO14 = "Corporate";
+    public static final String TIPO_DOCUMENTO15 = "Asesoria";
+    public static final String TIPO_DOCUMENTO16 = "Recursos";
+    public static final String TIPO_DOCUMENTO17 = "SMAX";
+    public static final String TIPO_DOCUMENTO18 = "RGPD";
+    public static final String TIPO_DOCUMENTO19 = "ISO";
+    public static final String TIPO_DOCUMENTO20 = "Logotipos";
+    public static final String TIPO_DOCUMENTO21 = "Identidad";
+    public static final String TIPO_DOCUMENTO22 = "OtrosR";
+    public static final String TIPO_DOCUMENTO23 = "PlantillasP";
+    public static final String TIPO_DOCUMENTO24 = "FutureB";
+    public static final String TIPO_DOCUMENTO25 = "CursosO";
+    public static final String TIPO_DOCUMENTO26 = "SolicitudF";
+    public static final String TIPO_DOCUMENTO27 = "RRHHBlog";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
     public static final String VIDEO_ELIMINATED = "Video eliminated";
-
-
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
@@ -90,23 +108,38 @@ public final class Constants {
     public static final String HOME = "home";
 
     public static final String CHEQUE = "%Cheque%";
-
     public static final String SOLICITUD = "%Solicitud%";
-
     public static final String CONCILIACION = "%Conciliación%";
-
+    public static final String CORPORATE = "%Corporate%";
+    public static final String ASESORIA = "%Asesoria%";
+    public static final String RECURSOS = "%Recursos%";
     public static final String CALENDARIO = "%Calendario%";
+    public static final String GIT = "%Git%";
+    public static final String MANTIS = "%Mantis%";
+    public static final String NEXUS = "%Nexus%";
+    public static final String JENKINS = "%Jenkins%";
+    public static final String SONAR = "%Sonar%";
+    public static final String WEKAN = "%Wekan%";
 
+    public static final String SMAX = "%SMAX%";
+
+    public static final String RGPD = "%RGPD%";
+
+    public static final String ISO = "%Normas ISO%";
+    public static final String IDENTIDAD = "%Identidad%";
+    public static final String LOGOTIPOS = "%Logotipos%";
+    public static final String PLANTILLASP = "%Presentaciones%";
+    public static final String FUTUREBITES = "%Future Bites%";
+    public static final String TRAETE = "%Traete%";
+    public static final String OTROSR = "%Otros Recursos%";
+    public static final String CURSOSO = "%Cursos Online%";
+    public static final String SOLICITUDFORMACION = "%Solicitud Formacion%";
+    public static final String RRHHBLOG = "%Blog RRHH%";
     public static final String COMUNICACION = "%Comunicación%";
-
     public static final String PERMISOS = "%Permisos%";
-
     public static final String PATRON_FECHA = "LLL-yyyy";
-
     public static final String FICHAJES_LITERAL = "fichajes";
-
     public static final String CONTENIDO_LITERAL = "contenido";
-
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
     public static final String FECHA_INPUT = "fechas";
@@ -165,7 +198,6 @@ public final class Constants {
     public static final String ESTADO_FECHA = "fechaInicio";
     public static final String ESTADO_FECHA2 = "fechaFin";
     public static final String ESTADO_FECHA3 = "calendarios";
-
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
@@ -178,11 +210,11 @@ public final class Constants {
 
     public static final String ROLE_VALIDADOR = "ROLE_VALIDADOR";
 
-    public static final String ESTADO_EMPLEADO = "Manager";
+    public static final String MANAGER_VIEW = "Manager";
 
-    public static final String ESTADO_EMPLEADO2 = "responsableTécnico";
+    public static final String RT_VIEW = "responsableTécnico";
 
-    public static final String ESTADO_EMPLEADO3 = "validador";
+    public static final String VALIDADOR_VIEW = "validador";
 
     public static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
 

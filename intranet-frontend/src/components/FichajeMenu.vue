@@ -38,7 +38,7 @@
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-list-item-title>{{$t('menu.signingMenu.connectionHour')}}:</v-list-item-title>
-            <v-list-item-title class="font-weight-bold" v-text="horaConexionString" align="right"></v-list-item-title>
+            <v-list-item-title class="font-weight-bold" align="right">{{ horaConexionString  }}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-row>
@@ -84,10 +84,10 @@
               </v-col>
               <v-col align="right">
                 <v-btn-toggle v-model="estadoFichaje" rounded dense class="my-0">
-                  <v-btn x-small @click="saveFichajeConexion" :disabled="disabledConnect"><v-text>ON</v-text></v-btn>
+                  <v-btn x-small @click="saveFichajeConexion" :disabled="disabledConnect">ON</v-btn>
                   <v-btn v-if="isPause" x-small @click="saveFichajePause" :disabled="disabledPause"><v-icon>mdi-pause</v-icon></v-btn>
                   <v-btn v-else x-small @click="saveFichajeConexion"><v-icon>mdi-play</v-icon></v-btn>
-                  <v-btn x-small @click="saveFichajeDesconexion" :disabled="disabledDisconnect"><v-text>OFF</v-text></v-btn>
+                  <v-btn x-small @click="saveFichajeDesconexion" :disabled="disabledDisconnect">OFF</v-btn>
                 </v-btn-toggle>
               </v-col>
             </v-row>
@@ -147,7 +147,7 @@ export default {
       horaConexion:'',
       tiempoConexionString:'',
       horaConexionString:'',
-      estadoFichaje:1,
+      estadoFichaje:2,
       tiempoPausaString:'',
       horaPausaString:'',
       polling: null,

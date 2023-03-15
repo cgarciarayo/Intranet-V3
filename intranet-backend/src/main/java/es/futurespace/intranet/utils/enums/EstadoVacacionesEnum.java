@@ -2,6 +2,8 @@ package es.futurespace.intranet.utils.enums;
 
 import es.futurespace.intranet.utils.constants.Constants;
 
+import java.util.Arrays;
+
 public enum EstadoVacacionesEnum {
 
     PENDIENTE_PL(10, Constants.PENDIENTE_STR, "Pendiente Validación Project Leader"),
@@ -35,5 +37,28 @@ public enum EstadoVacacionesEnum {
 
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public static boolean isPendiente(Integer idEstadoVacaciones) {
+        return Arrays.asList(
+                PENDIENTE_PL.getIdEstadoVacaciones(),
+                PENDIENTE_MANAGER.getIdEstadoVacaciones(),
+                PENDIENTE_RRHH.getIdEstadoVacaciones()).contains(idEstadoVacaciones);
+    }
+
+    public static boolean isRechazada(Integer idEstadoVacaciones) {
+        return Arrays.asList(
+                RECHAZADA_PL.getIdEstadoVacaciones(),
+                RECHAZADA_MANAGER.getIdEstadoVacaciones(),
+                RECHAZADA_RRHH.getIdEstadoVacaciones()).contains(idEstadoVacaciones);
+    }
+
+    @Override
+    public String toString() {
+        return "EstadoVacacionesEnum{" +
+                "idEstadoVacaciones=" + idEstadoVacaciones +
+                ", estado='" + estado + '\'' +
+                ", descripcion='" + descripcion + '\'' +
+                '}';
     }
 }

@@ -269,23 +269,7 @@ public class ProyectosController {
                                                                                   @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
                                                                                   @RequestParam Boolean activos,
                                                                                   @RequestParam(required = false) String originView) throws IntranetException {
-
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
-
-        try {
-            log.info(LogConstants.LOG_GET_ALLPROYECTOSTOSETINFO, userLogged);
-
-            Page<SelectorProyectosDTO> selectorProyectosDTOS =
-                    gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(selectorProyectosDTOS, PrProyectos.class.getName());
-            return ResponseEntity.ok().headers(headers).body(selectorProyectosDTOS);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            throw new IntranetException(SelectorProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        return ResponseEntity.ok(gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView));
     }
 
     /**
