@@ -220,7 +220,7 @@
 
       </v-card>
         <v-card-actions v-if="isOpen">
-          <v-btn color="primary" @click="validateAllPendiente(item)">Validar todas</v-btn>
+          <v-btn color="primary" @click="validateAllPendiente(i)">Validar todas</v-btn>
         </v-card-actions>
       </v-card>
       </v-col>
@@ -721,6 +721,7 @@ export default {
 
     //Métodos para mapear el objeto y representarlo en la tabla
     loadDataPendientes(object, proyecto, empleado, periodo) {
+      console.log(object, proyecto, empleado, periodo)
 
       let data = []
       let idList = []
@@ -800,7 +801,7 @@ export default {
           }
         }
         total = horasL + horasM + horasX + horasJ + horasV + horasS + horasD
-        newArray.push({
+        newArray[0] = {
           idCiaEmpleado: idCia,
           nombre: nombre,
           proyecto: proyecto,
@@ -815,7 +816,7 @@ export default {
           horasSabado: horasS,
           horasDomingo: horasD,
           total: total
-        })
+        }
       }
 
       return newArray
@@ -827,13 +828,21 @@ export default {
       }
       this.getIAs()
     },
-    validateAllPendiente(empleados) {
-      console.log(empleados)
-      Object.values(empleados).forEach((empleado) => {
-        Object.values(empleado).forEach((periodo) => {
-          this.validateIA(periodo, true, '', false)
+    validateAllPendiente(proyectoKey) {
+
+      let imputaciones = []
+      Object.keys(this.iasPendientes[proyectoKey]).forEach((empleado) => {
+        let empleadoKey = empleado
+        Object.keys(this.iasPendientes[proyectoKey][empleadoKey]).forEach((periodo) => {
+          let periodoKey = periodo
+          imputaciones.push(this.loadDataPendientes(this.iasPendientes[proyectoKey][empleadoKey][periodoKey], proyectoKey, empleadoKey, periodoKey))
         })
       })
+
+      imputaciones.forEach((imputacion) => {
+        this.validateIA(imputacion[0], true, '', true)
+      })
+
     },
     loadIAs(data, list, fechas) {
 
@@ -1159,6 +1168,8 @@ export default {
     },
 
     validateIA(ia, estado, comentario, comeFromIAsPasadas) {
+
+      console.log(ia)
 
       let imputacion = null
       let periodo = ''

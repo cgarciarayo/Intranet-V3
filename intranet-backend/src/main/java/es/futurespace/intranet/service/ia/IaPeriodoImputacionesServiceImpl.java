@@ -256,11 +256,13 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
 
-        mapIdEmpleadoPeriodo = new TreeMap<>();
+
 
         //Recorro los empleados a validar
 
         for (Integer idProyecto : idProyectos) {
+
+            mapIdEmpleadoPeriodo = new TreeMap<>();
 
             PrProyectos proyecto = proyectosRepository.findProyectoById(idProyecto);
 
