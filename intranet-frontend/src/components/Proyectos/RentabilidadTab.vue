@@ -1,5 +1,5 @@
 <template>
-    <div class="mb-12">
+    <div class="mb-16">
         <!-- <dialog-avisos
             ref="modalDialog"
             :string="stringAviso"
@@ -179,6 +179,8 @@
             // HOT UPDATES
             updateTable() {
                 // TODO
+                // Volcado a this.ejecuciones del valor modificado por id
+
                 // actualizacióin de los valores computados tras cambio
                 this.updateCostes()
                 this.updateMargenes()
@@ -198,7 +200,6 @@
                     for (let item of this.itemsEjecucion) {
                         let totalSum = 0
                         for ( let prop in item ) {
-                            item[prop].cellValue
                             if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
                                 totalSum += +item[prop].cellValue
                             }
