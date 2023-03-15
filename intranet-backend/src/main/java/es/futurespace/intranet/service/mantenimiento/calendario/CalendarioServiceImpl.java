@@ -393,7 +393,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     }
                     resultList.add(calendarioOld);
                 }
-                else if(datosVacacionesOld.getFechaCaducidad() == calendarioItem.getFechaCalendario()){
+                else if(datosVacacionesOld.getFechaCaducidad().equals(calendarioItem.getFechaCalendario())){
                     datosVacacionesOld.setFechaCaducidad(null);
                     calendarioVacacionesRepository.updateExpirationDateByYear(calendarioItem.getTipoJornada().getPeriodoAplicacion(), null);
                     tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
@@ -406,6 +406,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                     calendarioOld.setTipoJornada(tipoJornadaAux);
                     resultList.add(calendarioOld);
+
                 }
 
             }
