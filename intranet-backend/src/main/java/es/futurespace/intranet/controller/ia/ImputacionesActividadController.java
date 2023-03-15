@@ -569,9 +569,9 @@ public class ImputacionesActividadController {
      * método para recuperar las IAs pendientes de periodos anteriores
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESPENDIENTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
-                                                                                                                         String vistaOrigen) throws IntranetException {
-        return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen));
+    public ResponseEntity<Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(
+            String vistaOrigen) throws IntranetException {
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesPendientesValidar(vistaOrigen));
     }
 
     /**
@@ -596,6 +596,7 @@ public class ImputacionesActividadController {
      * @return - ResponseEntity con status 201 (Created),
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     * TODO: Añadir PreAuthorize
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVALIDACIONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,

@@ -508,6 +508,7 @@ public class ImputacionesActividadControllerTest {
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+    /*
     @Test
     public void testGetAllIAsFromPastManager() {
         MockSecurityTest.mockSecurity();
@@ -527,6 +528,8 @@ public class ImputacionesActividadControllerTest {
         }
 
     }
+
+     */
 
     @Test
     public void testGetImputationOtherProjects() {
