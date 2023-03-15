@@ -89,7 +89,7 @@ public class IasCron {
 
         managers.forEach(item -> {
             try {
-                emailService.emailFinalPeriodoValidacionManager(Constants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailFinalPeriodoValidacionManager(Constants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
@@ -155,7 +155,24 @@ public class IasCron {
 
         managers.forEach(item -> {
             try {
-                emailService.emailFinalPeriodoValidacionRT(Constants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailFinalPeriodoValidacionRT(Constants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+    }
+
+    /**
+     * Manda correo de aviso a los empleados de que ha comenzado el periodo de imputación de IAs
+     */
+    @Scheduled(cron = "${ias.inicio.periodoImputacion}")
+    private void setMessageToAllEmployees() {
+        log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
+        List<EmEmpleados> empleados = empleadosRepository.findAll();
+        empleados.forEach(item -> {
+            try {
+                emailService.cronRecordatorioRellenarIA(Constants.CRON_AVISO_IMPUTACION, item);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }

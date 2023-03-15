@@ -834,5 +834,23 @@ public class EmailService {
 
     }
 
+
+    /**
+     * Envía correos correspondientes al recordatorio semanal de rellenar una IA
+     *
+     * @param trId        identificador de la operacion
+     * @param emp         empleado al que se le va a enviar el email
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void cronRecordatorioRellenarIA(String trId, EmEmpleados emp) throws MessagingException {
+
+        List<String> to = Collections.singletonList(emp.getEmail());
+        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagRecordatorioIAViernes());
+        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+    }
+
 }
 
