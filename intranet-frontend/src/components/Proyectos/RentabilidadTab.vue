@@ -13,7 +13,7 @@
             :persistent="isPersistent"
         >
         </dialog-avisos> -->
-        <v-card color="background3" flat class="pa-4">
+        <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
             <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
             <v-row id="rentabilidad-estados" class="px-12">
                 <v-col xs="12" sm="6" md="3" class="px-6">
@@ -59,20 +59,19 @@
             <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
             <v-row id="rentabilidad-tabla-ejecucion">
                 <v-data-table
-                    :class="{
-                        rentabilidadTable: true
-                    }"
                     :headers="headersEjecucion"
                     :items="itemsEjecucion"
                     :hide-default-footer="true"
                     disable-pagination
                     disable-sort
+                    class="rentabilidadTable"
                 >
                     <template v-slot:body="{ items, headers }">
                         <tbody>
                             <tr v-for="(item, idx) in items" :key="idx">
                                 <td v-for="(header, key) in headers" :key="key">
                                     <v-text-field
+                                        :type="getInputType(header)"
                                         v-model="item[header.value].cellValue"
                                         :outlined="isOutlined(header)"
                                         :class="{ boldCell: !isOutlined(header) }"
@@ -81,11 +80,9 @@
                                         :filled="!item[header.value].isEditable"
                                         flat                                    
                                         dense
-                                        @change="updateTable()"
-                                        @blur="updateTable()"
+                                        @input="updateTable(item, header)"
                                     >
                                     </v-text-field>
-
                                 </td>
                             </tr>
                         </tbody>
@@ -117,6 +114,9 @@
         },
 
         methods: {
+            /**
+            * Maps  
+            */
             mapHeadersEjecucion() {
                 this.headersEjecucion.push({text:"", value: "name", class: "header-description", width: "220px"})
                 let headerNames = Object.keys(this.ejecuciones)
@@ -133,7 +133,6 @@
                 this.headersEjecucion[this.headersEjecucion.length-1].value = "total"
                 this.headersEjecucion[this.headersEjecucion.length-1].width = "180"
             },
-
             mapItemsEjecucion() {
                 let items = []
 
@@ -172,27 +171,47 @@
                 }
                 this.itemsEjecucion = items            
             },
+
+            /**
+            * Cell configuration
+            */
             isOutlined(header) {
                 return header.value !== 'name' && header.value !== 'total'
             },
+            getInputType(header) {
+                if (header.value === 'name') return 'text'
+                else return 'number'
+            },
 
-            // HOT UPDATES
-            updateTable() {
-                // TODO
-                // Volcado a this.ejecuciones del valor modificado por id
-
-                // actualizacióin de los valores computados tras cambio
-                this.updateCostes()
-                this.updateMargenes()
-                // para actualizar el ultimo
+            /**
+            * Updates
+            */
+            updateTable(item, header) {
+                for (let month in this.ejecuciones) {
+                    for ( let cell of this.ejecuciones[month]) {
+                        if (cell.idEjecucion === item[header.value].id && cell.editable) cell.valor = item[header.value].cellValue
+                    }
+                }
+                // actualización de los valores computados tras cambio
+                this.updateHoras(header)
+                this.updateCostes(header)
+                this.updateMargenes(header)
+                // ...para actualizar el último
                 this.updateTotals()
             },
-
-            // TODO
-            updateCostes() { 
+            updateHoras(header) { 
+                if (this.itemsEjecucion.length > 0) {
+                    let totalSum = 0
+                    for (let item of this.itemsEjecucion) {
+                        if ( item.idRow >= 4 && item.idRow <= 8 ) totalSum += +item[header.value].cellValue
+                    }
+                    this.itemsEjecucion[2][header.value].cellValue = totalSum
+                }
+            },
+            updateCostes(header) { 
                 //TODO
             },
-            updateMargenes() {
+            updateMargenes(header) {
                 //TODO
             },
             updateTotals() {
@@ -206,24 +225,24 @@
                         }
                         this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = totalSum
                     }
-                }
-                
+                }               
             }
-
         },
         mounted() {
             // activamos spinner
             // llamamos al servicio y lo insertamos en el data
-
             // mapeamos headers e items desde data
                 this.mapHeadersEjecucion()
                 this.mapItemsEjecucion()
             // desactivamos spinner y pintamos            
         }
-
     }
 </script>
+
 <style>
+/**
+* To scss/_tables partial
+*/
     #rentabilidad-estados input {
         margin-top: 0 !important;
         text-align: right;
@@ -250,5 +269,14 @@
     #rentabilidad-tabla-ejecucion input {
         padding: 0 !important;
         text-align: right;
+    }
+    #rentabilidad-tab input[type="number"] {
+        -webkit-appearance: textfield;
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+    #rentabilidad-tab input[type=number]::-webkit-inner-spin-button,
+    #rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
     }
 </style>

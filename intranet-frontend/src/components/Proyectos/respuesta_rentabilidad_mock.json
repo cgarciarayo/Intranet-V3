@@ -22,7 +22,7 @@
 				},
 				{
 					"idEjecucion": 3,
-					"valor": 0,
+					"valor": 40,
 					"descripcion": "Horas Total",
 					"editable": false
 				},
@@ -58,7 +58,7 @@
 				},
 				{
 					"idEjecucion": 9,
-					"valor": 6,
+					"valor": 0,
 					"descripcion": "Otros Costes",
 					"editable": false
 				},
@@ -84,7 +84,7 @@
 			"2023 abr.": [
 				{
 					"idEjecucion": 13,
-					"valor": "85",
+					"valor": "35",
 					"descripcion": "Grado Avance",
 					"editable": true
 				},
@@ -96,7 +96,7 @@
 				},
 				{
 					"idEjecucion": 15,
-					"valor": 0,
+					"valor": 40,
 					"descripcion": "Horas Total",
 					"editable": false
 				},
@@ -132,7 +132,7 @@
 				},
 				{
 					"idEjecucion": 21,
-					"valor": 6,
+					"valor": 0,
 					"descripcion": "Otros Costes",
 					"editable": true
 				},
@@ -155,22 +155,22 @@
 					"editable": false
 				}
 			],
-			"Total Proyecto": [
+			"2023 may.": [
 				{
 					"idEjecucion": 25,
-					"valor": "100",
+					"valor": "50",
 					"descripcion": "Grado Avance",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 26,
-					"valor": "10000",
+					"valor": "20000",
 					"descripcion": "Distribución Ingresos",
 					"editable": false
 				},
 				{
 					"idEjecucion": 27,
-					"valor": 80,
+					"valor": 40,
 					"descripcion": "Horas Total",
 					"editable": false
 				},
@@ -178,37 +178,37 @@
 					"idEjecucion": 28,
 					"valor": 0,
 					"descripcion": "Horas Otros",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 29,
-					"valor": 12,
+					"valor": 5,
 					"descripcion": "Horas Project Leader",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 30,
-					"valor": 8,
+					"valor": 0,
 					"descripcion": "Horas Designer",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 31,
-					"valor": 14,
+					"valor": 5,
 					"descripcion": "Horas Developer",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 32,
-					"valor": 46,
+					"valor": 30,
 					"descripcion": "Horas Becario",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 33,
 					"valor": 0,
 					"descripcion": "Otros Costes",
-					"editable": false
+					"editable": true
 				},
 				{
 					"idEjecucion": 34,
@@ -224,6 +224,80 @@
 				},
 				{
 					"idEjecucion": 36,
+					"valor": 0,
+					"descripcion": "% Rentabilidad",
+					"editable": false
+				}
+			],
+			"Total Proyecto": [
+				{
+					"idEjecucion": 37,
+					"valor": "100",
+					"descripcion": "Grado Avance",
+					"editable": false
+				},
+				{
+					"idEjecucion": 38,
+					"valor": "40000",
+					"descripcion": "Distribución Ingresos",
+					"editable": false
+				},
+				{
+					"idEjecucion": 39,
+					"valor": 120,
+					"descripcion": "Horas Total",
+					"editable": false
+				},
+				{
+					"idEjecucion": 40,
+					"valor": 0,
+					"descripcion": "Horas Otros",
+					"editable": false
+				},
+				{
+					"idEjecucion": 41,
+					"valor": 16,
+					"descripcion": "Horas Project Leader",
+					"editable": false
+				},
+				{
+					"idEjecucion": 42,
+					"valor": 8,
+					"descripcion": "Horas Designer",
+					"editable": false
+				},
+				{
+					"idEjecucion": 43,
+					"valor": 19,
+					"descripcion": "Horas Developer",
+					"editable": false
+				},
+				{
+					"idEjecucion": 44,
+					"valor": 76,
+					"descripcion": "Horas Becario",
+					"editable": false
+				},
+				{
+					"idEjecucion": 45,
+					"valor": 0,
+					"descripcion": "Otros Costes",
+					"editable": false
+				},
+				{
+					"idEjecucion": 46,
+					"valor": 0,
+					"descripcion": "Coste Total",
+					"editable": false
+				},
+				{
+					"idEjecucion": 47,
+					"valor": 0,
+					"descripcion": "Margen Bruto",
+					"editable": false
+				},
+				{
+					"idEjecucion": 48,
 					"valor": 0,
 					"descripcion": "% Rentabilidad",
 					"editable": false
