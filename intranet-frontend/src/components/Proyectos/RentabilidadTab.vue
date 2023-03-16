@@ -75,7 +75,7 @@
                                         :type="getInputType(header)"
                                         v-model="item[header.value].cellValue"
                                         :outlined="isOutlined(header)"
-                                        :class="{ boldCell: !isOutlined(header) }"
+                                        :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
                                         :solo="!isOutlined(header)"
                                         :readonly="!item[header.value].isEditable"
                                         :filled="!item[header.value].isEditable"
@@ -110,10 +110,14 @@
                 estadoRentabilidad: data.estadoRentabilidad,
                 ejecuciones: data.ejecuciones[0],
                 headersEjecucion: [],
-                itemsEjecucion: [],
+                itemsEjecucion: []
             }
         },
-
+        computed: {
+            isAvanceOver100() {
+                return this.itemsEjecucion[0].total.cellValue > 100
+            }
+        },
         methods: {
             /**
             * Maps  
@@ -289,4 +293,7 @@
     #rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
         -webkit-appearance: none;
     }
+    #rentabilidad-tabla-ejecucion tr:first-of-type .danger .v-text-field__slot input {
+        color: red;
+  }
 </style>
