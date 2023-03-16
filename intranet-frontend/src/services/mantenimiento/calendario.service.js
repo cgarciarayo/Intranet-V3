@@ -8,6 +8,7 @@ export const calendarioService = {
     updateVacationData,
     updateCalendar,
     deleteCalendar,
+    deleteFechaCaducidad,
     updateWorkdayHoursAndVacationDays,
     getCalendarsByEmployeeAndDates
 }
@@ -118,7 +119,19 @@ function deleteCalendar (calendarioList) {
     return AXIOS({
         method: 'delete',
         url: '/api/calendario',
-        data: calendarioList,
+        data: calendarioList, 
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function deleteFechaCaducidad (datosVacaciones, calendarioList) {
+    return AXIOS({
+        method: 'delete',
+        url: '/api/calendario/fechaCaducidad',
+        params: { datosVacaciones: datosVacaciones, calendarioList: calendarioList },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

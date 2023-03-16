@@ -217,6 +217,8 @@ public final class Constants {
     public static final String VALIDADOR_VIEW = "validador";
 
     public static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
+    public static final String CRON_FINAL_PERIODO_VALIDACION = "Aviso final periodo de validación";
+    public static final String CRON_AVISO_IMPUTACION = "Aviso de imputación";
 
     public static final String FECHA_INICIO = "fechaInicio";
 

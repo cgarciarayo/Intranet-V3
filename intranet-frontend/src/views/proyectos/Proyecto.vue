@@ -1146,7 +1146,7 @@ import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.servi
 import {ofertasService} from "@/services/mantenimiento/ofertas.service";
 import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
-import rentabilidad from "@/components/Proyectos/Rentabilidad";
+import rentabilidad from "@/components/Proyectos/RentabilidadTab";
 import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";

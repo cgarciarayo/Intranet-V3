@@ -389,6 +389,7 @@ const messages = {
     lRegulatoryPermitsDescription: 'Ej. Exámenes oficiales, acompañar a tu hijo al médico, permiso por fallecimiento, permiso por ingreso hospitalario.',
     lRevision: 'Revisión',
     lRegisterAlert: 'Operación de alta realizada correctamente',
+    lRegisterAlert1: 'Operación de baja realizada correctamente',
     lRegisterBankAccount: 'Operación de cambio de cuenta bancaria realizada correctamente',
     lRegisterAddress: 'Operación de cambio de domicilio realizada correctamente',
     lRechazado: 'Rechazado',
