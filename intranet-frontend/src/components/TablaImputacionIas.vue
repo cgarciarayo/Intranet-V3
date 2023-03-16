@@ -488,27 +488,12 @@ export default {
       }, 500)
     },
     verificarProyecto(item, index) {
-      console.log(item.fechaFin, item.fechaGarantia)
-      var currentDate = new Date()
-      currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
-      currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
-      const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
-      currentDate = new Date(currentDate.getTime() - (offset*60*1000))
-      currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
-      
-      //Bloqueo de selección de proyecto por fecha, desactivado por el momento
-      //console.log('currentDate: ',currentDate, '\n fechaFin: ',item.fechaFin, '\n mayorF?: ',currentDate > item.fechaFin,'\n mayorG?: ',currentDate > item[0].fechaGarantia)
-      if(currentDate > item.fechaFin || currentDate > item.fechaGarantia){
-        this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
-        item.idProyecto = 0
-        console.log(item)
-      }
-
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
         this.setProjectTextField(item, index)
       }, 500)
     },
+
     proyectosSeleccionadosConActividad() {
       let proyectosSelected = []
       this.rows.forEach(pr => {
@@ -672,14 +657,24 @@ export default {
       }
     },
     saveProyectoSelector(item) {
-
       this.message = this.$t('lUpdating')
       this.activaSpinner()
-      
+
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
       item.idProyecto = parseInt(item[0].idProyecto)
+      item.fechaFin = item[0].fechaFin
+      item.fechaGarantia = item[0].fechaGarantia
+
+      var currentDate = new Date()
+      currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
+      currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
+      const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
+      currentDate = new Date(currentDate.getTime() - (offset*60*1000))
+      currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
+            
+
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
             this.rows.indexOf(item),
@@ -687,7 +682,13 @@ export default {
             this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
         );
 
-      } 
+      }
+
+      else if(currentDate > item.fechaFin || currentDate > item.fechaGarantia){ //Comprueba que estuviese activo esta semana o la anterior
+      this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
+      item.idProyecto = 0
+      console.log(item)
+      }
 
       else {
 
