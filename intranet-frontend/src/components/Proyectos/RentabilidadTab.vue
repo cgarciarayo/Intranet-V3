@@ -115,7 +115,7 @@
         },
         computed: {
             isAvanceOver100() {
-                return this.itemsEjecucion[0].total.cellValue > 100
+                return this.itemsEjecucion[0].total.cellValue !== 100
             }
         },
         methods: {
