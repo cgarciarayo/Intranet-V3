@@ -312,10 +312,18 @@ export default {
 
       getDiasAPagar
           .then((response) => {
-
+            if(response>=0){
+              response = response
             this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
                 ' Se le deberán pagar los siguientes días de vacaciones: ' + response.toString(),
                 true, true)
+            }
+            if(response<0){
+              response = - response
+              this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
+                ' El empleado debe pagar a la empresa los siguientes días de vacaciones: ' + response.toString(),
+                true, true)
+            }
             this.$refs.modalDialog.popUpPromise()
                 .then((result) => {
                   if (result.isConfirmed) {
