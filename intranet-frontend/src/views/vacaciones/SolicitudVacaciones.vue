@@ -223,7 +223,6 @@ export default {
       if(typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
       this.dialogLoadSpinner = true
       if(this.selectEstado !== "undefined"){
-        console.log(this.dataTable)
 
           vacacionesService.getVacationRequestEstado(this.idCiaEmpleado,this.idEstadoVacaciones)
           .then((response) => {
@@ -244,7 +243,6 @@ export default {
           })
         }
         if(this.selectEstado === null){
-          console.log(this.dataTable)
 
           vacacionesService.getVacationRequest(this.idCiaEmpleado)
           .then((response) => {

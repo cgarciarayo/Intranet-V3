@@ -9,6 +9,7 @@
     >
     </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
+                         class="mb-10"
                          :page-title="pageTitle"
                          :flag-filter-only-active="true"
                          :filter-active-function="toggleFilterCheckbox"
@@ -34,6 +35,7 @@
                          :flag-kick-off-date="true"
     ></componente-cabecera>
     <componente-tabla-paginacion-back
+        class="mt-5"
         ref="componenteTabla"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
@@ -206,7 +208,7 @@ export default {
                 this.filteredElements = true;
               }
               this.loadingData = false
-              console.log(response.data)
+
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
@@ -288,7 +290,7 @@ export default {
     },
     exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
                   status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
-        console.log(status)
+
         this.sorting()
         let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
         optionsAux.page = optionsAux.page-1

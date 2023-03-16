@@ -349,7 +349,6 @@ export default {
 
     },
     save() {
-      console.log(Object.prototype.toString.call(this.selectedProyecto))
       switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
@@ -362,7 +361,6 @@ export default {
           // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
           // "Number", "RegExp" y "String"
       }
-      console.log(this.selectedProyecto)
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
 

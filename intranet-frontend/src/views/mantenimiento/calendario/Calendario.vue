@@ -550,7 +550,7 @@ export default {
     },
     validateDeleteCalendar() {
       if (this.selectedCalendarItemsList.length != 0) {
-        console.log('no vacio')
+
         this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
@@ -560,7 +560,6 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                console.log('confirmado')
                 // console.log(this.selectedTypeOfDay.currentValue)
                 // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
                 //  this.deleteFechaCaducidad(this.selectedCalendarItemsList)
