@@ -2550,7 +2550,6 @@ export default {
     },
     saveCreateProyect() {
       if (this.validate()) {
-        console.log(this.validate)
         this.save()
       } else {
         this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
@@ -2587,7 +2586,7 @@ export default {
         this.day = '0' + this.day;
       }
       this.now = [this.day, this.month, this.year].join('.')
-      console.log(this.now)
+
     },
     parseDate(date) {
       if (date == null || date === '') return null
