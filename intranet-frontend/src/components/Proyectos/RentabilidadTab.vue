@@ -23,6 +23,7 @@
                         v-model="estadoRentabilidad.valorOferta"
                         outlined
                         :label="$t('lOfferValue')"
+                        @input="updateDistribucion(), updateTotals() "
                     />
                 </v-col>
                 <v-col xs="12" sm="6" md="3" class="px-6">
@@ -193,11 +194,20 @@
                     }
                 }
                 // actualización de los valores computados tras cambio
+                this.updateDistribucion()
                 this.updateHoras(header)
                 this.updateCostes(header)
                 this.updateMargenes(header)
                 // ...para actualizar el último
                 this.updateTotals()
+            },
+            updateDistribucion() {
+                for (let month in this.ejecuciones) {
+                    if (month !== 'Total Proyecto') {
+                        this.itemsEjecucion[1][month[5]+month[6]+month[7]+month.substring(0,4)].cellValue = (this.estadoRentabilidad.valorOferta * this.itemsEjecucion[0][month[5]+month[6]+month[7]+month.substring(0,4)].cellValue) / 100
+                    }
+                }                
+                
             },
             updateHoras(header) { 
                 if (this.itemsEjecucion.length > 0) {

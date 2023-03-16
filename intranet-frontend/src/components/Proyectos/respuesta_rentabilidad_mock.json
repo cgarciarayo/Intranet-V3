@@ -16,7 +16,7 @@
 				},
 				{
 					"idEjecucion": 2,
-					"valor": "10000",
+					"valor": 15303.15,
 					"descripcion": "Distribución Ingresos",
 					"editable": false
 				},
@@ -90,7 +90,7 @@
 				},
 				{
 					"idEjecucion": 14,
-					"valor": "10000",
+					"valor": 35707.35,
 					"descripcion": "Distribución Ingresos",
 					"editable": false
 				},
@@ -164,7 +164,7 @@
 				},
 				{
 					"idEjecucion": 26,
-					"valor": "20000",
+					"valor": 51010.5,
 					"descripcion": "Distribución Ingresos",
 					"editable": false
 				},
