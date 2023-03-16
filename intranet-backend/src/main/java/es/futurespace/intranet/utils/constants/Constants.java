@@ -125,7 +125,7 @@ public final class Constants {
 
     public static final String RGPD = "%RGPD%";
 
-    public static final String ISO = "%ISO%";
+    public static final String ISO = "%Normas ISO%";
     public static final String IDENTIDAD = "%Identidad%";
     public static final String LOGOTIPOS = "%Logotipos%";
     public static final String PLANTILLASP = "%Presentaciones%";
@@ -210,13 +210,15 @@ public final class Constants {
 
     public static final String ROLE_VALIDADOR = "ROLE_VALIDADOR";
 
-    public static final String ESTADO_EMPLEADO = "Manager";
+    public static final String MANAGER_VIEW = "Manager";
 
-    public static final String ESTADO_EMPLEADO2 = "responsableTécnico";
+    public static final String RT_VIEW = "responsableTécnico";
 
-    public static final String ESTADO_EMPLEADO3 = "validador";
+    public static final String VALIDADOR_VIEW = "validador";
 
     public static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
+    public static final String CRON_FINAL_PERIODO_VALIDACION = "Aviso final periodo de validación";
+    public static final String CRON_AVISO_IMPUTACION = "Aviso de imputación";
 
     public static final String FECHA_INICIO = "fechaInicio";
 

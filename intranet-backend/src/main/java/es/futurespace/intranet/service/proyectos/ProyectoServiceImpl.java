@@ -27,6 +27,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -34,16 +35,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -131,7 +130,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
-        //setProjectFinalState();
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
@@ -207,7 +205,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (idProyecto == null)
             throw new IntranetException(PROJECT_ID_IS_NULL);
         log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
-        //setProjectFinalState();
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
@@ -216,58 +213,38 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
-            //Datos del proyecto
-            validateProject(proyectosDTO);
-            FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto = new PrProyectos();
-            proyecto.setIdProyecto(fpro.getIdProyecto());
-            proyecto.setNombre(fpro.getNombre().toUpperCase());
-            proyecto.setFechaInicio(fpro.getFechaInicio());
-            proyecto.setFechaFin(fpro.getFechaFin());
-            proyecto.setFechaGarantia(fpro.getFechaGarantia());
-            proyecto.setLugar(fpro.getLugar());
-            proyecto.setObservaciones(fpro.getObservaciones());
-            proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-            proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-            proyecto.setIdCliente(fpro.getIdCliente());
-            proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-            proyecto.setIdCiaRT(fpro.getIdCiaRT());
-            proyecto.setIdCiaRC(fpro.getIdCiaRC());
-            proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-            proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-            proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-            proyecto.setIdCompania(fpro.getIdCompania());
-            proyecto.setFechaKickOff(fpro.getFechaKickOff());
-            proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        //Datos del proyecto
+        validateProject(proyectosDTO);
+        PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
+        proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            //Validar responsables y validadores
-            this.validateResponsableComercial(proyecto);
-            if (proyectosDTO.getValidadores() != null) {
-                this.validateResponsableTecnico(proyecto);
-                validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
-                equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
-            }
+        //Validar responsables y validadores
+        this.validateResponsableComercial(proyecto);
+        if (proyectosDTO.getValidadores() != null) {
+            this.validateResponsableTecnico(proyecto);
+            validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
+            equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
+        }
 
-            // Guardar proyecto
-           // setProjectFinalState();
-            PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
+        // Guardar proyecto
+        PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
-            //Guardar Responsables y validadores
-            validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
-                    proyectoCreado.getIdProyecto());
+        //Guardar Responsables y validadores
+        validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
+                proyectoCreado.getIdProyecto());
 
-            //Guardad equipo de trabajo
-            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
-
-
-            proyectosDTO.setValidadores(new ArrayList<>());
-            proyectosDTO.setPedidos(new ArrayList<>());
-            proyectosDTO.setOfertas(new ArrayList<>());
-            proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
+        //Guardad equipo de trabajo
+        equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
 
-            return proyectosDTO;
+        proyectosDTO.setValidadores(new ArrayList<>());
+        proyectosDTO.setPedidos(new ArrayList<>());
+        proyectosDTO.setOfertas(new ArrayList<>());
+        proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
+
+
+        return proyectosDTO;
 
     }
 
@@ -283,28 +260,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             try {
                 //Datos del proyecto
                 validateProject(proyectosDTO);
-                FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-                PrProyectos proyecto = new PrProyectos();
-                proyecto.setIdProyecto(fpro.getIdProyecto());
-                proyecto.setNombre(fpro.getNombre().toUpperCase());
-                proyecto.setFechaInicio(fpro.getFechaInicio());
-                proyecto.setFechaFin(fpro.getFechaFin());
-                proyecto.setFechaGarantia(fpro.getFechaGarantia());
-                proyecto.setLugar(fpro.getLugar());
-                proyecto.setObservaciones(fpro.getObservaciones());
-                proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-                proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-                proyecto.setIdCliente(fpro.getIdCliente());
-                proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-                proyecto.setIdCiaRT(fpro.getIdCiaRT());
-                proyecto.setIdCiaRC(fpro.getIdCiaRC());
-                proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-                proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-                proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-                proyecto.setIdCompania(fpro.getIdCompania());
-                proyecto.setFechaKickOff(fpro.getFechaKickOff());
+                PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
                 proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
 
                 //Validar responsables y validadores
                 this.validateResponsableComercial(proyecto);
@@ -318,7 +275,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
 
                 // Guardar proyecto
-                //setProjectFinalState();
                 PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
@@ -366,29 +322,10 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_ID_IS_NULL);
             }
 
-            FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto = new PrProyectos();
-            proyecto.setIdProyecto(fpro.getIdProyecto());
-            proyecto.setNombre(fpro.getNombre().toUpperCase());
-            proyecto.setFechaInicio(fpro.getFechaInicio());
-            proyecto.setFechaFin(fpro.getFechaFin());
-            proyecto.setFechaGarantia(fpro.getFechaGarantia());
-            proyecto.setLugar(fpro.getLugar());
-            proyecto.setObservaciones(fpro.getObservaciones());
-            proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-            proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-            proyecto.setIdCliente(fpro.getIdCliente());
-            proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-            proyecto.setIdCiaRT(fpro.getIdCiaRT());
-            proyecto.setIdCiaRC(fpro.getIdCiaRC());
-            proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-            proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-            proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-            proyecto.setIdCompania(fpro.getIdCompania());
-            proyecto.setFechaKickOff(fpro.getFechaKickOff());
+            PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(fpro.getIdProyecto());
+            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
             //Validar responsables y validadores
 
@@ -406,28 +343,17 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             RtEstadosRentabilidad estadoRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyectosDTO.getProyecto().getIdProyecto());
-
-            // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
-            if (estadoRentabilidad == null) {
-                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)  && proyectosDTO.getOfertas().size()==0) {
+            if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
+                // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
+                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
-            } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && proyectosDTO.getOfertas()==null) {
-                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
-                throw new IntranetException(OFFER_VALUE_IS_NULL);
-            }
-
-            if (estadoRentabilidad == null) {
-                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO)  && (proyectosDTO.getOfertas().size()==0 || proyectosDTO.getPedidos().size()==0)) {
+                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas()) || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
-            } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO) && (proyectosDTO.getOfertas()==null || proyectosDTO.getPedidos()==null)) {
-                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
-                throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
-
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
@@ -436,35 +362,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PROPUESTA) ||
-
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && Arrays.asList(FINALIZADA,PERDIDA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && Arrays.asList(FINALIZADA,PROPUESTA,CIERRE).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && Arrays.asList(PERDIDA,CIERRE,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && Arrays.asList(CIERRE,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && Arrays.asList(FINALIZADA,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && Arrays.asList(FINALIZADA,CIERRE,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto())) {
 
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
@@ -529,34 +432,13 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(PROJECT_ID_IS_NULL);
                 }
 
-                FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-                PrProyectos proyecto = new PrProyectos();
-                proyecto.setIdProyecto(fpro.getIdProyecto());
-                proyecto.setNombre(fpro.getNombre().toUpperCase());
-                proyecto.setFechaInicio(fpro.getFechaInicio());
-                proyecto.setFechaFin(fpro.getFechaFin());
-                proyecto.setFechaGarantia(fpro.getFechaGarantia());
-                proyecto.setLugar(fpro.getLugar());
-                proyecto.setObservaciones(fpro.getObservaciones());
-                proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
-                proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
-                proyecto.setIdCliente(fpro.getIdCliente());
-                proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
-                proyecto.setIdCiaRT(fpro.getIdCiaRT());
-                proyecto.setIdCiaRC(fpro.getIdCiaRC());
-                proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
-                proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
-                proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
-                proyecto.setIdCompania(fpro.getIdCompania());
-                proyecto.setFechaKickOff(fpro.getFechaKickOff());
-
+                PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
                 proyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
                 //Validar responsables y validadores
 
                 Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
                 Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
-                //setProjectFinalState();
                 this.validateResponsableComercial(proyecto);
                 if (proyectosDTO.getValidadores() != null) {
                     this.validateResponsableTecnico(proyecto);
@@ -607,15 +489,16 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         return proyectosDTOList;
     }
+
     /**
      * Método que comprueba si existe documentación en un proyecto y cambia el estado del mismo, si procede
      *
      * @return proyecto con el estado actualizado
      */
-    public PrProyectos comprobarDocumentacion(ProyectosDTO pr,PrProyectos proyecto){
-        CtEstadosProyecto estado= new CtEstadosProyecto();
-        if(proyecto.getIdEstadoProyecto().equals(PROPUESTA)) {
-            if (pr.getOfertas().size() != 0) {
+    public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
+        CtEstadosProyecto estado = proyecto.getEstadoProyecto();
+        if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
+            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (pr.getOfertas().size() != 0)) {
                 if (pr.getPedidos().size() != 0) {
                     estado.setIdEstadoProyecto(PEDIDO);
                     proyecto.setIdEstadoProyecto(PEDIDO);
@@ -624,9 +507,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyecto.setIdEstadoProyecto(ACUERDO);
                 }
             }
-        }
-        if(proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
-            if (pr.getPedidos().size() != 0) {
+            if (proyecto.getIdEstadoProyecto().equals(ACUERDO) && (pr.getPedidos().size() != 0)) {
                 estado.setIdEstadoProyecto(PEDIDO);
                 proyecto.setIdEstadoProyecto(PEDIDO);
             }
@@ -634,7 +515,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyecto.setEstadoProyecto(estado);
         return proyecto;
     }
-
 
 
     /**
@@ -1090,7 +970,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
 
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
-   public void setProjectFinalState() {
+    public void setProjectFinalState() {
         log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
 
         try { //Acceder a todos los proyectos y actualizar

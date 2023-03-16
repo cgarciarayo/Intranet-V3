@@ -1191,7 +1191,7 @@ export default {
               }
             } else {
               //La fecha no tiene ningun tipo de jornada asociada
-              if (fecha.tipoDia === 'vacaciones') {
+              if (fecha.tipoDia === 'vacaciones' && fecha.dia === fechaDia) {
                 idTipoDia = 3
                 if (diaSemanal[index] === undefined) {
                   diaSemanal[index] = {hora: 8, tipoJornada: 'Jornada Normal'}
@@ -1203,6 +1203,7 @@ export default {
         })
       })
 
+      console.log(diaSemanal)
 
       //Relleno de los dias del perido
       for (let i = 0; i <= 6; i++) {
@@ -1398,10 +1399,11 @@ export default {
 
               this.compruebaSiExistenDiasFestivosYFuture()
 
-              this.creaImputacionFestiva(this.diasFuture)
-              this.creaImputacionFestiva(this.diasFestivos)
+              if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFuture)}
+              if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFestivos)}
 
               this.creaImputacionDiasVacaciones()
+              console.log(this.diasVacacionesImputacion)
               this.creaImputacionFestiva(this.diasVacacionesImputacion)
 
 

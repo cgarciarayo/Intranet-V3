@@ -147,7 +147,7 @@ export default {
       horaConexion:'',
       tiempoConexionString:'',
       horaConexionString:'',
-      estadoFichaje:1,
+      estadoFichaje:2,
       tiempoPausaString:'',
       horaPausaString:'',
       polling: null,
