@@ -77,13 +77,13 @@ public class EmailService {
             }
             // Correo para RRHH y el Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
-            enviarCorreo(to, emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
+            enviarCorreo(to.subList(0,2), emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante sin proyecto
         else if (proyectosEmpleadoList.isEmpty()) {
             // Correo para Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
+            enviarCorreo(to.subList(1,2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
