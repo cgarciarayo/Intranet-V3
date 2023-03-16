@@ -459,8 +459,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         //Días de vacaciones disfrutados
         float diasDisfrutados = diasCorrespondientes - diasPendientes;
 
-        //Días a pagar según los cálculos anteriores
-        long roundedDAP = (long) Math.ceil(diasVacacionesCorrespondientes);
+
 
         // OTRAS FORMAS DE HACERLO
         // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
@@ -476,7 +475,18 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 fechaInicioCalculo, fechaBaja, diasTrabajados, diasFAltaAFinAnio, diasVacacionesCorrespondientes,
                 diasCorrespondientes, diasDisfrutados, diasCorrespondientes);
 
-        return Math.toIntExact(roundedDAP);
+        //Días a pagar según los cálculos anteriores
+        if (diasDisfrutados > diasVacacionesCorrespondientes){
+            float roundedDAPD =  diasVacacionesCorrespondientes - diasDisfrutados;
+            long roundedDAP = (long) Math.ceil(roundedDAPD);
+            return Math.toIntExact(roundedDAP);
+
+        }
+        else {
+            float roundedDAPD = diasVacacionesCorrespondientes - diasDisfrutados;
+            long roundedDAP = (long) Math.ceil(roundedDAPD);
+            return Math.toIntExact(roundedDAP);
+        }
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
