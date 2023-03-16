@@ -115,6 +115,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT )")
     Page<EmEmpleados> getEmpleadosByRT(Pageable page, @Param("idCiaRT") Integer idCiaRT);
 
+    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT )")
+    List<Integer> getIdCiaEmpleadosListByIdCiaRT(@Param("idCiaRT") Integer idCiaRT);
+
+    @Query("SELECT e.idCiaEmpleado FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
+            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) ORDER BY e.idCiaEmpleado ")
+    List<Integer> getIdCiaEmpleadosListByIdCiaValidador(@Param("idCiaValidador") Integer idCiaValidador);
+
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and" +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getEmpleadosByRTAndNombreAndIdCiaEmpleadoAndApellidos(Pageable page, @Param("idCiaRT") Integer idCiaRT, @Param("userTextFilter") String userTExtFilter);

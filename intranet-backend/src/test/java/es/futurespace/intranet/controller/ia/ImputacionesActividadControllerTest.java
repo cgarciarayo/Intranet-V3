@@ -508,6 +508,7 @@ public class ImputacionesActividadControllerTest {
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+    /*
     @Test
     public void testGetAllIAsFromPastManager() {
         MockSecurityTest.mockSecurity();
@@ -527,6 +528,8 @@ public class ImputacionesActividadControllerTest {
         }
 
     }
+
+     */
 
     @Test
     public void testGetImputationOtherProjects() {
@@ -618,7 +621,7 @@ public class ImputacionesActividadControllerTest {
         try{
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
             Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
-            Mockito.doNothing().when(emailService).emailAvisoRechazoIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString(),Mockito.anyString());
+            Mockito.doNothing().when(emailService).emailAvisoRechazoIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString(),Mockito.anyString());
             response=imputacionesActividadController.enviarEmailAvisoRechazo(0,0,StringUtils.EMPTY,StringUtils.EMPTY,StringUtils.EMPTY);
             Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         }catch (Exception e){

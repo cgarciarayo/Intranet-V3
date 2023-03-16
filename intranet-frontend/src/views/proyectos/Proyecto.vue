@@ -583,6 +583,7 @@
                 <v-row class="my-3">
                   <v-col cols="12">
                     <componente-tabla
+                        v-if="proyectoDTO.validadores.length !== 0"
                         :headers="validatorsHeaders"
                         :elements="proyectoDTO.validadores"
                         :no-data-text="$t('tNoValidatorsAssigned')"
@@ -634,7 +635,7 @@
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
                               :label="$t('lDedicationPercentage')"
-                              :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                              :rules="[rules.val.required, rules.dedicationPorcentage]"
                           ></v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
@@ -666,7 +667,7 @@
                             <v-date-picker
                                 v-model="fechaInicioEm"
                                 :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                :max="proyectoDTO.proyecto.fechaFin"
+                                :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
                                 width="350"
                                 locale="es-ES"
                                 @input="fechaInicioEmDialog = false"
@@ -700,8 +701,8 @@
                             <v-date-picker
                                 v-model="fechaFinEm"
                                 locale="es-ES"
-                                :min="fechaInicioEm === null ? now : fechaInicioEm"
-                                :max="proyectoDTO.proyecto.fechaFin"
+                                :min="fechaInicioEm !== null ? fechaInicioEm : now"
+                                :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
                                 width="350"
                                 @input="fechaFinEmDialog = false"
                             ></v-date-picker>
@@ -739,6 +740,7 @@
                 <v-row class="my-3">
                   <v-col cols="12">
                     <componente-tabla
+                        v-if="proyectoDTO.empleadosEquipo.length !== 0"
                         :headers="workTeamHeaders"
                         :elements="proyectoDTO.empleadosEquipo"
                         :call-edit="editEmployeeWorkTeam"
@@ -837,8 +839,8 @@
                                 <v-date-picker
                                     v-model="fechaFinEmEdit"
                                     locale="es-ES"
-                                    :min="fechaInicioEmEdit === null ? now : fechaInicioEmEdit"
-                                    :max="proyectoDTO.proyecto.fechaFin"
+                                    :min="fechaInicioEmEdit !== null ? fechaInicioEmEdit : proyectoDTO.proyecto.fechaInicio"
+                                    :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
                                     width="350"
                                     @input="fechaFinEmDialogEdit = false"
                                 ></v-date-picker>
@@ -1146,7 +1148,7 @@ import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.servi
 import {ofertasService} from "@/services/mantenimiento/ofertas.service";
 import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
-import rentabilidad from "@/components/Proyectos/Rentabilidad";
+import rentabilidad from "@/components/Proyectos/RentabilidadTab";
 import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
@@ -1232,7 +1234,7 @@ export default {
 
         dedicationPorcentage: (value) => {
           return (
-              value >= 1 && value <= 100
+              value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
           )
         },
 
@@ -2584,8 +2586,8 @@ export default {
       if (this.day.length < 2) {
         this.day = '0' + this.day;
       }
-      this.now = [this.year, this.month, this.day].join('-')
-
+      this.now = [this.day, this.month, this.year].join('.')
+      console.log(this.now)
     },
     parseDate(date) {
       if (date == null || date === '') return null

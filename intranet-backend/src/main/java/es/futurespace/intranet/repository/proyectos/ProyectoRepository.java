@@ -31,11 +31,15 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
     List<PrProyectos> findProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
 
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
+    List<PrProyectos> findIdProyectosByRT(@Param("idCiaRT") Integer idCiaRT);
+
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCiaRC= :idCiaRC")
     List<PrProyectos> findProjectByRC(@Param("idCiaRC") Integer idCiaRC);
 
     @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
     List<Integer> findIdsProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
+
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN (:idsUE)")
     List<PrProyectos> findProyectoByUE(@Param("idsUE") List<Integer> idsUE);
@@ -49,6 +53,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
             "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
     List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los id's de los proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<Integer> findIdProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * Método para obtener los proyectos de los empleados que se es Manager

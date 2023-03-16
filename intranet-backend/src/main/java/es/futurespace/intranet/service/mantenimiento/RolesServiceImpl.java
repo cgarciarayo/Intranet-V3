@@ -69,7 +69,7 @@ public class RolesServiceImpl implements RolesService {
             } else {
                 emList = empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
             }
-            return emList.stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList());
+            return emList.stream().map(EmpleadosUtil::generarEmpleadosDTO).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -93,7 +93,7 @@ public class RolesServiceImpl implements RolesService {
             validateIdRol(idRol, userLoggedIn);
             Page<EmEmpleados> empleadosPage = empleadosRepository.findPageEmpleadosWithIdRol(idRol, pageable, userTextFilter);
 
-            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
+            return new PageImpl<>(empleadosPage.getContent().stream().map(EmpleadosUtil::generarEmpleadosDTO).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

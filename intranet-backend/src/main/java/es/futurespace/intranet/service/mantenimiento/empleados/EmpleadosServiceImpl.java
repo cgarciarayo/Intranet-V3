@@ -779,13 +779,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             Integer updatedPastDays = pendingPastDays - consumedPastDays;
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
             Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
-            Integer updatedTotalDays = updatedPastDays + updatedPresentDays + updatedOverexertionDays;
 
             /* Saving new values in the employee*/
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
             empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
-            empleadosRepository.updateTotalDaysEmployee(idCiaEmpleado, updatedTotalDays, idCiaUsuarioModi);
 
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
@@ -899,15 +897,14 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         int newPastDays = pendingPastDays - consumedPastDays;
         int newPresentDays = pendingPresentDays - consumedPresentDays;
         int newOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
-        int newTotalDays = newPastDays + newPresentDays + newOverexertionDays;
 
         if (newPastDays < 0
                 || newPastDays > totalDays
                 || newPresentDays < 0
                 || newPresentDays > totalDays
                 || newOverexertionDays < 0
-                || newOverexertionDays > totalDays
-                || (newPastDays + newPresentDays + newOverexertionDays) > newTotalDays) {
+        )
+            {
             log.error(LogConstants.LOG_CALCULE_VD, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
         }

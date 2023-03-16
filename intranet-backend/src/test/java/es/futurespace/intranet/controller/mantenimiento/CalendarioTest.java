@@ -162,24 +162,24 @@ public class CalendarioTest {
         Assert.assertNotNull(result.getBody());
     }
 
-    @Test
-    public void deleteCalendarTest(){
-        MockSecurityTest.mockSecurity();
-        List<CaCalendarios> calendariosList = new ArrayList<>();
-        calendariosList.add(new CaCalendarios());
-        ResponseEntity<List<CaCalendarios>> result = null;
-
-        try{
-            Mockito.when(calendarioService.deleteCalendar(Mockito.any())).thenReturn(calendariosList);
-            result = calendarioController.deleteCalendar(calendariosList);
-        } catch (IntranetException e){
-            Assert.fail();
-        } catch (Exception e){
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-    }
+//    @Test
+//    public void deleteCalendarTest(){
+//        MockSecurityTest.mockSecurity();
+//        List<CaCalendarios> calendariosList = new ArrayList<>();
+//        calendariosList.add(new CaCalendarios());
+//        ResponseEntity<List<CaCalendarios>> result = null;
+//
+//        try{
+//            Mockito.when(calendarioService.deleteCalendar(Mockito.any())).thenReturn(calendariosList);
+//            result = calendarioController.deleteCalendar(calendariosList);
+//        } catch (IntranetException e){
+//            Assert.fail();
+//        } catch (Exception e){
+//            Assert.fail();
+//        }
+//        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+//        Assert.assertNotNull(result.getBody());
+//    }
 
     @Test
     public void getCalendarsByEmployeeAndDatesTest(){

@@ -614,7 +614,7 @@
       </v-row>
       <v-row >
         <v-btn class="ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
-             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0))">
+             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
         {{$t('bSave')}}
       </v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
