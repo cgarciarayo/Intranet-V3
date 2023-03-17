@@ -59,17 +59,14 @@ public class OfertasServiceImpl implements OfertasService {
 
     private final OfertasRepository ofertasRepository;
 
-    private final GuardarFicheroOfertaService guardarFicheroOfertaService;
-
     private final Environment env;
 
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
-    public OfertasServiceImpl(ClienteRepository clienteRepository, OfertasRepository ofertasRepository, GuardarFicheroOfertaService guardarFicheroOfertaService, Environment env, ProyectoRepository proyectoRepository) {
+    public OfertasServiceImpl(ClienteRepository clienteRepository, OfertasRepository ofertasRepository, Environment env, ProyectoRepository proyectoRepository) {
         this.clienteRepository = clienteRepository;
         this.ofertasRepository = ofertasRepository;
-        this.guardarFicheroOfertaService = guardarFicheroOfertaService;
         this.env = env;
         this.proyectoRepository = proyectoRepository;
     }
@@ -396,7 +393,6 @@ public class OfertasServiceImpl implements OfertasService {
         } else if (urlFichero.contains("/")) {
             fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
         }
-        //fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
         Path uploadDirectory = Paths.get(ROOTDIRECTORY + urlFicheroSinNombre);
