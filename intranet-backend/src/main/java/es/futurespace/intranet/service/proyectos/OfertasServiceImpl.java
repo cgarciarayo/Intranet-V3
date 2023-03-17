@@ -53,7 +53,7 @@ public class OfertasServiceImpl implements OfertasService {
     //private static final String ROOTDIRECTORY ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
     private static final String ROOTDIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
     //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
-    private static String urlOfertaNew;
+    private String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
 
@@ -372,9 +372,9 @@ public class OfertasServiceImpl implements OfertasService {
         path.createNewFile();
 
         // Se escribe en ese directorio el contenido del fichero enviado.
-        FileOutputStream output = new FileOutputStream(path);
-        output.write(multipartFile.getBytes());
-        output.close();
+        try(FileOutputStream output = new FileOutputStream(path)){
+            output.write(multipartFile.getBytes());
+        }
         return multipartFile.getOriginalFilename();
     }
 

@@ -274,7 +274,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
-        if (empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado) == null) {
+        if (!empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isPresent()) {
             log.error(LogConstants.LOG_VALIDATEIDCIAEMPLEADO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);
