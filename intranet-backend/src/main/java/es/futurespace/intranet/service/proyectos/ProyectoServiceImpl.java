@@ -22,10 +22,10 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
@@ -123,8 +123,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
         }
-        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged,
-                idProyecto);
+        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
 
@@ -133,48 +132,25 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
-                || SecurityUtils.getCurrentUserUidCia().equals(pr.getIdCiaRT()) || SecurityUtils.getCurrentUserUidCia().equals(pr.getIdCiaRC()) ||
-                SecurityUtils.getCurrentUserUidCia().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
+                || Arrays.asList(pr.getIdCiaRT(),pr.getIdCiaRC(),pr.getUnidadEjecucion().getIdCiaPM()).contains(SecurityUtils.getCurrentUserUidCia())) {
 
-
-            String nombreCliente = pr.getCliente() != null ? pr.getCliente().getNombre() : null;
-            String nombreCompania = pr.getCompania() != null ? pr.getCompania().getNombre() : null;
-            String nombreProyectoPadre = pr.getIdProyectoPadre() != null ? pr.getProyectoPadre().getNombre() : null;
-            proyectosDTO.setProyecto(new FichaProyectoDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(),
-                    pr.getFechaFin(), pr.getFechaGarantia(), pr.getLugar(), pr.getObservaciones(), pr.getIdTipoProyecto(),
-                    pr.getIdProyectoPadre(), nombreProyectoPadre, pr.getIdCliente(), nombreCliente, pr.getIdUnidadEjecucion(),
-                    pr.getIdCiaRT(), pr.getIdCiaRC(), pr.getIdEstadoProyecto(), pr.getIdTipoDesarrollo(),
-                    pr.getIdTipoGestorDocumental(), pr.getIdCompania(), nombreCompania, pr.getFechaKickOff()));
-
+            proyectosDTO.setProyecto(ProyectosUtil.generarFichaProyectoDTODesdePrProyectos(pr));
 
             //Responsables y validadores
             List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
             proyectosDTO.setValidadores(new ArrayList<>());
-            if (!validadoresList.isEmpty()) {
-                for (PrValidadores validador : validadoresList) {
-                    proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
-                            validador.getIdCiaEmpleado()));
-                }
+            for (PrValidadores validador : validadoresList) {
+                proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
+                        validador.getIdCiaEmpleado()));
             }
 
             // Empleados equipo de trabajo
             List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
             List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
             for (PrEquiposTrabajo et : result) {
-                EmpleadoEquipoDTO empleado = new EmpleadoEquipoDTO();
-                empleado.setIdCiaEmpleado(et.getIdCiaEmpleado());
-                empleado.setNombre(et.getEmpleado().getNombre());
-                empleado.setPrimerApellido(et.getEmpleado().getPrimerApellido());
-                empleado.setSegundoApellido(et.getEmpleado().getSegundoApellido());
-                empleado.setOficina(et.getEmpleado().getOficina());
-                empleado.setPuesto(et.getEmpleado().getPuesto());
-                empleado.setFechaInicio(et.getFechaInicio() != null ? DateUtil.formatDate(et.getFechaInicio()) : "");
-                empleado.setFechaFin(et.getFechaFin() != null ? DateUtil.formatDate(et.getFechaFin()) : "");
-                empleado.setDedicacion(et.getDedicacion());
                 if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
-                    empleadosEquipo.add(empleado);
+                    empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
                 }
-
             }
             proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
@@ -342,14 +318,11 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
-            RtEstadosRentabilidad estadoRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyectosDTO.getProyecto().getIdProyecto());
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
                 // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
-                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
-                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
-                    throw new IntranetException(OFFER_VALUE_IS_NULL);
-                }
-                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(PEDIDO) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas()) || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
+
+                if (Arrays.asList(ACUERDO,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto() )&& (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+                        || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
@@ -361,17 +334,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO2, userLoggedIn, idProyecto);
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
-                if (//Validación de posibles cambios de estado anterior y actual
-                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && Arrays.asList(FINALIZADA,PERDIDA).contains(proyecto.getIdEstadoProyecto()) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && Arrays.asList(FINALIZADA,PROPUESTA,CIERRE).contains(proyecto.getIdEstadoProyecto()) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && Arrays.asList(PERDIDA,CIERRE,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && Arrays.asList(CIERRE,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && Arrays.asList(FINALIZADA,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
-                                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && Arrays.asList(FINALIZADA,CIERRE,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto())) {
-
-                    log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
-                    throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
-                }
+                validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
             }
 
 
@@ -416,6 +379,22 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    private static void validarEstadosProyectoAnteriorActual(Integer idProyecto, PrProyectos proyecto, PrProyectos proyectoBeforeUpdate) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (//Validación de posibles cambios de estado anterior y actual
+                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && Arrays.asList(FINALIZADA,PERDIDA).contains(proyecto.getIdEstadoProyecto()) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && Arrays.asList(FINALIZADA,PROPUESTA,CIERRE).contains(proyecto.getIdEstadoProyecto()) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && Arrays.asList(PERDIDA,CIERRE,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && Arrays.asList(CIERRE,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && Arrays.asList(FINALIZADA,PERDIDA,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto()) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && Arrays.asList(FINALIZADA,CIERRE,PEDIDO,ACUERDO,PROPUESTA).contains(proyecto.getIdEstadoProyecto())) {
+
+            log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
+            throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
+        }
+    }
+
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
@@ -425,12 +404,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         for (ProyectosDTO proyectosDTO : proyectosDTOList) {
             try {
-                Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
-                validateProject(proyectosDTO);
+                Integer idProyecto = Optional.ofNullable(
+                        proyectosDTO.getProyecto().getIdProyecto()).orElseThrow(() -> new IntranetException(PROJECT_ID_IS_NULL));
 
-                if (idProyecto == null) {
-                    throw new IntranetException(PROJECT_ID_IS_NULL);
-                }
+                validateProject(proyectosDTO);
 
                 PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
                 proyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
@@ -498,8 +475,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
         CtEstadosProyecto estado = proyecto.getEstadoProyecto();
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
-            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (pr.getOfertas().size() != 0)) {
-                if (pr.getPedidos().size() != 0) {
+            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (!pr.getOfertas().isEmpty())) {
+                if (!pr.getPedidos().isEmpty()) {
                     estado.setIdEstadoProyecto(PEDIDO);
                     proyecto.setIdEstadoProyecto(PEDIDO);
                 } else {
@@ -507,7 +484,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyecto.setIdEstadoProyecto(ACUERDO);
                 }
             }
-            if (proyecto.getIdEstadoProyecto().equals(ACUERDO) && (pr.getPedidos().size() != 0)) {
+            if (proyecto.getIdEstadoProyecto().equals(ACUERDO) && (!pr.getPedidos().isEmpty())) {
                 estado.setIdEstadoProyecto(PEDIDO);
                 proyecto.setIdEstadoProyecto(PEDIDO);
             }
@@ -745,12 +722,13 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private void validateProject(ProyectosDTO proyectosDTO) throws IntranetException {
 
-        Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
-        String nombre = proyectosDTO.getProyecto().getNombre();
-        Date fechaInicio = proyectosDTO.getProyecto().getFechaInicio();
-        Date fechaFin = proyectosDTO.getProyecto().getFechaFin();
-        Date fechaGarantia = proyectosDTO.getProyecto().getFechaGarantia();
-        Integer idProyectoPadre = proyectosDTO.getProyecto().getIdProyectoPadre();
+        FichaProyectoDTO fichaProyectoDTO = proyectosDTO.getProyecto();
+        Integer idProyecto = fichaProyectoDTO.getIdProyecto();
+        String nombre = fichaProyectoDTO.getNombre();
+        Date fechaInicio = fichaProyectoDTO.getFechaInicio();
+        Date fechaFin = fichaProyectoDTO.getFechaFin();
+        Date fechaGarantia = fichaProyectoDTO.getFechaGarantia();
+        Integer idProyectoPadre = fichaProyectoDTO.getIdProyectoPadre();
         Calendar date = Calendar.getInstance();
         Calendar dateAux = Calendar.getInstance();
         dateAux.set(date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DATE), 0, 0, 0);

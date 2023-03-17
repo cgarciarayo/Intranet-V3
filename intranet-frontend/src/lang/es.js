@@ -47,6 +47,7 @@ const messages = {
     lBankCode: 'Entidad',
     lBankAccountNumber: 'Núm. Cuenta Bancaria',
     lBankOfficeCode: 'Oficina',
+    lBiggerThan0LessThan100: 'Debe ser mayor que 0 y menor que 100',
     lCalculationAlert: 'Operación de calculo realizada correctamente',
     lCancelled: 'Cancelada',
     lCancelRequest: '¿Desea cancelar esta solicitud?',

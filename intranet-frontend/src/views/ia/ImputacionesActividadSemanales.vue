@@ -1203,7 +1203,6 @@ export default {
         })
       })
 
-      console.log(diaSemanal)
 
       //Relleno de los dias del perido
       for (let i = 0; i <= 6; i++) {
@@ -1403,7 +1402,6 @@ export default {
               if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFestivos)}
 
               this.creaImputacionDiasVacaciones()
-              console.log(this.diasVacacionesImputacion)
               this.creaImputacionFestiva(this.diasVacacionesImputacion)
 
 

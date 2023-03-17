@@ -75,7 +75,7 @@
                                         :type="getInputType(header)"
                                         v-model="item[header.value].cellValue"
                                         :outlined="isOutlined(header)"
-                                        :class="{ boldCell: !isOutlined(header) }"
+                                        :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
                                         :solo="!isOutlined(header)"
                                         :readonly="!item[header.value].isEditable"
                                         :filled="!item[header.value].isEditable"
@@ -94,8 +94,8 @@
     </div>
 </template>
 <script>
-    import validations from "@/mixins/validations";
     import data from "./respuesta_rentabilidad_mock.json"
+    // import validations from "@/mixins/validations";
     // import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
     // import {empleadosService} from "@/services/mantenimiento/empleados.service";
     // import dialogAvisos from "@/components/Avisos/Dialog"
@@ -110,10 +110,14 @@
                 estadoRentabilidad: data.estadoRentabilidad,
                 ejecuciones: data.ejecuciones[0],
                 headersEjecucion: [],
-                itemsEjecucion: [],
+                itemsEjecucion: []
             }
         },
-
+        computed: {
+            isAvanceOver100() {
+                return this.itemsEjecucion[0].total.cellValue !== 100
+            }
+        },
         methods: {
             /**
             * Maps  
@@ -136,12 +140,10 @@
             },
             mapItemsEjecucion() {
                 let items = []
-
                 for (let row of this.ejecuciones["Total Proyecto"]) {
                     items.push({ idRow: this.ejecuciones["Total Proyecto"].indexOf(row) + 1})                
                     items[this.ejecuciones["Total Proyecto"].indexOf(row)].name = { cellValue: row.descripcion, id: null, isEditable: false }
                 }
-
                 for (let month in this.ejecuciones) {
                     if (month !== 'Total Proyecto') {
                         for (let cell of this.ejecuciones[month]) {
@@ -167,12 +169,11 @@
                                     }
                                 }
                             }                        
-                       } 
+                        } 
                     }
                 }
                 this.itemsEjecucion = items            
             },
-
             /**
             * Cell configuration
             */
@@ -183,7 +184,6 @@
                 if (header.value === 'name') return 'text'
                 else return 'number'
             },
-
             /**
             * Updates
             */
@@ -206,8 +206,7 @@
                     if (month !== 'Total Proyecto') {
                         this.itemsEjecucion[1][month[5]+month[6]+month[7]+month.substring(0,4)].cellValue = (this.estadoRentabilidad.valorOferta * this.itemsEjecucion[0][month[5]+month[6]+month[7]+month.substring(0,4)].cellValue) / 100
                     }
-                }                
-                
+                }                                
             },
             updateHoras(header) { 
                 if (this.itemsEjecucion.length > 0) {
@@ -253,40 +252,43 @@
 /**
 * To scss/_tables partial
 */
-    #rentabilidad-estados input {
-        margin-top: 0 !important;
-        text-align: right;
-        padding-right: 5px;
-    }
+#rentabilidad-estados input {
+    margin-top: 0 !important;
+    text-align: right;
+    padding-right: 5px;
+}
 
-    #rentabilidad-tabla-ejecucion .header-description > span {
-        display: none !important;
-    }
-    .boldCell {
-        font-weight: 600 !important;
-    }
-    #rentabilidad-tabla-ejecucion th span {
-        font-size: 16px !important;
-        
-    }
-    #rentabilidad-tabla-ejecucion .v-input__slot  {
-        font-size: 14px !important;
-        min-height: 30px;
-    }
-    #rentabilidad-tabla-ejecucion .v-text-field__details {
-        display: none !important;
-    }
-    #rentabilidad-tabla-ejecucion input {
-        padding: 0 !important;
-        text-align: right;
-    }
-    #rentabilidad-tab input[type="number"] {
-        -webkit-appearance: textfield;
-        -moz-appearance: textfield;
-        appearance: textfield;
-    }
-    #rentabilidad-tab input[type=number]::-webkit-inner-spin-button,
-    #rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-    }
+#rentabilidad-tabla-ejecucion .header-description > span {
+    display: none !important;
+}
+.boldCell {
+    font-weight: 600 !important;
+}
+#rentabilidad-tabla-ejecucion th span {
+    font-size: 16px !important;
+    
+}
+#rentabilidad-tabla-ejecucion .v-input__slot  {
+    font-size: 14px !important;
+    min-height: 30px;
+}
+#rentabilidad-tabla-ejecucion .v-text-field__details {
+    display: none !important;
+}
+#rentabilidad-tabla-ejecucion input {
+    padding: 0 !important;
+    text-align: right;
+}
+#rentabilidad-tab input[type="number"] {
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+#rentabilidad-tab input[type=number]::-webkit-inner-spin-button,
+#rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}
+#rentabilidad-tabla-ejecucion tr:first-of-type .danger .v-text-field__slot input {
+    color: #A4151E;
+}
 </style>

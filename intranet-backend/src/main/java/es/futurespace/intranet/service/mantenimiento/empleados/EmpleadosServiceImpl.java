@@ -461,7 +461,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
 
 
-
         // OTRAS FORMAS DE HACERLO
         // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
         // cada X días trabajados corresponden Y días de vacaciones. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
@@ -475,6 +474,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleado.getIdCiaEmpleado(), diasVacacionesPeriodo, diasPendientes,
                 fechaInicioCalculo, fechaBaja, diasTrabajados, diasFAltaAFinAnio, diasVacacionesCorrespondientes,
                 diasCorrespondientes, diasDisfrutados, diasCorrespondientes);
+
         //Días a pagar según los cálculos anteriores
         if (diasDisfrutados > diasVacacionesCorrespondientes){
             float roundedDAPD =  diasVacacionesCorrespondientes - diasDisfrutados;
@@ -487,7 +487,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             long roundedDAP = (long) Math.ceil(roundedDAPD);
             return Math.toIntExact(roundedDAP);
         }
-
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

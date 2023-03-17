@@ -26,6 +26,8 @@ public class IasCron {
 
     private final EmailService emailService;
 
+    private static final String DD_MM_YYY_PATTERN = "dd-MM-yyyy";
+
     public IasCron(EmpleadosRepository empleadosRepository, EmailService emailService) {
         this.empleadosRepository = empleadosRepository;
         this.emailService = emailService;
@@ -50,7 +52,7 @@ public class IasCron {
         java.util.Date end = c.getTime();
 
         //Formateo de fechas
-        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        SimpleDateFormat sm = new SimpleDateFormat(DD_MM_YYY_PATTERN);
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 
@@ -83,7 +85,7 @@ public class IasCron {
         java.util.Date end = c.getTime();
 
         //Formateo de fechas
-        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        SimpleDateFormat sm = new SimpleDateFormat(DD_MM_YYY_PATTERN);
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 
@@ -117,7 +119,7 @@ public class IasCron {
         java.util.Date end = c.getTime();
 
         //Formateo de fechas
-        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        SimpleDateFormat sm = new SimpleDateFormat(DD_MM_YYY_PATTERN);
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 
@@ -149,7 +151,7 @@ public class IasCron {
         java.util.Date end = c.getTime();
 
         //Formateo de fechas
-        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        SimpleDateFormat sm = new SimpleDateFormat(DD_MM_YYY_PATTERN);
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 

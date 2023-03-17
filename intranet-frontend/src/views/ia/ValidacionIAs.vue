@@ -50,6 +50,19 @@
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
+          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
+              >
+                info
+              </v-icon>
+            </template>
+            <span>{{ $t('tEmployeesWithoutIA') }}</span>
+          </v-tooltip>
           <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="funcionamientoBtn(key,0)">
@@ -721,7 +734,6 @@ export default {
 
     //Métodos para mapear el objeto y representarlo en la tabla
     loadDataPendientes(object, proyecto, empleado, periodo) {
-      console.log(object, proyecto, empleado, periodo)
 
       let data = []
       let idList = []
@@ -1169,7 +1181,6 @@ export default {
 
     validateIA(ia, estado, comentario, comeFromIAsPasadas) {
 
-      console.log(ia)
 
       let imputacion = null
       let periodo = ''
@@ -1349,7 +1360,6 @@ export default {
                       this.isOpen = true
                       //Acceso a la primera posición del objeto
                       this.iasPendientes = result.data
-                      console.log(this.iasPendientes)
                     } else {
                       this.buttonYesOrNo = false
                       this.iasPendientesValidar = false
