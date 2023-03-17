@@ -65,7 +65,7 @@
                     :hide-default-footer="true"
                     disable-pagination
                     disable-sort
-                    class="rentabilidadTable"
+                    :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                 >
                     <template v-slot:body="{ items, headers }">
                         <tbody>
@@ -114,6 +114,9 @@
             }
         },
         computed: {
+            isDark() {
+                return this.$vuetify.theme.dark
+            },
             isAvanceOver100() {
                 return this.itemsEjecucion[0].total.cellValue !== 100
             }
@@ -272,6 +275,10 @@
     font-size: 14px !important;
     min-height: 30px;
 }
+#rentabilidad-tabla-ejecucion tr  td:first-of-type .v-input__slot,
+#rentabilidad-tabla-ejecucion tr  td:last-of-type .v-input__slot   {
+    background: transparent !important;
+}
 #rentabilidad-tabla-ejecucion .v-text-field__details {
     display: none !important;
 }
@@ -291,4 +298,34 @@
 #rentabilidad-tabla-ejecucion tr:first-of-type .danger .v-text-field__slot input {
     color: #A4151E;
 }
+
+.theme--light #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #ffffff;
+    border-right: 1px solid lightgray !important;
+}
+.theme--dark #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #204051;
+    border-right: 1px solid #204051 !important;
+}
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1),
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    z-index: 2;
+}
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    border-right: 1px solid white !important;
+}
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    border-right: 1px solid #204051 !important;
+}
+
 </style>
