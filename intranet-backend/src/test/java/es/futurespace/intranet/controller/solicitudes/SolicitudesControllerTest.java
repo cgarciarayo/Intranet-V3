@@ -105,7 +105,7 @@ public class SolicitudesControllerTest {
         EmDiasSobreesfuerzo solicitudSobreesfuerzo = new EmDiasSobreesfuerzo();
 
         try {
-            Mockito.doNothing().when(solicitudesService).save(Mockito.any());
+            Mockito.doNothing().when(solicitudesService).saveSolicitudSobreesfuerzo(Mockito.any());
             response = solicitudesController.saveSobreesfuerzo(solicitudSobreesfuerzo);
         } catch (IntranetException e) {
             Assert.fail();
