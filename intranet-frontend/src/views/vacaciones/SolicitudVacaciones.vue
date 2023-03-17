@@ -457,7 +457,13 @@ export default {
 
       this.isCalendarLoaded = true
       let options = {duration: 2000}
-      this.$vuetify.goTo(450, options)
+      if(this.$refs.componenteTabla.historial){
+        this.$vuetify.goTo(1200, options)
+      }
+      else{
+        this.$vuetify.goTo(450, options)
+      }
+
 
     },
     updateVacationCalendar() {
@@ -753,7 +759,7 @@ export default {
             if (this.fechaCaducidad.getTime() < new Date().getTime()) {
               vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
                   .then((response) => {
-                    if (response.data.length != 0) {
+                    if (response.data.length !== 0) {
                       this.fechaCaducidad = new Date(response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
                     }
                     this.fechaCaducidad.setHours(0)
