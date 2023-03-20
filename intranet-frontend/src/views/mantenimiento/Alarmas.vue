@@ -170,7 +170,7 @@
                   </v-col>
                 </v-row>
               </v-form>
-              <v-row class="py-4 justify-start">
+              <v-row class="py-4 justificacion-botonera mr-1">
                 <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
@@ -235,7 +235,7 @@
                   </v-col>
                 </v-row>
               </v-form>
-              <v-row class="py-4 justify-start">
+              <v-row class="py-4 justificacion-botonera mr-1">
                 <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}

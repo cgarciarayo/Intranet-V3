@@ -103,7 +103,6 @@
                   >
                     <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesTotal - (infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesPasado
                         + infoVacaciones.vacacionesSobreesfuerzo) }}</span>
-                    <!--<span style="font-size:4ex; color:white">/{{ infoVacaciones.vacacionesTotal }}</span>-->
                   </v-card-text>
                 </template>
                 <span>{{ $t('lVacationDaysExplanation') }}</span>
@@ -151,8 +150,8 @@
           </v-card>
         </v-col>
       </v-row>
-      <v-row v-if="flagShowButton">
-        <v-btn color="primary" @click="request" class="ml-7 mb-5 mt-5">{{ $t('bRequest') }}</v-btn>
+      <v-row v-if="flagShowButton" class="d-flex justificacion-botonera">
+        <v-btn color="primary" @click="request" class="mr-7 mb-5 mt-5">{{ $t('bRequest') }}</v-btn>
       </v-row>
     </v-card>
   </div>
@@ -236,13 +235,9 @@ export default {
       const monthToday = today.getMonth()
       const dayToday = today.getDate()
 
-      if(monthToday == numMonth){
+      if(monthToday === numMonth){
         let difference = dayToday-day
-        if(difference <= 10 && difference > 0){
-          return true
-        }else{
-          return false
-        }
+        return difference <= 10 && difference > 0;
       }else{
         return false
       }

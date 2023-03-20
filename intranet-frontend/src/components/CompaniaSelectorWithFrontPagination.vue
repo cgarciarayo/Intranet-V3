@@ -38,21 +38,6 @@
             ></v-text-field>
           </v-col>
         </v-row>
-        <!-- Componente tabla del selector
-        <componente-tabla-selecable
-            :headers="headers"
-            :elements="companies"
-            :search="userTextFilter"
-            :item-key="itemKey"
-            :selection="singleSelect"
-            @saveObjects="saveCompanies">
-        </componente-tabla-selecable>
-        <ComponenteTablaPaginacionBack :headers="headers"
-                                        :elements="companies"
-                                        :total-pages="totalPages"
-                                        :total-items="totalItems"
-                                        @updateData="getCompanies"
-        ></ComponenteTablaPaginacionBack>-->
 
         <componente-tabla-selecable-pagination
             :selection="singleSelect"
@@ -65,8 +50,7 @@
             @saveObjects="saveCompanies"
             >
         </componente-tabla-selecable-pagination>
-        <v-row class="mt-4 justify-start">
-          <v-col cols="auto">
+        <v-row class="mt-4 justificacion-botonera">
             <v-btn
                 class="ml-3 mr-4"
                 color="primary"
@@ -74,15 +58,13 @@
             >
               {{ $t('bSave') }}
             </v-btn>
-          </v-col>
-          <v-col cols="auto">
             <v-btn
+                class="mr-2"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="cancel"
             >
               {{ $t('bCancel') }}
             </v-btn>
-          </v-col>
         </v-row>
       </v-card>
     </v-dialog>
@@ -172,7 +154,7 @@ export default {
     },
     getCompanies (pageOptions) {
 
-      if(pageOptions == undefined){
+      if(pageOptions === undefined){
         this.page = 1
         this.itemsPerPage = 10
       } else{

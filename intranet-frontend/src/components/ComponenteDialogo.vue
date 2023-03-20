@@ -656,7 +656,7 @@
               </v-text-field>
             </v-col>
           </v-row>
-          <v-row class="justify-start">
+          <v-row class="justificacion-botonera mr-1">
             <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
             <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cerrarDialogo()">
               {{ $t('bCancel') }}

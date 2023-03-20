@@ -156,7 +156,7 @@
           </v-row>
         </v-form>
       </v-row>
-      <v-row>
+      <v-row class="justificacion-botonera">
         <v-btn color="primary" class="ml-3 mt-3 mb-3" @click="saveItemConfirm" :disabled="!isValid">{{
             $t('bSave')
           }}
