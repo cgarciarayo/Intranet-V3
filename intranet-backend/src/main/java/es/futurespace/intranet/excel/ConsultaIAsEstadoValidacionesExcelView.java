@@ -2,6 +2,9 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.utils.constants.Constants;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -261,13 +264,19 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
         // Colores de fondo
         switch (estadoImputacion) {
             case PENDIENTE:
-                backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+                HSSFColor pendiente = palette.findSimilarColor(251, 187, 97);
+                short pendienteIndex = pendiente.getIndex();
+                backgroundStyle.setFillForegroundColor(pendienteIndex);
                 break;
             case VALIDADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                HSSFColor validada = palette.findSimilarColor(2, 111, 193);
+                short validadaIndex = validada.getIndex();
+                backgroundStyle.setFillForegroundColor(validadaIndex);
                 break;
             default:
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
