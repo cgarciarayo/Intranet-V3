@@ -1,6 +1,6 @@
 <template>
   <div>
-    <componente-cabecera ref="componenteCabecera"
+    <componente-cabecera class="mb-10" ref="componenteCabecera"
                          :page-title="pageTitle"
                          :export-function="exportResult"
                          :search-function="searchEmployeesAssigned2Manager"

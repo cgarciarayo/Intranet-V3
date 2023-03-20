@@ -226,7 +226,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            this.desactivarSpinner()
           })
     },
     deleteValue() {
@@ -242,7 +242,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            this.desactivarSpinner()
           })
     },
     addValue() {
@@ -259,7 +259,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
-              this.desactivaSpinner()
+              this.desactivarSpinner()
             })
       } else {
         valoresService.updateValues(this.editedItem)
@@ -272,7 +272,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
-              this.desactivaSpinner()
+              this.desactivarSpinner()
             })
       }
     },
