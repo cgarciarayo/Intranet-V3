@@ -2,6 +2,9 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
@@ -312,22 +315,34 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
     private CellStyle setBackgroundStyle(int idEstadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
         // Colores de fondo
         switch (idEstadoImputacion) {
             case 1:
-                backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+                HSSFColor pendiente = palette.findSimilarColor(251, 187, 97);
+                short pendienteIndex = pendiente.getIndex();
+                backgroundStyle.setFillForegroundColor(pendienteIndex);
                 break;
             case 2:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                HSSFColor completada = palette.findSimilarColor(81, 180, 78);
+                short completadaIndex = completada.getIndex();
+                backgroundStyle.setFillForegroundColor(completadaIndex);
                 break;
             case 3:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+                HSSFColor validada = palette.findSimilarColor(2, 111, 193);
+                short validadaIndex = validada.getIndex();
+                backgroundStyle.setFillForegroundColor(validadaIndex);
                 break;
             case 4:
-                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+                HSSFColor rechazada = palette.findSimilarColor(193, 22, 32);
+                short rechazadaIndex = rechazada.getIndex();
+                backgroundStyle.setFillForegroundColor(rechazadaIndex);
                 break;
             case 5:
-                backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+                HSSFColor modificada = palette.findSimilarColor(198, 201, 38);
+                short modificadaIndex = modificada.getIndex();
+                backgroundStyle.setFillForegroundColor(modificadaIndex);
                 break;
             default:
                 backgroundStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
