@@ -29,7 +29,7 @@
         :loading="loadingData"
         class="elevation-0"
         show-select
-        checkbox-color="future"
+        :checkbox-color="'iconColor'"
         :single-select="selection"
         :loading-text="$t('lLoading')"
         :search="search"
@@ -87,7 +87,7 @@
         :items-per-page="itemsPerPage"
         :loading="loadingData"
         class="elevation-0"
-        checkbox-color="future"
+        checkbox-color="iconColor"
         show-select
         :sort-by="itemKey"
         :single-select="selection"
