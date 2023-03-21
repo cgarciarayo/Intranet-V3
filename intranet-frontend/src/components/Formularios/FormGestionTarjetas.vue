@@ -77,7 +77,7 @@
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-3" v-model="editedTarjeta.accesoCPD"
                                   :label="$t('lAccessCPD')"
-                                  :disabled="editedTarjeta.procedencia == 'Cuenca' || checksCPDAlmacenDisabled"
+                                  :disabled="editedTarjeta.procedencia === 'Cuenca' || checksCPDAlmacenDisabled"
                                   style="width: fit-content">
                       </v-checkbox>
                     </div>
@@ -89,7 +89,7 @@
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="editedTarjeta.accesoAlmacen"
                                   :label="$t('lAccessAlmacen')"
-                                  :disabled="editedTarjeta.procedencia == 'Cuenca' || checksCPDAlmacenDisabled"
+                                  :disabled="editedTarjeta.procedencia === 'Cuenca' || checksCPDAlmacenDisabled"
                                   style="width: fit-content">
                       </v-checkbox>
                     </div>
@@ -195,7 +195,7 @@
                         :value="formatDate(editedTarjeta.fechaBajaTarjeta)"
                         :rules="!disablefechaBajaTarjeta ? [rules.val.required]:[]"
                         :placeholder="$t('lRequiredPlaceholder')"
-                        :disabled="editedTarjeta.tipoTarjeta != 'Temporal' || disablefechaBajaTarjeta"
+                        :disabled="editedTarjeta.tipoTarjeta !== 'Temporal' || disablefechaBajaTarjeta"
                         append-icon="event"
                         :label="$t('lEmployeeLeavingDate')"
                         readonly
@@ -219,10 +219,10 @@
 
           </v-form>
         </v-card-text>
-        <v-card-actions>
-          <v-row>
-            <v-btn class="ml-4" color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
-            <v-btn class="ml-4" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeTarjeta">
+        <v-card-actions class="mr-4">
+          <v-row class="justificacion-botonera">
+            <v-btn class="mr-2" color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeTarjeta">
               {{ $t('bCancel') }}
             </v-btn>
           </v-row>
@@ -407,8 +407,6 @@ export default {
 </script>
 
 <style>
-.dialog-class {
-  border-radius: 10px !important;
-}
+
 </style>
 

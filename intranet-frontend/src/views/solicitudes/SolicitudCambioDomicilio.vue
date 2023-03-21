@@ -284,8 +284,8 @@
           </v-tab-item>
         </v-tabs-items>
 
-      <v-row class="mt-1">
-        <v-btn class="ml-2" color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
+      <v-row class="mt-1 justificacion-botonera">
+        <v-btn class="mr-2" color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
       </v-row>
       </v-card>
   </div>

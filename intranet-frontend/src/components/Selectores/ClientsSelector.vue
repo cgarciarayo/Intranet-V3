@@ -48,8 +48,7 @@
                 :loading-data="loadingData"
                 @saveObjects="saveClientes">
         </componente-tabla-selecable>
-        <v-row class="mt-4 justify-start"> 
-          <v-col cols="auto">
+        <v-row class="mt-4 justificacion-botonera">
             <v-btn
                 class="ml-3 mr-4"
                 color="primary"
@@ -57,15 +56,14 @@
             >
               {{ $t('bSave') }}
             </v-btn>
-          </v-col>
-          <v-col cols="auto">
+
             <v-btn
+                class="mr-2"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                 @click="cancel"
             >
               {{ $t('bCancel') }}
             </v-btn>
-          </v-col> 
         </v-row>
       </v-card>
     </v-dialog>

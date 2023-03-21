@@ -44,7 +44,7 @@
               </v-select>
             </v-col>
           </v-row>
-            <v-row class="justify-start">
+            <v-row class="justificacion-botonera">
                 <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                       @click="dialogEditManager = false"
@@ -73,7 +73,7 @@
         <v-tabs-items v-model="tab" class="rounded-xl mt-5">
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
             <v-card elevation="0" color="background3">
-                <v-row class="mx-10 my-3">
+                <v-row class="mx-10 my-3 justificacion-botonera">
                   <!--Button to open the employee assignment modal-->
                   <v-btn right :disabled="assignEmployeeButtonDisabled"
                       color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">

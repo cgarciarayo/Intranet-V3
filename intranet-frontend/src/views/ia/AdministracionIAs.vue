@@ -125,6 +125,12 @@ export default {
     };
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -146,7 +152,7 @@ export default {
     searchIAs() {
 
       this.message = this.$t('lPerformingSearch')
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.buscar = true;
       this.itemsIAs = [];
       this.objectDataTable = [];
@@ -162,16 +168,19 @@ export default {
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
-          this.dialogLoadSpinner = false;
-          if(response.data.length == 0){
+          if(response.data.length === 0){
             this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
           }else{
             this.setObjetoDataTable(this.itemsIAs);
           }
         })
         .catch((error) => {
-          console.log(error);
-        });
+          console.log(error)
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
+        })
+          .finally(()=>{
+            this.desactivarSpinner()
+          })
     },
     setObjetoDataTable() {
       this.objectDataTable = [];
@@ -246,7 +255,7 @@ export default {
     getPeriodoByDate(date) {
       let fecha = null
 
-      if(date != ""){
+      if(date !== ""){
         fecha = new Date(date)
       }else{
         fecha = new Date()
