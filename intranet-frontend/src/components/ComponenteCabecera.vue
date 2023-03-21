@@ -42,7 +42,7 @@
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
           <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
-                        :rules="[rules.noSpecialCharacters]"
+                        :rules="[rules.validations.required ,rules.noSpecialCharacters]"
                         :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon"
                         @click:clear="nameIcon = 'mdi-magnify'"
                         @input="nameIconAux = ''" @change="nameIconAux = ''">
