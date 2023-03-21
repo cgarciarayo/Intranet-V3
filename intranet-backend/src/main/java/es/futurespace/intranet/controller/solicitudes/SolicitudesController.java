@@ -130,7 +130,7 @@ public class SolicitudesController {
         try {
             log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.POST);
 
-            solicitudesService.save(solicitudSobreesfuerzo);
+            solicitudesService.saveSolicitudSobreesfuerzo(solicitudSobreesfuerzo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
             throw new IntranetException(EmDiasSobreesfuerzo.class, solicitudSobreesfuerzo);

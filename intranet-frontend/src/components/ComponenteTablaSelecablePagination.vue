@@ -31,6 +31,7 @@
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
           :loading="this.elements.length === 0"
+          :checkbox-color="'iconColor'"
           class="elevation-0"
           show-select
           return-object
@@ -102,6 +103,7 @@
           class="elevation-0"
           show-select
           :sort-by="itemKey"
+          :checkbox-color="'iconColor'"
           return-object
 
           :server-items-length="totalItems"

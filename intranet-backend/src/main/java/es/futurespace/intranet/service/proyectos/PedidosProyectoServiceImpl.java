@@ -40,14 +40,13 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
-    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
     private Path ficheroEncontrado;
 
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty(Constants.BARRA);
     private static final String PEDIDOS = Constants.OFERTAS;
     private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
-    private static String urlPedidoNew;
+    private String urlPedidoNew;
 
     private final ClienteRepository clienteRepository;
 
@@ -98,24 +97,30 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     pedido.setUri(urlPedido);
                 }
                 urlPedidoNew = pedido.getUri();
-                try {
-                    nuevoPedido = new PrPedidos();
-                    nuevoPedido.setIdProyecto(pedido.getIdProyecto());
-                    nuevoPedido.setUri(pedido.getUri());
-                    nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    nuevoPedido.setFechaAlta(new Date(System.currentTimeMillis()));
-
-                    pedidoRepository.save(nuevoPedido);
-                } catch (DataAccessException e) {
-                    log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
-                    throw new IntranetException(LogConstants.LOG_NOPEDIDO);
-                }
+                nuevoPedido = guardarNuevoPedido(pedido);
             }
             return nuevoPedido;
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    private PrPedidos guardarNuevoPedido(PrPedidos pedido) throws IntranetException {
+        PrPedidos nuevoPedido;
+        try {
+            nuevoPedido = new PrPedidos();
+            nuevoPedido.setIdProyecto(pedido.getIdProyecto());
+            nuevoPedido.setUri(pedido.getUri());
+            nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            nuevoPedido.setFechaAlta(new Date(System.currentTimeMillis()));
+
+            pedidoRepository.save(nuevoPedido);
+        } catch (DataAccessException e) {
+            log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
+            throw new IntranetException(LogConstants.LOG_NOPEDIDO);
+        }
+        return nuevoPedido;
     }
 
     /**
@@ -139,9 +144,9 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         path.createNewFile();
 
         // Se escribe en ese directorio el contenido del fichero enviado.
-        FileOutputStream output = new FileOutputStream(path);
-        output.write(multipartFile.getBytes());
-        output.close();
+        try(FileOutputStream output = new FileOutputStream(path)){
+            output.write(multipartFile.getBytes());
+        }
         return multipartFile.getOriginalFilename();
     }
 
@@ -193,7 +198,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
             for (PrPedidos pedido : pedidosList) {
-                PrPedidos pedidoNuevo = null;
                 log.debug(LogConstants.LOG_ORDER, userLoggedIn);
                 if (pedido != null) {
 
@@ -225,18 +229,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     if (!urlPedido.equals("")) {
                         pedido.setUri(urlPedido);
                     }
-                    try {
-                        PrPedidos pedidoRepo = new PrPedidos();
-                        pedidoNuevo = new PrPedidos();
-                        pedidoNuevo.setIdProyecto(pedido.getIdProyecto());
-                        pedidoNuevo.setUri(urlPedido);
-                        pedidoNuevo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevosPedidos.add((PrPedidos) pedidoRepository.save(pedidoNuevo));
-                    } catch (DataAccessException e) {
-                        log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
-                        throw new IntranetException(LogConstants.LOG_NOPEDIDO2);
-                    }
+
+                    nuevosPedidos.add(guardarNuevoPedido(pedido));
                 }
             }
             return nuevosPedidos;
@@ -258,10 +252,9 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         try {
             log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
             //Extraemos los datos recibidos
-            log.debug(LogConstants.LOG_PEDIDO4, pedido.getId());
             //Guardado del documento del prPedidos
             if (pedido != null) {
-
+                log.debug(LogConstants.LOG_PEDIDO4, pedido.getId());
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                 validateReservedFilenames(pedido.getUri(), userLoggedIn);
                 validateFilenameLength(pedido.getUri(), userLoggedIn);
@@ -434,9 +427,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         return "";
-   /*     return BARRA + PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
- */
     }
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////

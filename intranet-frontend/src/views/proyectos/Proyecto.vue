@@ -168,7 +168,7 @@
                           :disabled="employeeIsOnlyRT"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
-                          
+
 
                       >
                       </v-autocomplete>
@@ -563,20 +563,16 @@
                         @saveObjects="saveVal"
                     >
                     </componente-tabla-selecable>
-                    <v-row class="mt-4 justify-start">
-                      <v-col cols="auto">
-                        <v-btn color="primary" @click="saveValidators">
-                          {{ $t("bSave") }}
-                        </v-btn>
-                      </v-col>
-                      <v-col cols="auto">
-                        <v-btn
-                            :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                            @click="cancelValidators"
-                        >
-                          {{ $t("bCancel") }}
-                        </v-btn>
-                      </v-col>
+                    <v-row class="mt-4 mr-1 justificacion-botonera">
+                      <v-btn color="primary" class="mr-2" @click="saveValidators">
+                        {{ $t("bSave") }}
+                      </v-btn>
+                      <v-btn
+                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                          @click="cancelValidators"
+                      >
+                        {{ $t("bCancel") }}
+                      </v-btn>
                     </v-row>
                   </v-card>
                 </v-dialog>
@@ -720,20 +716,16 @@
                         @saveObjects="saveEquipo"
                     >
                     </componente-tabla-selecable>
-                    <v-row class="mt-4 justify-start">
-                      <v-col cols="auto">
-                        <v-btn color="primary" @click="saveWorkTeam">
-                          {{ $t("bSave") }}
-                        </v-btn>
-                      </v-col>
-                      <v-col cols="auto">
-                        <v-btn
-                            :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                            @click="cancelWorkTeam"
-                        >
-                          {{ $t("bCancel") }}
-                        </v-btn>
-                      </v-col>
+                    <v-row class="mt-4 mr-1 justificacion-botonera">
+                      <v-btn color="primary" class="mr-2" @click="saveWorkTeam">
+                        {{ $t("bSave") }}
+                      </v-btn>
+                      <v-btn
+                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                          @click="cancelWorkTeam"
+                      >
+                        {{ $t("bCancel") }}
+                      </v-btn>
                     </v-row>
                   </v-card>
                 </v-dialog>
@@ -850,15 +842,17 @@
                         </v-form>
                       </v-card-text>
                       <v-card-actions class="pa-4">
-                        <v-btn color="primary" @click="saveEditEmpleadoEquipo">
-                          {{ $t("bSave") }}
-                        </v-btn>
-                        <v-btn
-                            :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                            @click="cancelEditEmpleadoEquipo"
-                        >
-                          {{ $t("bCancel") }}
-                        </v-btn>
+                        <v-row class="d-flex justificacion-botonera mr-1">
+                          <v-btn color="primary" class="mr-2" @click="saveEditEmpleadoEquipo">
+                            {{ $t("bSave") }}
+                          </v-btn>
+                          <v-btn
+                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                              @click="cancelEditEmpleadoEquipo"
+                          >
+                            {{ $t("bCancel") }}
+                          </v-btn>
+                        </v-row>
                       </v-card-actions>
                     </v-container>
                   </v-card>
@@ -894,8 +888,8 @@
                     @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
                 >
                   <v-form ref="formOffer">
-                    <v-card tile color="background3">
-                      <h2 class="pl-5 pt-3">{{ $t("tOffers") }}</h2>
+                    <v-card tile color="background3" class="pa-3">
+                      <h2 class="ml-6 pt-3">{{ $t("tOffers") }}</h2>
                       <v-card-text>
                         <v-container>
                           <v-row>
@@ -961,7 +955,7 @@
                             <v-col cols="12" md="6">
                               <v-text-field
                                   :value="autorOferta"
-                                  class="mr-4 text-field-class"
+                                  class="text-field-class"
                                   outlined
                                   readonly
                                   :label="$t('lAuthor')"
@@ -972,41 +966,38 @@
                                         "
                               >
                               </v-text-field>
-                              <empleado-selector
-                                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                                  :empleadoSelected.sync="selectedEmpleado"
-                                  :singleSelection="true"
-                                  @cancel="dialogEmpleadoSelector = false"
-                                  @save="saveEmpleadoSelector"
-                                  class="elevation-2"
-                              >
-                              </empleado-selector>
                             </v-col>
                           </v-row>
+                          <empleado-selector
+                              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                              :empleadoSelected.sync="selectedEmpleado"
+                              :singleSelection="true"
+                              @cancel="dialogEmpleadoSelector = false"
+                              @save="saveEmpleadoSelector"
+                              class="elevation-2"
+                          >
+                          </empleado-selector>
                         </v-container>
                       </v-card-text>
-                      <v-card-actions>
-                        <v-row class="mx-2 mb-3 justify-start">
-                          <v-col cols="auto">
-                            <v-btn
-                                color="primary"
-                                @click="selectedEmpleado = null; !setChanges ? saveOffer()
+                      <v-card-actions class="mb-5">
+                        <v-row class="d-flex justificacion-botonera mr-5">
+                          <v-btn
+                              class="mr-2"
+                              color="primary"
+                              @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
-                                :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
+                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
                                                   !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 || 
                                                    this.numeroRevision > 100 || this.numeroVersion > 100"
-                            >
-                              {{ $t("bSave") }}
-                            </v-btn>
-                          </v-col>
-                          <v-col cols="auto">
-                            <v-btn
-                                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
-                            >
-                              {{ $t("bCancel") }}
-                            </v-btn>
-                          </v-col>
+                          >
+                            {{ $t("bSave") }}
+                          </v-btn>
+                          <v-btn
+                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                              @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
+                          >
+                            {{ $t("bCancel") }}
+                          </v-btn>
                         </v-row>
                       </v-card-actions>
                     </v-card>
@@ -1065,31 +1056,28 @@
                             :label="$t('lFile')"
                         ></v-file-input>
                       </v-container>
-                      <v-row class="mx-2 mb-3 justify-start">
-                        <v-col cols="auto">
-                          <v-btn
-                              color="primary"
-                              @click="
+                      <v-row class="mr-3 mb-3 justificacion-botonera">
+                        <v-btn
+                            class="mr-2"
+                            color="primary"
+                            @click="
                                             !setChanges
                                               ? saveOrder()
                                               : createOrder()
                                           "
-                              :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
-                          >
-                            {{ $t("bSave") }}
-                          </v-btn>
-                        </v-col>
-                        <v-col cols="auto">
-                          <v-btn
-                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="
+                            :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
+                        >
+                          {{ $t("bSave") }}
+                        </v-btn>
+                        <v-btn
+                            :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                            @click="
                                             ordersDialog = false;
                                             $refs.formOrder.reset();
                                           "
-                          >
-                            {{ $t("bCancel") }}
-                          </v-btn>
-                        </v-col>
+                        >
+                          {{ $t("bCancel") }}
+                        </v-btn>
                       </v-row>
                     </v-card>
                   </v-form>
@@ -1115,7 +1103,7 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-row class="d-flex flex-row mx-3 my-3">
+        <v-row class="justificacion-botonera mr-6 my-3">
           <v-btn
               left
               class="mr-3"
@@ -1582,10 +1570,10 @@ export default {
       employeeIsOnlyRT: false,
     }
   },
-  watch:{
-    ordersDialog(newValue){
-      if(!newValue){
-        this.$refs.formOrder.currentOrderFile=""
+  watch: {
+    ordersDialog(newValue) {
+      if (!newValue) {
+        this.$refs.formOrder.currentOrderFile = ""
       }
     }
   },
@@ -2133,7 +2121,7 @@ export default {
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
-        this.currentOfferFile=[]
+        this.currentOfferFile = []
         this.offerDialog = false
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
@@ -2234,15 +2222,15 @@ export default {
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       // Primero se actualiza la oferta y luego el fichero
                       // Subida del fichero adjunto a la oferta
-                      
+
                       //Hacemos que si el documento de la oferta cambia se actualice
-                      if(this.offerFile != null){
-                      ofertasService.uploadOffer(this.offerFile).then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                      }).catch((error) => {
-                        this.gestionAvisos('error', this.$t('tErrorAlert'),
-                            this.$t('e' + error.response.headers["errorKey"]), false, false)
-                      })
+                      if (this.offerFile != null) {
+                        ofertasService.uploadOffer(this.offerFile).then(() => {
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                        }).catch((error) => {
+                          this.gestionAvisos('error', this.$t('tErrorAlert'),
+                              this.$t('e' + error.response.headers["errorKey"]), false, false)
+                        })
                       }
 
                     }).catch((error) => {
@@ -2267,7 +2255,7 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
-        let idToDelete = item.idOferta
+          let idToDelete = item.idOferta
 
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
@@ -2301,23 +2289,25 @@ export default {
     activateOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
-         let idActive = item.idOferta
+          let idActive = item.idOferta
 
-      this.message = this.$t('lActivatingItem')
-      this.dialogLoadSpinner = true;
-      ofertasService.activateOffer(idActive)
-          .then(() => {
-            this.getProjectInfo()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(() => {
-            this.dialogLoadSpinner = false;
-          })
-    }}},
+          this.message = this.$t('lActivatingItem')
+          this.dialogLoadSpinner = true;
+          ofertasService.activateOffer(idActive)
+              .then(() => {
+                this.getProjectInfo()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              .finally(() => {
+                this.dialogLoadSpinner = false;
+              })
+        }
+      }
+    },
     getOffers() {
       return this.offers
     },
@@ -2340,7 +2330,7 @@ export default {
     createOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
-        this.currentOrderFile=[]
+        this.currentOrderFile = []
         pedidosService.createOrder(this.orderSelected).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
           pedidosService.uploadOrder(this.orderFile).then(() => {
@@ -2467,21 +2457,23 @@ export default {
         if (this.orders[i].id === item.id) {
           let idActive = item.id
 
-      this.message = this.$t('lActivatingItem')
-      this.dialogLoadSpinner = true;
-      pedidosService.activateOrder(idActive)
-          .then(() => {
-            this.getProjectInfo()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(() => {
-            this.dialogLoadSpinner = false;
-          })
-    }}},
+          this.message = this.$t('lActivatingItem')
+          this.dialogLoadSpinner = true;
+          pedidosService.activateOrder(idActive)
+              .then(() => {
+                this.getProjectInfo()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              .finally(() => {
+                this.dialogLoadSpinner = false;
+              })
+        }
+      }
+    },
     save() {
       this.message = this.$t("lSavingProfitability");
       this.dialogLoadSpinner = true;
@@ -2526,7 +2518,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               this.$router.go(-1)
               this.dialogLoadSpinner = false;
-            }).catch((error) => {
+            }).catch(() => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('warning', this.$t('tLackOfData3FillIn'),
               this.$t('tLackOfData3CreateAProject'), false, false)
@@ -2550,7 +2542,6 @@ export default {
     },
     saveCreateProyect() {
       if (this.validate()) {
-        console.log(this.validate)
         this.save()
       } else {
         this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
@@ -2587,7 +2578,7 @@ export default {
         this.day = '0' + this.day;
       }
       this.now = [this.day, this.month, this.year].join('.')
-      console.log(this.now)
+
     },
     parseDate(date) {
       if (date == null || date === '') return null
@@ -2606,7 +2597,7 @@ export default {
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
-       //Proyectos con rentabilidad Tipo proyecto = cliente
+        //Proyectos con rentabilidad Tipo proyecto = cliente
       } else {
         this.showRent = true
       }

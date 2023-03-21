@@ -75,7 +75,7 @@
                 <!-- default button -->
                 <v-row class="justify-center ma-0">
                   <v-col cols="auto">
-                    <v-btn class="primary button-rounded" block dark type="submit" :loading="loading" :disabled="loading" rounded>
+                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
                       {{ $t("bLogin") }}
                     </v-btn>
                   </v-col>

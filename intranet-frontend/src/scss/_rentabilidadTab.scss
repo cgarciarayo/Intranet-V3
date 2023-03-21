@@ -1,0 +1,73 @@
+// Estilos para la tab de rentabilidad
+#rentabilidad-estados input {
+    margin-top: 0 !important;
+    text-align: right;
+    padding-right: 5px;
+}
+
+#rentabilidad-tabla-ejecucion .header-description > span {
+    display: none !important;
+}
+.boldCell {
+    font-weight: 600 !important;
+}
+#rentabilidad-tabla-ejecucion th span {
+    font-size: 16px !important;
+    
+}
+#rentabilidad-tabla-ejecucion .v-input__slot  {
+    font-size: 14px !important;
+    min-height: 30px;
+}
+#rentabilidad-tabla-ejecucion tr  td:first-of-type .v-input__slot,
+#rentabilidad-tabla-ejecucion tr  td:last-of-type .v-input__slot   {
+    background: transparent !important;
+}
+#rentabilidad-tabla-ejecucion .v-text-field__details {
+    display: none !important;
+}
+#rentabilidad-tabla-ejecucion input {
+    padding: 0 !important;
+    text-align: right;
+}
+#rentabilidad-tab input[type="number"] {
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+#rentabilidad-tab input[type=number]::-webkit-inner-spin-button,
+#rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+}
+#rentabilidad-tabla-ejecucion tr:first-of-type .danger .v-text-field__slot input {
+    color: #A4151E;
+}
+
+.theme--light #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #ffffff;
+    border-right: 1px solid lightgray !important;
+}
+.theme--dark #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    position: sticky !important;
+    position: -webkit-sticky !important;
+    left: 0;
+    z-index: 1;
+    background: #204051;
+    border-right: 1px solid #204051 !important;
+}
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1),
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    z-index: 2;
+}
+.theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    border-right: 1px solid white !important;
+}
+.theme--dark #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    border-right: 1px solid #204051 !important;
+}

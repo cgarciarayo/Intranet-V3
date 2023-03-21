@@ -60,8 +60,7 @@
             @saveObjects="saveProyectos">
         </componente-tabla-selecable-pagination>
 
-        <v-row class="mt-4 justify-start">
-          <v-col cols="auto">
+        <v-row class="mt-4 justificacion-botonera">
             <v-btn
                 class="ml-3 mr-4"
                 color="primary"
@@ -69,15 +68,12 @@
             >
               {{ $t('bSave') }}
             </v-btn>
-          </v-col>
-          <v-col cols="auto">
             <v-btn
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="cancel"
             >
               {{ $t('bCancel') }}
             </v-btn>
-          </v-col>
         </v-row>
       </v-card>
     </v-dialog>
@@ -349,7 +345,6 @@ export default {
 
     },
     save() {
-      console.log(Object.prototype.toString.call(this.selectedProyecto))
       switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
@@ -362,7 +357,6 @@ export default {
           // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
           // "Number", "RegExp" y "String"
       }
-      console.log(this.selectedProyecto)
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
 

@@ -183,50 +183,10 @@
             </v-form>
           </v-col>
         </v-row>
-        <!-- Leyendas de dias del calendario
-        <v-row>
-          <v-col class="text-center">
-            {{  $t('lWorkingScheduleIntensive') }}
-            <span style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{  $t('lWorkingScheduleReduced') }}
-            <span style="background-color:#F4D03F;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lDayFuture') }}
-            <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lDayFestive') }}
-            <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lExpiration') }}
-            <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
-        </v-row>-->
+
         <!-- Calendario -->
         <v-row justify="center">
           <v-col md="auto">
-            <!--<Calendar
-                v-show="isCalendarLoaded"
-                :key="calendarKey"
-                :data-source="fetchedCalendarItemsList"
-                :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear()-1,0,1)"
-                :max-date="new Date(new Date().getFullYear()+1,11,31)"
-                :year="selectedYear"
-                :disabled-week-days="[0,6]"
-                :enable-range-selection="selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad"
-                render-style="custom"
-                :custom-day-renderer="customDayRenderer"
-                :allow-overlap="false"
-                @select-range="selectDays"
-                @click-day="selectDays"
-                @year-changed.self="changeCalendarYear"
-            >
-            </Calendar>-->
             <calendario
                 class="mt-3"
                 :limit-dates="false"
@@ -257,8 +217,7 @@
             </calendario>
           </v-col>
         </v-row>
-        <v-row justify="start" v-show="selectedCalendarItemsList.length !== 0">
-          <v-col md="auto">
+        <v-row class="justificacion-botonera mr-2 mb-2" v-show="selectedCalendarItemsList.length !== 0">
             <v-btn
                 class="ma-3"
                 color="primary"
@@ -281,7 +240,6 @@
             >
               {{ $t('bCancel') }}
             </v-btn>
-          </v-col>
         </v-row>
       </v-container>
     </v-card>
@@ -549,8 +507,8 @@ export default {
 
     },
     validateDeleteCalendar() {
-      if (this.selectedCalendarItemsList.length != 0) {
-        console.log('no vacio')
+      if (this.selectedCalendarItemsList.length !== 0) {
+
         this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
@@ -560,7 +518,6 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                console.log('confirmado')
                 // console.log(this.selectedTypeOfDay.currentValue)
                 // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
                 //  this.deleteFechaCaducidad(this.selectedCalendarItemsList)
@@ -980,5 +937,6 @@ export default {
 }
 </script>
 <style>
+
 
 </style>

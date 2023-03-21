@@ -590,7 +590,7 @@ status*/
   border-color: $primaryColor !important;
   border: 1px solid !important;
   box-shadow: none !important;
-  font-weight: 800;
+
   @media (max-width: 1800px) {
     padding: 3px 15px !important;
   }
@@ -609,7 +609,6 @@ status*/
   border-color: white !important;
   border: 1px solid !important;
   box-shadow: none !important;
-  font-weight: 800;
   @media (max-width: 1800px) {
     padding: 3px 15px !important;
   }
@@ -619,6 +618,13 @@ status*/
   color: white !important;
   border: none !important;
   background-color: $primaryColor !important;
+}
+
+//Botones
+
+.justificacion-botonera{
+  display: flex;
+  justify-content: end;
 }
 
 //Botones Cancelar - Selectores
@@ -1469,5 +1475,6 @@ status*/
 @import 'login';
 @import 'vistaImputaciones';
 @import 'home';
-@import "informeProductividad";
-@import "componenteCabecera";
+@import 'informeProductividad';
+@import 'componenteCabecera';
+@import 'rentabilidadTab';

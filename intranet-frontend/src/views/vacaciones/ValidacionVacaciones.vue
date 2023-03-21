@@ -18,18 +18,6 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <!--
-    <v-list v-show="vistaSolicitudes" v-for="(item,index) in validacion" :key="index" class="py-0 transparent">
-      <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
-        <v-list-item-content class="py-0 mb-5">
-          <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-check="reviewValidation"
-                                       :headers="headers" :search="search" :loading="dialogLoadSpinner"
-                                       key-table="solicitudesVacaciones.idSolicitudVacaciones"
-                                       :title-table="getFullName(item.empleado)">
-          </componente-tabla-expandible>
-        </v-list-item-content>
-      </v-list-item>
-    </v-list>-->
 
     <v-list v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
@@ -51,121 +39,12 @@
           :message-overlaps="true"></componente-tabla>
         </v-col>
       </v-row>
-      <!--
-       <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
-         <v-card-title class="pa-0">
-           <v-row class="mx-0">
-                 <h2>{{tituloRevisionSolicitud}}</h2>
-           </v-row>
-         </v-card-title>
-       </v-card>
 
-       <v-row class="mx-0" v-if="solapesList.length!==0">
-         <v-col class="px-0 pt-0">
-           <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
-                                        :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
-                                        :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones"
-                                        :title-table="this.$t('lOverlap')" >
-           </componente-tabla-expandible>
-         </v-col>
-       </v-row>-->
 
 
 
       <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5 mt-3">
-        <!--
-        <v-card-subtitle class="my-4 px-0">
-          <v-row class="justify-lg-space-between mx-0">
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{  $t('lDayRequest') }}
-              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{  $t('lDayRequestPartner') }}
-              <span style="border-color: #F0F081; border-style: solid; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{  $t('lDayOverlap') }}
-              <span style="background-color:#85DC6F; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{ $t('lDayFuture') }}
-              <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{ $t('lDayFestive') }}
-              <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
-              {{ $t('lExpiration') }}
-              <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-card-text>
-          <v-row class="mx-0">
-            <Calendar
-                :key="calendarKey"
-                :data-source="dataSourceCalendar"
-                :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear(),0,1)"
-                :max-date="new Date(new Date().getFullYear(),11,31)"
-                :disabled-week-days="[0,6]"
-                render-style="custom"
-                :custom-day-renderer="customDayRenderer"
-                class="pa-0"
-            >
-            </Calendar>
-          </v-row>
-          <v-row class="mx-0">
-              <h3>{{ this.$t('lDaysPartner') }}</h3>
-          </v-row>
-          <v-row class="mx-0">
-            <template>
-              <div class="col m4 px-0" style="max-width: 700px">
-                <v-select
-                    outlined
-                    class="text-field-class v-selector-class px-0"
-                    v-model="empleadoTWSeleccionado"
-                    :items="empleadosTW"
-                    item-value="empleado.idCiaEmpleado"
-                    :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
-                    :label="$t('lEmployee')"
-                    persistent-hint
-                    return-object
-                    :clearable=true
-                    @click:clear="clearDaysEmpleadoTW"
-                    @change="showDaysEmployeeTW"
-                >
-                </v-select>
-              </div>
-            </template>
-          </v-row>
-          <v-row class="mx-0">
-            <v-btn
-                class="mr-5 mt-5"
-                color="primary"
-                @click="confirmarAceptacion(empleadoTWSeleccionado)"
-            >
-              {{ $t('bValidate') }}
-            </v-btn>
-            <v-btn
-                class="mr-5 mt-5"
-                color="secondary"
-                @click="confirmarRechazo(empleadoTWSeleccionado)"
-            >
-              {{ $t('bReject') }}
-            </v-btn>
-            <v-btn
-                class="mt-5"
-                color="secondary"
-                @click="recargarVistaSolicitudes"
-            >
-              {{ $t('bCancel') }}
-            </v-btn>
-          </v-row>
-        </v-card-text>
-        -->
+
         <v-row class="ml-2 mt-4">
           <h3 class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</h3>
         </v-row>
@@ -213,7 +92,7 @@
             </CalendarioSolicitudVacaciones>
           </v-col>
         </v-row>
-        <v-row class="ml-2 mb-4">
+        <v-row class="mr-3 mb-4 justificacion-botonera">
           <v-btn
               class="mr-5 mt-5"
               color="primary"

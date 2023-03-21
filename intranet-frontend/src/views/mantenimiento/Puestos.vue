@@ -261,7 +261,7 @@ export default {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
       this.editedItem.conRentabilidad = false
-      console.log(this.editedItem.idPuesto)
+
       puestosService.eliminarPuesto(this.editedItem.idPuesto)
           .then(() => {
 

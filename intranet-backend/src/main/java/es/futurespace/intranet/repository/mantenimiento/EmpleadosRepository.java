@@ -112,6 +112,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @return
      */
 
+    @Query(value = "SELECT DISTINCT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) AND " +
+            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    List<Integer> getIdCiaEmpleadosActiveListByRT(@Param("idCiaRT") Integer idCiaRT);
+
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT )")
     Page<EmEmpleados> getEmpleadosByRT(Pageable page, @Param("idCiaRT") Integer idCiaRT);
 

@@ -21,6 +21,41 @@
     >
     </dialog-avisos>
 
+    <!--TODO-->
+    <!-- Esta parte de código es una 'chapuza' que se ha tenido que realizar
+    para poder sacar un diseño impuesto tarde, es decir, este diseño conllevaría
+    cambiar muchas más cosas que en el estado actual del proyecto no se valoran,
+    por tanto se valorará en próximos evolutivos -->
+
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n12 rounded-xl" tile>
+      <v-tabs v-model="tab"
+              show-arrows
+              hide-slider
+              background-color="background1"
+              active-class="active-tab"
+              centered
+              class="pb-5 mb-2 rounded-lg">
+        <v-tabs-slider></v-tabs-slider>
+        <v-tab>{{ $t('lEmployees') }}</v-tab>
+        <v-tab>{{ $t('lGuests') }}</v-tab>
+      </v-tabs>
+    </v-card>
+
+
+      <v-tabs-items v-model="tab" class="transparent" >
+        <v-tab-item class="mb-3">
+          <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
+                            :call-delete="deleteTarjetaEmpleado">
+          </componente-tabla>
+        </v-tab-item>
+        <v-tab-item class="mb-3">
+          <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
+                            :call-delete="deleteInvitado">
+          </componente-tabla>
+        </v-tab-item>
+      </v-tabs-items>
+
+
     <!-- Alta tarjeta invitado-->
     <FormGestionTarjetas :title-tarjeta="$t('tNewGestCard')"
                          :dialog-tarjeta="dialogAltaTarjetaInvitado"
@@ -58,39 +93,6 @@
                          @cancel="closeTarjeta">
     </FormGestionTarjetas>
 
-    <!--TODO-->
-    <!-- Esta parte de código es una 'chapuza' que se ha tenido que realizar
-    para poder sacar un diseño impuesto tarde, es decir, este diseño conllevaría
-    cambiar muchas más cosas que en el estado actual del proyecto no se valoran,
-    por tanto se valorará en próximos evolutivos -->
-
-    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n12 rounded-xl" tile>
-      <v-tabs v-model="tab"
-              show-arrows
-              hide-slider
-              background-color="background1"
-              active-class="active-tab"
-              centered
-              class="pb-5 mb-2 rounded-lg">
-        <v-tabs-slider></v-tabs-slider>
-        <v-tab>{{ $t('lEmployees') }}</v-tab>
-        <v-tab>{{ $t('lGuests') }}</v-tab>
-      </v-tabs>
-    </v-card>
-
-
-      <v-tabs-items v-model="tab" class="transparent" >
-        <v-tab-item class="mb-3">
-          <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
-                            :call-delete="deleteTarjetaEmpleado">
-          </componente-tabla>
-        </v-tab-item>
-        <v-tab-item class="mb-3">
-          <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
-                            :call-delete="deleteInvitado">
-          </componente-tabla>
-        </v-tab-item>
-      </v-tabs-items>
 
   </div>
 </template>

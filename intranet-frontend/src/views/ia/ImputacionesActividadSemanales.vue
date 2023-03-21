@@ -72,15 +72,7 @@
         </div>
 
         <div class="mr-5">
-          <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                     v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
-                <v-icon>mdi-content-save-outline</v-icon>
-              </v-btn>
-            </template>
-            <span>{{ this.$t('bSave') }}</span>
-          </v-tooltip>
+
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
@@ -89,6 +81,15 @@
               </v-btn>
             </template>
             <span>{{ this.$t('bAddRow') }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                     v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
+                <v-icon>mdi-content-save-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{ this.$t('bSave') }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
@@ -152,20 +153,20 @@
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" :disabled="saveButtonDisabled" @click="saveIA()">
-                  <v-icon>mdi-content-save-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ this.$t('bSave') }}</span>
-            </v-tooltip>
-            <v-tooltip content-class="custom-tooltip" bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
                        v-on="on" @click="addRow()">
                   <v-icon>mdi-plus</v-icon>
                 </v-btn>
               </template>
               <span>{{ this.$t('bAddRow') }}</span>
+            </v-tooltip>
+            <v-tooltip content-class="custom-tooltip" bottom>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" :disabled="saveButtonDisabled" @click="saveIA()">
+                  <v-icon>mdi-content-save-outline</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ this.$t('bSave') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -1203,7 +1204,6 @@ export default {
         })
       })
 
-      console.log(diaSemanal)
 
       //Relleno de los dias del perido
       for (let i = 0; i <= 6; i++) {
@@ -1403,7 +1403,6 @@ export default {
               if(this.diasFuture.length !== 0) {this.creaImputacionFestiva(this.diasFestivos)}
 
               this.creaImputacionDiasVacaciones()
-              console.log(this.diasVacacionesImputacion)
               this.creaImputacionFestiva(this.diasVacacionesImputacion)
 
 

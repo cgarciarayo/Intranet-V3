@@ -27,6 +27,36 @@ public class ProyectosUtil {
         prProyectos.setIdTipoGestorDocumental(fichaProyectoDTO.getIdTipoGestorDocumental());
         prProyectos.setIdCompania(fichaProyectoDTO.getIdCompania());
         prProyectos.setFechaKickOff(fichaProyectoDTO.getFechaKickOff());
+
         return prProyectos;
     }
+
+    public static FichaProyectoDTO generarFichaProyectoDTODesdePrProyectos (PrProyectos prProyectos) {
+        FichaProyectoDTO fichaProyectoDTO = new FichaProyectoDTO();
+        fichaProyectoDTO.setIdProyecto(prProyectos.getIdProyecto());
+        fichaProyectoDTO.setNombre(prProyectos.getNombre());
+        fichaProyectoDTO.setFechaInicio(prProyectos.getFechaInicio());
+        fichaProyectoDTO.setFechaFin(prProyectos.getFechaFin());
+        fichaProyectoDTO.setFechaGarantia(prProyectos.getFechaGarantia());
+        fichaProyectoDTO.setLugar(prProyectos.getLugar());
+        fichaProyectoDTO.setObservaciones(prProyectos.getObservaciones());
+        fichaProyectoDTO.setIdTipoProyecto(prProyectos.getIdTipoProyecto());
+        fichaProyectoDTO.setIdProyectoPadre(prProyectos.getIdProyectoPadre());
+        fichaProyectoDTO.setNombreProyectoPadre(prProyectos.getIdProyectoPadre() != null ? prProyectos.getProyectoPadre().getNombre() : null);
+        fichaProyectoDTO.setIdCliente(prProyectos.getIdCliente());
+        fichaProyectoDTO.setNombreCliente(prProyectos.getCliente() != null ? prProyectos.getCliente().getNombre() : null);
+        fichaProyectoDTO.setIdUnidadEjecucion(prProyectos.getIdUnidadEjecucion());
+        fichaProyectoDTO.setIdCiaRT(prProyectos.getIdCiaRT());
+        fichaProyectoDTO.setIdCiaRC(prProyectos.getIdCiaRC());
+        fichaProyectoDTO.setIdEstadoProyecto(prProyectos.getIdEstadoProyecto());
+        fichaProyectoDTO.setIdTipoDesarrollo(prProyectos.getIdTipoDesarrollo());
+        fichaProyectoDTO.setIdTipoGestorDocumental(prProyectos.getIdTipoGestorDocumental());
+        fichaProyectoDTO.setIdCompania(prProyectos.getIdCompania());
+        fichaProyectoDTO.setNombreCompania(prProyectos.getCompania() != null ? prProyectos.getCompania().getNombre() : null);
+        fichaProyectoDTO.setFechaKickOff(prProyectos.getFechaKickOff());
+
+        return fichaProyectoDTO;
+    }
+
+
 }

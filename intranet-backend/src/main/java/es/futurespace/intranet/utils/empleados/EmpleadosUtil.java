@@ -1,8 +1,11 @@
 package es.futurespace.intranet.utils.empleados;
 
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.utils.DateUtil;
 
 /**
  * Clase de utilidad relativa a los servicios de empleados.
@@ -46,5 +49,20 @@ public class EmpleadosUtil {
         empleadosDTO.setPuesto(emEmpleados.getPuesto());
 
         return empleadosDTO;
+    }
+
+    public static EmpleadoEquipoDTO generarEmpleadoEquipoDTODesdePrEquiposTrabajo (PrEquiposTrabajo prEquiposTrabajo){
+        EmpleadoEquipoDTO empleadoEquipoDTO = new EmpleadoEquipoDTO();
+        empleadoEquipoDTO.setIdCiaEmpleado(prEquiposTrabajo.getIdCiaEmpleado());
+        empleadoEquipoDTO.setNombre(prEquiposTrabajo.getEmpleado().getNombre());
+        empleadoEquipoDTO.setPrimerApellido(prEquiposTrabajo.getEmpleado().getPrimerApellido());
+        empleadoEquipoDTO.setSegundoApellido(prEquiposTrabajo.getEmpleado().getSegundoApellido());
+        empleadoEquipoDTO.setOficina(prEquiposTrabajo.getEmpleado().getOficina());
+        empleadoEquipoDTO.setPuesto(prEquiposTrabajo.getEmpleado().getPuesto());
+        empleadoEquipoDTO.setFechaInicio(prEquiposTrabajo.getFechaInicio() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaInicio()) : "");
+        empleadoEquipoDTO.setFechaFin(prEquiposTrabajo.getFechaFin() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaFin()) : "");
+        empleadoEquipoDTO.setDedicacion(prEquiposTrabajo.getDedicacion());
+
+        return empleadoEquipoDTO;
     }
 }

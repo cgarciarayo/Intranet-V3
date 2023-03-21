@@ -1377,7 +1377,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         if (RT.equals(originView) && idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
             if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                idEmpleadosList = empleadosRepository.getIdCiaEmpleadosActiveListByRT(SecurityUtils.getCurrentUserUidCia());
             } else {
                 idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
             }

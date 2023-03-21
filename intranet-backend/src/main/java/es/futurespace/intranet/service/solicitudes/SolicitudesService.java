@@ -17,5 +17,5 @@ public interface SolicitudesService {
 
     void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException;
 
-    void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;
+    void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;
 }
