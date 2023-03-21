@@ -429,7 +429,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
