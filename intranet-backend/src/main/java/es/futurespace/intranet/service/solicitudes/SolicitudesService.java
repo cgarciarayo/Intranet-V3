@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import javax.mail.MessagingException;
 import java.util.List;
 
 public interface SolicitudesService {
@@ -17,5 +18,5 @@ public interface SolicitudesService {
 
     void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException;
 
-    void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;
+    void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException, MessagingException;
 }

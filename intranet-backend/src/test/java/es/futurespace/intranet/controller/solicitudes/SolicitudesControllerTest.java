@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import javax.mail.MessagingException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -107,7 +108,7 @@ public class SolicitudesControllerTest {
         try {
             Mockito.doNothing().when(solicitudesService).saveSolicitudSobreesfuerzo(Mockito.any());
             response = solicitudesController.saveSobreesfuerzo(solicitudSobreesfuerzo);
-        } catch (IntranetException e) {
+        } catch (IntranetException | MessagingException e) {
             Assert.fail();
         }
 

@@ -811,8 +811,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     @Override
     @Scheduled(cron="0 0 0 * * MON")
-    public void createIaVacia() throws IntranetException{
-        List<EmEmpleados> activos= empleadosRepository.getAllEmployeesLimited();
+    public void createIaVacia(){
+        List<EmEmpleados> activos= empleadosRepository.getAllActiveEmployees();
 
         Date actual= new Date(System.currentTimeMillis());
         for(EmEmpleados empleado: activos) {
