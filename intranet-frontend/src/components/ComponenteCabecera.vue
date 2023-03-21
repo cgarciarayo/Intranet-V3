@@ -659,7 +659,7 @@
                       :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6"></v-checkbox>
         </v-col>
       </v-row>
-      <v-row class="justificacion-botonera mr-1">
+      <v-row class="justificacion-botonera pr-3">
         <v-btn class="ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo"
                v-if="flagJustificacionSobreesfuerzo"
                :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
