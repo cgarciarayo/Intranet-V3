@@ -4,6 +4,9 @@ import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
@@ -23,6 +26,14 @@ import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 @Component
 public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
+    /* Constantes de clase */
+    private static final String PENDIENTE = "Pendiente";
+    private static final String COMPLETADA = "Completada";
+    private static final String VALIDADA = "Validada";
+    private static final String RECHAZADA = "Rechazada";
+    private static final String DISFRUTADA = "Disfrutada";
+    private static final String CANCELADA = "Cancelada";
+
     private int iRow;
     private int iHeader;
     private Sheet sheet;
@@ -36,12 +47,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
-        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
-                LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
-                LANGUAGE_FILE.getString("hTotal")};
-        String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
-        // Vista de datos
+        Row row;
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
@@ -49,6 +55,13 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
+
+        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
+        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
+                LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
+                LANGUAGE_FILE.getString("hTotal")};
+        String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
+        // Vista de datos
 
 
         List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar
@@ -60,13 +73,45 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             Cell cell = headerRow.createCell(0);
             cell.setCellValue(noHolidays);
         } else {
+
             if (!mapAuxiliar.containsKey(PROYECTOS)) {
                 mapAuxiliar.put(PROYECTOS, null);
             }
+
             crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"),
                     (List<String>) mapAuxiliar.get(PROYECTOS));
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
+                row = sheet.createRow(5);
+                Cell cellCEstados = row.createCell(0);
+                cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
+                cellCEstados.setCellStyle(headerCellStyle);
+
+                Cell cellPendiente = row.createCell(1);
+                cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
+                cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
+
+                Cell cellCompletada = row.createCell(2);
+                cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
+                cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
+
+                Cell cellValidada = row.createCell(3);
+                cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
+                cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
+
+                Cell cellRechazada = row.createCell(4);
+                cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
+                cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
+
+
+                Cell cellCancelada = row.createCell(5);
+                cellCancelada.setCellValue(LANGUAGE_FILE.getString("lCancelled"));
+                cellCancelada.setCellStyle(setBackgroundStyle(CANCELADA, workbook));
+
+                Cell cellDisfrutada = row.createCell(6);
+                cellDisfrutada.setCellValue(LANGUAGE_FILE.getString("lEnjoyed"));
+                cellDisfrutada.setCellStyle(setBackgroundStyle(DISFRUTADA, workbook));
+
                 iHeader = 5;
                 Date dateFechaPuntero = par.getSecond().get(0).getFechaInicio();
                 Date dateFechaFin = par.getSecond().get(0).getFechaFin();
@@ -86,6 +131,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
                 int iCelda = 5;
                 int conTotal = 0;
+
                 while (ldFechaPuntero.isBefore(ldFechaFin)) {
 
                     // Cabecera con la fecha
@@ -214,27 +260,43 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         Font imputFont;
         CellStyle backgroundStyle = workbook.createCellStyle();
         imputFont = workbook.createFont();
-
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
         switch (solicitud.getEstadoVacaciones().getEstado()) {
-            case "Pendiente":
+            case PENDIENTE:
                 imputFont.setColor(IndexedColors.BLACK.getIndex());
-                backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+                HSSFColor pendiente = palette.findSimilarColor(251, 187, 97);
+                short pendienteIndex = pendiente.getIndex();
+                backgroundStyle.setFillForegroundColor(pendienteIndex);
                 backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
-            case "Rechazada":
+            case DISFRUTADA:
+            case COMPLETADA:
                 imputFont.setColor(IndexedColors.BLACK.getIndex());
-                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+                HSSFColor completada = palette.findSimilarColor(81, 180, 78);
+                short completadaIndex = completada.getIndex();
+                backgroundStyle.setFillForegroundColor(completadaIndex);
                 backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
-            case "Validada":
-            case "Disfrutada":
+            case VALIDADA:
                 imputFont.setColor(IndexedColors.BLACK.getIndex());
-                backgroundStyle.setFillForegroundColor(IndexedColors.GREEN.getIndex());
+                HSSFColor validada = palette.findSimilarColor(2, 111, 193);
+                short validadaIndex = validada.getIndex();
+                backgroundStyle.setFillForegroundColor(validadaIndex);
                 backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
-            case "Cancelada":
+            case RECHAZADA:
                 imputFont.setColor(IndexedColors.BLACK.getIndex());
-                backgroundStyle.setFillForegroundColor(IndexedColors.LAVENDER.getIndex());
+                HSSFColor rechazada = palette.findSimilarColor(193, 22, 32);
+                short rechazadaIndex = rechazada.getIndex();
+                backgroundStyle.setFillForegroundColor(rechazadaIndex);
+                backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
+                break;
+            case CANCELADA:
+                imputFont.setColor(IndexedColors.BLACK.getIndex());
+                HSSFColor modificada = palette.findSimilarColor(198, 201, 38);
+                short modificadaIndex = modificada.getIndex();
+                backgroundStyle.setFillForegroundColor(modificadaIndex);
                 backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
             default:
@@ -242,6 +304,45 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                 break;
         }
         backgroundStyle.setFont(imputFont);
+        return backgroundStyle;
+    }
+    private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
+        CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
+        backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
+        // Colores de fondo
+        switch (estadoImputacion) {
+            case PENDIENTE:
+                HSSFColor pendiente = palette.findSimilarColor(251, 187, 97);
+                short pendienteIndex = pendiente.getIndex();
+                backgroundStyle.setFillForegroundColor(pendienteIndex);
+                break;
+            case DISFRUTADA:
+            case COMPLETADA:
+                HSSFColor completada = palette.findSimilarColor(81, 180, 78);
+                short completadaIndex = completada.getIndex();
+                backgroundStyle.setFillForegroundColor(completadaIndex);
+                break;
+            case VALIDADA:
+                HSSFColor validada = palette.findSimilarColor(2, 111, 193);
+                short validadaIndex = validada.getIndex();
+                backgroundStyle.setFillForegroundColor(validadaIndex);
+                break;
+            case RECHAZADA:
+                HSSFColor rechazada = palette.findSimilarColor(193, 22, 32);
+                short rechazadaIndex = rechazada.getIndex();
+                backgroundStyle.setFillForegroundColor(rechazadaIndex);
+                break;
+            case CANCELADA:
+                HSSFColor modificada = palette.findSimilarColor(198, 201, 38);
+                short modificadaIndex = modificada.getIndex();
+                backgroundStyle.setFillForegroundColor(modificadaIndex);
+                break;
+            default:
+                backgroundStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
+                break;
+        }
         return backgroundStyle;
     }
 }
