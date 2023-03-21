@@ -47,7 +47,6 @@
                         min="0"
                         class="text-field-class inputCode pl-0 mr-3"
                         @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
-                        @blur="verificarFechasCierreProyecto(item)"
                         @input="verificarProyecto(item, rows.indexOf(item))">
             <template v-slot:append>
               <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))">
@@ -491,11 +490,14 @@ export default {
     verificarProyecto(item, index) {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
+        this.verificarFechasCierreProyecto(item)
         this.setProjectTextField(item, index)
+        
       }, 500)
     },
 
     verificarFechasCierreProyecto(item) {
+      console.log('Entra',item)
       var currentDate = new Date()
       currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
       currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
@@ -503,11 +505,11 @@ export default {
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
       currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
             
-      if(currentDate > item.fechaFin || currentDate > item.fechaGarantia){ //Comprueba que estuviese activo esta semana o la anterior
+      if((currentDate > item.fechaFin && item.fechaFin != null) || (currentDate > item.fechaGarantia && item.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
         this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
-        item.idProyecto = 0
-        console.log(item)
-        }
+        item = this.proyectoOriginal
+        console.log('Establecido original:',item)
+      }
       },
 
     proyectosSeleccionadosConActividad() {
@@ -683,13 +685,6 @@ export default {
       item.fechaFin = item[0].fechaFin
       item.fechaGarantia = item[0].fechaGarantia
 
-      /*var currentDate = new Date()
-      currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
-      currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
-      const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
-      currentDate = new Date(currentDate.getTime() - (offset*60*1000))
-      currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto*/
-      
       this.verificarFechasCierreProyecto(item)
 
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
