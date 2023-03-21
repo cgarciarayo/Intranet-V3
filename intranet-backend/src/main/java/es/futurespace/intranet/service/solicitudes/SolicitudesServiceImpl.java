@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.mail.MessagingException;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -145,10 +146,17 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
 
     @Override
-    public void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
+    public void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException, MessagingException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
                 emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado(), emDiasSobreesfuerzo.getIdProyecto());
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+        EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaSolicitor())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
+        emailService.avisoSolicitudSobreesfuerzo(userLoggedIn, emDiasSobreesfuerzo, empleado, manager);
 
     }
 

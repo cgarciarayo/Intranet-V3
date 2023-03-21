@@ -512,13 +512,13 @@ public class EmailService {
      * @param man  manager del empleado solicitante
      * @throws MessagingException Si falla el envio de correos
      */
-    public void avisoSolicitudSobreesfuerzo(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man, String motivo) throws MessagingException {
+    public void avisoSolicitudSobreesfuerzo(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
         List<String> to = Arrays.asList(man.getEmail(), emp.getEmail(), env.getProperty(MailConstants.ENV_MAIL_RRHH));
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
         log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, to);
-        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), motivo));
+        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), ss.getJustificacion()));
     }
 
     /**
