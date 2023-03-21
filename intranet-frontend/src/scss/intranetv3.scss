@@ -1464,6 +1464,13 @@ status*/
   }
 }
 
+// Ripple color control
+.v-input--selection-controls__ripple::before {
+  color: #026FC1
+}
+.v-application .iconColor--text {
+  color: #026FC1
+}
 
 
 

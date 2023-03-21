@@ -139,7 +139,7 @@
                 }
                 this.headersEjecucion[this.headersEjecucion.length-1].text = "Total Proyecto"
                 this.headersEjecucion[this.headersEjecucion.length-1].value = "total"
-                this.headersEjecucion[this.headersEjecucion.length-1].width = "180"
+                this.headersEjecucion[this.headersEjecucion.length-1].width = "160"
             },
             mapItemsEjecucion() {
                 let items = []
@@ -148,31 +148,16 @@
                     items[this.ejecuciones["Total Proyecto"].indexOf(row)].name = { cellValue: row.descripcion, id: null, isEditable: false }
                 }
                 for (let month in this.ejecuciones) {
-                    if (month !== 'Total Proyecto') {
-                        for (let cell of this.ejecuciones[month]) {
-                            for (let row of items) {
-                                if (row.name.cellValue === cell.descripcion) {
-                                    items[items.indexOf(row)][month[5]+month[6]+month[7]+month.substring(0,4)] = {
-                                        cellValue: +cell.valor,
-                                        id: +cell.idEjecucion,
-                                        isEditable: cell.editable
-                                    }
+                    for (let cell of this.ejecuciones[month]) {
+                        for (let row of items) {
+                            if (row.name.cellValue === cell.descripcion) {
+                                items[items.indexOf(row)][month !== 'Total Proyecto' ? month[5]+month[6]+month[7]+month.substring(0,4) : 'total'] = {
+                                    cellValue: +cell.valor,
+                                    id: +cell.idEjecucion,
+                                    isEditable: cell.editable
                                 }
                             }
                         }
-                    }
-                    else {
-                       for (let cell of this.ejecuciones[month]) {
-                            for (let row of items) {
-                                if (row.name.cellValue === cell.descripcion) {
-                                    items[items.indexOf(row)].total = {
-                                        cellValue: +cell.valor,
-                                        id: +cell.idEjecucion,
-                                        isEditable: cell.editable
-                                    }
-                                }
-                            }                        
-                        } 
                     }
                 }
                 this.itemsEjecucion = items            

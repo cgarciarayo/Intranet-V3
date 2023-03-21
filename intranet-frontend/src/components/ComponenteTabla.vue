@@ -1150,7 +1150,7 @@
                 {{ margenBruto[key] === 0 ? '0' : margenBruto[key].toFixed(2).toString().replace(".", ",") + "€" }}
               </div>
               <!-- Rentabilidad -->
-              <div class="center"
+              <!-- <div class="center"
                    v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto' && parseFloat(costeTotalProyectoMargenBruto)/parseFloat(distribucionIngresos[key]) >= 0"
                    style="color:green">
                 {{
@@ -1173,7 +1173,7 @@
                 }}
               </div>
 
-              <div v-else>{{ item[header.value] }}</div>
+              <div v-else>{{ item[header.value] }}</div> -->
             </td>
           </tr>
           </tbody>
@@ -1634,12 +1634,12 @@ export default {
     disabledRentMinObj: {type: Boolean},
     otrosCostesDisabled: {type: Boolean},
     // Estados de rentabilidad
-    flagRentabilidadProyectoEstados: {type: Boolean},
-    estadosOfertaProyecto: {type: Object},
-    IdEstadoProyecto: {type: Number},
-    estadoProyectoDesplegable: {type: Object},
-    userLoggedInIdCia: {type: Number},
-    roles: {type: Array},
+    // flagRentabilidadProyectoEstados: {type: Boolean},
+    // estadosOfertaProyecto: {type: Object},
+    // IdEstadoProyecto: {type: Number},
+    // estadoProyectoDesplegable: {type: Object},
+    // userLoggedInIdCia: {type: Number},
+    // roles: {type: Array},
     // Datos de ejecución
     flagRentabilidadProyectoDatosEjecucion: {type: Boolean, default: false},
     rentabilidadProyecto: {type: Object},
@@ -2024,10 +2024,10 @@ export default {
     confirmarVerSolape(item) {
       this.callShowSolape(item)
     },
-    actualizarDatosEjecucion() {
-      let datos = this.rentabilidadProyecto
-      this.$emit('actualizarDatosEjecucion', datos)
-    },
+    // actualizarDatosEjecucion() {
+    //   let datos = this.rentabilidadProyecto
+    //   this.$emit('actualizarDatosEjecucion', datos)
+    // },
     actualizarEstados(item) {
       this.$emit('actualizarEstados', item)
     },
@@ -2108,9 +2108,9 @@ export default {
     }
 
     //En el caso de que no haya paginación para la tabla de ejecuciones de rentabilidad
-    if (this.flagRentabilidadProyectoDatosEjecucion) {
-      this.itemsPerPage = this.elements.length
-    }
+    // if (this.flagRentabilidadProyectoDatosEjecucion) {
+    //   this.itemsPerPage = this.elements.length
+    // }
   },
   created() {
     this.historial = !this.flagHistorialSolicitudesVacaciones;

@@ -1470,7 +1470,8 @@ const messages = {
 
 
     //Error genérico
-    e9999: 'Ha habido un error',
+    eundefined: 'Se ha producido un error',
+    e9999: 'Se ha producido un error',
 }
 
 export default messages
