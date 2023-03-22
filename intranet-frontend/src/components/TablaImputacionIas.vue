@@ -684,19 +684,13 @@ export default {
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
       item.idProyecto = parseInt(item[0].idProyecto)
-      item.fechaFin = item[0].fechaFin
-      item.fechaGarantia = item[0].fechaGarantia
       
-
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
             this.rows.indexOf(item),
             1,
             this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
         );
-
-      console.log('selec:',item)
-      this.verificarFechasCierreProyecto(item[0])
       }
 
       /*else if(currentDate > item.fechaFin || currentDate > item.fechaGarantia){ //Comprueba que estuviese activo esta semana o la anterior
@@ -736,7 +730,8 @@ export default {
                       1,
                       this.addDefaultDayTime(result.data.proyecto, true, true)
                   );
-                  
+                  item.fechaFin = result.data.proyecto.fechaFin
+                  item.fechaGarantia = result.data.proyecto.fechaGarantia
                 } else {
                   result.data.proyecto.idEstado = 2
                   item.idProyecto = this.idProyectoInput
