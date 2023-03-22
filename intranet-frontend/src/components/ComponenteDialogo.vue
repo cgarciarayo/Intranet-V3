@@ -71,7 +71,7 @@
                             v-model.trim="editedItem.segundoApellido"
                             :label="$t('lSecondSurname')"
                             type="text"
-                            :rules="[rules.validations.required,rules.maxLength60]"
+                            :rules ="!flagContacto ? [rules.validations.required,rules.maxLength60] : ''"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagEmailGenerico" cols="3">
@@ -125,7 +125,7 @@
                               item-text="nombre"
                               v-model="editedItem.pais"
                               :items="paises"
-                              :rules="!flagCompania ? [rules.validations.required] : ''"
+                              :rules="!flagCompania && !flagContacto ? [rules.validations.required] : ''"
                               :label="$t('lCountry')"
                               append-icon="mdi-map-marker-outline"
                               @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
@@ -149,7 +149,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.codigoPostal"
-                            :rules="!flagCompania ? [ rules.validations.required,rules.validations.numeric, rules.maxLength5] :
+                            :rules="!flagCompania && !flagContacto ? [ rules.validations.required,rules.validations.numeric, rules.maxLength5] :
                              [rules.validations.numeric, rules.maxLength5]"
                             :label="$t('lPostalCode')"
                             append-icon="mdi-mailbox-up-outline"
@@ -160,7 +160,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.localidad"
-                            :rules="!flagCompania ? [ rules.validations.required] : [rules.maxLength30]"
+                            :rules="!flagCompania && !flagContacto ? [ rules.validations.required] : [rules.maxLength30]"
                             :label="$t('lCity')"
                             append-icon="mdi-map-marker-outline"
                             type="text">
@@ -170,7 +170,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.telefono1"
-                            :rules="[rules.validations.phoneNumber]"
+                            :rules="[rules.validations.phoneNumber, rules.validations.required]"
                             :label="$t('lPhoneNumber1')"
                             append-icon="mdi-phone-outline"
                             type="text">
@@ -794,11 +794,11 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
-      this.editedItem = []
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
       this.search = ''
+      this.$refs.form.reset()
       this.cerrar()
     },
     /**
