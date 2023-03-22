@@ -30,7 +30,7 @@
           hide-default-footer
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
-          :loading="this.elements.length === 0"
+          :loading="loadingData"
           :checkbox-color="'iconColor'"
           class="elevation-0"
           show-select
