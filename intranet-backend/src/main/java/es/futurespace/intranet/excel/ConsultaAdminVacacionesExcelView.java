@@ -47,16 +47,16 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        Row row;
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
+
         headerCellStyle.setFont(headerFont);
 
 
-        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
+       cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
         cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
                 LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
                 LANGUAGE_FILE.getString("hTotal")};
@@ -79,38 +79,10 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             }
 
             crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"),
-                    (List<String>) mapAuxiliar.get(PROYECTOS));
+                    (List<String>) mapAuxiliar.get(PROYECTOS), workbook);
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
-                row = sheet.createRow(5);
-                Cell cellCEstados = row.createCell(0);
-                cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
-                cellCEstados.setCellStyle(headerCellStyle);
 
-                Cell cellPendiente = row.createCell(1);
-                cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
-                cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
-
-                Cell cellCompletada = row.createCell(2);
-                cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
-                cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
-
-                Cell cellValidada = row.createCell(3);
-                cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
-                cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
-
-                Cell cellRechazada = row.createCell(4);
-                cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
-                cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
-
-
-                Cell cellCancelada = row.createCell(5);
-                cellCancelada.setCellValue(LANGUAGE_FILE.getString("lCancelled"));
-                cellCancelada.setCellStyle(setBackgroundStyle(CANCELADA, workbook));
-
-                Cell cellDisfrutada = row.createCell(6);
-                cellDisfrutada.setCellValue(LANGUAGE_FILE.getString("lEnjoyed"));
-                cellDisfrutada.setCellStyle(setBackgroundStyle(DISFRUTADA, workbook));
 
                 iHeader = 5;
                 Date dateFechaPuntero = par.getSecond().get(0).getFechaInicio();
@@ -178,9 +150,12 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         }
     }
 
-    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos) {
+    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos, Workbook workbook) {
         iRow = 0;
         iHeader = 0;
+        headerCellStyle = workbook.createCellStyle();
+
+
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         // Filas de la cabecera
         headerRow = sheet.createRow(iRow);
@@ -223,7 +198,36 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                 i++;
             }
         }
+        iRow++;
+        headerRow = sheet.createRow(iRow);
+        Cell cellCEstados = headerRow.createCell(0);
+        cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
+        cellCEstados.setCellStyle(headerCellStyle);
 
+        Cell cellPendiente = headerRow.createCell(1);
+        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
+        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
+
+        Cell cellCompletada = headerRow.createCell(2);
+        cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
+        cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
+
+        Cell cellValidada = headerRow.createCell(3);
+        cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
+        cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
+
+        Cell cellRechazada = headerRow.createCell(4);
+        cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
+        cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
+
+
+        Cell cellCancelada = headerRow.createCell(5);
+        cellCancelada.setCellValue(LANGUAGE_FILE.getString("lCancelled"));
+        cellCancelada.setCellStyle(setBackgroundStyle(CANCELADA, workbook));
+
+        Cell cellDisfrutada = headerRow.createCell(6);
+        cellDisfrutada.setCellValue(LANGUAGE_FILE.getString("lEnjoyed"));
+        cellDisfrutada.setCellStyle(setBackgroundStyle(DISFRUTADA, workbook));
         iRow++;
         headerRow = sheet.createRow(iRow);
         // Código empleado
