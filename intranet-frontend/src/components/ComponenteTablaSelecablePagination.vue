@@ -243,15 +243,17 @@ export default {
       }
     },
     // en esta vista se limita al 10 el numero de empleados que se pueden seleccionar
-    selectedObject(val, oldVal) {
-      if (this.$route.name === 'desgloseMensual' && val != undefined) {
-        if (val.length > 10) {
-          this.$nextTick(() => {
-            this.selectedObject = oldVal
-          })
-        }
-      }
-    },
+    // selectedObject(val, oldVal) {
+    //   if (this.$route.name === 'desgloseMensual' && val != undefined) {
+    //     if (val.length > 10) {
+    //       this.$nextTick(() => {
+    //         this.selectedObject = oldVal
+    //       })
+    //     }
+    //   }
+    // },
+
+    
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function (search) {
