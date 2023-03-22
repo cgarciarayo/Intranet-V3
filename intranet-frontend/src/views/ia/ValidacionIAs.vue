@@ -1272,8 +1272,7 @@ export default {
               this.textAreaValidation = ''
               this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
             }
-          })
-          .finally(() => {
+        
             this.message = this.$t('lPerformingOperation')
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
           })
