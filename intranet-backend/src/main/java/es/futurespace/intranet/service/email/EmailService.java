@@ -89,16 +89,16 @@ public class EmailService {
         else {
             //Correo para PL
             //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(emp.getIdCiaEmpleado());
-            if (!rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
-                for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-                    String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                    String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+                String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
                     log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, emailPL);
                     enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
                             new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
                 }
             }
+
         }
 
         // Correo para empleado solicitante
