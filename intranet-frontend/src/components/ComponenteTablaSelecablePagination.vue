@@ -23,7 +23,7 @@
           :items="elements"
           :page.sync="pageOptions.page"
           :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-        headerTablaDark: isDark, headerTablaLight: !isDark}"
+                  headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true}"
           :item-key="itemKey"
           :header-props="{ sortIcon: null }"
           v-model="selectedObject"
@@ -32,21 +32,16 @@
           :items-per-page="pageOptions.itemsPerPage"
           :loading="loadingData"
           :checkbox-color="'iconColor'"
-          class="elevation-0"
           show-select
           return-object
           :single-select="selection"
-
           :server-items-length="totalItems"
           :option.sync="pageOptions"
-
-
           :loading-text="$t('lNotAvailable')"
           :search="search"
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
           :options="options"
-          style="margin: 5px"
           @input="saveObjects"
           @toggle-select-all="toggleSelectAllItemsInAssignTable"
           @update:items-per-page="updateData"
@@ -93,14 +88,13 @@
           :items="elements"
           :page.sync="pageOptions.page"
           :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                 headerTablaDark: isDark, headerTablaLight: !isDark}"
+                 headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true}"
           :item-key="itemKey"
           v-model="selectedObject"
           hide-default-footer
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
           :loading="loadingData"
-          class="elevation-0"
           show-select
           :sort-by="itemKey"
           :checkbox-color="'iconColor'"
@@ -115,7 +109,6 @@
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
           :options="options"
-          style="margin: 5px"
           @input="saveObjects"
           @toggle-select-all="toggleSelectAllItemsInAssignTable"
           @update:items-per-page="updateData">
@@ -253,7 +246,7 @@ export default {
     //   }
     // },
 
-    
+
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function (search) {
@@ -280,6 +273,3 @@ export default {
 }
 </script>
 
-<style scoped>
-
-</style>
