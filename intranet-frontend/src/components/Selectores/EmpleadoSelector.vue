@@ -371,7 +371,7 @@ export default {
             if (response.data.content.length !== 0) {
 
               this.$refs.componenteTablaSelecable.selectedObject = response.data.content
-              this.dialogEmpleadoSelector=false
+
             } else {
               if (this.dialogEmpleadoSelector) {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)

@@ -96,8 +96,7 @@ export default {
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-      // Dialog of empleadoSelector
-      dialogEmpleadoSelector: false,
+
       //Employees selected
       selectedEmpleados: [],
       empleadoSeleccionado: null,
@@ -187,10 +186,7 @@ export default {
       }
 
     },
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-      this.empleadosFichajesMap = []
-    },
+
    confirmExport(){
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
