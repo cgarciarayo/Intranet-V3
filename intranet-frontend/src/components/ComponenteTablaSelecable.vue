@@ -19,7 +19,7 @@
         :items="elements"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-        headerTablaDark: isDark, headerTablaLight: !isDark}"
+        headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true }"
         :header-props="{ sortIcon: null }"
         :item-key="itemKey"
         v-model="selectedObject"
@@ -27,7 +27,6 @@
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="loadingData"
-        class="elevation-0"
         show-select
         :checkbox-color="'iconColor'"
         :single-select="selection"
@@ -36,7 +35,6 @@
         :no-reults="elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
-        style="margin: 5px"
         @input="saveObjects"
         @toggle-select-all="toggleSelectAllItemsInAssignTable">
 
@@ -79,14 +77,13 @@
         :header-props="{ sortIcon: null }"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                 headerTablaDark: isDark, headerTablaLight: !isDark}"
+                 headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true }"
         :item-key="itemKey"
         v-model="selectedObject"
         hide-default-footer
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="false"
-        class="elevation-0"
         checkbox-color="iconColor"
         show-select
         :sort-by="itemKey"
@@ -96,7 +93,6 @@
         :no-reults="elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
-        style="margin: 5px"
         @input="saveObjects"
         @toggle-select-all="toggleSelectAllItemsInAssignTable">
 
@@ -230,7 +226,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-
-</style>

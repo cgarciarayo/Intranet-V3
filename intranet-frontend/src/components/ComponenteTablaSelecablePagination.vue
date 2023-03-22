@@ -99,10 +99,8 @@
           :sort-by="itemKey"
           :checkbox-color="'iconColor'"
           return-object
-
           :server-items-length="totalItems"
           :option.sync="pageOptions"
-
           :single-select="selection"
           :loading-text="$t('lNotAvailable')"
           :search="search"
