@@ -41,7 +41,7 @@
           :option.sync="pageOptions"
 
 
-          :loading-text="$t('lLoading')"
+          :loading-text="$t('lNotAvailable')"
           :search="search"
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
@@ -99,7 +99,7 @@
           hide-default-footer
           @page-count="pageCount = $event"
           :items-per-page="pageOptions.itemsPerPage"
-          :loading="this.elements.length === 0"
+          :loading="loadingData"
           class="elevation-0"
           show-select
           :sort-by="itemKey"
@@ -110,7 +110,7 @@
           :option.sync="pageOptions"
 
           :single-select="selection"
-          :loading-text="$t('lLoading')"
+          :loading-text="$t('lNotAvailable')"
           :search="search"
           :no-reults="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
@@ -195,6 +195,7 @@ export default {
     itemKey: {type: String, required: true},
     selection: {type: Boolean, required: true},
     options: {type: Object},
+    loadingData:{type:Boolean},
   },
   data() {
     return {
