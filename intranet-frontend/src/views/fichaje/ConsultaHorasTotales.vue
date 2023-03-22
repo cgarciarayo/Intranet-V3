@@ -1,9 +1,9 @@
 <template>
   <div>
     <load-spinner
-            :dialogLoadSpinner="dialogLoadSpinner"
-            :message="message"
-            />
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -18,15 +18,15 @@
     >
     </dialog-avisos>
     <v-form ref="form" lazy-validation>
-      <componente-cabecera  ref="componenteCabecera"
-                            :page-title="pageTitle"
-                            :flag-initial-date="true"
-                            :flag-final-date="true"
-                            :flag-selector-employee="true"
-                            :flag-desglose="true"
-                            :export-function="confirmExport"
-                            :search-function="searchHorasTotales"
-                            />
+      <componente-cabecera ref="componenteCabecera"
+                           :page-title="pageTitle"
+                           :flag-initial-date="true"
+                           :flag-final-date="true"
+                           :flag-selector-employee="true"
+                           :flag-desglose="true"
+                           :export-function="confirmExport"
+                           :search-function="searchHorasTotales"
+      />
 
       <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
         <v-card elevation="0" color="background3" class="pa-4 mx-2 rounded-xl" tile>
@@ -38,7 +38,7 @@
                   background-color="background1"
                   active-class="active-tab">
             <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
-              {{emp.idCiaEmpleado}} - {{emp.nombreCompleto}}
+              {{ emp.idCiaEmpleado }} - {{ emp.nombreCompleto }}
               <!--botón para eliminar el empleado de la selección-->
               <v-btn icon small plain @click="removeEmpleado(emp)">
                 <v-icon>mdi-close</v-icon>
@@ -51,8 +51,8 @@
           <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
             <!-- Horas totales -->
             <v-row class="mt-6 ml-6">
-                <h3>{{$t('lTotalTime')}} - {{secondsToHms(items.tiempoTotal)}}</h3>
-                <p class="pl-5"></p>
+              <h3>{{ $t('lTotalTime') }} - {{ secondsToHms(items.tiempoTotal) }}</h3>
+              <p class="pl-5"></p>
             </v-row>
             <!-- data table con meses de cada empleado-->
             <componente-tabla v-if="!showDes" :elements="listaFinal" :headers="headersFinal"/>
@@ -73,23 +73,11 @@ import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
-const DAY_FUTURE          = 0
-const DAY_FESTIVE         = 1
-const MARRIAGE            = 2
-const PATERNITY_MATERNITY = 3
-const MEDICAL_DISCHARGE   = 4
-const COMPENSATION_DAYS   = 5
-const REGULATORY_PERMITS  = 6
-const DISEASE             = 7
-const HOLIDAYS            = 8
 
-const VALIDO        = 'Válido'
-const NO_VALIDO     = 'No válido'
-const INCONGRUENTE  = 'Incongruente'
 
 export default {
   name: "ConsultaHorasTotales",
-  mixins:[dateFormatting],
+  mixins: [dateFormatting],
   components: {
     componenteTabla,
     ComponenteCabecera,
@@ -103,17 +91,17 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
 
-      page:1,
-      pageCount:0,
-      itemsPerPage:10,
-      itemsPerPageList:[5,10,15,20],
+      page: 1,
+      pageCount: 0,
+      itemsPerPage: 10,
+      itemsPerPageList: [5, 10, 15, 20],
       //Load Spinner
       dialogLoadSpinner: false,
       message: '',
@@ -158,7 +146,13 @@ export default {
     }
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    activarSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -166,61 +160,61 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
-    getArrayNumPages(value){
-      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+    getArrayNumPages(value) {
+      let range = (start, stop, step) => Array.from({length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
-    deshabilitarPaginacion(pageCount){
+    deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
     },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
-    searchHorasTotales(){
+    searchHorasTotales() {
       /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.desglose = this.$refs.componenteCabecera.desglose
 
-      if(this.$refs.form.validate()) {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lPerformingSearch')
+      if (this.$refs.form.validate()) {
+        //activamos el LoadSpinner
+        this.this.message = this.$t('lPerformingSearch')
 
         this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = []
-             
+
               this.empleadosFichajesMap = response.data
-              if(this.selectedIds.length === 0)
-                this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
+              if (this.selectedIds.length === 0)
+                this.selectedIds = this.empleadosFichajesMap.map(x => {
+                  return x.idCiaEmpleado
+                })
 
               if (this.empleadoSeleccionado === null)
                 this.empleadoSeleccionado = this.selectedIds[0]
 
-              this.dialogLoadSpinner = false
               this.showDes = this.desglose
               this.employeesSelected = true
               this.loading = false
-              
             })
             .catch((error) => {
-              this.dialogLoadSpinner = false
-              this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
-              
-        });
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            })
+            .finally(()=>{
+              this.desactivarSpinner()
+            })
       }
     },
-    openDialogEmpleados(){
+    openDialogEmpleados() {
       this.dialogEmpleadoSelector = true
       this.empleadosFichajesMap = []
     },
 
-    selEmpleado(emp){
+    selEmpleado(emp) {
       this.empleadoSeleccionado = emp
     },
 
@@ -228,18 +222,18 @@ export default {
      * Mét0do que elimina un empleado de la lista de empleados seleccionados
      * @param empleado empleado que se va a eliminar
      */
-    removeEmpleado(empleado){
+    removeEmpleado(empleado) {
       let indexEmpleadoRemove = this.empleadosFichajesMap.indexOf(empleado)
-      this.empleadosFichajesMap.splice(indexEmpleadoRemove,1)
+      this.empleadosFichajesMap.splice(indexEmpleadoRemove, 1)
       let i = this.selectedIds.indexOf(empleado.idCiaEmpleado)
-      this.selectedIds.splice(i,1)
+      this.selectedIds.splice(i, 1)
     },
 
-    confirmExport(){
+    confirmExport() {
       /**Para acceder a variables del hijo */
-      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
-      if(this.selectedIds.length===0){
-        this.gestionAvisos('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      if (this.selectedIds.length === 0) {
+        this.gestionAvisos('question', this.$t('tExportSigning'), this.$t('lExportSigning'),
             true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
@@ -247,7 +241,7 @@ export default {
                 this.exportHorasTotales()
               }
             })
-      }else{
+      } else {
         this.exportHorasTotales()
       }
 
@@ -257,16 +251,16 @@ export default {
      * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
      * y que este devuelve la exportación a excel
      */
-    exportHorasTotales(){
+    exportHorasTotales() {
       /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.desglose = this.$refs.componenteCabecera.desglose
 
-      if(this.$refs.form.validate()) {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lProcessingExcel')
+      if (this.$refs.form.validate()) {
+        //activamos el LoadSpinner
+        this.activarSpinner()
+        this.message = this.$t('lProcessingExcel')
 
         consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
@@ -277,13 +271,16 @@ export default {
               link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
-              this.dialogLoadSpinner = false
+
 
             }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
-              this.dialogLoadSpinner = false
+
         })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
       }
     },
 
@@ -297,73 +294,31 @@ export default {
       d = Number(d)
       let h = Math.floor(d / 3600)
       let m = Math.floor((d % 3600) / 60)
-      if(h===0 && m === 0){
+      if (h === 0 && m === 0) {
         return '--'
       } else {
-        if(h<10){
-         h = "0" + h 
+        if (h < 10) {
+          h = "0" + h
         }
-        if(m<10){
+        if (m < 10) {
           m = "0" + m
         }
         return h + ':' + m
       }
     },
-    setColorStatus(item){
-      switch(item.estado){
-        case VALIDO: return '#7DCEA0'
-      }
-    },
 
-    setColorImputacion(item) {
 
-      switch (item.value) {
-        case DAY_FUTURE: return '#5DADE2';
-        case DAY_FESTIVE: return '#D98880';
-        case MARRIAGE: return '#FBA001'
-        case PATERNITY_MATERNITY: return '#ED01FB'
-        case MEDICAL_DISCHARGE: return '#FB0101'
-        case COMPENSATION_DAYS: return '#72E733'
-        case REGULATORY_PERMITS: return '#F8FB01'
-        case DISEASE: return '#FF96E2'
-        case HOLIDAYS: return '#0064CB'
-        default: return '#FFFFFF'
-      }
-    },
 
-    setDescripcionEstado(estado){
-      switch(estado){
-        case VALIDO: return this.$t('lValidSigning')
-        case NO_VALIDO: return this.$t('lInvalidSigning')
-        case INCONGRUENTE: return this.$t('lIncongrousSigning')
-        default: return "No existe información sobre el estado de este registro"
-      }
-    },
-
-    setDescripcionImputacion(imputacion){
-      switch (imputacion) {
-        case DAY_FUTURE: return this.$t('lDayFuture')
-        case DAY_FESTIVE: return this.$t('lDayFestive')
-        case MARRIAGE: return this.$t('lMarriage')
-        case PATERNITY_MATERNITY: return this.$t('lPaternityMaternity')
-        case MEDICAL_DISCHARGE: return this.$t('lMedicalDischarge')
-        case COMPENSATION_DAYS: return this.$t('lCompensationDays')
-        case REGULATORY_PERMITS: return this.$t('lRegulatoryPermits')
-        case DISEASE: return this.$t('lDisease')
-        case HOLIDAYS: return this.$t('tHolidays')
-        default: return 'Normal'
-      }
-    },
 
   },
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
     headersFinal() {
       let header = []
       let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
-      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
+      if (this.empleadosFichajesMap[pos] === null || pos === -1) {
         pos = 0
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
@@ -379,10 +334,10 @@ export default {
       let ob = {}
       let lista = []
       let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
-      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
+      if (this.empleadosFichajesMap[pos] === null || pos === -1) {
         pos = 0
       }
-      for(let x of this.empleadosFichajesMap[pos].tiempoMes) {
+      for (let x of this.empleadosFichajesMap[pos].tiempoMes) {
         ob[x.first] = this.secondsToHms(x.second)
       }
       lista.push(ob)

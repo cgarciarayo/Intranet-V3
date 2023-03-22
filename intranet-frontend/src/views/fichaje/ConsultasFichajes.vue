@@ -198,6 +198,7 @@ export default {
 
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-31')
             .then((response) => {
+              this.empleadosFichajesList=[]
               for (let d of response.data){
                 this.empleadosFichajesList.push(d)
               }
@@ -271,14 +272,6 @@ export default {
     removeEmpleado(empleado){
       let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)
       this.empleadosFichajesList.splice(indexEmpleadoRemove,1)
-    },
-
-    typeChangeRightSignings(){
-      this.isRight=true
-    },
-
-    typeChangeWrongSignings(){
-      this.isRight=false
     },
 
   },
