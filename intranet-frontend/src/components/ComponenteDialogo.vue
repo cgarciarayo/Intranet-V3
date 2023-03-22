@@ -170,7 +170,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.telefono1"
-                            :rules="[rules.validations.phoneNumber, rules.validations.required]"
+                            :rules="flagContacto ? [rules.validations.phoneNumber, rules.validations.required] : [rules.validations.phoneNumber]"
                             :label="$t('lPhoneNumber1')"
                             append-icon="mdi-phone-outline"
                             type="text">
