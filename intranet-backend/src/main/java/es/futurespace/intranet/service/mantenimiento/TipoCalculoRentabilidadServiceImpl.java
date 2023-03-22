@@ -22,7 +22,7 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
 
     @Override
     public List<CtTipoCalculoRentabilidad> getAllTipoCalculoRentabilidad() throws IntranetException {
-        return tipoCalculoRentabilidadRepository.findAll();
+        return tipoCalculoRentabilidadRepository.findAllExceptNone();
     }
 
     @Override

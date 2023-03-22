@@ -866,7 +866,7 @@
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
-                  :estadoProyecto="proyectoDTO"
+                  :proyecto="proyectoDTO"
                   @addPresupuesto="addPresupuesto"
               />
             </v-tab-item>

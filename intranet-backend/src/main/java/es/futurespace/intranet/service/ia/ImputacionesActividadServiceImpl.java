@@ -702,7 +702,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
-                    Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
+                    java.util.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -1001,13 +1001,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
                 }
 
-                Date fechaLimite = DateUtil.sumarDias(fechaFin, 1);
+                java.util.Date fechaLimite = DateUtil.sumarDias(fechaFin, 1);
                 if (!exists) {
-                    crearIASemanaLargoPlazo(i, periodoImputaciones, imputacionActividadDTO, fechaInicio, fechaLimite,
+                    crearIASemanaLargoPlazo(i, periodoImputaciones, imputacionActividadDTO, fechaInicio, new java.sql.Date(fechaLimite.getTime()),
                             fechaInicioLargoPlazo, fechaFinLargoPlazo, calendarios);
                 } else {
                     modificarIASemanaLargoPlazo(i, periodoImputaciones, nuevaImputacionProyecto, imputacionActividadDTO,
-                            fechaInicio, fechaLimite, fechaInicioLargoPlazo, fechaFinLargoPlazo, calendarios);
+                            fechaInicio, new java.sql.Date(fechaLimite.getTime()), fechaInicioLargoPlazo, fechaFinLargoPlazo, calendarios);
                 }
             }
 
@@ -1047,7 +1047,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
 
-            fechaPuntero = DateUtil.sumarDias(fechaPuntero, 1);
+            fechaPuntero = new java.sql.Date(DateUtil.sumarDias(fechaPuntero, 1).getTime());
             dia++;
         }
 
@@ -1176,7 +1176,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
 
-            fechaPuntero = DateUtil.sumarDias(fechaPuntero, 1);
+            fechaPuntero = new java.sql.Date(DateUtil.sumarDias(fechaPuntero, 1).getTime());
             dia++;
         }
     }
@@ -1207,7 +1207,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             imputacionesHorasRepository.actualizarHorasImputadas(listaImputaciones.get(6 - dia).getIdImputacion(), horasImputadas,
                     new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-            fechaPuntero = DateUtil.sumarDias(fechaPuntero, 1);
+            fechaPuntero = new java.sql.Date(DateUtil.sumarDias(fechaPuntero, 1).getTime());
             dia++;
         }
     }
@@ -1545,7 +1545,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             for (IaPeriodoImputaciones periodoImputacion : periodoImputaciones) {
                 if (periodoImputacion.getIdCiaEmpleado().equals(empleado0.getIdCiaEmpleado())) {
                     estados.add(periodoImputacion.getIdEstadoImputacion());
-                    fechasInicio.add(periodoImputacion.getFechaInicio().toLocalDate());
+                    fechasInicio.add(DateUtil.convertToLocalDate(periodoImputacion.getFechaInicio()));
                 } else {
                     j = 0;
                     for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {

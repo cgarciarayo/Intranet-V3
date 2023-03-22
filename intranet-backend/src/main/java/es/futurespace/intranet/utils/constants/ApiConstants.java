@@ -599,7 +599,7 @@ public class ApiConstants {
     /**
      * The constant RENTABILIDADCONTROLLER_PATH.
      */
-    public static final String RENTABILIDADCONTROLLER_PATH = PATH + "rentabilidad";
+    public static final String RENTABILIDADCONTROLLER_PATH = PATH + "rentabilidad" + PATH + "{idProyecto}";
 
     /**
      * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
@@ -949,6 +949,13 @@ public class ApiConstants {
      * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH.
      */
     public static final String TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH = PATH + "tipoDesarrollo/{idTipoDesarrollo}";
+
+    /////////////////////////////TIPO CALCULO RENTABILIDAD CONTROLLER///////////////////////////////
+    /**
+     * The constant TIPORENTABILIDADCONTROLLER_PATH.
+     */
+    public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad";
+
 
     /////////////////////////////TIPO CLIENTE CONTROLLER///////////////////////////////
     /**

@@ -23,6 +23,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
     RtEstadosRentabilidad getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
+    <T> T getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto, Class<T> type);
+
 
     //Da de alta o modifica un estado de rentabilidad
     @Modifying(clearAutomatically = true)

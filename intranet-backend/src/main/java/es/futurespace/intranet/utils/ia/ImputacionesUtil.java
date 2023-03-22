@@ -30,8 +30,8 @@ public class ImputacionesUtil {
         IAsPasadasDTO iAsPasadasDTO = new IAsPasadasDTO();
         iAsPasadasDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
         iAsPasadasDTO.setIdCiaEmpleado(periodoImputaciones.getIdCiaEmpleado());
-        iAsPasadasDTO.setFechaInicio(periodoImputaciones.getFechaInicio());
-        iAsPasadasDTO.setFechaFin(periodoImputaciones.getFechaFin());
+        iAsPasadasDTO.setFechaInicio(new java.sql.Date(periodoImputaciones.getFechaInicio().getTime()));
+        iAsPasadasDTO.setFechaFin(new java.sql.Date(periodoImputaciones.getFechaFin().getTime()));
         iAsPasadasDTO.setIdEstadoImputacion(periodoImputaciones.getIdEstadoImputacion());
         iAsPasadasDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion().getNombre());
 

@@ -171,132 +171,43 @@ public class RentabilidadControllerTest {
     @Test
     public void testGetEjecucionesByIdProyecto() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<EjecucionesProyectoDTO> response = null;
-        EjecucionesProyectoDTO result = new EjecucionesProyectoDTO();
-        result.setIdProyecto(0);
+        ResponseEntity<List<ProyectoEjecucionDTO>> response = null;
+        List<ProyectoEjecucionDTO> result = new ArrayList<>();
 
-        try {
-            Mockito.when(ejecucionesService.getEjecucionesByIdProyecto(Mockito.anyInt()))
-                    .thenReturn(result);
-            response = rentabilidadController.getEjecucionesByIdProyecto(0);
-
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
+        Mockito.when(ejecucionesService.getEjecucionesByIdProyecto(Mockito.anyInt()))
+                .thenReturn(result);
+        response = rentabilidadController.getEjecucionesByIdProyecto(0);
         Assert.assertEquals(OK, response.getStatusCode());
     }
 
-    @Test
-    public void testDeleteEjecution() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<Void> response = null;
-        List<java.sql.Date> dateList = new ArrayList<>();
-        Integer idProyecto = new Integer(0);
-
-        try {
-            Mockito.doNothing().when(rentabilidadService).deleteEjecution(Mockito.any(), Mockito.any());
-            response = rentabilidadController.deleteEjecution(dateList, idProyecto);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(OK, response.getStatusCode());
-    }
-
-    @Test
-    public void testSaveEjecuciones() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> response = null;
-
-        try {
-            response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
-                    Double.valueOf(1000));
-
-            Assert.assertEquals(OK, response.getStatusCode());
-        }catch (IntranetException e){
-            Assert.fail();
-        }
-    }
-
-    @Test
-    public void testGetCostePuestos() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CostePuestosDTO> result = null;
-        CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
-
-        try {
-            Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
-            result = rentabilidadController.getCostePuestos();
-        }catch (IntranetException e){
-            Assert.fail();
-        }
-
-        Assert.assertEquals(OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-    }
-
-    @Test
-    public void testGetEstadosRentabilidadByIdProyecto() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<EstadoRentabilidadDTO> response = null;
-        EstadoRentabilidadDTO result = new EstadoRentabilidadDTO();
-        result.setIdProyecto(0);
-
-        try {
-            Mockito.when(estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(Mockito.any()))
-                    .thenReturn(result);
-            response = rentabilidadController.getEstadosRentabilidadByIdProyecto(0);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(OK, response.getStatusCode());
-    }
-
-    @Test
-    public void testSaveEstadosRentabilidad() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> result = null;
-
-        try {
-            Mockito.doNothing().when(rentabilidadService).saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Mockito.any(),
-                    Mockito.any(),
-                    Mockito.any(),
-                    Mockito.any());
-            result = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
-
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(OK, result.getStatusCode());
-    }
-
-    @Test
-    public void testGetAllDistribution() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<List<DistribucionRentabilidadDTO>> response = null;
-        List<DistribucionRentabilidadDTO> results = new ArrayList<>();
-        Date fechaInicio = new Date();
-        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
-
-        Date fechaFin = new Date();
-        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
-        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
-        try {
-            Mockito.when(ejecucionesService.getAllProjectsExecution(Mockito.any(),
-                    Mockito.any(),
-                    Mockito.any(),
-                    Mockito.any(),
-                    Mockito.any())).thenReturn(results);
-            response = rentabilidadController.getAllDistribution(fechaInicioSql,
-                    fechaFinSql,
-                    new ArrayList<Integer>(),
-                    new ArrayList<Integer>(),
-                    new ArrayList<Integer>()
-            );
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(OK, response.getStatusCode());
-    }
+//    @Test
+//    public void testGetAllDistribution() {
+//        MockSecurityTest.mockSecurity();
+//        ResponseEntity<List<DistribucionRentabilidadDTO>> response = null;
+//        List<DistribucionRentabilidadDTO> results = new ArrayList<>();
+//        Date fechaInicio = new Date();
+//        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+//
+//        Date fechaFin = new Date();
+//        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+//        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+//        try {
+//            Mockito.when(ejecucionesService.getAllProjectsExecution(Mockito.any(),
+//                    Mockito.any(),
+//                    Mockito.any(),
+//                    Mockito.any(),
+//                    Mockito.any())).thenReturn(results);
+//            response = rentabilidadController.getAllDistribution(fechaInicioSql,
+//                    fechaFinSql,
+//                    new ArrayList<Integer>(),
+//                    new ArrayList<Integer>(),
+//                    new ArrayList<Integer>()
+//            );
+//        } catch (IntranetException e) {
+//            Assert.fail();
+//        }
+//        Assert.assertEquals(OK, response.getStatusCode());
+//    }
 
     @Test
     public void testGetAllDistributionExcel() {
@@ -363,54 +274,5 @@ public class RentabilidadControllerTest {
         }
 
         Assert.assertEquals(OK, response.getStatusCode());
-    }
-
-    @Test
-    public void testIntegrarIAsRentabilidad() {
-        MockSecurityTest.mockSecurity();
-
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd");
-        String date1 = sdf.format(new Date());
-        String date2 = sdf.format(new Date());
-
-        try {
-            Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidad(Mockito.anyString(),
-                    Mockito.anyString(),
-                    Mockito.any());
-            rentabilidadController.integrarIAsRentabilidad(date1, date2, new ArrayList<>());
-
-            Mockito.verify(ejecucionesService, times(1)).integrarIAsRentabilidad(Mockito.anyString(),
-                    Mockito.anyString(),
-                    Mockito.any());
-        } catch (ParseException | IntranetException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Test
-    public void testIntegrarIAsRentabilidadCron() throws IntranetException {
-        MockSecurityTest.mockSecurity();
-        Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
-        rentabilidadController.integrarIAsRentabilidadCron();
-
-        Mockito.verify(ejecucionesService, times(1)).integrarIAsRentabilidadCron();
-    }
-
-    @Test
-    public void testActualizarRentabilidadProyectosPadre() throws IntranetException {
-        MockSecurityTest.mockSecurity();
-        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
-        rentabilidadController.actualizarRentabilidadProyectosPadre();
-
-        Mockito.verify(rentabilidadService, times(1)).getProyectosHijosToUpdateProyectoPadre();
-    }
-
-    @Test
-    public void testActualizarRentabilidadProyectosPadreCron() throws IntranetException {
-        MockSecurityTest.mockSecurity();
-        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
-        rentabilidadController.actualizarRentabilidadProyectosPadreCron();
-
-        Mockito.verify(rentabilidadService, times(1)).getProyectosHijosToUpdateProyectoPadre();
     }
 }

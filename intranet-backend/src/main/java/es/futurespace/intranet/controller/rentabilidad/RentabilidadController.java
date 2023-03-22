@@ -1,6 +1,9 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
+import es.futurespace.intranet.dto.rentabilidad.ProyectoRentabilidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
@@ -17,7 +20,6 @@ import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +27,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.text.ParseException;
 import java.util.List;
 
 @RestController
@@ -155,6 +156,18 @@ public class RentabilidadController {
 
     ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
 
+    @Transactional(rollbackFor = Exception.class)
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyecto(@PathVariable Integer idProyecto) throws IntranetException {
+        return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto, @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
+        return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
+    }
+
     /**
      * Método que devuelve los datos de ejecución de un proyecto
      *
@@ -163,148 +176,10 @@ public class RentabilidadController {
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_EJECUCIONES, userLoggedIn, RequestMethod.GET);
-            EjecucionesProyectoDTO result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
-            return ResponseEntity.ok().body(result);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
+    public ResponseEntity<List<ProyectoEjecucionDTO>> getEjecucionesByIdProyecto(@PathVariable Integer idProyecto) {
+        return ResponseEntity.ok(ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
     }
 
-    /**
-     * Método para eliminar ejecuciones de un proyecto
-     */
-
-    @DeleteMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> deleteEjecution(@RequestParam List<Date> meses, Integer idProyecto) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_DELETE_FECHADEEJECUCION, userLoggedIn, getClass().getSimpleName(),
-                    RequestMethod.DELETE, idProyecto);
-            rentabilidadService.deleteEjecution(meses, idProyecto);
-            return ResponseEntity.ok().build();
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
-    }
-
-    /**
-     * Método que guarda los datos de ejecución de un proyecto
-     *
-     * @param ejecucionesProyectoDTO datos de ejecución a guardar
-     * @param valorOferta            valor de oferta del proyecto
-     */
-    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_EJECUCION, userLoggedIn, RequestMethod.POST);
-            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO, valorOferta);
-            return ResponseEntity.ok().body(1);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
-    }
-
-    /**
-     * Método que devuelve el coste por hora de cada puesto
-     */
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CostePuestosDTO> getCostePuestos() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        log.info(LogConstants.LOG_GET_COSTEPUESTO, userLoggedIn, RequestMethod.GET);
-        CostePuestosDTO result = ejecucionesService.getCostePuestos();
-        return ResponseEntity.ok().body(result);
-    }
-
-    ///////////////////////////////////////Obtener y guardar estados de rentabilidad///////////////////////////////////
-
-    /**
-     * Método que devuelve los estados de rentabilidad de un proyecto
-     *
-     * @param idProyecto id del proyecto
-     */
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_EJECUCIONES, userLoggedIn, RequestMethod.GET);
-            EstadoRentabilidadDTO result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
-            return ResponseEntity.ok().body(result);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
-    }
-
-    /**
-     * Método que guarda los estados de rentabilidad de un proyecto
-     *
-     * @param estadoRentabilidadDTO estados de rentabilidad a guardar
-     */
-    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_UPDATE_ESTADOSRENTABILIDAD, userLoggedIn, RequestMethod.PUT);
-            rentabilidadService.saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(estadoRentabilidadDTO.getIdProyecto(),
-                    estadoRentabilidadDTO.getValorOferta(), estadoRentabilidadDTO.getRentabilidadInicial(),
-                    estadoRentabilidadDTO.getRentabilidadMinimaObjetivo());
-            return ResponseEntity.ok().body(1);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
-    }
-
-    ////////////////////////// DISTRIBUCION MENSUAL DE INGRESOS ///////////////////////
-
-    /**
-     * Método para la consulta de Rentabilidad - distribución de mensual de ingresos
-     **/
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<DistribucionRentabilidadDTO>> getAllDistribution(@RequestParam Date fechaInicio,
-                                                                                @RequestParam Date fechaFin,
-                                                                                @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                @RequestParam(required = false) List<Integer> idsUnit,
-                                                                                @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
-        return new ResponseEntity<>(results, HttpStatus.OK);
-    }
 
     /**
      * Metodo que devuelve el ModelAndView del Excel de la consulta de Rentabilidad - distribución de mensual de ingresos
@@ -355,55 +230,5 @@ public class RentabilidadController {
 
         List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
         return new ResponseEntity<>(results, HttpStatus.OK);
-    }
-
-    //////////////////////////////////// REST RENTABILIDAD ///////////////////////////////////////////////////////////////////
-
-    /**
-     * Rest que se lanza para volcar los datos de las IA's en las horas correspondientes del contenedor de rentabilidad.
-     * Ejemplo de petición sin idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01">...</a>
-     * Ejemplo de petición con idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=21,34,56">...</a>
-     */
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
-    public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
-                                        @RequestParam String fechaFinRango,
-                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException, IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
-        ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
-    }
-
-    /**
-     * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
-     */
-    @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
-    public void integrarIAsRentabilidadCron() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDADCRON, userLoggedIn, RequestMethod.GET);
-        ejecucionesService.integrarIAsRentabilidadCron();
-    }
-
-    /**
-     * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
-     */
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH)
-    public void actualizarRentabilidadProyectosPadre() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRE, userLoggedIn, RequestMethod.GET);
-        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
-    }
-
-    /**
-     * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
-     */
-    @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void actualizarRentabilidadProyectosPadreCron() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON, userLoggedIn, RequestMethod.GET);
-        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
     }
 }
