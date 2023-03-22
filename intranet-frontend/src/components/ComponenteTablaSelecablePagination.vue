@@ -17,8 +17,7 @@
         </v-row>
       </v-row>
       <v-data-table
-          id="tableSelecableLight"
-          v-if="!isDark"
+          :id="!isDark ? 'tableSelecableLight' : 'tableSelecableDark'"
           :headers="headers"
           :items="elements"
           :page.sync="pageOptions.page"
@@ -34,6 +33,7 @@
           :checkbox-color="'iconColor'"
           show-select
           return-object
+          :sort-by="itemKey"
           :single-select="selection"
           :server-items-length="totalItems"
           :option.sync="pageOptions"
@@ -81,7 +81,7 @@
 
 
       </v-data-table>
-      <v-data-table
+      <!-- <v-data-table
           id="tableSelecableDark"
           v-if="isDark"
           :headers="headers"
@@ -142,7 +142,7 @@
           <span class="text_light font-weight-bold">{{ item.idCliente }}</span>
         </template>
 
-      </v-data-table>
+      </v-data-table> -->
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">
