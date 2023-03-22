@@ -47,7 +47,8 @@
                         min="0"
                         class="text-field-class inputCode pl-0 mr-3"
                         @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
-                        @input="verificarProyecto(item, rows.indexOf(item))">
+                        @input="verificarProyecto(item, rows.indexOf(item))"
+                        @blur="verificarFechasCierreProyecto(item, rows.indexOf(item))">
             <template v-slot:append>
               <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))">
                 mdi-pencil
@@ -490,27 +491,25 @@ export default {
     verificarProyecto(item, index) {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        this.verificarFechasCierreProyecto(item)
         this.setProjectTextField(item, index)
-        
       }, 500)
     },
 
-    verificarFechasCierreProyecto(item) {
-      console.log('Entra',item)
+    verificarFechasCierreProyecto(item,index) {
+
       var currentDate = new Date()
       currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
       currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
       currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
-            
+      console.log(item, index)
       if((currentDate > item.fechaFin && item.fechaFin != null) || (currentDate > item.fechaGarantia && item.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
         this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
-        item = this.proyectoOriginal
-        console.log('Establecido original:',item)
+        item.idProyecto = 0
+        this.setProjectTextField(item, index)
       }
-      },
+    },
 
     proyectosSeleccionadosConActividad() {
       let proyectosSelected = []
@@ -663,6 +662,9 @@ export default {
                       1,
                       this.addDefaultDayTime(result.data.proyecto, false, true)
                   );
+                  item.fechaFin = result.data.proyecto.fechaFin
+                  item.fechaGarantia = result.data.proyecto.fechaGarantia
+                  console.log('fun:',item)
                 } else {
                   result.data.proyecto.idEstado = 2
                   item.idProyecto = this.idProyectoInput
@@ -684,8 +686,7 @@ export default {
       item.idProyecto = parseInt(item[0].idProyecto)
       item.fechaFin = item[0].fechaFin
       item.fechaGarantia = item[0].fechaGarantia
-
-      this.verificarFechasCierreProyecto(item)
+      
 
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
@@ -694,6 +695,8 @@ export default {
             this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
         );
 
+      console.log('selec:',item)
+      this.verificarFechasCierreProyecto(item[0])
       }
 
       /*else if(currentDate > item.fechaFin || currentDate > item.fechaGarantia){ //Comprueba que estuviese activo esta semana o la anterior
@@ -733,9 +736,11 @@ export default {
                       1,
                       this.addDefaultDayTime(result.data.proyecto, true, true)
                   );
+                  
                 } else {
                   result.data.proyecto.idEstado = 2
                   item.idProyecto = this.idProyectoInput
+                  
                 }
               }, (reason) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
