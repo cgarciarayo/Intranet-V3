@@ -1111,13 +1111,6 @@ status*/
   background-color: $backgroundDark3;
 }
 
-//Estilos v-tabs
-
-.v-tab{
-  color: $blue-primary !important;
-}
-
-
 // Estilos sweet alert
 
 .swal2-styled {
@@ -1158,16 +1151,46 @@ status*/
 .flecha_icon_light{
   color: $primaryColor !important;
 }
+
 // V-Tabs
 .active-tab{
-  background-color: white;
   border-radius: 10px;
   height: 35px !important;
   margin-top: 7px !important;
   font-weight: bold;
 }
+.v-tab {
+  color: $blue-primary !important;
+}
+.v-tab:before {
+  background-color: transparent !important;
+}
+.theme--light #consultas-fichajes .v-tabs-items .v-tabs .v-tab {
+  color:rgba(0, 0, 0, .6) !important;
+  max-width: none !important;
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 10px;
+  height: 35px !important;
+  .v-divider {
+    margin-left: 5px;
+  }
 
+}
 
+#consultas-fichajes .v-tabs-items .v-tabs .v-tabs-bar{
+  background-color: transparent !important;
+}
+
+#consultas-fichajes .v-tabs-items .v-tabs .active-tab {
+  margin-top: 0 !important;
+  border: 2px solid rgba(0, 0, 0, .4) !important;
+  height: 65px !important;
+  i {
+    color: rgba(0,0,0,.9) !important;
+  }
+}
+
+// Calendar
 #calendarLight{
   .calendar table.month th.month-title{
     color: black;
@@ -1471,13 +1494,6 @@ status*/
 .v-application .iconColor--text {
   color: #026FC1
 }
-
-//v-tabs
-.v-tab:before {
-  background-color: transparent !important;
-}
-
-
 
 
 //// PARTIALS
