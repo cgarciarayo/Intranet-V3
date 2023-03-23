@@ -61,7 +61,7 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
     CtContactos getContactoById(@Param("idContacto") Integer idContacto);
 
     @Query(value = "SELECT * FROM CT_CONTACTOS co " +
-            " WHERE CAST(co.idContacto as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% "
+            " WHERE CAST(co.idContacto as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC"
             , nativeQuery = true)
     Page<CtContactos> getContactos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 }
