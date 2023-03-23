@@ -47,22 +47,19 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
+        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
+        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
+                LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
+                LANGUAGE_FILE.getString("hTotal")};
+        String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
+
+        // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
-
         headerCellStyle.setFont(headerFont);
-
-
-       cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
-        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
-                LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
-                LANGUAGE_FILE.getString("hTotal")};
-        String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
-        // Vista de datos
-
 
         List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar
                 .get("contenido");
@@ -198,6 +195,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                 i++;
             }
         }
+        //Leyenda
         iRow++;
         headerRow = sheet.createRow(iRow);
         Cell cellCEstados = headerRow.createCell(0);
