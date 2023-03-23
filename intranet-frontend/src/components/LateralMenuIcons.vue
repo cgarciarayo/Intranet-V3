@@ -775,9 +775,10 @@
                 $t("menu.others.maintenance.company")
               }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'compromisos' }">
+      <!--COMENTADO PARA OCULTARLO-->
+      <!--<v-list-item link :to="{ name: 'compromisos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item>-->
       <v-list-item-group>
         <v-list-group style="color:white" sub-group no-action>
           <template v-slot:activator>
@@ -797,9 +798,10 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <v-list-item link :to="{ name: 'contactos' }">
+      <!--COMENTADO PARA OCULTAR-->
+      <!--<v-list-item link :to="{ name: 'contactos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>      
+      </v-list-item>-->   
       <v-list-item link :to="{ name: 'estadosOferta' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.offertStatus")
@@ -810,9 +812,10 @@
           $t("menu.others.maintenance.projectsStatus")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item :to="{ name: 'probabilidadesVenta' }">
+       <!--COMENTADO PARA OCULTAR-->
+      <!--<v-list-item link:to="{ name: 'probabilidadesVenta' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item>-->
       <v-list-item link :to="{ name: 'puestos' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.stalls")
