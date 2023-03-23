@@ -489,7 +489,7 @@ const messages = {
     lInvalidContactNumber: 'Número de contacto incorrecto',
     lVacationDaysExplanation: 'Días de vacaciones consumidos este año con respecto a la suma de todos los días de vacaciones de los que dispone el empleado',
     lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
-    lVacationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la solicitud',
+    lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength: 'Debe indicar un motivo para rechazar la solicitud o no superar los 50 caracteres',
     lVacationPeriod: 'Perodo de Vacaciones',
     lVacationPeriods: 'Periodos de Vacaciones',
     lVacationTotalDays: 'Días totales',
