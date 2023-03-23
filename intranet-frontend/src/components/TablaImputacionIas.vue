@@ -490,10 +490,7 @@ export default {
     verificarProyecto(item, index) {
 
         return new Promise((resolve, reject) => {
-          clearTimeout(this.timer)
-          this.timer = setTimeout(() => {
             this.setProjectTextField(item, index)
-          }, 200)
           resolve(this.verificarFechasCierreProyecto(item, index))
         })
 
@@ -510,6 +507,7 @@ export default {
       if((currentDate > item.fechaFin && item.fechaFin != null) || (currentDate > item.fechaGarantia && item.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
         this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
         item.idProyecto = 0
+        this.setProjectTextField(item,index)
       }
     },
 
