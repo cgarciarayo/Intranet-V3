@@ -203,7 +203,7 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left',class: "headerTableColor"},
+
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left',class: "headerTableColor"},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false,class: "headerTableColor"},
         { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'start', filterable: false,class: "headerTableColor"},

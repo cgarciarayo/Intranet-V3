@@ -26,7 +26,7 @@ public class IaImputacionesHoras implements Serializable {
     private Integer idImputacionProyecto;
 
     @Column(name = "fechaImputacion", nullable = false)
-    private java.sql.Date fechaImputacion;
+    private Date fechaImputacion;
 
     @Column(name = "horasImputadas", nullable = false)
     private Float horasImputadas;

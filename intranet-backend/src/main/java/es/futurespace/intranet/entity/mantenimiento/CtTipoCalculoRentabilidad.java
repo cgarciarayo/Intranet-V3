@@ -14,6 +14,10 @@ public class CtTipoCalculoRentabilidad {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idTipoCalculoRent;
 
+    @ManyToOne
+    @JoinColumn(name = "idPuesto")
+    private CtPuestos puesto;
+
     @Column(name = "descripcion", length = 45)
     private String descripcion;
 }

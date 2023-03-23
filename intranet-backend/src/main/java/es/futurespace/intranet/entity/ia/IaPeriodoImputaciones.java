@@ -27,10 +27,10 @@ public class IaPeriodoImputaciones implements Serializable {
     private Integer idCiaEmpleado;
 
     @Column(name = "fechaInicio", nullable = false)
-    private java.sql.Date fechaInicio;
+    private Date fechaInicio;
 
     @Column(name = "fechaFin", nullable = false)
-    private java.sql.Date fechaFin;
+    private Date fechaFin;
 
     @ManyToOne
     @JoinColumn(name = "idEstadoImputacion", referencedColumnName = "idEstadoImputacion", insertable = false, updatable = false)

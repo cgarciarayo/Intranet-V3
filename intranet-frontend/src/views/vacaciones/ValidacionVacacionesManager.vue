@@ -72,12 +72,6 @@ export default {
       },
       headers: [
         {
-          text: this.$t('lCodeRequest'),
-          value: 'solicitudesVacaciones.idSolicitudVacaciones',
-          align: 'left',
-          class: 'headerTableColor'
-        },
-        {
           text: this.$t('lDateRequest'),
           value: 'solicitudesVacaciones.fechaAlta',
           align: 'left',

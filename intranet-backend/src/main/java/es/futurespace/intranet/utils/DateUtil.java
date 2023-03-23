@@ -4,9 +4,12 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 
-import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Objects;
 
 public class DateUtil {
 
@@ -65,4 +68,20 @@ public class DateUtil {
         }
     }
 
+    public static LocalDate convertToLocalDate(Date dateToConvert) {
+        return new Date(dateToConvert.getTime()).toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+    }
+
+    public static Date convertToDate(LocalDate dateToConvert) {
+        return java.util.Date.from(dateToConvert.atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant());
+    }
+
+    public static boolean isSameMonth(Date firstDate, Date secondDate) {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy MMMM");
+        return Objects.equals(formatter.format(firstDate), formatter.format(secondDate));
+    }
 }

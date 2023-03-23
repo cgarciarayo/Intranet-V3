@@ -93,10 +93,7 @@ function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsPr
 function getEjecucionesByIdProyecto(idProyecto){
   return AXIOS({
     method: 'get',
-    url: '/api/rentabilidad/ejecucionesProyecto',
-    params: {
-      idProyecto:  idProyecto,
-    },
+    url: '/api/rentabilidad/' + idProyecto,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

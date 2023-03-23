@@ -9,20 +9,24 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 
 @Repository
 @Transactional
 public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacionesHoras, Integer> {
 
+    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 3 AND ih.imputacionProyecto.idProyecto = :idProyecto")
+    List<IaImputacionesHoras> obtenerHorasImputadasValidadas(@Param("idProyecto") Integer idProyecto);
+
     /**
      * Obtiene las horas imputadas de un empleado en un proyecto
-     * @param fechaInicio fecha de inicio
-     * @param fechaFin fecha de fin
+     *
+     * @param fechaInicio     fecha de inicio
+     * @param fechaFin        fecha de fin
      * @param idTipoActividad tipo de actividad
-     * @param idCiaEmpleado identificador de empleado
-     * @param idProyecto identificador de proyecto
+     * @param idCiaEmpleado   identificador de empleado
+     * @param idProyecto      identificador de proyecto
      * @return lista de imputaciones
      */
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
@@ -114,11 +118,12 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
 
     /**
      * Obtener las fechas de la imputacion de horas por un determinado criterio
-     * @param fechaInicio fecha de inicio
-     * @param fechaFin fecha de fin
+     *
+     * @param fechaInicio     fecha de inicio
+     * @param fechaFin        fecha de fin
      * @param idTipoActividad tipo de actividad
-     * @param idCiaEmpleado identificador de empleado
-     * @param idProyecto identificador de proyecto
+     * @param idCiaEmpleado   identificador de empleado
+     * @param idProyecto      identificador de proyecto
      * @return lista de fechas
      */
     @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
@@ -157,7 +162,8 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
 
     /**
      * Obtiene la lista de identificadores de empleados que han imputado en un proyecto
-     * @param idProyecto identificador de proyecto
+     *
+     * @param idProyecto           identificador de proyecto
      * @param idImputacionProyecto identificador de imputacion
      * @return lista de identificadores
      */
@@ -178,11 +184,12 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     /**
      * Obtener imputaciones de proyecto por fecha de inicio e id de proyecto
      * new: Este método obtiene las imputaciones de las IAs a proyectos posterior a la fecha de finalización del proyecto
-     * @param idsPadres ids proyecto padres
+     *
+     * @param idsPadres      ids proyecto padres
      * @param fechaInicioIAs fecha inicio
-     * @param inicioRango fecha inicio rango
-     * @param finRango fecha fin rango
-     * @param idsProyectos identificadores de proyecto
+     * @param inicioRango    fecha inicio rango
+     * @param finRango       fecha fin rango
+     * @param idsProyectos   identificadores de proyecto
      * @return lista de imputaciones
      */
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
@@ -205,10 +212,11 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * Obtener imputaciones de proyecto activo por fecha de inicio
      * Este método es el mismo que el superior solo que para este también se tienen en cuenta las imputaciones
      * a los proyectos finalizados
-     * @param idsPadres identificadores de proyecto padres
+     *
+     * @param idsPadres      identificadores de proyecto padres
      * @param fechaInicioIAs fecha de inicio IA
-     * @param inicioRango fecha de inicio rango
-     * @param finRango fecha de fin de rango
+     * @param inicioRango    fecha de inicio rango
+     * @param finRango       fecha de fin de rango
      * @return lista de imputaciones
      */
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
@@ -228,9 +236,9 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     /**
      * Consulta los empleados que han imputado en una fecha y un proyecto determinado
      *
-     * @param idProyecto identificador de proyecto
+     * @param idProyecto  identificador de proyecto
      * @param fechaInicio fecha de inicio
-     * @param fechaFin fecha de fin
+     * @param fechaFin    fecha de fin
      * @return lista de identificadores
      */
     @Query(value = "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idCiaEmpleado FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.proyecto.idProyecto = :idProyecto" +
