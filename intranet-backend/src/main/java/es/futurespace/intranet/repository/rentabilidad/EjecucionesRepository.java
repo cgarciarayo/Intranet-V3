@@ -26,6 +26,15 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     List<RtEjecuciones> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
     /**
+     * Método para obtener la lista de ejecuciones de un proyecto
+     *
+     * @param idProyecto el id del proyecto
+     * @return la lista con las ejecuciones para ese proyecto
+     */
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto ")
+    <T> List<T> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto, Class<T> type);
+
+    /**
      * Método para obtener las ejecuciones de un proyecto para unos determinados tipos de rentabilidad
      *
      * @param idProyecto           el id del proyecto

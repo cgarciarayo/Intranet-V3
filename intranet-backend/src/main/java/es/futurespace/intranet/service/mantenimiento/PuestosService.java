@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -54,6 +55,8 @@ public interface PuestosService {
      * @throws IntranetException en el caso de que no pueda recuperarse el listado de puestos activos
      */
     List<CtPuestos> getAllPuestosActivos() throws IntranetException;
+
+    CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio);
 
     CtPuestos activarPuestos(CtPuestos puesto) throws IntranetException;
 

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.dto.ia;
 
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
+import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
@@ -17,6 +18,8 @@ public class IaImputacionesProyectosDTO {
     private CtTiposActividad actividad;
 
     private CtEstadosImputaciones estadoImputacion;
+
+    private IaPeriodoImputaciones periodoImputacion;
 
     private List<Float> horas;
 }

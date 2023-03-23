@@ -122,8 +122,9 @@ export default {
 
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' ,class: "headerTableColor"},
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
-        { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lManager'), value: 'manager', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false ,class: "headerTableColor"},
+        { text: this.$t('lEmployeeJoiningDate'), value: 'fechaAltaCia', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
         { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%',class: "headerTableColor" },
         { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor" }
       ],

@@ -779,57 +779,6 @@
           </template>
         </template>
 
-        <!------------- slots para rentabilidad ------------------->
-        <template #[`item.valorOferta`]="{ item }">
-          <v-text-field
-              v-model="item.valorOferta"
-              placeholder="Cantidad"
-              :rules="[rules.validations.required]"
-              type="number"
-              append-icon="mdi-currency-eur"
-              @change="actualizarEstados(item)"
-              :disabled="disabledRentInicalyValorOferta || isOnlyRT"
-          ></v-text-field>
-        </template>
-        <template #[`item.rentabilidadMinimaObjetivo`]="{ item }">
-          <v-text-field
-              v-model="item.rentabilidadMinimaObjetivo"
-              placeholder="Porcentaje"
-              :rules="[rules.validations.required]"
-              type="number"
-              append-icon="mdi-percent-outline"
-              @change="actualizarEstados(item)"
-              :disabled="disabledRentMinObj || isOnlyRT"
-          ></v-text-field>
-        </template>
-        <template #[`item.rentabilidadActualFinal`]="{ item }">
-          <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
-            {{ ' %' }}
-          </p>
-          <p v-else-if="(item.rentabilidadActualFinal >= (item.rentabilidadInicial
-                  - (item.rentabilidadInicial*0.1)))" class="display-1 green--text">
-            {{ item.rentabilidadActualFinal + ' %' }}
-          </p>
-          <p v-else-if="(item.rentabilidadActualFinal <= (item.rentabilidadInicial
-                  - (item.rentabilidadInicial*0.2)))" class="display-1 red--text">
-            {{ item.rentabilidadActualFinal + ' %' }}
-          </p>
-          <p v-else-if="(item.rentabilidadActualFinal < (item.rentabilidadInicial
-                  - (item.rentabilidadInicial*0.1)))" class="display-1 yellow--text">
-            {{ item.rentabilidadActualFinal + ' %' }}
-          </p>
-        </template>
-        <template #[`item.rentabilidadInicial`]="{ item }">
-          <v-text-field
-              v-model="item.rentabilidadInicial"
-              placeholder="Porcentaje"
-              :rules="[rules.validations.required]"
-              type="number"
-              append-icon="mdi-percent-outline"
-              @change="actualizarEstados(item)"
-              :disabled="disabledRentInicalyValorOferta"
-          ></v-text-field>
-        </template>
         <template #[`item.oferta`]="{ item }">
           <v-icon v-if="item.oferta" color="green">{{ item.oferta }} mdi-checkbox-marked-circle</v-icon>
           <v-icon v-else color="orange">mdi-minus-circle</v-icon>
@@ -925,261 +874,8 @@
             </td>
           </tr>
         </template>
-
-        <!-- Datos de ejecución -->
-        <template v-else-if="flagRentabilidadProyectoDatosEjecucion" #body="{ items, headers }">
-          <tbody>
-          <tr v-for="(item,idx) in items" :key="idx">
-            <td v-for="(header,key) in headers" :key="key">
-              <div v-if="header.value === 'name'"
-                   style="width: 300px !important;">
-                <v-row>
-                  <v-icon color="iconColor">{{ getIcon(idx) }}</v-icon>
-                  <p class="mt-4 ml-2" style="font-weight: bold">{{ item.name }}</p>
-                </v-row>
-              </div>
-              <!-- Grado de avance -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                     && parseFloat(calculoTotalGradoAvance) > 100" style="color:red;">
-                {{ calculoTotalGradoAvance ? calculoTotalGradoAvance : null + '%' }}
-              </div>
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                      && calculoTotalGradoAvance !== null" style="color:green;">
-                {{ calculoTotalGradoAvance ? calculoTotalGradoAvance : null + '%' }}
-              </div>
-              <v-text-field
-                  v-else-if="header.value !== 'totalProyecto' && item.name===$t('lDegreeOfProgress')"
-                  type="number"
-                  v-model="rentabilidadProyecto.gradoAvance[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  suffix="%"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
-              ></v-text-field>
-              <!-- Distribución de ingresos -->
-              <div class="center"
-                   v-else-if="item.name===$t('lIncomeDistribution') && parseFloat(distribucionIngresos[key]) >= 0"
-                   style="color:green">
-                {{ distribucionIngresos[key] !== null ? distribucionIngresos[key] + "€" : null }}
-              </div>
-              <div class="center"
-                   v-else-if="item.name===$t('lIncomeDistribution') && parseFloat(distribucionIngresos[key]) < 0"
-                   style="color:red">
-                {{ distribucionIngresos[key] !== null ? distribucionIngresos[key] + "€" : null }}
-              </div>
-              <!-- Total Horas -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lTotalHours')">
-                {{
-                  costeTotalProyectoHorasTotales !== 0 ? costeTotalProyectoHorasTotales.toString().replace(".", ",") : null
-                }}
-              </div>
-
-              <div class="center" v-else-if="item.name===$t('lTotalHours')">
-                {{
-                  horasTotales[key - 1] !== undefined ? horasTotales[key - 1].toString().replace(".", ",") : horasTotales[key - 1]
-                }}
-              </div>
-              <!-- Horas Otros -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursOthers')">
-                {{ calculoTotalHorasOtros ? calculoTotalHorasOtros : null }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursOthers') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasOtros[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <div class="center" v-else-if="item.name===$t('lHoursOthers')">{{ distribucionIngresos[key] }}</div>
-              <!-- Horas PL -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursProjectLeader')">
-                {{ horasPL }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursProjectLeader') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasPl[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Designer -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDesigner')">
-                {{ horasDesigner }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursDesigner') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasDesigner[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Developer -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDeveloper')">
-                {{ horasDeveloper }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursDeveloper') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasDeveloper[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Becario -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursScholar')">
-                {{ horasBecario }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursScholar') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasBecario[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Analista Inteligencia -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalyst')">
-                {{ horasAnalistaInteligencia }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name === $t('lHoursIntelligenceAnalyst') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasAnalistaInteligencia[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Analista Junior Inteligencia -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalystJunior')">
-                {{ horasAnalistaJuniorInteligencia }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursIntelligenceAnalystJunior') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasAnalistaJuniorInteligencia[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Analista Datos -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalyst')">
-                {{ horasAnalistaDatos }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursDataAnalyst') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasAnalistaDatos[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Horas Analista Datos Junior -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalystJunior')">
-                {{ horasAnalistaDatosJunior }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name ===$t('lHoursDataAnalystJunior') && header.value !== 'totalProyecto'"
-                  type="number"
-                  v-model="rentabilidadProyecto.horasAnalistaDatosJunior[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
-              ></v-text-field>
-              <!-- Otros Costes -->
-              <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lOtherCosts')">
-                {{ otrosCostesTotal !== null ? otrosCostesTotal + "€" : null }}
-              </div>
-              <v-text-field
-                  v-else-if="item.name === $t('lOtherCosts')"
-                  type="number"
-                  v-model="rentabilidadProyecto.otrosCostes[fechasRentabilidadProyecto[key-1]]"
-                  class="v-text-field-table"
-                  suffix="€"
-                  @change="actualizarDatosEjecucion"
-                  :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
-              ></v-text-field>
-              <!-- Costes Total -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name === $t('lTotalCosts') && costeTotalProyectoCosteTotal >=0"
-                   style="color:green">
-                {{
-                  costeTotalProyectoCosteTotal === 0 ? null :
-                      costeTotalProyectoCosteTotal.toFixed(2).toString().replace(".", ",") + "€"
-                }}
-              </div>
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name === $t('lTotalCosts') && costeTotalProyectoCosteTotal < 0"
-                   style="color:red">
-                {{
-                  costeTotalProyectoCosteTotal === 0 ? null :
-                      costeTotalProyectoCosteTotal.toFixed(2).toString().replace(".", ",") + "€"
-                }}
-              </div>
-              <div class="center" v-else-if="item.name === $t('lTotalCosts')">
-                {{
-                  costeTotal[key - 1] === 0 ? null :
-                      costeTotal[key - 1].toFixed(2).toString().replace(".", ",") + "€"
-                }}
-              </div>
-              <!-- Margen Bruto -->
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin') && costeTotalProyectoMargenBruto >= 0"
-                   style="color:green">
-                {{
-                  costeTotalProyectoMargenBruto === 0 ? '0' :
-                      costeTotalProyectoMargenBruto.toFixed(2).toString().replace(".", ",") + "€"
-                }}
-              </div>
-              <div class="center"
-                   v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin') && costeTotalProyectoMargenBruto < 0"
-                   style="color:red">
-                {{
-                  costeTotalProyectoMargenBruto === 0 ? '0' :
-                      costeTotalProyectoMargenBruto.toFixed(2).toString().replace(".", ",") + "€"
-                }}
-              </div>
-              <div class="center" v-else-if="item.name === $t('lGrossMargin')">
-                {{ margenBruto[key] === 0 ? '0' : margenBruto[key].toFixed(2).toString().replace(".", ",") + "€" }}
-              </div>
-              <!-- Rentabilidad -->
-              <div class="center"
-                   v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto' && parseFloat(costeTotalProyectoMargenBruto)/parseFloat(distribucionIngresos[key]) >= 0"
-                   style="color:green">
-                {{
-                  !isFinite(parseFloat(costeTotalProyectoMargenBruto) / parseFloat(distribucionIngresos[key])) ?
-                      null : ((parseFloat(costeTotalProyectoMargenBruto) / parseFloat(distribucionIngresos[key])) * 100).toFixed(2).toString().replace(".", ",") + " %"
-                }}
-              </div>
-              <div class="center"
-                   v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto' && parseFloat(costeTotalProyectoMargenBruto)/parseFloat(distribucionIngresos[key]) < 0"
-                   style="color:red">
-                {{
-                  !isFinite(parseFloat(costeTotalProyectoMargenBruto) / parseFloat(distribucionIngresos[key])) ?
-                      null : ((parseFloat(costeTotalProyectoMargenBruto) / parseFloat(distribucionIngresos[key])) * 100).toFixed(2).toString().replace(".", ",") + " %"
-                }}
-              </div>
-              <div class="center" v-else-if="item.name === $t('lRentability')">
-                {{
-                  !isFinite(parseFloat(margenBruto[key]) / parseFloat(distribucionIngresos[key])) ?
-                      null : ((parseFloat(margenBruto[key]) / parseFloat(distribucionIngresos[key])) * 100).toFixed(2).toString().replace(".", ",") + " %"
-                }}
-              </div>
-
-              <div v-else>{{ item[header.value] }}</div>
-            </td>
-          </tr>
-          </tbody>
-        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
-        <!-- TODO -->
+
         <template #[`item.empleadoTAM`]="{item}">
           <tooltip-tabla v-if="item.empleadoTAM!=null"
                          :tooltipText="item.empleadoTAM.idCiaEmpleado + ' - ' +item.empleadoTAM.nombre + ' ' +item.empleadoTAM.primerApellido + ' ' +item.empleadoTAM.segundoApellido"
@@ -1628,40 +1324,7 @@ export default {
     // establecido un formato a la hora de enviar estos datos del empleado.
     flagValidacionIaRtVal: {type: Boolean},
     flagEmployeeWithoutIa: {type: Boolean},
-    // Rentabilidad de un proyecto
     noPaginacion: {type: Boolean, default: false},
-    disabledRentInicalyValorOferta: {type: Boolean},
-    disabledRentMinObj: {type: Boolean},
-    otrosCostesDisabled: {type: Boolean},
-    // Estados de rentabilidad
-    flagRentabilidadProyectoEstados: {type: Boolean},
-    estadosOfertaProyecto: {type: Object},
-    IdEstadoProyecto: {type: Number},
-    estadoProyectoDesplegable: {type: Object},
-    userLoggedInIdCia: {type: Number},
-    roles: {type: Array},
-    // Datos de ejecución
-    flagRentabilidadProyectoDatosEjecucion: {type: Boolean, default: false},
-    rentabilidadProyecto: {type: Object},
-    fechasRentabilidadProyecto: {type: Array},
-    calculoTotalGradoAvance: {type: String},
-    calculoTotalHorasOtros: {type: String},
-    otrosCostesTotal: {type: String},
-    horasTotales: {type: Array},
-    costeTotal: {type: Array},
-    margenBruto: {type: Array},
-    distribucionIngresos: {type: Array},
-    costeTotalProyectoCosteTotal: {type: Number},
-    costeTotalProyectoMargenBruto: {type: Number},
-    costeTotalProyectoHorasTotales: {type: Number},
-    horasPL: {type: String},
-    horasDesigner: {type: String},
-    horasDeveloper: {type: String},
-    horasBecario: {type: String},
-    horasAnalistaInteligencia: {type: String},
-    horasAnalistaJuniorInteligencia: {type: String},
-    horasAnalistaDatos: {type: String},
-    horasAnalistaDatosJunior: {type: String},
     // Validación IAs
     obj: {type: Array},
     infoActividad: {type: Boolean, default: false}
@@ -1716,7 +1379,6 @@ export default {
       ],
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol: 1},
-        {label: this.$t('lRoleAdminIQA'), idRol: 2},
         {label: this.$t('lRoleComunicacion'), idRol: 3},
         {label: this.$t('lRoleDirector'), idRol: 4},
         {label: this.$t('lRoleJefeProyecto'), idRol: 5},
@@ -1923,8 +1585,6 @@ export default {
       let year = fecha.getFullYear()
       let month = null;
       let day = fecha.getDate()
-
-
       switch (numMonth) {
         case 0:
           month = "Ene";
@@ -1963,9 +1623,7 @@ export default {
           month = "Dic";
           break;
       }
-
       fecha = day + ' de ' + month + ' ' + year
-
       return fecha
     },
     formatDateFechaAlta(date) {
@@ -2024,10 +1682,6 @@ export default {
     confirmarVerSolape(item) {
       this.callShowSolape(item)
     },
-    actualizarDatosEjecucion() {
-      let datos = this.rentabilidadProyecto
-      this.$emit('actualizarDatosEjecucion', datos)
-    },
     actualizarEstados(item) {
       this.$emit('actualizarEstados', item)
     },
@@ -2067,9 +1721,7 @@ export default {
       return function (date) {
         return (date < currentDate || (this.userLoggedInIdCia !== this.estadoProyectoDesplegable.idCiaRT
             && !this.roles.includes("ROLE_ADMIN")) || !editable)
-
       };
-
     },
     isDatePast2Months: function () {
       let today = new Date();
@@ -2105,11 +1757,6 @@ export default {
           !this.rolesEmployee.includes("ROLE_DIRECTOR");
     } else {
       this.isOnlyRT = false
-    }
-
-    //En el caso de que no haya paginación para la tabla de ejecuciones de rentabilidad
-    if (this.flagRentabilidadProyectoDatosEjecucion) {
-      this.itemsPerPage = this.elements.length
     }
   },
   created() {

@@ -388,6 +388,7 @@
                             :min="proyectoDTO.proyecto.fechaFin"
                             @input="fechaGarantiaDialog = false"
                             width="300"
+                            first-day-of-week="1"
                         ></v-date-picker>
                       </v-menu>
                     </v-col>
@@ -866,7 +867,7 @@
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
-                  :estadoProyecto="proyectoDTO"
+                  :proyecto="proyectoDTO"
                   @addPresupuesto="addPresupuesto"
               />
             </v-tab-item>

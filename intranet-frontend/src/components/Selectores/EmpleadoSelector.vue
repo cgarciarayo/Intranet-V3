@@ -330,16 +330,19 @@ export default {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             } else {
+
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
             }
 
-            this.loadingData = false
+            this.loadingData = true
+          
           })
           .catch((error) => {
+            this.loadingData=false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), true, true)
           })
     },
 

@@ -1,25 +1,38 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.ProyectoRentabilidadDTO;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 
-import java.math.BigDecimal;
-import java.sql.Date;
 import java.util.List;
 
 
 public interface RentabilidadService {
 
-    void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException;
+    ProyectoRentabilidadDTO obtenerRentabilidad(Integer idProyecto) throws IntranetException;
 
-    void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
-                                                                 Double rentabilidadInicial,
-                                                                 Double rentabilidadMinimaObjetivo) throws IntranetException;
+    ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto);
 
-    BigDecimal ingresosMenosGastos(Integer idProyecto) throws IntranetException;
+    ProyectoRentabilidadDTO generarDTORentabilidad(RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ejecuciones);
 
-    void getProyectosHijosToUpdateProyectoPadre() throws IntranetException;
+    ProyectoRentabilidadDTO actualizarRentabilidad(Integer idProyecto, ProyectoRentabilidadDTO rentabilidad) throws IntranetException;
 
-    void deleteEjecution(List<Date> meses, Integer idProyecto) throws IntranetException;
+    List<RtEjecuciones> generarEjecucionesVacias(Integer idProyecto) throws IntranetException;
 
+    ProyectoRentabilidadDTO calcularRentabilidad(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> calcularDistribucionIngresos(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> obtenerHorasImputadasPorPuesto(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> calcularTotalHoras(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> calcularCosteTotal(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> calcularMargenBruto(Integer idProyecto) throws IntranetException;
+
+    List<RtEjecuciones> calcularRentabilidadMes(Integer idProyecto) throws IntranetException;
+
+    RtEstadosRentabilidad calcularRentabilidadTotal(Integer idProyecto);
 }

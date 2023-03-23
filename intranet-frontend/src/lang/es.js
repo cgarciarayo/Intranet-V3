@@ -275,6 +275,7 @@ const messages = {
     lOnlySaving: 'Guardando...',
     lOnlyLoading: 'Cargando...',
     lLoading: 'Cargando... Por favor, espere',
+    lNotAvailable: 'No hay datos disponibles',
     lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
     lDataError: 'No hay datos para exportar',
     lManager: 'Mánager',
@@ -405,7 +406,6 @@ const messages = {
     lRequestHolidays: 'Solicitud de vacaciones',
     lRequestProcessing: 'Procesando respuesta',
     lRoleAdmin: 'Administrador',
-    lRoleAdminIQA: 'Administrador de IQA',
     lRoleComunicacion: 'Comunicación',
     lRoleDirector: 'Director',
     lRoleJefeProyecto: 'Jefe de Proyecto',
@@ -488,7 +488,7 @@ const messages = {
     lInvalidContactNumber: 'Número de contacto incorrecto',
     lVacationDaysExplanation: 'Días de vacaciones consumidos este año con respecto a la suma de todos los días de vacaciones de los que dispone el empleado',
     lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
-    lVacationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la solicitud',
+    lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength: 'Debe indicar un motivo para rechazar la solicitud o no superar los 50 caracteres',
     lVacationPeriod: 'Perodo de Vacaciones',
     lVacationPeriods: 'Periodos de Vacaciones',
     lVacationTotalDays: 'Días totales',
@@ -1211,7 +1211,7 @@ const messages = {
     e1106: 'El campo "tipo de actividad" es obligatorio',
     e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
     e1111: 'El periodo de validación ha finalizado.',
-    e1112: 'No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía.',
+    e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
@@ -1470,7 +1470,8 @@ const messages = {
 
 
     //Error genérico
-    e9999: 'Ha habido un error',
+    eundefined: 'Se ha producido un error',
+    e9999: 'Se ha producido un error',
 }
 
 export default messages

@@ -96,8 +96,7 @@ export default {
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-      // Dialog of empleadoSelector
-      dialogEmpleadoSelector: false,
+
       //Employees selected
       selectedEmpleados: [],
       empleadoSeleccionado: null,
@@ -187,10 +186,7 @@ export default {
       }
 
     },
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-      this.empleadosFichajesMap = []
-    },
+
    confirmExport(){
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
@@ -335,37 +331,4 @@ export default {
   padding-left: 20px;
 }
 
-/*Animation of loading excel*/
-@-moz-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
 </style>
