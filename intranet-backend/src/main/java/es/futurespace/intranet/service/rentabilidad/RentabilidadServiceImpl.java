@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -107,18 +108,18 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO generarDTORentabilidad(RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ejecuciones) {
-        // definir el parseo para las fechas
-        SimpleDateFormat simpleformat = new SimpleDateFormat("yyyy MMMM");
         // obtener las ejecuciones y transformarlas en DTOs
-        Map<String, List<ProyectoEjecucionDTO>> ejecucionesDTO = ejecuciones.stream()
+        Map<Date, List<ProyectoEjecucionDTO>> ejecucionesDTO = ejecuciones.stream()
+                .filter(ej -> ej.getTipoCalculoRentabilidad().getPrioridad() != null)
                 .map(ej -> {
+                    boolean isEditable = ej.getTipoCalculoRentabilidad().getEditable() != null && ej.getTipoCalculoRentabilidad().getEditable() && ej.getMes().getTime() > new Date().getTime();
                     ProyectoEjecucionDTO ejecucion = new ProyectoEjecucionDTO();
                     ejecucion.setIdEjecucion(ej.getIdEjecucion());
                     ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
                     ejecucion.setDescripcion(ej.getTipoCalculoRentabilidad().getDescripcion());
                     ejecucion.setValor(ej.getValor());
-                    ejecucion.setEditable(ej.getEditable());
-                    ejecucion.setMes(simpleformat.format(ej.getMes()));
+                    ejecucion.setEditable(isEditable);
+                    ejecucion.setMes(new java.util.Date(ej.getMes().getTime()));
                     return ejecucion;
                 })
                 .collect(Collectors.groupingBy(ProyectoEjecucionDTO::getMes));
@@ -150,8 +151,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
         // obtener ejecuciones guardadas en BBDD
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-        // guardar ejecuciones editables que vienen de front
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy MMMM");
         // actualizar ejecuciones
         List<RtEjecuciones> ejecucionesActualizadas = rentabilidad.getEjecuciones()
                 .values()
@@ -160,32 +159,25 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         .stream()
                         .filter(ProyectoEjecucionDTO::isEditable)
                         .map(ej -> {
-                            try {
-                                Date mes = formatter.parse(ej.getMes());
-                                Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
-                                        .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
-                                        .findFirst();
+                            Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
+                                    .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
+                                    .findFirst();
 
-                                RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
-                                if (!rtEjecucionesOpt.isPresent()) {
-                                    ejecucion.setIdProyecto(idProyecto);
-                                    ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
-                                    ejecucion.setMes(new java.sql.Date(mes.getTime()));
-                                    ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
-                                    ejecucion.setEditable(false);
-                                } else {
-                                    ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
-                                }
-
-                                ejecucion.setValor(ej.getValor());
-                                return ejecucion;
-                            } catch (ParseException e) {
-                                log.error("Error al parsear mes a Date", e);
+                            RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
+                            if (!rtEjecucionesOpt.isPresent()) {
+                                ejecucion.setIdProyecto(idProyecto);
+                                ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
+                                ejecucion.setMes(new java.sql.Date(ej.getMes().getTime()));
+                                ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
+                                ejecucion.setEditable(false);
+                            } else {
+                                ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                             }
 
-                            return null;
+                            DecimalFormat df = new DecimalFormat("0.00");
+                            ejecucion.setValor(Double.valueOf(df.format(ej.getValor())));
+                            return ejecucion;
                         })
-                        .filter(Objects::nonNull)
                         .collect(Collectors.toList())
                 )
                 .flatMap(Collection::stream)
@@ -220,8 +212,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
-        LocalDate fechaInicio = DateUtil.convertToLocalDate(proyecto.getFechaInicio()).withDayOfMonth(1);
-        LocalDate fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(proyecto.getFechaGarantia()).withDayOfMonth(1) : DateUtil.convertToLocalDate(proyecto.getFechaFin()).withDayOfMonth(1);
+        LocalDate fechaInicio = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1);
+        LocalDate fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
         long meses = ChronoUnit.MONTHS.between(fechaInicio, fechaFin);
 
         for (int i = 0; i <= meses; i++) {
@@ -325,11 +317,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         // por cada imputación
         List<ImputacionHorasDTO> imputacionesHoras = new ArrayList<>();
         for (IaImputacionesHoras imputacion : imputaciones) {
-            // TODO: No se encuentra empleado para inferir el tipo cálculo rentabilidad
             // obtener empleado que ha realizado la imputación
             Integer idCiaEmpleado = imputacion.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado();
-            EmEmpleados imputador = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             // obtener puesto del empleado cuando realizó la imputación
             Integer idCategoriaActual = empleadosRepository.findTipoCategoria(idCiaEmpleado);
             Integer idCategoria = empleadosRepository.findTipoCategoriaHistorico(idCiaEmpleado, idCategoriaActual, imputacion.getFechaImputacion());
@@ -387,38 +376,46 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-
-        List<RtEjecuciones> ejecucionesActualizadas = tipoCalculoRentabilidadRepository.findAll()
+        // obtener tipos de rentabilidad
+        List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone()
                 .stream()
                 .filter(tipo -> tipo.getPuesto() != null)
-                .map(tipoRentabilidad -> ejecuciones
-                        .stream()
-                        .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), tipoRentabilidad.getIdTipoCalculoRent()))
-                        .collect(Collectors.groupingBy(RtEjecuciones::getMes, Collectors.summingDouble(RtEjecuciones::getValor)))
-                        .entrySet()
-                        .stream()
-                        .map(entry -> {
-                            Optional<RtEjecuciones> ejecucionAntiguaOpt = ejecuciones.stream()
-                                    .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 3))
-                                    .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
-                                    .findFirst();
+                .collect(Collectors.toList());
 
-                            RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                            if (!ejecucionAntiguaOpt.isPresent()) {
-                                ejecucion.setIdProyecto(idProyecto);
-                                ejecucion.setIdTipoCalculoRentabilidad(3);
-                                ejecucion.setMes(entry.getKey());
-                                ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
-                                ejecucion.setEditable(false);
-                            } else {
-                                ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
-                            }
-                            ejecucion.setValor(entry.getValue());
-                            return ejecucion;
-                        })
-                        .collect(Collectors.toList())
-                )
-                .flatMap(Collection::stream)
+        List<RtEjecuciones> ejecucionesActualizadas = ejecuciones.stream()
+                .collect(Collectors.groupingBy(RtEjecuciones::getMes))
+                .entrySet()
+                .stream()
+                .map(entry -> {
+                    Optional<RtEjecuciones> ejecucionAntiguaOpt = ejecuciones.stream()
+                            .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 3))
+                            .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
+                            .findFirst();
+
+                    double horas = tiposRentabilidad
+                            .stream()
+                            .mapToDouble(tipo -> entry.getValue()
+                                    .stream()
+                                    .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), tipo.getIdTipoCalculoRent()))
+                                    .mapToDouble(RtEjecuciones::getValor)
+                                    .reduce(0, Double::sum))
+                            .reduce(0, Double::sum);
+
+                    RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
+                    if (!ejecucionAntiguaOpt.isPresent()) {
+                        ejecucion.setIdProyecto(idProyecto);
+                        ejecucion.setIdTipoCalculoRentabilidad(3);
+                        ejecucion.setMes(entry.getKey());
+                        ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
+                        ejecucion.setEditable(false);
+                    } else {
+                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                    }
+
+                    ejecucion.setValor(horas);
+
+                    return ejecucion;
+                })
                 .collect(Collectors.toList());
 
         return ejecucionesRepository.saveAll(ejecucionesActualizadas);
@@ -433,6 +430,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.INVALID_ID_PROJECT));
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
+        // obtener tipos de rentabilidad
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone()
                 .stream()
                 .filter(tipo -> tipo.getPuesto() != null)
@@ -548,6 +546,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .filter(x -> DateUtil.isSameMonth(x.getMes(), ej.getMes()))
                             .findFirst();
 
+                    Optional<RtEjecuciones> ejecucionMargenBruto = ejecuciones.stream()
+                            .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 10))
+                            .filter(x -> DateUtil.isSameMonth(x.getMes(), ej.getMes()))
+                            .findFirst();
+
                     Optional<RtEjecuciones> ejecucionDistribucionIngresos = ejecuciones.stream()
                             .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 2))
                             .filter(x -> DateUtil.isSameMonth(x.getMes(), ej.getMes()))
@@ -564,8 +567,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
-                    double ingresos = ejecucionDistribucionIngresos.isPresent() ? ejecucionDistribucionIngresos.get().getValor() : 0;
-                    ejecucion.setValor(ingresos > 0 ? 100 * ej.getValor() / ejecucionDistribucionIngresos.get().getValor() : 0);
+                    double margenBruto = ejecucionMargenBruto.isPresent() ? ejecucionMargenBruto.get().getValor() : 0;
+                    double distribucionIngresos = ejecucionDistribucionIngresos.isPresent() ? ejecucionDistribucionIngresos.get().getValor() : 0;
+                    ejecucion.setValor(distribucionIngresos > 0 ? 100 * margenBruto / distribucionIngresos : 0);
                     return ejecucion;
                 })
                 .collect(Collectors.toList());

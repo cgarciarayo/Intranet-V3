@@ -69,7 +69,7 @@ public class DateUtil {
     }
 
     public static LocalDate convertToLocalDate(Date dateToConvert) {
-        return new Date(dateToConvert.getTime()).toInstant()
+        return new java.util.Date(dateToConvert.getTime()).toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate();
     }
