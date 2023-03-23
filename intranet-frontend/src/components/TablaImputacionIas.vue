@@ -657,19 +657,15 @@ export default {
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
-                    this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
-                    this.rows.splice(
-                        this.rows.indexOf(item),
-                        1,
-                        this.addDefaultDayTime({...this.proyectoOriginal}, false, true)
-                    );
+                    this.verificarProyecto(item) // Volvemos a verificar el proyecto al cargar el 0
                   }
-
-                  this.rows.splice(
+                  else {
+                    this.rows.splice(
                       this.rows.indexOf(item),
                       1,
                       this.addDefaultDayTime(result.data.proyecto, false, true)
                   );
+                }
                   
                   
                 } else {
