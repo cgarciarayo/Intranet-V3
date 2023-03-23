@@ -21,18 +21,14 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -165,7 +161,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         .filter(ProyectoEjecucionDTO::isEditable)
                         .map(ej -> {
                             try {
-                                Date mes = DateUtil.convertToDate(DateUtil.convertToLocalDate(formatter.parse(ej.getMes())).withDayOfMonth(1));
+                                Date mes = formatter.parse(ej.getMes());
                                 Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
                                         .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
                                         .findFirst();
@@ -174,7 +170,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 if (!rtEjecucionesOpt.isPresent()) {
                                     ejecucion.setIdProyecto(idProyecto);
                                     ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
-                                    ejecucion.setMes(mes);
+                                    ejecucion.setMes(new java.sql.Date(mes.getTime()));
                                     ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                                     ejecucion.setEditable(false);
                                 } else {
@@ -343,7 +339,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     .orElse(tipoCalculoRentabilidadRepository.findById(4)
                             .orElseThrow(() -> new IntranetException(ErroresEnum.RENTABILITY_CALCULATION_TYPE_NOT_FOUND)));
             // obtengo el mes al que pertenece
-            Date mes = DateUtil.convertToDate(DateUtil.convertToLocalDate(imputacion.getFechaImputacion()).withDayOfMonth(1));
+            Date mes = DateUtil.convertToDate(DateUtil.convertToLocalDate(new java.sql.Date(imputacion.getFechaImputacion().getTime())).withDayOfMonth(1));
 
             ImputacionHorasDTO imputacionHoras = new ImputacionHorasDTO();
             imputacionHoras.setIdTipoCalculoRentabilidad(tipoRentabilidad.getIdTipoCalculoRent());
@@ -368,7 +364,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             if (!ejecucionAntiguaOpt.isPresent()) {
                                 ejecucion.setIdProyecto(idProyecto);
                                 ejecucion.setIdTipoCalculoRentabilidad(tipoRentabilidad.getKey());
-                                ejecucion.setMes(mes.getKey());
+                                ejecucion.setMes(new java.sql.Date(mes.getKey().getTime()));
                                 ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                                 ejecucion.setValor(mes.getValue());
                                 ejecucion.setEditable(false);
@@ -437,54 +433,61 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.INVALID_ID_PROJECT));
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-
-        List<RtEjecuciones> ejecucionesActualizadas = tipoCalculoRentabilidadRepository.findAllExceptNone()
+        List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone()
                 .stream()
                 .filter(tipo -> tipo.getPuesto() != null)
-                .map(tipoRentabilidad -> ejecuciones
-                        .stream()
-                        .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), tipoRentabilidad.getIdTipoCalculoRent()))
-                        .collect(Collectors.groupingBy(RtEjecuciones::getMes, Collectors.summingDouble(RtEjecuciones::getValor)))
-                        .entrySet()
-                        .stream()
-                        .map(entry -> {
-                            Optional<RtEjecuciones> ejecucionAntiguaOpt = ejecuciones.stream()
-                                    .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 9))
-                                    .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
-                                    .findFirst();
-                            Optional<RtEjecuciones> ejecucionOtrosCostes = ejecuciones.stream()
-                                    .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 8))
-                                    .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
-                                    .findFirst();
-                            // obtener el coste/hora del puesto cuando se inició el proyecto
-                            CtPuestos puesto = puestosService.obtenerPuestoAplicableAProyecto(tipoRentabilidad.getPuesto().getIdPuesto(), proyecto.getFechaInicio());
+                .collect(Collectors.toList());
 
-                            RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                            if (!ejecucionAntiguaOpt.isPresent()) {
-                                ejecucion.setIdProyecto(idProyecto);
-                                ejecucion.setIdTipoCalculoRentabilidad(9);
-                                ejecucion.setMes(entry.getKey());
-                                ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
-                                ejecucion.setEditable(false);
-                            } else {
-                                ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
-                            }
+        List<RtEjecuciones> ejecucionesActualizadas = ejecuciones.stream()
+                .collect(Collectors.groupingBy(RtEjecuciones::getMes))
+                .entrySet()
+                .stream()
+                .map(entry -> {
+                    Optional<RtEjecuciones> ejecucionAntiguaOpt = ejecuciones.stream()
+                            .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 9))
+                            .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
+                            .findFirst();
+                    Optional<RtEjecuciones> ejecucionOtrosCostes = ejecuciones.stream()
+                            .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), 8))
+                            .filter(ej -> DateUtil.isSameMonth(ej.getMes(), entry.getKey()))
+                            .findFirst();
 
-                            if (ejecucionOtrosCostes.isPresent()) {
-                                double otrosCostes = ejecucionOtrosCostes.get().getValor();
-                                ejecucion.setValor((entry.getValue() * puesto.getCosteHora()) + otrosCostes);
-                            } else {
-                                ejecucion.setValor(entry.getValue() * puesto.getCosteHora());
-                            }
+                    double costeTotal = tiposRentabilidad
+                            .stream()
+                            .mapToDouble(tipo -> {
+                                // obtener el coste/hora del puesto cuando se inició el proyecto
+                                CtPuestos puesto = puestosService.obtenerPuestoAplicableAProyecto(tipo.getPuesto().getIdPuesto(), proyecto.getFechaInicio());
+                                // obtener las ejecuciones de un mes y tipo concreto
+                                double horas = entry.getValue()
+                                        .stream()
+                                        .filter(ej -> Objects.equals(ej.getIdTipoCalculoRentabilidad(), tipo.getIdTipoCalculoRent()))
+                                        .mapToDouble(RtEjecuciones::getValor)
+                                        .reduce(0, Double::sum);
+                                // calcular el coste total del mes para la categoría correspondiente
+                                return puesto != null ? puesto.getCosteHora() * horas : 0;
+                            })
+                            .reduce(0, Double::sum);
 
-                            return ejecucion;
-                        })
-                        .reduce(null, (acc, current) -> {
-                            if (acc == null) acc = current;
-                            acc.setValor(acc.getValor() + current.getValor());
-                            return acc;
-                        })
-                )
+                    RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
+                    if (!ejecucionAntiguaOpt.isPresent()) {
+                        ejecucion.setIdProyecto(idProyecto);
+                        ejecucion.setIdTipoCalculoRentabilidad(9);
+                        ejecucion.setMes(entry.getKey());
+                        ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
+                        ejecucion.setEditable(false);
+                    } else {
+                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                    }
+
+                    if (ejecucionOtrosCostes.isPresent()) {
+                        double otrosCostes = ejecucionOtrosCostes.get().getValor();
+                        ejecucion.setValor(costeTotal + otrosCostes);
+                    } else {
+                        ejecucion.setValor(costeTotal);
+                    }
+
+                    return ejecucion;
+                })
                 .collect(Collectors.toList());
 
         return ejecucionesRepository.saveAll(ejecucionesActualizadas);
