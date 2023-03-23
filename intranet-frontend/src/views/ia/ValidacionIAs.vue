@@ -102,32 +102,42 @@
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
-          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon
-                  class="mr-4 mt-5"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
-              >
-                info
-              </v-icon>
-            </template>
-            <span>{{ $t('tEmployeesWithoutIA') }}</span>
-          </v-tooltip>
           <v-tooltip content-class="custom-tooltip" top>
-            <template v-slot:activator="{ on, attrs }">
+            <template v-if="mostrarTabla" v-slot:activator="{ on, attrs }">
               <v-icon
                   class="mr-4 mt-5"
                   v-bind="attrs"
                   v-on="on"
                   @click="funcionamientoBtn(key,1)"
               >
-                mdi-pencil
+              mdi-menu-up
+              </v-icon>
+            </template>
+            <template v-else v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="funcionamientoBtn(key,1)"
+              >
+              mdi-menu-down
               </v-icon>
             </template>
             <span>{{ $t('tSeeImputations') }}</span>
           </v-tooltip>
+          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
+          <template v-slot:activator="{ on, attrs }">
+            <v-icon
+                class="mr-4 mt-5"
+                v-bind="attrs"
+                v-on="on"
+                @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
+            >
+              info
+            </v-icon>
+          </template>
+          <span>{{ $t('tEmployeesWithoutIA') }}</span>
+        </v-tooltip>
         </div>
       </v-row>
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
@@ -300,9 +310,10 @@ export default {
       disableSearch: false,
       showIAs: false,
 
+      // Funcionamiento boton que muestra IAs sin validar
       mapProyectos: new Map(),
-      btnProyectos: new Map(),
-      btnProyectos2: new Map(),
+      mostrarTabla: false,
+      
 
       user: {},
       roles: [],
@@ -445,6 +456,10 @@ export default {
       this.dialogLoadSpinner = false
     },
     funcionamientoBtn(idProyecto, idTipoIAValidar) {
+      //Para cambiar el icono que se muestra
+      if(this.mostrarTabla == false){this.mostrarTabla=true}
+      else{this.mostrarTabla=false}
+      //Logica de los botones
       let existe = false
       if (this.mapProyectos.size === 0) {
         this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
