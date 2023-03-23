@@ -81,68 +81,6 @@
 
 
       </v-data-table>
-      <!-- <v-data-table
-          id="tableSelecableDark"
-          v-if="isDark"
-          :headers="headers"
-          :items="elements"
-          :page.sync="pageOptions.page"
-          :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                 headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true}"
-          :item-key="itemKey"
-          v-model="selectedObject"
-          hide-default-footer
-          @page-count="pageCount = $event"
-          :items-per-page="pageOptions.itemsPerPage"
-          :loading="loadingData"
-          show-select
-          :sort-by="itemKey"
-          :checkbox-color="'iconColor'"
-          return-object
-          :server-items-length="totalItems"
-          :option.sync="pageOptions"
-          :single-select="selection"
-          :loading-text="$t('lNotAvailable')"
-          :search="search"
-          :no-reults="this.elements.length===0"
-          :no-data-text="this.$t('tNoDataAvailable')"
-          :options="options"
-          @input="saveObjects"
-          @toggle-select-all="toggleSelectAllItemsInAssignTable"
-          @update:items-per-page="updateData">
-
-        <template v-slot:[`item.nombreCompletoEmpleado`]="{ item }">
-          {{ item.nombre + " " + item.primerApellido + " " + item.segundoApellido }}
-        </template>
-
-        <template v-slot:[`item.nombreCompletoManager`]="{ item }">
-          {{ item.manNombre + ' ' + item.manPrimerApellido }}
-        </template>
-
-        <template v-slot:[`item.fechaInicio`]="{ item }">
-          {{ setSeparatorToDatePickerDays(item.fechaInicio) }}
-        </template>
-
-        <template v-slot:[`item.fechaFin`]="{ item }">
-          {{ setSeparatorToDatePickerDays(item.fechaFin) }}
-        </template>
-
-        <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-          <span class="text_light font-weight-bold">{{ item.idCiaEmpleado }}</span>
-        </template>
-        <template v-slot:[`item.idProyecto`]="{ item }">
-          <span class="text_light font-weight-bold">{{ item.idProyecto }}</span>
-        </template>
-
-        <template v-slot:[`item.idUnidadEjecucion`]="{ item }">
-          <span class="text_light font-weight-bold">{{ item.idUnidadEjecucion }}</span>
-        </template>
-
-        <template v-slot:[`item.idCliente`]="{ item }">
-          <span class="text_light font-weight-bold">{{ item.idCliente }}</span>
-        </template>
-
-      </v-data-table> -->
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">
@@ -233,18 +171,6 @@ export default {
         this.objectsList = []
       }
     },
-    // en esta vista se limita al 10 el numero de empleados que se pueden seleccionar
-    // selectedObject(val, oldVal) {
-    //   if (this.$route.name === 'desgloseMensual' && val != undefined) {
-    //     if (val.length > 10) {
-    //       this.$nextTick(() => {
-    //         this.selectedObject = oldVal
-    //       })
-    //     }
-    //   }
-    // },
-
-
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function (search) {
@@ -258,7 +184,6 @@ export default {
       deep: true,
       immediate: true
     }
-
   },
   computed: {
     isDark() {
