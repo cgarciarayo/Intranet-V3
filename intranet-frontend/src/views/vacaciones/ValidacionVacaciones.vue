@@ -503,7 +503,7 @@ export default {
     },
     confirmarRechazo(){
           this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
-               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength'),
               true, true, true)
 
           this.$refs.modalDialog.popUpPromise()
@@ -515,6 +515,9 @@ export default {
 
             if (result.isConfirmed) {
               this.rechazarSolicitud(result.value)
+            }
+            else{
+              console.log
             }
           })
     },
