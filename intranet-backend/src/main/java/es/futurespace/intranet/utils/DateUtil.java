@@ -8,7 +8,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Calendar;
-import java.util.Date;
+import java.sql.Date;
 import java.util.Objects;
 
 public class DateUtil {
@@ -75,9 +75,7 @@ public class DateUtil {
     }
 
     public static Date convertToDate(LocalDate dateToConvert) {
-        return java.util.Date.from(dateToConvert.atStartOfDay()
-                .atZone(ZoneId.systemDefault())
-                .toInstant());
+        return Date.valueOf(dateToConvert);
     }
 
     public static boolean isSameMonth(Date firstDate, Date secondDate) {

@@ -16,6 +16,9 @@ import java.util.List;
 @Transactional
 public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
 
+    @Query(value = "SELECT v FROM CmVideos v ORDER BY v.nombre")
+    List<CmVideos> findAll();
+
     /**
      * Obtiene los últimos 10 vídeos subidos desde Comunicación/Vídeos para mostrarlos en la pantalla Home
      * @param idTipoVideo Tipo de video

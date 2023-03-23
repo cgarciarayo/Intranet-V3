@@ -1662,6 +1662,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     private void vacationPeriodMailSender(SolicitudesVacacionesDTO solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException {
         String userLoggedIn = userUidCia == 0 ? empleadosService.findEmpleadoByIdCia(0).getNombre() : SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoOperante = empleadosService.findEmpleadoByIdCia(userUidCia);
         EmEmpleados empleadoSolicitante = empleadosRepository.findByIdCiaEmpleado(solicitudVacaciones.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
         EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(empleadoSolicitante.getIdCiaManager())
@@ -1693,11 +1694,12 @@ public class VacacionesServiceImpl implements VacacionesService {
                     mailService.cancelaVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solVac.getIdEstadoVacaciones());
                     break;
                 case MAIL_OPTION_VALIDATED:
-                    mailService.solicitudVacacionesValidada(userLoggedIn, empleadoSolicitante, periodos, solicitudVacaciones.getIdEstadoVacaciones());
+                    proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+                    mailService.solicitudVacacionesValidada(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solicitudVacaciones.getIdEstadoVacaciones(), empleadoOperante);
                     break;
                 case MAIL_OPTION_REJECTED:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
-                    mailService.solicitudVacacionesRechazada(userLoggedIn, empleadoSolicitante,proyectosEmpleadoList, periodos, solicitudVacaciones.getIdEstadoVacaciones(), solicitudVacaciones.getDescripcion());
+                    mailService.solicitudVacacionesRechazada(userLoggedIn, empleadoSolicitante,proyectosEmpleadoList, periodos, solicitudVacaciones.getIdEstadoVacaciones(), solicitudVacaciones.getDescripcion(), empleadoOperante);
                     break;
                 default:
                     log.debug(LogConstants.LOG_OPERACION_NO_EXISTE, userLoggedIn, tipoOperacion);

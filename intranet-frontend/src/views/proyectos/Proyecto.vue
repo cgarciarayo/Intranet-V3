@@ -388,6 +388,7 @@
                             :min="proyectoDTO.proyecto.fechaFin"
                             @input="fechaGarantiaDialog = false"
                             width="300"
+                            first-day-of-week="1"
                         ></v-date-picker>
                       </v-menu>
                     </v-col>

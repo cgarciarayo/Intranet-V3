@@ -489,6 +489,7 @@ const messages = {
     lVacationDaysExplanation: 'Días de vacaciones consumidos este año con respecto a la suma de todos los días de vacaciones de los que dispone el empleado',
     lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
     lVacationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la solicitud',
+    lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength: 'Debe indicar un motivo para rechazar la solicitud o no superar los 50 caracteres',
     lVacationPeriod: 'Perodo de Vacaciones',
     lVacationPeriods: 'Periodos de Vacaciones',
     lVacationTotalDays: 'Días totales',
@@ -1211,7 +1212,7 @@ const messages = {
     e1106: 'El campo "tipo de actividad" es obligatorio',
     e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
     e1111: 'El periodo de validación ha finalizado.',
-    e1112: 'No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía.',
+    e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
