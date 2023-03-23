@@ -47,7 +47,7 @@
                         min="0"
                         class="text-field-class inputCode pl-0 mr-3"
                         @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
-                        @input="verificarProyecto(item, rows.indexOf(item))">
+                        @blur="verificarProyecto(item, rows.indexOf(item))">
             <template v-slot:append>
               <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))">
                 mdi-pencil
