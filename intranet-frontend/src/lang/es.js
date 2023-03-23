@@ -406,7 +406,6 @@ const messages = {
     lRequestHolidays: 'Solicitud de vacaciones',
     lRequestProcessing: 'Procesando respuesta',
     lRoleAdmin: 'Administrador',
-    lRoleAdminIQA: 'Administrador de IQA',
     lRoleComunicacion: 'Comunicación',
     lRoleDirector: 'Director',
     lRoleJefeProyecto: 'Jefe de Proyecto',

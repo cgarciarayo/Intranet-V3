@@ -361,7 +361,6 @@ const messages = {
   lRequest: 'Request',
   lRequestProcessing: 'Processing response',
   lRoleAdmin: 'Administrator',
-  lRoleAdminIQA: 'IQA Administrator',
   lRoleComunicacion: 'Communications',
   lRoleDirector: 'Director',
   lRoleJefeProyecto: 'Project Leader',
