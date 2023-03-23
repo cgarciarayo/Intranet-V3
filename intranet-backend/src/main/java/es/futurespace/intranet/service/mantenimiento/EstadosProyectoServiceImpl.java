@@ -63,12 +63,18 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         
         List<CtEstadosProyecto> result;
         if(isAdmin) {
-            result = estadosProyectoRepository.findAllEstadosProyectoActivos(ids);
+            if(filterActive) {
+                result = estadosProyectoRepository.findAllEstadosProyectoActivos(ids);
+            }
+            else {
+                result = estadosProyectoRepository.findAllEstadosProyecto(ids);
+            }
         } else {
             result = estadosProyectoRepository.findAllEstadosNotAdmin(ids);
         }
         return result;
     }
+
 
 
     /**
