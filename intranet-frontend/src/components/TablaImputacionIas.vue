@@ -488,15 +488,13 @@ export default {
       }, 500)
     },
     verificarProyecto(item, index) {
-
-        return new Promise((resolve, reject) => {
-            this.setProjectTextField(item, index)
-          resolve(this.verificarFechasCierreProyecto(item, index))
-        })
-
+        clearTimeout(this.timer)
+        this.timer = setTimeout(() => {
+          this.setProjectTextField(item, index)
+        }, 1000)
     },
 
-    verificarFechasCierreProyecto(item,index) {
+    verificarFechasCierreProyecto(proyecto) {
 
       var currentDate = new Date()
       currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
@@ -504,11 +502,10 @@ export default {
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
       currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
-      if((currentDate > item.fechaFin && item.fechaFin != null) || (currentDate > item.fechaGarantia && item.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
-        this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
-        item.idProyecto = 0
-        this.setProjectTextField(item,index)
+      if((currentDate > proyecto.fechaFin && proyecto.fechaFin != null) || (currentDate > proyecto.fechaGarantia && proyecto.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
+        return true
       }
+      else return false
     },
 
     proyectosSeleccionadosConActividad() {
@@ -624,7 +621,7 @@ export default {
       }
 
       item.idProyecto = parseInt(item.idProyecto)
-      if (item.idProyecto == 0) { //En caso de que se introduzca el proy 0
+      if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
         this.rows.splice(
             this.rows.indexOf(item),
@@ -656,14 +653,21 @@ export default {
                   result.data.proyecto.idEstado = 2;
 
                   this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
-
-                  this.rows.splice(
+                  //aquí
+                  if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
+                    this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
+                    item.idProyecto = 0
+                    this.verificarProyecto(item) // Volvemos a verificar el proyecto al cargar el 0
+                  }
+                  else {
+                    this.rows.splice(
                       this.rows.indexOf(item),
                       1,
                       this.addDefaultDayTime(result.data.proyecto, false, true)
                   );
-                  item.fechaFin = result.data.proyecto.fechaFin
-                  item.fechaGarantia = result.data.proyecto.fechaGarantia
+                }
+
+
                 } else {
                   result.data.proyecto.idEstado = 2
                   item.idProyecto = this.idProyectoInput
@@ -729,7 +733,6 @@ export default {
                   item.idProyecto = this.idProyectoInput
                   
                 }
-                this.verificarFechasCierreProyecto(item, index)
               }, (reason) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
                 item.idProyecto = this.idProyectoInput
