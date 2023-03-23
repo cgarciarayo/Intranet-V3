@@ -190,20 +190,22 @@ public class EmailService {
     /**
      * Envia correos correspondientes a la validacion de vacaciones
      *
-     * @param trId            identificador de la operacion
-     * @param emp             empleado que ha solicitado las vacaciones
-     * @param periodos        dias de vacaciones solicitados
-     * @param estadoSolicitud estado de la solicitud a validar
+     * @param trId             identificador de la operacion
+     * @param emp              empleado que ha solicitado las vacaciones
+     * @param periodos         dias de vacaciones solicitados
+     * @param estadoSolicitud  estado de la solicitud a validar
+     * @param empleadoOperante
      * @throws MessagingException Si falla el envio de correos
      */
-    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud) throws MessagingException {
+    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud, EmEmpleados empleadoOperante) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        String emOperante = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         // Validad por PL
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             // Correo a empleado solicitud validada por PL
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(periodos.toString()));
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString()));
             // Aviso a manager para validar
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
             enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
