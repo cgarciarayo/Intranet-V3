@@ -169,7 +169,7 @@ export default {
             if (row.name.cellValue === cell.descripcion) {
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: +cell.valor,
+                cellValue: cell.valor ? +cell.valor : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
