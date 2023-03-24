@@ -227,7 +227,7 @@ const messages = {
     lHoursPerWeek: 'Núm. Horas Semanales',
     lGrossMargin: 'Margen Bruto',
     lImputationRefuseTextAreaMessage: 'Indique el motivo para rechazar la imputación...',
-    lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan50: 'Debe indicar un motivo para rechazar la imputación o no superar los 200 caracteres',
+    lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200: 'Debe indicar un motivo para rechazar la imputación o no superar los 200 caracteres',
     lImputationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la imputación',
     lImputationValidationReject: '¿Está de acuerdo en rechazar la imputación?',
     lIncomeDistribution: 'Distribución de ingresos',
