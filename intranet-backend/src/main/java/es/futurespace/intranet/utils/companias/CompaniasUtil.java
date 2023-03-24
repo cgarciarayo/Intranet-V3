@@ -40,9 +40,10 @@ public class CompaniasUtil {
         CompaniaDTO companiaGenerada = new CompaniaDTO();
         companiaGenerada.setIdCompania(compania.getIdCompania());
         companiaGenerada.setNombre(compania.getNombre());
-        companiaGenerada.setPais(compania.getPais().getNombre());
+        if(compania.getPais()!=null){
+            companiaGenerada.setPais(compania.getPais().getNombre());
+        }
         companiaGenerada.setCif(compania.getCif());
-
         return companiaGenerada;
     }
 
