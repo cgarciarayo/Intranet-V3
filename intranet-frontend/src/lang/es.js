@@ -401,6 +401,7 @@ const messages = {
     lRejectedIAs: 'IAs Rechazadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
+    lRentabilityProgress: 'Cargando rentabilidad ...',
     lRequired: 'Campo obligatorio',
     lRequiredPlaceholder: 'Requerido',
     lRequest: 'Solicitud',

@@ -356,6 +356,7 @@ const messages = {
   lRejectedIA: 'Rejected IA',
   lRejectedIAs: 'Rejected IAs',
   lRentability: 'Rentability',
+  lRentabilityProgress: 'Loading rentability table ...',
   lRequired: 'Required field',
   lRequiredPlaceholder: 'Required',
   lRequest: 'Request',
