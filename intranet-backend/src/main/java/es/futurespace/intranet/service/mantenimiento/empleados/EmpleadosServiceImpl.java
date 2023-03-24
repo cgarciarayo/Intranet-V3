@@ -450,7 +450,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
         if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
-            diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+            if(empleado.getDiasVacacionesPasado() != null){
+                diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+            }else {
+                diasVacacionesPasado = 0;
+            }
         }
 
         //Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a fecha de baja

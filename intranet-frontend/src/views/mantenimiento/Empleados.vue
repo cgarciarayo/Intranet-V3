@@ -334,12 +334,6 @@ export default {
                   }
                 })
       })
-
-
-
-
-  
-
     },
     confirmarBajaEmpleado() {
       this.bajaEmpleado()
