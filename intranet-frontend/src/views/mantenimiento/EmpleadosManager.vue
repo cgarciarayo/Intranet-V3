@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="vista-mantenimiento">
     <componente-cabecera class="mb-10" ref="componenteCabecera"
                          :page-title="pageTitle"
                          :export-function="exportResult"
