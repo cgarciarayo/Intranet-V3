@@ -20,4 +20,10 @@ public class CtTipoCalculoRentabilidad {
 
     @Column(name = "descripcion", length = 45)
     private String descripcion;
+
+    @Column(name = "prioridad")
+    private Integer prioridad;
+
+    @Column(name = "editable")
+    private Boolean editable;
 }

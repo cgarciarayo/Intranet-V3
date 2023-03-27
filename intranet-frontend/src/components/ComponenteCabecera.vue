@@ -39,10 +39,18 @@
         </v-card-title>
       </v-row>
       <v-row>
+        <v-col cols="12" sm="3" v-if="flagCode">
+          <!--          Filtro por Código-->
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text"
+                        :rules="[rules.val.numeric]"
+                        :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon"
+                        @input="codeIconAux = ''" @change="codeIconAux = ''"
+                        @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
+          </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
           <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
-                        :rules="[rules.val.required ,rules.noSpecialCharacters]"
                         :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon"
                         @click:clear="nameIcon = 'mdi-magnify'"
                         @input="nameIconAux = ''" @change="nameIconAux = ''">
@@ -56,15 +64,16 @@
                     clearable>
           </v-select>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagCode">
-          <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text"
-                        :rules="[rules.val.numeric]"
-                        :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon"
-                        @input="codeIconAux = ''" @change="codeIconAux = ''"
-                        @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
-          </v-text-field>
+
+        <v-col cols="12" sm="3" v-if="flagIAsPasadas">
+          <!-- Filtro por Estado -->
+          <v-select outlined class="text-field-class v-selector-class"
+                    v-model="estadosSelected" :items="estados"
+                    multiple item-text="nombre" item-value="id" :label="$t('lState')"
+                    clearable>
+          </v-select>
         </v-col>
+       
         <v-col cols="12" sm="3" v-if="flagOriginProject">
           <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
                         :rules="[rules.val.numeric]"
@@ -869,6 +878,7 @@ export default {
     flagRT: {type: Boolean},
     flagName: {type: Boolean},
     flagStatus: {type: Boolean},
+    flagIAsPasadas: {type: Boolean},
     flagCode: {type: Boolean},
     flagOriginProject: {type: Boolean},
     flagCliente: {type: Boolean},
@@ -1610,7 +1620,7 @@ export default {
       let cont = 0
       let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagFinalDate,
         this.flagSelectorProject, this.flagUE, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
-        this.flagStatus, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
+        this.flagStatus, this.flagIAsPasadas, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
         this.flagEstadosVacaciones, this.flagSelector, this.flagInitalDateBetween, this.calendarStartDateStartActive,
         this.flagFinalDateBetween, this.flagWarantyDateBetween, this.flagInitalDateBetween, this.flagFinalDateBetween,
         this.flagWarantyDateBetween, this.filterKickOffDate]

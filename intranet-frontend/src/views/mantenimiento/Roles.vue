@@ -99,7 +99,6 @@ export default {
       singleSelection: false,
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol: 1},
-        {label: this.$t('lRoleAdminIQA'), idRol: 2},
         {label: this.$t('lRoleComunicacion'), idRol: 3},
         {label: this.$t('lRoleDirector'), idRol: 4},
         {label: this.$t('lRoleJefeProyecto'), idRol: 5},

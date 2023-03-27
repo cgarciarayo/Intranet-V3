@@ -702,7 +702,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
-                    java.util.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
+                    java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());

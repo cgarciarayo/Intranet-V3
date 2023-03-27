@@ -488,12 +488,12 @@ export default {
       }, 500)
     },
     verificarProyecto(item, index) {
-        clearTimeout(this.timer)  
+        clearTimeout(this.timer)
         this.timer = setTimeout(() => {
           this.setProjectTextField(item, index)
-        }, 1000)  
+        }, 1000)
     },
-    
+
     verificarFechasCierreProyecto(proyecto) {
 
       var currentDate = new Date()
@@ -619,7 +619,7 @@ export default {
       if (isNaN(item.idProyecto) || item.idProyecto === '') {
         item.idProyecto = 0
       }
-      
+
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
@@ -657,17 +657,17 @@ export default {
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
-                    
-                    this.setProjectTextField(item,index) // Volvemos a verificar el proyecto al cargar el 0
+                    this.setProjectTextField(item,index)
                   }
-                  else{
+                  else {
                     this.rows.splice(
-                    this.rows.indexOf(item),
-                    1,
-                    this.addDefaultDayTime(result.data.proyecto, false, true)
-                  );}
-                  
-                  
+                      this.rows.indexOf(item),
+                      1,
+                      this.addDefaultDayTime(result.data.proyecto, false, true)
+                  );
+                }
+
+
                 } else {
                   result.data.proyecto.idEstado = 2
                   item.idProyecto = this.idProyectoInput

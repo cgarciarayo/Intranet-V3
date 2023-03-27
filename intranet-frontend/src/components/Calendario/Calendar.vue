@@ -31,13 +31,12 @@
       </v-col>
     </v-row>
     <Calendar
-        v-if="limitDates"
         class="mt-3"
         :key="calendarKey"
         :data-source="dataSourceCalendar"
         :language="$i18n.locale"
-        :min-date="new Date(new Date().getFullYear()-1,0,1)"
-        :max-date="new Date(new Date().getFullYear()+1,11,31)"
+        :min-date="limitDates ? new Date(new Date().getFullYear()-1,0,1) : null"
+        :max-date="limitDates ? new Date(new Date().getFullYear()+1,11,31) : null"
         :year="selectedYear"
         render-style="custom"
         :custom-day-renderer="customDayRender"
@@ -47,7 +46,7 @@
         @year-changed.self="changeCalendarYear"
     >
     </Calendar>
-    <Calendar
+    <!-- <Calendar
         v-else
         class="mt-3"
         :key="calendarKey"
@@ -61,7 +60,7 @@
         @click-day="daysSelected"
         @year-changed.self="changeCalendarYear"
     >
-    </Calendar>
+    </Calendar> -->
   </div>
 </template>
 <script>
@@ -81,16 +80,10 @@ export default {
     changeCalendarYear:{Type: Function, required: false},
     daysSelected:{Type: Function, required: false,}
   },
-  data(){
-    return{
-
-    }
-  },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
     }
   }
 }
-
 </script>

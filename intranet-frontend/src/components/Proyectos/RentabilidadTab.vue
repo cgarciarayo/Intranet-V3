@@ -13,7 +13,31 @@
         :persistent="isPersistent"
     >
     </dialog-avisos> -->
-    <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
+    <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
+      <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
+      <v-row class="px-12" no-gutters>
+        <v-col xs="12">
+          <v-row class="text-center">
+            <v-progress-circular
+                :size="100"
+                :width="15"
+                color="primary"
+                :value="progressValue"
+                style="margin: 0 auto"
+            >
+              {{progressValue}}%
+            </v-progress-circular>
+          </v-row>
+
+          <v-row>
+            <div class="text-center" style="padding: 1rem; margin:0 auto">
+              {{ $t('lRentabilityProgress') }}
+            </div>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+    <v-card v-else id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row id="rentabilidad-estados" class="px-12">
         <v-col xs="12" sm="6" md="3" class="px-6">
@@ -94,7 +118,7 @@
   </div>
 </template>
 <script>
-import data from "./respuesta_rentabilidad_mock.json"
+
 // import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
@@ -112,10 +136,12 @@ export default {
   data() {
     return {
       tiposRentabilidad: [],
-      estadoRentabilidad: data.estadoRentabilidad,
-      ejecuciones: data.ejecuciones[0],
+      estadoRentabilidad: null,
+      ejecuciones: null,
       headersEjecucion: [],
-      itemsEjecucion: []
+      itemsEjecucion: [],
+      progressValue: 0,
+      loading: true
     }
   },
   computed: {
@@ -132,11 +158,14 @@ export default {
      */
     mapHeadersEjecucion() {
       this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "220px"})
+      let monthNames = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.']
       let headerNames = Object.keys(this.ejecuciones)
+          .map(month => new Date(month))
+          .sort((a, b) => a - b)
       for (let name of headerNames) {
         let header = {
-          text: name,
-          value: name[5] + name[6] + name[7] + name.substring(0, 4),
+          text: name.getFullYear() + ' ' + monthNames[name.getMonth()],
+          value: name.getFullYear() + '-' + name.getMonth(),
           width: "140",
           align: "right"
         }
@@ -148,7 +177,7 @@ export default {
     },
     mapItemsEjecucion() {
       let items = []
-      const tipos = this.tiposRentabilidad.map(x => x.descripcion)
+      const tipos = this.tiposRentabilidad.sort((a, b) => (a.prioridad > b.prioridad) ? 1 : -1).map(x => x.descripcion)
       for (let tipo of tipos) {
         items.push({
           idRow: tipos.indexOf(tipo) + 1,
@@ -164,8 +193,9 @@ export default {
         for (let cell of this.ejecuciones[month]) {
           for (let row of items) {
             if (row.name.cellValue === cell.descripcion) {
-              items[items.indexOf(row)][month[5] + month[6] + month[7] + month.substring(0, 4)] = {
-                cellValue: +cell.valor,
+              const date = new Date(month);
+              items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
+                cellValue: cell.valor ? +cell.valor : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
@@ -186,7 +216,6 @@ export default {
         }
       }
 
-      console.log(items)
       this.itemsEjecucion = items
     },
     /**
@@ -219,7 +248,8 @@ export default {
     updateDistribucion() {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
-          this.itemsEjecucion[1][month[5] + month[6] + month[7] + month.substring(0, 4)].cellValue = (this.estadoRentabilidad.valorOferta * this.itemsEjecucion[0][month[5] + month[6] + month[7] + month.substring(0, 4)].cellValue) / 100
+          const date = new Date(month);
+          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = (this.estadoRentabilidad.valorOferta * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100
         }
       }
     },
@@ -253,23 +283,30 @@ export default {
     }
   },
   mounted() {
-    console.log(this.proyecto)
-    // activamos spinner
-    // llamamos al servicio y lo insertamos en el data
+    this.loading = true;
+    this.progressValue = 10;
+
     tipoRentabilidadService.getAllTiposRentabilidad()
         .then(response => {
           this.tiposRentabilidad = response.data
+
+          this.progressValue = 60;
 
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
+
+                this.progressValue = 90;
+
                 // mapeamos headers e items desde data
                 this.mapHeadersEjecucion()
                 this.mapItemsEjecucion()
+
+                this.progressValue = 100;
+                this.loading = false;
               })
         })
-    // desactivamos spinner y pintamos
   }
 }
 </script>

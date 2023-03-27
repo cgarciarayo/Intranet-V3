@@ -21,15 +21,17 @@
                 class="mx-5 textAreaDialog"
                 solo
                 flat
-                :rules="[rules.isEmpty]"
+                :rules="[rules.validations.notEmptyText]"
                 :label="textAreaLabel"
+                :placeholder="$t('lRequiredPlaceholder')"
                 v-model="textAreaText"
                 background-color="headerTableColor"
                 hide-details
             >
             </v-textarea>
           </v-col>
-          <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío.'}}</p>
+          <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 50 caracteres.'}}</p>
+
         </v-row>
         <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
@@ -45,6 +47,8 @@
   </div>
 </template>
 <script>
+import validations from "@/mixins/validations";
+
 export default {
   name: 'DialogAvisos',
   props:{
@@ -80,11 +84,7 @@ export default {
       textAreaText: '', //Texto que aparece por defecto en el area de texto
       textAreaIsValid: true, //Variable para saber si el texto introducido es válido
       rules: {
-        isEmpty(value) {
-          return (
-              value !=null && value != /^S*$/
-          )
-        }
+        validations: validations,
       }
     }
   },
@@ -131,7 +131,7 @@ export default {
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
 
-      if(this.textAreaText == '' || this.textAreaText.trim().length === 0){
+      if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
         this.textAreaIsValid = false
       }else{
         this.active=false

@@ -11,10 +11,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -45,17 +50,18 @@ public class EstadosProyectoControllerTest {
     @Test
     public void testGetAllEstadosProyecto() {
         MockSecurityTest.mockSecurity();
-
-        List<CtEstadosProyecto> result1 = null;
+        Pageable pageable = PageRequest.of(0, 1);
+        Page<CtEstadosProyecto> result1 = null;
+        CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
+        List<CtEstadosProyecto> ctEstadosProyectoList = Arrays.asList(ctEstadosProyecto);
+        Page<CtEstadosProyecto> ctEstadosProyectoPage =
+                new PageImpl<>(ctEstadosProyectoList,pageable,ctEstadosProyectoList.size());
 
         try {
-            List<CtEstadosProyecto> ctEstadosProyectoList = new ArrayList<>();
-            ctEstadosProyectoList.add(mockCtEstadosProyecto());
+            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.any(),Mockito.anyBoolean()))
+                    .thenReturn(ctEstadosProyectoPage);
 
-            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.anyBoolean()))
-                    .thenReturn(ctEstadosProyectoList);
-
-            result1 = estadosProyectoController.getAllEstadosProyecto(true);
+            result1 = estadosProyectoController.getAllEstadosProyecto(pageable,true);
         } catch (IntranetException e){
             Assert.fail();
         }

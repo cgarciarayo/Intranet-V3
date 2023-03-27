@@ -20,11 +20,11 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 
 
     @Query(value = "SELECT ue FROM CtUnidadesEjecucion ue  WHERE (ue.fechaBaja is null OR ue.fechaBaja > CURRENT_TIMESTAMP ) AND " +
-            "ue.nombre like %:userTextFilter%")
+            "ue.nombre like %:userTextFilter% ORDER BY ue.nombre ASC")
     Page<CtUnidadesEjecucion> getUnidadesEjecucionActivas(Pageable pageable,
                                                           @Param("userTextFilter") String userTextFilter);
 
-    @Query(value = "SELECT ue FROM CtUnidadesEjecucion ue WHERE ue.nombre like %:userTextFilter%")
+    @Query(value = "SELECT ue FROM CtUnidadesEjecucion ue WHERE ue.nombre like %:userTextFilter% ORDER BY ue.nombre ASC")
     Page<CtUnidadesEjecucion> getTodasLasUnidadesEjecucion(Pageable pageable,
                                                            @Param("userTextFilter") String userTextFilter);
 

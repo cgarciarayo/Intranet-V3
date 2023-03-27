@@ -1111,13 +1111,6 @@ status*/
   background-color: $backgroundDark3;
 }
 
-//Estilos v-tabs
-
-.v-tab{
-  color: $blue-primary !important;
-}
-
-
 // Estilos sweet alert
 
 .swal2-styled {
@@ -1158,16 +1151,8 @@ status*/
 .flecha_icon_light{
   color: $primaryColor !important;
 }
-// V-Tabs
-.active-tab{
-  background-color: white;
-  border-radius: 10px;
-  height: 35px !important;
-  margin-top: 7px !important;
-  font-weight: bold;
-}
 
-
+// Calendar
 #calendarLight{
   .calendar table.month th.month-title{
     color: black;
@@ -1472,13 +1457,6 @@ status*/
   color: #026FC1
 }
 
-//v-tabs
-.v-tab:before {
-  background-color: transparent !important;
-}
-
-
-
 
 //// PARTIALS
 @import 'tables';
@@ -1486,6 +1464,7 @@ status*/
 @import 'login';
 @import 'vistaImputaciones';
 @import 'home';
+@import 'tabs';
 @import 'informeProductividad';
 @import 'componenteCabecera';
 @import 'rentabilidadTab';
