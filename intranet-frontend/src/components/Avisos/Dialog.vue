@@ -131,7 +131,7 @@ export default {
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
 
-      if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 50){
+      if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
         this.textAreaIsValid = false
       }else{
         this.active=false

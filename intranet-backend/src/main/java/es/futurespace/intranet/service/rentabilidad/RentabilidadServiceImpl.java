@@ -92,6 +92,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         this.empleadosRepository = empleadosRepository;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO obtenerRentabilidad(Integer idProyecto) throws IntranetException {
         calcularRentabilidad(idProyecto);
         return generarDTORentabilidad(idProyecto);
@@ -102,12 +103,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         // obtener los datos de rentabilidad y ejecuciones
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-
-        return generarDTORentabilidad(estadosRentabilidad, ejecuciones);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ProyectoRentabilidadDTO generarDTORentabilidad(RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ejecuciones) {
         // obtener las ejecuciones y transformarlas en DTOs
         Map<Date, List<ProyectoEjecucionDTO>> ejecucionesDTO = ejecuciones.stream()
                 .filter(ej -> ej.getTipoCalculoRentabilidad().getPrioridad() != null)
@@ -226,17 +221,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 if (!existe) {
                     RtEjecuciones ejecucion = new RtEjecuciones();
                     ejecucion.setIdProyecto(idProyecto);
+                    ejecucion.setProyecto(proyecto);
                     ejecucion.setIdTipoCalculoRentabilidad(tipoRentabilidad.getIdTipoCalculoRent());
+                    ejecucion.setTipoCalculoRentabilidad(tipoRentabilidad);
                     ejecucion.setMes(DateUtil.convertToDate(mes));
                     ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                     ejecucion.setValor(0.0);
-                    ejecucion.setEditable(tipoRentabilidad.getIdTipoCalculoRent() != 2
-                            && tipoRentabilidad.getIdTipoCalculoRent() != 3
-                            && tipoRentabilidad.getIdTipoCalculoRent() != 9
-                            && tipoRentabilidad.getIdTipoCalculoRent() != 10
-                            && tipoRentabilidad.getIdTipoCalculoRent() != 11
-                            && tipoRentabilidad.getIdTipoCalculoRent() != 12
-                            && DateUtil.convertToDate(mes).after(new Date()));
+                    ejecucion.setEditable(tipoRentabilidad.getEditable() && DateUtil.convertToDate(mes).after(new Date()));
                     ejecuciones.add(ejecucion);
                 }
             }
@@ -245,7 +236,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return ejecucionesRepository.saveAll(ejecuciones);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO calcularRentabilidad(Integer idProyecto) throws IntranetException {
+        ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
         // inicializar matriz si fuera necesario
         generarEjecucionesVacias(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
