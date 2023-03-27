@@ -207,9 +207,6 @@ export default {
         .catch((error) => {
           console.log(error);
         })
-      .finally(()=>{
-        console.log(this.estadosNecesarios)
-      })
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)
