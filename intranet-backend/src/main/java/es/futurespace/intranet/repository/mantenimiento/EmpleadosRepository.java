@@ -234,6 +234,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:empleadosIds)")
     List<EmEmpleados> getAllEmployeesByIdCia(@Param("empleadosIds") List<Integer> empleadosIds);
 
+
     /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta
     (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
      */
@@ -604,6 +605,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      */
     @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > NOW()) AND e.fechaAltaCia < NOW()")
     Optional<Integer> findIdByEmail(@Param("email") String email);
+
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_TIMESTAMP) AND e.fechaAltaCia < CURRENT_TIMESTAMP")
+    Optional<EmEmpleados> getActiveEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 
     /**
      * Busca los empleados que tienen el rol Responsable Técnico
