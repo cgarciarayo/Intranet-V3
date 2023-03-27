@@ -85,6 +85,15 @@
 }
 
 // MAQUETACION Y ESTILOS TABLAS REPORTE IAS
+// Corrección checkboxes en IAs Pasadas
+#ImputacionesActividadSemanal .v-data-table__wrapper tbody .v-data-table__checkbox{
+    padding-left: 10px !important;
+}
+// Corrección selector de actividad
+#ImputacionesActividadSemanal .inputActivity .v-input__control .v-input__slot {
+    padding-top: 13px !important;
+}
+
 #tabla-imputacion-IAs {
     .v-data-table {
         background-color: transparent !important;

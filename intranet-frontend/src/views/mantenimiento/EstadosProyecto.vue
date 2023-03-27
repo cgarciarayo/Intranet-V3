@@ -32,24 +32,42 @@
                         :titulo="itemDialogTitle"
                         :flagNombre="true">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
+    <!--
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"
+                      :call-delete="deleteItem" 
+                      :call-active-item="activateItem"></componente-tabla>
+                      -->
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="filteredElements"
+                                   :call-edit="editItem"
+                                   :call-delete="deleteItem"
+                                   :call-active-item="activateItem"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   :loading-data="loadingData"
+                                   @updateData="getEstadosProyecto"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
 <script>
 import {estadosProyectoService} from '@/services/mantenimiento/estadosProyecto.service'
-import componenteTabla from "@/components/ComponenteTabla";
+//import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+
 
 export default {
   components: {
-    componenteTabla,
+   // componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
+    ComponenteTablaPaginacionBack,
     LoadSpinner,
     dialogAvisos
   },
@@ -68,7 +86,12 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
       nuevo: false,
       filterActive: true,
       elements: [],
@@ -106,6 +129,7 @@ export default {
         },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%', class: "headerTableColor"}
       ],
+      loadingData: false,
       defaultEstadosProyecto: {
         idEstadoProyecto: -1,
         nombre: '',
@@ -198,14 +222,28 @@ export default {
     saveItemConfirm(editedItem) {
       this.sendEstadosProyecto(editedItem)
     },
-    getEstadosProyecto() {
+    getEstadosProyecto(pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      estadosProyectoService.retrieveEstadosProyecto(this.filterActive)
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+      this.elements = []
+      this.loadingData = true
+      estadosProyectoService.retrieveEstadosProyecto(optionsAux, this.filterActive)
           .then((response) => {
-            this.elements = response.data
+            this.elements = response.data.content
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),

@@ -3,6 +3,8 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -12,7 +14,7 @@ import java.util.List;
 public interface EstadosProyectoService {
 
     //Obtiene todos los EstadosProyecto
-    List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException;
+    Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable, boolean filterActive) throws IntranetException;
 
     //Da de alta un ctEstadosProyecto
     CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws IntranetException;
