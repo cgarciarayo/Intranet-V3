@@ -10,11 +10,16 @@ export const estadosProyectoService = {
 }
 
 // executes the request to get all Proyect states
-function retrieveEstadosProyecto ( filterActive ) {
+function retrieveEstadosProyecto ( pageOptions,filterActive ) {
   return AXIOS({
     method: 'get',
     url: '/api/estadosProyecto',
-    params: { filterActive: filterActive },
+    params: { 
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+      filterActive: filterActive,
+     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
