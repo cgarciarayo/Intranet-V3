@@ -53,19 +53,19 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         try {
             List<IaImputacionesHoras> ias = imputacionesHorasRepository.obtenerImputacionesEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
             for (IaImputacionesHoras ia : ias) {
-                if (ia.getHorasImputadas() > 0) { //si tiene horas imputadas se crea el objeto
-                    ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
 
-                    iaEmployee.setCodigo(ia.getImputacionProyecto().getIdProyecto());
-                    iaEmployee.setNombre(ia.getImputacionProyecto().getProyecto().getNombre());
-                    iaEmployee.setUnidad(ia.getImputacionProyecto().getProyecto().getUnidadEjecucion() != null ? ia.getImputacionProyecto().getProyecto().getUnidadEjecucion().getNombre() : "");
-                    iaEmployee.setActividad(ia.getImputacionProyecto().getTipoActividad().getNombre());
-                    iaEmployee.setFecha(new java.sql.Date(ia.getFechaImputacion().getTime()));
-                    iaEmployee.setHorasImputadas(ia.getHorasImputadas());
-                    iaEmployee.setEstado(ia.getImputacionProyecto().getEstadoImputacion().getNombre());
+                ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
 
-                    listIAsEmployee.add(iaEmployee);
-                }
+                iaEmployee.setCodigo(ia.getImputacionProyecto().getIdProyecto());
+                iaEmployee.setNombre(ia.getImputacionProyecto().getProyecto().getNombre());
+                iaEmployee.setUnidad(ia.getImputacionProyecto().getProyecto().getUnidadEjecucion() != null ? ia.getImputacionProyecto().getProyecto().getUnidadEjecucion().getNombre() : "");
+                iaEmployee.setActividad(ia.getImputacionProyecto().getTipoActividad().getNombre());
+                iaEmployee.setFecha(new java.sql.Date(ia.getFechaImputacion().getTime()));
+                iaEmployee.setHorasImputadas(ia.getHorasImputadas());
+                iaEmployee.setEstado(ia.getImputacionProyecto().getEstadoImputacion().getNombre());
+
+                listIAsEmployee.add(iaEmployee);
+
             }
             return listIAsEmployee;
 
