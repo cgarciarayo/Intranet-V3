@@ -657,15 +657,15 @@ export default {
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
-                    this.verificarProyecto(item) // Volvemos a verificar el proyecto al cargar el 0
+                    
+                    this.setProjectTextField(item,index) // Volvemos a verificar el proyecto al cargar el 0
                   }
-                  else {
+                  else{
                     this.rows.splice(
-                      this.rows.indexOf(item),
-                      1,
-                      this.addDefaultDayTime(result.data.proyecto, false, true)
-                  );
-                }
+                    this.rows.indexOf(item),
+                    1,
+                    this.addDefaultDayTime(result.data.proyecto, false, true)
+                  );}
                   
                   
                 } else {
