@@ -11,6 +11,8 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -45,8 +47,8 @@ public class EstadosProyectoController {
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
-        return estadosProyectoService.getAllEstadosProyecto(filterActive);
+    public Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable,boolean filterActive) throws IntranetException {
+        return estadosProyectoService.getAllEstadosProyecto(pageable,filterActive);
     }
 
     /**
