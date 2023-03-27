@@ -203,7 +203,7 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left',class: "headerTableColor"},
+
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left',class: "headerTableColor"},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false,class: "headerTableColor"},
         { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'start', filterable: false,class: "headerTableColor"},
@@ -503,7 +503,7 @@ export default {
     },
     confirmarRechazo(){
           this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
-               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength'),
               true, true, true)
 
           this.$refs.modalDialog.popUpPromise()
@@ -515,6 +515,9 @@ export default {
 
             if (result.isConfirmed) {
               this.rechazarSolicitud(result.value)
+            }
+            else{
+              console.log
             }
           })
     },

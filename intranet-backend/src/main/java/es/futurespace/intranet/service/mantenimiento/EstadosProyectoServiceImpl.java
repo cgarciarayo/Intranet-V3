@@ -12,6 +12,8 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.swing.text.StyledEditorKit;
@@ -41,7 +43,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @return la lista de estadosProyecto con status 200 (OK)
      */
     @Override
-    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
+    public Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable, boolean filterActive) throws IntranetException {
         Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
         EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
         Boolean isAdmin= false;
@@ -61,14 +63,20 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                     .toArray(Integer[]::new);
         }
         
-        List<CtEstadosProyecto> result;
+        Page<CtEstadosProyecto> result;
         if(isAdmin) {
-            result = estadosProyectoRepository.findAllEstadosProyectoActivos(ids);
+            if(filterActive) {
+                result = estadosProyectoRepository.findAllEstadosProyectoActivos(pageable, ids);
+            }
+            else {
+                result = estadosProyectoRepository.findAllEstadosProyecto(pageable,ids);
+            }
         } else {
-            result = estadosProyectoRepository.findAllEstadosNotAdmin(ids);
+            result = estadosProyectoRepository.findAllEstadosNotAdmin(pageable,ids);
         }
         return result;
     }
+
 
 
     /**

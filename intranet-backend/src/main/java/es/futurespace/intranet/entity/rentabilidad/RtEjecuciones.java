@@ -34,7 +34,7 @@ public class RtEjecuciones {
     private CtTipoCalculoRentabilidad tipoCalculoRentabilidad;
 
     @Column(name = "mes")
-    private Date mes;
+    private java.sql.Date mes;
 
     @Column(name = "valor", scale = 9, precision = 2)
     private Double valor;

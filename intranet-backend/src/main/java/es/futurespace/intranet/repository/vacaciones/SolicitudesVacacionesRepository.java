@@ -40,7 +40,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                       @Param("fechaInicio") java.sql.Date fechaInicio,
                                                                       @Param("fechaFin") java.sql.Date fechaFin);
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idCiaEmpleado <>:idCiaEmpleado AND sv.idSolicitudVacaciones " +
             "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE( " +
             " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado) AND " +
             "vp.idEstadoVacaciones = 10)" +

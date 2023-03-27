@@ -71,7 +71,7 @@
                             v-model.trim="editedItem.segundoApellido"
                             :label="$t('lSecondSurname')"
                             type="text"
-                            :rules ="!flagContacto ? [rules.validations.required,rules.maxLength60] : ''"
+                            :rules ="!flagContacto && !flagEmpleado ? [rules.validations.required,rules.maxLength60] : ''"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagEmailGenerico" cols="3">

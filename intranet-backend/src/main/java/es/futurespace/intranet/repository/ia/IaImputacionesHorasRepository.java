@@ -16,7 +16,7 @@ import java.util.List;
 @Transactional
 public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacionesHoras, Integer> {
 
-    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 3 AND ih.imputacionProyecto.idProyecto = :idProyecto")
+    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE (ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 3 OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 2) AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = 21")
     List<IaImputacionesHoras> obtenerHorasImputadasValidadas(@Param("idProyecto") Integer idProyecto);
 
     /**

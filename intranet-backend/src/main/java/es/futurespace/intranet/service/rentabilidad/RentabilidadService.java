@@ -14,8 +14,6 @@ public interface RentabilidadService {
 
     ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto);
 
-    ProyectoRentabilidadDTO generarDTORentabilidad(RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ejecuciones);
-
     ProyectoRentabilidadDTO actualizarRentabilidad(Integer idProyecto, ProyectoRentabilidadDTO rentabilidad) throws IntranetException;
 
     List<RtEjecuciones> generarEjecucionesVacias(Integer idProyecto) throws IntranetException;

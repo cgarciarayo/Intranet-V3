@@ -1278,7 +1278,7 @@ export default {
 
 
       this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
-          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {

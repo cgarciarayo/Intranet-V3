@@ -64,7 +64,7 @@
                           background-color="transparent" id="proyectname-ias-texfield"
                           v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)"
                           @blur="setProjectTextField(item)" append-icon="mdi-magnify"
-                          value="0">
+                          value="0" readonly>
               <template v-slot:append>
                 <v-icon color="#026FC1" @click="openProyectoSelector(item)">
                   mdi-pencil
@@ -390,14 +390,11 @@ export default {
             if (result.data) { //result.data no tiene el campo proyecto por eso salen tantos errores de consola
               //Revisar esta lógica, que se pretende hacer?
               //Se estan asignando datos del data al resultado que retorna el servicio llamado 'result'
-              //result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-              result.data.actividad = this.proyecto0.activities[2];
-              result.data.activities = [this.proyecto0.activities[2]];
-              if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-                result.data.idEstado = 3;
-              } else {
+              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+              result.data.proyecto.actividad = this.proyecto0.activities[2];
+
                 result.data.idEstado = 2;
-              }
+              
               this.rows.splice(
                   this.rows.indexOf(item),
                   1,

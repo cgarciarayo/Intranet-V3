@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.ToString;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.Objects;
 
 @Data
@@ -15,7 +16,7 @@ public class ProyectoEjecucionDTO implements Serializable {
     private double valor;
     private boolean editable;
 
-    private String mes;
+    private Date mes;
 
     @Override
     public boolean equals(Object o) {

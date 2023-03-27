@@ -35,29 +35,17 @@
     <v-row ref="rowCalendar">
       <v-col cols="12">
         <CalendarioSolicitudVacaciones
+            :key= "calendarKey"
             :user="user"
-            ref="calendar"
-            id="calendarLight"
+            :id="!isDark ? 'calendarLight' : 'calendarDark'"
             @dataFromCalendar="updateParentWidthChildrenData"
-            v-show="isCalendarLoaded && !isDark"
-            :custom-day-render="customDayRendererLight"
+            v-show="isCalendarLoaded"
+            :custom-day-render="themeRendererFuntion"
             :data-source-calendar="this.dataSourceCalendar"
             :info-days="infoDias"
             :fecha-caducidad="this.fechaCaducidad"
             :id-cia-empleado="this.idCiaEmpleado"
             :year-margin="1"
-            :flag-solicitud-vacaciones="true">
-        </CalendarioSolicitudVacaciones>
-        <CalendarioSolicitudVacaciones
-            :user="user"
-            id="calendarDark"
-            @dataFromCalendar="updateParentWidthChildrenData"
-            v-show="isCalendarLoaded && isDark"
-            :custom-day-render="customDayRendererDark"
-            :data-source-calendar="this.dataSourceCalendar"
-            :info-days="infoDias"
-            :fecha-caducidad="this.fechaCaducidad"
-            :id-cia-empleado="this.idCiaEmpleado"
             :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
       </v-col>
@@ -73,7 +61,6 @@ import {vacacionesService} from '@/services/vacaciones/vacaciones.service'
 import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
 import DialogAvisos from "@/components/Avisos/Dialog";
-
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
 import ComponenteTabla from "@/components/ComponenteTabla";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
@@ -114,6 +101,7 @@ export default {
   },
   data() {
     return {
+      calendarKey: 0,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -181,7 +169,7 @@ export default {
         },
         {text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%', class: "headerTableColor"},
       ],
-      user: {},
+      user: {}
     }
   },
   methods: {
@@ -833,7 +821,18 @@ export default {
           })
     },
   },
+  watch: {
+    isDark(n) {
+      this.calendarKey += 1
+    }
+  },
   computed: {
+    themeRendererFuntion() {
+      if (this.isDark) 
+        return this.customDayRendererDark
+      else 
+        return this.customDayRendererLight
+    },
     pageTitle: function () {
       return this.$route.meta.title
     },
@@ -861,15 +860,12 @@ export default {
     this.fetchVacationCalendar(this.idCiaEmpleado)
     this.searchVacations()
     this.getDatosFromCabecera()
-
     this.searchVacations()
     this.$watch(
         this.$refs.componenteTabla.selectEstadoVacaciones = []
     )
-
-
-
   },
+
   options() {
     return {
       duration: 450,

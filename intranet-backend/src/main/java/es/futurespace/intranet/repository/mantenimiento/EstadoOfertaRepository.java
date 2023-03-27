@@ -13,6 +13,8 @@ import java.util.Optional;
 @Transactional
 public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, Integer> {
     /* Devuelve una lista con los estados de oferta activos (fechaBaja != null)*/
+    @Query(value = "SELECT td FROM CtEstadosOferta td ORDER BY td.nombre ASC")
+    List<CtEstadosOferta> findAll();
     @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null and td.idCiaUsuarioBaja is null ORDER BY td.nombre ASC")
     List<CtEstadosOferta> findAllActive();
 

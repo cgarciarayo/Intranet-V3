@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +15,9 @@ import java.util.List;
 @Repository
 @Transactional
 public interface DocumentosRepository extends JpaRepository<CmDocumentos, Integer> {
+
+    @Query(value = "SELECT d FROM CmDocumentos d ORDER BY d.nombre")
+    List<CmDocumentos> findAll();
 
     /* Obtiene todos los documentos subidos a Comunicación/Documentos teniendo en cuenta
      la sede a la que perteneces el empleado, para mostrarlos en la pantalla Home */

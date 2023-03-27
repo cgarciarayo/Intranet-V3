@@ -124,6 +124,20 @@
                          textMaxLength= 25
           ></tooltip-tabla>
         </template>
+        <template #[`item.manager`]="{ item }">
+          <tooltip-tabla v-if="item.manager == null"
+              tooltipText=""
+          ></tooltip-tabla>
+          <tooltip-tabla v-else-if="item.manager.segundoApellido != null"
+              :tooltipText="item.manager.nombre + ' ' + item.manager.primerApellido + ' ' + item.manager.segundoApellido"
+              textMaxLength=25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+              :tooltipText="item.manager.nombre + ' ' + item.manager.primerApellido"
+              textMaxLength=25
+          ></tooltip-tabla>
+          
+        </template>
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
               :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
@@ -368,7 +382,6 @@ export default {
 
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
-        {label: this.$t('lRoleAdminIQA'), idRol:2},
         {label: this.$t('lRoleComunicacion'), idRol:3},
         {label: this.$t('lRoleDirector'), idRol:4},
         {label: this.$t('lRoleJefeProyecto'), idRol:5},

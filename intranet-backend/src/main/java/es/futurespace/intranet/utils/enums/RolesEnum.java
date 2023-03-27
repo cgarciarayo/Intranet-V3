@@ -3,7 +3,6 @@ package es.futurespace.intranet.utils.enums;
 public enum RolesEnum {
 
     ROLE_ADMIN(1, "ROLE_ADMIN"),
-    ROLE_ADMINIQA(2, "ROLE_ADMINIQA"),
     ROLE_COMUNICACION(3, "ROLE_COMUNICACION"),
     ROLE_DIRECTOR(4, "ROLE_DIRECTOR"),
     ROLE_JEFE_PROYECTO(5, "ROLE_JEFE_PROYECTO"),
