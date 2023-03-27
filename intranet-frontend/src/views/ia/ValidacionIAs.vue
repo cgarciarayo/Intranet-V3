@@ -194,12 +194,8 @@
             </componente-tabla>
           </v-col>
         </v-row>
-        <!--
-         <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
-        -->
       </v-card>
     </v-dialog>
-
     <!-- Imputacion a otros proyectos, solo aparecerá en el caso de que se entre a la vista de Manager-->
     <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
@@ -235,15 +231,11 @@
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ i }} </h3>
       </v-row>
-
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
-
         <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
-
           <v-row class="d-flex flex-row justify-space-between">
             <h3 class="ma-5"> {{ formateoFechasPeriodo(periodo) }} </h3>
           </v-row>
-
           <componente-tabla
               v-if="iasPendientesValidar"
               :headers="getHeaders(imp)"
@@ -256,7 +248,6 @@
               :obj="imp"
           ></componente-tabla>
         </v-card>
-
       </v-card>
         <v-card-actions v-if="isOpen">
           <v-btn color="primary" @click="validateAllPendiente(i)">Validar todas</v-btn>
@@ -267,14 +258,13 @@
   </div>
 </template>
 <script>
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import validations from "@/mixins/validations";
-import dateFormatting from "../../mixins/dateFormatting";
-import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import ComponenteTabla from '../../components/ComponenteTabla.vue';
-import dialogAvisos from "@/components/Avisos/Dialog";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
+import validations from "@/mixins/validations"
+import dateFormatting from "../../mixins/dateFormatting"
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue'
+import ComponenteTabla from '../../components/ComponenteTabla.vue'
+import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from '../../components/LoadSpinner.vue'
-
 
 export default {
   name: "ValidacionIAs",
@@ -1107,8 +1097,6 @@ export default {
 
       let fecha = new Date(data[0].fechaImputacion)
       let fechas = []
-
-
       fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
       fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
       fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
@@ -1286,24 +1274,20 @@ export default {
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromIAsPasadas) {
-
-
       this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
-          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+        this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.flagTextArea = false
-              this.buttonAccpetOrReject = false
-              this.textAreaValidation = ''
-              this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
-            }
-        
-            this.message = this.$t('lPerformingOperation')
-            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-          })
-
-    },
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+            this.textAreaValidation = ''
+            this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
+          }
+          this.message = this.$t('lPerformingOperation')
+          this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
+        })
+  },
 
     createStringProject(object, id) {
       let data = Object.values(object)
@@ -1445,9 +1429,3 @@ export default {
   },
 }
 </script>
-<style>
-.card-formValidacionIA {
-  padding-right: 20px;
-  padding-left: 20px;
-}
-</style>

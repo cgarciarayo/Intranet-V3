@@ -484,7 +484,11 @@ status*/
   box-shadow: none !important;
 }
 
-//Clase para tablas consulta IAS
+//Tablas consulta IAS
+.card-formValidacionIA {
+  padding-right: 20px;
+  padding-left: 20px;
+}
 
 .class-tables__cell{
   text-align: center;
@@ -825,9 +829,6 @@ status*/
 }
 
 /*Style for close button (blade) of FichajeOnline dialog*/
-.button-close-dialog {
-
-}
 
 .button-close-dialog:hover {
   color: $blue-primary !important;
