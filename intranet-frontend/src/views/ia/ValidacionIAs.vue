@@ -64,17 +64,32 @@
             <span>{{ $t('tEmployeesWithoutIA') }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="funcionamientoBtn(key,0)">
-                mdi-pencil
+            <template v-if="logicaVShow(key, 0)" v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="funcionamientoBtn(key,0)"
+              >
+              mdi-menu-up
               </v-icon>
             </template>
-            <span>{{ $t('tSeeImputations') }}</span>
+            <template v-else v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="funcionamientoBtn(key,0)"
+              >
+              mdi-menu-down
+              </v-icon>
+            </template>
+            <span>{{  $t('tSeeImputations') }}</span>
           </v-tooltip>
         </div>
       </v-row>
       <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-              v-show="logicaVShow(obj[0], 0)">
+              v-show="logicaVShow(obj[0].imputacionProyecto.idProyecto, 0)">
         <componente-tabla
             v-if="mostrarIAsRechazadas"
             :info-actividad="true"
@@ -102,8 +117,22 @@
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
-          <v-tooltip content-class="custom-tooltip" top>
-            <template v-if="mostrarTabla" v-slot:activator="{ on, attrs }">
+          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
+          <template v-slot:activator="{ on, attrs }">
+            <v-icon
+                class="mr-4 mt-5"
+                v-bind="attrs"
+                v-on="on"
+                @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
+            >
+              info
+            </v-icon>
+          </template>
+          <span>{{ $t('tEmployeesWithoutIA') }}</span>
+        </v-tooltip>
+
+        <v-tooltip content-class="custom-tooltip" top>
+            <template v-if="logicaVShow(key, 1)" v-slot:activator="{ on, attrs }">
               <v-icon
                   class="mr-4 mt-5"
                   v-bind="attrs"
@@ -125,23 +154,10 @@
             </template>
             <span>{{ $t('tSeeImputations') }}</span>
           </v-tooltip>
-          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-                class="mr-4 mt-5"
-                v-bind="attrs"
-                v-on="on"
-                @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
-            >
-              info
-            </v-icon>
-          </template>
-          <span>{{ $t('tEmployeesWithoutIA') }}</span>
-        </v-tooltip>
         </div>
       </v-row>
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
-              v-show="logicaVShow(obj[0], 1)">
+              v-show="logicaVShow(obj[0].imputacionProyecto.idProyecto, 1)">
         <componente-tabla
             v-if="mostrarIAs"
             :info-actividad="true"
@@ -312,7 +328,6 @@ export default {
 
       // Funcionamiento boton que muestra IAs sin validar
       mapProyectos: new Map(),
-      mostrarTabla: false,
       
 
       user: {},
@@ -456,10 +471,6 @@ export default {
       this.dialogLoadSpinner = false
     },
     funcionamientoBtn(idProyecto, idTipoIAValidar) {
-      //Para cambiar el icono que se muestra
-      if(this.mostrarTabla == false){this.mostrarTabla=true}
-      else{this.mostrarTabla=false}
-      //Logica de los botones
       let existe = false
       if (this.mapProyectos.size === 0) {
         this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
@@ -480,8 +491,8 @@ export default {
       }
       this.$forceUpdate();
     },
-    logicaVShow(proyecto, idTipoIAValidar) {
-      return !!this.mapProyectos.get([proyecto.imputacionProyecto.idProyecto, idTipoIAValidar].toString());
+    logicaVShow(idProyecto, idTipoIAValidar) {
+      return !!this.mapProyectos.get([idProyecto, idTipoIAValidar].toString());
     },
     isProyect0(proyect) {
       return proyect === 0;
@@ -1278,7 +1289,7 @@ export default {
 
 
       this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
-          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
