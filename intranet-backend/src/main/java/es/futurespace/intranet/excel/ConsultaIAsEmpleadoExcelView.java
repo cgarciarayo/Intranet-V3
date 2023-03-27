@@ -27,6 +27,8 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
     private static final String RECHAZADA = "Rechazada";
     private static final String MODIFICADA = "Modificada";
 
+
+
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
@@ -37,11 +39,13 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
 
+        //SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
+
         List<ImputacionesEmpleadoDTO> imputaciones = (List<ImputacionesEmpleadoDTO>) mapAuxiliar.get("contenido");
         Collections.sort(imputaciones, Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaIAs")); // hoja de Excel
-        Row row; // fila
+        Row row = null; // fila
 
         Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
         Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
@@ -49,24 +53,14 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             int iRow = 0; // nº de fila
             int iColumn = 0;  // nº de columna
 
-            // Fecha inicio
-            row = sheet.createRow(iRow);
-            Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
 
-            Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(formatter.format(dateFechaInicio));
+            // Fecha inicio
+            setFechaInicio(row, sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
 
             // Fecha fin
             iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+            setFechaFin(row, sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
 
-            Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Sin imputaciones en el rango de fechas
             iRow++;
@@ -82,152 +76,32 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             int iColumn = 0;  // nº de columna
 
             // Fecha inicio
-            row = sheet.createRow(iRow);
-            Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
-
-            Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(formatter.format(dateFechaInicio));
+            setFechaInicio(row, sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
 
             // Fecha fin
             iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+            setFechaFin(row, sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
 
-            Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Leyenda
             iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCEstados = row.createCell(iColumn);
-            cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
-            cellCEstados.setCellStyle(headerCellStyle);
-
-            Cell cellDistintas = row.createCell(1);
-            cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
-            cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
-
-            Cell cellPendiente = row.createCell(2);
-            cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
-            cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
-
-            Cell cellCompletada = row.createCell(3);
-            cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
-            cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
-
-            Cell cellValidada = row.createCell(4);
-            cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
-            cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
-
-            Cell cellRechazada = row.createCell(5);
-            cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
-            cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
-
-            Cell cellModificada = row.createCell(6);
-            cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
-            cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
+            setLeyenda(workbook, headerCellStyle, sheet, iRow, iColumn);
 
             // Cabeceras
             iRow = iRow + 3;
             row = sheet.createRow(iRow);
             iColumn = 0;
 
-            // Cód. Proyecto
-            Cell cellCIdProyecto = row.createCell(iColumn);
-            cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectCode"));
-            cellCIdProyecto.setCellStyle(headerCellStyle);
-            // Nombre Proyecto
-            iColumn++;
-            Cell cellCProyecto = row.createCell(iColumn);
-            cellCProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectName"));
-            cellCProyecto.setCellStyle(headerCellStyle);
-            // Unidad de Ejecución
-            iColumn++;
-            Cell cellCUnidadEjecucion = row.createCell(iColumn);
-            cellCUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
-            cellCUnidadEjecucion.setCellStyle(headerCellStyle);
-            // Actividad
-            iColumn++;
-            Cell cellCActividad = row.createCell(iColumn);
-            cellCActividad.setCellValue(LANGUAGE_FILE.getString("lActivity"));
-            cellCActividad.setCellStyle(headerCellStyle);
-            // Total
-            iColumn++;
-            Cell cellCTotal = row.createCell(iColumn);
-            cellCTotal.setCellValue(LANGUAGE_FILE.getString("hTotal"));
-            cellCTotal.setCellStyle(headerCellStyle);
-            // Datos
+            iColumn = setCabeceraFija(headerCellStyle, row, iColumn);
+
             iColumn++;
             List<Float> tiempoTotal = new ArrayList<>();
             Map<Integer, Float> tiempoTotalDias = new HashMap<>();
-            // Fechas
-            ldFechaPuntero = ldFechaInicio;
-            while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                Cell cellF = row.createCell(iColumn);
-                String fechaPuntero = formatter.format(Date.valueOf(ldFechaPuntero.toString()));
-                cellF.setCellValue(fechaPuntero);
-                cellF.setCellStyle(headerCellStyle);
-                iColumn++;
-                ldFechaPuntero = ldFechaPuntero.plusDays(1);
-            }
 
-            int i = 0;
-            do {
-                iRow++;
-                row = sheet.createRow(iRow);
-                iColumn = 0;
-                // Cód. Proyecto
-                Cell cellIdProyecto = row.createCell(iColumn);
-                cellIdProyecto.setCellValue(imputaciones.get(i).getCodigo().toString());
-                // Nombre Proyecto
-                iColumn++;
-                Cell cellProyecto = row.createCell(iColumn);
-                cellProyecto.setCellValue(imputaciones.get(i).getNombre());
-                // Unidad de Ejecución
-                iColumn++;
-                Cell cellUnidadEjecucion = row.createCell(iColumn);
-                cellUnidadEjecucion.setCellValue(imputaciones.get(i).getUnidad());
-                // Actividad
-                iColumn++;
-                Cell cellActividad = row.createCell(iColumn);
-                cellActividad.setCellValue(imputaciones.get(i).getActividad());
-                // Total
-                iColumn++;
-                Cell cellTotal = row.createCell(iColumn);
-                // Horas imputadas
-                int j = 0;
-                iColumn++;
-                ldFechaPuntero = ldFechaInicio;
-                Float horasTotales = 0.0f;
-                while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                    Float horasDia;
-                    Cell cellHoras = row.createCell(iColumn);
-                    if (i < imputaciones.size() && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate()) && cellActividad.getStringCellValue().equals(imputaciones.get(i).getActividad())) {
-                        horasDia = imputaciones.get(i).getHorasImputadas();
-                        cellHoras.setCellValue(horasDia);
-                        cellHoras.setCellStyle(setBackgroundStyle(imputaciones.get(i).getEstado(), workbook));
-                        i++;
-                    } else {
-                        horasDia = 0.0f;
-                        cellHoras.setCellValue(horasDia);
-                    }
-                    horasTotales += horasDia;
-                    Float sumaHorasDia = tiempoTotalDias.get(j);
-                    if (null == sumaHorasDia) sumaHorasDia = 0.0f;
-                    sumaHorasDia += horasDia;
-                    tiempoTotalDias.put(j, sumaHorasDia);
-                    iColumn++;
-                    ldFechaPuntero = ldFechaPuntero.plusDays(1);
-                    j++;
-                }
-                // Total horas imputadas por proyecto-actividad
-                cellTotal.setCellValue(horasTotales);
-                tiempoTotal.add(horasTotales);
-            } while (i < imputaciones.size() && !Objects.equals(imputaciones.get(i - 1).getActividad(), imputaciones.get(i).getActividad()));
+
+            setCabeceraDinamica(headerCellStyle, formatter, row, ldFechaInicio, ldFechaFin, iColumn);
+
+            iRow = setImputacion(workbook, imputaciones, sheet, ldFechaInicio, ldFechaFin, iRow, tiempoTotal, tiempoTotalDias);
 
             // Total horas imputadas
             iRow++;
@@ -239,8 +113,8 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             cellCTiempoTotal.setCellStyle(headerCellStyle);
             // Suma de horas totales
             Float sumaTiempoTotal = 0.0f;
-            for (int j = 0; j < tiempoTotal.size(); j++) {
-                sumaTiempoTotal += tiempoTotal.get(j);
+            for (Float aFloat : tiempoTotal) {
+                sumaTiempoTotal += aFloat;
             }
             iColumn++;
             Cell cellTiempoTotal = row.createCell(iColumn);
@@ -307,6 +181,168 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 cellTiempoTotal.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
             }
         }
+    }
+
+    private int setImputacion(Workbook workbook, List<ImputacionesEmpleadoDTO> imputaciones, Sheet sheet, LocalDate ldFechaInicio, LocalDate ldFechaFin, int iRow, List<Float> tiempoTotal, Map<Integer, Float> tiempoTotalDias) {
+        int iColumn;
+        Row row;
+        LocalDate ldFechaPuntero;
+        int i = 0;
+        do {
+            iRow++;
+            row = sheet.createRow(iRow);
+            iColumn = 0;
+            // Cód. Proyecto
+            Cell cellIdProyecto = row.createCell(iColumn);
+            cellIdProyecto.setCellValue(imputaciones.get(i).getCodigo().toString());
+            // Nombre Proyecto
+            iColumn++;
+            Cell cellProyecto = row.createCell(iColumn);
+            cellProyecto.setCellValue(imputaciones.get(i).getNombre());
+            // Unidad de Ejecución
+            iColumn++;
+            Cell cellUnidadEjecucion = row.createCell(iColumn);
+            cellUnidadEjecucion.setCellValue(imputaciones.get(i).getUnidad());
+            // Actividad
+            iColumn++;
+            Cell cellActividad = row.createCell(iColumn);
+            cellActividad.setCellValue(imputaciones.get(i).getActividad());
+            // Total
+            iColumn++;
+            Cell cellTotal = row.createCell(iColumn);
+            // Horas imputadas
+            int j = 0;
+            iColumn++;
+            //Fecha puntero será la fecha iterativa desde fecha inicio hasta fecha fin
+            ldFechaPuntero = ldFechaInicio;
+            Float horasTotales = 0.0f;
+
+
+            while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
+
+                Float horasDia;
+                Cell cellHoras = row.createCell(iColumn);
+                if (i < imputaciones.size() && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate()) && cellActividad.getStringCellValue().equals(imputaciones.get(i).getActividad())) {
+                    horasDia = imputaciones.get(i).getHorasImputadas();
+                    cellHoras.setCellValue(horasDia);
+                    cellHoras.setCellStyle(setBackgroundStyle(imputaciones.get(i).getEstado(), workbook));
+                    i++;
+                } else {
+                    horasDia = 0.0f;
+                    cellHoras.setCellValue(horasDia);
+                }
+                horasTotales += horasDia;
+                Float sumaHorasDia = tiempoTotalDias.get(j);
+                if (null == sumaHorasDia) sumaHorasDia = 0.0f;
+                sumaHorasDia += horasDia;
+                tiempoTotalDias.put(j, sumaHorasDia);
+                iColumn++;
+                ldFechaPuntero = ldFechaPuntero.plusDays(1);
+                j++;
+            }
+            // Total horas imputadas por proyecto-actividad
+            cellTotal.setCellValue(horasTotales);
+            tiempoTotal.add(horasTotales);
+        } while (i < imputaciones.size());
+        return iRow;
+    }
+
+    private static void setCabeceraDinamica(CellStyle headerCellStyle, SimpleDateFormat formatter, Row row, LocalDate ldFechaInicio, LocalDate ldFechaFin, int iColumn) {
+        LocalDate ldFechaPuntero;
+        // Fechas
+        ldFechaPuntero = ldFechaInicio;
+        while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
+            Cell cellF = row.createCell(iColumn);
+            String fechaPuntero = formatter.format(Date.valueOf(ldFechaPuntero.toString()));
+            cellF.setCellValue(fechaPuntero);
+            cellF.setCellStyle(headerCellStyle);
+            iColumn++;
+            ldFechaPuntero = ldFechaPuntero.plusDays(1);
+        }
+    }
+
+    private static int setCabeceraFija(CellStyle headerCellStyle, Row row, int iColumn) {
+        // Cód. Proyecto
+        Cell cellCIdProyecto = row.createCell(iColumn);
+        cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectCode"));
+        cellCIdProyecto.setCellStyle(headerCellStyle);
+        // Nombre Proyecto
+        iColumn++;
+        Cell cellCProyecto = row.createCell(iColumn);
+        cellCProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectName"));
+        cellCProyecto.setCellStyle(headerCellStyle);
+        // Unidad de Ejecución
+        iColumn++;
+        Cell cellCUnidadEjecucion = row.createCell(iColumn);
+        cellCUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
+        cellCUnidadEjecucion.setCellStyle(headerCellStyle);
+        // Actividad
+        iColumn++;
+        Cell cellCActividad = row.createCell(iColumn);
+        cellCActividad.setCellValue(LANGUAGE_FILE.getString("lActivity"));
+        cellCActividad.setCellStyle(headerCellStyle);
+        // Total
+        iColumn++;
+        Cell cellCTotal = row.createCell(iColumn);
+        cellCTotal.setCellValue(LANGUAGE_FILE.getString("hTotal"));
+        cellCTotal.setCellStyle(headerCellStyle);
+        return iColumn;
+    }
+
+    private void setLeyenda(Workbook workbook, CellStyle headerCellStyle, Sheet sheet, int iRow, int iColumn) {
+        Row row;
+        row = sheet.createRow(iRow);
+        Cell cellCEstados = row.createCell(iColumn);
+        cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
+        cellCEstados.setCellStyle(headerCellStyle);
+
+        Cell cellDistintas = row.createCell(1);
+        cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
+        cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+
+        Cell cellPendiente = row.createCell(2);
+        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
+        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
+
+        Cell cellCompletada = row.createCell(3);
+        cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
+        cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
+
+        Cell cellValidada = row.createCell(4);
+        cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
+        cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
+
+        Cell cellRechazada = row.createCell(5);
+        cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
+        cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
+
+        Cell cellModificada = row.createCell(6);
+        cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
+        cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
+    }
+
+
+    private void setFechaInicio(Row row, Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaInicio){
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
+        row = sheet.createRow(iRow);
+        Cell cellCFIni = row.createCell(iColumn);
+        cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
+        cellCFIni.setCellStyle(headerCellStyle);
+
+        Cell cellFIni = row.createCell(1);
+        cellFIni.setCellValue(formatter.format(dateFechaInicio));
+    }
+
+    private void setFechaFin(Row row, Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaFin){
+
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
+        row = sheet.createRow(iRow);
+        Cell cellCFFin = row.createCell(iColumn);
+        cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
+        cellCFFin.setCellStyle(headerCellStyle);
+
+        Cell cellFFin = row.createCell(1);
+        cellFFin.setCellValue(formatter.format(dateFechaFin));
     }
 
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
