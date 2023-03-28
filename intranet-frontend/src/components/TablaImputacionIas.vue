@@ -502,7 +502,7 @@ export default {
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
       currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
-      if((currentDate > proyecto.fechaFin && proyecto.fechaFin != null) || (currentDate > proyecto.fechaGarantia && proyecto.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
+      if((currentDate > proyecto.fechaFin && proyecto.fechaFin != null) && (currentDate > proyecto.fechaGarantia && proyecto.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
         return true
       }
       else return false
