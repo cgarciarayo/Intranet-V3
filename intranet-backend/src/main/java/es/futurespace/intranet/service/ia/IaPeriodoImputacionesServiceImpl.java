@@ -142,30 +142,32 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             for (IaPeriodoImputaciones ia : ias) {
                 //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
                 ImputacionesProyectoDTO imputacionesProyectoDTO = new ImputacionesProyectoDTO();
-
-                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado())
-                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-
-
-                if (ia.getIdEstadoImputacion() == null) {
-                    imputacionesProyectoDTO.setIdEstadoImputacion(6);
-                } else {
-                    imputacionesProyectoDTO.setIdEstadoImputacion(ia.getIdEstadoImputacion());
+                Optional<EmEmpleados> empleadoOp=empleadosRepository.getActiveEmployee(ia.getIdCiaEmpleado());
+                if(!empleadoOp.isPresent()) {
+                    continue;
                 }
+                EmEmpleados empleado = empleadoOp.get();
+                    if (ia.getIdEstadoImputacion() == null) {
+                        imputacionesProyectoDTO.setIdEstadoImputacion(6);
+                    } else {
+                        imputacionesProyectoDTO.setIdEstadoImputacion(ia.getIdEstadoImputacion());
+                    }
 
 
                 //Objeto EmpleadoDTO que generare a raíz de un empleado, para insertarlo en ImputacionPryectosDTO
-                EmpleadosIaDTO empleadosIaDTO = new EmpleadosIaDTO();
-                empleadosIaDTO.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-                empleadosIaDTO.setNombre(empleado.getNombre());
-                empleadosIaDTO.setPrimerApellido(empleado.getPrimerApellido());
-                empleadosIaDTO.setSegundoApellido(empleado.getSegundoApellido());
 
-                List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ia.getIdPeriodoImputacion());
-                List<Float> arrayList = new ArrayList<>();
+                    EmpleadosIaDTO empleadosIaDTO = new EmpleadosIaDTO();
+                    empleadosIaDTO.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                    empleadosIaDTO.setNombre(empleado.getNombre());
+                    empleadosIaDTO.setPrimerApellido(empleado.getPrimerApellido());
+                    empleadosIaDTO.setSegundoApellido(empleado.getSegundoApellido());
+
+                    List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ia.getIdPeriodoImputacion());
+                    List<Float> arrayList = new ArrayList<>();
+
                 for (IaImputacionesProyectos imputacionesProyecto : imputacionesProyectos) {
-                    List<Float> horasProyecto = imputacionesHorasRepository.obtenerNumeroHorasImputadasPorFechaImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
-                    arrayList.addAll(horasProyecto);
+                        List<Float> horasProyecto = imputacionesHorasRepository.obtenerNumeroHorasImputadasPorFechaImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
+                        arrayList.addAll(horasProyecto);
                 }
 
                 List<Pair<Float, Integer>> horasImputadas = new ArrayList<>();
@@ -173,10 +175,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 for (Float ih : arrayList) {
                     horasImputadas.add(Pair.of(ih, 0));
                 }
+                    empleadosIaDTO.setHorasImputadas(horasImputadas);
+                    imputacionesProyectoDTO.setEmpleados(empleadosIaDTO);
 
-                empleadosIaDTO.setHorasImputadas(horasImputadas);
-
-                imputacionesProyectoDTO.setEmpleados(empleadosIaDTO);
                 imputacionesSemanalesDTOList.add(imputacionesProyectoDTO);
             }
 
@@ -810,7 +811,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
 
     @Override
-    @Scheduled(cron="0 0 0 * * MON")
+    @Scheduled(cron = "${iasVacias}")
     public void createIaVacia(){
         List<EmEmpleados> activos= empleadosRepository.getAllActiveEmployees();
 

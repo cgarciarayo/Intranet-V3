@@ -22,7 +22,7 @@
         @click:outside="cancel">
       <v-card color="background3" class="pa-10">
         <v-row class="pb-4">
-          <h2 class="mñ-3">{{this.$t('tSelectCompany')}}</h2>
+          <h2 class="mñ-3">{{ this.$t('tSelectCompany') }}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-row>
@@ -31,6 +31,7 @@
                 outlined
                 class="text-field-class"
                 v-model="userTextFilter"
+                @input="updateFilter"
                 append-icon="mdi-magnify"
                 :label="$t('lFilterClients')"
                 single-line
@@ -48,23 +49,23 @@
             :headers="headers"
             @updateData="getCompanies"
             @saveObjects="saveCompanies"
-            >
+        >
         </componente-tabla-selecable-pagination>
         <v-row class="mt-4 justificacion-botonera">
-            <v-btn
-                class="ml-3 mr-4"
-                color="primary"
-                @click="save"
-            >
-              {{ $t('bSave') }}
-            </v-btn>
-            <v-btn
-                class="mr-2"
-                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                @click="cancel"
-            >
-              {{ $t('bCancel') }}
-            </v-btn>
+          <v-btn
+              class="ml-3 mr-4"
+              color="primary"
+              @click="save"
+          >
+            {{ $t('bSave') }}
+          </v-btn>
+          <v-btn
+              class="mr-2"
+              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+              @click="cancel"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
         </v-row>
       </v-card>
     </v-dialog>
@@ -76,8 +77,8 @@ import componenteTablaSelecablePagination from "@/components/ComponenteTablaSele
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
-  name:'CompaniesSelectorWithFrontPagination',
-  components:{
+  name: 'CompaniesSelectorWithFrontPagination',
+  components: {
     dialogAvisos,
     componenteTablaSelecablePagination
   },
@@ -98,51 +99,55 @@ export default {
       default: false
     },
 
-    pageTitle:{
+    pageTitle: {
       type: String,
       default: null
     },
 
   },
-  data () {
+  data() {
     return {
       //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       optionsTable: {
         page: 1,
-        itemsPerPage: 10,
+        itemsPerPage: 5,
         totalItems: 0,
         totalPages: 0,
+        sortBy: ['idCompania'],
+        sortDesc: [true],
+        sorting: 'idCompania' + ',' + 'asc'
       },
       companies: [],
       userTextFilter: '',
-      loading:false,
+      loading: false,
       itemKey: 'idCompania',
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       selectedCompany: [{}],
       beforeSelectedCompany: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais', align: 'left', sortable: true, filterable: true, width: '25%' }
+        {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true},
       ],
     }
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    updateFilter() {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        this.getCompanies()
+      }, 500)
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -150,28 +155,37 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
-    getCompanies (pageOptions) {
+    getCompanies(pageOptions) {
 
-      if(pageOptions === undefined){
+      if (pageOptions === undefined) {
         this.page = 1
-        this.itemsPerPage = 10
-      } else{
+        this.itemsPerPage = 5
+      } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
       }
+
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
-      optionsAux.page = optionsAux.page-1
+      optionsAux.page = optionsAux.page - 1
+
+      let params = {
+        pageOptions: optionsAux,
+        userTextFilter: this.userTextFilter.toString(),
+        filtroActivo: true
+      }
+
       this.companies = []
-      this.loading =true
-      companiaService.getCompaniasLimited(optionsAux)
+      this.loading = true
+      companiaService.getCompaniasLimited(params)
           .then((response) => {
 
             this.companies = response.data.content
-            this.optionsTable.totalPages=response.data.totalPages
+            console.log(response.data)
+            this.optionsTable.totalPages = response.data.totalPages
             this.optionsTable.totalItems = response.data.totalElements
-            this.loading=false
+            this.loading = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -179,50 +193,43 @@ export default {
           })
     },
 
-    cancel(){
+    cancel() {
       this.$emit('cancel')
       this.selectedCompany = this.beforeSelectedCompany
     },
     /**Almacena los elementos traídos desde el hijo */
-    saveCompanies(companies){
+    saveCompanies(companies) {
       this.selectedCompany = companies
     },
-    save(){
-      if (this.singleSelect){
+    save() {
+      if (this.singleSelect) {
         this.$emit('save', this.selectedCompany[0])
-      }else {
+      } else {
         this.$emit('save', this.selectedCompany)
       }
       this.beforeSelectedCompany = this.selectedCompany
     }
   },
   computed: {
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
   watch: {
-    companySelected: function(){
-      if(this.singleSelect) {
+    companySelected: function () {
+      if (this.singleSelect) {
         this.beforeSelectedCompany[0] = this.selectedCompany[0] = this.companySelected
-      }
-      else {
+      } else {
         this.beforeSelectedCompany = this.selectedCompany = this.companySelected
       }
     },
     userTextFilter: {
-      handler(){
+      handler() {
         this.getCompanies()
       },
     },
   },
-  mounted () {
-    // this.selectedCompany = this.companySelected
-    // if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
-    //   this.getCompanies()
-    // }else {
-    //   this.companies = this.companiesList
-    // }
+  mounted() {
     this.getCompanies()
   }
 }

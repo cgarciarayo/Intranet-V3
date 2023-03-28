@@ -502,7 +502,7 @@ export default {
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
       currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
-      if((currentDate > proyecto.fechaFin && proyecto.fechaFin != null) || (currentDate > proyecto.fechaGarantia && proyecto.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
+      if((currentDate > proyecto.fechaFin && proyecto.fechaFin != null) && (currentDate > proyecto.fechaGarantia && proyecto.fechaGarantia != null)){ //Comprueba que estuviese activo esta semana o la anterior
         return true
       }
       else return false
@@ -622,12 +622,13 @@ export default {
 
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
+
         this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
-        this.rows.splice(
+        /*this.rows.splice(
             this.rows.indexOf(item),
             1,
             this.addDefaultDayTime({...this.proyectoOriginal}, false, true)
-        );
+        );*/
 
       } else {
 
@@ -649,13 +650,15 @@ export default {
                   if (this.rows[index].actividad !== null) {
                     result.data.proyecto.actividad = this.rows[index].actividad
                   }
+
                   result.data.proyecto.activities = this.proyectoOriginal.activities
                   result.data.proyecto.idEstado = 2;
 
                   this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
-                  //aquí
+
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
+                    this.addDefaultDayTime(result.data.proyecto, false, true)
                     item.idProyecto = 0
                     this.setProjectTextField(item,index)
                   }

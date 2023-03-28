@@ -39,7 +39,6 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
 
-        //SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
 
         List<ImputacionesEmpleadoDTO> imputaciones = (List<ImputacionesEmpleadoDTO>) mapAuxiliar.get("contenido");
         Collections.sort(imputaciones, Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));
@@ -53,9 +52,11 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             int iRow = 0; // nº de fila
             int iColumn = 0;  // nº de columna
 
+            sheet.autoSizeColumn(iColumn);
 
             // Fecha inicio
             setFechaInicio(row, sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
+
 
             // Fecha fin
             iRow++;
@@ -111,6 +112,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             Cell cellCTiempoTotal = row.createCell(iColumn);
             cellCTiempoTotal.setCellValue(LANGUAGE_FILE.getString("lTotalHoursCharged"));
             cellCTiempoTotal.setCellStyle(headerCellStyle);
+
             // Suma de horas totales
             Float sumaTiempoTotal = 0.0f;
             for (Float aFloat : tiempoTotal) {
@@ -119,30 +121,13 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iColumn++;
             Cell cellTiempoTotal = row.createCell(iColumn);
             cellTiempoTotal.setCellValue(sumaTiempoTotal);
+
+            List<CaCalendarios> calendarios = (List<CaCalendarios>) mapAuxiliar.get("calendarios");
+
             // Horas por día
             iColumn++;
-            ldFechaPuntero = ldFechaInicio;
-            int j = 0;
-            int k = 0;
-            List<CaCalendarios> calendarios = (List<CaCalendarios>) mapAuxiliar.get("calendarios");
-            Collections.sort(calendarios, Comparator.comparing(CaCalendarios::getFechaCalendario));
-            float horasEsperadasDia;
-            while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
-                    horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
-                    k++;
-                } else {
-                    horasEsperadasDia = 0.0f;
-                }
-                Cell cellHorasTotalDia = row.createCell(iColumn);
-                cellHorasTotalDia.setCellValue(tiempoTotalDias.get(j));
-                if (horasEsperadasDia != tiempoTotalDias.get(j)) {
-                    cellHorasTotalDia.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
-                }
-                iColumn++;
-                ldFechaPuntero = ldFechaPuntero.plusDays(1);
-                j++;
-            }
+
+            calcularHorasDia(workbook, row, ldFechaInicio, ldFechaFin, iColumn, tiempoTotalDias, calendarios);
 
             // Horas esperadas imputadas
             iRow++;
@@ -160,26 +145,72 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iColumn++;
             ldFechaPuntero = ldFechaInicio;
             Float horasEsperadasTotales = 0.0f;
-            k = 0;
-            while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                Cell cellHorasEsperadas = row.createCell(iColumn);
-                if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
-                    horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
-                    cellHorasEsperadas.setCellValue(horasEsperadasDia);
-                    k++;
-                } else {
-                    horasEsperadasDia = 0.0f;
-                    cellHorasEsperadas.setCellValue(horasEsperadasDia);
-                }
-                horasEsperadasTotales += horasEsperadasDia;
-                iColumn++;
-                ldFechaPuntero = ldFechaPuntero.plusDays(1);
-            }
+
+            horasEsperadasTotales = calcularHorasEsperadas(row, ldFechaFin, ldFechaPuntero, iColumn, calendarios, horasEsperadasTotales);
+
             // Total horas imputadas por proyecto-actividad
-            cellTiempoEsperadoTotal.setCellValue(horasEsperadasTotales);
-            if (horasEsperadasTotales.floatValue() != sumaTiempoTotal.floatValue()) {
-                cellTiempoTotal.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+            calcularTiempoProyectoActividad(workbook, sumaTiempoTotal, cellTiempoTotal, cellTiempoEsperadoTotal, horasEsperadasTotales);
+
+            autoAjustarColumnas(sheet, iColumn);
+        }
+    }
+
+    private void autoAjustarColumnas(Sheet sheet, int iColumn){
+        for(int i=0; i<= iColumn; i++){
+            sheet.autoSizeColumn(i);
+        }
+    }
+
+    private void calcularTiempoProyectoActividad(Workbook workbook, Float sumaTiempoTotal, Cell cellTiempoTotal, Cell cellTiempoEsperadoTotal, Float horasEsperadasTotales) {
+        cellTiempoEsperadoTotal.setCellValue(horasEsperadasTotales);
+        if (horasEsperadasTotales.floatValue() != sumaTiempoTotal.floatValue()) {
+            cellTiempoTotal.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+        }
+    }
+
+    private static Float calcularHorasEsperadas(Row row, LocalDate ldFechaFin, LocalDate ldFechaPuntero, int iColumn, List<CaCalendarios> calendarios, Float horasEsperadasTotales) {
+        int k = 0;
+        float horasEsperadasDia;
+        while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
+            Cell cellHorasEsperadas = row.createCell(iColumn);
+            if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
+                horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
+                cellHorasEsperadas.setCellValue(horasEsperadasDia);
+                k++;
+            } else {
+                horasEsperadasDia = 0.0f;
+                cellHorasEsperadas.setCellValue(horasEsperadasDia);
             }
+            horasEsperadasTotales += horasEsperadasDia;
+            iColumn++;
+            ldFechaPuntero = ldFechaPuntero.plusDays(1);
+        }
+        return horasEsperadasTotales;
+    }
+
+    private void calcularHorasDia(Workbook workbook, Row row, LocalDate ldFechaInicio, LocalDate ldFechaFin, int iColumn, Map<Integer, Float> tiempoTotalDias, List<CaCalendarios> calendarios) {
+        LocalDate ldFechaPuntero;
+        ldFechaPuntero = ldFechaInicio;
+        int j = 0;
+        int k = 0;
+
+        Collections.sort(calendarios, Comparator.comparing(CaCalendarios::getFechaCalendario));
+        float horasEsperadasDia;
+        while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
+            if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
+                horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
+                k++;
+            } else {
+                horasEsperadasDia = 0.0f;
+            }
+            Cell cellHorasTotalDia = row.createCell(iColumn);
+            cellHorasTotalDia.setCellValue(tiempoTotalDias.get(j));
+            if (horasEsperadasDia != tiempoTotalDias.get(j)) {
+                cellHorasTotalDia.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+            }
+            iColumn++;
+            ldFechaPuntero = ldFechaPuntero.plusDays(1);
+            j++;
         }
     }
 
@@ -189,6 +220,8 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         LocalDate ldFechaPuntero;
         int i = 0;
         do {
+            //Tratamiento columnas fijas
+
             iRow++;
             row = sheet.createRow(iRow);
             iColumn = 0;
@@ -218,19 +251,27 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             Float horasTotales = 0.0f;
 
 
+            //Tratamiento columnas dinámicas
+
             while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
 
                 Float horasDia;
                 Cell cellHoras = row.createCell(iColumn);
-                if (i < imputaciones.size() && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate()) && cellActividad.getStringCellValue().equals(imputaciones.get(i).getActividad())) {
+
+                if (compruebaCorrespondenciaImputacion(imputaciones, ldFechaPuntero, i, cellIdProyecto, cellActividad)) {
+
                     horasDia = imputaciones.get(i).getHorasImputadas();
                     cellHoras.setCellValue(horasDia);
                     cellHoras.setCellStyle(setBackgroundStyle(imputaciones.get(i).getEstado(), workbook));
                     i++;
+
                 } else {
                     horasDia = 0.0f;
                     cellHoras.setCellValue(horasDia);
                 }
+
+                //Actualización horas totales
+
                 horasTotales += horasDia;
                 Float sumaHorasDia = tiempoTotalDias.get(j);
                 if (null == sumaHorasDia) sumaHorasDia = 0.0f;
@@ -245,6 +286,13 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             tiempoTotal.add(horasTotales);
         } while (i < imputaciones.size());
         return iRow;
+    }
+
+    private static boolean compruebaCorrespondenciaImputacion(List<ImputacionesEmpleadoDTO> imputaciones, LocalDate ldFechaPuntero, int i, Cell cellIdProyecto, Cell cellActividad) {
+        return i < imputaciones.size()
+                && ldFechaPuntero.isEqual((imputaciones.get(i).getFecha()).toLocalDate())
+                && cellActividad.getStringCellValue().equals(imputaciones.get(i).getActividad())
+                && cellIdProyecto.getStringCellValue().equals(imputaciones.get(i).getCodigo().toString());
     }
 
     private static void setCabeceraDinamica(CellStyle headerCellStyle, SimpleDateFormat formatter, Row row, LocalDate ldFechaInicio, LocalDate ldFechaFin, int iColumn) {
@@ -296,29 +344,29 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
         cellCEstados.setCellStyle(headerCellStyle);
 
-        Cell cellDistintas = row.createCell(1);
-        cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
-        cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
-
-        Cell cellPendiente = row.createCell(2);
-        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
-        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
-
-        Cell cellCompletada = row.createCell(3);
+        Cell cellCompletada = row.createCell(1);
         cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
         cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
-        Cell cellValidada = row.createCell(4);
+        Cell cellValidada = row.createCell(2);
         cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
         cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
-        Cell cellRechazada = row.createCell(5);
+        Cell cellRechazada = row.createCell(3);
         cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
         cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
-        Cell cellModificada = row.createCell(6);
+        Cell cellModificada = row.createCell(4);
         cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
         cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
+
+        Cell cellDistintas = row.createCell(5);
+        cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
+        cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+
+        Cell cellPendiente = row.createCell(6);
+        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
+        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
     }
 
 
