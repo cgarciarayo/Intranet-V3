@@ -344,29 +344,29 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
         cellCEstados.setCellStyle(headerCellStyle);
 
-        Cell cellDistintas = row.createCell(1);
-        cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
-        cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
-
-        Cell cellPendiente = row.createCell(2);
-        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
-        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
-
-        Cell cellCompletada = row.createCell(3);
+        Cell cellCompletada = row.createCell(1);
         cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
         cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
-        Cell cellValidada = row.createCell(4);
+        Cell cellValidada = row.createCell(2);
         cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
         cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
-        Cell cellRechazada = row.createCell(5);
+        Cell cellRechazada = row.createCell(3);
         cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
         cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
-        Cell cellModificada = row.createCell(6);
+        Cell cellModificada = row.createCell(4);
         cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
         cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
+
+        Cell cellDistintas = row.createCell(5);
+        cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
+        cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
+
+        Cell cellPendiente = row.createCell(6);
+        cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
+        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
     }
 
 
