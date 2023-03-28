@@ -15,7 +15,7 @@
                 :user="user"
                 :flagInitialMonth="true"
                 :flagFinalMonth="true"
-                :flagStatus="true"
+                :flag-i-as-pasadas="true"
                 :estados="estadosNecesarios"
                 :searchFunction="searchIAs"
                   />
@@ -134,7 +134,11 @@ export default {
       let selectedEstadoIAsId = []
 
       this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
-        selectedEstadoIAsId.push(e.charAt(0));
+        console.log(e)
+      });
+
+      this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
+        selectedEstadoIAsId.push(e);
       });
       this.selectedEstadoIAsId = selectedEstadoIAsId.map(function(item) {
         return parseInt(item, 10);
@@ -197,19 +201,12 @@ export default {
       imputacionesActividadService.getEstadoIas()
         .then((response) => {
           this.estadoIAs = response.data;
-          this.estadosNecesarios.push(this.estadoIAs[0].idEstadoImputacion+" - "+this.estadoIAs[0].nombre);
-          this.estadosNecesarios.push(this.estadoIAs[1].idEstadoImputacion+" - "+this.estadoIAs[1].nombre);
-          this.estadosNecesarios.push(this.estadoIAs[2].idEstadoImputacion+" - "+this.estadoIAs[2].nombre);
-          this.estadosNecesarios.push(this.estadoIAs[3].idEstadoImputacion+" - "+this.estadoIAs[3].nombre);
-
+          this.estadosNecesarios.push({id: this.estadoIAs[0].idEstadoImputacion, nombre: this.estadoIAs[0].nombre});
+          this.estadosNecesarios.push({id: this.estadoIAs[3].idEstadoImputacion, nombre: this.estadoIAs[3].nombre});
         })
         .catch((error) => {
           console.log(error);
-        });
-    },
-
-    formatterDate(value) {
-      return value.split('-').reverse().join('.')
+        })
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)

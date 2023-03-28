@@ -657,7 +657,7 @@ export default {
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
-                    this.verificarProyecto(item) // Volvemos a verificar el proyecto al cargar el 0
+                    this.setProjectTextField(item,index)
                   }
                   else {
                     this.rows.splice(

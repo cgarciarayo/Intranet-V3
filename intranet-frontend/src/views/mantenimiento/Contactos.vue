@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="vista-mantenimiento">
     <load-spinner
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"

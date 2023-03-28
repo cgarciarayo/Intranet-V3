@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -12,14 +14,14 @@ import java.util.List;
 public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyecto, Integer> {
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.fechaBaja is NULL or ep.fechaAlta < current_date and" +
-            " ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids) ORDER BY ep.nombre ASC")
-    List<CtEstadosProyecto>  findAllEstadosProyectoActivos(@Param("ids") Integer... estados);
+            " ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids)")
+    Page<CtEstadosProyecto> findAllEstadosProyectoActivos(Pageable pageable, @Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep")
-    List<CtEstadosProyecto>  findAllEstadosProyecto(@Param("ids") Integer... estados);
+    Page<CtEstadosProyecto>  findAllEstadosProyecto(Pageable pageable,@Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto NOT IN (:ids)")
-    List<CtEstadosProyecto>  findAllEstadosNotAdmin(@Param("ids") Integer... estados);
+    Page<CtEstadosProyecto>  findAllEstadosNotAdmin(Pageable pageable,@Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto IN (:ids)")
     List<CtEstadosProyecto> getEstadosProyectoById(@Param("ids") Integer... estados);

@@ -13,7 +13,31 @@
         :persistent="isPersistent"
     >
     </dialog-avisos> -->
-    <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
+    <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
+      <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
+      <v-row class="px-12" no-gutters>
+        <v-col xs="12">
+          <v-row class="text-center">
+            <v-progress-circular
+                :size="100"
+                :width="15"
+                color="primary"
+                :value="progressValue"
+                style="margin: 0 auto"
+            >
+              {{progressValue}}%
+            </v-progress-circular>
+          </v-row>
+
+          <v-row>
+            <div class="text-center" style="padding: 1rem; margin:0 auto">
+              {{ $t('lRentabilityProgress') }}
+            </div>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+    <v-card v-else id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row id="rentabilidad-estados" class="px-12">
         <v-col xs="12" sm="6" md="3" class="px-6">
@@ -94,7 +118,7 @@
   </div>
 </template>
 <script>
-import data from "./respuesta_rentabilidad_mock.json"
+
 // import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
@@ -112,10 +136,12 @@ export default {
   data() {
     return {
       tiposRentabilidad: [],
-      estadoRentabilidad: data.estadoRentabilidad,
-      ejecuciones: data.ejecuciones[0],
+      estadoRentabilidad: null,
+      ejecuciones: null,
       headersEjecucion: [],
-      itemsEjecucion: []
+      itemsEjecucion: [],
+      progressValue: 0,
+      loading: true
     }
   },
   computed: {
@@ -169,7 +195,7 @@ export default {
             if (row.name.cellValue === cell.descripcion) {
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: +cell.valor,
+                cellValue: cell.valor ? +cell.valor : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
@@ -257,23 +283,30 @@ export default {
     }
   },
   mounted() {
-    // activamos spinner
-    // llamamos al servicio y lo insertamos en el data
+    this.loading = true;
+    this.progressValue = 10;
+
     tipoRentabilidadService.getAllTiposRentabilidad()
         .then(response => {
           this.tiposRentabilidad = response.data
+
+          this.progressValue = 60;
 
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
 
+                this.progressValue = 90;
+
                 // mapeamos headers e items desde data
                 this.mapHeadersEjecucion()
                 this.mapItemsEjecucion()
+
+                this.progressValue = 100;
+                this.loading = false;
               })
         })
-    // desactivamos spinner y pintamos
   }
 }
 </script>

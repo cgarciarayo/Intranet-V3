@@ -130,17 +130,27 @@
                 textMaxLength= "17"
               ></tooltip-tabla>
             </div>
+
+            <div v-else-if="header.value === 'actividad' && item.actividad.value === 'Total horas imputadas'" class="px-4" style="width: 350px !important;">
+              <tooltip-tabla
+                  :tooltipText= "item.actividad.value"
+                  textMaxLength= "17"
+              ></tooltip-tabla>
+            </div>
             <div v-else-if="header.value === 'actividad' && item.actividad !== 'Total horas imputadas' && item.actividad !== 'Total horas esperadas'" class="px-4" style="width: 350px !important;">
               <tooltip-tabla
-                :tooltipText= "item.actividad"
-                textMaxLength= "17"
+                  :tooltipText= "item.actividad"
+                  textMaxLength= "17"
               ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold; width: 350px !important;">
-              {{ item.actividad }}
+              {{ item.actividad.value }}
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas'" class="px-4" style="font-weight: bold; width: 350px !important;">
               {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'total' && item.actividad === 'Total horas imputadas'" class="text-center px-4" style="width: 100px !important;">
+              {{ item.value }}
             </div>
             <div v-else-if="header.value === 'total'" class="text-center px-4" style="width: 100px !important;">
               {{ item.total }}

@@ -484,7 +484,11 @@ status*/
   box-shadow: none !important;
 }
 
-//Clase para tablas consulta IAS
+//Tablas consulta IAS
+.card-formValidacionIA {
+  padding-right: 20px;
+  padding-left: 20px;
+}
 
 .class-tables__cell{
   text-align: center;
@@ -825,9 +829,6 @@ status*/
 }
 
 /*Style for close button (blade) of FichajeOnline dialog*/
-.button-close-dialog {
-
-}
 
 .button-close-dialog:hover {
   color: $blue-primary !important;
@@ -1455,6 +1456,17 @@ status*/
 }
 .v-application .iconColor--text {
   color: #026FC1
+}
+
+// HOVER PARA TABLAS MANTENIMIENTO
+.vista-mantenimiento .v-card .v-data-table .v-data-table__wrapper table tbody tr td {
+  background: transparent !important;
+}
+.theme--light .vista-mantenimiento .v-card .v-data-table > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background: rgba(0,0,0,.1)!important;
+}
+.theme--dark .vista-mantenimiento .v-card .v-data-table > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background: rgba(0,0,0,.1)!important;
 }
 
 
