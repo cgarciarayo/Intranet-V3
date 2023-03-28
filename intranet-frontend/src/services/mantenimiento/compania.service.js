@@ -65,15 +65,16 @@ function updateCompania (compania) {
     })
 }
 
-function getCompaniasLimited(pageOptions, userTextFilter) {
+function getCompaniasLimited(params) {
     return AXIOS({
         method: 'get',
-        url: '/api/companiaPage',
+        url: '/api/companiaAll',
         params: {
-            page:pageOptions.page,
-            size:pageOptions.itemsPerPage,
-            sort:pageOptions.sorting,
-            userTextFilter:userTextFilter,
+            page:params.pageOptions.page,
+            size:params.pageOptions.itemsPerPage,
+            sort:params.pageOptions.sorting,
+            userTextFilter:params.userTextFilter,
+            filtroActivo: params.filtroActivo,
         },
         headers: {
             Authorization: sessionStorage.getItem('token')

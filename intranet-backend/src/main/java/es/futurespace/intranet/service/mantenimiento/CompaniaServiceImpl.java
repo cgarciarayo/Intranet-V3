@@ -52,7 +52,7 @@ public class CompaniaServiceImpl implements CompaniaService {
     public Page<CoCompania> getCompaniaPageable(Pageable pageable, String userTextFilter) throws IntranetException {
 
         try {
-            return companiaRepository.findCoCompaniaPageable(pageable, userTextFilter);
+            return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -75,7 +75,7 @@ public class CompaniaServiceImpl implements CompaniaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
+            Page<CoCompania> companias = companiaRepository.findAllCoCompaniaPageable(pageable,
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
                             CompaniasUtil::generarCompaniaDatosNecesarios)
