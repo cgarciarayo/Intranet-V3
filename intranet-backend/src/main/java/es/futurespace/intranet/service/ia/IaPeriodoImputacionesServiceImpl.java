@@ -811,7 +811,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
 
     @Override
-    @Scheduled(cron="0 0 0 * * MON")
+    @Scheduled(cron = "${iasVacias}")
     public void createIaVacia(){
         List<EmEmpleados> activos= empleadosRepository.getAllActiveEmployees();
 
