@@ -108,7 +108,7 @@
       </template>
 
       <template v-else-if="flagConsultaEmpleado" v-slot:body="{ items }">
-        <tr v-for="(item, i) in items" :key="i">
+        <tr v-for="item in items" :key=item.idProyecto>
           <td
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
@@ -146,18 +146,18 @@
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold; width: 350px !important;">
               {{ item.actividad.value }}
             </div>
-            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas'" class="px-4" style="font-weight: bold; width: 350px !important;">
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas' && items.length!='1'"  class="px-4" style="font-weight: bold; width: 350px !important;">
               {{ item.actividad }}
             </div>
             <div v-else-if="header.value === 'total' && item.actividad === 'Total horas imputadas'" class="text-center px-4" style="width: 100px !important;">
-              {{ item.value }}
+              {{ item.value}}
             </div>
             <div v-else-if="header.value === 'total'" class="text-center px-4" style="width: 100px !important;">
-              {{ item.total }}
+              {{ getValue(item.total)}}
             </div>
             <div v-else class="text-center">
               <div v-if="item.actividad === 'Total horas esperadas'">
-                {{ item[header.value] ? item[header.value] : 0 }}
+                {{ item[header.value] ? item[header.value] : 8 }}
               </div>
               <div v-else-if="item.actividad === 'Total horas imputadas'">
                 {{ item[header.value].value }}
@@ -260,6 +260,12 @@ export default {
     },
     deshabilitarPaginacion(pageCount){
       return pageCount !== 1;
+    },
+    getValue(item){
+       console.log(item)
+       return typeof(item)==="number" 
+                  ? item
+                   : item['value']
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
