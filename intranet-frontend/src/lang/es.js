@@ -1195,6 +1195,7 @@ const messages = {
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
+    e500: 'Error en la respuesta del servidor',
     e1000: 'Fechas incorrectas',
     e1001: 'No tienes los roles necesarios para ver este proyecto',
     e1003: 'No tienes los roles necesarios para realizar esta acción',

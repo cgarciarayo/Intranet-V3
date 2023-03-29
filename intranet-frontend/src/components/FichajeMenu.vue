@@ -171,8 +171,8 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if (this.buttonYesOrNo)
+         this.$refs.modalDialog.popUp()
     },
     getExtraHours(){
       this.extraHours = this.user.horasSemanales / 5 <= this.tiempoConexionString;
