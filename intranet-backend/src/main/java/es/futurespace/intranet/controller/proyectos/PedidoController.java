@@ -165,12 +165,13 @@ public class PedidoController {
                 if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
                     return ResponseEntity.status(500).body(null);
             }
+
             log.info(LogConstants.LOG_CREATE_NEWPEDIDO, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
             String nombreFichero = pedidosProyectoService.subidaNombreFicheroGuardado(multipartFile);
             return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE,
                     nombreFichero), HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(e);
         }
     }

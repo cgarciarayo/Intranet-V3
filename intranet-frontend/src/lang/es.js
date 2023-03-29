@@ -1471,6 +1471,7 @@ const messages = {
 
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',
+    e8001: 'Ha habido un problema con el tamaño del fichero.',
 
 
     //Error genérico

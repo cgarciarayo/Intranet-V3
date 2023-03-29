@@ -2137,13 +2137,14 @@ export default {
                   .then((response) => {
                     this.offerSelected.empleadoResponsableComercial = response.data
                     this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
-                    // Se crea la oferta
-                    ofertasService.createOffers(this.offerSelected).then(() => {
-                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                      // Se llama al endpoint y guarda el archivo con el nombre de la oferta
-                      ofertasService.uploadOffer(this.offerFile).then(() => {
+                    // Se llama al endpoint y guarda el archivo con el nombre de la oferta
+                    ofertasService.uploadOffer(this.offerFile).then(() => {
+                      //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                      this.getProjectInfo()
+                      // Se crea la oferta
+                      ofertasService.createOffers(this.offerSelected).then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                        this.getProjectInfo()
+
                       }).catch((error) => {
                         this.gestionAvisos('error', this.$t('tErrorAlert'),
                             this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2152,8 +2153,12 @@ export default {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["errorKey"]), false, false)
                     })
-                    this.setChanges = false
-                    this.closeOffer()
+                        .finally(()=>{
+                          this.setChanges = false
+                          this.closeOffer()
+                        })
+
+
                   })
                   .catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2332,23 +2337,27 @@ export default {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
         this.currentOrderFile = []
-        pedidosService.createOrder(this.orderSelected).then(() => {
-          // Se llama al endpoint y guarda el archivo con el nombre del pedido
-          pedidosService.uploadOrder(this.orderFile).then(() => {
+
+        pedidosService.uploadOrder(this.orderFile).then(() => {
+          //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          pedidosService.createOrder(this.orderSelected).then(() => {
+            // Se llama al endpoint y guarda el archivo con el nombre del pedido
+
+            this.setChanges = false
+            this.getProjectInfo()
+            this.closeOrder()
+            this.ordersDialog = false
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-          this.setChanges = false
-          this.getProjectInfo()
-          this.closeOrder()
-          this.ordersDialog = false
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
+
       }
     },
     editOrder(item) {
