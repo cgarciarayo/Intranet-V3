@@ -48,9 +48,9 @@ AXIOS.interceptors.response.use((response) => {
         // otherwise, trace the status of the response, and process the error
         console.error('Something went wrong. Status: ', error.response.status)
         // if the url path doesn't include auth and the error is a 401 (unauthorized), redirect to the login
-        if (!error.config.url.includes('auth') && (error.response.status === 401 || error.response.status === 403)) {
+        if (!error.config.url.includes('auth') && (error.response.status === 401 || error.response.status === 403 )) {
             // execute the logout, marking it as expired
-            store.dispatch(AUTH_LOGOUT, true).then()
+            store.dispatch(AUTH_LOGOUT, true)
         } else {
             // for other errors, reject the response
             return Promise.reject(error)
