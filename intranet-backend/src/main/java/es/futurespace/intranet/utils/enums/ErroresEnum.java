@@ -399,6 +399,7 @@ public enum ErroresEnum {
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
+    FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),
     UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación.");
 
     private final String code;
