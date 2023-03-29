@@ -125,7 +125,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 if (meses.getIdTipoCalculoRentabilidad() == 2) {
                     mes.setEarnings(meses.getValor().floatValue());
                 }
-                listMesDTO.add(mes);
+
+                if(mes.getProgress()!=null || mes.getEarnings() != null){
+                    listMesDTO.add(mes);
+                }
             }
             project.setMonths(listMesDTO);
             if (!result.contains(project)) result.add(project);
@@ -133,4 +136,5 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
         return result;
     }
+
 }
