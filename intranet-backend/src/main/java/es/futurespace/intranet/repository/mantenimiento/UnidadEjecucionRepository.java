@@ -33,6 +33,10 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
             " WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP ) ORDER BY p.nombre ASC")
     List<CtUnidadesEjecucion> searchActives();
 
+    @Query(value = "SELECT p.idUnidadEjecucion FROM CtUnidadesEjecucion p" +
+            " ORDER BY p.nombre ASC")
+    List<Integer> searchIdUnidadesEjecucion();
+
     // Obtiene una lista de unidades de ejecución activas para un rango de fechas
     @Query(value = "SELECT ue from CtUnidadesEjecucion ue WHERE ue.fechaAlta <= :fechaFin AND (ue.fechaBaja IS NULL" +
             " OR (ue.fechaBaja BETWEEN :fechaInicio AND :fechaFin))")
