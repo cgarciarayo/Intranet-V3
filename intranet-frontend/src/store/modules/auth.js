@@ -76,7 +76,8 @@ const actions = {
     /**
      * Executes the logout action
      */
-    [AUTH_LOGOUT]({dispatch, getters}, expired) {
+    [AUTH_LOGOUT]({dispatch, commit, getters}, expired) {
+        commit('activateSesionDialog', expired)
         dispatch(CLEAR_TOKEN)
         dispatch(CLEAR_USER)
         //router.push({name: 'Login', params: {expired: expired}}).then()
@@ -101,8 +102,7 @@ const actions = {
     [CLEAR_TOKEN]({commit}) {
         // remove the item from the sessionStorage
         sessionStorage.removeItem('token')
-        sessionStorage.removeItem('refreshToken')
-        //sessionStorage.removeItem('user')
+        //sessionStorage.removeItem('refreshToken')
     },
 
     /**
