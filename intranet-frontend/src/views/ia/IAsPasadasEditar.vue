@@ -501,6 +501,10 @@ export default {
       }
       this.setRowsList(false)
       
+      if (this.selectedIA.controlVista === COMES_FROM_IAS_ADMINISTRACION) {
+        this.imputacionActividad.idEstado = 3
+      }
+      
       imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista)
           .then(result => {
             this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)

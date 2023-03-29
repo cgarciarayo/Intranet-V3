@@ -616,8 +616,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
-            // Si la imputación procede de Admin / RRHH, se autovalidará
-            if (controlVista == 2) imputacionActividadDTO.setIdEstado(3);
+
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
