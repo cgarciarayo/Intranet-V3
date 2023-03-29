@@ -500,7 +500,12 @@ export default {
         return false
       }
       this.setRowsList(false)
-      this.imputacionActividad.idEstado = 3
+      
+      if (this.selectedIA.controlVista === COMES_FROM_IAS_ADMINISTRACION) {
+        console.log('Entra')
+        this.imputacionActividad.idEstado = 3
+      }
+      
       imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista)
           .then(result => {
             this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
