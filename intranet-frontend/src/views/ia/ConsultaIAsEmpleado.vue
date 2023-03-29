@@ -99,7 +99,6 @@ export default {
       // imputaciones del empleado
       dateSelected: false,
       empleadoImputaciones: [],
-      flagFiltro: false,
       // Reglas de validación
       rules: {
         val: validations,
@@ -139,9 +138,6 @@ export default {
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
-         if(this.projectSelectedIds.length>0){
-           this.flagFiltro=true //si hay proyectos seleccionados
-         }
         
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
@@ -250,6 +246,11 @@ export default {
     },
   },
   computed: {
+    flagFiltro(){
+      if (this.projectSelectedIds)
+        return this.projectSelectedIds.length !== 0
+      else return false  
+    },
     pageTitle() {
       return this.$route.meta.title;
     },

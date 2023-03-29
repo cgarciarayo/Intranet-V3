@@ -48,7 +48,7 @@
     <v-data-table
         :headers="headersFinal"
         :disable-sort="true"
-        :items="injectedItemsCopy"
+        :items="filteredItems"
         class="fluid-table px-sm-7 pb-5"
         :header-props="{ sortIcon: null }"
         hide-default-footer
@@ -297,15 +297,10 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
-    injectedItemsCopy(){
-      let response=[]
-      let xxx=this.injectedItems
-      if(this.flagFiltro) {
-        xxx.pop()
-      }
-       response=xxx
-      return response
-
+    filteredItems(){
+      return !this.flagFiltro 
+        ? this.injectedItems
+        : this.injectedItems.filter((e,i) => i !== this.injectedItems.length - 1)
     }
   }
 }
