@@ -502,7 +502,6 @@ export default {
       this.setRowsList(false)
       
       if (this.selectedIA.controlVista === COMES_FROM_IAS_ADMINISTRACION) {
-        console.log('Entra')
         this.imputacionActividad.idEstado = 3
       }
       
