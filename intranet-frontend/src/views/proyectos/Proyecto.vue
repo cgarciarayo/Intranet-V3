@@ -2344,24 +2344,23 @@ export default {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
 
           pedidosService.uploadOrder(this.orderFile).then(() => {
-            //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            this.getProjectInfo()
 
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
 
-          this.setChanges = false
-          this.getProjectInfo()
-          this.closeOrder()
-          this.ordersDialog = false
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
+        this.setChanges = false
+        this.closeOrder()
+        this.ordersDialog = false
 
 
       }
