@@ -42,7 +42,6 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
         Date dateFechaInicio = (Date) map.get("fechaInicio");
         Date dateFechaFin = (Date) map.get("fechaFin");
 
-        CreationHelper createHelper = workbook.getCreationHelper();
         DataFormat format = workbook.createDataFormat();
 
         CellStyle cellStyleDate = workbook.createCellStyle();
@@ -54,117 +53,23 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
         CellStyle cellStyleMoney = workbook.createCellStyle();
         cellStyleMoney.setDataFormat(format.getFormat("###,##0.0# €"));
 
+        int iRow = 1; // nº de fila
+        int iColumn = 0;  // nº de columna
+
+        cargaFilasComunes(headerCellStyle, dateFormatter, sheet, dateFechaInicio, dateFechaFin);
 
         if (distribucionRentabilidadDTOList.isEmpty()) {
-            int iRow = 0; // nº de fila
-            int iColumn = 0;  // nº de columna
-
-            // Fecha inicio
-            row = sheet.createRow(iRow);
-            Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
-            cellCFIni.setCellStyle(headerCellStyle);
-
-            Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFormatter.format(dateFechaInicio));
-
-            // Fecha fin
-            iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
-            cellCFFin.setCellStyle(headerCellStyle);
-
-            Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFormatter.format(dateFechaFin));
-
             // Sin datos de rentabilidad en el rango de fechas
             iRow++;
             row = sheet.createRow(iRow);
-            Cell cell = row.createCell(iColumn);
+            Cell cell = row.createCell(0);
             cell.setCellValue(LANGUAGE_FILE.getString("lNoDataProfitability"));
         } else {
-            int iRow = 0; // nº de fila
-            int iColumn = 0;  // nº de columna
-
-            // Fecha inicio consulta
-            row = sheet.createRow(iRow);
-            Cell cellCFIniCons = row.createCell(iColumn);
-            cellCFIniCons.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
-            cellCFIniCons.setCellStyle(headerCellStyle);
-
-            Cell cellFIniCons = row.createCell(1);
-            cellFIniCons.setCellValue(dateFormatter.format(dateFechaInicio));
-
-            // Fecha fin consulta
-            iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCFFinCons = row.createCell(iColumn);
-            cellCFFinCons.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
-            cellCFFinCons.setCellStyle(headerCellStyle);
-
-            Cell cellFFinCons = row.createCell(1);
-            cellFFinCons.setCellValue(dateFormatter.format(dateFechaFin));
-
             // Cabeceras
             iRow = iRow + 3;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
-            // Código
-            Cell cellCIdProyecto = row.createCell(iColumn);
-            cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hCode"));
-            cellCIdProyecto.setCellStyle(headerCellStyle);
-            // Nombre Proyecto
-            iColumn++;
-            Cell cellCProyecto = row.createCell(iColumn);
-            cellCProyecto.setCellValue(LANGUAGE_FILE.getString("lName"));
-            cellCProyecto.setCellStyle(headerCellStyle);
-            // Unidad de Ejecución
-            iColumn++;
-            Cell cellCUnidadEjecucion = row.createCell(iColumn);
-            cellCUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
-            cellCUnidadEjecucion.setCellStyle(headerCellStyle);
-            // Tipo de desarrollo
-            iColumn++;
-            Cell cellCDesarrollo = row.createCell(iColumn);
-            cellCDesarrollo.setCellValue(LANGUAGE_FILE.getString("lDevelopmentType"));
-            cellCDesarrollo.setCellStyle(headerCellStyle);
-            // Cliente
-            iColumn++;
-            Cell cellCCliente = row.createCell(iColumn);
-            cellCCliente.setCellValue(LANGUAGE_FILE.getString("lClient"));
-            cellCCliente.setCellStyle(headerCellStyle);
-            // Fecha Inicio
-            iColumn++;
-            Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
-            // Fecha Fin
-            iColumn++;
-            Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
-            // Fecha Garantía
-            iColumn++;
-            Cell cellCFGarant = row.createCell(iColumn);
-            cellCFGarant.setCellValue(LANGUAGE_FILE.getString("lWarrantyDate"));
-            cellCFGarant.setCellStyle(headerCellStyle);
-            // Mes
-            iColumn++;
-            Cell cellCMes = row.createCell(iColumn);
-            cellCMes.setCellValue(LANGUAGE_FILE.getString("lMonth"));
-            cellCMes.setCellStyle(headerCellStyle);
-            // Grado de Avance
-            iColumn++;
-            Cell cellCAvance = row.createCell(iColumn);
-            cellCAvance.setCellValue(LANGUAGE_FILE.getString("lDegreeOfProgress"));
-            cellCAvance.setCellStyle(headerCellStyle);
-            // Ingresos
-            iColumn++;
-            Cell cellCIngresos = row.createCell(iColumn);
-            cellCIngresos.setCellValue(LANGUAGE_FILE.getString("lEarnings") + " (€)");
-            cellCIngresos.setCellStyle(headerCellStyle);
+            cargaCabecera(headerCellStyle, row);
 
             // Datos
             int i = 0;
@@ -232,34 +137,32 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 int j = 0;
                 do {
                     MesEjecucionDTO mes = meses.get(j);
-                    if (mes.getProgress() != null || mes.getEarnings() != null) {
-                        if (mes.getMonth().equals(meses.get(j + 1).getMonth())) {
-                            // Mes
-                            iColumn++;
-                            Cell cellMes = row.createCell(iColumn);
-                            cellMes.setCellValue(mes.getMonth());
-                            // Grado de Avance
-                            iColumn++;
-                            Cell cellAvance = row.createCell(iColumn);
-                            if (null != mes.getProgress()) {
-                                cellAvance.setCellValue(mes.getProgress() + "");
+                    if ((mes.getProgress() != null || mes.getEarnings() != null) && (mes.getMonth().equals(meses.get(j + 1).getMonth()))){
+                        // Mes
+                        iColumn++;
+                        Cell cellMes = row.createCell(iColumn);
+                        cellMes.setCellValue(mes.getMonth());
+                        // Grado de Avance
+                        iColumn++;
+                        Cell cellAvance = row.createCell(iColumn);
+                        if (null != mes.getProgress()) {
+                            cellAvance.setCellValue(mes.getProgress() + "");
+                        } else {
+                            cellAvance.setCellValue(meses.get(j + 1).getProgress() + "");
+                        }
+                        // Ingresos
+                        iColumn++;
+                        Cell cellIngresos = row.createCell(iColumn);
+                        if (mes.getEarnings() != null) {
+                            cellIngresos.setCellValue(mes.getEarnings() + " €");
+                            cellIngresos.setCellStyle(cellStyleMoney);
+                        } else {
+                            if (meses.get(j + 1).getEarnings() != null) {
+                                cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
                             } else {
-                                cellAvance.setCellValue(meses.get(j + 1).getProgress() + "");
+                                cellIngresos.setCellValue("0,0 €");
                             }
-                            // Ingresos
-                            iColumn++;
-                            Cell cellIngresos = row.createCell(iColumn);
-                            if (mes.getEarnings() != null) {
-                                cellIngresos.setCellValue(mes.getEarnings() + " €");
-                                cellIngresos.setCellStyle(cellStyleMoney);
-                            } else {
-                                if (meses.get(j + 1).getEarnings() != null) {
-                                    cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
-                                } else {
-                                    cellIngresos.setCellValue("0,0 €");
-                                }
-                                cellIngresos.setCellStyle(cellStyleMoney);
-                            }
+                            cellIngresos.setCellStyle(cellStyleMoney);
                         }
                     }
                     j++;
@@ -267,5 +170,88 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 i++;
             } while (i < distribucionRentabilidadDTOList.size());
         }
+    }
+
+    private static void cargaCabecera(CellStyle headerCellStyle, Row row) {
+
+        int iColumn = 0;
+        // Código
+        Cell cellCIdProyecto = row.createCell(iColumn);
+        cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hCode"));
+        cellCIdProyecto.setCellStyle(headerCellStyle);
+        // Nombre Proyecto
+        iColumn++;
+        Cell cellCProyecto = row.createCell(iColumn);
+        cellCProyecto.setCellValue(LANGUAGE_FILE.getString("lName"));
+        cellCProyecto.setCellStyle(headerCellStyle);
+        // Unidad de Ejecución
+        iColumn++;
+        Cell cellCUnidadEjecucion = row.createCell(iColumn);
+        cellCUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
+        cellCUnidadEjecucion.setCellStyle(headerCellStyle);
+        // Tipo de desarrollo
+        iColumn++;
+        Cell cellCDesarrollo = row.createCell(iColumn);
+        cellCDesarrollo.setCellValue(LANGUAGE_FILE.getString("lDevelopmentType"));
+        cellCDesarrollo.setCellStyle(headerCellStyle);
+        // Cliente
+        iColumn++;
+        Cell cellCCliente = row.createCell(iColumn);
+        cellCCliente.setCellValue(LANGUAGE_FILE.getString("lClient"));
+        cellCCliente.setCellStyle(headerCellStyle);
+        // Fecha Inicio
+        iColumn++;
+        Cell cellCFIni = row.createCell(iColumn);
+        cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
+        cellCFIni.setCellStyle(headerCellStyle);
+        // Fecha Fin
+        iColumn++;
+        Cell cellCFFin = row.createCell(iColumn);
+        cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
+        cellCFFin.setCellStyle(headerCellStyle);
+        // Fecha Garantía
+        iColumn++;
+        Cell cellCFGarant = row.createCell(iColumn);
+        cellCFGarant.setCellValue(LANGUAGE_FILE.getString("lWarrantyDate"));
+        cellCFGarant.setCellStyle(headerCellStyle);
+        // Mes
+        iColumn++;
+        Cell cellCMes = row.createCell(iColumn);
+        cellCMes.setCellValue(LANGUAGE_FILE.getString("lMonth"));
+        cellCMes.setCellStyle(headerCellStyle);
+        // Grado de Avance
+        iColumn++;
+        Cell cellCAvance = row.createCell(iColumn);
+        cellCAvance.setCellValue(LANGUAGE_FILE.getString("lDegreeOfProgress"));
+        cellCAvance.setCellStyle(headerCellStyle);
+        // Ingresos
+        iColumn++;
+        Cell cellCIngresos = row.createCell(iColumn);
+        cellCIngresos.setCellValue(LANGUAGE_FILE.getString("lEarnings") + " (€)");
+        cellCIngresos.setCellStyle(headerCellStyle);
+    }
+
+    private static void cargaFilasComunes(CellStyle headerCellStyle, SimpleDateFormat dateFormatter, Sheet sheet, Date dateFechaInicio, Date dateFechaFin) {
+
+        int iRow = 0;
+        Row row;
+        // Fecha inicio consulta
+        row = sheet.createRow(iRow);
+        Cell cellCFIniCons = row.createCell(0);
+        cellCFIniCons.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
+        cellCFIniCons.setCellStyle(headerCellStyle);
+
+        Cell cellFIniCons = row.createCell(1);
+        cellFIniCons.setCellValue(dateFormatter.format(dateFechaInicio));
+
+        // Fecha fin consulta
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellCFFinCons = row.createCell(0);
+        cellCFFinCons.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
+        cellCFFinCons.setCellStyle(headerCellStyle);
+
+        Cell cellFFinCons = row.createCell(1);
+        cellFFinCons.setCellValue(dateFormatter.format(dateFechaFin));
     }
 }

@@ -1,9 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
-import es.futurespace.intranet.dto.rentabilidad.ProyectoRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
@@ -180,6 +177,25 @@ public class RentabilidadController {
         return ResponseEntity.ok(ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
     }
 
+    ////////////////////////// DISTRIBUCION MENSUAL DE INGRESOS ///////////////////////
+
+    /**
+     * Método para la consulta de Rentabilidad - distribución de mensual de ingresos
+     **/
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<DistribucionRentabilidadDTO>> getAllDistribution(@RequestParam Date fechaInicio,
+                                                                                @RequestParam Date fechaFin,
+                                                                                @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                @RequestParam(required = false) List<Integer> idsUnit,
+                                                                                @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+        return new ResponseEntity<>(results, HttpStatus.OK);
+    }
 
     /**
      * Metodo que devuelve el ModelAndView del Excel de la consulta de Rentabilidad - distribución de mensual de ingresos
