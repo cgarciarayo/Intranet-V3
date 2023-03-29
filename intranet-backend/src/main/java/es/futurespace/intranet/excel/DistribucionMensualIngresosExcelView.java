@@ -137,7 +137,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 int j = 0;
                 do {
                     MesEjecucionDTO mes = meses.get(j);
-                    if ((mes.getProgress() != null || mes.getEarnings() != null) && (mes.getMonth().equals(meses.get(j + 1).getMonth()))){
+                    if ((mes.getProgress() != null || mes.getEarnings() != null) && (j == 0 || !mes.getMonth().equals(meses.get(j-1).getMonth()))){
                         // Mes
                         iColumn++;
                         Cell cellMes = row.createCell(iColumn);
