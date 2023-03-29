@@ -2139,8 +2139,7 @@ export default {
                     this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
                     ofertasService.uploadOffer(this.offerFile).then(() => {
-                      //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                      this.getProjectInfo()
+
                       // Se crea la oferta
                       ofertasService.createOffers(this.offerSelected).then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2153,7 +2152,8 @@ export default {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["errorKey"]), false, false)
                     })
-                        .finally(()=>{
+                        .finally(() => {
+                          this.getProjectInfo()
                           this.setChanges = false
                           this.closeOffer()
                         })
@@ -2342,11 +2342,6 @@ export default {
           //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           pedidosService.createOrder(this.orderSelected).then(() => {
             // Se llama al endpoint y guarda el archivo con el nombre del pedido
-
-            this.setChanges = false
-            this.getProjectInfo()
-            this.closeOrder()
-            this.ordersDialog = false
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2357,6 +2352,12 @@ export default {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
+            .finally(() => {
+              this.setChanges = false
+              this.getProjectInfo()
+              this.closeOrder()
+              this.ordersDialog = false
+            })
 
       }
     },
