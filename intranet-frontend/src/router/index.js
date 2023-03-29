@@ -64,6 +64,9 @@ import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 
 
+
+Vue.use(VueRouter)
+
 function requireAuth (to, from, next){
     if(!store.getters.token){
        next('/')
@@ -72,22 +75,17 @@ function requireAuth (to, from, next){
     }
 }
 
-function requireAdmin (to, from, next){
-    if (!isAdmin()) {
-        next('/error/403')
-        return
-    }else{
-        next()
-        return
-    }
-}
-
 function isAdmin(){
     return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 1) !== undefined;
 }
 
-
-Vue.use(VueRouter)
+function requireAdmin (to, from, next){
+    if (!isAdmin()) {
+        next('/error/403')
+    }else{
+        next()
+    }
+}
 
 const routes = [
     {
@@ -264,12 +262,12 @@ const routes = [
                 component: GestionProyectos,
                 meta: {requiresAuth: true, title: i18n.t('tGestionProyectos')}
             },
-            {
-                path: '/intranet/gestionProyectos/proyecto/:id/:rent',
-                name: 'proyecto',
-                component: Proyecto,
-                meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
-            },
+            // {
+            //     path: '/intranet/gestionProyectos/proyecto/:id/:rent',
+            //     name: 'proyecto',
+            //     component: Proyecto,
+            //     meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
+            // },
             {
                 path: '/intranet/gestionProyectos/proyecto/:id',
                 name: 'proyecto',
@@ -518,12 +516,10 @@ router.beforeEach((to, from, next) => {
         // this route requires auth, check if logged in
         // if not, redirect to login page.
         if (!sessionStorage.getItem('token')) {
-            /*next({
+            next({
               path: '/',
               query: {redirect: to.fullPath}
             })
-             */
-            next()
         } else {
             next()
         }
