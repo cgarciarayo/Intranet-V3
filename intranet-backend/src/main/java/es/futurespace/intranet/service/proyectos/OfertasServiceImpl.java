@@ -363,6 +363,10 @@ public class OfertasServiceImpl implements OfertasService {
             log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
+
+            log.info("PATH: " + path);
+            log.info("PATH2: " + path2);
+
             path2.mkdirs();
         }
 
