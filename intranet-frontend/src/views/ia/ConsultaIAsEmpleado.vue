@@ -31,7 +31,7 @@
                   />
 
     <ComponenteTablaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :headersFinal="headersFinal" :injected-items="listaFinal"
-                                :total="{total:0}" :flag-consulta-empleado="true"
+                                :total="{total:0}" :flag-consulta-empleado="true" :flag-filtro="flagFiltro"
                                 class="mx-3 class_tables_consultaIAs">
     </ComponenteTablaConsultaIAs>
 
@@ -99,6 +99,7 @@ export default {
       // imputaciones del empleado
       dateSelected: false,
       empleadoImputaciones: [],
+      flagFiltro: false,
       // Reglas de validación
       rules: {
         val: validations,
@@ -138,6 +139,10 @@ export default {
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
+         if(this.projectSelectedIds.length>0){
+           this.flagFiltro=true //si hay proyectos seleccionados
+         }
+        
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
         imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
@@ -216,7 +221,6 @@ export default {
       });
       this.horasJornada = suma;
     },
-
     exportConsulta() {
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
@@ -326,7 +330,8 @@ export default {
       }
 
       return header;
-    },
+    }, 
+
     listaFinal() {
       let lista = [];
       let fInicio = new Date(this.fechaInicio + '-01')

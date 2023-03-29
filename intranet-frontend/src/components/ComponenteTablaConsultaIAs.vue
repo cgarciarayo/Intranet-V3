@@ -1,6 +1,5 @@
 <template>
 <div class="pt-3">
-
     <v-card class="rounded-xl"  color="background3" elevation="0">
     <v-row v-if="!flagConsultaEmpleado" class="ml-7 pt-7">
       <div>
@@ -49,7 +48,7 @@
     <v-data-table
         :headers="headersFinal"
         :disable-sort="true"
-        :items="injectedItems"
+        :items="injectedItemsCopy"
         class="fluid-table px-sm-7 pb-5"
         :header-props="{ sortIcon: null }"
         hide-default-footer
@@ -58,15 +57,15 @@
         :page.sync="page"
         @page-count="pageCount = $event"
     >
-      <template v-if="!flagConsultaEmpleado" v-slot:body="{ items }">
-        <tr v-for="item in items" :key="item.index">
+      <template v-if="!flagConsultaEmpleado" v-slot:body="{items}">
+        <tr v-for="(item, i) in items" :key=i>
           <td
               v-for="header in headersFinal"
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
               :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+            <div v-if="header.value === 'idCiaEmpleado' " class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               <span style="font-weight: bold;">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4" style="width: 260px !important;">
@@ -108,7 +107,7 @@
       </template>
 
       <template v-else-if="flagConsultaEmpleado" v-slot:body="{ items }">
-        <tr v-for="item in items" :key=item.idProyecto>
+        <tr v-for="(item,i ) in items" :key=i>
           <td
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
@@ -146,7 +145,7 @@
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold; width: 350px !important;">
               {{ item.actividad.value }}
             </div>
-            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas' && items.length!='1'"  class="px-4" style="font-weight: bold; width: 350px !important;">
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas'"  class="px-4" style="font-weight: bold; width: 350px !important;">
               {{ item.actividad }}
             </div>
             <div v-else-if="header.value === 'total' && item.actividad === 'Total horas imputadas'" class="text-center px-4" style="width: 100px !important;">
@@ -156,7 +155,7 @@
               {{ getValue(item.total)}}
             </div>
             <div v-else class="text-center">
-              <div v-if="item.actividad === 'Total horas esperadas'">
+              <div v-if="item.actividad === 'Total horas esperadas' ">
                 {{ item[header.value] ? item[header.value] : 8 }}
               </div>
               <div v-else-if="item.actividad === 'Total horas imputadas'">
@@ -210,6 +209,7 @@ export default {
     totalImputadoEmpleado:{type: Object},
     horasJornada:{type: Object},
     infoGeneral:{Type: Object},
+    flagFiltro:{type: Boolean, default: false}
   },
   data(){
     return{
@@ -262,7 +262,6 @@ export default {
       return pageCount !== 1;
     },
     getValue(item){
-       console.log(item)
        return typeof(item)==="number" 
                   ? item
                    : item['value']
@@ -297,6 +296,16 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+    injectedItemsCopy(){
+      let response=[]
+      let xxx=this.injectedItems
+      if(this.flagFiltro) {
+        xxx.pop()
+      }
+       response=xxx
+      return response
+
     }
   }
 }
