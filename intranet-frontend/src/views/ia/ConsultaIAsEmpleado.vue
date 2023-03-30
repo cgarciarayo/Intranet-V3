@@ -31,7 +31,7 @@
                   />
 
     <ComponenteTablaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :headersFinal="headersFinal" :injected-items="listaFinal"
-                                :total="{total:0}" :flag-consulta-empleado="true"
+                                :total="{total:0}" :flag-consulta-empleado="true" :flag-filtro="flagFiltro"
                                 class="mx-3 class_tables_consultaIAs">
     </ComponenteTablaConsultaIAs>
 
@@ -146,7 +146,6 @@ export default {
             this.empleadoImputaciones = response.data;
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
-              console.log(this.listaFinal.length)
               this.dialogLoadSpinner = false
               this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
@@ -247,6 +246,11 @@ export default {
     },
   },
   computed: {
+    flagFiltro(){
+      if (this.projectSelectedIds)
+        return this.projectSelectedIds.length !== 0
+      else return false
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -378,30 +382,30 @@ export default {
         console.log(totalImputadoArray)
         totalImputadoArray.forEach(function(element){
 
-          let year = Object.keys(element)[0]
-          if(Object.values(element) === 'Total horas imputadas'){
-            ob['actividad'] = 'Total horas imputadas'
-            ob['key'] = 'Total horas imputadas'
-          }else if(Object.keys(element) === 'total'){
-            ob['total'] = Object.values(element)[0]
-          }else if(Object.values(element) !== 0 && !isNaN(Object.values(element))){
-            ob[year] = {value: Object.values(element)[0], color: 'Diferencia_horas'}
-          }else{
-            ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
-          }
-        })
-        let fechaPuntero = new Date(fInicio)
-        while(fFin.getTime() > fechaPuntero.getTime()){
-          ob["actividad"] = 'Domingo'
-          if(fechaPuntero.getDay() === 6){
-            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
-          }else if(fechaPuntero.getDay() === 0){
-            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
-          }else{
-            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
-          }
-          fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+        let year = Object.keys(element)[0]
+        if(Object.values(element) === 'Total horas imputadas'){
+          ob['actividad'] = 'Total horas imputadas'
+          ob['key'] = 'Total horas imputadas'
+        }else if(Object.keys(element) === 'total'){
+          ob['total'] = Object.values(element)[0]
+        }else if(Object.values(element) !== 0 && !isNaN(Object.values(element))){
+          ob[year] = {value: Object.values(element)[0], color: 'Diferencia_horas'}
+        }else{
+          ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
         }
+      })
+      let fechaPuntero = new Date(fInicio)
+          while(fFin.getTime() > fechaPuntero.getTime()){
+            ob["actividad"] = 'Domingo'
+            if(fechaPuntero.getDay() === 6){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+            }else if(fechaPuntero.getDay() === 0){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+            }else{
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
+            }
+            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+          }
 
         lista.push(ob)
         lista.push(this.horasJornada)
