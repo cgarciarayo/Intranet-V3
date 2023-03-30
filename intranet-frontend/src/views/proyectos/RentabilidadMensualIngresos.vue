@@ -109,6 +109,12 @@ export default {
     };
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -126,7 +132,7 @@ export default {
 
     getRentabilidadProyectos() {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
 
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
@@ -139,15 +145,18 @@ export default {
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
+
           if (this.itemsProjects.length == 0) {
             this.gestionAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"), false, false);
           }
-          this.dialogLoadSpinner = false
         })
         .catch((error) => {
           this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
-          this.dialogLoadSpinner = false
-        });
+
+        })
+          .finally(()=>{
+            this.desactivarSpinner()
+          });
     },
 
     confirmExport( ){
@@ -172,7 +181,7 @@ export default {
 
     exportConsulta(){
         //activamos el LoadSpinner
-        this.dialogLoadSpinner = true
+        this.activarSpinner()
         this.message = this.$t('lProcessingExcel')
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
@@ -188,12 +197,14 @@ export default {
             document.body.appendChild(link)
             link.click()
 
-            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             console.log(error)
-            this.dialogLoadSpinner = false
+            this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
+            .finally(()=>{
+              this.desactivarSpinner()
+            })
 
     },
 
