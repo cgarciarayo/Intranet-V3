@@ -50,6 +50,19 @@ public class EstadosProyectoController {
     public Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable,boolean filterActive) throws IntranetException {
         return estadosProyectoService.getAllEstadosProyecto(pageable,filterActive);
     }
+    /**
+     * GET /estadosProyecto: metodo que devuelve todos los estados Proyecto
+     *
+     * @param filterActive parametro booleano que define si se devuelven todos los EstadosProyecto o solo los activos
+     * @return la lista de todos los estados proyecro
+     * @throws IntranetException si el usuario loggeado es null
+     */
+    @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLERLIST_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException {
+        return estadosProyectoService.getAllEstadosProyectoList(filterActive);
+    }
 
     /**
      * GET /estadosProyectoForActiveOrAllProjects: Método que devuelve una lista con los estados de proyecto que

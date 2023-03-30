@@ -15,6 +15,7 @@ public interface EstadosProyectoService {
 
     //Obtiene todos los EstadosProyecto
     Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable, boolean filterActive) throws IntranetException;
+    List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException;
 
     //Da de alta un ctEstadosProyecto
     CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws IntranetException;
