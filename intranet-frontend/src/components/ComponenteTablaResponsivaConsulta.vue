@@ -1,5 +1,6 @@
 <template>
   <div class="pt-3">
+    {{ headersFinal.slice(4) }}
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
@@ -177,7 +178,7 @@
                     :class="[estadoImputaciones[i.state]]"
                       style="border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
-                      {{i.horas}}
+                        {{i.horas}}
                 </td>
               </v-simple-table>
             </td>
