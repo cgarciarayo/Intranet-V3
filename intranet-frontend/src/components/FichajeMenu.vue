@@ -46,8 +46,8 @@
                 <v-list-item-title>{{ $t('menu.signingMenu.connectionTime') }}: </v-list-item-title>
               </v-col>
               <v-col>
-                <v-list-item-title v-if="normalHours" class="font-weight-bold" style="color:green" align="right">{{tiempoConexionString}}</v-list-item-title>
-                <v-list-item-title v-else class="font-weight-bold mx-2" style="color:red" align="right">{{tiempoConexionString}}</v-list-item-title>
+                <v-list-item-title v-if="estadoFichaje === 0" class="font-weight-bold" style="color:green" align="right">{{tiempoConexionString}}</v-list-item-title>
+                <v-list-item-title v-else-if="estadoFichaje === 1" class="font-weight-bold mx-2" style="color:orange" align="right">{{tiempoConexionString}}</v-list-item-title>
               </v-col>
             </v-row>
           </v-list-item>
@@ -62,16 +62,7 @@
             </v-row>
 
           </v-list-item>
-          <v-list-item v-if="estadoFichaje === 1">
-            <v-row>
-              <v-col>
-                <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionTime') }}: </v-list-item-title>
-              </v-col>
-              <v-col>
-                <v-list-item-title class="font-weight-bold" style="color:orange" align="right">{{tiempoPausaString}}</v-list-item-title>
-              </v-col>
-            </v-row>
-          </v-list-item>
+         
           <v-list-item v-if="estadoFichaje === 2">
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
@@ -136,9 +127,8 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-
       isPause: true,
-
+      isPaused: false,
       disabledConnect: false,
       disabledDisconnect: false,
       disabledPause: false,
@@ -146,9 +136,9 @@ export default {
       conectado: false,
       horaConexion:'',
       tiempoConexionString:'',
+      tiempoPausaString:'',
       horaConexionString:'',
       estadoFichaje:2,
-      tiempoPausaString:'',
       horaPausaString:'',
       polling: null,
       horaPausa:null,
@@ -281,35 +271,75 @@ export default {
         this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
       }
     },
+
+    
+
     /**
      * Calcula el tiempo trascurrido durante el fichaje
      */
-    getFormatTimeElapsedConnection(){
-      let tiempoAux = new Date()
-      let diffDateTime = this.currentDateTime - this.horaConexion
-      tiempoAux.setTime(0)
-      tiempoAux.setHours(0)
-      tiempoAux.setMinutes(0)
-      tiempoAux.setSeconds(0)
-      tiempoAux.setMilliseconds(diffDateTime)
 
-      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
-      daysElapsed = parseInt(daysElapsed)
+getFormatTimeElapsedConnection() {
+  let tiempoAuxPausa = new Date();
+  let tiempoAux = new Date();
+  let tiempoAux2 = new Date();
 
-      if (daysElapsed >= 1){
-        this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
-            tiempoAux.getSeconds() + "s"
-        this.horaConexionString = this.setSeparatorToDatePickerDays(
-            this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
-            this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+  let diffDateTime = this.currentDateTime - this.horaConexion;
+  let diffDateTimePausa = this.horaPausa - this.horaConexion;
+  let diff = this.currentDateTime - this.horaPausa
+ // let tiempoPausaAnterior = this.tiempoConexionString;
+ // let diff= this.currentDateTime - this.horaConexion + this.horaPausa 
+
+  tiempoAux.setTime(0);
+  tiempoAux.setHours(0);
+  tiempoAux.setMinutes(0);
+  tiempoAux.setSeconds(0);
+  tiempoAux.setMilliseconds(diffDateTime);
+
+  tiempoAux2.setTime(0);
+  tiempoAux2.setHours(0);
+  tiempoAux2.setMinutes(0);
+  tiempoAux2.setSeconds(0);
+  tiempoAux2.setMilliseconds(diff);
+  
+
+  tiempoAuxPausa.setTime(0);
+  tiempoAuxPausa.setHours(0);
+  tiempoAuxPausa.setMinutes(0);
+  tiempoAuxPausa.setSeconds(0);
+  tiempoAuxPausa.setMilliseconds(diffDateTimePausa);
+
+  let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
+  daysElapsed = parseInt(daysElapsed);
 
 
-      }else {
-        this.tiempoConexionString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
-            tiempoAux.getSeconds() + "s"
-        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-      }
-    },
+  if (daysElapsed >= 1) {
+    this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+      tiempoAux.getSeconds() + "s";
+    this.horaConexionString = this.setSeparatorToDatePickerDays(
+        this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
+      this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+  } else {
+
+     if (this.estadoFichaje === 1) {
+       this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
+        tiempoAuxPausa.getSeconds() + "s";
+      this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+    }
+    else {
+      this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+      tiempoAux.getSeconds() + "s";
+      /*
+      this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
+        (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
+        */
+  this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+
+    }
+  }
+},
+    togglePaused() {
+  this.isPaused = !this.isPaused;
+},
     getEstadoFichaje(){
       let fichaje=2
       fichajesOnlineService.statusEmpleado()
