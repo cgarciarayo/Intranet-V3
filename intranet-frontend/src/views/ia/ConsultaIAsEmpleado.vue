@@ -393,12 +393,14 @@ export default {
         }
       })
       let fechaPuntero = new Date(fInicio)
+      console.log(ob)
           while(fFin.getTime() > fechaPuntero.getTime()){
             ob["actividad"] = 'Domingo'
             if(fechaPuntero.getDay() === 6){
-              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = ob["actividad"]
+              
             }else if(fechaPuntero.getDay() === 0){
-              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = ob["actividad"]
             }else{
               ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
             }

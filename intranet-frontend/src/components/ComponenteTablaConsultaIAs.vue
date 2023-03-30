@@ -156,7 +156,12 @@
             </div>
             <div v-else class="text-center">
               <div v-if="item.actividad === 'Total horas esperadas' ">
-                {{ item[header.value] ? item[header.value] : 8 }}
+                <div v-if="new Date(header.value).getDay() !== 0 && new Date(header.value).getDay() !== 6">
+                    {{ item[header.value] ? item[header.value] : 8 }}
+                </div>
+                <div v-else>
+                    {{ item[header.value] ? item[header.value] : 0 }}
+                </div>
               </div>
               <div v-else-if="item.actividad === 'Total horas imputadas'">
                 {{ item[header.value].value }}
