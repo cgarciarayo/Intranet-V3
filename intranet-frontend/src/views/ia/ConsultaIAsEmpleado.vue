@@ -36,7 +36,7 @@
     </ComponenteTablaConsultaIAs>
 
     <ComponenteTablaResponsivaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :data-table="listaFinal" :headers-final="headersFinal"
-                                          :flag-consulta-empleado="true" class="mx-3 class_tables_responsive">
+                                          :flag-consulta-empleado="true" :flag-filtro="flagFiltro" class="mx-3 class_tables_responsive">
     </ComponenteTablaResponsivaConsultaIAs>
 
 

@@ -116,7 +116,7 @@
         <v-data-table
             :headers="headers"
             :disable-sort="false"
-            :items="dataTable"
+            :items="filteredItems"    
             :expanded="expanded"
             :item-key="flagVacaciones ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
@@ -265,7 +265,8 @@ export default {
     flagVacaciones:{type:Boolean, default: false},
     Abstract: {type:Object},
     flagAbstract :{type: Boolean},
-    flagSearch: {type: Boolean}
+    flagSearch: {type: Boolean},
+    flagFiltro:{type: Boolean, default: false}
   },
   data() {
     return {
@@ -344,6 +345,11 @@ export default {
       let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,5)
       headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
       return headers
+    },
+    filteredItems(){
+      return !this.flagFiltro 
+        ? this.dataTable
+        : this.dataTable.filter((e,i) => i !== this.dataTable.length - 1)
     }
   }
 }
