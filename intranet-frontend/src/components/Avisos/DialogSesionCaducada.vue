@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-dialog v-model="dialogActive" :persistent="isPersistent" width="75%">
-      <v-card color="background3" class="pa-10 rounded-xl" >
+    <v-dialog v-model="dialogActive" :persistent="isPersistent" width="75%" content-class="dialog_sesion_caducada">
+      <v-card color="background3" class="pa-10" >
         <div class="mx-5 mx-3">
         <v-row>
           <h2>{{this.$t('tSessionExpired')}}</h2>
@@ -45,3 +45,9 @@ export default {
 }
 
 </script>
+
+<style>
+.dialog_sesion_caducada{
+  border-radius: 20px !important;
+}
+</style>
