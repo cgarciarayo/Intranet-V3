@@ -274,7 +274,7 @@
 
 <script>
 import dateFormatting from "../mixins/dateFormatting";
-import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"

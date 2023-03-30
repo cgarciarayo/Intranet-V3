@@ -351,7 +351,7 @@ import {proyectoService} from "@/services/proyectos/proyecto.service";
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
 
 

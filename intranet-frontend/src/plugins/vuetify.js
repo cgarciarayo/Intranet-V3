@@ -32,7 +32,6 @@ export default new Vuetify({
                 primary: '#026FC1',
                 secondary: '#FFFFFF',//transparent
                 other: '#09CBE3',
-
                 iconColor: '#026FC1',
                 socialMediaIconColor:'#1B1B1B',
                 barTool: '#FFFFFF',

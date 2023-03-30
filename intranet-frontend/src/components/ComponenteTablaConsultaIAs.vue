@@ -200,7 +200,7 @@
 </template>
 
 <script>
-import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 
 export default {
   components: {
