@@ -2655,7 +2655,8 @@ export default {
     }
   },
   mounted() {
-    if (this.$route.params.rent === 'rentabilidad')
+
+    if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
 
 
