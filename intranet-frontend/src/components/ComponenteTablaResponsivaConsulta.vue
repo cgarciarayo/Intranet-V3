@@ -1,5 +1,5 @@
 <template>
-  <div class="pt-3">{{ filteredItems }}
+  <div class="pt-3">
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
@@ -133,13 +133,11 @@
             :items-per-page="itemsPerPage"
             :page.sync="page"
         >
-
-        
           <template v-slot:[`item.actividad`]="{item}">
-            {{ item.actividad }}
+            {{ getValue(item.actividad) }}
           </template>
           <template v-slot:[`item.total`]="{item}">
-            {{ item.total }}
+            {{ getValue(item.total) }}
           </template>
 
           <template v-slot:[`item.codigo`]="{item}">
@@ -179,8 +177,7 @@
                     :class="[estadoImputaciones[i.state]]"
                       style="border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
-
-                  {{i.horas}}
+                      {{i.horas}}
                 </td>
               </v-simple-table>
             </td>
@@ -301,6 +298,11 @@ export default {
 
           return this.diferencia(header.value)
       }
+    },
+    getValue(item){
+       return typeof(item)==="object" 
+                  ? item.value
+                   : item
     },
     onExpand({item, value}) {
 
