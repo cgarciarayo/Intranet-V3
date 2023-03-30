@@ -1,5 +1,5 @@
 <template>
-  <div class="pt-3">
+  <div class="pt-3">{{ filteredItems }}
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
@@ -133,6 +133,14 @@
             :items-per-page="itemsPerPage"
             :page.sync="page"
         >
+
+        
+          <template v-slot:[`item.actividad`]="{item}">
+            {{ item.actividad }}
+          </template>
+          <template v-slot:[`item.total`]="{item}">
+            {{ item.total }}
+          </template>
 
           <template v-slot:[`item.codigo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
