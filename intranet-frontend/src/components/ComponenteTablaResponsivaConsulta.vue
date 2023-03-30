@@ -191,9 +191,6 @@
                     :class="getColor(item, header)"
                      style=" border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
-                  <div v-if="item.actividad === 'Total horas esperadas'">
-                    {{ item[header.value] ? item[header.value] : 0 }}
-                  </div>
                   <div v-if="item.actividad === 'Total horas esperadas' ">
                     <div v-if="new Date(header.value).getDay() !== 0 && new Date(header.value).getDay() !== 6">
                         {{ item[header.value] ? item[header.value] : 8 }}
@@ -202,7 +199,7 @@
                         {{ item[header.value] ? item[header.value] : 0 }}
                     </div>
                   </div>
-                <div v-else >
+                  <div v-else >
                     {{ item[header.value] ? item[header.value].value : 0 }}
                   </div>
                 </td>
