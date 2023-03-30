@@ -1076,6 +1076,10 @@ public class ApiConstants {
     public static final String ESTADOSPROYECTOCONTROLLER_PATH = PATH + "estadosProyecto";
 
     /**
+     * The constant ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLIST_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLERLIST_PATH = PATH + "estadosProyectoList";
+    /**
      * The constant ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH.
      */
     public static final String ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH = PATH + "estadosProyectoForActiveOrAllProjects";

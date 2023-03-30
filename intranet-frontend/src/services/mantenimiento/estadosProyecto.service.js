@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const estadosProyectoService = {
   retrieveEstadosProyecto,
+  retrieveEstadosProyectoList,
   addEstadosProyecto,
   deleteEstadosProyecto,
   updateEstadosProyecto,
@@ -18,6 +19,21 @@ function retrieveEstadosProyecto ( pageOptions,filterActive ) {
       page:pageOptions.page,
       size:pageOptions.itemsPerPage,
       sort:pageOptions.sorting,
+      filterActive: filterActive,
+     },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all Proyect states
+function retrieveEstadosProyectoList (filterActive ) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/estadosProyectoList',
+    params: { 
       filterActive: filterActive,
      },
     headers: {

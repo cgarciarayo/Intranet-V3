@@ -1813,7 +1813,7 @@ export default {
     },
     getEstadosProyecto() {
       let filteredActive = true;
-      estadosProyectoService.retrieveEstadosProyecto(filteredActive)
+      estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
           .then((response) => {
             this.estadosProyecto = response.data
           })
