@@ -17,6 +17,7 @@
                         :pageTitle="pageTitle"
                         :flagInitialMonth="true"
                         :flagFinalMonth="true"
+                         :flag-expand-date-range="true"
                         :flagSelectorProject="true"
                         :flagCliente="true"
                         :viewRentRTyRC="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
@@ -107,7 +108,7 @@ export default {
         { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'left', sortable: false, filterable: true, width: '9%',class: "headerTableColor" },
         { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: false, filterable: true, width: '11%',class: "headerTableColor" },
         { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
+        //{ text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor" }
       ],
 
@@ -119,7 +120,7 @@ export default {
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '5%',class: "headerTableColor" },
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
+        //{ text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor" }
       ],
     }
@@ -137,7 +138,11 @@ export default {
     },
     editItem(item) {
       let idProyectoEdit = item.codigo.toString()
-      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad')
+
+      this.$route.params.originView = 'rentabilidad'
+      //this.$router.push({path:'/intranet/gestionProyectos/proyecto/' + idProyectoEdit, params:{originView: 'rentabilidad'}})
+      this.$router.push({ name: 'proyecto', params: {originView:'rentabilidad'} })
+
     },
     getRentabilidadProyectos() {
       // Activamos el LoadSpinner

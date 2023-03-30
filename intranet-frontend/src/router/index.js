@@ -271,6 +271,9 @@ const routes = [
             {
                 path: '/intranet/gestionProyectos/proyecto/:id',
                 name: 'proyecto',
+                props: (route) => ({
+                    ...route.params
+                }),
                 component: Proyecto,
                 meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
             },
