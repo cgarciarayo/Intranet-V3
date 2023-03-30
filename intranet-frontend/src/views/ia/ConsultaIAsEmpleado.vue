@@ -226,8 +226,6 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
-
-        console.log(this.projectSelectedIds)
         
         imputacionesActividadService.exportIAsConsultaEmpleado(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
@@ -379,7 +377,6 @@ export default {
 
       if(lista.length !== 0){
         const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
-        console.log(totalImputadoArray)
         totalImputadoArray.forEach(function(element){
 
         let year = Object.keys(element)[0]
