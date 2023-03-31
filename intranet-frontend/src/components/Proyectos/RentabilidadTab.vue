@@ -71,7 +71,7 @@
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
-              class="boldCell"
+              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize':true}"
               v-model="estadoRentabilidad.rentabilidadActualFinal"
               :label="$t('lCostEffectivenessActual')"
               readonly
@@ -150,6 +150,14 @@ export default {
     },
     isAvanceOver100() {
       return this.itemsEjecucion[0].total.cellValue !== 100
+    },
+    actualFinalStatus() {
+      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.2))
+        return 'dangerColor'
+      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.1))
+        return 'warnColor'
+      else 
+        return 'successColor'
     }
   },
   methods: {
