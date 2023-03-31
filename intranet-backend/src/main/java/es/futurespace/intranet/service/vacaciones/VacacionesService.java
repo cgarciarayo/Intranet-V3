@@ -50,6 +50,8 @@ public interface VacacionesService {
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones) throws IntranetException;
 
     List<ValidacionesVacacionesConflictoDTO> findConflictos(@NotNull Integer idSolicitud) throws IntranetException;
+    //Método que devuelve una lista con los  proyectos
+    List<Integer> findProyectos(@NotNull Integer idSolicitud) throws IntranetException;
 
     ValidacionesVacacionesDTO updateValidationDTOByRRHH(ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException;
     List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQuery(String originView, List<Integer> idEmpleadosList, List<Integer> idProyectos, List<Integer> idManagersList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;

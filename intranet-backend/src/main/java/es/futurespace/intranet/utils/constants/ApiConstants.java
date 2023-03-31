@@ -536,6 +536,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERSOLAPES_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERSOLAPES_PATH = PATH + "findOverlaps";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH = PATH + "findOverlapsProyectos";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH.

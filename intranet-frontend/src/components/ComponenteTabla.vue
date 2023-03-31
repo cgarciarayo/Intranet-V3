@@ -32,7 +32,6 @@
         </div>
       </v-row>
 
-
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
         <h3 class="text_light font-weight-bold">{{ empleadoData.idCiaEmpleado }}</h3>
         <h3 class="ml-2">{{ empleadoData.nombreCompleto }}</h3>

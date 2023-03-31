@@ -22,9 +22,15 @@
     <v-list v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
         <v-list-item-content class="py-0 mb-5">
-          <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
-          :empleado-data="getDataEmpleado(item.empleado)" :loading-data="dialogLoadSpinner" :call-check="reviewValidation"
-          :flag-title="true" :card-title="pageTitle" :flag-validacion-vacaciones-p-l="true"></componente-tabla>
+          <componente-tabla :elements="item.validacionesVacacionesDTOList"
+                            :headers="headers"
+                            :flag-empleado-data="true"
+                            :empleado-data="getDataEmpleado(item.empleado)"
+                            :loading-data="dialogLoadSpinner"
+                            :call-check="reviewValidation"
+                            :flag-title="true"
+                            :card-title="pageTitle"
+                            :flag-validacion-vacaciones-p-l="true"></componente-tabla>
         </v-list-item-content>
       </v-list-item>
     </v-list>
@@ -34,15 +40,15 @@
 
       <v-row v-if="solapesList.length!==0">
         <v-col cols="12">
-          <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
-                            :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"
-          :message-overlaps="true"></componente-tabla>
+          <componente-tabla :elements="elementsOverflow"
+                            :headers="headersSolape "
+                            :call-show-solape="changeEmpleadoSeleccionadoSolapes"
+                            :loading-data="dialogLoadSpinner"
+                            :card-title="tituloRevisionSolicitud"
+                            :flag-title="true"
+                            :message-overlaps="true"></componente-tabla>
         </v-col>
       </v-row>
-
-
-
-
       <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5 mt-3">
 
         <v-row class="ml-2 mt-4">
@@ -50,6 +56,19 @@
         </v-row>
         <v-row class="ml-0">
             <v-col cols="12" sm="3">
+              <v-select
+                  outlined
+                  class="text-field-class v-selector-class px-0"
+                  v-model="proyectoSeleccionado"
+                  :items="idProyectos"
+                  item-value="idProyectos"
+                  :item-text="item => item.idProyectos"
+                  :label="$t('lProject')"
+                  persistent-hint
+                  return-object
+                  :clearable=true
+              >
+              </v-select>
               <v-select
                   outlined
                   class="text-field-class v-selector-class px-0"
@@ -186,6 +205,7 @@ export default {
       dialogLoadSpinner: false,
       progressColor: 'blue',
       currentSolicitud: null,
+      idProyectos: [],
 
       // Calendario
       calendarKey: 0,
@@ -193,9 +213,12 @@ export default {
       calendarItemsList: [],
       solapesList: [],
       empleadosTW: [],
+      proyecto: [],
       empleadoTWSeleccionado: null,
+      proyectoSeleccionado: null,
       empleadoSeleccionado: 0,
       empleadoComparadoAnterior: 0,
+      idProyectosPl: [],
 
       footerProps: {
         'page-text': "{0}-{1} " + this.$t('lFooterOf') + " {2}",
@@ -352,6 +375,7 @@ export default {
       this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
       this.currentSolicitud = item.solicitudesVacaciones
       this.getSolape(this.currentIdSolicitud)
+      this.getProyectos(this.currentIdSolicitud)
 
       for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
@@ -737,6 +761,16 @@ export default {
             this.solapesList.forEach(function (solape) {
               solape.showSolape = false
             })
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+    getProyectos(idSolicitud){
+      vacacionesService.getProyectosRt(idSolicitud)
+          .then((response) => {
+            this.idProyectos = response.data
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
