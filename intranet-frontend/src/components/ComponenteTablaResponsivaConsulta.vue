@@ -116,9 +116,9 @@
         <v-data-table
             :headers="headers"
             :disable-sort="false"
-            :items="dataTable"
+            :items="filteredItems"    
             :expanded="expanded"
-            :item-key="flagVacaciones ? 'codigo': 'key'"
+            :item-key="flagVacaciones || flagConsultaEmpleado ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
             :header-props="{ sortIcon: null }"
 
@@ -133,6 +133,12 @@
             :items-per-page="itemsPerPage"
             :page.sync="page"
         >
+          <template v-slot:[`item.actividad`]="{item}">
+            {{ getValue(item.actividad) }}
+          </template>
+          <template v-slot:[`item.total`]="{item}">
+            {{ getValue(item.total) }}
+          </template>
 
           <template v-slot:[`item.codigo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
@@ -171,8 +177,7 @@
                     :class="[estadoImputaciones[i.state]]"
                       style="border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
-
-                  {{i.horas}}
+                        {{i.horas}}
                 </td>
               </v-simple-table>
             </td>
@@ -191,11 +196,13 @@
                     :class="getColor(item, header)"
                      style=" border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
-                  <div v-if="item.actividad === 'Total horas esperadas'">
-                    {{ item[header.value] ? item[header.value] : 0 }}
-                  </div>
-                  <div v-else-if="item.actividad === 'Total horas imputadas'" >
-                    {{ item[header.value] ? item[header.value].value : 0 }}
+                  <div v-if="item.actividad === 'Total horas esperadas' ">
+                    <div v-if="new Date(header.value).getDay() !== 0 && new Date(header.value).getDay() !== 6">
+                        {{ item[header.value] ? item[header.value] : 8 }}
+                    </div>
+                    <div v-else>
+                        {{ item[header.value] ? item[header.value] : 0 }}
+                    </div>
                   </div>
                   <div v-else >
                     {{ item[header.value] ? item[header.value].value : 0 }}
@@ -260,7 +267,8 @@ export default {
     flagVacaciones:{type:Boolean, default: false},
     Abstract: {type:Object},
     flagAbstract :{type: Boolean},
-    flagSearch: {type: Boolean}
+    flagSearch: {type: Boolean},
+    flagFiltro:{type: Boolean, default: false}
   },
   data() {
     return {
@@ -290,6 +298,11 @@ export default {
 
           return this.diferencia(header.value)
       }
+    },
+    getValue(item){
+       return typeof(item)==="object" 
+                  ? item.value
+                   : item
     },
     onExpand({item, value}) {
 
@@ -339,6 +352,11 @@ export default {
       let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,5)
       headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
       return headers
+    },
+    filteredItems(){
+      return !this.flagFiltro 
+        ? this.dataTable
+        : this.dataTable.filter((e,i) => i !== this.dataTable.length - 1)
     }
   }
 }
