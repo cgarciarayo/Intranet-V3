@@ -1095,6 +1095,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             //Jornada que tiene el empleado
             BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
+            if(jornadaEmpleado == null){
+                jornadaEmpleado = new BigDecimal(40);
+            }
             int jornada = jornadaEmpleado.intValue();
             float horasImputadas = jornada / 5f;
 
@@ -1664,8 +1667,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         String userLoggedIn = userUidCia == 0 ? empleadosService.findEmpleadoByIdCia(0).getNombre() : SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoOperante = empleadosService.findEmpleadoByIdCia(userUidCia);
         EmEmpleados empleadoSolicitante = empleadosRepository.findByIdCiaEmpleado(solicitudVacaciones.getIdCiaEmpleado())
-                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-        EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(empleadoSolicitante.getIdCiaManager())
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
         List<PrProyectos> proyectosEmpleadoList;
 
