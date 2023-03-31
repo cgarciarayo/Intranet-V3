@@ -1,6 +1,5 @@
 <template>
   <div class="pt-3">
-    {{ headersFinal.slice(4) }}
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
@@ -119,7 +118,7 @@
             :disable-sort="false"
             :items="filteredItems"    
             :expanded="expanded"
-            :item-key="flagVacaciones ? 'codigo': 'key'"
+            :item-key="flagVacaciones || flagConsultaEmpleado ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
             :header-props="{ sortIcon: null }"
 
