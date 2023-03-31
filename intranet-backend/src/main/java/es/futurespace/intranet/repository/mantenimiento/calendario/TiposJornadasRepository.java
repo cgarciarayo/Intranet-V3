@@ -38,4 +38,7 @@ public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, 
                                                                  @Param("periodoAplicacion") Integer periodoAplicacion,
                                                                  @Param("nombre") String nombre);
 
+    CaTiposJornadas findByPeriodoAplicacionAndNombre(@Param("periodoAplicacion") Integer periodoAplicacion,
+                                                     @Param("nombre") String nombre);
+
 }
