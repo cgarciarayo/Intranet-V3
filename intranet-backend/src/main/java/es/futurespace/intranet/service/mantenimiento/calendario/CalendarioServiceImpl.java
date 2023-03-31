@@ -276,18 +276,27 @@ public class CalendarioServiceImpl implements CalendarioService {
              */
             //Aqui entra en caso festivo y future
             if(tipoJornada == null){
-                calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
+               /* calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getFechaCalendario());
+
+                */
+                calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoDia(
+                        calendarioItem.getFechaCalendario(),
+                        calendarioItem.getIdTipoDia()
+                );
+
 
             }else{
                 calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoJornada(
                         calendarioItem.getFechaCalendario(),
                         tipoJornada.getIdTipoJornada()
                 );
-                if(!calendariosOld.isEmpty()){
-                    calendarioOld = calendariosOld.get(0);
-                }
+
+            }
+
+            if(!calendariosOld.isEmpty()){
+                calendarioOld = calendariosOld.get(0);
             }
 
             calendarioAux = new CaCalendarios();
