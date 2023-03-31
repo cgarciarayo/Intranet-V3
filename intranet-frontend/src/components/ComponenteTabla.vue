@@ -1261,8 +1261,8 @@
 
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
-import TooltipTabla from '../components/TooltipTabla.vue'
-import TooltipGenerico from '../components/ui/TooltipGenerico.vue'
+import TooltipTabla from '@/components/ui/TooltipTabla.vue'
+import TooltipGenerico from '@/components/ui/TooltipGenerico.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";

@@ -19,9 +19,9 @@
       </v-row>
       <!-- buscador de vista rentabilidad -->
       <v-card-title v-if="flagDMI">
-              <v-text-field class="text-field-class" 
-                            v-model="search" 
-                            append-icon="mdi-magnify" 
+              <v-text-field class="text-field-class"
+                            v-model="search"
+                            append-icon="mdi-magnify"
                             outlined
                             :label="$t('lConsultsFilter')"
                             >
@@ -50,7 +50,7 @@
           :tooltipText= "item.unitExecution"
           textMaxLength= 25
         ></tooltip-tabla>
-      </template>   
+      </template>
       <template v-slot:[`item.name`]="{ item }">
         <tooltip-tabla
           :tooltipText= "item.name"
@@ -74,7 +74,7 @@
       <template v-if="flagDMI" v-slot:[`item.fechaFin`]="{ item }"> {{ item.fechaFin.split('/').join('.') }} </template>
       <template v-if="flagDMI" v-slot:[`item.fechaGarantia`]="{ item }"> {{ item.fechaGarantia.split('/').join('.') }} </template>
       <!------------------>
-      
+
       <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
         <tooltip-tabla
           :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
@@ -89,7 +89,7 @@
         ></tooltip-tabla>
       </template>
 
-      
+
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
         {{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}
@@ -170,7 +170,7 @@
               :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'">
               <v-list-item-content>
-                <v-list-item-title> 
+                <v-list-item-title>
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                         <v-icon
@@ -180,7 +180,7 @@
                               v-on="on"
                               :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
                                           item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'" >
-                          mdi-delete                         
+                          mdi-delete
                         </v-icon>
                         <span>{{ $t('ttCancelRequest') }}</span>
                     </template>
@@ -214,12 +214,12 @@
 
       <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
                 <td :colspan="headers.length" >
-                  <v-data-table :items="listFinal(item.months)" 
+                  <v-data-table :items="listFinal(item.months)"
                                 :headers="headersDatails"
-                                :hide-default-footer="(item.months.length < 10 ? true : false)" 
+                                :hide-default-footer="(item.months.length < 10 ? true : false)"
                                 class="elevation-1 mb-5 mt-5"
                                 :no-data-text="$t('tNoDataAvailable')"
-                                >         
+                                >
                     <template v-slot:[`item.progress`]="{ item }"> {{ item.progress +'%' }} </template>
                     <template v-slot:[`item.earnings`]="{ item }"> {{ formatterEuro(item.earnings) }} </template>
                   </v-data-table>
@@ -274,7 +274,7 @@
 
 <script>
 import dateFormatting from "../mixins/dateFormatting";
-import TooltipTabla from '../components/TooltipTabla.vue'
+import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -300,7 +300,7 @@ export default {
     callShowSolape:{type:Function},
     flagDMI: {type:Boolean},
     headersDatails: {type: Array},
-    
+
   },
   components: {
     TooltipTabla
@@ -317,6 +317,7 @@ export default {
   methods:{
 
     formatterEuro(value) {
+      console.log(value, typeof value)
      let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
      return result.format(value)
     },
@@ -325,11 +326,13 @@ export default {
       let list = [];
 
       listMoths.forEach(function(mes) {
+
         let ob = {};
         if (mes.progress !== null) {
           ob = {
             month: mes.month,
             progress: mes.progress,
+            earnings: 0,
           };
         } else if (mes.earnings !== null) {
           ob = {
@@ -351,7 +354,7 @@ export default {
           list.push(ob);
         }
       });
-      
+
       return list;
     },
     confirmarVerSolape(item){

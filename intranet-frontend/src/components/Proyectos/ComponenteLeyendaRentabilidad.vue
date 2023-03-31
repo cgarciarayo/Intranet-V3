@@ -4,15 +4,15 @@
             <v-row>
               <v-col class="text-center">
                 {{  this.rent.baja }}
-                <span style="background-color:#F44336; padding-left:19px; margin-left:5px"></span>
+                <span style="background-color:#F44336; padding-left:19px; margin-left:5px; border-radius: 4px"></span>
               </v-col>
               <v-col class="text-center">
                 {{  this.rent.media }}
-                <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px"></span>
+                <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px; border-radius: 4px"></span>
               </v-col>
               <v-col class="text-center">
                 {{ this.rent.buena }}
-                <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px"></span>
+                <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px; border-radius: 4px"></span>
               </v-col>
               <v-icon @click="dialogInfoLeyendaEstado=true">
                 mdi-help

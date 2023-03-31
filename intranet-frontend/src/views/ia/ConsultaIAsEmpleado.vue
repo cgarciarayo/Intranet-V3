@@ -31,7 +31,7 @@
                   />
 
     <ComponenteTablaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :headersFinal="headersFinal" :injected-items="listaFinal"
-                                :total="{total:0}" :flag-consulta-empleado="true"
+                                :total="{total:0}" :flag-consulta-empleado="true" :flag-filtro="flagFiltro"
                                 class="mx-3 class_tables_consultaIAs">
     </ComponenteTablaConsultaIAs>
 
@@ -246,6 +246,11 @@ export default {
     },
   },
   computed: {
+    flagFiltro(){
+      if (this.projectSelectedIds)
+        return this.projectSelectedIds.length !== 0
+      else return false
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -371,8 +376,11 @@ export default {
       })
       this.contadorTotal(lista)
       let ob = {}
-      const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
-      totalImputadoArray.forEach(function(element){
+
+      if(lista.length !== 0){
+        const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
+        console.log(totalImputadoArray)
+        totalImputadoArray.forEach(function(element){
 
         let year = Object.keys(element)[0]
         if(Object.values(element) === 'Total horas imputadas'){
@@ -399,8 +407,10 @@ export default {
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
 
-      lista.push(ob)
-      lista.push(this.horasJornada)
+        lista.push(ob)
+        lista.push(this.horasJornada)
+      }
+
       return lista;
     },
     isDark(){

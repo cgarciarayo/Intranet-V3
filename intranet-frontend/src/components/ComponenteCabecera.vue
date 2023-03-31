@@ -1247,6 +1247,7 @@ export default {
       this.selectedIdsEmployees = []
       this.selectedEmpleados = []
       this.selectedProyecto = []
+      this.selectedProyectoId = []
     },
     //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
     updateParent() {

@@ -226,7 +226,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         //Se comprueba que se tienen los roles necesarios de director o administrador
         this.checkDirectorOrAdminPermissions();
-
+        if(idsUnit.isEmpty()){
+            idsUnit = unidadEjecucionRepository.searchIdUnidadesEjecucion();
+        }
         List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();

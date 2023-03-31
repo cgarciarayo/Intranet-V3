@@ -1813,7 +1813,7 @@ export default {
     },
     getEstadosProyecto() {
       let filteredActive = true;
-      estadosProyectoService.retrieveEstadosProyecto(filteredActive)
+      estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
           .then((response) => {
             this.estadosProyecto = response.data
           })
@@ -2655,7 +2655,8 @@ export default {
     }
   },
   mounted() {
-    if (this.$route.params.rent === 'rentabilidad')
+
+    if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
 
 

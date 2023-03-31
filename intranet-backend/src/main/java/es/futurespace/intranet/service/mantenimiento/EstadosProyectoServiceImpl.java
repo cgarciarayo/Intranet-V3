@@ -77,7 +77,20 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         return result;
     }
 
-
+    @Override
+    public List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException {
+        Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
+        EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
+        Integer[] ids = new Integer[0];
+        List<CtEstadosProyecto> result;
+        if(filterActive) {
+            result = estadosProyectoRepository.findAllEstadosProyectoActivos(ids);
+        }
+        else {
+            result = estadosProyectoRepository.findAllEstadosProyecto(ids);
+        }
+        return result;
+    }
 
     /**
      * Método que devuelve una lista con los estados de proyecto que corresponden a un proyecto activo o a cualquier
