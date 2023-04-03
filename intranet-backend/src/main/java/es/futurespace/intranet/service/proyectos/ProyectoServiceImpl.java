@@ -477,19 +477,19 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
             if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (!pr.getOfertas().isEmpty())) {
                 if (!pr.getPedidos().isEmpty()) {
-                    estado.setIdEstadoProyecto(PEDIDO);
+                    //estado.setIdEstadoProyecto(PEDIDO);
                     proyecto.setIdEstadoProyecto(PEDIDO);
                 } else {
-                    estado.setIdEstadoProyecto(ACUERDO);
+                    //estado.setIdEstadoProyecto(ACUERDO);
                     proyecto.setIdEstadoProyecto(ACUERDO);
                 }
             }
             if (proyecto.getIdEstadoProyecto().equals(ACUERDO) && (!pr.getPedidos().isEmpty())) {
-                estado.setIdEstadoProyecto(PEDIDO);
+                //estado.setIdEstadoProyecto(PEDIDO);
                 proyecto.setIdEstadoProyecto(PEDIDO);
             }
         }
-        proyecto.setEstadoProyecto(estado);
+        //proyecto.setEstadoProyecto(estado);
         return proyecto;
     }
 
