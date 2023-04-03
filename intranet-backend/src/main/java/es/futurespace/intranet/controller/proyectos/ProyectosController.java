@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
@@ -68,6 +69,20 @@ public class ProyectosController {
         }
     }
 
+    @GetMapping(value = ApiConstants.PROYECTOEQUIPOCONTROLLER_OBTENER_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrEquiposTrabajo>> getEquipoDeTrabajoProyecto(@PathVariable Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getEquipoDeTrabajoProyecto(idProyecto), HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
     /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
      * un DTO inicializado

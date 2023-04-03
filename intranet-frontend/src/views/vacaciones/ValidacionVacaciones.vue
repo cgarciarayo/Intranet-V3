@@ -56,7 +56,7 @@
         </v-row>
         <v-row class="ml-0">
             <v-col cols="12" sm="3">
-              <v-select
+              <v-select ref="selectIdProyecto"
                   outlined
                   class="text-field-class v-selector-class px-0"
                   v-model="proyectoSeleccionado"
@@ -69,11 +69,11 @@
                   :clearable=true
               >
               </v-select>
-              <v-select
+              <v-select ref = "selectorProyectos"
                   outlined
                   class="text-field-class v-selector-class px-0"
                   v-model="empleadoTWSeleccionado"
-                  :items="empleadosTW"
+                  :items="empleadosTWAux"
                   item-value="empleado.idCiaEmpleado"
                   :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
                   :label="$t('lEmployee')"
@@ -82,7 +82,7 @@
                   :clearable=true
                   @click:clear="clearDaysEmpleadoTW"
                   @change="showDaysEmployeeTW"
-              >
+                  >
               </v-select>
             </v-col>
         </v-row>
@@ -144,6 +144,7 @@
 <script>
 
 import dialogAvisos from "@/components/Avisos/Dialog";
+import {proyectoService} from '@/services/proyectos/proyecto.service'
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import LoadSpinner from "@/components/LoadSpinner";
@@ -213,6 +214,7 @@ export default {
       calendarItemsList: [],
       solapesList: [],
       empleadosTW: [],
+      empleadosTWAux: [],
       proyecto: [],
       empleadoTWSeleccionado: null,
       proyectoSeleccionado: null,
@@ -371,6 +373,7 @@ export default {
      */
     reviewValidation(item){
       this.loadVacationCalendar()
+      this.getWorkTeam()
       this.getSolicitudesTeamWork()
       this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
       this.currentSolicitud = item.solicitudesVacaciones
@@ -389,9 +392,9 @@ export default {
       this.vistaSolicitudes = false
       this.vistaCalendario = true
     },
-
+  
     getSolicitudesTeamWork(){
-      this.empleadosTW = []
+      this.empleadosTW = this.empleadosTWAux
       vacacionesService.getSolicitudesTeamWork()
           .then((response) => {
             this.empleadosTW = response.data
@@ -777,6 +780,19 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
+    getWorkTeam(){
+      this.empleadosTWAux = []
+      console.log(this.idProyectos[0])
+      proyectoService.retrieveProjectWorkTeamInfo(this.idProyectos[0])
+        .then((response) => {
+            this.empleadosTWAux = response.data
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+      
+      },
     recargarVistaSolicitudes(){
       this.getValidations()
       this.empleadoComparadoAnterior=0
@@ -862,7 +878,11 @@ export default {
     }
   },
   mounted () {
+    if (this.idProyectos !== undefined) {
+      this.getWorkTeam(this.idProyectos)
+    }
       this.getValidations()
+      this.getWorkTeam()
   },
   created (){
     this.fetchVacationCalendar()

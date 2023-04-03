@@ -748,6 +748,11 @@ public class ApiConstants {
     public static final String PROYECTOCONTROLLER_OBTENER_PATH = PATH + "proyecto/{idProyecto}";
 
     /**
+     * The constant PROYECTOEQUIPOCONTROLLER_OBTENER_PATH.
+     */
+    public static final String PROYECTOEQUIPOCONTROLLER_OBTENER_PATH = PATH + "proyectoEquipo/{idProyecto}";
+
+    /**
      * The constant PROYECTOCONTROLLER_OBTENERDATOS_PATH.
      */
     public static final String PROYECTOCONTROLLER_OBTENERDATOS_PATH = PATH + "proyecto/infoIA/{idProyecto}";
