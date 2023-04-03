@@ -30,9 +30,11 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -141,12 +143,11 @@ public class FichajesCron {
                     horasTotales.setTiempoTotal(0); // 23:59:59
                 }
             } else {
+                acHorasTotalesRepository.delete(horasTotales);
                 Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
                 horasTotales.setEstado(estadoHoras.getFirst());
                 horasTotales.setTiempoTotal(estadoHoras.getSecond());
             }
-
-
             acHorasTotalesRepository.save(horasTotales);
         }
     }

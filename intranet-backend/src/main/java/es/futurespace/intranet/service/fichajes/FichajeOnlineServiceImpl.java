@@ -152,8 +152,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        log.info(LogConstants.LOG_IDCIA_LAST_CHECK
-                , userLoggedIn, idCiaEmpleado);
+        log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
         try {
             lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia);
@@ -337,10 +336,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         validateList(idList);
         validateDatesParameters(fechaInicio, fechaFin);
         List<AcFichajesHorasTotalesDTO> result = new ArrayList<>();
-        List<AcFichajesHorasTotales> acFichajesHorasTotalesList = null;
+        List<AcFichajesHorasTotales> acFichajesHorasTotalesList;
 
         List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList);
         for (EmEmpleados e : empleadosList) {
+
             Integer idCiaEmpleado = e.getIdCiaEmpleado();
             String fullName = e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido();
             log.info(LogConstants.LOG_PUT_HORAS_TOTALES, userLogin, idCiaEmpleado);
