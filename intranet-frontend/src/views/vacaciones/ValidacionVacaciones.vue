@@ -66,8 +66,7 @@
                   :label="$t('lProject')"
                   persistent-hint
                   return-object
-                  :clearable=true
-              >
+                              >
               </v-select>
               <v-select ref = "selectorProyectos"
                   outlined
@@ -394,6 +393,7 @@ export default {
     },
   
     getSolicitudesTeamWork(){
+      
       this.empleadosTW = this.empleadosTWAux
       vacacionesService.getSolicitudesTeamWork()
           .then((response) => {
@@ -403,6 +403,7 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+      
     },
 
     getFechaConFormato(date){
@@ -419,6 +420,7 @@ export default {
     },
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
+   
     showDaysEmployeeTW(solicitud){
       if(solicitud!==null){
         this.empleadoSeleccionado = solicitud.empleado.idCiaEmpleado
@@ -782,8 +784,8 @@ export default {
     },
     getWorkTeam(){
       this.empleadosTWAux = []
-      console.log(this.idProyectos[0])
-      proyectoService.retrieveProjectWorkTeamInfo(this.idProyectos[0])
+      if(this.proyectoSeleccionado != null || undefined){
+      proyectoService.retrieveProjectWorkTeamInfo(this.proyectoSeleccionado)
         .then((response) => {
             this.empleadosTWAux = response.data
           })
@@ -791,7 +793,8 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-      
+        }
+    console.log(this.proyectoSeleccionado)
       },
     recargarVistaSolicitudes(){
       this.getValidations()
@@ -814,6 +817,16 @@ export default {
       }
     },
   },
+  watch: {
+  proyectoSeleccionado(newIdProyectos) {
+    if (newIdProyectos) {
+      this.getWorkTeam();
+    }
+    if(newIdProyectos = null || undefined){
+      this.empleadosTWAux = []
+    }
+  }
+},
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
