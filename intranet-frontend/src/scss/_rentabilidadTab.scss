@@ -11,6 +11,21 @@
 .boldCell {
     font-weight: 600 !important;
 }
+.oversize input  {
+    font-size: 1.6em !important;
+}
+.dangerColor .v-text-field__slot input{
+    color: #ff291a !important;
+}
+
+.warnColor .v-text-field__slot input {
+    color: #e8890c !important;
+}
+
+.successColor .v-text-field__slot input {
+    color: #4CAF50 !important;
+}
+
 #rentabilidad-tabla-ejecucion th span {
     font-size: 16px !important;
     

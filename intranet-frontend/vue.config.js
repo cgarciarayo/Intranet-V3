@@ -12,6 +12,7 @@ module.exports = {
     proxy: {
       '/*': {
         target: 'http://intranetv3.futurespace.es:8080',
+        //target: 'https://intranetv3des.futurespace.corp/',
         //target: 'http://localhost:8080',
         changeOrigin: true,
         ws: true

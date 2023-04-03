@@ -306,7 +306,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
         // obtener datos de proyecto y rentabilidad
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-        List<IaImputacionesHoras> imputaciones = iaImputacionesHorasRepository.obtenerHorasImputadasValidadas(idProyecto);
+        List<IaImputacionesHoras> imputaciones = iaImputacionesHorasRepository.obtenerHorasImputadasRentabilidad(idProyecto);
         // por cada imputación
         List<ImputacionHorasDTO> imputacionesHoras = new ArrayList<>();
         for (IaImputacionesHoras imputacion : imputaciones) {
