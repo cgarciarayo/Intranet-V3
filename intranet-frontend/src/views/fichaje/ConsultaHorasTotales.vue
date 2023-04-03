@@ -181,7 +181,7 @@ export default {
 
       if (this.$refs.form.validate()) {
         //activamos el LoadSpinner
-        this.this.message = this.$t('lPerformingSearch')
+        this.message = this.$t('lPerformingSearch')
 
         this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
@@ -324,7 +324,7 @@ export default {
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
           text: x.first,
-          value: x.first
+          value: x.first + 1
         }
         header.push(o)
       })
