@@ -491,7 +491,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @return proyecto con el estado actualizado
      */
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
-        CtEstadosProyecto estado = proyecto.getEstadoProyecto();
+        CtEstadosProyecto estado = new CtEstadosProyecto();
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
             if (proyecto.getIdEstadoProyecto().equals(PROPUESTA) && (!pr.getOfertas().isEmpty())) {
                 if (!pr.getPedidos().isEmpty()) {
