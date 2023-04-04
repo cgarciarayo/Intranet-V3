@@ -2,6 +2,9 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.utils.constants.Constants;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -279,13 +282,19 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
         // Colores de fondo
         switch (estadoImputacion) {
             case SI:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                HSSFColor si = palette.findSimilarColor(6, 114, 62);
+                short siIndex = si.getIndex();
+                backgroundStyle.setFillForegroundColor(siIndex);
                 break;
             case NO:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+                HSSFColor no = palette.findSimilarColor(220, 129, 2);
+                short noIndex = no.getIndex();
+                backgroundStyle.setFillForegroundColor(noIndex);
                 break;
             default:
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
