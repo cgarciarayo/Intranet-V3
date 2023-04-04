@@ -381,6 +381,34 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getProyectosRt(
+            @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET);
+            List<Integer> result = vacacionesService.findProyectos(idSolicitud);
+            return ResponseEntity.ok().body(result);
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
+    }
+
+    /**
+     * GET /vacaciones/validacionVacacionesPLManager
+     * Devuelve las vacaciones a validar por el PL y el Manager
+     *
+     * @return - ResponseEntity con status 201 (Created) y body
+     * List<VcPeriodosVacaciones>,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
+     * Exception,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
+     * devolver el objeto con la información
+     */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() throws IntranetException {
 

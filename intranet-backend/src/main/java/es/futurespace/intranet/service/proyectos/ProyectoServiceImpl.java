@@ -168,6 +168,24 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+
+    public List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException{
+        if (idProyecto == null) {
+            throw new IntranetException(PROJECT_ID_IS_NULL);
+        }
+        log.info(LogConstants.LOG_PROYECTO_CODE, SecurityUtils.getCurrentUserUidCia(), idProyecto);
+        PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
+
+        List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
+        List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
+        for (PrEquiposTrabajo et : result) {
+            if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
+                empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
+            }
+        }
+    return result;
+    }
+
     /**
      * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
      * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser

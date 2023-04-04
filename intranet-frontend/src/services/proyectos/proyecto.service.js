@@ -7,12 +7,24 @@ export const proyectoService = {
     updateProject,
     getEmpleadosCanBeValidators,
     getSonProjects,
+    retrieveProjectWorkTeamInfo,
 }
 
 function retrieveProjectInfo (idProyecto) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/' + idProyecto,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function retrieveProjectWorkTeamInfo (idProyecto) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectoEquipo/' + idProyecto,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

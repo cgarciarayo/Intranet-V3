@@ -21,6 +21,7 @@ export const vacacionesService = {
     getPastVacationDays,
     exportConsultaDiasVacacionesPasadas,
     getOverlaps,
+    getProyectosRt,
     getSolicitudVacacionesEmpleadoValidadas
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
@@ -295,6 +296,20 @@ function getOverlaps(idSolicitud){
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/findOverlaps',
+        params: {
+            idSolicitud:idSolicitud
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getProyectosRt(idSolicitud){
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/findOverlapsProyectos',
         params: {
             idSolicitud:idSolicitud
         },
