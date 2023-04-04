@@ -136,4 +136,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
             @Param("idsProyectoRt") List<Integer> idsProyectoRt);
 
+    @Query(value = "SELECT c.diasPresenteConsumidos FROM VcSolicitudesVacaciones  c WHERE c.idCiaEmpleado = :idCiaEmpleado")
+    Integer getDiasPresenteConsumidos(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 }

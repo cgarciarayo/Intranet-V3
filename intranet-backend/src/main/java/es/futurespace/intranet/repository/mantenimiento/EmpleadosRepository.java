@@ -650,4 +650,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
             "AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1")
     Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
+
+    @Query(value = "SELECT c.diasVacacionesPresente FROM EmEmpleados c WHERE idCiaEmpleado = :idCiaEmpleado")
+    Integer getDiasVacacionesTotal(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }
