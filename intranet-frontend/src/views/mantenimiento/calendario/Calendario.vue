@@ -518,30 +518,22 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                // console.log(this.selectedTypeOfDay.currentValue)
-                // if(this.selectedTypeOfDay.currentValue == "Caducidad"){
-                //  this.deleteFechaCaducidad(this.selectedCalendarItemsList)
-                // }
-                // else
               this.deleteCalendar(this.selectedCalendarItemsList)
-              
-              
-                // }
-                
               }
             })     
       }   
     },
     validateSaveCalendar() {
       if (this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" || this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
+        //this.saveCalendar(this.selectedCalendarItemsList)
         this.gestionAvisos('warning', this.$t('tSaveItem'),
             this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
             true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
-                    || !this.$refs.form.validate()) return
+                if (!this.$refs.formDaySelector.validate() || /*this.selectedCalendarItemsList.length === 0
+                    ||*/ !this.$refs.form.validate()) return
 
                 if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
                     || this.horasJornadaNormal.defaultValue === null) {
