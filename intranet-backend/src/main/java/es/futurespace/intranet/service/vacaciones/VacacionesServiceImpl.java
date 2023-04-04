@@ -598,11 +598,12 @@ public class VacacionesServiceImpl implements VacacionesService {
         return validacionesAgrupadasPorEmpleado;
     }
 
-    /**
-     * Método para obtener los dias de vacaciones solicitados de otros empleados de los equipos de trabajo
-     *
-     * @return lista con los empleados y sus vacaciones que forman parte del equipo de trabajo del PL/validador
-     */
+
+        /**
+         * Método para obtener los dias de vacaciones solicitados de otros empleados de los equipos de trabajo
+         *
+         * @return lista con los empleados y sus vacaciones que forman parte del equipo de trabajo del PL/validador
+         */
     public List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesTeamWork() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<ValidacionesVacacionesGroupByEmpleadoDTO> validacionesAgrupadasPorEmpleado = new ArrayList<>();
@@ -644,6 +645,65 @@ public class VacacionesServiceImpl implements VacacionesService {
         return validacionesAgrupadasPorEmpleado;
     }
 
+    /**
+     * Método para revisar las solicitudes de vacaciones que pueden tener conflicto con la solicitud indicada
+     *
+     * @param idSolicitud la solicitud que se quiere revisar
+     * @return una lista de los proyectos
+     */
+    public List<Integer> findProyectos(@NotNull Integer idSolicitud) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_BUSCAR_CONFLICTOS_VACACIONES,
+                userLoggedIn, idSolicitud);
+        List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = new ArrayList<>();
+        List<Integer> proyectosConConflicto = new ArrayList<>();
+        List<VcPeriodosVacaciones> periodosUsuario = periodosVacacionesRepository.findByIdSolicitudVacaciones(idSolicitud);
+        List<Integer> proyectosListForRt = proyectoRepository.findIdProyectosWhereEmployeeIsRTOrValidator(
+                SecurityUtils.getCurrentUser().getUid());
+        List<VcSolicitudesVacaciones> solicitudesARevisar = solicitudesVacacionesRepository.
+                findSolicitudesWithSameProjects(idSolicitud, proyectosListForRt);
+
+        if (solicitudesARevisar.isEmpty()) {
+            log.info(LogConstants.LOG_SOLICITUDES_REVISAR_VACIO,
+                    userLoggedIn, idSolicitud);
+            return new ArrayList<>();
+        }
+
+        for (VcSolicitudesVacaciones solicitudARevisar : solicitudesARevisar) {
+            log.info(LogConstants.LOG_REVISAR_ENTRE_SOLICITUDES,
+                    userLoggedIn, idSolicitud, solicitudARevisar.getIdSolicitudVacaciones());
+
+            for (VcPeriodosVacaciones periodoUsuario : periodosUsuario) {
+                //Se comprueban si los periodos de la solicitud del usuario coincide con alguno de los demás
+                List<VcPeriodosVacaciones> periodosCoincidentes = periodosVacacionesRepository.
+                        findPeriodosByDateRangeAndIdSolicitud(solicitudARevisar.getIdSolicitudVacaciones(),
+                                periodoUsuario.getFechaInicio(), periodoUsuario.getFechaFin());
+                if (!periodosCoincidentes.isEmpty()) {
+                    log.info(LogConstants.LOG_COINCIDENCIA_ENTRE_SOLICITUDES,
+                            userLoggedIn, idSolicitud, solicitudARevisar.getIdSolicitudVacaciones());
+                    //Se construye el DTO con la información del solape
+                    ValidacionesVacacionesConflictoDTO vacacionesConflictoDTO = new ValidacionesVacacionesConflictoDTO();
+                    vacacionesConflictoDTO.setEmpleado(solicitudARevisar.getEmpleado());
+                    vacacionesConflictoDTO.setIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones());
+                    vacacionesConflictoDTO.setEstadoVacaciones(solicitudARevisar.getEstadoVacaciones());
+
+                    proyectosConConflicto = solicitudesVacacionesProyectoRepository.
+                            findIdProyectosComunEntre2Solicitudes(idSolicitud, solicitudARevisar.getIdSolicitudVacaciones());
+                    proyectosConConflicto.retainAll(proyectosListForRt);
+
+                    vacacionesConflictoDTO.setIdProyectos(proyectosConConflicto);
+                    vacacionesConflictoDTO.setPeriodosVacaciones(periodosVacacionesRepository.
+                            findByIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones()));
+                    validacionesVacacionesConflictoDTOList.add(vacacionesConflictoDTO);
+                    break;
+                }
+            }
+        }
+
+        log.info(LogConstants.LOG_REVISAR_ENTRE_SOLICITUDES_FINALIZADO, userLoggedIn, idSolicitud);
+        return proyectosConConflicto;
+
+    }
     /**
      * Método para revisar las solicitudes de vacaciones que pueden tener conflicto con la solicitud indicada
      *
