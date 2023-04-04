@@ -1207,7 +1207,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
-        return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
+        Integer diasPresentes = empleado.getDiasVacacionesPresente();
+        Integer diasPasados = empleado.getDiasVacacionesPasado();
+        Integer diasSobreesfuerso = empleado.getDiasSobreesfuerzo();
+        Integer diasPendientes = diasPasados + diasPresentes + diasSobreesfuerso;
+        return calculoVacacionesPagarEmpleadoBaja(empleado, diasPendientes);
     }
 
     @Override
