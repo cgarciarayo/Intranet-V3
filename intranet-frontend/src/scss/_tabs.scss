@@ -22,6 +22,7 @@
   
   }
   
+  
   #consultas-fichajes .v-tabs-items .v-tabs .v-tabs-bar{
     background-color: transparent !important;
   }
@@ -34,3 +35,18 @@
       color: rgba(0,0,0,.9) !important;
     }
   }
+
+  #consulta-horas-totales  .v-tabs .v-tabs-bar {
+    background-color: transparent !important;
+  }
+  
+  #consulta-horas-totales  .v-tabs .v-tab {
+    margin-top: 0 !important;
+    border: 2px solid rgba(0, 0, 0, .4) !important;
+    height: 45px !important;
+    border-radius: 14px !important;
+    color: #C4C4C4 !important;
+    
+    
+  }
+  
