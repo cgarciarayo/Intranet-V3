@@ -136,7 +136,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCEstados = row.createCell(iColumn);
-            cellCEstados.setCellValue(LANGUAGE_FILE.getString("lState"));
+            cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
             cellCEstados.setCellStyle(headerCellStyle);
 
             Cell cellPendiente = row.createCell(1);

@@ -13,6 +13,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -42,6 +43,7 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.Year;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -74,11 +76,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final GestionTarjetasService gestionTarjetasService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+
 
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -90,6 +94,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.calendarioVacacionesRepository = calendarioVacacionesRepository;
         this.validadoresRepository = validadoresRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
     }
 
     /**
@@ -456,9 +461,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 diasVacacionesPasado = 0;
             }
         }
+        float mesesPasados = ChronoUnit.MONTHS.between(fechaInicioCalculo, fechaBaja);
 
+        float diasPorMes = 2.5F;
         //Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a fecha de baja
-        float diasVacacionesCorrespondientes = ((diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio) + diasVacacionesPasado;
+       // float diasVacacionesCorrespondientes = ((diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio) + diasVacacionesPasado;
+        float diasVacacionesCorrespondientes = (mesesPasados * diasPorMes) + diasVacacionesPasado;
 
         //Días de vacaciones disfrutados
         float diasDisfrutados = diasCorrespondientes - diasPendientes;
@@ -480,17 +488,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 diasCorrespondientes, diasDisfrutados, diasCorrespondientes);
 
         //Días a pagar según los cálculos anteriores
-        if (diasDisfrutados > diasVacacionesCorrespondientes){
+
             float roundedDAPD =  diasVacacionesCorrespondientes - diasDisfrutados;
             long roundedDAP = (long) Math.ceil(roundedDAPD);
             return Math.toIntExact(roundedDAP);
 
-        }
-        else {
-            float roundedDAPD = diasVacacionesCorrespondientes - diasDisfrutados;
-            long roundedDAP = (long) Math.ceil(roundedDAPD);
-            return Math.toIntExact(roundedDAP);
-        }
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1205,7 +1207,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
-        return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
+        Integer diasPresentes = empleado.getDiasVacacionesPresente();
+        Integer diasPasados = empleado.getDiasVacacionesPasado();
+        Integer diasSobreesfuerso = empleado.getDiasSobreesfuerzo();
+        Integer diasPendientes = diasPasados + diasPresentes + diasSobreesfuerso;
+        return calculoVacacionesPagarEmpleadoBaja(empleado, diasPendientes);
     }
 
     @Override

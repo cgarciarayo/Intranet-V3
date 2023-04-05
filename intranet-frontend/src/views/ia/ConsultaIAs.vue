@@ -29,14 +29,14 @@
                           :searchFunction="searchIAs"
                           :exportFunction="confirmExport"/>
 
-    <v-col v-for="(value, index) in this.dataTable"  :key="value.index" class="class_tables_consultaIAs">
+    <v-col v-for="(value, index) in this.dataTable"  :key="value.index" class="my-5 class_tables_consultaIAs">
       <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
                                   :injected-items="value" 
                                   :total="imputacionesTotalesTodosLosProyectos[index]"
                                   :info-general="claves[index]">
       </ComponenteTablaConsultaIAs>
     </v-col>
-    <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="my-5 class_tables_responsive">
       <ComponenteTablaResponsivaConsultaIAs :data-table="value" 
                                             :headers-final="headersFinal" 
                                             :info-general="claves[index]">
