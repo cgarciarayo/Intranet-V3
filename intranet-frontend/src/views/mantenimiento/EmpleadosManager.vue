@@ -52,42 +52,41 @@
             </v-row>
         </v-card>
     </v-dialog>
-    <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="empleadosForEachManager.length !== 0">
-        <!--Tabs for each manager's table-->
-        <v-tabs v-model="tab"
-                class="pa-4 rounded-lg"
+    <v-tabs-items v-model="tabDif">
+        <v-card color="background3" elevation="0" class="pa-3 rounded-xl" v-model="managerExist" v-if="empleadosForEachManager.length !== 0">
+        <v-tabs
+                class="rounded-lg"
+                v-model="tab"
                 hide-slider
                 centered
-                background-color="background1"
+                background-color="transparent"
                 active-class="active-tab">
-          <v-tab v-for="n in menu" :key="n.tab"
-              @change="idCiaSelectedManager=n.idCiaEmpleado;checkIfCanAssignNewEmployee();">
+          <v-tab class="mx-auto" v-for="n in menu" :key="n.tab" >
+            <div class="tab-item">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
-            <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
             <v-btn icon small plain @click="removeTab(n)">
               <v-icon>mdi-close</v-icon>
             </v-btn>
+          </div>
           </v-tab>
+        
         </v-tabs>
-        <v-tabs-items v-model="tab" class="rounded-xl mt-5">
-          <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
-            <v-card elevation="0" color="background3">
-                <v-row class="mx-10 my-3 justificacion-botonera">
-                  <!--Button to open the employee assignment modal-->
-                  <v-btn right :disabled="assignEmployeeButtonDisabled"
-                      color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
-                    {{ $t('bAssignNewEmployee2Manager') }}
-                  </v-btn>
-                </v-row>
+        </v-card>
+        <v-tabs-items v-model="tab">
+          <v-tab-item v-for="(item) in empleadosForEachManager" :key="item.tab">
+            <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
+              <v-row class="px-5 pt-5">
+                <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
+                    :label="$t('lFilterSigning')" outlined>
+                </v-text-field>
+              </v-row>
+              <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"> </componente-tabla>
             </v-card>
-              <componente-tabla :elements="item" :headers="headers" :call-edit="editItem">
-
-              </componente-tabla>
-
           </v-tab-item>
         </v-tabs-items>
-    </v-card>
+    
+    </v-tabs-items>
     <!-- Dialog to assign employees to a manager-->
     <empleado-selector
         ref="selectorEmpleados"

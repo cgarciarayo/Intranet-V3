@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="consulta-horas-totales">
     <load-spinner
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"
