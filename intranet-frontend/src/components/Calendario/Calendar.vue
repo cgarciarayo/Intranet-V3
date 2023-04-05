@@ -1,6 +1,22 @@
 <template>
   <div>
-    <v-row class="mx-3 d-flex flex-row justify-space-between">
+    <Calendar 
+        class="mt-3"
+        :key="calendarKey"
+        :data-source="dataSourceCalendar"
+        :language="$i18n.locale"
+        :min-date="limitDates ? new Date(new Date().getFullYear()-1,0,1) : null"
+        :max-date="limitDates ? new Date(new Date().getFullYear()+1,11,31) : null"
+        :year="selectedYear"
+        render-style="custom"
+        :custom-day-renderer="customDayRender"
+        :allow-overlap="allowOverlap"
+        @select-range="daysSelected"
+        @click-day="daysSelected"
+        @year-changed.self="changeCalendarYear"
+    >
+    </Calendar>
+    <v-row class="mx-3 d-flex flex-row justify-space-between col-12">
       <v-col class="text-center" v-if="!isDark">
         {{  $t('lWorkingScheduleSpecial') }}
         <span style="background-color:#E6FBFE;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
@@ -22,22 +38,6 @@
         <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
       </v-col>
     </v-row>
-    <Calendar
-        class="mt-3"
-        :key="calendarKey"
-        :data-source="dataSourceCalendar"
-        :language="$i18n.locale"
-        :min-date="limitDates ? new Date(new Date().getFullYear()-1,0,1) : null"
-        :max-date="limitDates ? new Date(new Date().getFullYear()+1,11,31) : null"
-        :year="selectedYear"
-        render-style="custom"
-        :custom-day-renderer="customDayRender"
-        :allow-overlap="allowOverlap"
-        @select-range="daysSelected"
-        @click-day="daysSelected"
-        @year-changed.self="changeCalendarYear"
-    >
-    </Calendar>
     <!-- <Calendar
         v-else
         class="mt-3"
