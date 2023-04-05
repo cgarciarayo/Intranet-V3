@@ -28,18 +28,18 @@
                            :search-function="searchHorasTotales"
       />
 
-      <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-3">
-        <v-card elevation="0" color="background3" class="pa-3  rounded-xl" >
+      <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
+        <v-card elevation="0" color="background3" class="pa-4 mx-2 rounded-xl" tile>
           <!--      V_Tab para mostrar cada empleado seleccionado-->
           <v-tabs v-model="tab"
-                  class="rounded-lg"
+                  class="pb-2 mb-2 rounded-lg"
                   hide-slider
                   centered
-                  background-color="background3"
+                  background-color="background1"
                   active-class="active-tab">
+                  
             <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
               {{ emp.idCiaEmpleado }} - {{ emp.nombreCompleto }}
-              <v-divider></v-divider>
               <!--botón para eliminar el empleado de la selección-->
               <v-btn icon small plain @click="removeEmpleado(emp)">
                 <v-icon>mdi-close</v-icon>
@@ -50,10 +50,9 @@
         <v-tabs-items v-model="tab">
           <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
           <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
-            <v-card  tile elevation="0" color="background3" class="rounded-xl"></v-card>
             <!-- Horas totales -->
             <v-row class="mt-6 ml-6">
-              <h3 >{{ $t('lTotalTime') }} - {{ secondsToHms(items.tiempoTotal) }}</h3>
+              <h3>{{ $t('lTotalTime') }} - {{ secondsToHms(items.tiempoTotal) }}</h3>
               <p class="pl-5"></p>
             </v-row>
             <!-- data table con meses de cada empleado-->
