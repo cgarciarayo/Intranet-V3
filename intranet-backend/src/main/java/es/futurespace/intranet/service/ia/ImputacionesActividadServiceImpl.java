@@ -705,7 +705,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-                    imputacionesProyectos.setIdEstadoImputacion(3);
+                    savedImputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(savedImputacionesProyectos);
                     Integer idImputacionesProyecto = savedImputacionesProyectos.getIdImputacionProyecto();
                     listaImputacionesProyecto.add(idImputacionesProyecto);
@@ -730,6 +730,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -740,6 +741,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -750,6 +752,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -760,6 +763,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -770,6 +774,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
