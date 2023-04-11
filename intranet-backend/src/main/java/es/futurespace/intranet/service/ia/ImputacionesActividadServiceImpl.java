@@ -692,7 +692,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     ctEstadoImputacionValidada.setIdEstadoImputacion(3);
                     ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
                     imputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
-                    periodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
                 };
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
