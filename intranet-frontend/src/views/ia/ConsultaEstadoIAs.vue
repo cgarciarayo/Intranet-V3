@@ -18,7 +18,6 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-            <v-form ref="form" lazy-validation>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -33,10 +32,8 @@
                   :searchFunction="searchIAs"
                   :exportFunction="confirmExport"
                   />
-    </v-form>
-
+    <br>            
     <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3" class="rounded-xl mx-2">
-
       <!-- Leyendas de tipos de estado de imputaciones -->
       <v-row class="mx-7 py-6 justify-start" no-gutters>
         <div class="mr-15">
@@ -59,11 +56,9 @@
           <span class="Cancelada rounded pl-5 mr-2" ></span>
           {{ $t("lModificada") }}
         </div>
-
       </v-row>
-
     </v-card>
-    
+      
     <componente-tabla 
               v-if="empleadosImputaciones && empleadosImputaciones.length > 0"
               :headers="headersFinal"
