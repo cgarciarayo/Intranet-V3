@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -622,7 +623,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
                             imputacionActividadDTO.getIdCiaEmpleado(),
                             imputacionActividadDTO.getFechaInicio(),
-                            imputacionActividadDTO.getFechaFin());
+                            imputacionActividadDTO.getFechaFin()
+                            );
 
             IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
 
@@ -685,7 +687,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 if(controlVista !=2) {
                     imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
                 }
-                else imputacionesProyectos.setIdEstadoImputacion(3);
+                else {
+                    CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
+                    ctEstadoImputacionValidada.setIdEstadoImputacion(3);
+                    ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
+                    imputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
+                    periodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
+                };
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
@@ -778,7 +786,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                         }
                     }
-                    else{imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());}
+                    else{
+                        imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());}
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
