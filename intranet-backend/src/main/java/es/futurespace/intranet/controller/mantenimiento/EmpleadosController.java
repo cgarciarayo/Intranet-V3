@@ -503,7 +503,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado) throws IntranetException {
+    public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);

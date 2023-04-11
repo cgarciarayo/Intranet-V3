@@ -1,36 +1,6 @@
 <template>
   <div>
-    <v-row class="mx-3 d-flex flex-row justify-space-between">
-      <v-col class="text-center" v-if="!isDark">
-        {{  $t('lWorkingScheduleReduced') }}
-        <span style="background-color: #efe6ff; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center" v-else>
-        {{  $t('lWorkingScheduleReduced') }}
-        <span style="background-color: #150038; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center" v-if="!isDark">
-        {{  $t('lWorkingScheduleIntensive') }}
-        <span style="background-color:#E6FBFE;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center" v-else>
-        {{  $t('lWorkingScheduleIntensive') }}
-        <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lDayFuture') }}
-        <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lDayFestive') }}
-        <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lExpiration') }}
-        <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
-      </v-col>
-    </v-row>
-    <Calendar
+    <Calendar 
         class="mt-3"
         :key="calendarKey"
         :data-source="dataSourceCalendar"
@@ -46,6 +16,28 @@
         @year-changed.self="changeCalendarYear"
     >
     </Calendar>
+    <v-row class="mx-3 d-flex flex-row justify-space-between col-12">
+      <v-col class="text-center" v-if="!isDark">
+        {{  $t('lWorkingScheduleSpecial') }}
+        <span style="background-color:#E6FBFE;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+      </v-col>
+      <v-col class="text-center" v-else>
+        {{  $t('lWorkingScheduleSpecial') }}
+        <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+      </v-col>
+      <v-col class="text-center">
+        {{ $t('lDayFuture') }}
+        <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
+      </v-col>
+      <v-col class="text-center">
+        {{ $t('lDayFestive') }}
+        <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+      </v-col>
+      <v-col class="text-center">
+        {{ $t('lExpiration') }}
+        <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
+      </v-col>
+    </v-row>
     <!-- <Calendar
         v-else
         class="mt-3"
