@@ -636,7 +636,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
                 periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
                 periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
-                periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                if (controlVista == 2){
+                    periodoImputaciones.setIdEstadoImputacion(3);
+                }
+                else{
+                    periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                }
                 periodoImputacionesRepository.save(periodoImputaciones);
                 periodoImputaciones =
                         periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
@@ -691,7 +696,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
                     ctEstadoImputacionValidada.setIdEstadoImputacion(3);
                     ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
-                    imputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                 };
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
