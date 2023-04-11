@@ -113,7 +113,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     ejecucion.setIdEjecucion(ej.getIdEjecucion());
                     ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
                     ejecucion.setDescripcion(ej.getTipoCalculoRentabilidad().getDescripcion());
-                    ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                    ejecucion.setValor(ej.getValor());
+                    //ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                     ejecucion.setEditable(isEditable);
                     ejecucion.setMes(new java.util.Date(ej.getMes().getTime()));
                     return ejecucion;
@@ -128,7 +129,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
         }
         if (estadosRentabilidad.getValorOferta() != null) {
-            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().setScale(2, RoundingMode.HALF_UP).doubleValue());
+            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
+            //estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().setScale(2, RoundingMode.HALF_UP).doubleValue());
         }
         if (estadosRentabilidad.getRentabilidadActualFinal() != null) {
             estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
@@ -171,7 +173,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             }
 
                             DecimalFormat df = new DecimalFormat("0.00");
-                            ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                            ejecucion.setValor(Double.valueOf(df.format(ej.getValor())));
+                            //ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                             return ejecucion;
                         })
                         .collect(Collectors.toList())
@@ -183,7 +186,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         // actualizar estados de rentabilidad
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
         if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getValorOferta(), estadosRentabilidad.getValorOferta().doubleValue())) {
-            estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()).setScale(2, RoundingMode.HALF_UP));
+            //estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()).setScale(2, RoundingMode.HALF_UP));
+            estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()));
         }
         if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial(), estadosRentabilidad.getRentabilidadInicial().doubleValue())) {
             estadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial()));
@@ -293,7 +297,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
-                    distribucionIngresosMes.setValor(BigDecimal.valueOf((gradoAvanceMes.getValor() / 100.0) * oferta).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                    distribucionIngresosMes.setValor((gradoAvanceMes.getValor() / 100.0) * oferta);
+                    //distribucionIngresosMes.setValor(BigDecimal.valueOf((gradoAvanceMes.getValor() / 100.0) * oferta).setScale(2, RoundingMode.HALF_UP).doubleValue());
                     return distribucionIngresosMes;
                 })
                 .collect(Collectors.toList());
@@ -349,12 +354,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 ejecucion.setIdTipoCalculoRentabilidad(tipoRentabilidad.getKey());
                                 ejecucion.setMes(new java.sql.Date(mes.getKey().getTime()));
                                 ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
-                                ejecucion.setValor(BigDecimal.valueOf(mes.getValue()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                                ejecucion.setValor(mes.getValue());
+                                //ejecucion.setValor(BigDecimal.valueOf(mes.getValue()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                                 ejecucion.setEditable(false);
                             } else {
                                 ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                             }
-                            ejecucion.setValor(BigDecimal.valueOf(mes.getValue()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                            ejecucion.setValor(mes.getValue());
+                            //ejecucion.setValor(BigDecimal.valueOf(mes.getValue()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                             return ejecucion;
                         })
                         .collect(Collectors.toList()))
@@ -405,8 +412,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     } else {
                         ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
-
-                    ejecucion.setValor(BigDecimal.valueOf(horas).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                    ejecucion.setValor(horas);
+                    //ejecucion.setValor(BigDecimal.valueOf(horas).setScale(2, RoundingMode.HALF_UP).doubleValue());
 
                     return ejecucion;
                 })
@@ -473,9 +480,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
                     if (ejecucionOtrosCostes.isPresent()) {
                         double otrosCostes = ejecucionOtrosCostes.get().getValor();
-                        ejecucion.setValor(BigDecimal.valueOf(costeTotal + otrosCostes).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        ejecucion.setValor(costeTotal + otrosCostes);
+                        //ejecucion.setValor(BigDecimal.valueOf(costeTotal + otrosCostes).setScale(2, RoundingMode.HALF_UP).doubleValue());
                     } else {
-                        ejecucion.setValor(BigDecimal.valueOf(costeTotal).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                        ejecucion.setValor(costeTotal);
+                        //ejecucion.setValor(BigDecimal.valueOf(costeTotal).setScale(2, RoundingMode.HALF_UP).doubleValue());
                     }
 
                     return ejecucion;
@@ -563,7 +572,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
                     double margenBruto = ejecucionMargenBruto.isPresent() ? ejecucionMargenBruto.get().getValor() : 0;
                     double distribucionIngresos = ejecucionDistribucionIngresos.isPresent() ? ejecucionDistribucionIngresos.get().getValor() : 0;
-                    ejecucion.setValor(BigDecimal.valueOf(distribucionIngresos > 0 ? 100 * margenBruto / distribucionIngresos : 0).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                    ejecucion.setValor(distribucionIngresos > 0 ? 100 * margenBruto / distribucionIngresos : 0);
+                    //ejecucion.setValor(BigDecimal.valueOf(distribucionIngresos > 0 ? 100 * margenBruto / distribucionIngresos : 0).setScale(2, RoundingMode.HALF_UP).doubleValue());
                     return ejecucion;
                 })
                 .collect(Collectors.toList());
@@ -583,7 +593,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .mapToDouble(RtEjecuciones::getValor)
                 .sum();
         double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
-        estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta).setScale(2));
+        estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
+        //estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta).setScale(2));
 
         return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
     }
