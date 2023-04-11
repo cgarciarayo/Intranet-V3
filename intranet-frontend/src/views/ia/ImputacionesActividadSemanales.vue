@@ -28,20 +28,12 @@
               <label>{{ this.$t('lDayFestive') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4" v-if="!isDark">
-              <span style="background-color: #efe6ff; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleReduced') }}</label>
-            </v-col>
-            <v-col cols="auto" class="ml-4" v-else>
-              <span style="background-color: #150038; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleReduced') }}</label>
-            </v-col>
-            <v-col cols="auto" class="ml-4" v-if="!isDark">
               <span style="background-color:#E6FBFE; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleIntensive') }}</label>
+              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4" v-else>
               <span style="background-color: #123142; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleIntensive') }}</label>
+              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
             </v-col>
           </v-row>
         </v-card-subtitle>
