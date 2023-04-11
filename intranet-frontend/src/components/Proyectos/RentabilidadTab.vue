@@ -105,7 +105,7 @@
                     :filled="!item[header.value].isEditable"
                     flat
                     dense
-                    @input="updateTable(item, header)"
+                    @change="item[header.value].cellValue=parseFloat(item[header.value].cellValue).toFixed(2), updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
