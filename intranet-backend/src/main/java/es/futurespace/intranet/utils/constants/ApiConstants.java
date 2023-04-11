@@ -536,6 +536,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERSOLAPES_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERSOLAPES_PATH = PATH + "findOverlaps";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH = PATH + "findOverlapsProyectos";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH.
@@ -742,6 +746,11 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_OBTENER_PATH.
      */
     public static final String PROYECTOCONTROLLER_OBTENER_PATH = PATH + "proyecto/{idProyecto}";
+
+    /**
+     * The constant PROYECTOEQUIPOCONTROLLER_OBTENER_PATH.
+     */
+    public static final String PROYECTOEQUIPOCONTROLLER_OBTENER_PATH = PATH + "proyectoEquipo/{idProyecto}";
 
     /**
      * The constant PROYECTOCONTROLLER_OBTENERDATOS_PATH.

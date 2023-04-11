@@ -47,6 +47,7 @@
               v-model="estadoRentabilidad.valorOferta"
               outlined
               :label="$t('lOfferValue')"
+              append-icon="mdi-currency-eur"
               @input="updateDistribucion(), updateTotals() "
           />
         </v-col>
@@ -56,6 +57,7 @@
               class="boldCell"
               v-model="estadoRentabilidad.rentabilidadInicial"
               outlined
+              append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
           />
         </v-col>
@@ -64,18 +66,23 @@
               type="number"
               class="boldCell"
               v-model="estadoRentabilidad.rentabilidadMinimaObjetivo"
-              outlined
               :label="$t('lCostEffectivenessMinimumTarget')"
+              readonly
+              outlined
+              append-icon="mdi-percent"
+              filled
+              flat
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
-              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize':true}"
+              :class="{ 'boldCell':true, [actualFinalStatus]:true}"
               v-model="estadoRentabilidad.rentabilidadActualFinal"
               :label="$t('lCostEffectivenessActual')"
               readonly
               outlined
+              append-icon="mdi-percent"
               filled
               flat
           />
@@ -158,9 +165,12 @@ export default {
         return 'warnColor'
       else 
         return 'successColor'
-    }
+    },
   },
   methods: {
+    roundDecimals(number) {
+      return parseFloat(number).toFixed(2)
+    },
     /**
      * Maps
      */
@@ -203,7 +213,7 @@ export default {
             if (row.name.cellValue === cell.descripcion) {
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: cell.valor ? +cell.valor : '',
+                cellValue: cell.valor ? this.roundDecimals(+cell.valor) : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
@@ -216,7 +226,7 @@ export default {
         for (let row of items) {
           if (row.name.cellValue === tipo) {
             items[items.indexOf(row)].total = {
-              cellValue: +row.cellValue,
+              cellValue: this.roundDecimals(+row.cellValue),
               id: +row.idEjecucion,
               isEditable: false
             }
@@ -304,6 +314,11 @@ export default {
               .then(response => {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
+
+                this.estadoRentabilidad.valorOferta = this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
+                this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
+                this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
+                this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
 
                 this.progressValue = 90;
 
