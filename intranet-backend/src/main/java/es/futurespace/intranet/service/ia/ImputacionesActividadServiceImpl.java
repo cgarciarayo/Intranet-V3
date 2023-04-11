@@ -705,7 +705,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-
+                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(savedImputacionesProyectos);
                     Integer idImputacionesProyecto = savedImputacionesProyectos.getIdImputacionProyecto();
                     listaImputacionesProyecto.add(idImputacionesProyecto);
@@ -714,6 +714,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(imputacionActividadDTO.getFechaInicio());
                     imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0));
+
                     log.info(imputacionesDia);
                     imputacionesHorasRepository.save(imputacionesDia);
 
