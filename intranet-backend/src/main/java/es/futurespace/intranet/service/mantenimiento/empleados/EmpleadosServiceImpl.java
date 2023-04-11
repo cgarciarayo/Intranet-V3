@@ -41,9 +41,7 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
-import java.time.Month;
 import java.time.Year;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -53,7 +51,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
-import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
 @Log4j2
@@ -422,16 +419,20 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return 0;
     }
 
-    private int calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado, Integer diasPendientes) {
+    private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado) {
         log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar", empleado.getIdCiaEmpleado());
 
         // ACTUALMENTE IMPLEMENTADO EN V2
         Year year = Year.now();
 
-        float diasVacacionesPasado = 0;
+        int diasVacacionesPasado = 0;
 
-        //Días de vacaciones correspondientes a un periodo anual
-        Integer diasVacacionesPeriodo = (calendarioVacacionesRepository.getDiasVacacionesAnualTotal(year.getValue()));
+        int diasConsumidos = 0;
+
+        Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
+        Integer diasVacacionesPresentes = empleado.getDiasVacacionesPresente();
+        Integer diasSobreEsfuerzo = empleado.getDiasSobreesfuerzo();
+
 
         //Fecha de inicio para contabilizar el periodo, 1 de Enero si lleva trabajando desde antes de esta fecha
         LocalDate fechaInicioCalculo = empleado.getFechaAltaCia().toLocalDate().getYear() >= LocalDate.now().getYear() ?
@@ -446,12 +447,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             fechaBaja = fechaBajaDate.toLocalDate();
         }
 
-        //Días trabajados entre la fecha de inicio y la fecha de baja
-        float diasTrabajados = DAYS.between(fechaInicioCalculo, fechaBaja);
-        //Días entre la fecha de inicio y el fin de año
-        float diasFAltaAFinAnio = (float) DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) + 1;
-        //Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a la fecha de fin de año
-        float diasCorrespondientes = (diasFAltaAFinAnio * diasVacacionesPeriodo) / 365;
+
 
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
         if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
@@ -461,15 +457,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 diasVacacionesPasado = 0;
             }
         }
-        float mesesPasados = ChronoUnit.MONTHS.between(fechaInicioCalculo, fechaBaja);
 
-        float diasPorMes = 2.5F;
-        //Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a fecha de baja
-       // float diasVacacionesCorrespondientes = ((diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio) + diasVacacionesPasado;
-        float diasVacacionesCorrespondientes = (mesesPasados * diasPorMes) + diasVacacionesPasado;
-
-        //Días de vacaciones disfrutados
-        float diasDisfrutados = diasCorrespondientes - diasPendientes;
+        diasConsumidos = diasVacacionesTotales - (diasVacacionesPresentes + diasSobreEsfuerzo +diasVacacionesPasado);
 
 
 
@@ -480,19 +469,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         // Obtener los días de vacaciones del empleado al inicio del año (o los que le dan en el mes que entra a la empresa),
         // obtener los días que le darían al empleado si entrase el día que abandona la empresa. Se restan los días y se obtienen
         // los que corresponden a ese periodo de tiempo. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
-        log.info("-Empleado {} - diasVacacionesPeriodo=[{}],  diasPendientes=[{}],  fechaInicioCalculo=[{}], " +
-                        "fechaBaja=[{}], diasTrabajados=[{}],  diasFAltaAFinAnio=[{}], diasVacacionesCorrespondientes=[{}], " +
-                        "diasCorrespondientes=[{}],  " + "diasDisfrutados=[{}],  diasAPagar=[{}],   ",
-                empleado.getIdCiaEmpleado(), diasVacacionesPeriodo, diasPendientes,
-                fechaInicioCalculo, fechaBaja, diasTrabajados, diasFAltaAFinAnio, diasVacacionesCorrespondientes,
-                diasCorrespondientes, diasDisfrutados, diasCorrespondientes);
+        log.info("-Empleado {},  fechaInicioCalculo=[{}], " +
+                        "fechaBaja=[{}], diasConsumidos=[{}]   ",
+                empleado.getIdCiaEmpleado(),
+                fechaInicioCalculo, fechaBaja,diasConsumidos);
 
-        //Días a pagar según los cálculos anteriores
-
-            float roundedDAPD =  diasVacacionesCorrespondientes - diasDisfrutados;
-            long roundedDAP = (long) Math.ceil(roundedDAPD);
-            return Math.toIntExact(roundedDAP);
-
+        int[] resultado = new int[2];
+        resultado[0] = diasVacacionesPasado;
+        resultado[1] = diasConsumidos;
+        return resultado;
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1203,15 +1188,14 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
 
     @Override
-    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
+    public int[] calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
         Integer diasPresentes = empleado.getDiasVacacionesPresente();
         Integer diasPasados = empleado.getDiasVacacionesPasado();
         Integer diasSobreesfuerso = empleado.getDiasSobreesfuerzo();
-        Integer diasPendientes = diasPasados + diasPresentes + diasSobreesfuerso;
-        return calculoVacacionesPagarEmpleadoBaja(empleado, diasPendientes);
+        return calculoVacacionesPagarEmpleadoBaja(empleado);
     }
 
     @Override

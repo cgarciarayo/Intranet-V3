@@ -55,7 +55,7 @@ public interface EmpleadosService {
 
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;
 
-    Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
+    int[] calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
 
     Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) throws IntranetException;
 
