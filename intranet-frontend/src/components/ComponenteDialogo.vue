@@ -531,6 +531,7 @@
                     v-bind="attrs"
                     v-on="on"
                     @click:clear="editedItem.fechaBajaCia = ''"
+                    clearable
                   >
                   </v-text-field>
                 </template>

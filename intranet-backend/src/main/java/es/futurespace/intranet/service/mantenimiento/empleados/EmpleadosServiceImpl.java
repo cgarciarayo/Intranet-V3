@@ -345,9 +345,18 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
                 Integer idCiaManager = empleado.getIdCiaManager();
                 Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                if(diasVacacionesPasado == null){
+                    diasVacacionesPasado = 0;
+                }
                 boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
+                if(diasVacacionesPresente == null){
+                    diasVacacionesPresente = 0;
+                }
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+                if(diasVacacionesFuturo == null){
+                    diasVacacionesFuturo = 0;
+                }
                 Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
