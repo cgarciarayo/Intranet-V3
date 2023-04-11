@@ -701,8 +701,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
                     CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
+                    ctEstadoImputacionValidada.setIdEstadoImputacion(3);
+                    ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
+                    if (controlVista == 2) {
+                        imputacionesProyectos.setIdEstadoImputacion(3);
+                        imputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
+                    }
+                    IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
                     ctEstadoImputacionValidada.setIdEstadoImputacion(3);
                     ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
                     if (controlVista == 2) {
