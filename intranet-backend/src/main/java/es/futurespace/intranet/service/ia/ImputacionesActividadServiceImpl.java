@@ -705,16 +705,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     ctEstadoImputacionValidada.setIdEstadoImputacion(3);
                     ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
                     if (controlVista == 2) {
-                        imputacionesProyectos.setIdEstadoImputacion(3);
+                        imputacionesProyectos.setIdEstadoImputacion(ctEstadoImputacionValidada.getIdEstadoImputacion());
                         imputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
+                        imputacionesProyectos.setIdPeriodoImputacion(null);
+
+                        IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
+                        iaPeriodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
+                        imputacionesProyectos.setPeriodoImputacion(iaPeriodoImputaciones);
                     }
                     IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
-                    ctEstadoImputacionValidada.setIdEstadoImputacion(3);
-                    ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
-                    if (controlVista == 2) {
-                        savedImputacionesProyectos.setIdEstadoImputacion(3);
-                        savedImputacionesProyectos.setEstadoImputacion(ctEstadoImputacionValidada);
-                    }
+
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
