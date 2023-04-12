@@ -619,37 +619,31 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
 
             // Si no hay registros inserta uno nuevo
-            IaPeriodoImputaciones periodosImputaciones =
+            IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
                             imputacionActividadDTO.getIdCiaEmpleado(),
                             imputacionActividadDTO.getFechaInicio(),
                             imputacionActividadDTO.getFechaFin()
                             );
 
-            IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
 
             //Comprobación de si existe la imputación para ese periodo o no
-            if (null == periodosImputaciones) {
+            if (periodoImputaciones == null) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
+                periodoImputaciones = new IaPeriodoImputaciones();
                 periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
                 periodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
                 periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
                 periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
+
                 if (controlVista == 2){
                     periodoImputaciones.setIdEstadoImputacion(3);
-                }
-                else{
+                } else {
                     periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
                 }
-                periodoImputacionesRepository.save(periodoImputaciones);
-                periodoImputaciones =
-                        periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
-                                imputacionActividadDTO.getIdCiaEmpleado(),
-                                imputacionActividadDTO.getFechaInicio(),
-                                imputacionActividadDTO.getFechaFin());
-            } else {
-                periodoImputaciones = periodosImputaciones;
+
+                periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
             //Se obtienen las imputaciones a los proyectos
