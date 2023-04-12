@@ -626,7 +626,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionActividadDTO.getFechaFin()
                             );
 
-
             //Comprobación de si existe la imputación para ese periodo o no
             if (periodoImputaciones == null) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
