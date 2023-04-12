@@ -507,7 +507,7 @@ export default {
       currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
-      console.log(currentDate > fechaCierreInput, currentDate, fechaCierreInput)
+
       //Comprueba que estuviese activo esta semana o la anterior
       if((currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null)){ 
         return true

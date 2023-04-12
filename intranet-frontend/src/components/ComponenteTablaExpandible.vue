@@ -317,7 +317,6 @@ export default {
   methods:{
 
     formatterEuro(value) {
-      console.log(value, typeof value)
      let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
      return result.format(value)
     },

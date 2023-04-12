@@ -1154,7 +1154,7 @@
         <template v-else-if="flagClientRent" #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template #activator="{ on }">
-              <v-btn :disabled="item.estado === 'FINALIZADO'" icon v-on="on">
+              <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>

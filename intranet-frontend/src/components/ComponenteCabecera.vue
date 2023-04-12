@@ -45,6 +45,7 @@
                         :rules="[rules.val.numeric]"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon"
                         @input="codeIconAux = ''" @change="codeIconAux = ''"
+                        @keydown.enter="find"
                         @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
@@ -53,6 +54,7 @@
           <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
                         :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon"
                         @click:clear="nameIcon = 'mdi-magnify'"
+                        @keydown.enter="find"
                         @input="nameIconAux = ''" @change="nameIconAux = ''">
           </v-text-field>
         </v-col>
@@ -60,6 +62,7 @@
           <!-- Filtro por Estado -->
           <v-select outlined class="text-field-class v-selector-class"
                     v-model="estadosSelected" :items="estados"
+                    @keydown.enter="find"
                     multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
                     clearable>
           </v-select>
@@ -77,6 +80,7 @@
         <v-col cols="12" sm="3" v-if="flagOriginProject">
           <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
                         :rules="[rules.val.numeric]"
+                        @keydown.enter="find"
                         :label="headers[2].text" clearable
                         :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon"
                         @input="originProjectIconAux = ''" @change="originProjectIconAux = ''"
@@ -88,6 +92,7 @@
           <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter2" @click="openDialogCliente"
                         readonly
                         :label="headers[7].text" clearable
+                        @keydown.enter="find"
                         :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon"
                         @input="clientIconAux = ''" @change="clientIconAux = ''"
                         @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
@@ -108,6 +113,7 @@
               <v-text-field outlined readonly
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterStartMonth)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''" @click:append="on.click">
@@ -138,6 +144,7 @@
                             class="text-field-class"
                             :disabled="filterStartMonth.length === 0"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterFinalMonth)"
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:append="on.click">
@@ -202,6 +209,7 @@
               <v-text-field outlined readonly
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterInitialDate)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
@@ -234,6 +242,7 @@
               <v-text-field outlined readonly
                             class="text-field-class"
                             :disabled="filterInitialDate.length === 0"
+                            @keydown.enter="find"
                             append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterFinalDate)"
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -329,6 +338,7 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly clearable
+                            @keydown.enter="find"
                             :label="headers[3].text  + ' ' + $t('lFrom') " v-bind="attrs" v-on="on"
                             @click:clear="filterStartDateDesde=''"
                             @click:append="on.click">
@@ -355,6 +365,7 @@
               <v-text-field outlined
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
                             :label="headers[3].text  + ' ' + $t('lTo') " clearable
                             v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''" @click:append="on.click">
@@ -386,6 +397,7 @@
               <v-text-field outlined
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterEndDateDesde)" readonly
                             :label="headers[4].text  + ' ' + $t('lFrom') " clearable
                             v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''" @click:append="on.click">
@@ -418,6 +430,7 @@
               <v-text-field outlined
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)" readonly
                             :label="headers[5].text  + ' ' + $t('lFrom') " clearable
                             v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''" @click:append="on.click">
@@ -448,6 +461,7 @@
                             :value="setSeparatorToDatePickerDays(filterKickOffDate)" readonly clearable
                             :label="$t('lKickOffDate') + ' ' + $t('lFrom')" v-bind="attrs" v-on="on"
                             @click:clear="filterKickOffDate=''"
+                            @keydown.enter="find"
                             @click:append="on.click">
               </v-text-field>
             </template>
@@ -456,21 +470,15 @@
                            locale="es-ES" first-day-of-week="1">
             </v-date-picker>
           </v-menu>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorProject">
-          <!--    Filtro por proyectos-->
-          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
-                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
-                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
-                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
-          </v-text-field>
-        </v-col>
+
+       </v-col>
         <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU')" @click="openDialogUE"
+                        @keydown.enter="find"
                         @input="ueIconAux = ''"
                         @change="ueIconAux = ''"
                         clearable readonly
@@ -487,6 +495,15 @@
                         @click="dialogEmpleadoSelector = true"
                         @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
                 clearEmployee()">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorProject">
+          <!--    Filtro por proyectos-->
+          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
+                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
+                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                        :disabled="sobreesfuerzoCase"
+                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="2" v-if="flagNumDiasSobreesfuerzo">
@@ -508,6 +525,7 @@
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')"
                         type="text"
                         :append-icon="rcIconAux !== '' ? rcIconAux : rcIcon" @input="rcIconAux = ''"
+                        @keydown.enter="find"
                         @change="rcIconAux = ''" clearable
                         :label="$t('lRoleFilter2')" @click="openDialogRC"
                         @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []; rcsSelectedIds=[]; rcsSelected=[]">
@@ -518,6 +536,7 @@
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text" :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''"
                         @change="rtIconAux = ''" clearable :disabled="rtDisabled"
+                        @keydown.enter="find"
                         :label="$t('lRoleFilter1')" @click="openDialogRT"
                         @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
           </v-text-field>
@@ -555,6 +574,7 @@
               readonly
               :value="managersNames.join(', ')"
               type="text"
+              @keydown.enter="find"
               :append-icon="managerIconAux !== '' ? managerIconAux : managerIcon"
               @input="managerIconAux = ''"
               @change="managerIconAux = ''"
@@ -751,6 +771,8 @@
                                          class="elevation-2"
     />
     <proyecto-selector v-if="flagSelectorProject"
+                       :empleado-seleccionado-solicitud-sobreesfuerzo="this.selectedEmpleados"
+                       :solicitud-sobreesfuerzo="flagJustificacionSobreesfuerzo"
                        :dialog-proyecto-selector.sync="dialogProyectoSelector"
                        :proyecto-selected.sync="selectedProyecto"
                        @cancel="dialogProyectoSelector = false"
@@ -1669,6 +1691,17 @@ export default {
   },
 
   computed: {
+    sobreesfuerzoCase(){
+      if(this.flagJustificacionSobreesfuerzo){
+        if(this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
+    },
     periodOfValidation() {
       //Fecha actual
       let now = new Date()

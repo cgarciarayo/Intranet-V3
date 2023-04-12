@@ -77,7 +77,7 @@
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
-              :class="{ 'boldCell':true, [actualFinalStatus]:true}"
+              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
               v-model="estadoRentabilidad.rentabilidadActualFinal"
               :label="$t('lCostEffectivenessActual')"
               readonly
@@ -112,7 +112,8 @@
                     :filled="!item[header.value].isEditable"
                     flat
                     dense
-                    @change="item[header.value].cellValue=parseFloat(item[header.value].cellValue).toFixed(2), updateTable(item, header)"
+                    :suffix="getSuffix(item, header)"
+                    @change="item[header.value].cellValue=roundDecimals(item[header.value].cellValue), updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -168,14 +169,32 @@ export default {
     },
   },
   methods: {
+    getSuffix(item, header) {
+      if (header.value !== "name" && item[header.value].cellValue !== '' &&
+         (item.name.cellValue === 'Distribución de ingresos' ||
+          item.name.cellValue === 'Otros costes' ||
+          item.name.cellValue === 'Coste total' ||
+          item.name.cellValue === 'Margen bruto')
+      )
+        return "€"
+      else if (header.value !== "name" && item[header.value].cellValue !== '' && 
+          (item.name.cellValue === '% Rentabilidad' ||
+           item.name.cellValue === 'Grado de avance')
+      )
+        return "%"
+      else 
+        return null
+    },
     roundDecimals(number) {
-      return parseFloat(number).toFixed(2)
+      if (number % 1 !== 0)
+        return parseFloat(number).toFixed(2)
+      else return number  
     },
     /**
      * Maps
      */
     mapHeadersEjecucion() {
-      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "220px"})
+      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
       let monthNames = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.']
       let headerNames = Object.keys(this.ejecuciones)
           .map(month => new Date(month))
@@ -275,9 +294,9 @@ export default {
       if (this.itemsEjecucion.length > 0) {
         let totalSum = 0
         for (let item of this.itemsEjecucion) {
-          if (item.idRow >= 4 && item.idRow <= 8) totalSum += +item[header.value].cellValue
+          if (item.idRow >= 3 && item.idRow <= 11) totalSum += +item[header.value].cellValue
         }
-        this.itemsEjecucion[2][header.value].cellValue = totalSum
+        this.itemsEjecucion[11][header.value].cellValue = totalSum
       }
     },
     updateCostes(header) {

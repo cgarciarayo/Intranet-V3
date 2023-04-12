@@ -794,7 +794,6 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }
-    console.log(this.proyectoSeleccionado)
       },
     recargarVistaSolicitudes(){
       this.getValidations()

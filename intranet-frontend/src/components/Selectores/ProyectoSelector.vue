@@ -112,6 +112,14 @@ export default {
       type: Boolean,
       default: false
     },
+    solicitudSobreesfuerzo:{
+      type: Boolean,
+      default: false
+    },
+    empleadoSeleccionadoSolicitudSobreesfuerzo:{
+      type: Array,
+      default: null
+    },
   },
   data() {
     return {
@@ -305,7 +313,9 @@ export default {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
         filterActive: this.filterActive,
-        originView: this.$route.name
+        originView: this.$route.name,
+        idCiaEmpleadoSeleccionado: this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado !== undefined ?
+            this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado : null
       }
 
       gestionProyectosService.getSelectorProjects(params)
@@ -392,6 +402,9 @@ export default {
     proyectosList: function () {
       this.elements = this.proyectosList
     },
+    empleadoSeleccionadoSolicitudSobreesfuerzo: function(){
+      this.retrieveProyectos()
+    },
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function (search) {
@@ -407,7 +420,10 @@ export default {
   mounted() {
     if (this.proyectosList != null)
       this.elements = this.proyectosList
-    this.retrieveProyectos()
+    if(!this.solicitudSobreesfuerzo){
+      this.retrieveProyectos()
+    }
+
   }
 }
 </script>

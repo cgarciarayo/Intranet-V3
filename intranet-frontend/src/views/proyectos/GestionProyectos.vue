@@ -148,7 +148,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
-      
+
     },
 
     updatePage(pageOptions){
@@ -196,7 +196,7 @@ export default {
           filterOferta: filterOferta,
           filterPedido: filterPedido,
         }
-        
+
         gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
               this.waitingForProjects=false
@@ -370,7 +370,7 @@ export default {
       this.filterEndDateHasta= this.$refs.componenteCabecera.filterEndDateHasta
       this.filterWarrantyDateDesde=this.$refs.componenteCabecera.filterWarrantyDateDesde
       this.filterWarrantyDateHasta= this.$refs.componenteCabecera.filterWarrantyDateHasta
-      this.filterKickOffDate=this.$refs.componenteCabecera.filterKickOffDate 
+      this.filterKickOffDate=this.$refs.componenteCabecera.filterKickOffDate
       this.estadosSelected= this.$refs.componenteCabecera.estadosSelected
       this.clientesSelectedFilter= this.$refs.componenteCabecera.clientesSelectedFilter
       this.rtsSelectedIds= this.$refs.componenteCabecera.rtsSelectedIds
@@ -413,27 +413,7 @@ export default {
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
         '',
         '','','','','', false,false,false)
-  },
-  created() {
-    window.addEventListener('keyup', (e) => {
-      if (e.origin!==null && e.key === 'Enter') {
-        this.getDataChild()
-        this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode,
-            this.searchVariableByName,this.proyectosPadreSelectedIds, this.filterEndDateDesde,
-            this.filterStartDateHasta, this.filterEndDateDesde, this.filterEndDateHasta ,
-            this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
-            this.clientesSelectedFilter, this.rtsSelectedIds,this.rcsSelectedIds,
-            this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-      }
-    });
-    this.$watch(
-      () => this.$route.params.originView, (toParams, previousParam) => {
-        this.getProjects(this.filterActive,'', '','','','','','','' ,'',
-            '',
-            '','','','','', false,false,false)
-      }
-    )
-  },
+  }
 }
 </script>
 
