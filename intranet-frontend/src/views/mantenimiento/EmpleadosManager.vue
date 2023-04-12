@@ -61,7 +61,7 @@
                 centered
                 background-color="transparent"
                 active-class="active-tab">
-          <v-tab class="mx-auto" v-for="n in menu" :key="n.tab" >
+          <v-tab class="mx-auto" v-for="n in menu" :key="n.tab">
             <div class="tab-item">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <!--botón para eliminar el empleado de la selección-->

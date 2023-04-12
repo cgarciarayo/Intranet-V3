@@ -37,6 +37,7 @@
                   centered
                   background-color="background1"
                   active-class="active-tab">
+                  
             <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
               {{ emp.idCiaEmpleado }} - {{ emp.nombreCompleto }}
               <!--botón para eliminar el empleado de la selección-->
