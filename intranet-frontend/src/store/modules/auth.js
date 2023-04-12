@@ -24,7 +24,8 @@ const state = {
     loginError: null,
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
-    idAdmin : false
+    idAdmin : false,
+    justLoggedIn: false
 }
 
 /**
@@ -64,6 +65,7 @@ const actions = {
                         // and move to the home view
                         router.push('/intranet/inicio').then()
                     })
+                    commit('setJustLoggedIn', true);
                 })
                 .catch(error => {
                     commit(AUTH_ERROR, error.response.data.error)
@@ -77,9 +79,12 @@ const actions = {
      * Executes the logout action
      */
     [AUTH_LOGOUT]({dispatch, commit, getters}, expired) {
-        commit('activateSesionDialog', expired)
+        if(!state.justLoggedIn){
+            commit('activateSesionDialog', expired)
+        }
         dispatch(CLEAR_TOKEN)
         dispatch(CLEAR_USER)
+        commit('setJustLoggedIn', false);
         //router.push({name: 'Login', params: {expired: expired}}).then()
         // invoke the user service to execute the logout
         /*    authService.logout()
@@ -148,6 +153,9 @@ const mutations = {
     activateSesionDialog(state, value){
         state.expiredSessionDialog = value
     },
+    setJustLoggedIn(state, value) {
+        state.justLoggedIn = value;
+    }
 }
 
 export default {
