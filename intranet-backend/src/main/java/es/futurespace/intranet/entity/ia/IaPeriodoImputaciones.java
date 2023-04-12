@@ -61,14 +61,4 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "fechaModi")
     private Date fechaModi;
 
-    /**
-     * Instancia un nuevo objeto de tipo IaPeriodoImputaciones con los siguientes parámetros:
-     *
-     * @param idPeriodoImputacion el id del periodo de imputación
-     * @param estadoImputacion    el estado de imputación
-     */
-    public IaPeriodoImputaciones(Integer idPeriodoImputacion, CtEstadosImputaciones estadoImputacion) {
-        this.idPeriodoImputacion = idPeriodoImputacion;
-        this.estadoImputacion = estadoImputacion;
-    }
 }
