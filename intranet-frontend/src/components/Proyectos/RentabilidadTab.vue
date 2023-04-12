@@ -170,7 +170,6 @@ export default {
   },
   methods: {
     getSuffix(item, header) {
-       console.log(item);
       if (header.value !== "name" && item[header.value].cellValue !== '' &&
          (item.name.cellValue === 'Distribución de ingresos' ||
           item.name.cellValue === 'Otros costes' ||

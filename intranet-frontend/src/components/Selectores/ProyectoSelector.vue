@@ -318,9 +318,6 @@ export default {
             this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado : null
       }
 
-      console.log(params)
-      console.log(this.empleadoSeleccionadoSolicitudSobreesfuerzo)
-
       gestionProyectosService.getSelectorProjects(params)
           .then((response) => {
 
