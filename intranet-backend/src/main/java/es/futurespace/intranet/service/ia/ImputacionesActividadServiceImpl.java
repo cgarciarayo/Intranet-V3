@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -618,31 +619,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
 
             // Si no hay registros inserta uno nuevo
-            IaPeriodoImputaciones periodosImputaciones =
+            IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
                             imputacionActividadDTO.getIdCiaEmpleado(),
                             imputacionActividadDTO.getFechaInicio(),
-                            imputacionActividadDTO.getFechaFin());
-
-            IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
+                            imputacionActividadDTO.getFechaFin()
+                            );
 
             //Comprobación de si existe la imputación para ese periodo o no
-            if (null == periodosImputaciones) {
+            if (periodoImputaciones == null) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
+                periodoImputaciones = new IaPeriodoImputaciones();
                 periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
                 periodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
                 periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
                 periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
                 periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
-                periodoImputacionesRepository.save(periodoImputaciones);
-                periodoImputaciones =
-                        periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
-                                imputacionActividadDTO.getIdCiaEmpleado(),
-                                imputacionActividadDTO.getFechaInicio(),
-                                imputacionActividadDTO.getFechaFin());
-            } else {
-                periodoImputaciones = periodosImputaciones;
+                periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
+            }
+
+            if (controlVista == 2){
+                CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
+                ctEstadoImputacionValidada.setIdEstadoImputacion(VALIDADA);
+                ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
+                periodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
+
+                periodoImputaciones.setIdEstadoImputacion(ctEstadoImputacionValidada.getIdEstadoImputacion());
+                periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
             //Se obtienen las imputaciones a los proyectos
@@ -657,22 +661,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
 
-                for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
+                for (IaImputacionesProyectos aux : imputacionProyecto) {
                     log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +
                             imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
-                    log.info(imputacionesProyectosAux.getTipoActividad().getIdTipoActividad() + " - " +
-                            imputacionesProyectosAux.getIdProyecto());
+                    log.info(aux.getTipoActividad().getIdTipoActividad() + " - " +
+                            aux.getIdProyecto());
 
-                    if (imputacionesProyectosAux.getTipoActividad().getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
-                            imputacionesProyectosAux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
+                    if (aux.getTipoActividad().getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
+                            aux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
 
                         exists = true;
-                        imputacionesProyectos = imputacionesProyectosAux;
+                        imputacionesProyectos = aux;
                         listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
                         break;
                     }
                 }
-
 
                 PrProyectos proyecto = proyectosRepository.getProyectoById(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
 
@@ -682,21 +685,22 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                 imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                 imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                if(controlVista !=2) {
+                if(controlVista == 2) {
+                    imputacionesProyectos.setIdEstadoImputacion(VALIDADA);
+                }else{
                     imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
                 }
-                else imputacionesProyectos.setIdEstadoImputacion(3);
+
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
+                    imputacionesProyectos = imputacionesProyectosRepository.save(imputacionesProyectos);
+                    listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
+                    Integer idImputacionesProyecto = imputacionesProyectos.getIdImputacionProyecto();
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-
-                    imputacionesDia.setImputacionProyecto(savedImputacionesProyectos);
-                    Integer idImputacionesProyecto = savedImputacionesProyectos.getIdImputacionProyecto();
-                    listaImputacionesProyecto.add(idImputacionesProyecto);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
@@ -778,7 +782,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                         }
                     }
-                    else{imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());}
+                    else{
+                        imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());}
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
