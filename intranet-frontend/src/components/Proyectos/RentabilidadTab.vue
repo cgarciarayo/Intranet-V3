@@ -47,6 +47,7 @@
               v-model="estadoRentabilidad.valorOferta"
               outlined
               :label="$t('lOfferValue')"
+              append-icon="mdi-currency-eur"
               @input="updateDistribucion(), updateTotals() "
           />
         </v-col>
@@ -56,6 +57,7 @@
               class="boldCell"
               v-model="estadoRentabilidad.rentabilidadInicial"
               outlined
+              append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
           />
         </v-col>
@@ -64,18 +66,23 @@
               type="number"
               class="boldCell"
               v-model="estadoRentabilidad.rentabilidadMinimaObjetivo"
-              outlined
               :label="$t('lCostEffectivenessMinimumTarget')"
+              readonly
+              outlined
+              append-icon="mdi-percent"
+              filled
+              flat
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
-              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize':true}"
+              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
               v-model="estadoRentabilidad.rentabilidadActualFinal"
               :label="$t('lCostEffectivenessActual')"
               readonly
               outlined
+              append-icon="mdi-percent"
               filled
               flat
           />
@@ -105,7 +112,8 @@
                     :filled="!item[header.value].isEditable"
                     flat
                     dense
-                    @input="updateTable(item, header)"
+                    :suffix="getSuffix(item, header)"
+                    @change="item[header.value].cellValue=roundDecimals(item[header.value].cellValue), updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -158,14 +166,36 @@ export default {
         return 'warnColor'
       else 
         return 'successColor'
-    }
+    },
   },
   methods: {
+    getSuffix(item, header) {
+       console.log(item);
+      if (header.value !== "name" && item[header.value].cellValue !== '' &&
+         (item.name.cellValue === 'Distribución de ingresos' ||
+          item.name.cellValue === 'Otros costes' ||
+          item.name.cellValue === 'Coste total' ||
+          item.name.cellValue === 'Margen bruto')
+      )
+        return "€"
+      else if (header.value !== "name" && item[header.value].cellValue !== '' && 
+          (item.name.cellValue === '% Rentabilidad' ||
+           item.name.cellValue === 'Grado de avance')
+      )
+        return "%"
+      else 
+        return null
+    },
+    roundDecimals(number) {
+      if (number % 1 !== 0)
+        return parseFloat(number).toFixed(2)
+      else return number  
+    },
     /**
      * Maps
      */
     mapHeadersEjecucion() {
-      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "220px"})
+      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
       let monthNames = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.']
       let headerNames = Object.keys(this.ejecuciones)
           .map(month => new Date(month))
@@ -203,7 +233,7 @@ export default {
             if (row.name.cellValue === cell.descripcion) {
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: cell.valor ? +cell.valor : '',
+                cellValue: cell.valor ? this.roundDecimals(+cell.valor) : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
@@ -216,7 +246,7 @@ export default {
         for (let row of items) {
           if (row.name.cellValue === tipo) {
             items[items.indexOf(row)].total = {
-              cellValue: +row.cellValue,
+              cellValue: this.roundDecimals(+row.cellValue),
               id: +row.idEjecucion,
               isEditable: false
             }
@@ -265,9 +295,9 @@ export default {
       if (this.itemsEjecucion.length > 0) {
         let totalSum = 0
         for (let item of this.itemsEjecucion) {
-          if (item.idRow >= 4 && item.idRow <= 8) totalSum += +item[header.value].cellValue
+          if (item.idRow >= 3 && item.idRow <= 11) totalSum += +item[header.value].cellValue
         }
-        this.itemsEjecucion[2][header.value].cellValue = totalSum
+        this.itemsEjecucion[11][header.value].cellValue = totalSum
       }
     },
     updateCostes(header) {
@@ -304,6 +334,11 @@ export default {
               .then(response => {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
+
+                this.estadoRentabilidad.valorOferta = this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
+                this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
+                this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
+                this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
 
                 this.progressValue = 90;
 

@@ -21,6 +21,7 @@
         ref="componenteCabecera"
         :page-title="pageTitle"
         :flag-selector-employee="true"
+        :flag-single-selection="true"
         :flag-num-dias-sobreesfuerzo="true"
         :flag-justificacion-sobreesfuerzo="true"
         :flag-selector-project="true"

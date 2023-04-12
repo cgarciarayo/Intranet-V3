@@ -454,8 +454,7 @@ const messages = {
   lWithProfitability: '',
   lWithoutProfitability: '',
   lWorkingScheduleNormal: 'Normal Working Schedule',
-  lWorkingScheduleIntensive: 'Intensive Working Schedule',
-  lWorkingScheduleReduced: 'Reduced Working Schedule',
+  lWorkingScheduleSpecial: 'Special Working Schedule',
   // ====== COST EFFICENTS LEYENDS ===
   lGoodRent: 'Current - Final Yield >= %Initial Yield Offer - %Initial Yield Offer*10% ',
   lGoToPage: 'Go to page',

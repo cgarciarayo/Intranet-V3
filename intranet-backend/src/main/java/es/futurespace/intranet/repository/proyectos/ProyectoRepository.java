@@ -19,6 +19,36 @@ import java.util.Optional;
 @Transactional
 public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>, JpaSpecificationExecutor<PrProyectos> {
 
+
+    //Selector de proyectos a los que está asignado un empleado
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "((p.fechaGarantia >= current_date ) OR " +
+            "(p.fechaGarantia is null and p.fechaFin>= current_date)) AND " +
+            "(CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)",
+                nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                         @Param("userTextFilter") String userTextFilter);
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "((p.fechaGarantia >= current_date ) OR " +
+            "(p.fechaGarantia is null and p.fechaFin>= current_date))",
+            nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%",
+    nativeQuery = true)
+    Page<PrProyectos> findAllProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                      @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado)")
+    Page<PrProyectos> findAllProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    //-------------------------------------------------------------------------//
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
     PrProyectos findProyectoByNombre(@Param("nombre") String nombre);
 
