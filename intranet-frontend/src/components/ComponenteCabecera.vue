@@ -470,15 +470,8 @@
                            locale="es-ES" first-day-of-week="1">
             </v-date-picker>
           </v-menu>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorProject">
-          <!--    Filtro por proyectos-->
-          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
-                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
-                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
-                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
-          </v-text-field>
-        </v-col>
+
+       </v-col>
         <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
@@ -502,6 +495,15 @@
                         @click="dialogEmpleadoSelector = true"
                         @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
                 clearEmployee()">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorProject">
+          <!--    Filtro por proyectos-->
+          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
+                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
+                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                        :disabled="sobreesfuerzoCase"
+                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="2" v-if="flagNumDiasSobreesfuerzo">
@@ -769,6 +771,8 @@
                                          class="elevation-2"
     />
     <proyecto-selector v-if="flagSelectorProject"
+                       :empleado-seleccionado-solicitud-sobreesfuerzo="this.selectedEmpleados"
+                       :solicitud-sobreesfuerzo="flagJustificacionSobreesfuerzo"
                        :dialog-proyecto-selector.sync="dialogProyectoSelector"
                        :proyecto-selected.sync="selectedProyecto"
                        @cancel="dialogProyectoSelector = false"
@@ -1687,6 +1691,17 @@ export default {
   },
 
   computed: {
+    sobreesfuerzoCase(){
+      if(this.flagJustificacionSobreesfuerzo){
+        if(this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
+    },
     periodOfValidation() {
       //Fecha actual
       let now = new Date()
