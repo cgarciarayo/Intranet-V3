@@ -641,7 +641,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
-                ctEstadoImputacionValidada.setIdEstadoImputacion(3);
+                ctEstadoImputacionValidada.setIdEstadoImputacion(VALIDADA);
                 ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
                 periodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
 
@@ -685,17 +685,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                 imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                 imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
-
                 if(controlVista == 2) {
-                    imputacionesProyectos.setIdEstadoImputacion(3);
+                    imputacionesProyectos.setIdEstadoImputacion(VALIDADA);
+                }else{
+                    imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
                 }
 
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    imputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
-
+                    imputacionesProyectos = imputacionesProyectosRepository.save(imputacionesProyectos);
                     listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
                     Integer idImputacionesProyecto = imputacionesProyectos.getIdImputacionProyecto();
 
@@ -712,7 +711,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     imputacionesDia = new IaImputacionesHoras();
                     java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
-                    imputacionesProyectos.setIdEstadoImputacion(3);
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
