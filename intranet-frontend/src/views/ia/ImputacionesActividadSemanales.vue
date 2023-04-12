@@ -1536,7 +1536,7 @@ export default {
             this.proyecto0.actividad = null
 
             //Actividades de los proyectos
-            tipoActividadService.retrieveActivities(true)
+            tipoActividadService.retrieveActivitiesProyecto(4011,true)
                 .then((resultActivities) => {
                   this.proyecto0.activities = resultActivities.data
 
@@ -1551,6 +1551,7 @@ export default {
                         this.getIAsRechazadas()
                       })
                 })
+                console.log(this.proyecto0)
           });
     }
   },

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
@@ -94,7 +95,17 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      */
     @Override
     public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) {
+
         return filterActive ? tiposActividadRepository.findTiposActividadActivos() : tiposActividadRepository.findAll();
+    }
+
+    @Override
+    public List<CtTiposActividad> getActividad(Integer idProyecto,boolean filterActive) {
+        if(idProyecto == 0){
+            return filterActive ? tiposActividadRepository.findTiposActividadActivos() : tiposActividadRepository.findAll();
+        } else {
+            return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectosEstadoPropuesta() : tiposActividadRepository.findAll();
+        }
     }
 
     /**

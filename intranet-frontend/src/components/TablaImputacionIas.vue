@@ -188,8 +188,8 @@
               'diaFestivo': item.V.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Intensiva' && !isDark,
               'jornadaIntensivaClassDark': item.V.tipoJornada === 'Jornada Intensiva' && isDark,
-               'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
-               'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,}">
+              'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
+              'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,}">
                 <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
@@ -720,7 +720,6 @@ export default {
           proyectoService.retrieveProjectInfo(item.idProyecto).then(
               (result) => {
                 if (result.data) {
-
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
                   if (this.rows[this.indexItemSelected].actividad !== null) {
                     result.data.proyecto.actividad = this.rows[this.indexItemSelected].actividad
