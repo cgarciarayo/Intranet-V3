@@ -641,7 +641,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
 
             if (controlVista == 2){
-                periodoImputaciones.setIdEstadoImputacion(3);
+                CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
+                ctEstadoImputacionValidada.setIdEstadoImputacion(3);
+                ctEstadoImputacionValidada.setNombre(VALIDADA_STR);
+                periodoImputaciones.setEstadoImputacion(ctEstadoImputacionValidada);
+
+                periodoImputaciones.setIdEstadoImputacion(ctEstadoImputacionValidada.getIdEstadoImputacion());
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
