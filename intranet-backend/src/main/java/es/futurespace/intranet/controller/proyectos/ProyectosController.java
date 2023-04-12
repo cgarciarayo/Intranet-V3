@@ -283,8 +283,9 @@ public class ProyectosController {
     public ResponseEntity<Page<SelectorProyectosDTO>> getProjectsSelectorPageable(Pageable page,
                                                                                   @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
                                                                                   @RequestParam Boolean activos,
-                                                                                  @RequestParam(required = false) String originView) throws IntranetException {
-        return ResponseEntity.ok(gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView));
+                                                                                  @RequestParam(required = false) String originView,
+                                                                                  @RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
+        return ResponseEntity.ok(gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView, idCiaEmpleado));
     }
 
     /**
