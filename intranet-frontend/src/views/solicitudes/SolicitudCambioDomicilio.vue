@@ -4,223 +4,265 @@
                   :message="message"
     />
     <dialog-avisos
-      ref="modalDialog"
-      :string="stringAviso"
-      :title="titleAviso"
-      :flag-button-yes-or-no="buttonYesOrNo"
-      :icon="icon"
-      :persistent="isPersistent"
-  >
-  </dialog-avisos>
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7"
+            v-if="(domProvisional.direccion !== null && this.tabs === 1) || (domHabitual.direccion !== null && this.tabs !== 1)">
+      <v-row class="mt-5 mb-5 ml-0">
+        <div v-if="pageTitle"><h2>{{ this.tabs === 1 ? 'Domicilio Provisional' : 'Domicilio Habitual' }}</h2></div>
+      </v-row>
+      <v-row class="mt-5 mb-5 ml-0">
+        <span class="font-weight-bold mr-3">Dirección:</span>
+        <span>{{ this.tabs === 1 ? domProvisional.direccion : domHabitual.direccion }}</span>
+      </v-row>
+      <v-row class="mt-5" :class="this.tabs === 1 ? 'mb-5' : ''">
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">C.P:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.codigoPostal : domHabitual.codigoPostal }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">País:</span>
+          <span>{{ this.tabs === 1 ? this.getPais(domProvisional.idPais) : this.getPais(domHabitual.idPais) }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">Provincia:</span>
+          <span>{{
+              this.tabs === 1 ? this.getProvincia(domProvisional.idProvincia) : this.getProvincia(domHabitual.idProvincia)
+            }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">Localidad:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.localidad : domHabitual.localidad }}</span>
+        </v-col>
+      </v-row>
+
+      <v-row class="mt-5" v-if="this.tabs === 1">
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">Fecha inicio:</span>
+          <span>{{ domProvisional.fechaInicio }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">Fecha fin</span>
+          <span>{{ domProvisional.fechaFin }}</span>
+        </v-col>
+      </v-row>
+
+    </v-card>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7">
       <v-row class="mt-5 mb-5 ml-0">
-        <div v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
+        <div v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
-        <!-- Form para mostrar y actualizar el domHabitual Habitual -->
+      <!-- Form para mostrar y actualizar el domHabitual Habitual -->
 
 
       <v-tabs v-model="tabs"
-                      hide-slider
-                      background-color="background1"
-                      active-class="active-tab"
-                      class="rounded-lg"
-                      :centered="true"
-                      center-active
+              hide-slider
+              background-color="background1"
+              active-class="active-tab"
+              class="rounded-lg"
+              :centered="true"
+              center-active
       >
         <v-tab @click="showDomHabitual">
-                  {{ $t("tCurrentAddress") }}
+          {{ $t("tCurrentAddress") }}
         </v-tab>
         <v-tab @click="showDomProvisional">
-                  {{ $t("tProvisionalAddress") }}
+          {{ $t("tProvisionalAddress") }}
         </v-tab>
 
       </v-tabs>
 
 
-        <v-tabs-items v-model="tabs">
-          <!-- FORMULARIO DOMICILIO HABITUAL -->
-          <v-tab-item>
-            <v-form ref="formDomHabitual" lazy-validation>
-              <v-card flat elevation="0" color="background3" class="rounded-xl">
-                <v-card-text class="px-0 pb-0">
-                    <v-row class="mt-1">
-                      <!-- Direccion -->
-                      <v-col>
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model.trim="editedHabitual.direccion"
-                            :rules="[rules.validations.required, rules.length100ValidationMax]"
-                            :label="$t('lAddress')"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            counter="100"
-                            :maxlength="100"
-                            append-icon="mdi-map-marker-outline"
-                            type="text"
-                        ></v-text-field>
-                      </v-col>
-                    </v-row>
+      <v-tabs-items v-model="tabs">
+        <!-- FORMULARIO DOMICILIO HABITUAL -->
+        <v-tab-item>
+          <v-form ref="formDomHabitual" lazy-validation>
+            <v-card flat elevation="0" color="background3" class="rounded-xl">
+              <v-card-text class="px-0 pb-0">
+                <v-row class="mt-1">
+                  <!-- Direccion -->
+                  <v-col>
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.direccion"
+                        :rules="[rules.validations.required, rules.length100ValidationMax]"
+                        :label="$t('lAddress')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        counter="100"
+                        :maxlength="100"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
 
-                    <v-row>
-                      <!-- Codigo Postal -->
-                      <v-col cols="12" md="3" sm="6">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model.trim="editedHabitual.codigoPostal"
-                            :rules="[rules.validations.required, rules.validations.numeric]"
-                            :label="$t('lPostalCode')" :placeholder="$t('lRequiredPlaceholder')"
-                            counter="32"
-                            :maxlength="32"
-                            append-icon="mdi-mailbox-up-outline"
-                            type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <!-- Pais -->
-                      <v-col cols="12" md="3" sm="6">
-                        <v-autocomplete
-                            outlined
-                            class="text-field-class"
-                            item-text="nombre"
-                            item-value="idPais"
-                            v-model="editedHabitual.idPais" :placeholder="$t('lRequiredPlaceholder')"
-                            :items="paises"
-                            :rules="[rules.validations.required]"
-                            :label="$t('lCountry')"
-                            append-icon="mdi-map-marker-outline"
-                            @change="editedHabitual.idPais !== 79 ? editedHabitual.idProvincia = 1: editedHabitual.idProvincia"
-                        ></v-autocomplete>
-                      </v-col>
-                      <!-- Provincia -->
-                      <v-col cols="12" md="3" sm="6">
-                        <v-autocomplete
-                            outlined
-                            class="text-field-class"
-                            item-text="nombre"
-                            item-value="idProvincia"
-                            v-model="editedHabitual.idProvincia"
-                            :items="provincias"
-                            :rules="[rules.validations.required]"
-                            :label="$t('lProvince')" :placeholder="$t('lRequiredPlaceholder')"
-                            append-icon="mdi-map-marker-outline"
-                            :disabled="editedHabitual.idPais == null || editedHabitual.idPais !== 79"
-                        ></v-autocomplete>
-                      </v-col>
-                      <!-- Localidad -->
-                      <v-col cols="12" md="3" sm="6">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model.trim="editedHabitual.localidad"
-                            :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
-                            :label="$t('lCity')" :placeholder="$t('lRequiredPlaceholder')"
-                            counter="50"
-                            :maxlength="50"
-                            append-icon="mdi-map-marker-outline"
-                            type="text"
-                        ></v-text-field>
-                      </v-col>
-                    </v-row>
-                </v-card-text>
-              </v-card>
-            </v-form>
-          </v-tab-item>
+                <v-row>
+                  <!-- Codigo Postal -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.codigoPostal"
+                        :rules="[rules.validations.required, rules.validations.numeric]"
+                        :label="$t('lPostalCode')" :placeholder="$t('lRequiredPlaceholder')"
+                        counter="32"
+                        :maxlength="32"
+                        append-icon="mdi-mailbox-up-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                  <!-- Pais -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class"
+                        item-text="nombre"
+                        item-value="idPais"
+                        v-model="editedHabitual.idPais" :placeholder="$t('lRequiredPlaceholder')"
+                        :items="paises"
+                        :rules="[rules.validations.required]"
+                        :label="$t('lCountry')"
+                        append-icon="mdi-map-marker-outline"
+                        @change="editedHabitual.idPais !== 79 ? editedHabitual.idProvincia = 1: editedHabitual.idProvincia"
+                    ></v-autocomplete>
+                  </v-col>
+                  <!-- Provincia -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class"
+                        item-text="nombre"
+                        item-value="idProvincia"
+                        v-model="editedHabitual.idProvincia"
+                        :items="provincias"
+                        :rules="[rules.validations.required]"
+                        :label="$t('lProvince')" :placeholder="$t('lRequiredPlaceholder')"
+                        append-icon="mdi-map-marker-outline"
+                        :disabled="editedHabitual.idPais == null || editedHabitual.idPais !== 79"
+                    ></v-autocomplete>
+                  </v-col>
+                  <!-- Localidad -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.localidad"
+                        :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
+                        :label="$t('lCity')" :placeholder="$t('lRequiredPlaceholder')"
+                        counter="50"
+                        :maxlength="50"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-card>
+          </v-form>
+        </v-tab-item>
 
-          <!-- FORMULARIO DOMICILIO PROVISIONAL -->
-          <v-tab-item>
-            <v-form ref="formDomProvisional" lazy-validation>
-              <v-card flat elevation="0" color="background3" class="rounded-xl">
-                <v-card-text class="px-0 pb-0">
-                  <v-row class="mt-1">
-                    <!-- Direccion -->
-                    <v-col cols="12">
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          v-model.trim="editedProvisonal.direccion"
-                          :rules="[rules.validations.required, rules.length100ValidationMax, rules.validations.alphanumericPlus]"
-                          :label="$t('lAddress')"
-                          counter="100"
-                          :maxlength="100"
-                          append-icon="mdi-map-marker-outline"
-                          type="text"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
+        <!-- FORMULARIO DOMICILIO PROVISIONAL -->
+        <v-tab-item>
+          <v-form ref="formDomProvisional" lazy-validation>
+            <v-card flat elevation="0" color="background3" class="rounded-xl">
+              <v-card-text class="px-0 pb-0">
+                <v-row class="mt-1">
+                  <!-- Direccion -->
+                  <v-col cols="12">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.direccion"
+                        :rules="[rules.validations.required, rules.length100ValidationMax, rules.validations.alphanumericPlus]"
+                        :label="$t('lAddress')"
+                        counter="100"
+                        :maxlength="100"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
 
-                  <v-row>
-                    <!-- Codigo Postal -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          v-model.trim="editedProvisonal.codigoPostal"
-                          :rules="[rules.validations.required, rules.validations.numeric]"
-                          :label="$t('lPostalCode')"
-                          counter="32"
-                          :maxlength="32"
-                          append-icon="mdi-mailbox-up-outline"
-                          type="text"
-                      ></v-text-field>
-                    </v-col>
-                    <!-- Pais -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class "
-                          item-text="nombre"
-                          item-value="idPais"
-                          v-model="editedProvisonal.idPais"
-                          :items="paises"
-                          :rules="[rules.validations.required]"
-                          :label="$t('lCountry')"
-                          append-icon="mdi-map-marker-outline"
-                          @change="editedProvisonal.idPais !== 79 ? editedProvisonal.idProvincia = 1: editedProvisonal.idProvincia"
-                      ></v-autocomplete>
-                    </v-col>
-                    <!-- Provincia -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          item-text="nombre"
-                          item-value="idProvincia"
-                          v-model="editedProvisonal.idProvincia"
-                          :items="provincias"
-                          :rules="[rules.validations.required]"
-                          :label="$t('lProvince')"
-                          append-icon="mdi-map-marker-outline"
-                          :disabled="editedProvisonal.idPais == null || editedProvisonal.idPais !== 79"
-                      ></v-autocomplete>
-                    </v-col>
-                    <!-- Localidad -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          v-model.trim="editedProvisonal.localidad"
-                          :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
-                          :label="$t('lCity')"
-                          counter="50"
-                          :maxlength="50"
-                          append-icon="mdi-map-marker-outline"
-                          type="text"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <!-- Fecha Inicio Estancia -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-menu
-                          ref="menuFechaInicio"
-                          v-model="modalInit"
-                          :close-on-content-click="false"
-                          transition="scale-transition"
-                          offset-y
-                          max-width="300"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
+                <v-row>
+                  <!-- Codigo Postal -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.codigoPostal"
+                        :rules="[rules.validations.required, rules.validations.numeric]"
+                        :label="$t('lPostalCode')"
+                        counter="32"
+                        :maxlength="32"
+                        append-icon="mdi-mailbox-up-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                  <!-- Pais -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class "
+                        item-text="nombre"
+                        item-value="idPais"
+                        v-model="editedProvisonal.idPais"
+                        :items="paises"
+                        :rules="[rules.validations.required]"
+                        :label="$t('lCountry')"
+                        append-icon="mdi-map-marker-outline"
+                        @change="editedProvisonal.idPais !== 79 ? editedProvisonal.idProvincia = 1: editedProvisonal.idProvincia"
+                    ></v-autocomplete>
+                  </v-col>
+                  <!-- Provincia -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class"
+                        item-text="nombre"
+                        item-value="idProvincia"
+                        v-model="editedProvisonal.idProvincia"
+                        :items="provincias"
+                        :rules="[rules.validations.required]"
+                        :label="$t('lProvince')"
+                        append-icon="mdi-map-marker-outline"
+                        :disabled="editedProvisonal.idPais == null || editedProvisonal.idPais !== 79"
+                    ></v-autocomplete>
+                  </v-col>
+                  <!-- Localidad -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.localidad"
+                        :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
+                        :label="$t('lCity')"
+                        counter="50"
+                        :maxlength="50"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <!-- Fecha Inicio Estancia -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-menu
+                        ref="menuFechaInicio"
+                        v-model="modalInit"
+                        :close-on-content-click="false"
+                        transition="scale-transition"
+                        offset-y
+                        max-width="300"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
                             outlined
                             class="text-field-class"
                             :value="setSeparatorToDatePickerDays(editedProvisonal.fechaInicio)"
@@ -231,70 +273,70 @@
                             readonly
                             v-bind="attrs"
                             v-on="on"
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                            @input="modalInit = false"
-                            v-model="editedProvisonal.fechaInicio"
-                            :max="editedProvisonal.fechaFin"
-                            full-width
-                            locale="es-ES"
-                        >
-                        </v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <!-- Fecha Fin Estancia -->
-                    <v-col cols="12" md="3" sm="6">
-                      <v-menu
-                          ref="menuFechaFin"
-                          v-model="modalFin"
-                          :close-on-content-click="false"
-                          transition="scale-transition"
-                          offset-y
-                          max-width="300"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                          @input="modalInit = false"
+                          v-model="editedProvisonal.fechaInicio"
+                          :max="editedProvisonal.fechaFin"
+                          full-width
+                          locale="es-ES"
                       >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
-                              append-icon="mdi-calendar-month"
-                              @click:append="on.click"
-                              :label="$t('lEndDate')"
-                              :disabled="!editedProvisonal.fechaInicio"
-                              readonly
-                              v-bind="attrs"
-                              v-on="on"
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                            @input="modalFin = false"
-                            v-model="editedProvisonal.fechaFin"
-                            :min="editedProvisonal.fechaInicio"
-                            full-width
-                            locale="es-ES"
-                        >
-                        </v-date-picker>
-                      </v-menu>
-                    </v-col>
-                  </v-row>
-                </v-card-text>
-              </v-card>
-            </v-form>
-          </v-tab-item>
-        </v-tabs-items>
+                      </v-date-picker>
+                    </v-menu>
+                  </v-col>
+                  <!-- Fecha Fin Estancia -->
+                  <v-col cols="12" md="3" sm="6">
+                    <v-menu
+                        ref="menuFechaFin"
+                        v-model="modalFin"
+                        :close-on-content-click="false"
+                        transition="scale-transition"
+                        offset-y
+                        max-width="300"
+                    >
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                            outlined
+                            class="text-field-class"
+                            :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
+                            append-icon="mdi-calendar-month"
+                            @click:append="on.click"
+                            :label="$t('lEndDate')"
+                            :disabled="!editedProvisonal.fechaInicio"
+                            readonly
+                            v-bind="attrs"
+                            v-on="on"
+                        ></v-text-field>
+                      </template>
+                      <v-date-picker
+                          @input="modalFin = false"
+                          v-model="editedProvisonal.fechaFin"
+                          :min="editedProvisonal.fechaInicio"
+                          full-width
+                          locale="es-ES"
+                      >
+                      </v-date-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
+              </v-card-text>
+            </v-card>
+          </v-form>
+        </v-tab-item>
+      </v-tabs-items>
 
       <v-row class="mt-1 justificacion-botonera">
-        <v-btn class="mr-2" color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
+        <v-btn class="mr-2" color="primary" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
-      </v-card>
+    </v-card>
   </div>
 </template>
 
 <script>
 import validations from "@/mixins/validations";
-import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
-import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
+import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
+import {solicitudCambioDomicilio} from "@/services/solicitudes/solicitudCambioDomicilio";
 import dateFormatting from "../../mixins/dateFormatting";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from '../../components/LoadSpinner.vue'
@@ -303,12 +345,12 @@ const DOMICILIO_HABITUAL = 0
 const DOMICILIO_PROVISIONAL = 1
 
 export default {
-  mixins:[dateFormatting],
-  components:{
+  mixins: [dateFormatting],
+  components: {
     LoadSpinner,
     dialogAvisos
   },
-  data () {
+  data() {
     return {
       //Avisos
       stringAviso: '',
@@ -328,7 +370,7 @@ export default {
       rules: {
         validations: validations,
         length20ValidationMax: value => {
-          return (!value || (value) && (value.length <= 20)) ||  this.$t('lMaxLength20')
+          return (!value || (value) && (value.length <= 20)) || this.$t('lMaxLength20')
         },
         length100ValidationMax: value => {
           return (!value || (value) && (value.length <= 100)) || this.$t('lMaxLength100')
@@ -393,13 +435,21 @@ export default {
   },
 
   methods: {
+    getPais(idPais) {
+      const pais = this.paises.find(element => element.idPais === idPais)
+      return pais.nombre
+    },
+    getProvincia(idProvincia) {
+      const provincia = this.provincias.find(element => element.idProvincia === idProvincia)
+      return provincia.nombre
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
     desactivaSpinner() {
       this.dialogLoadSpinner = false
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -407,7 +457,7 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     getUserLogged() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -422,79 +472,93 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false )
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    showDomHabitual(){
-      if(JSON.stringify(this.editedProvisonal) !== JSON.stringify(this.domProvisional)){
-        this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+    showDomHabitual() {
+      this.resetDomProvisional()
+      this.$refs.formDomProvisional.reset()
+      /*
+      if (JSON.stringify(this.editedProvisonal) !== JSON.stringify(this.domProvisional)  && this.$refs.formDomProvisional.validate()) {
+        this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
-              if(result.isConfirmed && this.$refs.formDomProvisional.validate()){
+              if (result.isConfirmed && this.$refs.formDomProvisional.validate()) {
                 this.saveDomicilio(this.editedProvisonal)
-              }
-              else if (result.isDenied){
-                Object.assign(this.editedProvisonal,this.domProvisional)
+              } else if (result.isDenied) {
+                Object.assign(this.editedProvisonal, this.domProvisional)
               }
             })
-        Object.assign(this.editedHabitual,this.domHabitual)
+        Object.assign(this.editedHabitual, this.domHabitual)
+      }else{
+        this.$refs.formDomProvisional.reset()
       }
-    },
-    showDomProvisional(){
 
-      if(JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual)){
-        this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+       */
+    },
+    showDomProvisional() {
+      this.resetDomHabitual()
+      this.$refs.formDomHabitual.reset()
+      /*
+      if (JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual) && this.$refs.formDomHabitual.validate()) {
+        this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
-              if(result.isConfirmed && this.$refs.formDomHabitual.validate()){
+              if (result.isConfirmed && this.$refs.formDomHabitual.validate()) {
+                this.$refs.formDomHabitual.reset()
+                console.log(this.editedHabitual)
                 this.saveDomicilio(this.editedHabitual)
-              }
-              else if (result.isDenied){
-                Object.assign(this.editedHabitual,this.domHabitual)
+              } else if (result.isDenied) {
+                Object.assign(this.editedHabitual, this.domHabitual)
               }
             })
-        Object.assign(this.editedProvisonal,this.domProvisional)
+        Object.assign(this.editedProvisonal, this.domProvisional)
+      }else{
+        this.$refs.formDomHabitual.reset()
       }
+
+       */
     },
     getDomicilios() {
       solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado)
-        .then((response) => {
-          if(response.data !== "") {
-            this.domHabitual = response.data
-            Object.assign(this.editedHabitual,this.domHabitual)
-          }
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false )
-        })
+          .then((response) => {
+            if (response.data !== "") {
+              this.domHabitual = response.data
+              Object.assign(this.editedHabitual, this.domHabitual)
+              this.resetDomHabitual()
+            }
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
 
       solicitudCambioDomicilio.retrieveDomicilioProvisional(this.idCiaEmpleado)
-        .then((response) => {
-          if(response.data !== "") {
-            this.domProvisional = response.data
-            Object.assign(this.editedProvisonal,this.domProvisional)
-          }
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false )
-        })
+          .then((response) => {
+            if (response.data !== "") {
+              this.domProvisional = response.data
+              Object.assign(this.editedProvisonal, this.domProvisional)
+              this.resetDomProvisional()
+            }
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
 
       this.dialogLoadSpinner = false
     },
-    validateForm (){
-      if(this.tabs === DOMICILIO_HABITUAL && this.$refs.formDomHabitual.validate()){
-        if(JSON.stringify(this.editedHabitual) === JSON.stringify(this.domHabitual)){
+    validateForm() {
+      if (this.tabs === DOMICILIO_HABITUAL && this.$refs.formDomHabitual.validate()) {
+        if (JSON.stringify(this.editedHabitual) === JSON.stringify(this.domHabitual)) {
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
-        }else{
+        } else {
           this.saveDomicilio(this.editedHabitual)
         }
-      }
-      else if(this.tabs === DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()){
-        if(JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)){
+      } else if (this.tabs === DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()) {
+        if (JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)) {
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
-        }else{
+        } else {
           this.saveDomicilio(this.editedProvisonal)
         }
       }
@@ -503,45 +567,66 @@ export default {
     saveDomicilio(domicilio) {
       this.message = this.$t('lOnlySaving')
       this.activaSpinner()
-        if(domicilio.idCiaEmpleado === null){
-          domicilio.idCiaEmpleado = this.idCiaEmpleado
-          domicilio.idCiaUsuarioAlta = this.idCiaEmpleado
-          solicitudCambioDomicilio.createDomicilio(domicilio)
-              .then(() => {
-                this.getDomicilios()
-                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false )
-              })
-              .finally(()=>{
-                this.desactivaSpinner()
-              })
-        } else {
-          solicitudCambioDomicilio.updateDomicilio(domicilio)
-              .then(() => {
-                this.getDomicilios()
-                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false )
-              })
-              .finally(()=>{
-                this.desactivaSpinner()
-              })
-        }
+      if (domicilio.idCiaEmpleado === null) {
+        domicilio.idCiaEmpleado = this.idCiaEmpleado
+        domicilio.idCiaUsuarioAlta = this.idCiaEmpleado
+        solicitudCambioDomicilio.createDomicilio(domicilio)
+            .then(() => {
+              this.getDomicilios()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAddress'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
+      } else {
+        solicitudCambioDomicilio.updateDomicilio(domicilio)
+            .then(() => {
+              this.getDomicilios()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAddress'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
+      }
+
+      this.resetDomHabitual()
+      this.resetDomProvisional()
+
+
     },
+    resetDomHabitual() {
+      for (let i in this.editedHabitual) {
+        delete this.editedHabitual[i]
+      }
+      this.editedHabitual.idDomicilio = this.domHabitual.idDomicilio
+      this.editedHabitual.idTipoDomicilio = this.domHabitual.idTipoDomicilio
+      this.$refs.formDomHabitual.reset()
+    },
+    resetDomProvisional() {
+      for (let i in this.editedProvisonal) {
+        delete this.editedProvisonal[i]
+      }
+      this.editedProvisonal.idDomicilio = this.domProvisional.idDomicilio
+      this.editedProvisonal.idTipoDomicilio = this.domProvisional.idTipoDomicilio
+      this.$refs.formDomProvisional.reset()
+    }
   },
 
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
   },
 
-  mounted () {
+  mounted() {
     this.getUserLogged()
     this.retrieveUbicaciones()
   }

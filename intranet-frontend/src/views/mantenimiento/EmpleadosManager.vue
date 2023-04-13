@@ -60,9 +60,10 @@
                 hide-slider
                 centered
                 background-color="transparent"
-                active-class="active-tab">
+                active-class="active-tab"
+                >
           <v-tab class="mx-auto" v-for="n in menu" :key="n.tab">
-            <div class="tab-item">
+            <div class="tab-item" :class="{ 'active': n.tab === tab }">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <!--botón para eliminar el empleado de la selección-->
             <v-btn icon small plain @click="removeTab(n)">
