@@ -497,8 +497,8 @@ export default {
        */
     },
     showDomProvisional() {
-      /*this.resetDomHabitual()
-      this.$refs.formDomHabitual.reset()*/
+      this.resetDomHabitual()
+      this.$refs.formDomHabitual.reset()
       /*
       if (JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual) && this.$refs.formDomHabitual.validate()) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
