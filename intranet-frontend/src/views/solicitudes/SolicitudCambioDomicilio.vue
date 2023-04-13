@@ -556,11 +556,9 @@ export default {
           this.saveDomicilio(this.editedHabitual)
         }
       } else if (this.tabs === DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()) {
-        console.log(this.editedProvisonal)
         if (JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)) {
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
         } else {
-          console.log(this.editedProvisonal)
           this.saveDomicilio(this.editedProvisonal)
         }
       }
@@ -585,7 +583,6 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-        console.log(domicilio)
         solicitudCambioDomicilio.updateDomicilio(domicilio)
             .then(() => {
               this.getDomicilios()
