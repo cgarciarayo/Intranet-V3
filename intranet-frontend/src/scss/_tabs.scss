@@ -55,13 +55,16 @@
     background-color: transparent !important;
   }
   
-  #consulta-horas-totales  .v-tabs .v-tab {
+  #consulta-horas-totales  .v-tabs .v-tab  {
     margin-top: 0 !important;
     border: 2px solid rgba(0, 0, 0, .4) !important;
     height: 45px !important;
     border-radius: 14px !important;
     color: #C4C4C4 !important;
 
+  }
+  #consulta-horas-totales .v-tabs .v-tab.v-tab--active {
+    font-weight: bold;
   }
 
   
