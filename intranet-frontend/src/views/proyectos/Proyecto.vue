@@ -1617,7 +1617,7 @@ export default {
       this.proyectoDTO.proyecto.fechaFin = newFinalDate
 
       //Guardado de los datos de rentabilidad
-      this.$refs.rentabilidad.saveEjecuciones()
+      //this.$refs.rentabilidad.saveEjecuciones()
 
 
       //Actualización del proyecto
@@ -1692,12 +1692,7 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     proveProgressDegree(progressDegree) {
-      //Conersión de todos los datos de entrada a numeros
-      const progressDegreeNumbers = Object.values(progressDegree).map(element => {
-        return Number(element)
-      })
-      const progress = progressDegreeNumbers ? progressDegreeNumbers.reduce((a, b) => a + b, 0) : null
-      return progress === 100;
+      return progressDegree === 100;
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
@@ -2490,7 +2485,7 @@ export default {
       }
     },
     save() {
-      this.message = this.$t("lSavingProfitability");
+
       this.dialogLoadSpinner = true;
       if (this.$route.params.id !== undefined) {
 
@@ -2502,24 +2497,27 @@ export default {
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
+          this.message = this.$t("lSavingProfitability");
 
           /** PROPUESTA = 3 */
-          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PROPUESTA) {
+          if (this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) {
             this.$refs.rentabilidad.saveEstadosOferta()
           }
           /** ACUERDO = 4, PEDIDO = 6 */
-          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === ACUERDO || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PEDIDO) &&
+          else if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
+
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            if (!this.proveProgressDegree(this.$refs.rentabilidad.rentabilidadProyecto.gradoAvance)) {
+            if (!this.proveProgressDegree(this.$refs.rentabilidad.progressValue)) {
               this.dialogLoadSpinner = false
               this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
             } else {
               //Guardado de los grados de ejecución
+              this.dialogLoadSpinner = false
               this.$refs.rentabilidad.saveEjecuciones()
             }
           }

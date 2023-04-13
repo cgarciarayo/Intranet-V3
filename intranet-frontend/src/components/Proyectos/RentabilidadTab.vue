@@ -1,6 +1,6 @@
 <template>
   <div class="mb-16">
-    <!-- <dialog-avisos
+    <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
         :title="titleAviso"
@@ -12,7 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
-    </dialog-avisos> -->
+    </dialog-avisos>
     <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row class="px-12" no-gutters>
@@ -25,7 +25,7 @@
                 :value="progressValue"
                 style="margin: 0 auto"
             >
-              {{progressValue}}%
+              {{ progressValue }}%
             </v-progress-circular>
           </v-row>
 
@@ -133,12 +133,12 @@ import {consultasRentabilidadService} from "@/services/proyectos/consultasRentab
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
 import numberHandlers from "@/mixins/numberHandlers";
 // import {empleadosService} from "@/services/mantenimiento/empleados.service";
-// import dialogAvisos from "@/components/Avisos/Dialog"
+import dialogAvisos from "@/components/Avisos/Dialog"
 
 export default {
   name: 'RentabilidadTab',
   components: {
-    // dialogAvisos
+    dialogAvisos
   },
   mixins:[numberHandlers],
   props: {
@@ -146,9 +146,21 @@ export default {
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       tiposRentabilidad: [],
       estadoRentabilidad: null,
       ejecuciones: null,
+
       headersEjecucion: [],
       itemsEjecucion: [],
       progressValue: 0,
@@ -164,36 +176,46 @@ export default {
       return false
     },
     actualFinalStatus() {
-      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.2))
+      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.2))
         return 'dangerColor'
-      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.1))
+      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.1))
         return 'warnColor'
-      else 
+      else
         return 'successColor'
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getSuffix(item, header) {
       if (header.value !== "name" && item[header.value].cellValue !== '' &&
-         (item.name.cellValue === 'Distribución de ingresos' ||
-          item.name.cellValue === 'Otros costes' ||
-          item.name.cellValue === 'Coste total' ||
-          item.name.cellValue === 'Margen bruto')
+          (item.name.cellValue === 'Distribución de ingresos' ||
+              item.name.cellValue === 'Otros costes' ||
+              item.name.cellValue === 'Coste total' ||
+              item.name.cellValue === 'Margen bruto')
       )
         return "€"
-      else if (header.value !== "name" && item[header.value].cellValue !== '' && 
+      else if (header.value !== "name" && item[header.value].cellValue !== '' &&
           (item.name.cellValue === '% Rentabilidad' ||
-           item.name.cellValue === 'Grado de avance')
+              item.name.cellValue === 'Grado de avance')
       )
         return "%"
-      else 
+      else
         return null
     },
     roundDecimals(number) {
       if (!isNaN(number) && number % 1 !== 0) {
-        number = number.toFixed(2)    
-      }     
-        return number  
+        number = number.toFixed(2)
+      }
+        return number
     },
     /**
      * Maps
@@ -327,7 +349,21 @@ export default {
           this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum))
         }
       }
-    }
+    },
+    saveEjecuciones() {
+      let rentabilidadProyectoDTO = {
+        estadoRentabilidad: this.estadoRentabilidad,
+        ejecuciones: this.ejecuciones
+      }
+      consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
+          .then((data)=>{
+            console.log(data)
+          })
+          .catch((error) =>{
+            console.log(error)
+          })
+
+    },
   },
   mounted() {
     this.loading = true;
