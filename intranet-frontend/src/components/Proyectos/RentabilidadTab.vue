@@ -355,6 +355,8 @@ export default {
         estadoRentabilidad: this.estadoRentabilidad,
         ejecuciones: this.ejecuciones
       }
+      rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
+      console.log(rentabilidadProyectoDTO)
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data)=>{
             console.log(data)
