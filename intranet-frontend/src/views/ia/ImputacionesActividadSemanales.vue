@@ -983,6 +983,8 @@ export default {
                   //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
                   this.rows.push(this.proyecto0)
+                  this.saveIA()
+                  console.log('saved')
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
                 }
