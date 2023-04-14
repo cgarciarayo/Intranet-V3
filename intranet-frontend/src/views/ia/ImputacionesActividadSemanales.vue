@@ -227,13 +227,14 @@
 
 
 import {proyectoService} from "@/services/proyectos/proyecto.service"
-import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
+
 
 const ESTADO_VALIDADA = 3
 const PENDIENTE = 'Pendiente'
@@ -767,13 +768,14 @@ export default {
               );
               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             } else {
-
+              
               resultIA.data.imputacionesProyectos.forEach((ia) => {
 
                 let proyecto = {...ia.proyecto};
                 proyecto.actividad = ia.actividad;
 
-                proyecto.activities = this.proyecto0.activities;
+               
+                proyecto.activities = this.proyecto0.activities
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false);
 
@@ -848,6 +850,24 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
+      if(item.idProyecto !=0){
+        tipoActividadService.retrieveActivitiesProyecto(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      if(item.idProyecto == 0){
+        tipoActividadService.retrieveActivities(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      if(item.idProyecto !=0 & item.idEstadoProyecto == 2){
+        tipoActividadService.retrieveActivitiesProyectoEstado(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
       let diaSemanal = []
       let fechas = []
       let dias = {
@@ -921,7 +941,8 @@ export default {
       dias.sumaFila = this.sumaFila(item.dias, rechazada)
       item.dias = dias
       item.dias = [item.dias]
-
+      
+    
       return item
     },
     addRow() {
@@ -1414,9 +1435,10 @@ export default {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
 
                 let proyecto = {...ia.proyecto}
-
+                
+     
                 proyecto.activities = this.proyecto0.activities
-
+               
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                 this.resetDiasFestivos()
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -1535,11 +1557,11 @@ export default {
             this.proyecto0.idEstado = 2
             this.proyecto0.actividad = null
 
-            //Actividades de los proyectos
-            tipoActividadService.retrieveActivitiesProyecto(4011,true)
-                .then((resultActivities) => {
-                  this.proyecto0.activities = resultActivities.data
-
+            tipoActividadService.retrieveActivities(true)
+             .then((resultActivities) => {
+              this.proyecto0.activities = resultActivities.data
+            
+             
                   //Calendario en base a la oficina del usuario
                   calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, today.getFullYear())
                       .then((resultCalendario) => {
@@ -1550,11 +1572,14 @@ export default {
                         this.getIASemanaActual()
                         this.getIAsRechazadas()
                       })
-                })
-                console.log(this.proyecto0)
-          });
-    }
+                    })    
+      
+         });
+    },
+
   },
+  
+  
   created() {
 
     this.message = this.$t('lOnlyLoading')

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.Date;
@@ -19,7 +18,8 @@ public interface TiposActividadService {
     CtTiposActividad bajaTipoActividad(Integer idTipoActividad) throws IntranetException;
 
     List<CtTiposActividad> getAllTipoActividad(boolean filterActive);
-    List<CtTiposActividad> getActividad(Integer idProyecto, boolean filterActive);
+    List<CtTiposActividad> getActividad(boolean filterActive);
+    List<CtTiposActividad> getActividadOtrosEstados(boolean filterActive);
 
     CtTiposActividad getTipoActividad(Integer idTipoActividad) throws IntranetException;
 

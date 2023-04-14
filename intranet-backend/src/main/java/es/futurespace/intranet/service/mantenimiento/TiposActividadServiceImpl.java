@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
@@ -95,17 +94,28 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      */
     @Override
     public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) {
-
         return filterActive ? tiposActividadRepository.findTiposActividadActivos() : tiposActividadRepository.findAll();
     }
 
+    /**
+     * Método que obtiene una lista con un tipoActividad de la Base de Datos
+     *
+     * @param filterActive booleano que indica si tiene que filtrar por activos
+     * @return la lista de tipoActividad
+     */
     @Override
-    public List<CtTiposActividad> getActividad(Integer idProyecto,boolean filterActive) {
-        if(idProyecto == 0){
-            return filterActive ? tiposActividadRepository.findTiposActividadActivos() : tiposActividadRepository.findAll();
-        } else {
-            return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectosEstadoPropuesta() : tiposActividadRepository.findAll();
-        }
+    public List<CtTiposActividad> getActividad(boolean filterActive) {
+        return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectos() : tiposActividadRepository.findAll();
+    }
+    /**
+     * Método que obtiene una lista con dos tipoActividad de la Base de Datos
+     *
+     * @param filterActive booleano que indica si tiene que filtrar por activos
+     * @return la lista de tipoActividad
+     */
+    @Override
+    public List<CtTiposActividad> getActividadOtrosEstados(boolean filterActive) {
+        return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectosEstadoPropuesta() : tiposActividadRepository.findAll();
     }
 
     /**

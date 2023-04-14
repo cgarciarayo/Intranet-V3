@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -128,11 +127,28 @@ public class TiposActividadController {
     public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) throws IntranetException {
         return ResponseEntity.ok(tiposActividadService.getAllTipoActividad(filterActive));
     }
+    /**
+     * GET  /tipoActividadProyecto : devuelve un tipoActividad.
+     *
+     * @return el ResponseEntity con estado 200 (OK) si es correcta
+     */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<CtTiposActividad>> getTipoActividad(@PathVariable Integer idProyecto,boolean filterActive){
-        return ResponseEntity.ok(tiposActividadService.getActividad(idProyecto,filterActive));
+    public ResponseEntity<List<CtTiposActividad>> getTipoActividad(boolean filterActive) throws IntranetException{
+        return ResponseEntity.ok(tiposActividadService.getActividad(filterActive));
+    }
+    /**
+     * GET  /tipoActividadProyectoEstado : devuelve dos tipoActividad.
+     *
+     * @return el ResponseEntity con estado 200 (OK) si es correcta
+     */
+
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTOESTADOCONTROLLER_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<CtTiposActividad>> getTipoActividadEstados(boolean filterActive) throws IntranetException{
+        return ResponseEntity.ok(tiposActividadService.getActividadOtrosEstados(filterActive));
     }
 
     /**

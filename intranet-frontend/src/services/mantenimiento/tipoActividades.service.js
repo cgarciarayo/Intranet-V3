@@ -8,7 +8,8 @@ export const tipoActividadService = {
   addActivity,
   deleteActivity,
   updateActivity,
-  activateTipoActividad
+  activateTipoActividad,
+  retrieveActivitiesProyectoEstado
 }
 
 // executes the request to get all activities
@@ -23,12 +24,24 @@ function retrieveActivities (filterActive) {
     }
   })
 }
-// executes the request to get all activities
-function retrieveActivitiesProyecto (idProyecto,filterActive) {
+// executes the request to get one activities
+function retrieveActivitiesProyecto (filterActive) {
   return AXIOS({
     method: 'get',
     url: '/api/tipoActividadProyecto',
-    params: {idProyecto: idProyecto, filterActive: filterActive },
+    params: {filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+// executes the request to get two activities
+function retrieveActivitiesProyectoEstado (filterActive) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/tipoActividadProyectoEstado',
+    params: {filterActive: filterActive },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
