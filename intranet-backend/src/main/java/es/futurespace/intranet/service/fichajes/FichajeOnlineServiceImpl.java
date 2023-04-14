@@ -106,8 +106,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             AcFichajes lastAcFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                     idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
             if (lastAcFichaje == null) {
-                acFichajesRepository.save(acFichajes);
-                return acFichajes;
+                return acFichajesRepository.save(acFichajes);
             }
             //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
             //2 conexiones consecutivas
@@ -130,7 +129,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
 
             } else {
-                acFichajesRepository.save(acFichajes);
+                acFichajes = acFichajesRepository.save(acFichajes);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, idCiaEmpleado, e.getClass().getSimpleName(), e.getMessage());

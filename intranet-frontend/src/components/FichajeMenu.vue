@@ -219,10 +219,16 @@ export default {
     getHoraFichaje(){
       fichajesOnlineService.lastConnection()
           .then((response) => {
-            if (response.data != null){
-              this.horaConexion = new Date(response.data)
-            }else{
-              this.horaConexion = null
+            if (response.data != null) {
+              const horaConexion = new Date(response.data)
+              fichajesOnlineService.getDatabaseCurrentTimestamp()
+                  .then((response) => {
+                    if (response.data != null) {
+                      const diferenciaHoraria = Math.abs(new Date() - new Date(response.data)) / 36e5
+                      horaConexion.setHours(horaConexion.getHours() + diferenciaHoraria)
+                      this.horaConexion = horaConexion
+                    }
+                  })
             }
           })
           .catch((error) => {
