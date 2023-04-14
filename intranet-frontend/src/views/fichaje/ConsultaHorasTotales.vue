@@ -190,8 +190,7 @@ export default {
               this.empleadosFichajesMap = []
               
               this.empleadosFichajesMap = response.data
-              console.log(this.empleadosFichajesMap[0].tiempoDia[0].fechaJornada)
-              console.log(new Date(this.empleadosFichajesMap[0].tiempoDia[0].fechaJornada).toLocaleDateString())
+              
               if (this.selectedIds.length === 0)
                 this.selectedIds = this.empleadosFichajesMap.map(x => {
                   return x.idCiaEmpleado
