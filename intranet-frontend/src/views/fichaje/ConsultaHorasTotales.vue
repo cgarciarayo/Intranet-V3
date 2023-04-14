@@ -187,8 +187,10 @@ export default {
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = []
-
+              
               this.empleadosFichajesMap = response.data
+              console.log(this.empleadosFichajesMap[0].tiempoDia[0].fechaJornada)
+              console.log(new Date(this.empleadosFichajesMap[0].tiempoDia[0].fechaJornada).toLocaleDateString())
               if (this.selectedIds.length === 0)
                 this.selectedIds = this.empleadosFichajesMap.map(x => {
                   return x.idCiaEmpleado
@@ -324,7 +326,7 @@ export default {
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
           text: x.first,
-          value: x.first + 1
+          value: x.first
         }
         header.push(o)
       })

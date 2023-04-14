@@ -130,25 +130,28 @@ public class FichajesCron {
                     , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                     , empleado.getIdCiaEmpleado());
 
-            AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
-            horasTotales.setFechaJornada(java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant()));
-            horasTotales.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            if(empleado.getIdCiaEmpleado()==9207) {
+                AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
+                horasTotales.setFechaJornada(java.util.Date.from(fechaPuntero.plusHours(3).atZone(ZoneId.systemDefault()).toInstant()));
+                horasTotales.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-            if (listaFichajes.isEmpty()) {
-                if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
-                    horasTotales.setEstado(ESTADO_VALIDACION);
-                    horasTotales.setTiempoTotal(86399); // 23:59:59
+                if (listaFichajes.isEmpty()) {
+                    if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
+                        horasTotales.setEstado(ESTADO_VALIDACION);
+                        horasTotales.setTiempoTotal(86399); // 23:59:59
+                    } else {
+                        horasTotales.setEstado(ESTADO_VALIDACION2);
+                        horasTotales.setTiempoTotal(0); // 23:59:59
+                    }
                 } else {
-                    horasTotales.setEstado(ESTADO_VALIDACION2);
-                    horasTotales.setTiempoTotal(0); // 23:59:59
+                    acHorasTotalesRepository.delete(horasTotales);
+                    Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+                    horasTotales.setEstado(estadoHoras.getFirst());
+                    horasTotales.setTiempoTotal(estadoHoras.getSecond());
                 }
-            } else {
-                acHorasTotalesRepository.delete(horasTotales);
-                Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
-                horasTotales.setEstado(estadoHoras.getFirst());
-                horasTotales.setTiempoTotal(estadoHoras.getSecond());
+
+                acHorasTotalesRepository.save(horasTotales);
             }
-            acHorasTotalesRepository.save(horasTotales);
         }
     }
 
