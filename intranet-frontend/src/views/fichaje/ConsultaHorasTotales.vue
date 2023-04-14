@@ -188,8 +188,9 @@ export default {
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = []
-
+              
               this.empleadosFichajesMap = response.data
+              
               if (this.selectedIds.length === 0)
                 this.selectedIds = this.empleadosFichajesMap.map(x => {
                   return x.idCiaEmpleado

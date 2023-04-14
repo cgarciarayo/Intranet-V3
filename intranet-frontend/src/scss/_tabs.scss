@@ -22,7 +22,11 @@
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+    //font-weight: normal;
     color: #C4C4C4
+  }
+  .tab-item.active{
+    font-weight: bold !important;
   }
 
   .theme--light #consultas-fichajes .v-tabs-items .v-tabs .v-tab {

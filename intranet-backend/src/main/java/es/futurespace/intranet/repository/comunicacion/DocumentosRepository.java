@@ -26,7 +26,7 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos, Intege
     List<CmDocumentos> getAllDocumentsHome(@Param("idOficina") Integer idOficina);
 
     // Obtiene la url de un documento por oficina y nombre de documento
-    @Query(value = "SELECT d.url FROM CmDocumentos d WHERE (d.idOficina = :idOficina AND d.nombre LIKE(:nombre)) ORDER BY d.fechaPublicacion DESC")
+    @Query(value = "SELECT d.url FROM CmDocumentos d WHERE (d.idOficina = :idOficina AND d.nombre LIKE(:nombre))")
     List<String> getUrlByNameAndIdOficina(@Param("idOficina") Integer idOficina, @Param("nombre") String nombre);
 
     @Modifying

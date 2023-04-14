@@ -1,6 +1,6 @@
 <template>
   <div class="mb-16">
-    <!-- <dialog-avisos
+    <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
         :title="titleAviso"
@@ -12,7 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
-    </dialog-avisos> -->
+    </dialog-avisos>
     <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row class="px-12" no-gutters>
@@ -25,7 +25,7 @@
                 :value="progressValue"
                 style="margin: 0 auto"
             >
-              {{progressValue}}%
+              {{ progressValue }}%
             </v-progress-circular>
           </v-row>
 
@@ -42,13 +42,13 @@
       <v-row id="rentabilidad-estados" class="px-12">
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
-              type="number"
               class="boldCell"
               v-model="estadoRentabilidad.valorOferta"
               outlined
               :label="$t('lOfferValue')"
               append-icon="mdi-currency-eur"
-              @input="updateDistribucion(), updateTotals() "
+              @focus="estadoRentabilidad.valorOferta=stringToNumber(estadoRentabilidad.valorOferta)"
+              @blur="estadoRentabilidad.valorOferta=numberToString(estadoRentabilidad.valorOferta), updateDistribucion(), updateTotals()"
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
@@ -103,7 +103,7 @@
             <tr v-for="(item, idx) in items" :key="idx">
               <td v-for="(header, key) in headers" :key="key">
                 <v-text-field
-                    :type="getInputType(header)"
+
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
                     :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
@@ -113,7 +113,8 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    @change="item[header.value].cellValue=roundDecimals(item[header.value].cellValue), updateTable(item, header)"
+                    @focus="item[header.value].cellValue=stringToNumber(item[header.value].cellValue)"
+                    @blur="item[header.value].cellValue=numberToString(roundDecimals(item[header.value].cellValue)),updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -130,22 +131,36 @@
 // import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
+import numberHandlers from "@/mixins/numberHandlers";
 // import {empleadosService} from "@/services/mantenimiento/empleados.service";
-// import dialogAvisos from "@/components/Avisos/Dialog"
+import dialogAvisos from "@/components/Avisos/Dialog"
 
 export default {
   name: 'RentabilidadTab',
   components: {
-    // dialogAvisos
+    dialogAvisos
   },
+  mixins:[numberHandlers],
   props: {
     proyecto: Object
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       tiposRentabilidad: [],
       estadoRentabilidad: null,
       ejecuciones: null,
+
       headersEjecucion: [],
       itemsEjecucion: [],
       progressValue: 0,
@@ -157,38 +172,50 @@ export default {
       return this.$vuetify.theme.dark
     },
     isAvanceOver100() {
-      return this.itemsEjecucion[0].total.cellValue !== 100
+      //return this.itemsEjecucion[0].total.cellValue !== 100
+      return false
     },
     actualFinalStatus() {
-      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.2))
+      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.2))
         return 'dangerColor'
-      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial*0.1))
+      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.1))
         return 'warnColor'
-      else 
+      else
         return 'successColor'
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getSuffix(item, header) {
       if (header.value !== "name" && item[header.value].cellValue !== '' &&
-         (item.name.cellValue === 'Distribución de ingresos' ||
-          item.name.cellValue === 'Otros costes' ||
-          item.name.cellValue === 'Coste total' ||
-          item.name.cellValue === 'Margen bruto')
+          (item.name.cellValue === 'Distribución de ingresos' ||
+              item.name.cellValue === 'Otros costes' ||
+              item.name.cellValue === 'Coste total' ||
+              item.name.cellValue === 'Margen bruto')
       )
         return "€"
-      else if (header.value !== "name" && item[header.value].cellValue !== '' && 
+      else if (header.value !== "name" && item[header.value].cellValue !== '' &&
           (item.name.cellValue === '% Rentabilidad' ||
-           item.name.cellValue === 'Grado de avance')
+              item.name.cellValue === 'Grado de avance')
       )
         return "%"
-      else 
+      else
         return null
     },
     roundDecimals(number) {
-      if (number % 1 !== 0)
-        return parseFloat(number).toFixed(2)
-      else return number  
+      if (!isNaN(number) && number % 1 !== 0) {
+        number = number.toFixed(2)
+      }
+        return number
     },
     /**
      * Maps
@@ -232,7 +259,7 @@ export default {
             if (row.name.cellValue === cell.descripcion) {
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: cell.valor ? this.roundDecimals(+cell.valor) : '',
+                cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
                 id: +cell.idEjecucion,
                 isEditable: cell.editable
               }
@@ -271,7 +298,7 @@ export default {
     updateTable(item, header) {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
-          if (cell.idEjecucion === item[header.value].id && cell.editable) cell.valor = item[header.value].cellValue
+          if (cell.idEjecucion === item[header.value].id && cell.editable) cell.valor = this.numberToString(item[header.value].cellValue)
         }
       }
       // actualización de los valores computados tras cambio
@@ -286,7 +313,7 @@ export default {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
           const date = new Date(month);
-          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = (this.estadoRentabilidad.valorOferta * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100
+          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadoRentabilidad.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
         }
       }
     },
@@ -294,9 +321,13 @@ export default {
       if (this.itemsEjecucion.length > 0) {
         let totalSum = 0
         for (let item of this.itemsEjecucion) {
-          if (item.idRow >= 3 && item.idRow <= 11) totalSum += +item[header.value].cellValue
+          if (item.idRow >= 3 && item.idRow <= 11) {
+            let value = this.stringToNumber(item[header.value].cellValue)
+            totalSum += +value
+          }
         }
-        this.itemsEjecucion[11][header.value].cellValue = totalSum
+        this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(+totalSum)
+        this.itemsEjecucion[11][header.value].cellValue = this.numberToString(this.itemsEjecucion[11][header.value].cellValue)
       }
     },
     updateCostes(header) {
@@ -311,13 +342,30 @@ export default {
           let totalSum = 0
           for (let prop in item) {
             if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
-              totalSum += +item[prop].cellValue
+              let value = this.stringToNumber(item[prop].cellValue)
+              totalSum += +value
             }
           }
-          this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = totalSum
+          this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum))
         }
       }
-    }
+    },
+    saveEjecuciones() {
+      let rentabilidadProyectoDTO = {
+        estadoRentabilidad: this.estadoRentabilidad,
+        ejecuciones: this.ejecuciones
+      }
+      rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
+      console.log(rentabilidadProyectoDTO)
+      consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
+          .then((data)=>{
+            console.log(data)
+          })
+          .catch((error) =>{
+            console.log(error)
+          })
+
+    },
   },
   mounted() {
     this.loading = true;
@@ -334,7 +382,7 @@ export default {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
 
-                this.estadoRentabilidad.valorOferta = this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
+                this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
                 this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
                 this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
                 this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)

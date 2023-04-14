@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.ia.ImputacionHorasDTO;
+import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoEstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoRentabilidadDTO;
@@ -100,9 +101,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto) {
+    public ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto) throws IntranetException {
         // obtener los datos de rentabilidad y ejecuciones
-        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+        //RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+        EstadoRentabilidadDTO estadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
         // obtener las ejecuciones y transformarlas en DTOs
         Map<Date, List<ProyectoEjecucionDTO>> ejecucionesDTO = ejecuciones.stream()
@@ -123,17 +125,17 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         ProyectoEstadoRentabilidadDTO estadoRentabilidadDTO = new ProyectoEstadoRentabilidadDTO();
         if (estadosRentabilidad.getRentabilidadInicial() != null) {
-            estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial().doubleValue());
+            estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial());
         }
         if (estadosRentabilidad.getRentabilidadMinimaObjetivo() != null) {
-            estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
+            estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo());
         }
         if (estadosRentabilidad.getValorOferta() != null) {
-            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
-            //estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().setScale(2, RoundingMode.HALF_UP).doubleValue());
+            //estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
+            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta());
         }
         if (estadosRentabilidad.getRentabilidadActualFinal() != null) {
-            estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
+            estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal());
         }
 
         ProyectoRentabilidadDTO rentabilidad = new ProyectoRentabilidadDTO();
@@ -173,8 +175,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             }
 
                             DecimalFormat df = new DecimalFormat("0.00");
-                            ejecucion.setValor(Double.valueOf(df.format(ej.getValor())));
-                            //ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                            //ejecucion.setValor(Double.valueOf(df.format(ej.getValor())));
+                            ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                             return ejecucion;
                         })
                         .collect(Collectors.toList())
@@ -594,7 +596,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .sum();
         double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
         estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
-        //estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta).setScale(2));
+
+        //Llamar método que haga comprobación
+
+        //estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta).setScale(2,RoundingMode.HALF_UP));
 
         return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
     }

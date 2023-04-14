@@ -37,6 +37,13 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             nativeQuery = true)
     Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "((p.fechaGarantia >= current_date ) OR " +
+            "(p.fechaGarantia is null and p.fechaFin>= current_date))",
+            nativeQuery = true)
+    List<PrProyectos> findActiveProjectsByEmployee( @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
     @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
             "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
             "CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%",
