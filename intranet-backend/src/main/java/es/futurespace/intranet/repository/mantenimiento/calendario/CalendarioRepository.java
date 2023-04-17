@@ -62,6 +62,12 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     CaCalendarios findCalendarByOfficeAndDate(@Param("idOficina") Integer idOficina,
                                               @Param("fechaCalendario") Date fechaCalendario);
 
+
+    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
+            "ca.fechaCalendario =:fechaCalendario")
+    List<CaCalendarios> findCalendarListByOfficeAndDate(@Param("idOficina") Integer idOficina,
+                                              @Param("fechaCalendario") Date fechaCalendario);
+
     List<CaCalendarios> findCaCalendariosByFechaCalendarioAndIdTipoJornada(
             @Param("fechaCalendario") Date fechaCalendario,
             @Param("idTipoJornada") Integer idTipoJornada

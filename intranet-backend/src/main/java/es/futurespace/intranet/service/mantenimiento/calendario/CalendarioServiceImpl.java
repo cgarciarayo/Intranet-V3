@@ -268,32 +268,9 @@ public class CalendarioServiceImpl implements CalendarioService {
                     calendarioItem.getTipoJornada().getNombre()
             );
 
-            // Inicializamos objetos auxilires
-            /*calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
+            calendariosOld = calendarioRepository.findCalendarListByOfficeAndDate(
                     calendarioItem.getTipoJornada().getIdOficina(),
                     calendarioItem.getFechaCalendario());
-
-             */
-            //Aqui entra en caso festivo y future
-            if(tipoJornada == null){
-               /* calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
-                        calendarioItem.getTipoJornada().getIdOficina(),
-                        calendarioItem.getFechaCalendario());
-
-                */
-                calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoDia(
-                        calendarioItem.getFechaCalendario(),
-                        calendarioItem.getIdTipoDia()
-                );
-
-
-            }else{
-                calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoJornada(
-                        calendarioItem.getFechaCalendario(),
-                        tipoJornada.getIdTipoJornada()
-                );
-
-            }
 
             if(!calendariosOld.isEmpty()){
                 calendarioOld = calendariosOld.get(0);
@@ -331,6 +308,12 @@ public class CalendarioServiceImpl implements CalendarioService {
                 if(calendariosVacacionesOld.getFechaCaducidad() == null){
                     calendariosVacacionesOld.setFechaCaducidad(calendarioItem.getFechaCalendario());
                 }
+                tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
+                        calendarioItem.getTipoJornada().getIdOficina(),
+                        calendarioItem.getTipoJornada().getPeriodoAplicacion(),
+                        Constants.NOMBRE_JORNADA_NORMAL);
+                calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
+
             }
             calendarioAux.setFechaCalendario(calendarioItem.getFechaCalendario());
             if(tipoJornada != null){
