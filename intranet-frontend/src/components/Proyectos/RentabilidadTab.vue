@@ -177,7 +177,7 @@ export default {
       dialogLoadSpinner: false,
 
 
-      estadosRentabilidadInit:{
+      estadosRentabilidadInit: {
         valorOferta: 0,
         rentabilidadInicial: 0,
         rentabilidadMinimaObjetivo: 0,
@@ -202,6 +202,14 @@ export default {
       else
         return 'successColor'
     },
+  },
+  watch: {
+    estadosRentabilidadInit: {
+      handler(val) {
+        Object.assign(this.estadoRentabilidad, val)
+      },
+      deep: true
+    }
   },
   methods: {
     activarSpinner() {
@@ -402,10 +410,10 @@ export default {
     },
     saveEjecuciones() {
       let rentabilidadProyectoDTO = {}
-      if(this.estadoRentabilidad !== null){
+      if (this.estadoRentabilidad !== null) {
         rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadoRentabilidad
         rentabilidadProyectoDTO['ejecuciones'] = this.ejecuciones
-      }else{
+      } else {
         rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadosRentabilidadInit
         rentabilidadProyectoDTO['ejecuciones'] = null
       }
@@ -439,7 +447,7 @@ export default {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
 
-                if(this.estadoRentabilidad !== null){
+                if (this.estadoRentabilidad !== null) {
                   this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
                   this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
                   this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
