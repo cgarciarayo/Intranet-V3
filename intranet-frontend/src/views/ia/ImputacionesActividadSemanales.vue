@@ -247,7 +247,8 @@ export default {
                 let resultado = false
                 this.rows.forEach(row => {
                   if (row.actividad === null) {
-                    this.alertSaveIA = this.truerow = true
+                    this.gestionAvisos('error', 'Error', 'No se pueden guardar filas sin actividades seleccionadas', false, false)
+                    this.alertSaveIA = true
                   }
                 })
                 if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
