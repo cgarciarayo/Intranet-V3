@@ -988,6 +988,8 @@ export default {
                   this.saveButton = true
                   console.log('antes',this.rows)
                   this.rows.push(this.proyecto0)
+                  this.saveIA()
+                  console.log('saved')
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
                 }
