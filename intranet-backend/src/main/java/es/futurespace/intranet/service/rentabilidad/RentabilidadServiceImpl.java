@@ -245,6 +245,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO calcularRentabilidad(Integer idProyecto) throws IntranetException {
+
+        if(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto) == null){
+            throw new IntranetException(ErroresEnum.RENTABILITY_OFFER_VALUE_DOESNOT_EXIST);
+        }
         ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
         // inicializar matriz si fuera necesario
         generarEjecucionesVacias(idProyecto);

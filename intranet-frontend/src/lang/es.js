@@ -1468,6 +1468,11 @@ const messages = {
     e1919: 'La provincia de la compañía es nula',
 
 
+    // ====== Rentabilidad  ======
+
+    e1927: 'El proyecto no tiene valor de oferta',
+
+
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',
     e8001: 'Ha habido un problema con el tamaño del fichero.',

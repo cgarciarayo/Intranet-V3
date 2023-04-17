@@ -1692,6 +1692,7 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     proveProgressDegree(progressDegree) {
+      console.log('ha entrado aqui', progressDegree)
       return progressDegree === 100;
     },
     deshabilitarPaginacion(pageCount) {
@@ -2510,16 +2511,23 @@ export default {
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
 
+            //Guardado de los grados de ejecución
+            console.log('ha entrado al guardado')
+            this.dialogLoadSpinner = false
+            this.$refs.rentabilidad.saveEjecuciones()
+
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+
+            /*
             if (!this.proveProgressDegree(this.$refs.rentabilidad.progressValue)) {
               this.dialogLoadSpinner = false
               this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
             } else {
-              //Guardado de los grados de ejecución
-              this.dialogLoadSpinner = false
-              this.$refs.rentabilidad.saveEjecuciones()
+
             }
+
+             */
           }
         }
 
