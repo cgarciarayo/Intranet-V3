@@ -214,7 +214,8 @@ function getSelectorProjects(params){
             sort:params.pageOptions.sorting,
             userTextFilter: params.userTextFilter,
             activos: params.filterActive,
-            originView: params.originView
+            originView: params.originView,
+            idCiaEmpleado: params.idCiaEmpleadoSeleccionado,
         },
         headers: {
             'Content-Type': 'application/json',

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="consulta-horas-totales">
     <load-spinner
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"
@@ -37,6 +37,7 @@
                   centered
                   background-color="background1"
                   active-class="active-tab">
+                  
             <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
               {{ emp.idCiaEmpleado }} - {{ emp.nombreCompleto }}
               <!--botón para eliminar el empleado de la selección-->
@@ -187,8 +188,9 @@ export default {
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = []
-
+              
               this.empleadosFichajesMap = response.data
+              
               if (this.selectedIds.length === 0)
                 this.selectedIds = this.empleadosFichajesMap.map(x => {
                   return x.idCiaEmpleado

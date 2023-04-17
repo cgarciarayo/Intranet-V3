@@ -1,8 +1,16 @@
 // Estilos para la tab de rentabilidad
-#rentabilidad-estados input {
-    margin-top: 0 !important;
-    text-align: right;
-    padding-right: 5px;
+#rentabilidad-estados {
+    input {
+        margin-top: 0 !important;
+        text-align: right;
+        padding-right: 5px;
+    }    
+    .v-input__icon i {
+        margin-top: 3px;
+        margin-left: -20px;
+        font-size: 16px;
+        color: rgba(0, 0, 0, 0.87)
+    }
 }
 
 #rentabilidad-tabla-ejecucion .header-description > span {
@@ -12,19 +20,30 @@
     font-weight: 600 !important;
 }
 .oversize input  {
-    font-size: 1.6em !important;
+    font-size: 1.3em !important;
 }
-.dangerColor .v-text-field__slot input{
+
+.dangerColor .v-text-field__slot input,
+.dangerColor .v-input__icon i {
     color: #ff291a !important;
+    margin-top: 4px !important;
+    font-size: 22px !important;
 }
 
-.warnColor .v-text-field__slot input {
+.warnColor .v-text-field__slot input,
+.warnColor .v-input__icon i {
     color: #e8890c !important;
+    margin-top: 4px !important;
+    font-size: 22px !important;
 }
 
-.successColor .v-text-field__slot input {
+.successColor .v-text-field__slot input,
+.successColor .v-input__icon i {
     color: #4CAF50 !important;
+    margin-top: 4px !important;
+    font-size: 22px !important;
 }
+
 
 #rentabilidad-tabla-ejecucion th span {
     font-size: 16px !important;
@@ -54,8 +73,8 @@
 #rentabilidad-tab input[type=number]::-webkit-outer-spin-button {
     -webkit-appearance: none;
 }
-#rentabilidad-tabla-ejecucion tr:first-of-type .danger .v-text-field__slot input {
-    color: #A4151E;
+#rentabilidad-tabla-ejecucion tr:first-of-type td:last-of-type .danger .v-text-field__slot input {
+    color: #ff291a;
 }
 
 .theme--light #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),

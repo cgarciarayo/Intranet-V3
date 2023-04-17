@@ -101,24 +101,10 @@
                   <v-text-field
                       class="text-field-class"
                       :disabled="selectedYear <= new Date().getFullYear()"
-                      v-model.number="horasJornadaIntensiva.currentValue"
+                      v-model.number="horasJornadaEspecial.currentValue"
                       :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
                       type="number"
-                      :label="$t('lWorkingScheduleIntensive')"
-                      :placeholder="$t('lHours')"
-                      outlined
-                      required
-                      prepend-inner-icon="mdi-clock"
-                  ></v-text-field>
-                </v-col>
-                <v-col>
-                  <v-text-field
-                      class="text-field-class"
-                      :disabled="selectedYear <= new Date().getFullYear()"
-                      v-model.number="horasJornadaReducida.currentValue"
-                      :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
-                      type="number"
-                      :label="$t('lWorkingScheduleReduced')"
+                      :label="this.$t('lWorkingScheduleSpecial')"
                       :placeholder="$t('lHours')"
                       outlined
                       required
@@ -253,8 +239,7 @@ import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import calendario from "@/components/Calendario/Calendar"
 
-const JORNADA_INTENSIVA = "Jornada Intensiva"
-const JORNADA_REDUCIDA = "Jornada Reducida"
+const JORNADA_ESPECIAL = "Jornada Especial"
 const JORNADA_NORMAL = "Jornada Normal"
 const DIA_FUTURE = "Días Future"
 const DIA_FESTIVO = "Día Festivo"
@@ -293,11 +278,7 @@ export default {
         currentValue: null,
         defaultValue: null,
       },
-      horasJornadaReducida: {
-        currentValue: null,
-        defaultValue: null,
-      },
-      horasJornadaIntensiva: {
+      horasJornadaEspecial: {
         currentValue: null,
         defaultValue: null,
       },
@@ -345,14 +326,9 @@ export default {
           color: "#546E7A"
         },
         jornadaIntensiva: {
-          idNombre: JORNADA_INTENSIVA,
-          nombre: this.$t('lWorkingScheduleIntensive'),
+          idNombre: JORNADA_ESPECIAL,
+          nombre: this.$t('lWorkingScheduleSpecial'),
           color: "#2ECC71"
-        },
-        jornadaReducida: {
-          idNombre: JORNADA_REDUCIDA,
-          nombre: this.$t('lWorkingScheduleReduced'),
-          color: "#F4D03F"
         },
       }
     }
@@ -401,17 +377,14 @@ export default {
     fetchWorkdayHours(idOffice, year) {
       calendarioService.getWorkdayHoursByIdOfficeAndYear(idOffice, year)
           .then((response) => {
-            let jornadaReducida = response.data.find(item => item.nombre === JORNADA_REDUCIDA)
-            let jornadaIntensiva = response.data.find(item => item.nombre === JORNADA_INTENSIVA)
+            let jornadaIntensiva = response.data.find(item => item.nombre === JORNADA_ESPECIAL)
             let jornadaNormal = response.data.find(item => item.nombre === JORNADA_NORMAL)
 
             this.horasJornadaNormal.currentValue = jornadaNormal ? jornadaNormal.horas : null
-            this.horasJornadaReducida.currentValue = jornadaReducida ? jornadaReducida.horas : null
-            this.horasJornadaIntensiva.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : null
+            this.horasJornadaEspecial.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : null
 
             this.horasJornadaNormal.defaultValue = this.horasJornadaNormal.currentValue
-            this.horasJornadaReducida.defaultValue = this.horasJornadaReducida.currentValue
-            this.horasJornadaIntensiva.defaultValue = this.horasJornadaIntensiva.currentValue
+            this.horasJornadaEspecial.defaultValue = this.horasJornadaEspecial.currentValue
 
             this.$refs.form.resetValidation()
           })
@@ -469,7 +442,7 @@ export default {
       let selectedItem = {
         idCalendario: null,
         fechaCalendario: fechaPuntero,
-        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_REDUCIDA || this.selectedTypeOfDay.currentValue === JORNADA_INTENSIVA ?
+        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_ESPECIAL ?
             {
               periodoAplicacion: this.selectedYear,
               idOficina: this.selectedOffice.id,
@@ -535,7 +508,7 @@ export default {
                 if (!this.$refs.formDaySelector.validate() || /*this.selectedCalendarItemsList.length === 0
                     ||*/ !this.$refs.form.validate()) return
 
-                if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+                if ( this.horasJornadaEspecial.defaultValue === null
                     || this.horasJornadaNormal.defaultValue === null) {
                   this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
                   return
@@ -556,7 +529,7 @@ export default {
         if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
             || !this.$refs.form.validate()) return
 
-        if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+        if (this.horasJornadaEspecial.defaultValue === null
             || this.horasJornadaNormal.defaultValue === null) {
           this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
           return
@@ -591,14 +564,9 @@ export default {
           jornada.horas = this.horasJornadaNormal.currentValue
           tiposJornadasList.push(Object.assign({}, jornada))
         }
-        if (this.horasJornadaIntensiva.currentValue !== this.horasJornadaIntensiva.defaultValue) {
-          jornada.nombre = JORNADA_INTENSIVA
-          jornada.horas = this.horasJornadaIntensiva.currentValue
-          tiposJornadasList.push(Object.assign({}, jornada))
-        }
-        if (this.horasJornadaReducida.currentValue !== this.horasJornadaReducida.defaultValue) {
-          jornada.nombre = JORNADA_REDUCIDA
-          jornada.horas = this.horasJornadaReducida.currentValue
+        if (this.horasJornadaEspecial.currentValue !== this.horasJornadaEspecial.defaultValue) {
+          jornada.nombre = JORNADA_ESPECIAL
+          jornada.horas = this.horasJornadaEspecial.currentValue
           tiposJornadasList.push(Object.assign({}, jornada))
         }
       }
@@ -618,8 +586,7 @@ export default {
     },
     cancelForm() {
       this.horasJornadaNormal.currentValue = this.horasJornadaNormal.defaultValue
-      this.horasJornadaIntensiva.currentValue = this.horasJornadaIntensiva.defaultValue
-      this.horasJornadaReducida.currentValue = this.horasJornadaReducida.defaultValue
+      this.horasJornadaEspecial.currentValue = this.horasJornadaEspecial.defaultValue
       this.diasVacaciones.currentValue = this.diasVacaciones.defaultValue
 
       this.$refs.form.resetValidation()
@@ -637,17 +604,14 @@ export default {
             this.diasVacaciones.currentValue = response.data.datosVacaciones.diasVacaciones
             this.diasVacaciones.defaultValue = response.data.datosVacaciones.diasVacaciones
 
-            let jornadaReducida = response.data.tiposJornadasList.find(item => item.nombre === JORNADA_REDUCIDA)
-            let jornadaIntensiva = response.data.tiposJornadasList.find(item => item.nombre === JORNADA_INTENSIVA)
+            let jornadaIntensiva = response.data.tiposJornadasList.find(item => item.nombre === JORNADA_ESPECIAL)
             let jornadaNormal = response.data.tiposJornadasList.find(item => item.nombre === JORNADA_NORMAL)
 
             this.horasJornadaNormal.currentValue = jornadaNormal ? jornadaNormal.horas : this.horasJornadaNormal.defaultValue
-            this.horasJornadaReducida.currentValue = jornadaReducida ? jornadaReducida.horas : this.horasJornadaReducida.defaultValue
-            this.horasJornadaIntensiva.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : this.horasJornadaIntensiva.defaultValue
+            this.horasJornadaEspecial.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : this.horasJornadaEspecial.defaultValue
 
             this.horasJornadaNormal.defaultValue = this.horasJornadaNormal.currentValue
-            this.horasJornadaReducida.defaultValue = this.horasJornadaReducida.currentValue
-            this.horasJornadaIntensiva.defaultValue = this.horasJornadaIntensiva.currentValue
+            this.horasJornadaEspecial.defaultValue = this.horasJornadaEspecial.currentValue
 
             this.$refs.formVacationsDays.resetValidation();
             this.$refs.form.resetValidation();
@@ -662,17 +626,14 @@ export default {
     saveWorkdayHours(tiposJornadasList) {
       calendarioService.updateWorkdayTypesHours(tiposJornadasList)
           .then((response) => {
-            let jornadaReducida = response.data.find(item => item.nombre === JORNADA_REDUCIDA)
-            let jornadaIntensiva = response.data.find(item => item.nombre === JORNADA_INTENSIVA)
+            let jornadaIntensiva = response.data.find(item => item.nombre === JORNADA_ESPECIAL)
             let jornadaNormal = response.data.find(item => item.nombre === JORNADA_NORMAL)
 
             this.horasJornadaNormal.currentValue = jornadaNormal ? jornadaNormal.horas : this.horasJornadaNormal.currentValue
-            this.horasJornadaReducida.currentValue = jornadaReducida ? jornadaReducida.horas : this.horasJornadaReducida.currentValue
-            this.horasJornadaIntensiva.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : this.horasJornadaIntensiva.currentValue
+            this.horasJornadaEspecial.currentValue = jornadaIntensiva ? jornadaIntensiva.horas : this.horasJornadaEspecial.currentValue
 
             this.horasJornadaNormal.defaultValue = this.horasJornadaNormal.currentValue
-            this.horasJornadaReducida.defaultValue = this.horasJornadaReducida.currentValue
-            this.horasJornadaIntensiva.defaultValue = this.horasJornadaIntensiva.currentValue
+            this.horasJornadaEspecial.defaultValue = this.horasJornadaEspecial.currentValue
 
             this.$refs.form.resetValidation();
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -758,8 +719,7 @@ export default {
     // },
     isWorkdayHoursModified() {
       return this.horasJornadaNormal.currentValue !== this.horasJornadaNormal.defaultValue
-          || this.horasJornadaIntensiva.currentValue !== this.horasJornadaIntensiva.defaultValue
-          || this.horasJornadaReducida.currentValue !== this.horasJornadaReducida.defaultValue
+          || this.horasJornadaEspecial.currentValue !== this.horasJornadaEspecial.defaultValue
     },
     isVacationDaysModified() {
       return this.diasVacaciones.currentValue !== this.diasVacaciones.defaultValue
@@ -781,10 +741,7 @@ export default {
 
       if (calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
-          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = '#efe6ff'
-          }
-          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+          if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
             element.parentElement.style.backgroundColor = '#E6FBFE'
 
           }
@@ -819,10 +776,7 @@ export default {
         element.parentElement.className = 'day disabled'
         if (calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
-            if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#efe6ff'
-            }
-            if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+            if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
               element.parentElement.style.backgroundColor = '#E6FBFE'
             }
           } else {
@@ -857,10 +811,7 @@ export default {
 
       if (calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
-          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = '#150038'
-          }
-          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+          if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
             element.parentElement.style.backgroundColor = '#123142'
           }
         } else {
@@ -894,10 +845,7 @@ export default {
         element.parentElement.className = 'day disabled'
         if (calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
-            if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#150038'
-            }
-            if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+            if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
               element.parentElement.style.backgroundColor = '#123142'
             }
           } else {

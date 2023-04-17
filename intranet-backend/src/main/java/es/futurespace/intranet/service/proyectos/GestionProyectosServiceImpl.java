@@ -89,6 +89,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String SEMANAL_IA = "semanalIA";
     private static final String CONSULTA_VACACIONES = "consultaVacaciones";
     private static final String CONSULTA_RENTABILIDAD = "consultaRentabilidad";
+
+    private static final String SOLICITUD_SOBREESFUERZO = "solicitudSobreesfuerzo";
+
     private static final String CONSULTA_IAS= "consultaIAs";
 
     /**
@@ -1084,7 +1087,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return
      */
     @Override
-    public Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView) throws IntranetException {
+    public Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView, Integer idCiaEmpleadoSeleccionado) throws IntranetException {
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         Page<PrProyectos> projects = null;
         List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
@@ -1162,7 +1165,22 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     }
                 }
 
-            } else {
+            } else if(originView.equals(SOLICITUD_SOBREESFUERZO) && idCiaEmpleadoSeleccionado != null){
+                if (Boolean.TRUE.equals(activos)) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsByEmployeeByText(page, idCiaEmpleadoSeleccionado, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsByEmployee(page, idCiaEmpleadoSeleccionado);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsByEmployeeByText(page, idCiaEmpleadoSeleccionado, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findAllProjectsByEmployee(page, idCiaEmpleadoSeleccionado);
+                    }
+                }
+            }
+            else {
                 //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
                 if (Boolean.TRUE.equals(activos)) {
                     if (!userTextFilter.isEmpty()) {

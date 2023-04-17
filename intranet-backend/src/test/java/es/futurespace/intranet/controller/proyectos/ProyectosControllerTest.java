@@ -245,9 +245,9 @@ public class ProyectosControllerTest {
 
         try {
             Mockito.when(gestionProyectosService.getSelectorProjectsPageable(Mockito.any(), Mockito.any(),
-                            Mockito.any(), Mockito.any()))
+                            Mockito.any(), Mockito.any(), Mockito.any()))
                     .thenReturn(selectorProyectosDTOPage);
-            result = proyectosController.getProjectsSelectorPageable(pageable, StringUtils.EMPTY, Boolean.TRUE, StringUtils.EMPTY);
+            result = proyectosController.getProjectsSelectorPageable(pageable, StringUtils.EMPTY, Boolean.TRUE, StringUtils.EMPTY, 0);
         } catch (IntranetException e) {
             Assert.fail();
         }

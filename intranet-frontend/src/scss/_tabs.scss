@@ -10,6 +10,25 @@
   .v-tab:before {
     background-color: transparent !important;
   }
+  .tab-item{ 
+    margin-top: 0 !important;
+    height: 45px;
+    border: 1px solid rgba(0, 0, 0, .4);
+    border-radius: 10px;
+    margin-right: none;
+    margin-left: none; 
+    padding: 5px 10px;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    //font-weight: normal;
+    color: #C4C4C4
+  }
+  .tab-item.active{
+    font-weight: bold !important;
+  }
+
   .theme--light #consultas-fichajes .v-tabs-items .v-tabs .v-tab {
     color:rgba(0, 0, 0, .6) !important;
     max-width: none !important;
@@ -21,6 +40,7 @@
     }
   
   }
+  
   
   #consultas-fichajes .v-tabs-items .v-tabs .v-tabs-bar{
     background-color: transparent !important;
@@ -34,3 +54,21 @@
       color: rgba(0,0,0,.9) !important;
     }
   }
+
+  #consulta-horas-totales  .v-tabs .v-tabs-bar {
+    background-color: transparent !important;
+  }
+  
+  #consulta-horas-totales  .v-tabs .v-tab  {
+    margin-top: 0 !important;
+    border: 2px solid rgba(0, 0, 0, .4) !important;
+    height: 45px !important;
+    border-radius: 14px !important;
+    color: #C4C4C4 !important;
+
+  }
+  #consulta-horas-totales .v-tabs .v-tab.v-tab--active {
+    font-weight: bold;
+  }
+
+  

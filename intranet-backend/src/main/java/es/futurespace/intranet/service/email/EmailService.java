@@ -591,21 +591,26 @@ public class EmailService {
      * @param fechaFin    fecha de fin del período de imputación
      * @throws MessagingException Si falla el envio de correos
      */
-    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,PrProyectos proyecto, List<PrProyectos> proyectosEmpleadoList,
+    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,PrProyectos proyecto,
                                     String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
-        List<String> emailPLs = new ArrayList<>();
-        for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-            if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
-                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                //Que el PL no este ya en el to y que no se añada varias veces el PL
-                if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
-                    emailPLs.add(emailPL);
-                }
+        List<String> emailsCCList = new ArrayList<>();
+
+        String emailCC = "";
+        if(proyecto.getIdProyecto()==0){
+            emailCC = emp.getManager().getEmail();
+        }else{
+            if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+                emailCC = proyecto.getResponsableTecnico().getEmail();
             }
         }
+        //Que el email no este ya en el to y que no se añada varias veces
+        if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
+                emailsCCList.add(emailCC);
+            }
+
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
-        enviarCorreo(to, emailPLs, null, trId,
+        enviarCorreo(to, emailsCCList, null, trId,
                 new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo));
     }
 

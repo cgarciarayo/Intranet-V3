@@ -25,5 +25,5 @@ public interface GestionProyectosService {
 
     ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response, String vistaOrigen) throws IntranetException;
 
-    Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView) throws IntranetException;
+    Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView, Integer idCiaEmpleado) throws IntranetException;
 }

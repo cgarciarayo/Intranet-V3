@@ -182,7 +182,6 @@ export default {
           .then((response) => {
 
             this.companies = response.data.content
-            console.log(response.data)
             this.optionsTable.totalPages = response.data.totalPages
             this.optionsTable.totalItems = response.data.totalElements
             this.loading = false

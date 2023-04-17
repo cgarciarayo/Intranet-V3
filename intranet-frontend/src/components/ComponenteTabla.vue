@@ -962,14 +962,7 @@
         </template>
         <template #[`item.horaFichaje`]="{item}">
           {{
-            item.horaFichaje ? new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
-                + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {
-                  minimumIntegerDigits: 2,
-                  useGrouping: false
-                }) + ':'
-                + new Date(Date.parse(item.horaFichaje)).getMinutes()
-                    .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping: false})
-                : null
+          horasMinutos(item)
           }}
         </template>
         <template #[`item.fechaBajaCia`]="{ item }">
@@ -1001,7 +994,7 @@
         </template>
         <template #[`item.fechaJornada`]="{item}">
           {{
-            item.fechaJornada ? new Date(Date.parse(item.fechaJornada)).toISOString().substring(0, 10).split('-').reverse().join('.') : null
+            item.fechaJornada ? new Date(item.fechaJornada).toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }).split('/').join('.') : null
           }}
         </template>
         <template #[`item.tiempoTotal`]="{item}">
@@ -1154,7 +1147,7 @@
         <template v-else-if="flagClientRent" #[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template #activator="{ on }">
-              <v-btn :disabled="item.estado === 'FINALIZADO'" icon v-on="on">
+              <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>
@@ -1404,6 +1397,17 @@ export default {
         default:
           return null
       }
+    },
+    horasMinutos(item){
+      console.log(item)
+      item.horaFichaje ? new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
+                + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {
+                  minimumIntegerDigits: 2,
+                  useGrouping: false
+                }) + ':'
+                + new Date(Date.parse(item.horaFichaje)).getMinutes()
+                    .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping: false})
+                : null
     },
     getIcon(id) {
       switch (id) {

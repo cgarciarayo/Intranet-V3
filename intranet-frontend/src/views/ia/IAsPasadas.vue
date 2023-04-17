@@ -134,10 +134,6 @@ export default {
       let selectedEstadoIAsId = []
 
       this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
-        console.log(e)
-      });
-
-      this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
         selectedEstadoIAsId.push(e);
       });
       this.selectedEstadoIAsId = selectedEstadoIAsId.map(function(item) {

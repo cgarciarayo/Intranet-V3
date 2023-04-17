@@ -112,6 +112,14 @@ export default {
       type: Boolean,
       default: false
     },
+    solicitudSobreesfuerzo:{
+      type: Boolean,
+      default: false
+    },
+    empleadoSeleccionadoSolicitudSobreesfuerzo:{
+      type: Array,
+      default: null
+    },
   },
   data() {
     return {
@@ -301,12 +309,28 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      let params = {
-        pageOptions: optionsAux,
-        userTextFilter: this.search.toString(),
-        filterActive: this.filterActive,
-        originView: this.$route.name
+      let params = {}
+
+      if(this.solicitudSobreesfuerzo){
+        params = {
+          pageOptions: optionsAux,
+          userTextFilter: this.search.toString(),
+          filterActive: this.filterActive,
+          originView: this.$route.name,
+          idCiaEmpleadoSeleccionado: this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado !== undefined ?
+              this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado : null
+        }
+      }else{
+        params = {
+          pageOptions: optionsAux,
+          userTextFilter: this.search.toString(),
+          filterActive: this.filterActive,
+          originView: this.$route.name,
+          idCiaEmpleadoSeleccionado: null
+        }
       }
+
+
 
       gestionProyectosService.getSelectorProjects(params)
           .then((response) => {
@@ -392,6 +416,13 @@ export default {
     proyectosList: function () {
       this.elements = this.proyectosList
     },
+
+    empleadoSeleccionadoSolicitudSobreesfuerzo(newValue, oldValue){
+      if(newValue[0] !== undefined){
+        this.retrieveProyectos()
+      }
+    },
+
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function (search) {
@@ -407,7 +438,10 @@ export default {
   mounted() {
     if (this.proyectosList != null)
       this.elements = this.proyectosList
-    this.retrieveProyectos()
+    if(!this.solicitudSobreesfuerzo){
+      this.retrieveProyectos()
+    }
+
   }
 }
 </script>

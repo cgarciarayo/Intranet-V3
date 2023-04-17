@@ -672,9 +672,7 @@ public class ImputacionesActividadController {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-            List<PrProyectos> responsableTecnico = proyectoRepository.findProyectoByRT(proyecto.getIdCiaRT());
-
-            emailService.emailAvisoRechazoIA(SecurityUtils.getCurrentUserLogin(), empleado,proyecto, responsableTecnico,fechaInicio,fechaFin, motivoRechazo);
+            emailService.emailAvisoRechazoIA(SecurityUtils.getCurrentUserLogin(), empleado,proyecto,fechaInicio,fechaFin, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             log.error(e);

@@ -26,7 +26,7 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin      fecha con la que se determina el último día
      * @return periodo de imputaciones correspondiente.
      */
-    @Query(value = "SELECT new IaPeriodoImputaciones(ia.idPeriodoImputacion, ia.estadoImputacion) FROM IaPeriodoImputaciones ia " +
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia " +
             "WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
             " AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
     IaPeriodoImputaciones getImputationPeriodOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
