@@ -163,7 +163,7 @@ export default {
       buttonAccpetOrReject: false,
 
       tiposRentabilidad: [],
-      estadoRentabilidad: null,
+      estadoRentabilidad: {},
       ejecuciones: null,
 
       headersEjecucion: [],
@@ -206,6 +206,7 @@ export default {
   watch: {
     estadosRentabilidadInit: {
       handler(val) {
+        console.log(val, this.estadoRentabilidad)
         Object.assign(this.estadoRentabilidad, val)
       },
       deep: true
