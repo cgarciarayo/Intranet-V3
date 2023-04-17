@@ -100,7 +100,7 @@
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
-          @delete-rows="(disabled) => this.deleteRowsRechazada = disabled"
+          @delete-rows="deleteRowsRechazada"
           :proyecto-original="proyecto0"
           :user="user"
           :calendario="calendario"
@@ -183,7 +183,7 @@
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" @click="removeRow()" :disabled="rowsToDelete.length === (0 || 1) || removeRowButtonDisabled == true">
+                       v-on="on" @click="removeRow()" :disabled="removeRowButtonDisabled">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -462,8 +462,8 @@ export default {
     saveButtonDisabled() {
       return this.saveButton;
     },
-    removeRowButtonDisabled() {
-      return this.removeRowButton;
+    removeRowButtonDisabled(){
+      return (this.rows.length === (0 || 1))
     },
     pageTitle() {
       return this.$route.meta.title
@@ -988,8 +988,6 @@ export default {
                   this.saveButton = true
                   console.log('antes',this.rows)
                   this.rows.push(this.proyecto0)
-                  this.saveIA()
-                  console.log('saved')
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
                 }
