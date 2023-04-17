@@ -29,14 +29,13 @@ public class TipoRentabilidadController {
     /**
      * GET  /tipoDesarrollo : Devuelve todos los tipos de desarrollo segun el filtro de entrada.
      *
-     * @param filtroActivos Valor booleano que indicia si debemos devolver la lista filtrada por activos o no
-     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de desarrollo,
-     * - ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
+     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de rentbailidad,
+     * - ResponseEntity con status 400 (Bad Request) si rentbailidad no es valido,
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
     @GetMapping(value = ApiConstants.TIPORENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTipoCalculoRentabilidad>> getAllTiposDesarrollo() throws IntranetException {
+    public ResponseEntity<List<CtTipoCalculoRentabilidad>> getAllTipoCalculoRentabilidad() throws IntranetException {
         return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad());
     }
 }

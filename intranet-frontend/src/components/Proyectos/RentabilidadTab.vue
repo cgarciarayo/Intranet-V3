@@ -132,7 +132,6 @@
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
 import numberHandlers from "@/mixins/numberHandlers";
-// import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import dialogAvisos from "@/components/Avisos/Dialog"
 
 export default {
@@ -140,7 +139,7 @@ export default {
   components: {
     dialogAvisos
   },
-  mixins:[numberHandlers],
+  mixins: [numberHandlers],
   props: {
     proyecto: Object
   },
@@ -151,10 +150,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       tiposRentabilidad: [],
@@ -164,7 +163,9 @@ export default {
       headersEjecucion: [],
       itemsEjecucion: [],
       progressValue: 0,
-      loading: true
+      loading: true,
+
+      puestos:[],
     }
   },
   computed: {
@@ -185,7 +186,7 @@ export default {
     },
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -193,7 +194,7 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     getSuffix(item, header) {
       if (header.value !== "name" && item[header.value].cellValue !== '' &&
@@ -215,7 +216,7 @@ export default {
       if (!isNaN(number) && number % 1 !== 0) {
         number = number.toFixed(2)
       }
-        return number
+      return number
     },
     /**
      * Maps
@@ -261,7 +262,8 @@ export default {
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
                 cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
                 id: +cell.idEjecucion,
-                isEditable: cell.editable
+                isEditable: cell.editable,
+                idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
               }
             }
           }
@@ -331,10 +333,34 @@ export default {
       }
     },
     updateCostes(header) {
-      //TODO
+      if(this.itemsEjecucion.length > 0){
+        let totalSum = 0
+        for(let item of this.itemsEjecucion){
+          let value = 0
+          if (item.idRow >= 3 && item.idRow <= 11) {
+            value = this.calculaCosteEmpleado(this.stringToNumber(item[header.value].cellValue), item[header.value].idTipoCalculoRentabilidad)
+          }else if(item.idRow === 13){
+            value = this.stringToNumber(item[header.value].cellValue)
+          }
+          totalSum += +value
+        }
+        this.itemsEjecucion[13][header.value].cellValue = this.numberToString(this.roundDecimals(+totalSum))
+      }
+    },
+    calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
+      const puesto = this.puestos.find(element => element.idTipoCalculoRent === idTipoCalculoRent)
+      if(typeof horasPuesto == 'string'){
+        horasPuesto = this.stringToNumber(horasPuesto)
+      }
+      if(puesto.puesto !== null){
+        return this.roundDecimals(puesto.puesto.costeHora * horasPuesto)
+      }
     },
     updateMargenes(header) {
-      //TODO
+      if (this.itemsEjecucion.length > 0) {
+        let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
+        this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+      }
     },
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
@@ -356,12 +382,11 @@ export default {
         ejecuciones: this.ejecuciones
       }
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
-      console.log(rentabilidadProyectoDTO)
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
-          .then((data)=>{
+          .then((data) => {
             console.log(data)
           })
-          .catch((error) =>{
+          .catch((error) => {
             console.log(error)
           })
 
@@ -396,6 +421,11 @@ export default {
                 this.progressValue = 100;
                 this.loading = false;
               })
+        })
+
+    tipoRentabilidadService.getAllTiposRentabilidad()
+        .then((response)=>{
+          this.puestos = response.data
         })
   }
 }
