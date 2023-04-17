@@ -19,6 +19,9 @@ public interface TipoCalculoRentabilidadRepository extends JpaRepository<CtTipoC
     @Query("SELECT tr FROM CtTipoCalculoRentabilidad tr WHERE tr.idTipoCalculoRent > 0 AND tr.prioridad IS NOT NULL")
     List<CtTipoCalculoRentabilidad> findAllExceptNone();
 
+    @Override
+    List<CtTipoCalculoRentabilidad> findAll();
+
     CtTipoCalculoRentabilidad findByDescripcion(String descripcion);
 
     @Query("SELECT tr FROM CtTipoCalculoRentabilidad tr WHERE tr.puesto.idPuesto = :idPuesto")
