@@ -850,24 +850,26 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
-      if(item.idProyecto !=0){
-        tipoActividadService.retrieveActivitiesProyecto(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
-      }
+   
       if(item.idProyecto == 0){
         tipoActividadService.retrieveActivities(true)
              .then((resultActivities) => {
               item.activities = resultActivities.data
              })
       }
-      if(item.idProyecto !=0 & item.idEstadoProyecto == 2){
+      else if(item.idEstadoProyecto == 2){
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
              .then((resultActivities) => {
               item.activities = resultActivities.data
              })
       }
+      else{
+        tipoActividadService.retrieveActivitiesProyecto(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+     
       let diaSemanal = []
       let fechas = []
       let dias = {
