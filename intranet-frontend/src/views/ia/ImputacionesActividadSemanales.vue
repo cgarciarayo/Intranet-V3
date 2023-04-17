@@ -100,7 +100,7 @@
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
-          @delete-rows="deleteRowsRechazada"
+          @delete-rows="(disabled) => this.deleteRowsRechazada = disabled"
           :proyecto-original="proyecto0"
           :user="user"
           :calendario="calendario"
@@ -183,7 +183,7 @@
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" @click="removeRow()" :disabled="rowsToDelete.length === 0">
+                       v-on="on" @click="removeRow()" :disabled="rowsToDelete.length === (0 || 1) || removeRowButtonDisabled == true">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -462,6 +462,9 @@ export default {
     saveButtonDisabled() {
       return this.saveButton;
     },
+    removeRowButtonDisabled() {
+      return this.removeRowButton;
+    },
     pageTitle() {
       return this.$route.meta.title
     },
@@ -591,6 +594,7 @@ export default {
       })
     },
     saveIA() {
+      console.log('entra')
       this.alertSaveIA = false
       this.rows.forEach(row => {
         if (row.actividad === null) {
@@ -982,9 +986,8 @@ export default {
                   this.deleteEnabled = false
                   //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
+                  console.log('antes',this.rows)
                   this.rows.push(this.proyecto0)
-                  this.saveIA()
-                  console.log('saved')
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
                 }
