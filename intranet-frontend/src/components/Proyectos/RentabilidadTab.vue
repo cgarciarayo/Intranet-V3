@@ -207,7 +207,6 @@ export default {
   watch: {
     estadosRentabilidadInit: {
       handler(val) {
-        console.log(val, this.estadoRentabilidad)
         Object.assign(this.estadoRentabilidad, val)
       },
       deep: true
@@ -425,7 +424,6 @@ export default {
 
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
 
-      console.log(rentabilidadProyectoDTO)
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data) => {
             console.log(data)

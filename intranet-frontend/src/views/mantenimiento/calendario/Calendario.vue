@@ -497,11 +497,11 @@ export default {
       }   
     },
     validateSaveCalendar() {
-      console.log('ha entrado', this.selectedTypeOfDay.currentValue.nombre)
-      if (this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" || this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
+      console.log(this.selectedTypeOfDay.currentValue)
+      if (this.selectedTypeOfDay.currentValue === "Día Festivo" || this.selectedTypeOfDay.currentValue === "Días Future") {
         //this.saveCalendar(this.selectedCalendarItemsList)
         this.gestionAvisos('warning', this.$t('tSaveItem'),
-            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue),
             true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
