@@ -41,6 +41,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -626,6 +627,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionActividadDTO.getFechaFin()
                             );
 
+
+
             //Comprobación de si existe la imputación para ese periodo o no
             if (periodoImputaciones == null) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
@@ -638,6 +641,30 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
+            EmEmpleados empleado= empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).get();
+          List <ImputacionDTO> listaImputaciones=imputacionActividadDTO.getImputaciones();
+          double horas=0;
+          for(ImputacionDTO imp:listaImputaciones){
+              for(float horasAux:imp.getHoras()){
+                  horas=horas+horasAux;
+              }
+          }
+            double horasSemana=horas;
+
+            BigDecimal horasSemanalesEmpleado=empleado.getHorasSemanales();
+            //si el valor de las horas es null en bbdd seteamos 40 por defecto, y no salte null pointer
+            if(horasSemanalesEmpleado==null){
+                horasSemanalesEmpleado=BigDecimal.valueOf(40);
+            }
+            if(horasSemana!=horasSemanalesEmpleado.doubleValue()){
+
+                periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+
+            }else{
+                periodoImputaciones.setIdEstadoImputacion(COMPLETADA);
+
+            }
+            periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
 
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
@@ -660,6 +687,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
+
 
                 for (IaImputacionesProyectos aux : imputacionProyecto) {
                     log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +

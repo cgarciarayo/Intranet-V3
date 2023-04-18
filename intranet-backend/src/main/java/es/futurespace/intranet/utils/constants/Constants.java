@@ -201,6 +201,8 @@ public final class Constants {
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
+    public static final Integer IA_PENDIENTE=1;
+
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
 
