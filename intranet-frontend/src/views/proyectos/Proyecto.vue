@@ -1691,8 +1691,16 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    proveProgressDegree(progressDegree) {
-      return progressDegree === 100;
+    proveProgressDegree(ejecuciones) {
+      let sumGradoAvance = 0
+      for (let month in ejecuciones) {
+        for (let cell of ejecuciones[month]) {
+          if(cell.idTipoCalculoRentabilidad === 1){
+            sumGradoAvance += +cell.valor
+          }
+        }
+      }
+      return sumGradoAvance === 100;
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
@@ -2510,13 +2518,13 @@ export default {
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
 
+            //Guardado de los grados de ejecución
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            if (!this.proveProgressDegree(this.$refs.rentabilidad.progressValue)) {
+            if (!this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
               this.dialogLoadSpinner = false
               this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
             } else {
-              //Guardado de los grados de ejecución
               this.dialogLoadSpinner = false
               this.$refs.rentabilidad.saveEjecuciones()
             }
