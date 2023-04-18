@@ -2097,10 +2097,6 @@ export default {
       this.editedItem = Object.assign({}, this.defaultEditItem)
       this.editedIndex = -1
     },
-    /**RENTABILIDAD */
-    actualizarEstadoProyecto() {
-      this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto = this.proyectoDTO.proyecto.idEstadoProyecto
-    },
     /*DOCUMENTACIÓN*/
     altaOferta() {
       this.setChanges = true
@@ -2507,16 +2503,9 @@ export default {
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
           this.message = this.$t("lSavingProfitability");
 
-          /** PROPUESTA = 3 */
-          /**
-           * En estado propuesta solo se pueden introducir los datos de estados de renabilidad.
-           */
-          if (this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) {
-            //this.$refs.rentabilidad.saveEstadosOferta()
-            this.$refs.rentabilidad.saveEjecuciones()
-          }
-          /** ACUERDO = 4, PEDIDO = 6 */
-          else if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO) &&
+
+          /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+          if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
