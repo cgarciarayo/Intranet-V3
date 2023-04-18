@@ -2541,8 +2541,17 @@ export default {
               this.dialogLoadSpinner = false;
             }).catch(() => {
           this.dialogLoadSpinner = false
-          this.gestionAvisos('warning', this.$t('tLackOfData3FillIn'),
+          console.log(this.proyectoDTO.proyecto.idEstadoProyecto)
+          console.log(this.roles)
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")){
+            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData3CreateAProject'), false, false)
+          }
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")){
+            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+              this.$t('tLackOfData2CreateAProject'), false, false)
+          }
+          
         })
       } else {
         proyectoService.saveNewProject(this.proyectoDTO)
