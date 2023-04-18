@@ -18,6 +18,8 @@ public class MailTemplateLoader {
     private static final String HTML_EXTENSION = ".html";
     private static final String TXT_EXTENSION = "_SUBJECT.txt";
 
+    private MailTemplateLoader() {
+    }
 
     public static MailBean generateBody(String trId, MailTagBuilder mailTagBuilder) {
         String preSubject = loadSubject(trId, mailTagBuilder.getHTML_FILE_ENUM());

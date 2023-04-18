@@ -130,23 +130,7 @@ public class OfertasController {
             log.error(e);
             throw new IntranetException(e);
         }
-    }/*
-    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
-            ofertasService.bajaOferta(idOferta, userLoggedIn);
-            return new ResponseEntity<>(idOferta, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
-    }*/
+    }
 
     /**
      * POST /crearOfertas: Da de alta una oferta
@@ -252,7 +236,7 @@ public class OfertasController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            if (!multipartFile.isEmpty()) {
+            if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto a la oferta
                 String extension = multipartFile.getOriginalFilename().split("\\.")[1];
                 if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))

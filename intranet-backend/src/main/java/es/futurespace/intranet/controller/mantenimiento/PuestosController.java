@@ -95,7 +95,7 @@ public class PuestosController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws IntranetException {
         puestosService.bajaPuestos(id);
         return ResponseEntity.ok().build();
     }

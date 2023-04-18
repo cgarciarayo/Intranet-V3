@@ -69,11 +69,11 @@ public class AlarmaPeriodicaManager {
 
         List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findByEstado(true);
         if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
-            log.info("Iniciando hilos", alarmasListEncendidas.size());
+            log.info("Iniciando hilos: %d", alarmasListEncendidas.size());
             for (AlAlarmas alarma : alarmasListEncendidas){
                 arrancarHiloAlarma(alarma);
-                log.info("Iniciando hilo de alarma "+ alarma.getIdAlarma().toString() + " - " + alarma.getNombre() +
-                        " con asunto: " + alarma.getAsunto());
+                log.info("Iniciando hilo de alarma %s - %s con asunto: %s",
+                        alarma.getIdAlarma().toString(), alarma.getNombre(), alarma.getAsunto());
             }
         }
     }
@@ -551,37 +551,30 @@ public class AlarmaPeriodicaManager {
         ArrayList<String> emails = new ArrayList<>();
         Integer columnaMail = alarma.getColumnasEmail();
         log.info(Constants.SENDING_EMAILS, alarma.getNombre());
-        for (Object[] row : resultList) {
-            if (row[columnaMail] != null) {
-                count++;
-                emails.add(row[columnaMail].toString());
-                if (emails.size() == Constants.MAX_RECIPIENTS_GMAIL_LIMIT) {
-                    try {
+        try {
+            for (Object[] row : resultList) {
+                if (row[columnaMail] != null) {
+                    count++;
+                    emails.add(row[columnaMail].toString());
+                    if (emails.size() == Constants.MAX_RECIPIENTS_GMAIL_LIMIT) {
                         emailService.alarmaProyecto(Constants.SEND_MASS, emails, alarma.getAsunto(), alarma.getPlantilla());
-                        log.info(LogConstants.LOG_INFO_MAIL2, emails);
                         emails = new ArrayList<>(); //Let the garbage collector take care of this memory leak
                         // We dont reset count
-                    } catch (MessagingException messagingException) {
-                        log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
-                    } catch (Exception e) {
-                        e.printStackTrace();
                     }
-                }
-                if (count == resultList.size() && !emails.isEmpty()) {
-                    try {
+                    if (count == resultList.size() && !emails.isEmpty()) {
                         emailService.alarmaProyecto(Constants.SEND_MASS, emails, alarma.getAsunto(), alarma.getPlantilla());
-                    } catch (MessagingException messagingException) {
-                        log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
-                    } catch (Exception e) {
-                        e.printStackTrace();
                     }
+
                     log.info(LogConstants.LOG_INFO_MAIL2, emails);
                     log.info(LogConstants.LOG_INFO_MAIL_CONTADOR, count);
-                }
-            } else
-                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
-        } //End of for loop
-
+                } else
+                    log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+            } //End of for loop
+        } catch (MessagingException messagingException) {
+            log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 
