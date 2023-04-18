@@ -39,7 +39,6 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="employees"
                                    :call-edit="editItem"
-                                   :call-delete="deleteItem"
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    @updateData="getEmployees"

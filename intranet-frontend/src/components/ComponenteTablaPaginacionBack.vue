@@ -47,7 +47,22 @@
               {{item.idCliente}}
             </span>
         </template>
-
+        <template #[`item.fechaBajaCia`]="{ item }">
+          <span v-if="item.fechaBajaCia ? item.fechaBajaCia.includes('-') : null"> {{
+              item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null
+            }} </span>
+          <span v-else-if="item.fechaBajaCia ? item.fechaBajaCia.includes('/') : null">{{
+              item.fechaBajaCia ? item.fechaBajaCia.split('/').join('.') : null
+            }}</span>
+        </template>
+        <template #[`item.fechaAltaCia`]="{ item }">
+          <span v-if="item.fechaAltaCia ? item.fechaAltaCia.includes('-') : null"> {{
+              item.fechaAltaCia ? item.fechaAltaCia.split('-').reverse().join('.') : null
+            }} </span>
+          <span v-else-if="item.fechaAltaCia ? item.fechaAltaCia.includes('/') : null">{{
+              item.fechaAltaCia ? item.fechaAltaCia.split('/').join('.') : null
+            }}</span>
+        </template>
         <!-- acciones de menu -->
         <template v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -62,12 +77,12 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+              <!-- <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
-              </v-list-item>
+              </v-list-item> -->
               <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>

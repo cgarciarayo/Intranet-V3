@@ -395,6 +395,8 @@ public enum ErroresEnum {
     RENTABILITY_CALCULATION_TYPE_NOT_FOUND("1926", "Rentability calculation type not found"),
     RENTABILITY_CALCULATION_TYPE_ALREADY_EXISTS("1926", "Rentability calculation type already exists"),
 
+    RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
+
 
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),

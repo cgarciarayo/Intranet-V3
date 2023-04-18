@@ -259,7 +259,7 @@
                     $t('hTotal')
                   }}
                 </v-subheader>
-                <p class="font-weight-bold" v-if="item.sumaFila !== 0">{{ item.sumaFila }}</p>
+                <p class="font-weight-bold" v-if="(isNaN(item.sumaFila) ? 0 : item.sumaFila) !== 0">{{ isNaN(item.sumaFila) ? 0 : item.sumaFila }}</p>
                 <p v-else>--</p>
               </td>
             </template>
