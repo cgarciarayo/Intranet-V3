@@ -656,13 +656,18 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if(horasSemanalesEmpleado==null){
                 horasSemanalesEmpleado=BigDecimal.valueOf(40);
             }
+            CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
             if(horasSemana!=horasSemanalesEmpleado.doubleValue()){
-
+                estadosImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+                estadosImputaciones.setNombre(PENDIENTE_STR);
                 periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
 
             }else{
+                estadosImputaciones.setIdEstadoImputacion(COMPLETADA);
+                estadosImputaciones.setNombre(COMPLETADA_STR);
                 periodoImputaciones.setIdEstadoImputacion(COMPLETADA);
-
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
             }
             periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
 
