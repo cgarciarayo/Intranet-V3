@@ -75,13 +75,15 @@
         </v-tabs>
         </v-card>
         <v-tabs-items v-model="tab">
-          <v-tab-item v-for="(item) in empleadosForEachManager" :key="item.tab">
-            <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
-              <v-row class="px-5 pt-5">
-                <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
-                    :label="$t('lFilterSigning')" outlined>
-                </v-text-field>
-              </v-row>
+          <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
+            <v-card elevation="0" color="background3">
+              <v-row class="mx-10 my-3">
+                  <!--Button to open the employee assignment modal-->
+                  <v-btn right :disabled="assignEmployeeButtonDisabled"
+                      color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
+                    {{ $t('bAssignNewEmployee2Manager') }}
+                  </v-btn>
+                </v-row>
               <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"> </componente-tabla>
             </v-card>
           </v-tab-item>
