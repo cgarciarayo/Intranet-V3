@@ -63,6 +63,7 @@
               outlined
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
+              @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
@@ -408,6 +409,9 @@ export default {
           this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum))
         }
       }
+    },
+    actualizarRentabilidadMinimaObjetivo(val) {
+      this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75
     },
     saveEjecuciones() {
       let rentabilidadProyectoDTO = {}
