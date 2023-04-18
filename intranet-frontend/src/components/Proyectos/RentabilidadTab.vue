@@ -94,7 +94,7 @@
         </v-col>
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
-      <v-row id="rentabilidad-tabla-ejecucion">
+      <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
             :headers="headersEjecucion"
             :items="itemsEjecucion"
