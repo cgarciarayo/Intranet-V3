@@ -1083,7 +1083,7 @@
                     </v-card>
                   </v-form>
                 </v-dialog>
-                <v-row class="mx-3 my-3">
+                <v-row class="full-width">
                   <v-col cols="12">
                     <componente-tabla
                         :headers="ordersHeaders"
@@ -2692,5 +2692,10 @@ export default {
 </script>
 
 <style scoped>
+.full-width{
+  display: block;
+  width: 100%;
+  text-align: left;
+}
 
 </style>
