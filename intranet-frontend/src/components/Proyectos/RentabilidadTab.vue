@@ -39,8 +39,10 @@
       </v-row>
     </v-card>
     -->
-    <load-spinner :message="message"
-                  :dialog-load-spinner="dialogLoadSpinner"></load-spinner>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+    />
     <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row id="rentabilidad-estados" class="px-12">
@@ -96,6 +98,7 @@
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
+            :key="tablaEjecuciones"
             :headers="headersEjecucion"
             :items="itemsEjecucion"
             :hide-default-footer="true"
@@ -183,7 +186,9 @@ export default {
         rentabilidadInicial: 0,
         rentabilidadMinimaObjetivo: 0,
         rentabilidadActualFinal: 0
-      }
+      },
+
+      tablaEjecuciones: 0,
 
     }
   },
@@ -341,8 +346,15 @@ export default {
       this.updateHoras(header)
       this.updateCostes(header)
       this.updateMargenes(header)
+      this.updatePorcentajeRentabilidad(header)
       // ...para actualizar el último
       this.updateTotals()
+    },
+    updatePorcentajeRentabilidad(header){
+      if (this.itemsEjecucion.length > 0) {
+        this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
+        this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+      }
     },
     updateDistribucion() {
       for (let month in this.ejecuciones) {
@@ -469,6 +481,7 @@ export default {
                   this.mapItemsEjecucion()
 
                   this.progressValue = 100;
+
                 }
 
                 this.desactivarSpinner()
@@ -479,6 +492,8 @@ export default {
               })
               .finally(() => {
                 this.desactivarSpinner()
+                this.updateTotals()
+                this.tablaEjecuciones++
               })
         })
 

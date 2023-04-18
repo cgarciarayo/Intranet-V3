@@ -243,7 +243,7 @@ const JORNADA_ESPECIAL = "Jornada Especial"
 const JORNADA_NORMAL = "Jornada Normal"
 const DIA_FUTURE = "Días Future"
 const DIA_FESTIVO = "Día Festivo"
-const FECHA_CADUCIDAD = "Fecha Caducidad"
+const FECHA_CADUCIDAD = "Caducidad"
 
 export default {
   components: {
@@ -506,8 +506,8 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                if (!this.$refs.formDaySelector.validate() /*|| this.selectedCalendarItemsList.length === 0
-                    || !this.$refs.form.validate()*/) return
+                if (!this.$refs.formDaySelector.validate() /*|| this.selectedCalendarItemsList.length === 0*/
+                    || !this.$refs.form.validate()) return
 
                 if ( this.horasJornadaEspecial.defaultValue === null
                     || this.horasJornadaNormal.defaultValue === null) {
@@ -528,7 +528,7 @@ export default {
             })
       } else {
         if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
-            /*|| !this.$refs.form.validate()*/) return
+            || !this.$refs.form.validate()) return
 
         if (this.horasJornadaEspecial.defaultValue === null
             || this.horasJornadaNormal.defaultValue === null) {
