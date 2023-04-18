@@ -497,7 +497,7 @@ export default {
       }   
     },
     validateSaveCalendar() {
-      console.log('ha entrado')
+      console.log('ha entrado', this.selectedTypeOfDay.currentValue.nombre)
       if (this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" || this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
         //this.saveCalendar(this.selectedCalendarItemsList)
         this.gestionAvisos('warning', this.$t('tSaveItem'),
