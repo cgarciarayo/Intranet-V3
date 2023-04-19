@@ -77,7 +77,7 @@
         </v-card>
         <v-tabs-items v-model="tab">
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
-            <v-card elevation="0" color="background3">ec
+            <v-card elevation="0" color="background3">
               <v-row class="mx-10 my-3">
                   <!--Button to open the employee assignment modal-->
                   <v-btn right :disabled="assignEmployeeButtonDisabled"
