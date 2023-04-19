@@ -627,6 +627,7 @@ export default {
       })
           .finally(() => {
             this.desactivaSpinner()
+            this.getEstado()
           })
       return true
     },
@@ -1415,6 +1416,12 @@ export default {
           }
         })
       }
+    },
+    getEstado(){
+      imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+      .then((resultIA)=>{
+      this.estadoIA = resultIA.data.estadoImputacion.nombre;
+      })
     },
     getIASemanaActual() {
       //IA de la semana actual
