@@ -175,7 +175,7 @@ export default {
   },
   data(){
     return{
-      texto15Dias: 'Siempre que el proyecto lo permita, se tiene que disfrutar de 15 días de vacaciones entre Julio y Agosto'
+      texto15Dias: this.$t('lTextCalendar')
     }
   },
   methods:{
