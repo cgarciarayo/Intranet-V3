@@ -468,11 +468,11 @@ export default {
       this.dialogLoadSpinner = true
       this.alertSaveIA = false
 
-      const backToIAsAdministracion = () => {
+      const reloadComponent = () => {
         return new Promise((resolve, reject) => {
           setTimeout(() => {
             this.dialogLoadSpinner = false
-            resolve(this.$router.push({name: 'administracion'}));
+            resolve(this.$router.go());
           }, 2000)
         })
       }
@@ -515,7 +515,7 @@ export default {
             })
 
             if (this.selectedIA.controlVista === COMES_FROM_IAS_ADMINISTRACION) {
-              backToIAsAdministracion()
+              reloadComponent()
             } else if (this.selectedIA.controlVista === COMES_FROM_IAS_PASADAS) {
               backToIAsPasadas()
             }
