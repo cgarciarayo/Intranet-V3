@@ -28,6 +28,28 @@
   .tab-item.active{
     font-weight: bold !important;
   }
+  .theme--light #empleados-manager .v-tabs-items .v-tabs .v-tab {
+    color:rgba(0, 0, 0, .6) !important;
+    max-width: none !important;
+    border: 1px solid rgba(0, 0, 0, .2);
+    border-radius: 10px;
+    height: 35px !important;
+    .v-divider {
+      margin-left: 5px;
+    }
+  }
+  #empleados-manager .v-tabs-items .v-tabs .v-tabs-bar{
+    background-color: transparent !important;
+  }
+  
+  #empleados-manager .v-tabs-items .v-tabs .active-tab {
+    margin-top: 0 !important;
+    border: 2px solid rgba(0, 0, 0, .4) !important;
+    height: 65px !important;
+    i {
+      color: rgba(0,0,0,.9) !important;
+    }
+  }
 
   .theme--light #consultas-fichajes .v-tabs-items .v-tabs .v-tab {
     color:rgba(0, 0, 0, .6) !important;
@@ -38,9 +60,7 @@
     .v-divider {
       margin-left: 5px;
     }
-  
   }
-  
   
   #consultas-fichajes .v-tabs-items .v-tabs .v-tabs-bar{
     background-color: transparent !important;

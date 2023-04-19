@@ -1,5 +1,5 @@
 <template>
-  <div class="vista-mantenimiento">
+  <div class="vista-mantenimiento" id="empleados-manager">
     <componente-cabecera class="mb-10" ref="componenteCabecera"
                          :page-title="pageTitle"
                          :export-function="exportResult"
@@ -25,72 +25,70 @@
             :message="message"
             />
     <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false" persistent width="fit-content">
-        <v-card class="pa-8" color="background3">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row>
-            <v-col cols="12">
-              <v-select
-                  v-model="editedItem.idCiaManager"
-                  :items="allAssignableManagers"
-                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                  item-value="idCiaEmpleado"
-                  label="Manager"
-                  type="number"
-                  :placeholder="$t('lRequiredPlaceholder')"
-                  required
-                  outlined class="text-field-class"
-                  :rules="[rules.required]"
-              >
-              </v-select>
-            </v-col>
-          </v-row>
-            <v-row class="justificacion-botonera">
-                <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                      @click="dialogEditManager = false"
-                >{{ $t('bCancel') }}</v-btn>
-            </v-row>
-        </v-card>
+      <v-card class="pa-8" color="background3">
+        <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-select
+                v-model="editedItem.idCiaManager"
+                :items="allAssignableManagers"
+                :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                item-value="idCiaEmpleado"
+                label="Manager"
+                type="number"
+                :placeholder="$t('lRequiredPlaceholder')"
+                required
+                outlined class="text-field-class"
+                :rules="[rules.required]"
+            >
+            </v-select>
+          </v-col>
+        </v-row>
+        <v-row class="justificacion-botonera">
+            <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                  @click="dialogEditManager = false"
+            >{{ $t('bCancel') }}</v-btn>
+        </v-row>
+      </v-card>
     </v-dialog>
-    <v-tabs-items v-model="tabDif">
-        <v-card color="background3" elevation="0" class="pa-3 rounded-xl" v-model="managerExist" v-if="empleadosForEachManager.length !== 0">
-        <v-tabs
-                class="rounded-lg"
-                v-model="tab"
-                hide-slider
-                centered
-                background-color="transparent"
-                active-class="active-tab"
-                >
-          <v-tab class="ml-3" v-for="n in menu" :key="n.tab">
-            <div class="tab-item" :class="{ 'active': n.tab === tab }">
-            {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
-            <v-divider></v-divider>
-            <!--botón para eliminar el empleado de la selección-->
-            <v-btn icon small plain @click="removeTab(n)">
-              <v-icon>mdi-close</v-icon>
-            </v-btn>
-          </div>
-          </v-tab>
-        
-        </v-tabs>
+    <v-card elevation="0" class="rounded-xl mx-3" color="background3" >
+      <v-tabs-items v-model="tabDif">
+        <v-card color="background3" elevation="0" class="pa-3 rounded-xl" v-if="empleadosForEachManager.length !== 0">
+          <v-tabs
+                  class="rounded-lg"
+                  v-model="tab"
+                  hide-slider
+                  centered
+                  background-color="background1"
+                  active-class="active-tab"
+                  >
+            <v-tab class="ml-3" v-for="n in menu" :key="n.tab">
+                {{ n.idCiaEmpleado}} - {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
+                <v-divider></v-divider>
+                <!--botón para eliminar el empleado de la selección-->
+                <v-btn icon small plain @click="removeTab(n)">
+                  <v-icon>mdi-close</v-icon>
+                </v-btn>
+            </v-tab>
+          </v-tabs>
         </v-card>
-        <v-tabs-items v-model="tab">
-          <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
-            <v-card elevation="0" color="background3">
-              <v-row class="mx-10 my-3">
-                  <!--Button to open the employee assignment modal-->
-                  <v-btn right :disabled="assignEmployeeButtonDisabled"
-                      color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
-                    {{ $t('bAssignNewEmployee2Manager') }}
-                  </v-btn>
-                </v-row>
-              <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"> </componente-tabla>
-            </v-card>
-          </v-tab-item>
-        </v-tabs-items>
-    
-    </v-tabs-items>
+          <v-tabs-items v-model="tab">
+            <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
+              <v-card elevation="0" color="background3">
+                <v-row class="mx-10 my-3 justificacion-botonera">
+                    <!--Button to open the employee assignment modal-->
+                    <v-btn right :disabled="assignEmployeeButtonDisabled"
+                        color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
+                      {{ $t('bAssignNewEmployee2Manager') }}
+                    </v-btn>
+                  </v-row>
+                <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"> </componente-tabla>
+              </v-card>
+            </v-tab-item>
+          </v-tabs-items>
+      </v-tabs-items>
+    </v-card>
     <!-- Dialog to assign employees to a manager-->
     <empleado-selector
         ref="selectorEmpleados"
@@ -103,7 +101,6 @@
       @cancel="cancel"
       >
     </empleado-selector>
-
   </div>
 </template>
 
@@ -162,21 +159,17 @@ export default {
       idCiaSelectedManager:-1,
       //To active the only active managers filter
       filterActive: true,
-      //List with employees that can be assigned to a manager
-      assignEmpleados:[],
       //Rules for select managers field
       rules: validations,
       //Stores the object of the active tab
       tab: null,
+      tabDif: null,
       //Stores the object of all tabs
       menu:[],
       //Stores the idCia of selected managers to export
       managers2Export: [],
       //For search fields
       idCiaSelectedManagersList:[],
-      nameSelectedManagersList: [],
-
-      managerExist: false,
 
       editedIndex: -1,
       editedItem: {},
@@ -250,7 +243,6 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
       let managerSelectedAux = []
-      this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
