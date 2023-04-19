@@ -624,12 +624,31 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .mapToDouble(RtEjecuciones::getValor)
                 .sum();
         double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
-        estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
 
-        //Llamar método que haga comprobación
+        double rentabilidadActualFinal = 100 * (valorOferta - costeTotal) / valorOferta;
 
-        //estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta).setScale(2,RoundingMode.HALF_UP));
+        compruebaRentabilidadActualEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadActualFinal);
 
         return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
     }
+
+    /**
+     * Este método comprueba que la rentabilidad no supere cierto límite para cuadrar con el tipo de BBDD (Big Decimal)
+     * @param estadosRentabilidad
+     * @param costeTotal
+     * @param valorOferta
+     * @param rentabilidadActualFinal
+     */
+    private static void compruebaRentabilidadActualEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double costeTotal, double valorOferta, double rentabilidadActualFinal) {
+        if(rentabilidadActualFinal < -999.9 || rentabilidadActualFinal > 999.9){
+            if(rentabilidadActualFinal < 0){
+                estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(-999.99));
+            }else{
+                estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(999.99));
+            }
+        }else{
+            estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
+        }
+    }
+
 }

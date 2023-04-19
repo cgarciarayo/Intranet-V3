@@ -21,6 +21,7 @@ public class ClientesUtil {
         ClClientes clienteGenerado = new ClClientes();
         clienteGenerado.setIdCliente(cliente.getIdCliente());
         clienteGenerado.setNombre(cliente.getNombre());
+        clienteGenerado.setEmail(cliente.getEmail());
         clienteGenerado.setCif(cliente.getCif());
         clienteGenerado.setDireccion(cliente.getDireccion());
         clienteGenerado.setLocalidad(cliente.getLocalidad());

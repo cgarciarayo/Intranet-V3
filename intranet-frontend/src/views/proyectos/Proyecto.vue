@@ -1695,7 +1695,7 @@ export default {
       let sumGradoAvance = 0
       for (let month in ejecuciones) {
         for (let cell of ejecuciones[month]) {
-          if(cell.idTipoCalculoRentabilidad === 1){
+          if (cell.idTipoCalculoRentabilidad === 1) {
             sumGradoAvance += +cell.valor
           }
         }
@@ -2511,18 +2511,20 @@ export default {
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
 
+            console.log('ha entrado al guardado')
             //Guardado de los grados de ejecución
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            console.log(this.$refs.rentabilidad.ejecuciones)
-            if (this.$refs.rentabilidad.ejecuciones !== null) {
-              if(!this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)){
-                this.dialogLoadSpinner = false
-                this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
-                return //Corto el método
-              }
+            if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
+
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
+              return //Corto el método
+
             } else {
+
               this.dialogLoadSpinner = false
               this.$refs.rentabilidad.saveEjecuciones()
+
             }
           }
         }
@@ -2537,17 +2539,16 @@ export default {
               this.dialogLoadSpinner = false;
             }).catch(() => {
           this.dialogLoadSpinner = false
-          console.log(this.proyectoDTO.proyecto.idEstadoProyecto)
-          console.log(this.roles)
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")){
+
+          if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
             this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-              this.$t('tLackOfData3CreateAProject'), false, false)
+                this.$t('tLackOfData3CreateAProject'), false, false)
           }
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")){
+          if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
             this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-              this.$t('tLackOfData2CreateAProject'), false, false)
+                this.$t('tLackOfData2CreateAProject'), false, false)
           }
-          
+
         })
       } else {
         proyectoService.saveNewProject(this.proyectoDTO)
@@ -2697,7 +2698,7 @@ export default {
 </script>
 
 <style scoped>
-.full-width{
+.full-width {
   display: block;
   width: 100%;
   text-align: left;

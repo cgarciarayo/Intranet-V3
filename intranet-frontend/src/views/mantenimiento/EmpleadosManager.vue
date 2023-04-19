@@ -46,7 +46,7 @@
         </v-row>
         <v-row class="justificacion-botonera">
             <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                   @click="dialogEditManager = false"
             >{{ $t('bCancel') }}</v-btn>
         </v-row>
