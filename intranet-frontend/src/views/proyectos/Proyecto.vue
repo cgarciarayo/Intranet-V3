@@ -2515,14 +2515,13 @@ export default {
             //Guardado de los grados de ejecución
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
             if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-
               this.dialogLoadSpinner = false
               this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
 
             } else {
-
-              this.dialogLoadSpinner = false
+              this.message = this.$t("lSavingProfitability");
+              this.dialogLoadSpinner = true
               this.$refs.rentabilidad.saveEjecuciones()
 
             }
