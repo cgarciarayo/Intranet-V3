@@ -54,7 +54,7 @@
     </v-dialog>
     <v-card elevation="0" class="rounded-xl mx-3" color="background3" >
       <v-tabs-items v-model="tabDif">
-        <v-card color="background3" elevation="0" class="pa-3 rounded-xl" v-model="managerExist" v-if="empleadosForEachManager.length !== 0">
+        <v-card color="background3" elevation="0" class="pa-3 rounded-xl" v-if="empleadosForEachManager.length !== 0">
           <v-tabs
                   class="rounded-lg"
                   v-model="tab"
@@ -76,7 +76,7 @@
           <v-tabs-items v-model="tab">
             <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
               <v-card elevation="0" color="background3">
-                <v-row class="mx-10 my-3">
+                <v-row class="mx-10 my-3 justificacion-botonera">
                     <!--Button to open the employee assignment modal-->
                     <v-btn right :disabled="assignEmployeeButtonDisabled"
                         color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
@@ -159,21 +159,17 @@ export default {
       idCiaSelectedManager:-1,
       //To active the only active managers filter
       filterActive: true,
-      //List with employees that can be assigned to a manager
-      assignEmpleados:[],
       //Rules for select managers field
       rules: validations,
       //Stores the object of the active tab
       tab: null,
+      tabDif: null,
       //Stores the object of all tabs
       menu:[],
       //Stores the idCia of selected managers to export
       managers2Export: [],
       //For search fields
       idCiaSelectedManagersList:[],
-      nameSelectedManagersList: [],
-
-      managerExist: false,
 
       editedIndex: -1,
       editedItem: {},
@@ -247,7 +243,6 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
       let managerSelectedAux = []
-      this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
