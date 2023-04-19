@@ -62,9 +62,10 @@
                 background-color="transparent"
                 active-class="active-tab"
                 >
-          <v-tab class="mx-auto" v-for="n in menu" :key="n.tab">
+          <v-tab class="ml-3" v-for="n in menu" :key="n.tab">
             <div class="tab-item" :class="{ 'active': n.tab === tab }">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
+            <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
             <v-btn icon small plain @click="removeTab(n)">
               <v-icon>mdi-close</v-icon>
@@ -76,7 +77,7 @@
         </v-card>
         <v-tabs-items v-model="tab">
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
-            <v-card elevation="0" color="background3">
+            <v-card elevation="0" color="background3">ec
               <v-row class="mx-10 my-3">
                   <!--Button to open the employee assignment modal-->
                   <v-btn right :disabled="assignEmployeeButtonDisabled"
