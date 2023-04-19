@@ -97,7 +97,7 @@ function updateEstadosProyecto (estadosProyecto) {
   return AXIOS({
     method: 'put',
     url: '/api/estadosProyecto',
-    data: estadosProyecto,
+    data: JSON.stringify({ nombre: estadosProyecto.nombre, idEstadoProyecto: estadosProyecto.idEstadoProyecto }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
