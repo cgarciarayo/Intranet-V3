@@ -129,43 +129,33 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
-        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
+        proyectosDTO.setProyecto(ProyectosUtil.generarFichaProyectoDTODesdePrProyectos(pr));
 
-        if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
-                || Arrays.asList(pr.getIdCiaRT(),pr.getIdCiaRC(),pr.getUnidadEjecucion().getIdCiaPM()).contains(SecurityUtils.getCurrentUserUidCia())) {
-
-            proyectosDTO.setProyecto(ProyectosUtil.generarFichaProyectoDTODesdePrProyectos(pr));
-
-            //Responsables y validadores
-            List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
-            proyectosDTO.setValidadores(new ArrayList<>());
-            for (PrValidadores validador : validadoresList) {
-                proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
-                        validador.getIdCiaEmpleado()));
-            }
-
-            // Empleados equipo de trabajo
-            List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
-            List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
-            for (PrEquiposTrabajo et : result) {
-                if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
-                    empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
-                }
-            }
-            proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
-
-            //Rentabilidad
-
-            //Documentación
-            List<PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
-
-            proyectosDTO.setOfertas(ofertas);
-            proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
-
-            return proyectosDTO;
-        } else {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        //Responsables y validadores
+        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
+        proyectosDTO.setValidadores(new ArrayList<>());
+        for (PrValidadores validador : validadoresList) {
+            proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
+                    validador.getIdCiaEmpleado()));
         }
+
+        // Empleados equipo de trabajo
+        List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
+        List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
+        for (PrEquiposTrabajo et : result) {
+            if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
+                empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
+            }
+        }
+        proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
+
+        //Documentación
+        List<PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
+
+        proyectosDTO.setOfertas(ofertas);
+        proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
+
+        return proyectosDTO;
     }
 
 
@@ -183,7 +173,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
             }
         }
-    return result;
+        return result;
     }
 
     /**
@@ -223,7 +213,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         // Guardar proyecto
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
-
         //Guardar Responsables y validadores
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
                 proyectoCreado.getIdProyecto());
@@ -231,15 +220,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         //Guardad equipo de trabajo
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
-
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
-
-
         return proyectosDTO;
-
     }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
@@ -270,7 +255,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
                 // Guardar proyecto
                 PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
-
 
                 //Guardar Responsables y validadores
                 validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
@@ -355,7 +339,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
             }
 
-
             //Guardar Proyecto
             //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
@@ -375,7 +358,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
 
             //Gestionar Documentación
-
 
             //Enviar correos a los responsables si corresponde
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
@@ -412,7 +394,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
         }
     }
-
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
@@ -510,7 +491,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyecto.setEstadoProyecto(estado);
         return proyecto;
     }
-
 
     /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
