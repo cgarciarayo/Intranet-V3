@@ -54,7 +54,7 @@
               :label="$t('lOfferValue')"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
-              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateTotals()"
+              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
@@ -347,8 +347,15 @@ export default {
       this.updateMargenes(header)
       this.updatePorcentajeRentabilidad(header)
       // ...para actualizar el último
+      //this.updateRentabilidadActualFinal()
       this.updateTotals()
     },
+
+    /*updateRentabilidadActualFinal(){
+      this.estadosRentabilidadInit.rentabilidadActualFinal = this.itemsEjecucion[15][header.value].cellValue
+    },
+
+     */
     updatePorcentajeRentabilidad(header){
       if (this.itemsEjecucion.length > 0) {
         this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
@@ -403,17 +410,54 @@ export default {
     updateMargenes(header) {
       if (this.itemsEjecucion.length > 0) {
         let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
-        this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+
+      }
+    },
+    updateAllMargenes(){
+      for (let month in this.ejecuciones) {
+        if (month !== 'Total Proyecto') {
+          const date = new Date(month);
+          let value = this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue) - this.stringToNumber(this.itemsEjecucion[13][date.getFullYear() + '-' + date.getMonth()].cellValue)
+          this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString(this.roundDecimals(value))
+        }
+      }
+    },
+    updatePorcentajes(){
+      for (let month in this.ejecuciones) {
+        if (month !== 'Total Proyecto') {
+          const date = new Date(month);
+          let value = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue )) * 100)
+          if(!isNaN(value)){
+            this.itemsEjecucion[15][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString(value)
+          }
+
+        }
       }
     },
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
           let totalSum = 0
-          for (let prop in item) {
-            if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
-              let value = this.stringToNumber(item[prop].cellValue)
-              totalSum += +value
+          let nMonths = 0
+          //Porcentajes de rentabilidad
+          if(item.idRow == 16){
+            for (let prop in item) {
+              if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
+                if(item[prop].cellValue !== ''){
+                  nMonths ++
+                  let value = this.stringToNumber(item[prop].cellValue)
+                  totalSum += +value
+                }
+              }
+            }
+            totalSum = totalSum/nMonths
+            this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum)
+          }else{
+            for (let prop in item) {
+              if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
+                let value = this.stringToNumber(item[prop].cellValue)
+                totalSum += +value
+              }
             }
           }
           this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum))
