@@ -197,8 +197,7 @@ export default {
       return this.$vuetify.theme.dark
     },
     isAvanceOver100() {
-      //return this.itemsEjecucion[0].total.cellValue !== 100
-      return false
+      return this.itemsEjecucion[0].total.cellValue !== 100
     },
     actualFinalStatus() {
       if (this.estadosRentabilidadInit.rentabilidadActualFinal <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.2))
@@ -433,6 +432,7 @@ export default {
         rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadosRentabilidadInit
         rentabilidadProyectoDTO['ejecuciones'] = null
       }
+
 
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
 
