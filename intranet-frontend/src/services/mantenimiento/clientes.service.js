@@ -81,6 +81,7 @@ function createCliente (cliente) {
         data: JSON.stringify({
             idCliente: cliente.idCliente,
             nombre: cliente.nombre,
+            email: cliente.email,
             cif: cliente.cif,
             direccion: cliente.direccion,
             codigoPostal: cliente.codigoPostal,
@@ -92,9 +93,9 @@ function createCliente (cliente) {
             web: cliente.web,
             exCliente: cliente.exCliente,
             idCiaEmpleadoTamSdm: cliente.empleadoTAM !== null ?
-                cliente.empleadoTAM.idCiaEmpleado : null,
+            cliente.empleadoTAM.idCiaEmpleado : null,
             tipoCliente: cliente.tipoCliente,
-            sector: cliente.sector,
+            sector: cliente.sector
         }),
         headers: {
             'Content-Type': 'application/json',

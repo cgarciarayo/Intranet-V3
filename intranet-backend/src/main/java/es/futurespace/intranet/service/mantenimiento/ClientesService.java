@@ -14,7 +14,7 @@ public interface ClientesService {
 
 
     /**
-     * Método que devuelve una lista de los cientes con paginación y
+     * Método que devuelve una lista de los clientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda
      *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
