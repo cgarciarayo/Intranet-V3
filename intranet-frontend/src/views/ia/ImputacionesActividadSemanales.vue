@@ -767,7 +767,15 @@ export default {
                 proyecto.actividad = ia.actividad;
 
                
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false);
 
@@ -1431,8 +1439,15 @@ export default {
                 let proyecto = {...ia.proyecto}
                 
      
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
-               
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                 this.resetDiasFestivos()
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -1489,8 +1504,15 @@ export default {
                 proyecto.actividad = ia.actividad
 
 
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
-
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
