@@ -1236,6 +1236,7 @@ export default {
     },
   },
   mounted() {
+    console.log("hola")
     this.getUserLoggedIn();
     this.selectedIA = this.$route.params;
   },
