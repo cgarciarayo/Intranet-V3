@@ -43,7 +43,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     //Actualiza los datos de un cliente
     @Modifying
     @Query(value = "UPDATE ClClientes ct SET " +
-            "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
+            "ct.nombre = :nombre, ct.email=:email, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
             "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.web=:web, " +
             "ct.tipoCliente=:idTipoCliente, ct.sector=:idSector, ct.empleadoTAM=:idCiaEmpleadoTamSdm, " +
@@ -51,6 +51,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
             "WHERE ct.idCliente=:idCliente")
     void updateCliente(@Param("idCliente") Integer idCliente,
                        @Param("nombre") String nombre,
+                       @Param("email") String email,
                        @Param("cif") String cif,
                        @Param("direccion") String direccion,
                        @Param("localidad") String localidad,
@@ -64,7 +65,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
                        @Param("idSector") CtSectores idSector,
                        @Param("idCiaEmpleadoTamSdm") EmEmpleados idCiaEmpleadoTamSdm,
                        @Param("exCliente") Boolean exCliente,
-                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi );
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
