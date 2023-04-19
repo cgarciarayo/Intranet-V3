@@ -4,9 +4,14 @@
     <v-card color="background3" elevation="0" rounded="xl" class="mx-1">
       <v-row v-if="pageTitle">
         <div  class="mt-6 ml-8"><h2>{{pageTitle}}</h2></div>
+      </v-row>   
+      <v-row style="text-align: left;" class="left-align">
+        <div>
+          <p > {{texto15Dias}}</p>
+        </div>
       </v-row>
-      <v-row class="mt-7 px-5 pt-2 pb-1">
 
+      <v-row class="mt-7 px-5 pt-2 pb-1">
         <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
           <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
@@ -170,7 +175,7 @@ export default {
   },
   data(){
     return{
-
+      texto15Dias: 'Siempre que el proyecto lo permita, se tiene que disfrutar de 15 días de vacaciones entre Julio y Agosto'
     }
   },
   methods:{
@@ -247,3 +252,14 @@ export default {
 }
 
 </script>
+
+<style>
+.left-align{
+  display:block;
+  color:rgb(0, 0, 0);
+  width: 100%;
+  padding-left: 35px;
+  padding-top: 20px;
+}
+
+</style>
