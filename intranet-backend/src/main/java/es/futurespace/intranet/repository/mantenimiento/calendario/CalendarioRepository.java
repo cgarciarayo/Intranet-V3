@@ -29,6 +29,15 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
                       @Param("idTipoDia") Integer idTipoDia,
                       @Param("idTipoJornada") Integer idTipoJornada,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+    @Modifying
+    @Query(value = "DELETE FROM CaCalendarios ca WHERE ca.fechaCalendario = :fechaCalendario AND ca.idTipoDia = :idTipoDia")
+    void deleteByDateAndIdTipoDia(@Param("fechaCalendario") Date fechaCalendario,
+                      @Param("idTipoDia") Integer idTipoDia);
+
+    @Modifying
+    @Query(value = "DELETE FROM CaCalendarios ca WHERE ca.fechaCalendario = :fechaCalendario AND ca.idTipoJornada = :idTipoJornada")
+    void deleteByDateAndIdTipoJornada(@Param("fechaCalendario") Date fechaCalendario,
+                                  @Param("idTipoJornada") Integer idTipoJornada);
 
     @Query("SELECT COUNT (ca) FROM CaCalendarios ca WHERE ca.idTipoDia IS NULL" +
             " AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
@@ -51,6 +60,12 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
             "ca.fechaCalendario =:fechaCalendario")
     CaCalendarios findCalendarByOfficeAndDate(@Param("idOficina") Integer idOficina,
+                                              @Param("fechaCalendario") Date fechaCalendario);
+
+
+    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
+            "ca.fechaCalendario =:fechaCalendario")
+    List<CaCalendarios> findCalendarListByOfficeAndDate(@Param("idOficina") Integer idOficina,
                                               @Param("fechaCalendario") Date fechaCalendario);
 
     List<CaCalendarios> findCaCalendariosByFechaCalendarioAndIdTipoJornada(

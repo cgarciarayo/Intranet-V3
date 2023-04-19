@@ -243,7 +243,7 @@ const JORNADA_ESPECIAL = "Jornada Especial"
 const JORNADA_NORMAL = "Jornada Normal"
 const DIA_FUTURE = "Días Future"
 const DIA_FESTIVO = "Día Festivo"
-const FECHA_CADUCIDAD = "Fecha Caducidad"
+const FECHA_CADUCIDAD = "Caducidad"
 
 export default {
   components: {
@@ -497,16 +497,17 @@ export default {
       }   
     },
     validateSaveCalendar() {
-      if (this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" || this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
+      console.log(this.selectedTypeOfDay.currentValue)
+      if (this.selectedTypeOfDay.currentValue === "Día Festivo" || this.selectedTypeOfDay.currentValue === "Días Future") {
         //this.saveCalendar(this.selectedCalendarItemsList)
         this.gestionAvisos('warning', this.$t('tSaveItem'),
-            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue),
             true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                if (!this.$refs.formDaySelector.validate() || /*this.selectedCalendarItemsList.length === 0
-                    ||*/ !this.$refs.form.validate()) return
+                if (!this.$refs.formDaySelector.validate() /*|| this.selectedCalendarItemsList.length === 0*/
+                    || !this.$refs.form.validate()) return
 
                 if ( this.horasJornadaEspecial.defaultValue === null
                     || this.horasJornadaNormal.defaultValue === null) {

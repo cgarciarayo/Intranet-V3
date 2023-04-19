@@ -638,8 +638,8 @@ const messages = {
     tLackOfIAWarning: 'Avisar de falta de imputación',
     tLackOfData2FillIn: 'Faltan datos por rellenar',
     tLackOfData3FillIn: 'Compruebe el flujo de Proyectos',
-    tLackOfData3CreateAProject: 'Por favor, compruebe que el cambio de estado es válido según el estado actual y la documentación aportada para el mismo.',
-    tLackOfData2CreateAProject: 'Los datos introducidos no son suficientes para guardar el proyecto. Revise los datos del proyecto y los responsables del mismo.',
+    tLackOfData3CreateAProject: 'Por favor, debe cumplimentar el documento de acuerdo.',
+    tLackOfData2CreateAProject: 'Por favor, debe cumplimentar el documento de pedido.',
     tLegendProfitabilityProject: 'Leyenda de la Rentabilidad de un proyecto',
     tListRequests: 'Listado solicitudes',
     lLinkJenkins: 'Ir a Jenkins',
@@ -1466,6 +1466,11 @@ const messages = {
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',
     e1919: 'La provincia de la compañía es nula',
+
+
+    // ====== Rentabilidad  ======
+
+    e1927: 'El proyecto no tiene valor de oferta',
 
 
     // ======= Ficheros ==========

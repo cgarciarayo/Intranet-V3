@@ -188,8 +188,8 @@
               'diaFestivo': item.V.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Intensiva' && !isDark,
               'jornadaIntensivaClassDark': item.V.tipoJornada === 'Jornada Intensiva' && isDark,
-               'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
-               'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,}">
+              'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
+              'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,}">
                 <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
@@ -259,7 +259,7 @@
                     $t('hTotal')
                   }}
                 </v-subheader>
-                <p class="font-weight-bold" v-if="item.sumaFila !== 0">{{ item.sumaFila }}</p>
+                <p class="font-weight-bold" v-if="(isNaN(item.sumaFila) ? 0 : item.sumaFila) !== 0">{{ isNaN(item.sumaFila) ? 0 : item.sumaFila }}</p>
                 <p v-else>--</p>
               </td>
             </template>
@@ -353,6 +353,9 @@ import infoProyectosImputacionActividad from "@/components/InfoProyectosImputaci
 import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
+import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
+
+
 
 
 const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
@@ -576,6 +579,7 @@ export default {
     //Selectores de proyectos
     setIdProyectoInput(id) {
       this.idProyectoInput = id
+    
     },
     verificaQueNoExistenImputacionesIguales(item) {
 
@@ -606,6 +610,7 @@ export default {
                     1,
                     this.addDefaultDayTime(result.data.proyecto, false, true)
                 )
+               
               } else {
                 result.data.proyecto.idEstado = 2
                 item.idProyecto = this.idProyectoInput
@@ -622,6 +627,7 @@ export default {
       }
     },
     setProjectTextField(item, index) {
+
 
       if (isNaN(item.idProyecto) || item.idProyecto === '') {
         item.idProyecto = 0
@@ -685,6 +691,7 @@ export default {
               })
         }
       }
+      
     },
     saveProyectoSelector(item) {
       this.message = this.$t('lUpdating')
@@ -720,7 +727,6 @@ export default {
           proyectoService.retrieveProjectInfo(item.idProyecto).then(
               (result) => {
                 if (result.data) {
-
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
                   if (this.rows[this.indexItemSelected].actividad !== null) {
                     result.data.proyecto.actividad = this.rows[this.indexItemSelected].actividad
@@ -966,7 +972,26 @@ export default {
           : ''
     },
     addDefaultDayTime(item, horasDefault, actual) {
-
+      
+      if(item.idProyecto !=0){
+        tipoActividadService.retrieveActivitiesProyecto(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      if(item.idProyecto ==0){
+        tipoActividadService.retrieveActivities(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      if(item.idProyecto !=0 & item.idEstadoProyecto == 2){
+        tipoActividadService.retrieveActivitiesProyectoEstado(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      
       let diaSemanal = []
       let fechas = []
       let dias = {

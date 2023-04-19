@@ -98,6 +98,27 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     }
 
     /**
+     * Método que obtiene una lista con un tipoActividad de la Base de Datos
+     *
+     * @param filterActive booleano que indica si tiene que filtrar por activos
+     * @return la lista de tipoActividad
+     */
+    @Override
+    public List<CtTiposActividad> getActividad(boolean filterActive) {
+        return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectos() : tiposActividadRepository.findAll();
+    }
+    /**
+     * Método que obtiene una lista con dos tipoActividad de la Base de Datos
+     *
+     * @param filterActive booleano que indica si tiene que filtrar por activos
+     * @return la lista de tipoActividad
+     */
+    @Override
+    public List<CtTiposActividad> getActividadOtrosEstados(boolean filterActive) {
+        return filterActive ? tiposActividadRepository.findTiposActividadActivosOtrosProyectosEstadoPropuesta() : tiposActividadRepository.findAll();
+    }
+
+    /**
      * Método que obtiene un tipoActividad en función del idTipoActividad pasado por parámetro
      *
      * @param idTipoActividad id del tipoActividad que se quiere obtener

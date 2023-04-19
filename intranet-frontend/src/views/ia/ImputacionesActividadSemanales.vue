@@ -183,7 +183,7 @@
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" @click="removeRow()" :disabled="rowsToDelete.length === 0">
+                       v-on="on" @click="removeRow()" :disabled="removeRowButtonDisabled">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -219,13 +219,14 @@
 
 
 import {proyectoService} from "@/services/proyectos/proyecto.service"
-import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
+
 
 const ESTADO_VALIDADA = 3
 const PENDIENTE = 'Pendiente'
@@ -247,7 +248,8 @@ export default {
                 let resultado = false
                 this.rows.forEach(row => {
                   if (row.actividad === null) {
-                    this.alertSaveIA = this.truerow = true
+                    this.gestionAvisos('error', 'Error', 'No se pueden guardar filas sin actividades seleccionadas', false, false)
+                    this.alertSaveIA = true
                   }
                 })
                 if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
@@ -462,6 +464,9 @@ export default {
     saveButtonDisabled() {
       return this.saveButton;
     },
+    removeRowButtonDisabled(){
+      return (this.rows.length === (0 || 1))
+    },
     pageTitle() {
       return this.$route.meta.title
     },
@@ -591,6 +596,7 @@ export default {
       })
     },
     saveIA() {
+      console.log('entra')
       this.alertSaveIA = false
       this.rows.forEach(row => {
         if (row.actividad === null) {
@@ -759,13 +765,22 @@ export default {
               );
               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             } else {
-
+              
               resultIA.data.imputacionesProyectos.forEach((ia) => {
 
                 let proyecto = {...ia.proyecto};
                 proyecto.actividad = ia.actividad;
 
-                proyecto.activities = this.proyecto0.activities;
+               
+                if(proyecto.idProyecto==0){
+                proyecto.activities = this.proyecto0.activities
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false);
 
@@ -840,6 +855,26 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
+   
+      if(item.idProyecto == 0){
+        tipoActividadService.retrieveActivities(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      else if(item.idEstadoProyecto == 2){
+        tipoActividadService.retrieveActivitiesProyectoEstado(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      else{
+        tipoActividadService.retrieveActivitiesProyecto(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+     
       let diaSemanal = []
       let fechas = []
       let dias = {
@@ -913,7 +948,8 @@ export default {
       dias.sumaFila = this.sumaFila(item.dias, rechazada)
       item.dias = dias
       item.dias = [item.dias]
-
+      
+    
       return item
     },
     addRow() {
@@ -982,6 +1018,7 @@ export default {
                   this.deleteEnabled = false
                   //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
+                  console.log('antes',this.rows)
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
@@ -1406,9 +1443,17 @@ export default {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
 
                 let proyecto = {...ia.proyecto}
-
+                
+     
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
-
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                 this.resetDiasFestivos()
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -1465,8 +1510,15 @@ export default {
                 proyecto.actividad = ia.actividad
 
 
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
-
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
@@ -1527,11 +1579,11 @@ export default {
             this.proyecto0.idEstado = 2
             this.proyecto0.actividad = null
 
-            //Actividades de los proyectos
             tipoActividadService.retrieveActivities(true)
-                .then((resultActivities) => {
-                  this.proyecto0.activities = resultActivities.data
-
+             .then((resultActivities) => {
+              this.proyecto0.activities = resultActivities.data
+            
+             
                   //Calendario en base a la oficina del usuario
                   calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, today.getFullYear())
                       .then((resultCalendario) => {
@@ -1542,10 +1594,14 @@ export default {
                         this.getIASemanaActual()
                         this.getIAsRechazadas()
                       })
-                })
-          });
-    }
+                    })    
+      
+         });
+    },
+
   },
+  
+  
   created() {
 
     this.message = this.$t('lOnlyLoading')

@@ -13,6 +13,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <!--
     <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row class="px-12" no-gutters>
@@ -37,35 +38,41 @@
         </v-col>
       </v-row>
     </v-card>
-    <v-card v-else id="rentabilidad-tab" color="background3" flat class="pa-4">
+    -->
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+    />
+    <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row id="rentabilidad-estados" class="px-12">
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               class="boldCell"
-              v-model="estadoRentabilidad.valorOferta"
+              v-model="estadosRentabilidadInit.valorOferta"
               outlined
               :label="$t('lOfferValue')"
               append-icon="mdi-currency-eur"
-              @focus="estadoRentabilidad.valorOferta=stringToNumber(estadoRentabilidad.valorOferta)"
-              @blur="estadoRentabilidad.valorOferta=numberToString(estadoRentabilidad.valorOferta), updateDistribucion(), updateTotals()"
+              @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
+              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateTotals()"
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
               class="boldCell"
-              v-model="estadoRentabilidad.rentabilidadInicial"
+              v-model="estadosRentabilidadInit.rentabilidadInicial"
               outlined
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
+              @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
         <v-col xs="12" sm="6" md="3" class="px-6">
           <v-text-field
               type="number"
               class="boldCell"
-              v-model="estadoRentabilidad.rentabilidadMinimaObjetivo"
+              v-model="estadosRentabilidadInit.rentabilidadMinimaObjetivo"
               :label="$t('lCostEffectivenessMinimumTarget')"
               readonly
               outlined
@@ -78,7 +85,7 @@
           <v-text-field
               type="number"
               :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
-              v-model="estadoRentabilidad.rentabilidadActualFinal"
+              v-model="estadosRentabilidadInit.rentabilidadActualFinal"
               :label="$t('lCostEffectivenessActual')"
               readonly
               outlined
@@ -89,8 +96,9 @@
         </v-col>
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
-      <v-row id="rentabilidad-tabla-ejecucion">
+      <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
+            :key="tablaEjecuciones"
             :headers="headersEjecucion"
             :items="itemsEjecucion"
             :hide-default-footer="true"
@@ -133,10 +141,12 @@ import {consultasRentabilidadService} from "@/services/proyectos/consultasRentab
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
 import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
+import LoadSpinner from "@/components/LoadSpinner";
 
 export default {
   name: 'RentabilidadTab',
   components: {
+    LoadSpinner,
     dialogAvisos
   },
   mixins: [numberHandlers],
@@ -157,7 +167,7 @@ export default {
       buttonAccpetOrReject: false,
 
       tiposRentabilidad: [],
-      estadoRentabilidad: null,
+      estadoRentabilidad: {},
       ejecuciones: null,
 
       headersEjecucion: [],
@@ -165,7 +175,21 @@ export default {
       progressValue: 0,
       loading: true,
 
-      puestos:[],
+      puestos: [],
+
+      message: '',
+      dialogLoadSpinner: false,
+
+
+      estadosRentabilidadInit: {
+        valorOferta: 0,
+        rentabilidadInicial: 0,
+        rentabilidadMinimaObjetivo: 0,
+        rentabilidadActualFinal: 0
+      },
+
+      tablaEjecuciones: 0,
+
     }
   },
   computed: {
@@ -177,15 +201,29 @@ export default {
       return false
     },
     actualFinalStatus() {
-      if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.2))
+      if (this.estadosRentabilidadInit.rentabilidadActualFinal <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.2))
         return 'dangerColor'
-      else if (this.estadoRentabilidad.rentabilidadActualFinal <= this.estadoRentabilidad.rentabilidadInicial - (this.estadoRentabilidad.rentabilidadInicial * 0.1))
+      else if (this.estadosRentabilidadInit.rentabilidadActualFinal <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.1))
         return 'warnColor'
       else
         return 'successColor'
     },
   },
+  watch: {
+    estadosRentabilidadInit: {
+      handler(val) {
+        Object.assign(this.estadoRentabilidad, val)
+      },
+      deep: true
+    }
+  },
   methods: {
+    activarSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -308,14 +346,21 @@ export default {
       this.updateHoras(header)
       this.updateCostes(header)
       this.updateMargenes(header)
+      this.updatePorcentajeRentabilidad(header)
       // ...para actualizar el último
       this.updateTotals()
+    },
+    updatePorcentajeRentabilidad(header){
+      if (this.itemsEjecucion.length > 0) {
+        this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
+        this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+      }
     },
     updateDistribucion() {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
           const date = new Date(month);
-          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadoRentabilidad.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
+          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
         }
       }
     },
@@ -333,13 +378,13 @@ export default {
       }
     },
     updateCostes(header) {
-      if(this.itemsEjecucion.length > 0){
+      if (this.itemsEjecucion.length > 0) {
         let totalSum = 0
-        for(let item of this.itemsEjecucion){
+        for (let item of this.itemsEjecucion) {
           let value = 0
           if (item.idRow >= 3 && item.idRow <= 11) {
             value = this.calculaCosteEmpleado(this.stringToNumber(item[header.value].cellValue), item[header.value].idTipoCalculoRentabilidad)
-          }else if(item.idRow === 13){
+          } else if (item.idRow === 13) {
             value = this.stringToNumber(item[header.value].cellValue)
           }
           totalSum += +value
@@ -349,10 +394,10 @@ export default {
     },
     calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
       const puesto = this.puestos.find(element => element.idTipoCalculoRent === idTipoCalculoRent)
-      if(typeof horasPuesto == 'string'){
+      if (typeof horasPuesto == 'string') {
         horasPuesto = this.stringToNumber(horasPuesto)
       }
-      if(puesto.puesto !== null){
+      if (puesto.puesto !== null) {
         return this.roundDecimals(puesto.puesto.costeHora * horasPuesto)
       }
     },
@@ -376,12 +421,21 @@ export default {
         }
       }
     },
+    actualizarRentabilidadMinimaObjetivo(val) {
+      this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75
+    },
     saveEjecuciones() {
-      let rentabilidadProyectoDTO = {
-        estadoRentabilidad: this.estadoRentabilidad,
-        ejecuciones: this.ejecuciones
+      let rentabilidadProyectoDTO = {}
+      if (this.estadoRentabilidad !== null) {
+        rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadoRentabilidad
+        rentabilidadProyectoDTO['ejecuciones'] = this.ejecuciones
+      } else {
+        rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadosRentabilidadInit
+        rentabilidadProyectoDTO['ejecuciones'] = null
       }
+
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
+
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data) => {
             console.log(data)
@@ -393,7 +447,8 @@ export default {
     },
   },
   mounted() {
-    this.loading = true;
+    //this.loading = true;
+    this.activarSpinner()
     this.progressValue = 10;
 
     tipoRentabilidadService.getAllTiposRentabilidad()
@@ -407,24 +462,43 @@ export default {
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
 
-                this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
-                this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
-                this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
-                this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
+                if (this.estadoRentabilidad !== null) {
+                  this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
+                  this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
+                  this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
+                  this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
 
-                this.progressValue = 90;
 
-                // mapeamos headers e items desde data
-                this.mapHeadersEjecucion()
-                this.mapItemsEjecucion()
+                  this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta
+                  this.estadosRentabilidadInit.rentabilidadInicial = this.estadoRentabilidad.rentabilidadInicial
+                  this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = this.estadoRentabilidad.rentabilidadMinimaObjetivo
+                  this.estadosRentabilidadInit.rentabilidadActualFinal = this.estadoRentabilidad.rentabilidadActualFinal
 
-                this.progressValue = 100;
-                this.loading = false;
+                  this.progressValue = 90;
+
+                  // mapeamos headers e items desde data
+                  this.mapHeadersEjecucion()
+                  this.mapItemsEjecucion()
+
+                  this.progressValue = 100;
+
+                }
+
+                this.desactivarSpinner()
+              })
+              .catch((error) => {
+                this.desactivarSpinner()
+                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+              })
+              .finally(() => {
+                this.desactivarSpinner()
+                this.updateTotals()
+                this.tablaEjecuciones++
               })
         })
 
     tipoRentabilidadService.getAllTiposRentabilidad()
-        .then((response)=>{
+        .then((response) => {
           this.puestos = response.data
         })
   }
