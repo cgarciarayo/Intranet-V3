@@ -111,6 +111,41 @@ public class TiposActividadControllerTest {
     }
 
     @Test
+    public void testgetTipoActividad() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result = null;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        try {
+            Mockito.when(tiposActividadService.getActividad(Mockito.anyBoolean()))
+                    .thenReturn(ctTiposActividadList);
+            result = tiposActividadController.getTipoActividad(true).getBody();
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+
+        Assert.assertTrue(!result.isEmpty());
+    }
+
+    @Test
+    public void testGetActividadOtrosEstados() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result = null;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        try {
+            Mockito.when(tiposActividadService.getActividadOtrosEstados(Mockito.anyBoolean()))
+                    .thenReturn(ctTiposActividadList);
+            result = tiposActividadController.getTipoActividadEstados(true).getBody();
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+
+        Assert.assertTrue(!result.isEmpty());
+    }
+    @Test
     public void testGetTipoActividad() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposActividad> result = null;
@@ -129,6 +164,8 @@ public class TiposActividadControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
+
+
 
     @Test
     public void testGetAllActiveActivityTypesOnDateRange() {
