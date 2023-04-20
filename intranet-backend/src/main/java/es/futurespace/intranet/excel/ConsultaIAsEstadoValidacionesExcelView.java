@@ -28,7 +28,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         /** creamos los estilos **/
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
-        headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
+        headerFont.setColor(IndexedColors.BLACK.getIndex()); // Fuente de cabecera en azul
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
         //estilo para la negrita de los titulos

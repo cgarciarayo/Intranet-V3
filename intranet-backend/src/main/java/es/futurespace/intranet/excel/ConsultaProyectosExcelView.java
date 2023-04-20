@@ -30,7 +30,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
-        headerFont.setColor(IndexedColors.BLUE.getIndex());
+        headerFont.setColor(IndexedColors.BLACK.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
