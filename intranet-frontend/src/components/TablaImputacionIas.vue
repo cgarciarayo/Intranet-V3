@@ -521,22 +521,36 @@ export default {
     proyectosSeleccionadosConActividad() {
       let proyectosSelected = []
       this.rows.forEach(pr => {
-        let idTipoActividad = pr.actividad === null ? null : pr.actividad.idTipoActividad
-        proyectosSelected.push(JSON.stringify(
-            {
-              idProyecto: pr.idProyecto,
-              idTipoActividad: idTipoActividad
-            }
-        ))
+
+        if(pr.actividad !== null && pr.actividad !== undefined){
+          proyectosSelected.push(JSON.stringify(
+              {
+                idProyecto: pr.idProyecto,
+                idTipoActividad: pr.actividad.idTipoActividad
+              }
+          ))
+        }
+
       })
       return proyectosSelected
     },
     imputacionSeleccionada(item) {
-      return JSON.stringify({
-        idProyecto: item.idProyecto,
-        idTipoActividad: item.actividad !== null ?
-            item.actividad.idTipoActividad : null
-      })
+
+      if(item.actividad == undefined){
+        item['actividad'] = null
+      }
+      if(item.actividad === null){
+        return JSON.stringify({
+          idProyecto: item.idProyecto,
+          idTipoActividad: null
+        })
+      }
+      else{
+        return JSON.stringify({
+          idProyecto: item.idProyecto,
+          idTipoActividad: item.actividad.idTipoActividad
+        })
+      }
     },
 
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -604,7 +618,11 @@ export default {
                 result.data.proyecto.activities = this.proyectoOriginal.activities
                 result.data.proyecto.actividad = item.actividad;
                 result.data.proyecto.idEstado = 2;
-                this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
+
+                if(this.rows[this.rows.indexOf(item)] !== undefined){
+                  this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
+                }
+
                 this.rows.splice(
                     this.rows.indexOf(item),
                     1,
@@ -635,7 +653,11 @@ export default {
 
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
-        this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
+
+        if(this.rows[this.rows.indexOf(item)] !== undefined){
+          this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
+        }
+
         this.rows.splice(
             this.rows.indexOf(item),
             1,
