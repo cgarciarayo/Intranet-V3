@@ -66,7 +66,7 @@
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
         <td :class="{'iaRechazada': item.idEstado===4}">
-          <v-select :class="text-bold"
+          <v-select
               solo flat background-color="transparent"
               v-model="item.actividad"
               :items="item.activities"
@@ -1081,8 +1081,6 @@ export default {
 .warnColor input {
   color: #dd5555 !important;
 }
-.text-bold{
-  font-weight: bold;
-}
+
 
 </style>
