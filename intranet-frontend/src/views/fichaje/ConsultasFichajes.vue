@@ -1,4 +1,5 @@
 <template>
+ 
   <div id="consultas-fichajes">
     <dialog-avisos
         ref="modalDialog"
