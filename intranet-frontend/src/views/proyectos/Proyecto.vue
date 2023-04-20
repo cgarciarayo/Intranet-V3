@@ -2544,7 +2544,7 @@ export default {
             }
           }
           if(this.proyectoDTO.proyecto.idEstadoProyecto === 6){
-            if(!this.offerFile){
+            if(!this.orderFile){
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData2CreateAProject'), false, false)
             }
