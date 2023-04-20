@@ -771,7 +771,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 } else {
                     log.info(imputacionesProyectos);
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    if (imputacionesProyectos.getIdProyecto() !=0 & imputacionesProyectos.getIdTipoActividad() != 1){
                         periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                         imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                                 imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
@@ -815,7 +814,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(0).getIdImputacion(),
                                 imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6),
                                 new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
-                    }
                 }
             }
 
