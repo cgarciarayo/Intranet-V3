@@ -1018,7 +1018,7 @@ export default {
                   this.deleteEnabled = false
                   //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
-                  console.log('antes',this.rows)
+
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
@@ -1396,7 +1396,7 @@ export default {
             }
           })
           .catch((error) => {
-            console.log(error)
+
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
