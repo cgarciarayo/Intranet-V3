@@ -596,7 +596,6 @@ export default {
       })
     },
     saveIA() {
-      console.log('entra')
       this.alertSaveIA = false
       this.rows.forEach(row => {
         if (row.actividad === null) {
