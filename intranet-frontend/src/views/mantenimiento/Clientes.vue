@@ -26,6 +26,7 @@
                         :dialogo="dialogSave"
                         :flagCliente="true"
                         :flagNombre="true"
+                        :flagEmailGenerico="true"
                         @guardarDatos="saveItemConfirm"
                         :paises="paises"
                         :provincias="provincias"
@@ -96,6 +97,7 @@ export default {
       editedItem: {
         idCliente: -1,
         nombre: null,
+        email: null,
         cif: null,
         direccion: null,
         codigoPostal: null,
@@ -113,6 +115,7 @@ export default {
       defaultItem: {
         idCliente: -1,
         nombre: null,
+        email: null,
         cif: null,
         direccion: null,
         codigoPostal: null,
@@ -136,6 +139,16 @@ export default {
           cellClass: 'text-truncate truncate-config',
           align: 'left',
           width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lEmail'),
+          value: 'email',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: false,
           class: "headerTableColor"
         },
         {
@@ -177,6 +190,7 @@ export default {
           filterable: false,
           class: "headerTableColor"
         },
+        
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
       empleados: [],

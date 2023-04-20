@@ -35,57 +35,57 @@
       </v-list-item>
     </v-list>
 
-
     <div v-show="vistaCalendario" class="transparent mt-3">
-
-      <v-row v-if="solapesList.length!==0">
-        <v-col cols="12">
-          <componente-tabla :elements="elementsOverflow"
-                            :headers="headersSolape "
-                            :call-show-solape="changeEmpleadoSeleccionadoSolapes"
-                            :loading-data="dialogLoadSpinner"
-                            :card-title="tituloRevisionSolicitud"
-                            :flag-title="true"
-                            :message-overlaps="true"></componente-tabla>
-        </v-col>
-      </v-row>
-      <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5 mt-3">
-
-        <v-row class="ml-2 mt-4">
-          <h3 class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</h3>
+      <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle ">
+        <v-row v-if="solapesList.length!==0">
+          <v-col cols="12">
+            <componente-tabla :elements="elementsOverflow"
+                              :headers="headersSolape "
+                              :call-show-solape="changeEmpleadoSeleccionadoSolapes"
+                              :loading-data="dialogLoadSpinner"
+                              :card-title="tituloRevisionSolicitud"
+                              :flag-title="true"
+                              :message-overlaps="true">
+            </componente-tabla>
+          </v-col>
         </v-row>
-        <v-row class="ml-0">
-            <v-col cols="12" sm="3">
-              <v-select ref="selectIdProyecto"
-                  outlined
-                  class="text-field-class v-selector-class px-0"
-                  v-model="proyectoSeleccionado"
-                  :items="idProyectos"
-                  item-value="idProyectos"
-                  :item-text="item => item.idProyectos"
-                  :label="$t('lProject')"
-                  persistent-hint
-                  return-object
-                              >
-              </v-select>
-              <v-select ref = "selectorProyectos"
-                  outlined
-                  class="text-field-class v-selector-class px-0"
-                  v-model="empleadoTWSeleccionado"
-                  :items="empleadosTWAux"
-                  item-value="empleado.idCiaEmpleado"
-                  :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
-                  :label="$t('lEmployee')"
-                  persistent-hint
-                  return-object
-                  :clearable=true
-                  @click:clear="clearDaysEmpleadoTW"
-                  @change="showDaysEmployeeTW"
-                  >
-              </v-select>
-            </v-col>
+        <v-row class="mt-5 mb-5 ml-0">
+          <h2>{{ this.$t('lDaysPartner') }}</h2>
         </v-row>
-
+        <v-row>
+          <v-col cols="12" sm="3">
+            <v-select ref="selectIdProyecto"
+                outlined
+                class="text-field-class v-selector-class px-0"
+                v-model="proyectoSeleccionado"
+                :items="idProyectos"
+                item-value="idProyectos"
+                :item-text="item => item.idProyectos"
+                :label="$t('lProject')"
+                persistent-hint
+                return-object
+                            >
+            </v-select>
+          </v-col>
+          <v-col cols="12" sm="3">
+            <v-select ref = "selectorProyectos"
+                outlined
+                class="text-field-class v-selector-class px-0"
+                v-model="empleadoTWSeleccionado"
+                :items="empleadosTWAux"
+                item-value="empleado.idCiaEmpleado"
+                :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
+                :label="$t('lEmployee')"
+                persistent-hint
+                return-object
+                clearable="true"
+                :disabled="!proyectoSeleccionado"
+                @click:clear="clearDaysEmpleadoTW"
+                @change="showDaysEmployeeTW"
+                >
+            </v-select>
+          </v-col>
+        </v-row>
         <v-row>
           <v-col cols="12">
             <CalendarioSolicitudVacaciones
@@ -133,8 +133,6 @@
             {{ $t('bCancel') }}
           </v-btn>
         </v-row>
-
-
       </v-card>
     </div>
   </div>

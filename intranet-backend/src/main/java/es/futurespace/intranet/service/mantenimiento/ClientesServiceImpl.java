@@ -199,7 +199,7 @@ public class ClientesServiceImpl implements ClientesService {
             validateCliente(cliente);
 
             // Actualiza los campos del cliente
-            clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
+            clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(),cliente.getEmail(), cliente.getCif(),
                     cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(),
                     cliente.getProvincia(), cliente.getPais(),
                     cliente.getTelefono1(), cliente.getTelefono2(),
