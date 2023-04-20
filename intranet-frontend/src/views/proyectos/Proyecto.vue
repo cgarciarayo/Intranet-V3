@@ -2533,24 +2533,16 @@ export default {
               this.dialogLoadSpinner = false;
             }).catch(() => {
           this.dialogLoadSpinner = false
+          console.log(this.proyectoDTO.proyecto.idEstadoProyecto)
+          console.log(this.roles)
 
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
-            if(!this.offerFile){
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")){
+            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData3CreateAProject'), false, false)
-            }
-            else{
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
-            }
           }
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6){
-            if(!this.offerFile){
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-              this.$t('tLackOfData2CreateAProject'), false, false)
-            }
-            else{
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
-            }
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")){
+            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+              this.$t('tLackOfData4CreateAProject'), false, false)
           }
           
         })
@@ -2563,7 +2555,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
           this.dialogLoadSpinner = false
-          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData1CreateAProject'), false, false)
         })
       }
     },
