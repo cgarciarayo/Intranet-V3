@@ -1083,7 +1083,7 @@
                     </v-card>
                   </v-form>
                 </v-dialog>
-                <v-row class="full-width">
+                <v-row class="mx-3 my-3">
                   <v-col cols="12">
                     <componente-tabla
                         :headers="ordersHeaders"
@@ -1579,12 +1579,6 @@ export default {
     }
   },
   methods: {
-    activarSpinner() {
-      this.dialogLoadSpinner = true
-    },
-    desactivarSpinner() {
-      this.dialogLoadSpinner = false
-    },
     addPresupuesto(plusBudget, newFinalDate) {
 
       if (newFinalDate !== undefined && plusBudget !== undefined) {
@@ -1594,7 +1588,7 @@ export default {
               .then((result) => {
                 if (result.isConfirmed) {
                   this.message = this.$t('lUpdatingProfitability')
-                  this.activarSpinner()
+                  this.dialogLoadSpinner = true
                   //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
                   let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
                   consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
@@ -1606,7 +1600,7 @@ export default {
                 this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
               })
         } else {
-          this.activarSpinner()
+          this.dialogLoadSpinner = true
           this.packedData(plusBudget, newFinalDate)
           this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
         }
@@ -1634,15 +1628,12 @@ export default {
             this.$refs.rentabilidad.plusBudget = ''
             this.$refs.rentabilidad.newFinalDate = ''
             this.$refs.rentabilidad.resetData()
-
+            this.dialogLoadSpinner = false;
           }).catch((error) => {
-
+        this.dialogLoadSpinner = false
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-          .finally(() => {
-            this.desactivarSpinner()
-          })
 
     },
     getMonthsDeleted(newFinalDate, finalDate) {
@@ -1700,16 +1691,8 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    proveProgressDegree(ejecuciones) {
-      let sumGradoAvance = 0
-      for (let month in ejecuciones) {
-        for (let cell of ejecuciones[month]) {
-          if (cell.idTipoCalculoRentabilidad === 1) {
-            sumGradoAvance += +cell.valor
-          }
-        }
-      }
-      return sumGradoAvance === 100;
+    proveProgressDegree(progressDegree) {
+      return progressDegree === 100;
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
@@ -2106,6 +2089,10 @@ export default {
       this.editedItem = Object.assign({}, this.defaultEditItem)
       this.editedIndex = -1
     },
+    /**RENTABILIDAD */
+    actualizarEstadoProyecto() {
+      this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto = this.proyectoDTO.proyecto.idEstadoProyecto
+    },
     /*DOCUMENTACIÓN*/
     altaOferta() {
       this.setChanges = true
@@ -2308,7 +2295,7 @@ export default {
           let idActive = item.idOferta
 
           this.message = this.$t('lActivatingItem')
-          this.activarSpinner()
+          this.dialogLoadSpinner = true;
           ofertasService.activateOffer(idActive)
               .then(() => {
                 this.getProjectInfo()
@@ -2319,7 +2306,7 @@ export default {
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
               .finally(() => {
-                this.desactivarSpinner()
+                this.dialogLoadSpinner = false;
               })
         }
       }
@@ -2481,7 +2468,7 @@ export default {
           let idActive = item.id
 
           this.message = this.$t('lActivatingItem')
-          this.activarSpinner()
+          this.dialogLoadSpinner = true;
           pedidosService.activateOrder(idActive)
               .then(() => {
                 this.getProjectInfo()
@@ -2492,14 +2479,14 @@ export default {
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
               .finally(() => {
-                this.desactivarSpinner()
+                this.dialogLoadSpinner = false;
               })
         }
       }
     },
     save() {
 
-      this.activarSpinner()
+      this.dialogLoadSpinner = true;
       if (this.$route.params.id !== undefined) {
 
         /** Guardando datos de rentabilidad.. **/
@@ -2512,27 +2499,26 @@ export default {
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
           this.message = this.$t("lSavingProfitability");
 
-
-          /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-          if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+          /** PROPUESTA = 3 */
+          if (this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) {
+            this.$refs.rentabilidad.saveEstadosOferta()
+          }
+          /** ACUERDO = 4, PEDIDO = 6 */
+          else if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
 
-            console.log('ha entrado al guardado')
-            //Guardado de los grados de ejecución
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-              this.desactivarSpinner()
-              this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+            if (!this.proveProgressDegree(this.$refs.rentabilidad.progressValue)) {
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
-
             } else {
-              this.message = this.$t("lSavingProfitability");
-              this.activarSpinner()
+              //Guardado de los grados de ejecución
+              this.dialogLoadSpinner = false
               this.$refs.rentabilidad.saveEjecuciones()
-
             }
           }
         }
@@ -2544,36 +2530,41 @@ export default {
             .then(() => {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               this.$router.go(-1)
+              this.dialogLoadSpinner = false;
+            }).catch(() => {
+          this.dialogLoadSpinner = false
 
-            })
-            .catch(() => {
-
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
-                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData3CreateAProject'), false, false)
-              }
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
-                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData2CreateAProject'), false, false)
-              }
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
+            if(!this.offerFile){
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+              this.$t('tLackOfData3CreateAProject'), false, false)
+            }
+            else{
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
+            }
+          }
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6){
+            if(!this.offerFile){
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+              this.$t('tLackOfData2CreateAProject'), false, false)
+            }
+            else{
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
+            }
+          }
+          
+        })
       } else {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() => {
               this.$router.go(-1)
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
+              this.dialogLoadSpinner = false;
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
+            }).catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+        })
       }
     },
     cancel() {
@@ -2711,10 +2702,5 @@ export default {
 </script>
 
 <style scoped>
-.full-width {
-  display: block;
-  width: 100%;
-  text-align: left;
-}
 
 </style>
