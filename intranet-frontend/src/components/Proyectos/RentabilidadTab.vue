@@ -13,32 +13,6 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <!--
-    <v-card v-if="loading" id="rentabilidad-tab" color="background3" flat class="pa-4">
-      <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
-      <v-row class="px-12" no-gutters>
-        <v-col xs="12">
-          <v-row class="text-center">
-            <v-progress-circular
-                :size="100"
-                :width="15"
-                color="primary"
-                :value="progressValue"
-                style="margin: 0 auto"
-            >
-              {{ progressValue }}%
-            </v-progress-circular>
-          </v-row>
-
-          <v-row>
-            <div class="text-center" style="padding: 1rem; margin:0 auto">
-              {{ $t('lRentabilityProgress') }}
-            </div>
-          </v-row>
-        </v-col>
-      </v-row>
-    </v-card>
-    -->
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
@@ -121,8 +95,8 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    @focus="item[header.value].cellValue=stringToNumber(item[header.value].cellValue)"
-                    @blur="item[header.value].cellValue=numberToString(roundDecimals(item[header.value].cellValue)),updateTable(item, header)"
+                    @focus="item[header.value].cellValue=proveData(item[header.value].cellValue)"
+                    @blur="item[header.value].cellValue = proveData(item[header.value].cellValue),updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -217,6 +191,15 @@ export default {
     }
   },
   methods: {
+    proveData(data){
+      let stringAux = data
+      let stringNumber = this.stringToNumber(data)
+      if(!isNaN(stringNumber)){
+        return stringNumber
+      }else{
+        return stringAux
+      }
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -389,7 +372,7 @@ export default {
         for (let item of this.itemsEjecucion) {
           let value = 0
           if (item.idRow >= 3 && item.idRow <= 11) {
-            value = this.calculaCosteEmpleado(this.stringToNumber(item[header.value].cellValue), item[header.value].idTipoCalculoRentabilidad)
+              value = this.calculaCosteEmpleado(this.stringToNumber(item[header.value].cellValue), item[header.value].idTipoCalculoRentabilidad)
           } else if (item.idRow === 13) {
             value = this.stringToNumber(item[header.value].cellValue)
           }
@@ -399,18 +382,20 @@ export default {
       }
     },
     calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
-      const puesto = this.puestos.find(element => element.idTipoCalculoRent === idTipoCalculoRent)
-      if (typeof horasPuesto == 'string') {
-        horasPuesto = this.stringToNumber(horasPuesto)
-      }
-      if (puesto.puesto !== null) {
-        return this.roundDecimals(puesto.puesto.costeHora * horasPuesto)
+      if(!isNaN(horasPuesto) && idTipoCalculoRent !== undefined){
+        const puesto = this.puestos.find(element => element.idTipoCalculoRent === idTipoCalculoRent)
+        if (typeof horasPuesto == 'string') {
+          horasPuesto = this.stringToNumber(horasPuesto)
+        }
+        if (puesto.puesto !== null) {
+          return this.roundDecimals(puesto.puesto.costeHora * horasPuesto)
+        }
       }
     },
     updateMargenes(header) {
       if (this.itemsEjecucion.length > 0) {
         let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
-
+        this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
       }
     },
     updateAllMargenes(){
@@ -493,6 +478,7 @@ export default {
   mounted() {
     //this.loading = true;
     this.activarSpinner()
+    this.message = this.$t('lRentabilityProgress')
     this.progressValue = 10;
 
     tipoRentabilidadService.getAllTiposRentabilidad()
