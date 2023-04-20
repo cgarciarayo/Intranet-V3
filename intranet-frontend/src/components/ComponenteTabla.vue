@@ -1292,12 +1292,16 @@
           </v-row>
         </template>
         <template v-if="!viewAlarm" #[`item.estado`]="{ item }">
-          <span
+          <tooltip-tabla
+            :tooltipText="item.estado"
+            textMaxLength="25"
+          ></tooltip-tabla>
+          <!-- <span
             v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null"
           >
             Activado
           </span>
-          <span v-else> Desactivado </span>
+          <span v-else> item.estado </span> -->
         </template>
         <template #[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null">
