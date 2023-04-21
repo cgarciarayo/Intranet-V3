@@ -18,6 +18,7 @@ public interface TiposActividadService {
     CtTiposActividad bajaTipoActividad(Integer idTipoActividad) throws IntranetException;
 
     List<CtTiposActividad> getAllTipoActividad(boolean filterActive);
+    List<CtTiposActividad> getTipoActividadProyecto0(boolean filterActive);
     List<CtTiposActividad> getActividad(boolean filterActive);
     List<CtTiposActividad> getActividadOtrosEstados(boolean filterActive);
 

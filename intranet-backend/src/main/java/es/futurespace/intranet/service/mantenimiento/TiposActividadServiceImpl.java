@@ -97,6 +97,10 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         return filterActive ? tiposActividadRepository.findTiposActividadActivos() : tiposActividadRepository.findAll();
     }
 
+    @Override
+    public List<CtTiposActividad> getTipoActividadProyecto0(boolean filterActive){
+        return filterActive ? tiposActividadRepository.findTiposActividadActivosSinDesarrollo() : tiposActividadRepository.findAll();
+    }
     /**
      * Método que obtiene una lista con un tipoActividad de la Base de Datos
      *
