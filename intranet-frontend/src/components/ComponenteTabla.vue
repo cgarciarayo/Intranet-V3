@@ -91,7 +91,7 @@
         <v-text-field
           class="text-field-class"
           outlined
-          v-model.lazy="dataSearched"
+          v-model="dataSearched"
           append-icon="mdi-magnify"
           :label="$t('lFilterSigning')"
           single-line
