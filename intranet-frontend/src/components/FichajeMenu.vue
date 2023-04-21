@@ -442,6 +442,7 @@ getFormatTimeElapsedConnection() {
       this.disabledDisconnect=true
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
+            this.conexionTime = this.currentDateTime
             this.refresh()
             this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'), false, false)
           })
