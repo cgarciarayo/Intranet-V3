@@ -9,14 +9,14 @@
           <v-row>
             <p class="pl-10 pt-4 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
           </v-row>
-            <v-tabs class="px-16 pa-6 rounded-lg"
+            <v-tabs class="px-12 pa-6 rounded-lg"
                     centered
                     hide-slider
                     background-color="background1"
                     center-active
                     active-class="active-tab">
-              <v-tab v-for="item in menuCanalEnVivo" :key="item.title">
-                <div color="primary" v-on:click="getVideos(item.id)">
+              <v-tab class="ml-6" v-for="item in menuCanalEnVivo" :key="item.title">
+                <div style="font-size: small" color="primary" v-on:click="getVideos(item.id)">
                   {{item.title}}
                 </div>
               </v-tab>
@@ -30,9 +30,6 @@
                           height="100%"
                           width="100%"
                           :src="coverVideo.url ? coverVideo.url.replace('watch?v=', 'embed/') : null"
-                          marginwidth="0"
-                          marginheight="0"
-                          frameborder="0"
                           allow="autoplay; encrypted-media"
                           allowfullscreen>
                   </iframe>
@@ -52,9 +49,6 @@
                           height="100%"
                           width="100%"
                           :src="key.url ? key.url.replace('watch?v=', 'embed/') : null"
-                          marginwidth="0"
-                          marginheight="0"
-                          frameborder="0"
                           allow="autoplay; encrypted-media"
                           allowfullscreen>
                   </iframe>
