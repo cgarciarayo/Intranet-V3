@@ -212,7 +212,6 @@ export default {
           .then((response) => {
             this.currentDateTime = new Date(response.data)
             if(!this.conexionTimeCreated){
-              this.conexionTimeCreated = true
               this.conexionTime = new Date(response.data)
             }
           })
@@ -251,7 +250,9 @@ export default {
       fichajesOnlineService.lastPausa()
           .then((response) => {
             if (response.data != null){
-              this.horaPausa = new Date(response.data)
+              const fechaServidor = new Date(response.data);
+              const intervaloRestar = this.currentDateTime - this.conexionTime;
+              this.horaPausa = new Date(fechaServidor.getTime() - intervaloRestar)
             }else{
               this.horaPausa = null
             }
@@ -419,6 +420,7 @@ getFormatTimeElapsedConnection() {
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
+            this.conexionTimeCreated = true
             this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false)
           })
           .catch((error) => {
