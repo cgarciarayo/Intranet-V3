@@ -471,6 +471,7 @@ export default {
 
       const reloadComponent = () => {
         localStorage.setItem("selectedIA",JSON.stringify(this.selectedIA))
+        console.log(localStorage.getItem("selectedIA"))
         this.$router.go()
       }
 
@@ -977,9 +978,10 @@ export default {
     this.selectedIA = this.$route.params;
     if (localStorage.getItem("selectedIA") != null)
       {
-        this.selectedIA = localStorage.getItem("selectedIA")
+        this.selectedIA =JSON.parse(localStorage.getItem("selectedIA")) 
+
+        console.log(this.selectedIA)
         localStorage.removeItem("selectedIA");
-        console.log(selectedIA)
       }
 
     Date.prototype.GetDaysOfWeek = function (date) {
