@@ -355,6 +355,7 @@ const messages = {
     lPeriod: 'Periodo',
     lPeriods: 'Periodos',
     lPeriodAllocationIs: 'El periodo a validar es',
+    lPermissionsType:'Tipo de permiso',
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
     lProjectsLoading: 'Cargando proyectos...',
@@ -760,6 +761,7 @@ const messages = {
     tWeekTemplate: 'Plantilla semana',
     tWorkTeam: 'Equipo de Trabajo',
     tVacationRequest: 'Solicitud Vacaciones',
+    tPermissionRequest:'Solicitud Permisos',
     tConsultDirectorVacations: 'Consulta Vacaciones Director',
     tConsultManagerVacations: 'Consulta Vacaciones Mánager',
     tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
@@ -901,6 +903,7 @@ const messages = {
             holidays: 'Solicitud Vacaciones',
             changeBankAccount: 'Cambio Cuenta Bancaria',
             changeAddress: 'Cambio Domicilio',
+            permissions:"Solicitud Permisos"
         },
         tools: {
             title: 'Herramientas',

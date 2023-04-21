@@ -819,6 +819,7 @@ const messages = {
       holidays: 'Holidays request',
       changeBankAccount: 'Bank account change',
       changeAddress: 'Adress change',
+      permissions:'Requests'
     },
     tools: {
       title: 'Tools',

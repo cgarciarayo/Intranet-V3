@@ -1408,6 +1408,7 @@ export default {
                 + new Date(Date.parse(item.horaFichaje)).getMinutes()
                     .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping: false})
                 : null
+                return item.hora.horaFichaje;
     },
     getIcon(id) {
       switch (id) {

@@ -49,6 +49,14 @@
           $t("menu.personalSpace.holidays")
         }}</v-list-item-title>
     </v-list-item>
+    <!-- Solicitud de permisos-->
+    <v-list-item link :to="{ name: 'solicitudPermisosEmpleado' }">
+      <v-list-item-title style="color:white">{{
+          $t("menu.personalSpace.permissions")
+        }}</v-list-item-title>
+    </v-list-item>
+   
+   
 
     <!-- Consultas-->
     <v-list-item-group>
@@ -744,55 +752,55 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color:white" no-action v-if="isAdmin">
+    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
             >mdi-traffic-cone</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color: white">{{
           $t("menu.others.maintenance.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'alarmas' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'alarmas' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'rentabilidad' }">
-        <v-list-item-title style="color:white">{{
-            $t("menu.others.maintenance.profitability")
-          }}</v-list-item-title>
+      <v-list-item link  v-if="isAdmin" :to="{ name: 'rentabilidad' }">
+        <v-list-item-title style="color: white">{{
+          $t("menu.others.maintenance.profitability")
+        }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'clientes' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link  v-if="isAdmin" :to="{ name: 'clientes' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.clients")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'compañia' }">
-              <v-list-item-title style="color:white">{{
-                $t("menu.others.maintenance.company")
-              }}</v-list-item-title>
+      <v-list-item link  v-if="isAdmin" :to="{ name: 'compañia' }">
+        <v-list-item-title style="color: white">{{
+          $t("menu.others.maintenance.company")
+        }}</v-list-item-title>
       </v-list-item>
       <!--COMENTADO PARA OCULTARLO-->
       <!--<v-list-item link :to="{ name: 'compromisos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
       </v-list-item>-->
-      <v-list-item-group>
-        <v-list-group style="color:white" sub-group no-action>
+      <v-list-item-group v-if="isAdmin || isComunicacion">
+        <v-list-group style="color: white" sub-group no-action>
           <template v-slot:activator>
-            <v-list-item-title style="color:white">{{
+            <v-list-item-title style="color: white">{{
               $t("menu.others.maintenance.communication.title")
             }}</v-list-item-title>
           </template>
           <v-list-item link :to="{ name: 'videos' }">
-            <v-list-item-title style="color:white">{{
+            <v-list-item-title style="color: white">{{
               $t("menu.others.maintenance.communication.videos")
             }}</v-list-item-title>
           </v-list-item>
           <v-list-item link :to="{ name: 'documentos' }">
-            <v-list-item-title style="color:white">{{
+            <v-list-item-title style="color: white">{{
               $t("menu.others.maintenance.communication.documents")
             }}</v-list-item-title>
           </v-list-item>
@@ -801,59 +809,59 @@
       <!--COMENTADO PARA OCULTAR-->
       <!--<v-list-item link :to="{ name: 'contactos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>-->   
-      <v-list-item link :to="{ name: 'estadosOferta' }">
-        <v-list-item-title style="color:white">{{
+      </v-list-item>-->
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.offertStatus")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'estadosProyecto' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.projectsStatus")
         }}</v-list-item-title>
       </v-list-item>
-       <!--COMENTADO PARA OCULTAR-->
+      <!--COMENTADO PARA OCULTAR-->
       <!--<v-list-item link:to="{ name: 'probabilidadesVenta' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
       </v-list-item>-->
-      <v-list-item link :to="{ name: 'puestos' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.stalls")
         }}</v-list-item-title>
       </v-list-item>
 
-      <v-list-item link :to="{ name: 'roles' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.roles")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'sectores' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'sectores' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.sections")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'tipoActividad' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoActividad' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.activityTypes")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'tipoCliente' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoCliente' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.clientsType")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'tipoDesarrollo' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.developmentType")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'unidadesEjecucion' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.units")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'valores' }">
-        <v-list-item-title style="color:white">{{
+      <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }">
+        <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.values")
         }}</v-list-item-title>
       </v-list-item>

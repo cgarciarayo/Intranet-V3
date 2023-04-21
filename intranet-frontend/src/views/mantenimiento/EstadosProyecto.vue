@@ -168,6 +168,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      console.log(item)
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
@@ -220,6 +221,7 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
+      console.log(editedItem);
       this.sendEstadosProyecto(editedItem)
     },
     getEstadosProyecto(pageOptions) {

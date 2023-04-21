@@ -1103,7 +1103,7 @@ export default {
   methods: {
     guardarDatos() {
       if (this.validar()) {
-        this.$emit("guardarDatos", this.editedItem);
+        this.$emit("guardarDatos",JSON.stringify(this.editedItem));     
         this.cerrarDialogo();
       }
     },

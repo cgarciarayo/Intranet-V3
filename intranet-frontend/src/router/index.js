@@ -23,6 +23,7 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import SolicitudPermisos from '@/views/permisos/SolicitudPermisos'
 import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
 import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
 import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacacionesManager'
@@ -182,6 +183,12 @@ const routes = [
                 name: 'solicitudVacacionesEmpleado',
                 component: SolicitudVacaciones,
                 meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
+            },
+            {
+                path:'/intranet/permisos/SolicitudPermisos',
+                name:'solicitudPermisosEmpleado',
+                component:SolicitudPermisos,
+                meta:{requiresAuth:true,title:i18n.t('tPermissionRequest')}
             },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
