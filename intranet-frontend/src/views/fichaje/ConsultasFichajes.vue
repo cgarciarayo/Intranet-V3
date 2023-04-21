@@ -30,7 +30,7 @@
 
     <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" class="rounded-xl mx-3 my-5" color="background3">
       <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
-      <v-tabs class="my-3 rounded-lg" v-if="searched"
+      <v-tabs class="my-3 rounded-lg" v-if="employeesSelected"
               v-model="tabDif"
               hide-slider
               background-color="background1"
@@ -157,7 +157,6 @@ export default {
 
       // Boolean to model the v-card
       employeesSelected: false,
-      searched: true,
 
       // Object to model tabs
       tabDif: null,
@@ -273,6 +272,9 @@ export default {
     removeEmpleado(empleado){
       let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)
       this.empleadosFichajesList.splice(indexEmpleadoRemove,1)
+      if(this.empleadosFichajesList.length == 0){
+        this.employeesSelected=false
+      }
     },
 
   },
