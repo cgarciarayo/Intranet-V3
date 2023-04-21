@@ -79,8 +79,20 @@ function isAdmin(){
     return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 1) !== undefined;
 }
 
+function isComunicacion(){
+    return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 3) !== undefined;
+}
+
 function requireAdmin (to, from, next){
     if (!isAdmin()) {
+        next('/error/403')
+    }else{
+        next()
+    }
+}
+
+function requireComunicacion (to, from, next){
+    if (!isComunicacion()) {
         next('/error/403')
     }else{
         next()
@@ -311,14 +323,14 @@ const routes = [
             {
                 path: '/intranet/comunicacion/videos',
                 name: 'videos',
-                beforeEnter: requireAdmin,
+                beforeEnter: (requireAdmin,requireComunicacion),
                 component: Videos,
                 meta: {requiresAuth: true, title: i18n.t('tVideos')}
             },
             {
                 path: '/intranet/comunicacion/documentos',
                 name: 'documentos',
-                beforeEnter: requireAdmin,
+                beforeEnter: (requireAdmin,requireComunicacion),
                 component: Documentos,
                 meta: {requiresAuth: true, title: i18n.t('tDocuments')}
             },
