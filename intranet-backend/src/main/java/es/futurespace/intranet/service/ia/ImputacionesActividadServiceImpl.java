@@ -833,11 +833,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         AtomicBoolean managerAvisado = new AtomicBoolean(false);
 
         //Obtengo el mánager del empleado que imputa
-        EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado())
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+        EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
         log.info("Enviando correos a Mánager y Responsable técnico...");
-        log.info("Enviando correo a mánager: " + manager.getNombre() + ' ' + manager.getPrimerApellido());
+        log.info("Enviando correo a mánager: " + managerEmpleado.getNombre() + ' ' + managerEmpleado.getPrimerApellido());
 
 
         //Recorro los proyectos para realizar el envío de correos
@@ -846,11 +848,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             try {
                 //Si la imputación se encuentra modificada
                 if (ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
-                    if (imputacion.getIdProyecto() == 0 && manager != null && !managerAvisado.get()) {
+                    if (imputacion.getIdProyecto() == 0 && managerEmpleado != null && !managerAvisado.get()) {
                         managerAvisado.set(true);
                         emailService.emailAvisoManagerRtIARechazadaEditada(
                                 SecurityUtils.getCurrentUserLogin(),
-                                manager,
+                                managerEmpleado,
                                 proyectoRepository.findProyectoById(imputacion.getIdProyecto()),
                                 imputacionActividadDTO.getFechaInicio().toString(),
                                 imputacionActividadDTO.getFechaFin().toString());
