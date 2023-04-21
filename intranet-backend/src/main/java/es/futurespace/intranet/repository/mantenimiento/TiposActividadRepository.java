@@ -16,8 +16,10 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
     @Query(value = "SELECT tipoActividad.idTipoActividad FROM CtTiposActividad tipoActividad")
     List<Integer> findAllIds();
 
-    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad  not in (21) order by tipoActividad.nombre asc ")
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivos();
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad not in (21) order by tipoActividad.nombre asc ")
+    List<CtTiposActividad> findTiposActividadActivosSinDesarrollo();
     @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad=21 order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectos();
 

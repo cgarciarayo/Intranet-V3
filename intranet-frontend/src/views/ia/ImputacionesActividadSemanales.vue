@@ -857,7 +857,7 @@ export default {
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
    
       if(item.idProyecto == 0){
-        tipoActividadService.retrieveActivities(true)
+        tipoActividadService.retrieveActivitiesProyecto0(true)
              .then((resultActivities) => {
               item.activities = resultActivities.data
              })
@@ -1585,7 +1585,7 @@ export default {
             this.proyecto0.idEstado = 2
             this.proyecto0.actividad = null
 
-            tipoActividadService.retrieveActivities(true)
+            tipoActividadService.retrieveActivitiesProyecto0(true)
              .then((resultActivities) => {
               this.proyecto0.activities = resultActivities.data
             

@@ -658,6 +658,24 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, rechazada) {
+      if(item.idProyecto == 0){
+        tipoActividadService.retrieveActivitiesProyecto0(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      else if(item.idEstadoProyecto == 2){
+        tipoActividadService.retrieveActivitiesProyectoEstado(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
+      else{
+        tipoActividadService.retrieveActivitiesProyecto(true)
+             .then((resultActivities) => {
+              item.activities = resultActivities.data
+             })
+      }
       let diaSemanal = []
       let dias = {
         L: {hora: '', tipoJornada: ''},
@@ -898,7 +916,15 @@ export default {
 
                 let proyecto = {...ia.proyecto}
 
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
 
                 proyecto = this.addDefaultDayTime(proyecto, true, false)
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -945,7 +971,15 @@ export default {
                     let proyecto = {...ia.proyecto}
                     proyecto.actividad = ia.actividad
 
-                    proyecto.activities = this.proyecto0.activities
+                    if(proyecto.idProyecto==0){
+                proyecto.activities = this.proyecto0.activities
+                }
+                else if(proyecto.idEstadoProyecto==2){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                }
+                else{
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                }
 
                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
@@ -1009,7 +1043,7 @@ export default {
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
 
-          tipoActividadService.retrieveActivities(true)
+          tipoActividadService.retrieveActivitiesProyecto0(true)
               .then((resultActivities) => {
                 this.proyecto0.activities = resultActivities.data
 

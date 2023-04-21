@@ -1,4 +1,5 @@
 <template>
+ 
   <div id="consultas-fichajes">
     <dialog-avisos
         ref="modalDialog"
@@ -29,7 +30,7 @@
 
     <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" class="rounded-xl mx-3 my-5" color="background3">
       <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
-      <v-tabs class="my-3 rounded-lg" v-if="searched"
+      <v-tabs class="my-3 rounded-lg" v-if="employeesSelected"
               v-model="tabDif"
               hide-slider
               background-color="background1"
@@ -40,9 +41,9 @@
       </v-tabs>
       </v-card>
       <v-tabs-items v-model="tabDif">
-        <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
+        <v-card color="background3" elevation="0" class="pa-4 mx-2 rounded-xl">
         <v-tabs v-if="employeesSelected && isRight"
-                class="rounded-lg"
+                class="pb-2 mb-2 rounded-lg"
                 v-model="tab"
                 hide-slider
                 centered
@@ -59,7 +60,7 @@
         </v-tabs>
         </v-card>
         <v-tabs-items v-model="tab">
-          <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.first.first">
+          <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.idCiaEmpleado">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
                 <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
@@ -156,7 +157,6 @@ export default {
 
       // Boolean to model the v-card
       employeesSelected: false,
-      searched: true,
 
       // Object to model tabs
       tabDif: null,
@@ -199,9 +199,13 @@ export default {
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-31')
             .then((response) => {
               this.empleadosFichajesList=[]
-              for (let d of response.data){
-                this.empleadosFichajesList.push(d)
-              }
+              this.empleadosFichajesList = response.data
+             
+              if (this.selectedIds.length === 0)
+                this.selectedIds = this.empleadosFichajesList.map(x => {
+                  return x.idCiaEmpleado
+                })
+              
               this.employeesSelected = true
               this.dialogLoadSpinner = false
             })
@@ -272,6 +276,9 @@ export default {
     removeEmpleado(empleado){
       let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)
       this.empleadosFichajesList.splice(indexEmpleadoRemove,1)
+      if(this.empleadosFichajesList.length == 0){
+        this.employeesSelected=false
+      }
     },
 
   },
