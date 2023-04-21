@@ -20,8 +20,8 @@
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
-                              :flag-initial-date="true"
-                              :flag-final-date="true"
+                              :flagInitialMonth="true"
+                              :flagFinalMonth="true"
                               :flag-selector-employee="true"
                               :export-function="confirmExport"
                               :search-function="searchHorasTotales"
@@ -159,15 +159,15 @@ export default {
       
       /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
-      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       if(this.$refs.form.validate()) {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.loading = true
 
-        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
+        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', false)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
