@@ -2,6 +2,7 @@ package es.futurespace.intranet.utils.ia;
 
 import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
 import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -81,4 +82,57 @@ public class ImputacionesUtil {
         iaImputacionesProyectos.setIdEstadoImputacion(idEstadoImputacion);
         return iaImputacionesProyectos;
     }
+
+    /**
+     * Método que genera un objeto de tipo IaPeriodoImputaciones
+     * @param idCiaEmpleado idCia del empleado
+     * @param fechaInicio fecha de inicio
+     * @param fechaFin fecha de fin
+     * @param idEstadoImputacion id de estado de imputación de la ia
+     * @return
+     * @throws IntranetException
+     */
+    public static IaPeriodoImputaciones generarIaPeriodoImputaciones(Integer idCiaEmpleado,
+                                                                     java.sql.Date fechaInicio,
+                                                                     java.sql.Date fechaFin,
+                                                                     Integer idEstadoImputacion) throws IntranetException {
+
+        IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
+        iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
+        iaPeriodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        iaPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+        iaPeriodoImputaciones.setFechaInicio(fechaInicio);
+        iaPeriodoImputaciones.setFechaFin(fechaFin);
+        iaPeriodoImputaciones.setIdEstadoImputacion(idEstadoImputacion);
+
+        return iaPeriodoImputaciones;
+    }
+
+
+    /**
+     * Método que genera un objeto de tipo IaImputacionesHoras a partir de la información proporcionada
+     * @param imputacionProyecto Objeto de tipo IaImputacionesProyectos
+     * @param idImputacionProyecto id con la imputación del proyecto
+     * @param fechaImputacion fecha de la imputación
+     * @param horasImputadas total de horas imputadas
+     * @return
+     * @throws IntranetException
+     */
+    public static IaImputacionesHoras generarIaImputacionesHoras(IaImputacionesProyectos imputacionProyecto,
+                                                                 Integer idImputacionProyecto,
+                                                                 java.sql.Date fechaImputacion,
+                                                                 Float horasImputadas) throws IntranetException {
+
+        IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
+        iaImputacionesHoras.setImputacionProyecto(imputacionProyecto);
+        iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
+        iaImputacionesHoras.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        iaImputacionesHoras.setFechaAlta(new Date(System.currentTimeMillis()));
+        iaImputacionesHoras.setFechaImputacion(fechaImputacion);
+        iaImputacionesHoras.setHorasImputadas(horasImputadas);
+
+        return iaImputacionesHoras;
+    }
+
+
 }

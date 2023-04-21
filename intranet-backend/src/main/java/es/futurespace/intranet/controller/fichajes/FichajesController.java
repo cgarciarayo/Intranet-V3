@@ -249,7 +249,7 @@ public class FichajesController {
 
     /********************FUNCIONES CONSULTAS DE HORAS TOTALES********************************/
     /**
-     * GET /fichajes/ids
+     * GET /fichajes/horasTotales/
      *
      * @param listaIds    Lista de los ids de empleados de los que queremos saber sus horas totales
      * @param fechaInicio Fecha de inicio en formato de numero de milisegundos

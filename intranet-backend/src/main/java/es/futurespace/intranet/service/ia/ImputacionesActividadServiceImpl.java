@@ -613,7 +613,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
 
-
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
@@ -629,13 +628,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             //Comprobación de si existe la imputación para ese periodo o no
             if (periodoImputaciones == null) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
-                periodoImputaciones = new IaPeriodoImputaciones();
-                periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
-                periodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
-                periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
-                periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
-                periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                periodoImputaciones = ImputacionesUtil.generarIaPeriodoImputaciones(imputacionActividadDTO.getIdCiaEmpleado(),
+                        imputacionActividadDTO.getFechaInicio(), imputacionActividadDTO.getFechaFin(), imputacionActividadDTO.getIdEstado());
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
@@ -699,74 +693,46 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     Integer idImputacionesProyecto = imputacionesProyectos.getIdImputacionProyecto();
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
-                    IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(imputacionActividadDTO.getFechaInicio());
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0));
+                    IaImputacionesHoras imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, imputacionActividadDTO.getFechaInicio(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0));
                     log.info(imputacionesDia);
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1));
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2));
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3));
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4));
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5));
                     imputacionesHorasRepository.save(imputacionesDia);
 
-                    imputacionesDia = new IaImputacionesHoras();
                     fecha = DateUtil.sumarDias(fecha, 1);
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
-                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
-                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6));
+                    imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
+                            imputacionesProyectos, idImputacionesProyecto, fecha,
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6));
                     imputacionesHorasRepository.save(imputacionesDia);
                 } else {
                     log.info(imputacionesProyectos);
