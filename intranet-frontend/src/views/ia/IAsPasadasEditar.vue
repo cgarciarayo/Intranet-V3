@@ -353,6 +353,7 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark
     },
+
   },
   methods: {
     activaSpinner() {
@@ -469,12 +470,9 @@ export default {
       this.alertSaveIA = false
 
       const reloadComponent = () => {
-        return new Promise((resolve, reject) => {
-          setTimeout(() => {
-            this.dialogLoadSpinner = false
-            resolve(this.$router.go());
-          }, 2000)
-        })
+        localStorage.setItem("selectedIA",this.selectedIA)
+        console.log(localStorage.getItem("selectedIA"))
+        this.$router.go()
       }
 
       const backToIAsPasadas = () => {
@@ -978,7 +976,10 @@ export default {
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
 
+    console.log(typeof localStorage.getItem("selectedIA") !== 'undefined')
     this.selectedIA = this.$route.params;
+    if (typeof localStorage.getItem("selectedIA") !== 'undefined')
+      this.selectedIA = localStorage.getItem("selectedIA")
 
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
