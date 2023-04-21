@@ -85,32 +85,7 @@ public class XAuthTokenFilter extends GenericFilterBean {
                 // if token is not expired
                 if (!SecurityUtils.tokenExpired(authToken)) {
                     // get the login from the token
-                    String username = SecurityUtils.getUsernameFromToken(authToken);
-                    try {
-                        // load the user details
-                        AuthenticatedUser details = userDetailsMapper.loadByUsername(username);
-                        // validate the token
-                        if (SecurityUtils.validateTokenWithoutExpiration(authToken, details)) {
-                            // add the token to the context
-                            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, details.getPassword(), details.getAuthorities());
-                            SecurityContextHolder.getContext().setAuthentication(token);
-                            // extend the token's expire time
-                            String newToken = SecurityUtils.extendToken(authToken);
-                            // add it to the response
-                            response.setHeader(XAUTH_TOKEN_HEADER_NAME + "-renewed", newToken);
-                            // and update it on memory
-                            details.setToken(newToken);
-                        } else {
-                            // if token is not valid, send an error
-                            response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_NOT_VALID");
-                            return;
-                        }
-                    } catch (UsernameNotFoundException ex) {
-                        log.error("Excepción", ex);
-                        // if token is not valid, send an error
-                        response.sendError(HttpStatus.UNAUTHORIZED.value(), "USER_NOT_VALID");
-                        return;
-                    }
+                    correctToken(authToken, response);
                 } else {
                     // if token is not valid, send an error
                     response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_EXPIRED");
@@ -136,5 +111,32 @@ public class XAuthTokenFilter extends GenericFilterBean {
         int responseCode = ((HttpServletResponse) servletResponse).getStatus();
         long duration = System.currentTimeMillis() - now;
         log.info(LogConstants.LOG_REQUEST, loggedUsername, method, path, responseCode, duration);
+    }
+
+    private void correctToken(String authToken, HttpServletResponse response) throws IOException {
+        String username = SecurityUtils.getUsernameFromToken(authToken);
+        try {
+            // load the user details
+            AuthenticatedUser details = userDetailsMapper.loadByUsername(username);
+            // validate the token
+            if (SecurityUtils.validateTokenWithoutExpiration(authToken, details)) {
+                // add the token to the context
+                UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(details, details.getPassword(), details.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(token);
+                // extend the token's expire time
+                String newToken = SecurityUtils.extendToken(authToken);
+                // add it to the response
+                response.setHeader(XAUTH_TOKEN_HEADER_NAME + "-renewed", newToken);
+                // and update it on memory
+                details.setToken(newToken);
+            } else {
+                // if token is not valid, send an error
+                response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_NOT_VALID");
+            }
+        } catch (UsernameNotFoundException ex) {
+            log.error("Excepción", ex);
+            // if token is not valid, send an error
+            response.sendError(HttpStatus.UNAUTHORIZED.value(), "USER_NOT_VALID");
+        }
     }
 }
