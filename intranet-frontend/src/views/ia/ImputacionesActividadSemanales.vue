@@ -596,7 +596,6 @@ export default {
       })
     },
     saveIA() {
-      console.log('entra')
       this.alertSaveIA = false
       this.rows.forEach(row => {
         if (row.actividad === null) {
@@ -627,6 +626,7 @@ export default {
       })
           .finally(() => {
             this.desactivaSpinner()
+            this.getEstado()
           })
       return true
     },
@@ -857,7 +857,7 @@ export default {
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
    
       if(item.idProyecto == 0){
-        tipoActividadService.retrieveActivities(true)
+        tipoActividadService.retrieveActivitiesProyecto0(true)
              .then((resultActivities) => {
               item.activities = resultActivities.data
              })
@@ -1018,7 +1018,7 @@ export default {
                   this.deleteEnabled = false
                   //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
-                  console.log('antes',this.rows)
+
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
                   this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
@@ -1396,7 +1396,7 @@ export default {
             }
           })
           .catch((error) => {
-            console.log(error)
+
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
@@ -1415,6 +1415,12 @@ export default {
           }
         })
       }
+    },
+    getEstado(){
+      imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+      .then((resultIA)=>{
+      this.estadoIA = resultIA.data.estadoImputacion.nombre;
+      })
     },
     getIASemanaActual() {
       //IA de la semana actual
@@ -1579,7 +1585,7 @@ export default {
             this.proyecto0.idEstado = 2
             this.proyecto0.actividad = null
 
-            tipoActividadService.retrieveActivities(true)
+            tipoActividadService.retrieveActivitiesProyecto0(true)
              .then((resultActivities) => {
               this.proyecto0.activities = resultActivities.data
             

@@ -201,6 +201,8 @@ public final class Constants {
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
+    public static final Integer IA_PENDIENTE=1;
+
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
 
@@ -235,6 +237,7 @@ public final class Constants {
     public static final String LISTA_RTS = "listaRts";
     public static final String LISTA_MANAGERS = "listaManagers";
     public static final String PENDIENTE_STR = "Pendiente";
+    public static final String COMPLETADA_STR = "Completada";
     public static final String RECHAZADA_STR = "Rechazada";
     public static final String VALIDADA_STR = "Validada";
     public static final String LUNES = "MONDAY";

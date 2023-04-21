@@ -105,6 +105,23 @@ public class TiposActividadControllerTest {
 
         Assert.assertTrue(!result.isEmpty());
     }
+    @Test
+    public void testGetTipoActividadProyecto0True() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result = null;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        try {
+            Mockito.when(tiposActividadService.getTipoActividadProyecto0(Mockito.anyBoolean()))
+                    .thenReturn(ctTiposActividadList);
+            result = tiposActividadController.getTipoActividadProyecto0(true).getBody();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertTrue(!result.isEmpty());
+    }
 
     @Test
     public void testgetTipoActividad() {

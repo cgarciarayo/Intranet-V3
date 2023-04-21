@@ -924,6 +924,10 @@ public class ApiConstants {
     /**
      * The constant TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH.
      */
+    public static final String TIPOSACTIVIDADPROYECTO0CONTROLLER_PATH = PATH + "tipoActividadProyecto0";
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH.
+     */
     public static final String TIPOSACTIVIDADPROYECTOCONTROLLER_PATH = PATH + "tipoActividadProyecto";
 
     /**

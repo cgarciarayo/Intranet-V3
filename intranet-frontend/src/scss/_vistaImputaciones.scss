@@ -108,7 +108,12 @@
             color: white !important;
         }
     }
-
+    .theme--light.v-select .v-select__selection--disabled{
+        color:black;
+    }
+    .theme--dark.v-select .v-select__selection--disabled{
+        color:white;
+    }
 
     .v-input__append-inner button {
         position: relative;

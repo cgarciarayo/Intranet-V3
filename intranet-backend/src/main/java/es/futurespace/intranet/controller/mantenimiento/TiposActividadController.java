@@ -127,6 +127,18 @@ public class TiposActividadController {
     public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) {
         return ResponseEntity.ok(tiposActividadService.getAllTipoActividad(filterActive));
     }
+
+    /**
+     * GET  /tipoActividad : devuelve los tipoActividad Proyecto 0.
+     *
+     * @return el ResponseEntity con estado 200 (OK) si es correcta
+     */
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTO0CONTROLLER_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<CtTiposActividad>> getTipoActividadProyecto0(boolean filterActive) throws IntranetException {
+        return ResponseEntity.ok(tiposActividadService.getTipoActividadProyecto0(filterActive));
+    }
     /**
      * GET  /tipoActividadProyecto : devuelve un tipoActividad.
      *

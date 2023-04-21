@@ -26,6 +26,10 @@ public class ClClientes {
     private String nombre;
 
     @Type(type = "string")
+    @Column(name="email",length = 40)
+    private String email;
+
+    @Type(type = "string")
     @Column(name = "cif", length = 9)
     private String cif;
 
@@ -96,4 +100,6 @@ public class ClClientes {
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
+
+
 }

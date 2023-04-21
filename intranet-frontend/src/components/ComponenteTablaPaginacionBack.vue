@@ -225,6 +225,8 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+       
+        
         <!--Consulta Sobreesfuerzo-->
         <template v-slot:[`item.justificacion`]="{ item }">
           <tooltip-tabla

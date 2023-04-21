@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const tipoActividadService = {
   retrieveActivities,
+  retrieveActivitiesProyecto0,
   retrieveActivitiesProyecto,
   retrieveIAActivities,
   getAllActiveActivityTypesOnDateRange,
@@ -17,6 +18,18 @@ function retrieveActivities (filterActive) {
   return AXIOS({
     method: 'get',
     url: '/api/tipoActividad',
+    params: { filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+// executes the request to get all activities
+function retrieveActivitiesProyecto0 (filterActive) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/tipoActividadProyecto0',
     params: { filterActive: filterActive },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

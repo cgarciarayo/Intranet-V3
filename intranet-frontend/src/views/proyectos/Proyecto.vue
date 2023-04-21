@@ -1083,7 +1083,7 @@
                     </v-card>
                   </v-form>
                 </v-dialog>
-                <v-row class="full-width">
+                <v-row class="mx-3 my-3">
                   <v-col cols="12">
                     <componente-tabla
                         :headers="ordersHeaders"
@@ -1691,16 +1691,8 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    proveProgressDegree(ejecuciones) {
-      let sumGradoAvance = 0
-      for (let month in ejecuciones) {
-        for (let cell of ejecuciones[month]) {
-          if(cell.idTipoCalculoRentabilidad === 1){
-            sumGradoAvance += +cell.valor
-          }
-        }
-      }
-      return sumGradoAvance === 100;
+    proveProgressDegree(progressDegree) {
+      return progressDegree === 100;
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
@@ -2096,6 +2088,10 @@ export default {
     resetEditedItem() {
       this.editedItem = Object.assign({}, this.defaultEditItem)
       this.editedIndex = -1
+    },
+    /**RENTABILIDAD */
+    actualizarEstadoProyecto() {
+      this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto = this.proyectoDTO.proyecto.idEstadoProyecto
     },
     /*DOCUMENTACIÓN*/
     altaOferta() {
@@ -2503,24 +2499,24 @@ export default {
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
           this.message = this.$t("lSavingProfitability");
 
-
-          /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-          if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+          /** PROPUESTA = 3 */
+          if (this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) {
+            this.$refs.rentabilidad.saveEstadosOferta()
+          }
+          /** ACUERDO = 4, PEDIDO = 6 */
+          else if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
                   this.roles.includes("ROLE_ADMIN"))) {
 
-            //Guardado de los grados de ejecución
             //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            console.log(this.$refs.rentabilidad.ejecuciones)
-            if (this.$refs.rentabilidad.ejecuciones !== null) {
-              if(!this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)){
-                this.dialogLoadSpinner = false
-                this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
-                return //Corto el método
-              }
+            if (!this.proveProgressDegree(this.$refs.rentabilidad.progressValue)) {
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
+              return //Corto el método
             } else {
+              //Guardado de los grados de ejecución
               this.dialogLoadSpinner = false
               this.$refs.rentabilidad.saveEjecuciones()
             }
@@ -2537,15 +2533,24 @@ export default {
               this.dialogLoadSpinner = false;
             }).catch(() => {
           this.dialogLoadSpinner = false
-          console.log(this.proyectoDTO.proyecto.idEstadoProyecto)
-          console.log(this.roles)
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")){
-            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
+            if(!this.offerFile){
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData3CreateAProject'), false, false)
+            }
+            else{
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
+            }
           }
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")){
-            this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6){
+            if(!this.orderFile){
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData2CreateAProject'), false, false)
+            }
+            else{
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lSavingProject'), false, false)
+            }
           }
           
         })
@@ -2697,10 +2702,5 @@ export default {
 </script>
 
 <style scoped>
-.full-width{
-  display: block;
-  width: 100%;
-  text-align: left;
-}
 
 </style>
