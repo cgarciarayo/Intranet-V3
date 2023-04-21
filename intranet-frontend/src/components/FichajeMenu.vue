@@ -133,6 +133,9 @@ export default {
       disabledDisconnect: false,
       disabledPause: false,
       currentDateTime:'',
+      conexionTimeCreated: false,
+      conexionTime: '',
+      justPaused: false,
       conectado: false,
       horaConexion:'',
       tiempoConexionString:'',
@@ -172,6 +175,7 @@ export default {
           this.getFormatTimeElapsedConnection()
           this.getFormatTimeElapsedPause()
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
+          if(!this.justPaused){this.conexionTime.setSeconds(this.conexionTime.getSeconds()+1)}
       },1000)
     },
     getTiemposPausa(){
@@ -207,6 +211,10 @@ export default {
       fichajesOnlineService.getDatabaseCurrentTimestamp()
           .then((response) => {
             this.currentDateTime = new Date(response.data)
+            if(!this.conexionTimeCreated){
+              this.conexionTimeCreated = true
+              this.conexionTime = new Date(response.data)
+            }
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -289,11 +297,12 @@ getFormatTimeElapsedConnection() {
   let tiempoAux = new Date();
   let tiempoAux2 = new Date();
 
-  let diffDateTime = this.currentDateTime - this.horaConexion;
+  //Calcula el tiempo de conexion
+  let diffDateTime = this.conexionTime - this.horaConexion;
+  //Calcula en que momento del tiempo de conexion has pausado (si horaConexion = 8:00:00 y son las 9:00:00, horaPausa = 1h 00m 00s)
   let diffDateTimePausa = this.horaPausa - this.horaConexion;
-  let diff = this.currentDateTime - this.horaPausa
- // let tiempoPausaAnterior = this.tiempoConexionString;
- // let diff= this.currentDateTime - this.horaConexion + this.horaPausa 
+  //El timepo que transcurre entre la ultima pausa y la hora actual
+  let diff = this.conexionTime - this.horaPausa
 
   tiempoAux.setTime(0);
   tiempoAux.setHours(0);
@@ -317,29 +326,39 @@ getFormatTimeElapsedConnection() {
   let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
   daysElapsed = parseInt(daysElapsed);
 
-
   if (daysElapsed >= 1) {
     this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
       tiempoAux.getSeconds() + "s";
-    this.horaConexionString = this.setSeparatorToDatePickerDays(
+    if(this.horaConexion){
+      this.horaConexionString = this.setSeparatorToDatePickerDays(
         this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
-      this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-  } else {
-
-     if (this.estadoFichaje === 1) {
-       this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
-        tiempoAuxPausa.getSeconds() + "s";
-      this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+    }else{
+      this.horaConexionString = this.horaConexion
     }
-    else {
+  }else {
+    if (this.estadoFichaje === 1) {
+      this.justPaused = true
+      this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
+      tiempoAuxPausa.getSeconds() + "s";
+      if(this.horaConexion){
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else{
+        this.horaConexionString = this.horaConexion
+      }
+    }else {
+      this.justPaused = false
       this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
       tiempoAux.getSeconds() + "s";
       /*
       this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
         (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
         */
-  this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-
+      if(this.horaConexion){
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else{
+        this.horaConexionString = this.horaConexion
+      }
     }
   }
 },
