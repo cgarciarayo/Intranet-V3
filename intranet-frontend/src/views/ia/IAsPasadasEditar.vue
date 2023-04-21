@@ -470,7 +470,7 @@ export default {
       this.alertSaveIA = false
 
       const reloadComponent = () => {
-        localStorage.setItem("idCiaEmpleado",this.selectedIA.idCiaEmpleado)
+        localStorage.setItem("selectedIA",JSON.stringify(this.selectedIA))
         this.$router.go()
       }
 
@@ -975,9 +975,12 @@ export default {
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
     this.selectedIA = this.$route.params;
-    if (localStorage.getItem("idCiaEmpleado") != null)
-      {this.selectedIA.idCiaEmpleado = localStorage.getItem("idCiaEmpleado")
-      localStorage.removeItem("idCiaEmpleado");}
+    if (localStorage.getItem("selectedIA") != null)
+      {
+        this.selectedIA = localStorage.getItem("selectedIA")
+        localStorage.removeItem("selectedIA");
+        console.log(selectedIA)
+      }
 
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
