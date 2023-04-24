@@ -41,6 +41,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -633,6 +634,40 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
+            /*******************/
+
+            EmEmpleados empleado= empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).get();
+            List <ImputacionDTO> listaImputaciones=imputacionActividadDTO.getImputaciones();
+            double horas=0;
+            for(ImputacionDTO imp:listaImputaciones){
+                for(float horasAux:imp.getHoras()){
+                    horas=horas+horasAux;
+                }
+            }
+            double horasSemana=horas;
+
+            BigDecimal horasSemanalesEmpleado=empleado.getHorasSemanales();
+            //si el valor de las horas es null en bbdd seteamos 40 por defecto, y no salte null pointer
+            if(horasSemanalesEmpleado==null){
+                horasSemanalesEmpleado=BigDecimal.valueOf(40);
+            }
+            CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
+            if(horasSemana!=horasSemanalesEmpleado.doubleValue()){
+                estadosImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+                estadosImputaciones.setNombre(PENDIENTE_STR);
+                periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+
+            }else{
+                estadosImputaciones.setIdEstadoImputacion(COMPLETADA);
+                estadosImputaciones.setNombre(COMPLETADA_STR);
+                periodoImputaciones.setIdEstadoImputacion(COMPLETADA);
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+            }
+            periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
+
+            /********************************/
+
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
                 ctEstadoImputacionValidada.setIdEstadoImputacion(VALIDADA);
@@ -714,7 +749,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                         if (controlVista != 2) {
                             if (this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) != 3) {
-                                imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
+//                                imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                             }
                         } else {
                             imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());
@@ -765,7 +800,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
         }
-        periodoImputacionesRepository.validatePeriodoById(imputacionesProyectos.getIdPeriodoImputacion(), COMPLETADA);
+//        periodoImputacionesRepository.validatePeriodoById(imputacionesProyectos.getIdPeriodoImputacion(), COMPLETADA);
         return COMPLETADA;
     }
 
