@@ -642,10 +642,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setEstadoImputacion(estadosImputaciones);
             }
             else{
-            if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
-                periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
-                periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
-            }
+                if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
+                    periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
+                    periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
+                }
             }
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
@@ -719,7 +719,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 } else {
                     log.info(imputacionesProyectos);
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                        //periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                         imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                                 imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
                         //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
@@ -728,7 +727,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                         if (controlVista != 2) {
                             if (this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) != 3) {
-//                                imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
+                                imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                             }
                         } else {
                             imputacionesProyectosRepository.updateIdImputacionProyecto(VALIDADA, imputacionesProyectos.getIdImputacionProyecto());
@@ -818,7 +817,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
         }
-//        periodoImputacionesRepository.validatePeriodoById(imputacionesProyectos.getIdPeriodoImputacion(), COMPLETADA);
         return COMPLETADA;
     }
 
