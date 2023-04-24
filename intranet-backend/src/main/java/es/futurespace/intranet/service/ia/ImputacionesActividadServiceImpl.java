@@ -822,6 +822,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return COMPLETADA;
     }
 
+
     /**
      * Enviar correo r ty manager.
      *
