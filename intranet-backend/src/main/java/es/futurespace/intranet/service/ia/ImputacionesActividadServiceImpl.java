@@ -41,6 +41,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -632,6 +633,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
+            if(periodoImputaciones.getIdEstadoImputacion()==RECHAZADA){
+                CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
+                estadosImputaciones.setNombre(MODIFICADA_STR);
+                estadosImputaciones.setIdEstadoImputacion(MODIFICADA);
+                periodoImputaciones.setIdEstadoImputacion(MODIFICADA);
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+            }
+            else{
+                if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
+                    periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
+                    periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
+                }
+            }
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
                 ctEstadoImputacionValidada.setIdEstadoImputacion(VALIDADA);
@@ -704,7 +718,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 } else {
                     log.info(imputacionesProyectos);
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                        periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                         imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                                 imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
                         //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
@@ -740,6 +753,45 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throw e;
         }
     }
+    /**
+     * Se comprueban las horas que tiene el empleado y en función de las horas
+     * imputadas el estado del PERIODO de la IA será uno u otro
+     *
+     * @param imputacionActividadDTO       imputaciones de actividad del periodo
+     * @param periodoImputaciones periodo de imputación al guardar
+     * @return el periodo de imputación
+     */
+    public IaPeriodoImputaciones calculoHoras(ImputacionActividadDTO imputacionActividadDTO, IaPeriodoImputaciones periodoImputaciones){
+        EmEmpleados empleado= empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).get();
+        List <ImputacionDTO> listaImputaciones=imputacionActividadDTO.getImputaciones();
+        double horas=0;
+        for(ImputacionDTO imp:listaImputaciones){
+            for(float horasAux:imp.getHoras()){
+                horas=horas+horasAux;
+            }
+        }
+        double horasSemana=horas;
+
+        BigDecimal horasSemanalesEmpleado=empleado.getHorasSemanales();
+        //si el valor de las horas es null en bbdd seteamos 40 por defecto, y no salte null pointer
+        if(horasSemanalesEmpleado==null){
+            horasSemanalesEmpleado=BigDecimal.valueOf(40);
+        }
+        CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
+        if(horasSemana<horasSemanalesEmpleado.doubleValue()){
+            estadosImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            estadosImputaciones.setNombre(PENDIENTE_STR);
+            periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+
+        }else{
+            estadosImputaciones.setIdEstadoImputacion(COMPLETADA);
+            estadosImputaciones.setNombre(COMPLETADA_STR);
+            periodoImputaciones.setIdEstadoImputacion(COMPLETADA);
+            periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+        }
+        return periodoImputaciones;
+    }
 
     /**
      * En caso de que no exista imputación a un proyecto, se comprueba que el usuario sea
@@ -764,9 +816,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
         }
-        periodoImputacionesRepository.validatePeriodoById(imputacionesProyectos.getIdPeriodoImputacion(), COMPLETADA);
         return COMPLETADA;
     }
+
 
     /**
      * Enviar correo r ty manager.
