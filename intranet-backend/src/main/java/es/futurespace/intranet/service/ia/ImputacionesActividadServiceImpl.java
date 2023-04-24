@@ -693,7 +693,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     for (int j = 0; j<7; j++){
-                        java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), i);
+                        java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), j);
                         IaImputacionesHoras imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
                                 imputacionesProyectos, idImputacionesProyecto, fecha,
                                 imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j));
