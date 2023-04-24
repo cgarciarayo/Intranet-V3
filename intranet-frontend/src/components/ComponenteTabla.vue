@@ -1296,12 +1296,6 @@
             :tooltipText="item.estado"
             textMaxLength="25"
           ></tooltip-tabla>
-          <!-- <span
-            v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null"
-          >
-            Activado
-          </span>
-          <span v-else> item.estado </span> -->
         </template>
         <template #[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null">
@@ -1512,7 +1506,7 @@
           <v-icon
             :color="'primary'"
             :disabled="
-              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4
+              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4 && item.idEstadoImputacion!=2
             "
             @click="$router.push({ name: 'iasPasadasEditar', params: item })"
             class="mr-2"

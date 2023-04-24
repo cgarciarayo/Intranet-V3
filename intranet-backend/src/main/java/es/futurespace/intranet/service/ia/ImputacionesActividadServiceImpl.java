@@ -633,9 +633,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionActividadDTO.getFechaInicio(), imputacionActividadDTO.getFechaFin(), imputacionActividadDTO.getIdEstado());
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
-            if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA || periodoImputaciones.getIdEstadoImputacion()!=RECHAZADA) {
+
+            if(periodoImputaciones.getIdEstadoImputacion()==RECHAZADA){
+                CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
+                estadosImputaciones.setNombre(MODIFICADA_STR);
+                estadosImputaciones.setIdEstadoImputacion(MODIFICADA);
+                periodoImputaciones.setIdEstadoImputacion(MODIFICADA);
+                periodoImputaciones.setEstadoImputacion(estadosImputaciones);
+            }
+            else{
+            if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
                 periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
+            }
             }
             if (controlVista == 2){
                 CtEstadosImputaciones ctEstadoImputacionValidada = new CtEstadosImputaciones();
@@ -698,7 +708,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     for (int j = 0; j<7; j++){
-                        java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), i);
+                        java.sql.Date fecha = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), j);
                         IaImputacionesHoras imputacionesDia = ImputacionesUtil.generarIaImputacionesHoras(
                                 imputacionesProyectos, idImputacionesProyecto, fecha,
                                 imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j));
