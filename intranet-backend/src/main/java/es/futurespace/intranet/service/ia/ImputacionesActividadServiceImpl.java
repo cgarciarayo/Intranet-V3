@@ -646,6 +646,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setIdEstadoImputacion(ctEstadoImputacionValidada.getIdEstadoImputacion());
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
+            //periodoImputaciones.setIdEstadoImputacion(periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(),periodoImputaciones.getIdEstadoImputacion()));
 
             //Se obtienen las imputaciones a los proyectos
             List<IaImputacionesProyectos> imputacionProyecto =
