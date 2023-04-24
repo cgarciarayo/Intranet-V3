@@ -169,6 +169,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             throw e;
         }
     }
+    @Autowired
+    private FichajesCron fichajesCron;
 
     /**
      * Método para obtener el último registro de fichajes en función del empleado, el idProcedencia y el tipo
@@ -185,6 +187,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info(LogConstants.LOG_IDCIA_CHECKOUT
                 , userLoggedIn, idCiaEmpleado);
         try {
+            fichajesCron.checkConnectionTimeOfEmployees();
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
