@@ -2535,12 +2535,14 @@ export default {
           this.dialogLoadSpinner = false
           console.log(this.proyectoDTO.proyecto.idEstadoProyecto)
           console.log(this.roles)
+          console.log(this.orders)
+          console.log(this.offers)
 
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")){
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 4 && this.offers.length == 0){
             this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData3CreateAProject'), false, false)
           }
-          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")){
+          if(this.proyectoDTO.proyecto.idEstadoProyecto === 6  && this.orders.length == 0){
             this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
               this.$t('tLackOfData4CreateAProject'), false, false)
           }
