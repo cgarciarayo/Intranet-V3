@@ -41,8 +41,7 @@ public class SolicitudCambioCuentaBancariaController {
      * Metodo para mostrar la cuenta bancaria almacenada en base de datos de un empleado en el panel
      * de solicitud de cambio de cuenta bancaria
      */
-    @RequestMapping(value =ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH,
-            method = RequestMethod.GET)
+    @GetMapping(value =ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH)
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
 
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
@@ -85,7 +84,7 @@ public class SolicitudCambioCuentaBancariaController {
      */
     @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
-    public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
+    public ResponseEntity<String> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);

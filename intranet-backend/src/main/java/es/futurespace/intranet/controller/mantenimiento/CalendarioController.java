@@ -255,24 +255,6 @@ public class CalendarioController {
         }
     }
 
-//    @ResponseBody
-//    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
-//            produces = MediaType.APPLICATION_JSON_VALUE)
-//    public void deleteFechaCaducidad(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
-//
-//        String userLogin = SecurityUtils.getCurrentUserLogin();
-//        ValidationUtils.comprobarLoginUsuario(userLogin);
-//
-//        try {
-//            log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
-//
-//            List<CaCalendarios> resultList = calendarioService.deleteCalendar(calendariosList);
-//        } catch (IntranetException e) {
-//            log.info(e);
-//            throw e;
-//        }
-//    }
-
     /**
      * Devuelve una lista de objetos calendario de un empleado y dentro de un rango de fechas especificados
      *

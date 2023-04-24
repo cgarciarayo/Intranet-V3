@@ -1002,7 +1002,7 @@ export default {
              })
       }
       if(item.idProyecto ==0){
-        tipoActividadService.retrieveActivities(true)
+        tipoActividadService.retrieveActivitiesProyecto0(true)
              .then((resultActivities) => {
               item.activities = resultActivities.data
              })

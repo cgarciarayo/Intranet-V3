@@ -41,9 +41,9 @@
       </v-tabs>
       </v-card>
       <v-tabs-items v-model="tabDif">
-        <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
+        <v-card color="background3" elevation="0" class="pa-4 mx-2 rounded-xl">
         <v-tabs v-if="employeesSelected && isRight"
-                class="rounded-lg"
+                class="pb-2 mb-2 rounded-lg"
                 v-model="tab"
                 hide-slider
                 centered
@@ -60,7 +60,7 @@
         </v-tabs>
         </v-card>
         <v-tabs-items v-model="tab">
-          <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.first.first">
+          <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.idCiaEmpleado">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
               </v-row>

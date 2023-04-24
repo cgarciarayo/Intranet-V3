@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.session.SessionRegistry;
@@ -37,16 +36,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      */
     private final SessionRegistry sessionRegistry;
 
-    private final LdapTemplate ldapTemplate;
-
     /**
      * Crea una nueva instancia con las dependencias necesarias
      *
      * @param sessionRegistry la instancia del registro de sesiones
      */
     @Autowired
-    public UserDetailsServiceImpl(LdapTemplate ldapTemplate, EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
-        this.ldapTemplate = ldapTemplate;
+    public UserDetailsServiceImpl(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
         this.empleadosRepository = empleadosRepository;
         this.sessionRegistry = sessionRegistry;
     }

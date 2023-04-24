@@ -60,15 +60,12 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         if (vistaOrigen.equals(Constants.DOCUMENTS)) {
             return documentosRepository.findAll();
-
-        }
-
-        if (vistaOrigen.equals(Constants.HOME)) {
+        } else if (vistaOrigen.equals(Constants.HOME)) {
             return documentosRepository.getAllDocumentsHome(usuarioAutenticado.getIdOficina());
+        } else {
+            // TODO: Comprobar si este error es correcto o hay que crear una adicional
+            throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
         }
-
-        // TODO: Comprobar si este error es correcto o hay que crear una adicional
-        throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
     }
 
     /**
@@ -86,7 +83,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             validateDocument(documento, userLoggedIn);
 
             documento.setIdCiaUsuarioAlta(userUidCia);
-            documentosRepository.save(documento);
+            documento = documentosRepository.save(documento);
 
             log.info(Constants.DOCUMENTO_CREADO);
             return documento;
@@ -189,59 +186,59 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             switch (tipoDocumento) {
-                case Constants.TIPO_DOCUMENTO:
+                case Constants.TIPO_CHEQUE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CHEQUE).get(0);
-                case Constants.TIPO_DOCUMENTO2:
+                case Constants.TIPO_SOLICITUD:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUD).get(0);
-                case Constants.TIPO_DOCUMENTO3:
+                case Constants.TIPO_CONCILIACION:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CONCILIACION).get(0);
-                case Constants.TIPO_DOCUMENTO4:
+                case Constants.TIPO_CALENDARIO:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CALENDARIO).get(0);
-                case Constants.TIPO_DOCUMENTO5:
+                case Constants.TIPO_COMUNICACION:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.COMUNICACION).get(0);
-                case Constants.TIPO_DOCUMENTO6:
+                case Constants.TIPO_PERMISOS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PERMISOS).get(0);
-                case Constants.TIPO_DOCUMENTO7:
+                case Constants.TIPO_TRAETE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.TRAETE).get(0);
-                case Constants.TIPO_DOCUMENTO8:
+                case Constants.TIPO_GIT:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.GIT).get(0);
-                case Constants.TIPO_DOCUMENTO9:
+                case Constants.TIPO_JENKINS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.JENKINS).get(0);
-                case Constants.TIPO_DOCUMENTO10:
+                case Constants.TIPO_MANTIS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.MANTIS).get(0);
-                case Constants.TIPO_DOCUMENTO11:
+                case Constants.TIPO_NEXUS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.NEXUS).get(0);
-                case Constants.TIPO_DOCUMENTO12:
+                case Constants.TIPO_SONAR:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SONAR).get(0);
-                case Constants.TIPO_DOCUMENTO13:
+                case Constants.TIPO_WEKAN:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.WEKAN).get(0);
-                case Constants.TIPO_DOCUMENTO14:
+                case Constants.TIPO_CORPORATE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CORPORATE).get(0);
-                case Constants.TIPO_DOCUMENTO15:
+                case Constants.TIPO_ASESORIA:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ASESORIA).get(0);
-                case Constants.TIPO_DOCUMENTO16:
+                case Constants.TIPO_RECURSOS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RECURSOS).get(0);
-                case Constants.TIPO_DOCUMENTO17:
+                case Constants.TIPO_SMAX:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SMAX).get(0);
-                case Constants.TIPO_DOCUMENTO18:
+                case Constants.TIPO_RGPD:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RGPD).get(0);
-                case Constants.TIPO_DOCUMENTO19:
+                case Constants.TIPO_ISO:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ISO).get(0);
-                case Constants.TIPO_DOCUMENTO20:
+                case Constants.TIPO_LOGOTIPOS:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.LOGOTIPOS).get(0);
-                case Constants.TIPO_DOCUMENTO21:
+                case Constants.TIPO_IDENTIDAD:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.IDENTIDAD).get(0);
-                case Constants.TIPO_DOCUMENTO22:
+                case Constants.TIPO_OTROSR:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.OTROSR).get(0);
-                case Constants.TIPO_DOCUMENTO23:
+                case Constants.TIPO_PLANTILLASP:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PLANTILLASP).get(0);
-                case Constants.TIPO_DOCUMENTO24:
+                case Constants.TIPO_FUTUREBITES:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.FUTUREBITES).get(0);
-                case Constants.TIPO_DOCUMENTO25:
+                case Constants.TIPO_CURSOSO:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CURSOSO).get(0);
-                case Constants.TIPO_DOCUMENTO26:
+                case Constants.TIPO_SOLICITUDFORMACION:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUDFORMACION).get(0);
-                case Constants.TIPO_DOCUMENTO27:
+                case Constants.TIPO_RRHHBLOG:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RRHHBLOG).get(0);
                 default:
                     return null;
@@ -292,7 +289,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         try {
             validateVideo(video, userLoggedIn);
             video.setIdCiaUsuarioAlta(userUidCia);
-            videosRepository.save(video);
+            video = videosRepository.save(video);
             log.info(Constants.VIDEO_CREATED);
             return video;
         } catch (Exception e) {
@@ -358,7 +355,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     throw new IntranetException(ErroresEnum.VIDEO_NOT_FOUND);
                 }
             }
-
             log.info(Constants.VIDEO_ELIMINATED);
             return videoToDelete;
         } catch (Exception e) {

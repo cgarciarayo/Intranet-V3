@@ -13,7 +13,7 @@ public abstract class MailTagBuilder {
     final Map<String, String> tags = new HashMap<>();
     private final HtmlFileEnum HTML_FILE_ENUM;
 
-    public MailTagBuilder(HtmlFileEnum HTML_FILE_ENUM) {
+    protected MailTagBuilder(HtmlFileEnum HTML_FILE_ENUM) {
         this.HTML_FILE_ENUM = HTML_FILE_ENUM;
     }
 
