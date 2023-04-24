@@ -63,9 +63,6 @@
           <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.first.first">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
-                <!-- <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
-                    :label="$t('lFilterSigning')" outlined>
-                </v-text-field> -->
               </v-row>
               <componente-tabla 
                 v-if="value.second && value.second.length > 0" 
@@ -77,11 +74,8 @@
             </v-card>
           </v-tab-item>
         </v-tabs-items>
-        <v-card v-if="!isRight" elevation="0" color="background3" class="rounded-xl">
+        <v-card v-if="!isRight" elevation="0" color="background3" class="rounded-xl">  
           <v-row class="px-5 pt-5">
-            <!-- <v-text-field v-model="search"
-                class="mx-3 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
-            </v-text-field> -->
           </v-row>
           <componente-tabla  
             :elements="wrongSignings" 
