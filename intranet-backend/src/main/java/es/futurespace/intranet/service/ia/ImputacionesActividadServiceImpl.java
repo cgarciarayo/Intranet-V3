@@ -692,12 +692,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                 imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                 imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
+                Integer estadoImputacion = 0;
                 if(controlVista == 2) {
-                    imputacionesProyectos.setIdEstadoImputacion(VALIDADA);
+                    estadoImputacion = VALIDADA;
                 }else{
-                    imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
+                    estadoImputacion = this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos);
                 }
-
+                if(estadoImputacion != VALIDADA && periodoImputaciones.getIdEstadoImputacion() == MODIFICADA) {
+                    estadoImputacion =  MODIFICADA;
+                }
+                imputacionesProyectos.setIdEstadoImputacion(estadoImputacion);
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
