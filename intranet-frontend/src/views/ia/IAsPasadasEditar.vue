@@ -895,7 +895,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     getIAsPendientes() {
-      console.log(this.fechas)
+
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultIA) => {
 
@@ -956,7 +956,7 @@ export default {
           })
     },
     getIAsRechazadas() {
-      console.log(this.fechas)
+
       imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultRechazada) => {
             if (resultRechazada.data.length === 0) {
@@ -1008,7 +1008,7 @@ export default {
 
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
-    console.log(this.$route.params)
+
     this.selectedIA = this.$route.params;
     if (localStorage.getItem("selectedIA") != null)
       {
@@ -1031,10 +1031,9 @@ export default {
       return fechas
     }
     let fecha = new Date();
-    console.log(this.fechas)
+
     this.fechas = fecha.GetDaysOfWeek(new Date(this.selectedIA.fechaInicio));
-    console.log(this.fechas)
-    console.log(this.selectedIA.fechaInicio)
+
     /*En función de donde se haya redirigido a esta vista el objeto selectedIA viene de una forma u otra por eso
     se evalua el tipo en la linea de abajo
      */
