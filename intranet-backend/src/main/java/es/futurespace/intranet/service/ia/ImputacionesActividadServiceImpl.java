@@ -1328,12 +1328,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             Pair<Boolean, Float> primerLunes = setHorasDiaSemana(iniLunes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado,idPrimerPeriodoImputacion, imputacion, iniLunes));
             Float horasPrimerLunes = primerLunes.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerLunes);
-            //Boolean sobreescribirPrimerMartes = primerLunes.getFirst();
 
             Pair<Boolean, Float> primerMartes = setHorasDiaSemana( iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado,idPrimerPeriodoImputacion, imputacion, iniMartes));
             Float horasPrimerMartes = primerMartes.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerMartes);
-            //Boolean sobreescribirPrimerMiercoles = primerMartes.getFirst();
 
             Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana( iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado,idPrimerPeriodoImputacion, imputacion, iniMiercoles));
             Float horasPrimerMiercoles = primerMiercoles.getSecond();
@@ -1407,7 +1405,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private boolean sobreescribirHoras(Integer idCiaEmpleado, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion,  Date dia){
 
-        //Si existe el petiodo se comprueba si se puede sobreescribir
+        //Si existe el periodo se comprueba si se puede sobreescribir
         if (null != idPeriodoImputacion) {
             Integer idImputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
                     imputacion.getIdProyecto(), imputacion.getIdTipoActividad());
@@ -1417,30 +1415,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 Float horasImp = imputacionesHorasRepository.obtenerTotalHorasImputadasPorImputacionProyectoFechaImputacion(dia, idImputacionProyecto);
                 Integer idCiaEmpleadoQueHaImputado = imputacionesHorasRepository.obtenerEmpleadoQueHaImputado(dia, idImputacionProyecto);
 
-
-                if(idCiaEmpleadoQueHaImputado != null){
-                    //El empleado que ha imputado es el mismo propietario de la ia, pero ha imputado 0 horas -> Se puede sobreescribir
-                    if(Objects.equals(idCiaEmpleadoQueHaImputado, idCiaEmpleado) && (horasImp == 0.0f)){
-                        return true;
-
-                        //El empleado que ha imputado es el mismo propietario de la ia, pero ha imputado x horas distintas de 0 -> No se puede sobreescribir
-                    }else if(idCiaEmpleadoQueHaImputado.equals(idCiaEmpleado) && (horasImp != 0.0f)){
-                        return false;
-                    }
-                    return true;
-                    //En el caso de que no exista la imputacion al dia
-                }else{
-                    return true;
+                //El empleado que ha imputado es el mismo propietario de la ia, pero ha imputado x horas distintas de 0 -> No se puede sobreescribir
+                if(idCiaEmpleadoQueHaImputado != null && (idCiaEmpleadoQueHaImputado.equals(idCiaEmpleado) && (horasImp != 0.0f))) {
+                    return false;
                 }
-
-                //Si no existe la imputación al proyecto se puede sobreescribir
-            } else {
-               return true;
             }
-            //Si no existe el periodo se puede sobreescribir
-        }else{
-            return true;
         }
+        return true;
     }
 
     private Pair<Boolean, Float> setHorasDiaSemana(Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion, boolean sobreescribir) {
