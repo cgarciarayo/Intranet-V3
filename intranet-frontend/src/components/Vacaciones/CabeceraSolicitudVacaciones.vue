@@ -5,8 +5,8 @@
         <div v-if="pageTitle"><h2>{{pageTitle}}</h2></div>
       </v-row>   
       <v-row class="mt-5 mb-5 ml-0">
-        <div>
-          <p>{{texto15Dias}}</p>
+        <div :class="{'text_white': !isDark, 'text_black': isDark}">
+          <p> {{texto15Dias}}</p>
         </div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-n3">
@@ -182,6 +182,9 @@ export default {
     }
   },
   computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     fechaCaducidadFormatted(){
 
       let numMonth = this.fechaCaducidad.getMonth()
@@ -258,6 +261,12 @@ export default {
   width: 100%;
   padding-left: 35px;
   padding-top: 20px;
+}
+.text_white{
+  color:black
+}
+.text_black{
+  color:white
 }
 
 </style>

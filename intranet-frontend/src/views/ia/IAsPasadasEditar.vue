@@ -471,7 +471,7 @@ export default {
 
       const reloadComponent = () => {
         localStorage.setItem("selectedIA",JSON.stringify(this.selectedIA))
-        console.log(localStorage.getItem("selectedIA"))
+
         this.$router.go()
       }
 
@@ -742,8 +742,6 @@ export default {
       dias.sumaFila = this.sumaFila(item.dias, rechazada)
       item.dias = dias
       item.dias = [item.dias]
-
-
       return item
     },
     addRow() {
@@ -897,6 +895,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     getIAsPendientes() {
+
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultIA) => {
 
@@ -1009,29 +1008,32 @@ export default {
 
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
+
     this.selectedIA = this.$route.params;
     if (localStorage.getItem("selectedIA") != null)
       {
         this.selectedIA =JSON.parse(localStorage.getItem("selectedIA")) 
 
-        console.log(this.selectedIA)
         localStorage.removeItem("selectedIA");
       }
 
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
-      fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
-          fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-          fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-          fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-          fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-          fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-          fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+      fechas[0] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+
 
       return fechas
     }
     let fecha = new Date();
+
     this.fechas = fecha.GetDaysOfWeek(new Date(this.selectedIA.fechaInicio));
+
     /*En función de donde se haya redirigido a esta vista el objeto selectedIA viene de una forma u otra por eso
     se evalua el tipo en la linea de abajo
      */

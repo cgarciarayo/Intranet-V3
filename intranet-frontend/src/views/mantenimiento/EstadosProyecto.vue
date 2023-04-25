@@ -304,7 +304,7 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-        console.log(editedItem)
+
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()

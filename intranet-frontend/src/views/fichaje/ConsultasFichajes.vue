@@ -207,7 +207,6 @@ export default {
               for (let d of response.data){
                 this.empleadosFichajesList.push(d)
               }
-              console.log(this.empleadosFichajesList)
               this.employeesSelected = true
               this.dialogLoadSpinner = false
             })

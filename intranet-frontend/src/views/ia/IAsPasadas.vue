@@ -198,6 +198,7 @@ export default {
         .then((response) => {
           this.estadoIAs = response.data;
           this.estadosNecesarios.push({id: this.estadoIAs[0].idEstadoImputacion, nombre: this.estadoIAs[0].nombre});
+          this.estadosNecesarios.push({id: this.estadoIAs[1].idEstadoImputacion, nombre: this.estadoIAs[1].nombre});
           this.estadosNecesarios.push({id: this.estadoIAs[3].idEstadoImputacion, nombre: this.estadoIAs[3].nombre});
         })
         .catch((error) => {

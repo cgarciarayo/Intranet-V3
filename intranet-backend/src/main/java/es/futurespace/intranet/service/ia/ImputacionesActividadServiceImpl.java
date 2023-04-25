@@ -542,40 +542,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    private void validarFechasImputacion(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
-        // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
-
-        // Get calendar set to current date and time
-        Calendar c = Calendar.getInstance();
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesActual = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoActual = new Date(c.getTime().getTime());
-        c.add(Calendar.DATE, -7);
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesAnterior = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoAnterior = new Date(c.getTime().getTime());
-
-        log.info(LogConstants.LOG_LUNES_ACTUAL + lunesActual + LogConstants.LOG_DOMINGO_ACTUAL + domingoActual);
-        log.info(LogConstants.LOG_LUNES_ANTERIOR + lunesAnterior + LogConstants.LOG_DOMINGO_ANTERIOR +
-                domingoAnterior);
-        log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
-                LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
-
-        Date fechaInicio = imputacionActividadDTO.getFechaInicio();
-        Date fechaFin = imputacionActividadDTO.getFechaFin();
-
-        boolean semanaActual = fechaInicio.toString().equals(lunesActual.toString()) && fechaFin.toString().equals(domingoActual.toString());
-        boolean semanaAnterior = fechaInicio.toString().equals(lunesAnterior.toString()) && fechaFin.toString().equals(domingoAnterior.toString());
-
-        if (!semanaActual && !semanaAnterior) {
-            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
-                    LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
-                    LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
-        }
-    }
-
     /**
      * Validar imputaciones.
      *
@@ -633,7 +599,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
-            if(periodoImputaciones.getIdEstadoImputacion()==RECHAZADA){
+            if(periodoImputaciones.getIdEstadoImputacion().equals(RECHAZADA)){
                 CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
                 estadosImputaciones.setNombre(MODIFICADA_STR);
                 estadosImputaciones.setIdEstadoImputacion(MODIFICADA);
@@ -641,7 +607,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setEstadoImputacion(estadosImputaciones);
             }
             else{
-                if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
+                if(!periodoImputaciones.getIdEstadoImputacion().equals(VALIDADA)) {
                     periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
                     periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
                 }
@@ -692,12 +658,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                 imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                 imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
+                Integer estadoImputacion = 0;
                 if(controlVista == 2) {
-                    imputacionesProyectos.setIdEstadoImputacion(VALIDADA);
+                    estadoImputacion = VALIDADA;
                 }else{
-                    imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
+                    estadoImputacion = this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos);
                 }
-
+                if(!estadoImputacion.equals(VALIDADA) && periodoImputaciones.getIdEstadoImputacion().equals(MODIFICADA)) {
+                    estadoImputacion = MODIFICADA;
+                }
+                imputacionesProyectos.setIdEstadoImputacion(estadoImputacion);
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
