@@ -177,7 +177,7 @@ export default {
       let listas = data;
       let suma = {};
       let header = this.headersFinal;
-      header = header.slice(5, header.length);
+      header = header.slice(4, header.length);
 
       suma["key"] = this.$t('lTotalHoursCharged')
       suma["total"] = 0;
@@ -274,16 +274,6 @@ export default {
       };
       header.push(b);
 
-      let c = {
-        text: this.$t("lEU"),
-        value: "unidadEjecucion",
-        width: "220",
-        align: "left",
-        class: "headerTableColor",
-        sortable: false,
-      };
-      header.push(c);
-
       let d = {
         text: this.$t("lActivity"),
         value: "actividad",
@@ -341,7 +331,6 @@ export default {
           let ob = {
             codigo: impu.codigo,
             nombre: impu.nombre,
-            unidadEjecucion: impu.unidad ? impu.unidad : 'Ninguna',
             actividad: impu.actividad,
             key: impu.codigo + "-" + impu.actividad
           };

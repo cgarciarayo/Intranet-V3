@@ -6,7 +6,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.context.annotation.PropertySources;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
@@ -22,7 +21,7 @@ import java.util.TimeZone;
 @EnableScheduling
 @EnableSwagger2
 @SpringBootApplication(exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
-@PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties
+@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true) // Properties
 // para desplegar
 // en tomcat
 public class Application {

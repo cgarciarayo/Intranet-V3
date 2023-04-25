@@ -59,9 +59,10 @@ public class ComunicacionController {
     public ResponseEntity<CmDocumentos> newDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
             String nombre = documento.getNombre();
             log.info(LOG_NEW_DOCUMENT, userLoggedIn, RequestMethod.POST, nombre);
 
@@ -90,9 +91,10 @@ public class ComunicacionController {
     public ResponseEntity<CmDocumentos> updateDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
             Integer idDocument = documento.getIdDocumento();
             log.info(LOG_UPDATE_DOCUMENT_ID, userLoggedIn, RequestMethod.POST, idDocument);
 

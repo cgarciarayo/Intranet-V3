@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.MailConstants;
+import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,7 +126,6 @@ public class EmailService {
             emailPlList.add(emailPL);
             emailProyectoList.add(Pair.of(emailPL,proyectoIdNombre));
         }
-
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
@@ -597,17 +597,13 @@ public class EmailService {
         List<String> emailsCCList = new ArrayList<>();
 
         String emailCC = "";
-        if(proyecto.getIdProyecto()==0){
+        if(proyecto.getIdProyecto()==0) {
             emailCC = emp.getManager().getEmail();
-        }else{
-            if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
-                emailCC = proyecto.getResponsableTecnico().getEmail();
-            }
+        } else if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+            emailCC = proyecto.getResponsableTecnico().getEmail();
         }
-        //Que el email no este ya en el to y que no se añada varias veces
-        if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
-                emailsCCList.add(emailCC);
-            }
+
+        emailsCCList.add(emailCC);
 
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         enviarCorreo(to, emailsCCList, null, trId,

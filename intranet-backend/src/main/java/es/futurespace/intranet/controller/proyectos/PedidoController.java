@@ -156,10 +156,11 @@ public class PedidoController {
     public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            if (!multipartFile.isEmpty()) {
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+            if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto al pedido
                 String extension = multipartFile.getOriginalFilename().split("\\.")[1];
                 if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))

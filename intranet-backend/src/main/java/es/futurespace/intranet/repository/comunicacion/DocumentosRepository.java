@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
-import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

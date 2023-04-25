@@ -124,7 +124,7 @@ public class TiposActividadController {
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) throws IntranetException {
+    public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) {
         return ResponseEntity.ok(tiposActividadService.getAllTipoActividad(filterActive));
     }
 

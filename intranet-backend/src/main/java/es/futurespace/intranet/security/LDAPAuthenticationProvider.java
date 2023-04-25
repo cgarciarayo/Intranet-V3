@@ -18,9 +18,7 @@ public class LDAPAuthenticationProvider implements AuthenticationProvider {
     private LdapContextSource contextSource;
     private LdapTemplate ldapTemplate;
 
-    private String userSearchFilter;
-
-    public LDAPAuthenticationProvider(String ldapUrl, String ldapBaseDN, String ldapManagerDN, String ldapManagerPass, String userSearchFilter) {
+    public LDAPAuthenticationProvider(String ldapUrl, String ldapBaseDN, String ldapManagerDN, String ldapManagerPass) {
         contextSource = new LdapContextSource();
         contextSource.setUrl(ldapUrl);
         contextSource.setBase(ldapBaseDN);
@@ -29,7 +27,6 @@ public class LDAPAuthenticationProvider implements AuthenticationProvider {
         contextSource.afterPropertiesSet();
 
         this.ldapTemplate = new LdapTemplate(contextSource);
-        this.userSearchFilter = userSearchFilter;
     }
 
     @Override

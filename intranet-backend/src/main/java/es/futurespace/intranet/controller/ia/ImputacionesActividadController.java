@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.dto.ia.*;
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -16,7 +15,6 @@ import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -60,14 +58,12 @@ public class ImputacionesActividadController {
     private final IaImputacionesHorasService iaImputacionesHorasService;
 
     private final EmailService emailService;
-    private final EquiposTrabajoService equiposTrabajoService;
-
 
     @Autowired
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,
                                            EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                            CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService,
-                                           IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService,EquiposTrabajoService equiposTrabajoService) {
+                                           IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService) {
 
         this.imputacionesActividadService = imputacionesActividadService;
         this.empleadosService = empleadosService;
@@ -77,8 +73,6 @@ public class ImputacionesActividadController {
         this.iaPeriodoImputacionesService = iaPeriodoImputacionesService;
         this.iaImputacionesHorasService = iaImputacionesHorasService;
         this.emailService = emailService;
-        this.equiposTrabajoService = equiposTrabajoService;
-
     }
 
     /**

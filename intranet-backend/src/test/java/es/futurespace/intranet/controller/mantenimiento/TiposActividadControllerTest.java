@@ -93,19 +93,15 @@ public class TiposActividadControllerTest {
     }
 
     @Test
-    public void testGetAllTipoActividadFalse() {
+    public void testGetAllTipoActividadFalse() throws IntranetException {
         MockSecurityTest.mockSecurity();
         List<CtTiposActividad> result = null;
         List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
         ctTiposActividadList.add(mockCtTiposActividad());
 
-        try {
-            Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.anyBoolean()))
-                    .thenReturn(ctTiposActividadList);
-            result = tiposActividadController.getAllTipoActividad(false).getBody();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
+        Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.anyBoolean()))
+                .thenReturn(ctTiposActividadList);
+        result = tiposActividadController.getAllTipoActividad(false).getBody();
 
         Assert.assertTrue(!result.isEmpty());
     }

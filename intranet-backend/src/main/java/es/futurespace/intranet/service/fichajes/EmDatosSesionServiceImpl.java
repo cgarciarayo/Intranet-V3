@@ -67,8 +67,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
             numeroIniciosFallidos++;
             emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
             log.error(LogConstants.LOG_ERROR_INICIO_FALLIDO, username, numeroIniciosFallidos);
-        }
-        if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada != null && habilitada == Constants.CUENTA_HABILITADA) {
+        } else if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada != null && habilitada == Constants.CUENTA_HABILITADA) {
             fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
             emDatosSesionRepository.actualizarFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
             emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
@@ -94,6 +93,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         Integer cuentaHabilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
         Date fechaDesbloqueo = emDatosSesionRepository.obtenerFechaDesbloqueo(idCiaEmpleado);
+        Integer iniciosSesionFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
 
         if (fechaDesbloqueo != null && cuentaHabilitada == Constants.CUENTA_DESHABILITADA && fechaDesbloqueo.before(new Date(System.currentTimeMillis()))) {
             // Inicio de sesion correcto con la cuenta bloqueada posterior a la fecha de desbloqueo
@@ -101,13 +101,12 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
             emDatosSesionRepository.actualizarInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             log.info(LogConstants.LOG_INFO_CUENTA, username, username);
             return true;
-        } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
+        } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (iniciosSesionFallidos <= 3)) {
             // Inicio de sesion correcto con la cuenta desbloqueada
             emDatosSesionRepository.actualizarInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             return true;
         } else {
             // Inicio de sesion correcto con la cuenta bloqueada anterior a la fecha de desbloqueo
-            Integer iniciosSesionFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
             emDatosSesionRepository.actualizarInicioSesionFallido((iniciosSesionFallidos + 1), idCiaEmpleado);
         }
         return false;
