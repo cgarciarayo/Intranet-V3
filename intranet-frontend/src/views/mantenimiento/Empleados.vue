@@ -1,5 +1,5 @@
 <template>
-  <div class="vista-mantenimiento">
+  <div >
     <componente-cabecera  ref="componenteCabecera"
                           :page-title="pageTitle"
                           :flag-filter-active="true"
