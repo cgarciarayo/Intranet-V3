@@ -78,6 +78,11 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     Float obtenerTotalHorasImputadasPorImputacionProyectoFechaImputacion(@Param("fechaImputacion") Date fechaImputacion,
                                                                          @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
+    @Query(value = "SELECT ih.idCiaUsuarioAlta FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  = :fechaImputacion " +
+            "AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto ")
+    Integer obtenerEmpleadoQueHaImputado(@Param("fechaImputacion") Date fechaImputacion,
+                                                                         @Param("idImputacionProyecto") Integer idImputacionProyecto);
+
     /**
      * Query para obtener las horas de un empleado en una imputación
      *
