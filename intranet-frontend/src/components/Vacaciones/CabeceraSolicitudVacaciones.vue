@@ -186,7 +186,6 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
-      console.log('Hola')
     },
     fechaCaducidadFormatted(){
 
