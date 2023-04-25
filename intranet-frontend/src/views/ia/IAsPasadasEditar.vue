@@ -471,7 +471,7 @@ export default {
 
       const reloadComponent = () => {
         localStorage.setItem("selectedIA",JSON.stringify(this.selectedIA))
-        console.log(localStorage.getItem("selectedIA"))
+
         this.$router.go()
       }
 
@@ -1014,7 +1014,6 @@ export default {
       {
         this.selectedIA =JSON.parse(localStorage.getItem("selectedIA")) 
 
-        console.log(this.selectedIA)
         localStorage.removeItem("selectedIA");
       }
 

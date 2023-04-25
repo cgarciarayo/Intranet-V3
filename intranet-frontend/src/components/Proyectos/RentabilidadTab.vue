@@ -342,9 +342,7 @@ export default {
     updatePorcentajeRentabilidad(header){
       if (this.itemsEjecucion.length > 0) {
         if(!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== ''){
-          console.log(typeof this.itemsEjecucion[15][header.value].cellValue)
           this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
-          console.log(this.itemsEjecucion[15][header.value].cellValue)
           this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
         }
       }
@@ -483,10 +481,10 @@ export default {
 
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data) => {
-            console.log(data)
+
           })
           .catch((error) => {
-            console.log(error)
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
 
     },
