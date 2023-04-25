@@ -1212,31 +1212,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         IaPeriodoImputaciones primerPeriodoImputacion =
                 periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, iniLunes, iniDomingo);
 
-        //Se comprueba que existan imputaciones a ese periodo
-        if (null != primerPeriodoImputacion) {
-            Integer idPrimerPeriodoImputacion = primerPeriodoImputacion.getIdPeriodoImputacion();
-            List<IaImputacionesProyectos> proyectosImputados = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idPrimerPeriodoImputacion);
 
-            //Se comprueba que haya imputaciones a proyectos
-            //En el caso de que existan imputaciones
-            if (!proyectosImputados.isEmpty()) {
-                //Se recorren las imputaciones de largo plazo
+        Integer idPrimerPeriodoImputacion = (null != primerPeriodoImputacion) ? primerPeriodoImputacion.getIdPeriodoImputacion() : null;
 
-                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
-                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputacionesEnviadas, fechaInicioLargoPlazo, iniLunes, iniMartes,
-                        iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
+        primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputacionesEnviadas, fechaInicioLargoPlazo, iniLunes, iniMartes,
+                iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
 
-                //En el caso de que no existan imputaciones a proyectos para ese periodo
-            } else {
-                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputacionesEnviadas, fechaInicioLargoPlazo, iniLunes, iniMartes,
-                        iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
-            }
-            //En el casod e que no se haya creado la imputación del periodo
-        } else {
-            primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputacionesEnviadas, fechaInicioLargoPlazo, iniLunes, iniMartes,
-                    iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, null);
-        }
-        // FIN Primera semana
 
         List<ImputacionDTO> imputacionIntermediaDTOList = new ArrayList<>();
 
@@ -1256,26 +1237,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             IaPeriodoImputaciones periodoImputacion =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, lunes, domingo);
 
-            if(periodoImputacion != null){
-                Integer idPeriodoImputacion = periodoImputacion.getIdPeriodoImputacion();
+            Integer idPeriodoImputacion = (periodoImputacion != null) ? periodoImputacion.getIdPeriodoImputacion(): null;
 
-                List<IaImputacionesProyectos> proyectosImputados = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idPeriodoImputacion);
-
-                if (!proyectosImputados.isEmpty()) {
-                    semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                            lunes, martes , miercoles, jueves, viernes, domingo,
-                            imputacionIntermediaDTOList, idPeriodoImputacion);
-                }else{
-                    semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                            lunes, martes , miercoles, jueves, viernes, domingo,
-                            imputacionIntermediaDTOList, idPeriodoImputacion);
-                }
-            }else{
-                semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                        lunes, martes , miercoles, jueves, viernes, domingo,
-                        imputacionIntermediaDTOList, null);
-            }
-            
+            semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
+                    lunes, martes , miercoles, jueves, viernes, domingo,
+                    imputacionIntermediaDTOList, idPeriodoImputacion);
 
             ImputacionActividadDTO imputacionActividadDTO =
                     new ImputacionActividadDTO(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(6)), ID_ESTADO_VALIDADO, imputacionDTOList);
@@ -1297,28 +1263,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         IaPeriodoImputaciones ultimoPeriodoImputacion =
                 periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, ultLunes, ultDomingo);
 
-        if (null != ultimoPeriodoImputacion) {
-            Integer idUltimoPeriodoImputacion = ultimoPeriodoImputacion.getIdPeriodoImputacion();
-            List<IaImputacionesProyectos> proyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idUltimoPeriodoImputacion);
+        Integer idUltimoPeriodoImputacion = (null != ultimoPeriodoImputacion) ? ultimoPeriodoImputacion.getIdPeriodoImputacion() : null;
 
-            if (!proyectos.isEmpty()) {
+        ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
+                ultLunes, ultMartes , ultMiercoles, ultJueves, ultViernes, ultDomingo,
+                ultimaImputacionDTOList, idUltimoPeriodoImputacion);
 
-                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
-                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                        ultLunes, ultMartes , ultMiercoles, ultJueves, ultViernes, ultDomingo,
-                        ultimaImputacionDTOList, idUltimoPeriodoImputacion);
-
-            } else {
-                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                        ultLunes, ultMartes , ultMiercoles, ultJueves, ultViernes, ultDomingo,
-                        ultimaImputacionDTOList, idUltimoPeriodoImputacion);
-            }
-
-        } else {
-            ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputacionesEnviadas, fechaFinLargoPlazo,
-                    ultLunes, ultMartes , ultMiercoles, ultJueves, ultViernes, ultDomingo,
-                    ultimaImputacionDTOList, null);
-        }
         // FIN Última semana
 
         return true;
@@ -1476,11 +1426,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         //El empleado que ha imputado es el mismo propietario de la ia, pero ha imputado x horas distintas de 0 -> No se puede sobreescribir
                     }else if(idCiaEmpleadoQueHaImputado.equals(idCiaEmpleado) && (horasImp != 0.0f)){
                         return false;
-
-                        //Cualquier otro caso se podrá sobreescribir
-                    }else{
-                        return true;
                     }
+                    return true;
                     //En el caso de que no exista la imputacion al dia
                 }else{
                     return true;
