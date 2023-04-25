@@ -195,6 +195,22 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+
+        <v-col cols="12" sm="6" v-if="flagPermisos">
+              <!--Filtro de permisos-->
+          <v-text-field outlined readonly
+                        class="text-field-class"
+                        append-icon="mdi-form-select"
+                        :label="$t('lPermissionsType')"
+                        @click="openDialogPermisos"
+                        >
+          </v-text-field>
+
+        </v-col>
+
+
+
+
         <v-col cols="12" sm="3" v-if="flagInitialDate">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -770,6 +786,11 @@
                                          @save="saveClienteSelector"
                                          class="elevation-2"
     />
+
+  <PermisosSelector v-if="flagPermisos"
+                   :dialogListaPermisos.sync="dialogListaPermisos" :singleSelect="true"/>
+
+
     <proyecto-selector v-if="flagSelectorProject"
                        :empleado-seleccionado-solicitud-sobreesfuerzo="this.selectedEmpleados"
                        :solicitud-sobreesfuerzo="flagJustificacionSobreesfuerzo"
@@ -859,6 +880,7 @@ import ClientesSelectorWithFrontPagination from "@/components/Selectores/Cliente
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import PermisosSelector from './Selectores/PermisosSelector.vue';
 
 
 export default {
@@ -868,7 +890,8 @@ export default {
     empleadoSelector,
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
-    dialogAvisos
+    dialogAvisos,
+    PermisosSelector
   },
   props: {
     pageTitle: {type: String, required: true},
@@ -910,6 +933,7 @@ export default {
     flagFinalMonth: {type: Boolean},
     flagFinalMonthBR: {type: Boolean},
     flagInitialDate: {type: Boolean},
+    flagPermisos:{type:Boolean},
     flagWeekDate: {type: Boolean},
     flagInitialLongTermDate: {type: Boolean},
     flagFinalDate: {type: Boolean},
@@ -1098,6 +1122,7 @@ export default {
       clientesSelectedFilter: [],
       clientesSelectedFilter2: [],
       dialogListaClientes: false,
+      dialogListaPermisos:false,
       clientesSelectedModal: [],
       clientesAll: [],
       //Filtra por fecha Inicio Desde
@@ -1519,6 +1544,19 @@ export default {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    openDialogPermisos(){
+        if(this.filterActive){
+          this.getPermisos(this.filterActive)
+        }else{
+          this.getPermisos(false);
+        }
+        this.dialogListaPermisos = true;
+        
+    },
+    getPermisos(filterActive){
+      //Busqueda de permisos
+
     },
     /*
     getManagers() {

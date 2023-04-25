@@ -92,7 +92,7 @@
     </v-tabs-items>
     <!-- Dialog to assign employees to a manager-->
     <empleado-selector
-        ref="selectorEmpleados"
+       ref="selectorEmpleados"
       :page-title="$t('tAssignEmployees')"
       :dialogEmpleadoSelector.sync="dialogAssignEmployee2ManagerActive"
       :single-selection="false"
@@ -290,6 +290,7 @@ export default {
       this.selectedEmployees=[]
     },
     async saveAssignEmployees(empleados){
+      console.log(empleados)
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees = empleados
       for(let employee of this.selectedEmployees){
