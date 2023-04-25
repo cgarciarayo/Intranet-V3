@@ -1867,9 +1867,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         } else if (idEmpleadoList.isEmpty() && idProyectoList.isEmpty()) {
             idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
             ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty()) {
+        } else if (!idProyectoList.isEmpty() && idEmpleadoList.isEmpty()) {
             ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAdmin(fechaInicio, fechaFin, idProyectoList);
-        } else {
+        } else if(!idEmpleadoList.isEmpty() && !idProyectoList.isEmpty()){
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+        }
+        else {
             ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
         }
 
