@@ -633,7 +633,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
             }
 
-            if(periodoImputaciones.getIdEstadoImputacion()==RECHAZADA){
+            if(periodoImputaciones.getIdEstadoImputacion().equals(RECHAZADA)){
                 CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
                 estadosImputaciones.setNombre(MODIFICADA_STR);
                 estadosImputaciones.setIdEstadoImputacion(MODIFICADA);
@@ -641,7 +641,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones.setEstadoImputacion(estadosImputaciones);
             }
             else{
-                if(periodoImputaciones.getIdEstadoImputacion()!=VALIDADA) {
+                if(!periodoImputaciones.getIdEstadoImputacion().equals(VALIDADA)) {
                     periodoImputaciones=calculoHoras(imputacionActividadDTO, periodoImputaciones);
                     periodoImputaciones = periodoImputacionesRepository.save(periodoImputaciones);
                 }
@@ -698,8 +698,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }else{
                     estadoImputacion = this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos);
                 }
-                if(estadoImputacion != VALIDADA && periodoImputaciones.getIdEstadoImputacion() == MODIFICADA) {
-                    estadoImputacion =  MODIFICADA;
+                if(!estadoImputacion.equals(VALIDADA) && periodoImputaciones.getIdEstadoImputacion().equals(MODIFICADA)) {
+                    estadoImputacion = MODIFICADA;
                 }
                 imputacionesProyectos.setIdEstadoImputacion(estadoImputacion);
                 // Si no hay registros inserta uno nuevo
