@@ -341,8 +341,12 @@ export default {
      */
     updatePorcentajeRentabilidad(header){
       if (this.itemsEjecucion.length > 0) {
-        this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
-        this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+        if(!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== ''){
+          console.log(typeof this.itemsEjecucion[15][header.value].cellValue)
+          this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
+          console.log(this.itemsEjecucion[15][header.value].cellValue)
+          this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+        }
       }
     },
     updateDistribucion() {
@@ -358,12 +362,18 @@ export default {
         let totalSum = 0
         for (let item of this.itemsEjecucion) {
           if (item.idRow >= 3 && item.idRow <= 11) {
-            let value = this.stringToNumber(item[header.value].cellValue)
+            let value = null
+            if(!isNaN(this.stringToNumber(item[header.value].cellValue)))
+            {
+              value = this.stringToNumber(item[header.value].cellValue)
+            }
             totalSum += +value
           }
         }
-        this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(+totalSum)
-        this.itemsEjecucion[11][header.value].cellValue = this.numberToString(this.itemsEjecucion[11][header.value].cellValue)
+        if(totalSum !== 0){
+          this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(+totalSum)
+          this.itemsEjecucion[11][header.value].cellValue = this.numberToString(this.itemsEjecucion[11][header.value].cellValue)
+        }
       }
     },
     updateCostes(header) {
@@ -376,9 +386,13 @@ export default {
           } else if (item.idRow === 13) {
             value = this.stringToNumber(item[header.value].cellValue)
           }
-          totalSum += +value
+          if(!isNaN(value)){
+            totalSum += +value
+          }
         }
-        this.itemsEjecucion[13][header.value].cellValue = this.numberToString(this.roundDecimals(+totalSum))
+        if(this.itemsEjecucion[13][header.value].cellValue !== 'Coste total'){
+          this.itemsEjecucion[13][header.value].cellValue = this.numberToString(this.roundDecimals(+totalSum))
+        }
       }
     },
     calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
@@ -394,8 +408,10 @@ export default {
     },
     updateMargenes(header) {
       if (this.itemsEjecucion.length > 0) {
-        let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
-        this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+        if(!isNaN(this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue))){
+          let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
+          this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+        }
       }
     },
     updateAllMargenes(){
