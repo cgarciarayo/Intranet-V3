@@ -481,10 +481,10 @@ export default {
 
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data) => {
-            console.log(data)
+
           })
           .catch((error) => {
-            console.log(error)
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
 
     },
