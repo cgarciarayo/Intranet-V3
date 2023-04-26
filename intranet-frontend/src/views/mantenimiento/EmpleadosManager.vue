@@ -63,7 +63,7 @@
                   background-color="background1"
                   active-class="active-tab"
                   >
-            <v-tab class="ml-3" v-for="n in menu" :key="n.tab">
+            <v-tab class="ml-3" v-for="n in menu" :key="n.tab" @click="setActiveTabIdCia(n.idCiaEmpleado)">
                 {{ n.idCiaEmpleado}} - {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
                 <v-divider></v-divider>
                 <!--botón para eliminar el empleado de la selección-->
@@ -79,7 +79,7 @@
                 <v-row class="mx-10 my-3 justificacion-botonera">
                     <!--Button to open the employee assignment modal-->
                     <v-btn right :disabled="assignEmployeeButtonDisabled"
-                        color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
+                        color="primary" @click="getEmployeesCanBeAssigned2Manager(selectedManagerTab)">
                       {{ $t('bAssignNewEmployee2Manager') }}
                     </v-btn>
                   </v-row>
@@ -170,7 +170,7 @@ export default {
       managers2Export: [],
       //For search fields
       idCiaSelectedManagersList:[],
-
+      selectedManagerTab: 0,
       editedIndex: -1,
       editedItem: {},
       employees: [],
@@ -287,7 +287,7 @@ export default {
       this.selectedEmployees = empleados
       for(let employee of this.selectedEmployees){
         employee.idCiaManager = this.idCiaSelectedManager
-        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.idCiaSelectedManager)
+        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.selectedManagerTab)
             .catch((error) => {
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)})
@@ -463,6 +463,9 @@ export default {
         this.managerSelected.splice( iManagerSelected , 1 );
       }
     },
+    setActiveTabIdCia(idCiaEmpleado){
+      this.selectedManagerTab = idCiaEmpleado
+    }
   },
   computed: {
     itemDialogTitle () {
