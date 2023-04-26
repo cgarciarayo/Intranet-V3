@@ -56,24 +56,24 @@
         </tr>
           <tr>
             <th scope="col"   :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1 ml-n2">mdi-exclamation</v-icon><span>Pendiente</span></th>
-            <td><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
+            <td><span class="d-flex justify-center">{{ abstract.Pendiente }}</span></td>
           </tr>
           <tr>
             <th scope="col" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" > <v-icon dense class="mt-n1 ml-n4 mr-1">mdi-account-check</v-icon><span>Validada</span> </th>
-            <td><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
+            <td><span class="d-flex justify-center">{{ abstract.Validada }}</span></td>
           </tr>
         <tr>
           <th  scope="col"  :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
-          <td><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
+          <td><span class="d-flex justify-center">{{ abstract.Disfrutada }}</span></td>
         </tr>
 
         <tr>
           <th scope="col"  :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon><span>Rechazada</span> </th>
-          <td ><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
+          <td ><span class="d-flex justify-center">{{ abstract.Rechazada }}</span></td>
         </tr>
         <tr>
           <th class=" border_bottom_left" scope="col"  :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1 ml-n1">mdi-close</v-icon><span>Cancelada</span> </th>
-          <td class=" border_bottom_right" ><span class="d-flex justify-center">{{ Abstract.Cancelada }}</span></td>
+          <td class=" border_bottom_right" ><span class="d-flex justify-center">{{ abstract.Cancelada }}</span></td>
         </tr>
       </table>
       </v-row>
@@ -90,11 +90,11 @@
           </tr>
           <tr >
             <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
-            <td ><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
-            <td ><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
-            <td ><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
-            <td ><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
-            <td class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ Abstract.Cancelada }}</span></td>
+            <td ><span class="d-flex justify-center">{{ abstract.Pendiente }}</span></td>
+            <td ><span class="d-flex justify-center">{{ abstract.Validada }}</span></td>
+            <td ><span class="d-flex justify-center">{{ abstract.Disfrutada }}</span></td>
+            <td ><span class="d-flex justify-center">{{ abstract.Rechazada }}</span></td>
+            <td class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ abstract.Cancelada }}</span></td>
           </tr>
         </table>
       </v-row>
@@ -265,7 +265,7 @@ export default {
     headersFinal:{type:Array, required: true},
     flagConsultaEmpleado:{type:Boolean, default: false},
     flagVacaciones:{type:Boolean, default: false},
-    Abstract: {type:Object},
+    abstract: {type:Object},
     flagAbstract :{type: Boolean},
     flagSearch: {type: Boolean},
     flagFiltro:{type: Boolean, default: false}
@@ -349,7 +349,7 @@ export default {
       return this.$vuetify.theme.dark
     },
     headers(){
-      let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,5)
+      let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,4)
       headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
       return headers
     },

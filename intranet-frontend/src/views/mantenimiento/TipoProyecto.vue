@@ -1,6 +1,6 @@
 
 <template>
-  <div class="vista-mantenimiento">
+  <div >
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"

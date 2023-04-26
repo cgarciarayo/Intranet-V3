@@ -1459,14 +1459,15 @@ status*/
 }
 
 // HOVER PARA TABLAS MANTENIMIENTO
-.vista-mantenimiento .v-card .v-data-table .v-data-table__wrapper table tbody tr td {
+.v-card .v-data-table .v-data-table__wrapper table tbody tr td {
   background: transparent !important;
 }
-.theme--light .vista-mantenimiento .v-card .v-data-table > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+.theme--light  .v-card .v-data-table > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
   background: $backgroundLight2 !important;
 }
 .theme--dark .vista-mantenimiento .v-card .v-data-table > .v-data-table__wrapper > table > tbody > tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
   background: $backgroundLight2 !important;
+  color: $textColorLight1 !important
 }
 
 

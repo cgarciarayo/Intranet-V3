@@ -227,12 +227,11 @@ export default {
             empleados: array[i][j].empleados.nombre + " " +
                        array[i][j].empleados.primerApellido + " " +
                        array[i][j].empleados.segundoApellido,
-            unidadEjecucion: array[i][j].unidadEjecucion,
             actividad: array[i][j].empleados.actividad,
             total: array[i][j].empleados.horasTotales,
             key: j
           }
-          let headerFechas = this.headersFinal.slice(5)
+          let headerFechas = this.headersFinal.slice(4)
           headerFechas.forEach( function (fecha){
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
@@ -315,15 +314,7 @@ export default {
         sortable: false,
       };
       header.push(q)
-      let r = {
-        text: this.$t("lEU"),
-        value: "unidadEjecucion",
-        width: "220",
-        align: "left",
-        class: "headerTableColor",
-        sortable: false,
-      };
-      header.push(r)
+
       let a = {
         text: this.$t("lActivity"),
         value: "actividad",
