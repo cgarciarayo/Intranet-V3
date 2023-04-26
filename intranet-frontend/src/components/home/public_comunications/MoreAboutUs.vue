@@ -9,6 +9,8 @@
           <v-row>
             <p class="pl-10 pt-4 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
           </v-row>
+          <v-row>
+            <v-col cols="12" xl="10">
             <v-tabs class="px-12 pa-6 rounded-lg"
                     centered
                     hide-slider
@@ -21,6 +23,8 @@
                 </div>
               </v-tab>
             </v-tabs>
+            </v-col>
+          </v-row>
           <v-row>
             <div class="row">
               <div class="col-lg-6 col-md-6 px-15 my-3 mx-2">

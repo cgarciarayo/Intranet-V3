@@ -895,7 +895,15 @@ export default {
       this.getWorkTeam()
   },
   created (){
-    this.fetchVacationCalendar()
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.validacion = []
+        this.solapesList = []
+        this.proyectoSeleccionado = ''
+        this.empleadoTWSeleccionado = ''
+        this.fetchVacationCalendar()
+      })
+    
   }
 }
 </script>
