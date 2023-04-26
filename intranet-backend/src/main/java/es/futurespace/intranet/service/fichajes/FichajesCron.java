@@ -1,9 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
-import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
@@ -324,14 +321,14 @@ public class FichajesCron {
 
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
                 if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
-                        TipoFichajesEnum.CONEXION.getIdTipoFichaje())) {
+                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && empleado.getIdCiaEmpleado()==6008) {
                     this.checkConnectionTime(lastFichajeOficina, empleado);
                 }
 
                 //Si existe un fichaje online se envía a la función que comprueba el fichaje
                 if ((lastFichajeOnline != null) &&
                         (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
-                                lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())) {
+                                lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) && empleado.getIdCiaEmpleado()==6008) {
                     firstFichajeOnlinePeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(empleado.getIdCiaEmpleado(),
                             ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
                     if (firstFichajeOnlinePeriod != null) {
@@ -392,7 +389,7 @@ public class FichajesCron {
         List<PrProyectos> proyectos = proyectoRepository.findActiveProjectsByEmployee(empleado.getIdCiaEmpleado());
 
         //Se comprueba si la diferencia entre la hora de fichaje y la hora actual supera el umbral de corte
-        if (differenceBetweenCheckAndCurrentTimestamp >= cutOfConnectionThreshold) {
+        if (true) {
             //No se indica la tarjeta por que es un fichaje que registra la maquina de forma forzosa
             cutOfSign = new AcFichajes();
             cutOfSign.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
@@ -402,8 +399,22 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                System.out.println("16h");
-                //emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+               emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+                acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje());
+
+                AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
+                acTipoProcedencia.setIdProcedencia(0);
+                acTipoProcedencia.setNombre("Fichaje Online");
+
+                AcFichajes acFichajes = new AcFichajes();
+               acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+               acFichajes.setAcTipoFichaje(acTipoFichaje);
+               acFichajes.setAcTipoProcedencia(acTipoProcedencia);
+               acFichajes.setHoraFichaje(new Date());
+
+               acFichajesRepository.save(acFichajes);
+
             } else {
                 log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
@@ -412,7 +423,9 @@ public class FichajesCron {
         //Si no es momento todavía de cortar la conexión se comprueba si hay que enviar la notificación
         //Se comprueba si la diferencia de tiempos no supera el umbral de notificación mas el periodo de ejecución del
         //cron para saber si esta es la primera notificación que se debe mandar
-        else if (true) {
+        else if ((differenceBetweenCheckAndCurrentTimestamp >= notificationThreshold) &&
+                (differenceBetweenCheckAndCurrentTimestamp < notificationThreshold +
+                        ((float) differenceOfCronChecksInSeconds / 3600))) {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
