@@ -95,8 +95,8 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    @focus="item[header.value].cellValue=proveData(item[header.value].cellValue)"
-                    @blur="item[header.value].cellValue = proveData(item[header.value].cellValue),updateTable(item, header)"
+                    @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
+                    @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -110,12 +110,13 @@
 </template>
 <script>
 
-// import validations from "@/mixins/validations";
+
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
 import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
+
 
 export default {
   name: 'RentabilidadTab',
@@ -191,7 +192,7 @@ export default {
     }
   },
   methods: {
-    proveData(data){
+    proveDataStringToNumber(data){
       let stringAux = data
       let stringNumber = this.stringToNumber(data)
       if(!isNaN(stringNumber)){
