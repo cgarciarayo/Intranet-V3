@@ -252,6 +252,7 @@ export default {
             if(todos.idCiaEmpleado===manager){
               this.menu.push(todos)
               managerSelectedAux.push(todos.idCiaEmpleado)
+              this.selectedManagerTab = this.menu[0].idCiaEmpleado
             }
           }
         }
@@ -260,6 +261,7 @@ export default {
           this.menu = this.managersList
           for(let manager of this.managersList){
             managerSelectedAux.push(manager.idCiaEmpleado)
+            this.selectedManagerTab = this.menu[0].idCiaEmpleado
           }
         }
 
