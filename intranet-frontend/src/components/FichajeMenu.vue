@@ -133,6 +133,8 @@ export default {
       disabledDisconnect: false,
       disabledPause: false,
       currentDateTime:'',
+      a: '',
+      b: '',
       conexionTimeCreated: false,
       connectionTime: '',
       justPaused: false,
@@ -175,6 +177,7 @@ export default {
           this.getFormatTimeElapsedConnection()
           this.getFormatTimeElapsedPause()
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
+          this.a += 1000
           if(!this.justPaused){this.connectionTime.setSeconds(this.connectionTime.getSeconds()+1)}
       },1000)
     },
@@ -222,7 +225,11 @@ export default {
     },
     getTiempoConexion(){
       fichajesOnlineService.getConnectionTimestamp()
-      .then((response) => console.log(response))
+      .then((response) => {
+        this.a = response.data // conexion
+        this.b = response.data //pausa
+        //console.log(response)
+      })
       .catch((error) => console.log(error))
     },
     /**
@@ -314,7 +321,7 @@ getFormatTimeElapsedConnection() {
   tiempoAux.setHours(0);
   tiempoAux.setMinutes(0);
   tiempoAux.setSeconds(0);
-  tiempoAux.setMilliseconds(diffDateTime);
+  tiempoAux.setMilliseconds(this.a);
 
   tiempoAux2.setTime(0);
   tiempoAux2.setHours(0);
@@ -327,7 +334,7 @@ getFormatTimeElapsedConnection() {
   tiempoAuxPausa.setHours(0);
   tiempoAuxPausa.setMinutes(0);
   tiempoAuxPausa.setSeconds(0);
-  tiempoAuxPausa.setMilliseconds(diffDateTimePausa);
+  tiempoAuxPausa.setMilliseconds(this.b);
 
   let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
   daysElapsed = parseInt(daysElapsed);
