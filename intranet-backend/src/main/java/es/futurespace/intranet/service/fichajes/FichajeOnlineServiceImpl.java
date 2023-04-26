@@ -236,10 +236,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
 
-        /*for(int i = 0; i < listaFichajes.size(); i++){
-            if(listaFicha)
-        }*/
-        Long tiempoConexion = 0L;
+        Long total = 0L;
+        for(int i = 0; i < listaFichajes.size(); i++){
+            if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i+1){
+                Long conexion = listaFichajes.get(i+1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
+                total = total + conexion;
+            }
+        }
+        /*Long tiempoConexion = 0L;
         for(AcFichajes fichaje : listaFichajes){
             if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
                 tiempoConexion = tiempoConexion - (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
@@ -247,11 +251,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.PAUSA.getIdTipoFichaje())){
                 tiempoConexion = tiempoConexion + (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
             }
-        }
+        }*/
 
-        System.out.println(tiempoConexion);
-
-        return tiempoConexion;
+        return total;
     }
 
 
