@@ -134,7 +134,7 @@ export default {
       disabledPause: false,
       currentDateTime:'',
       conexionTimeCreated: false,
-      conexionTime: '',
+      connectionTime: '',
       justPaused: false,
       conectado: false,
       horaConexion:'',
@@ -175,7 +175,7 @@ export default {
           this.getFormatTimeElapsedConnection()
           this.getFormatTimeElapsedPause()
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
-          if(!this.justPaused){this.conexionTime.setSeconds(this.conexionTime.getSeconds()+1)}
+          if(!this.justPaused){this.connectionTime.setSeconds(this.connectionTime.getSeconds()+1)}
       },1000)
     },
     getTiemposPausa(){
@@ -212,13 +212,18 @@ export default {
           .then((response) => {
             this.currentDateTime = new Date(response.data)
             if(!this.conexionTimeCreated){
-              this.conexionTime = new Date(response.data)
+              this.connectionTime = new Date(response.data)
             }
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    getTiempoConexion(){
+      fichajesOnlineService.getConnectionTimestamp()
+      .then((response) => console.log(response))
+      .catch((error) => console.log(error))
     },
     /**
      * Obtiene la fecha del último fichaje
@@ -251,7 +256,7 @@ export default {
           .then((response) => {
             if (response.data != null){
               const fechaServidor = new Date(response.data);
-              const intervaloRestar = this.currentDateTime - this.conexionTime;
+              const intervaloRestar = this.currentDateTime - this.connectionTime;
               this.horaPausa = new Date(fechaServidor.getTime() - intervaloRestar)
             }else{
               this.horaPausa = null
@@ -299,11 +304,11 @@ getFormatTimeElapsedConnection() {
   let tiempoAux2 = new Date();
 
   //Calcula el tiempo de conexion
-  let diffDateTime = this.conexionTime - this.horaConexion;
+  let diffDateTime = this.connectionTime - this.horaConexion;
   //Calcula en que momento del tiempo de conexion has pausado (si horaConexion = 8:00:00 y son las 9:00:00, horaPausa = 1h 00m 00s)
   let diffDateTimePausa = this.horaPausa - this.horaConexion;
   //El timepo que transcurre entre la ultima pausa y la hora actual
-  let diff = this.conexionTime - this.horaPausa
+  let diff = this.connectionTime - this.horaPausa
 
   tiempoAux.setTime(0);
   tiempoAux.setHours(0);
@@ -442,7 +447,7 @@ getFormatTimeElapsedConnection() {
       this.disabledDisconnect=true
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
-            this.conexionTime = this.currentDateTime
+            this.connectionTime = this.currentDateTime
             this.refresh()
             this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'), false, false)
           })
@@ -483,6 +488,7 @@ getFormatTimeElapsedConnection() {
       this.getHoraFichaje()
       this.getHoraPausa()
       this.getDatabaseCurrentTimestamp()
+      this.getTiempoConexion()
     },
   },
   mounted() {
@@ -493,6 +499,7 @@ getFormatTimeElapsedConnection() {
     this.getHoraFichaje()
     this.getHoraPausa()
     this.getDatabaseCurrentTimestamp()
+    this.getTiempoConexion()
   },
   beforeDestroy() {
     clearInterval(this.polling)

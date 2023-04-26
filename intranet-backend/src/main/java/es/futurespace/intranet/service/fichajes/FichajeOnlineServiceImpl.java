@@ -220,6 +220,41 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return acFichajesRepository.obtenerFechaActualServidor();
     }
 
+    public Long getConnectionTimestamp(Integer idCiaEmpleado) {
+        Date horaConexion = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
+        Date horaDesconexion = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
+        Date inicioConexion = horaConexion;
+
+        if(horaDesconexion != null){
+            Integer comparacion = horaConexion.compareTo(horaDesconexion);
+            if (comparacion < 0) {
+                inicioConexion = horaDesconexion;
+            }else {
+                inicioConexion = horaConexion;
+            }
+        }
+
+        List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
+
+        /*for(int i = 0; i < listaFichajes.size(); i++){
+            if(listaFicha)
+        }*/
+        Long tiempoConexion = 0L;
+        for(AcFichajes fichaje : listaFichajes){
+            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
+                tiempoConexion = tiempoConexion - (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
+            }
+            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.PAUSA.getIdTipoFichaje())){
+                tiempoConexion = tiempoConexion + (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
+            }
+        }
+
+        System.out.println(tiempoConexion);
+
+        return tiempoConexion;
+    }
+
+
     /**
      * Método para obtener registros con las pausas del empleado en el dia actual
      *
