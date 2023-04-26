@@ -788,7 +788,11 @@
     />
 
   <PermisosSelector v-if="flagPermisos"
-                   :dialogListaPermisos.sync="dialogListaPermisos" :singleSelect="true"/>
+                   :dialogListaPermisos.sync="dialogListaPermisos" :singleSelect="true"
+                   @cancel="dialogListaPermisos=false"
+                   
+                   
+                   />
 
 
     <proyecto-selector v-if="flagSelectorProject"
@@ -799,6 +803,7 @@
                        @cancel="dialogProyectoSelector = false"
                        @save="saveProyectoSelector"
     />
+  
     <!-- Dialog selector de actividad-->
     <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
       <v-card tile>

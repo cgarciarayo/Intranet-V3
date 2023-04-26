@@ -8,9 +8,6 @@
    >
    </componente-cabecera>
      
-   
-   
-
 
  </div>
   
@@ -18,11 +15,12 @@
 
 <script>
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import componenteCabecera from '../../components/ComponenteCabecera.vue';
+
 export default {
     name:'solicitudPermisos',
     components:{
-        ComponenteCabecera
+        ComponenteCabecera,
+
        
     },
     data(){

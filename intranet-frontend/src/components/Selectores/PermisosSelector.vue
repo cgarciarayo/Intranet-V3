@@ -11,7 +11,7 @@
     >
     <v-card color="background3" class="pa-10">
         <v-row class="pb-4">
-            <h2>Permisos</h2>
+            <h2>{{this.pageTitle}}</h2>
         </v-row>
         <v-row>
         <v-col cols="12">
@@ -20,9 +20,9 @@
             outlined
             class="text-field-class"
             append-icon="mdi-magnify"
+            :label="$t('lFilerRequests')"
             single-line
             hide-details
-           
             >
             </v-text-field>
 
@@ -79,7 +79,9 @@ export default {
           headers:[
             {text:"Permisos",value:"permisos",align:'center'}
           ],
-            permisos:[],
+            permisos:[
+
+            ],
             itemKey:"idPermiso"
         }
     },
@@ -94,6 +96,13 @@ export default {
         isDark(){
         return this.$vuetify.theme.dark;
     },
+    pageTitle(){
+        return this.$t('tSelectRequest') 
+    },
+    
+    
+    
+    
     }
     
 
