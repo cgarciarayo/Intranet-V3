@@ -187,7 +187,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info(LogConstants.LOG_IDCIA_CHECKOUT
                 , userLoggedIn, idCiaEmpleado);
         try {
-            fichajesCron.checkConnectionTimeOfEmployees();
+     //       fichajesCron.checkConnectionTimeOfEmployees();
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(

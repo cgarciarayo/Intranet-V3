@@ -321,14 +321,14 @@ public class FichajesCron {
 
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
                 if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
-                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && empleado.getIdCiaEmpleado()==6008) {
+                        TipoFichajesEnum.CONEXION.getIdTipoFichaje())) {
                     this.checkConnectionTime(lastFichajeOficina, empleado);
                 }
 
                 //Si existe un fichaje online se envía a la función que comprueba el fichaje
                 if ((lastFichajeOnline != null) &&
                         (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
-                                lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) && empleado.getIdCiaEmpleado()==6008) {
+                                lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())) {
                     firstFichajeOnlinePeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(empleado.getIdCiaEmpleado(),
                             ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
                     if (firstFichajeOnlinePeriod != null) {
@@ -400,20 +400,6 @@ public class FichajesCron {
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
-                AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
-                acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje());
-
-                AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
-                acTipoProcedencia.setIdProcedencia(0);
-                acTipoProcedencia.setNombre("Fichaje Online");
-
-                AcFichajes acFichajes = new AcFichajes();
-               acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-               acFichajes.setAcTipoFichaje(acTipoFichaje);
-               acFichajes.setAcTipoProcedencia(acTipoProcedencia);
-               acFichajes.setHoraFichaje(new Date());
-
-               acFichajesRepository.save(acFichajes);
 
             } else {
                 log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
