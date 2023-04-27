@@ -487,7 +487,7 @@ public class EmailService {
     public void avisoAsignacion(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        enviarCorreo(to, null, null, trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre()));
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
@@ -515,7 +515,7 @@ public class EmailService {
     public void avisoRT(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre()));
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
@@ -530,7 +530,7 @@ public class EmailService {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre()));
+        enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
