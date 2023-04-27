@@ -323,7 +323,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
                 // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
 
-                if (Arrays.asList(ACUERDO,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto() )&& (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+                if (Arrays.asList(ACUERDO,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
                         || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);

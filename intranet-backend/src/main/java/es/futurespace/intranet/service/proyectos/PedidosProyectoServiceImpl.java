@@ -115,7 +115,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             nuevoPedido.setFechaAlta(new Date(System.currentTimeMillis()));
 
-            pedidoRepository.save(nuevoPedido);
+            nuevoPedido = pedidoRepository.save(nuevoPedido);
         } catch (DataAccessException e) {
             log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
             throw new IntranetException(LogConstants.LOG_NOPEDIDO);
@@ -265,12 +265,9 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 validateFilenameLength(pedido.getUri(), userLoggedIn);
                 validateFileExtension(pedido.getUri(), userLoggedIn);
 
-                Integer idPedido = pedido.getId();
-
                 //Añado el objeto Cliente al pedido
                 PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
-                pedido.setProyecto(proyecto);
-                ClClientes cliente = clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente());
+                ClClientes cliente = clienteRepository.findByIdCliente(proyecto.getIdCliente());
                 proyecto.setCliente(cliente);
                 pedido.setProyecto(proyecto);
 
@@ -279,7 +276,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     pedido.setUri(uriPedido);
                 }
                 urlPedidoNew = pedido.getUri();
-                pedidoRepository.editOrder(idPedido, pedido.getUri());
+                pedidoRepository.editOrder(pedido.getId(), pedido.getUri());
             }
         } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -355,9 +352,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
             log.info(LogConstants.LOG_PEDIDO7, userLoggedIn);
-            PrPedidos prPedidos;
-
-            prPedidos = pedidoRepository.getOne(id);
+            PrPedidos prPedidos = pedidoRepository.getOne(id);
             return prPedidos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
