@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
 import java.util.Date;
+import java.util.List;
 
 @Repository
 @Transactional
@@ -21,6 +22,9 @@ public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMante
      */
     @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac WHERE ac.idMantenimientoFichajes = :id")
     AcMantenimientoFichajes obtenerMantenimientoFichaje(@Param("id") int id);
+
+    @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac ORDER BY ac.idMantenimientoFichajes DESC")
+    List<AcMantenimientoFichajes> obtenerUltimoMantenimientoFichaje();
 
     /**
      * Actualiza mantenimiento fichaje
