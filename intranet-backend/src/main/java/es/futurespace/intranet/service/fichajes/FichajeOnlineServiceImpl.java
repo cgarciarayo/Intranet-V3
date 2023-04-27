@@ -243,6 +243,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 total = total + conexion;
             }
         }
+
+        if(listaFichajes.get(listaFichajes.size()-1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
+            Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size()-1).getHoraFichaje().getTime();
+            total += conexion;
+        }
+
         /*Long tiempoConexion = 0L;
         for(AcFichajes fichaje : listaFichajes){
             if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
