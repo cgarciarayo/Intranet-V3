@@ -568,8 +568,9 @@ export default {
               }
             })
       }).then(value => {
-        return value[0]
+        //return value[0]
         // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
+        this.$router.push("iasPasadas")
         return value
       })
           .finally(()=>{
