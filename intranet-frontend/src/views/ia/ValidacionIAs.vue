@@ -828,7 +828,7 @@ export default {
             }
           }
         }
-        total = (horasL + horasM + horasX + horasJ + horasV + horasS + horasD).toFixed(1) 
+        total = (horasL + horasM + horasX + horasJ + horasV + horasS + horasD).toFixed(2) 
         
         newArray[0] = {
           idCiaEmpleado: idCia,
