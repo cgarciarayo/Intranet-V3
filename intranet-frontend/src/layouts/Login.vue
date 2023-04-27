@@ -163,6 +163,17 @@
       this.$router.push('/')      
     },
 
+    procesarURL(cadena) {
+    // Obtener la parte después de "?redirect="
+    const subcadena = cadena.split('?redirect=')[1];
+
+    // Decodificar la URL y reemplazar %2F con /
+    const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
+
+    // Devolver la ruta resultante
+    return ruta;
+  },
+
     created () {
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
@@ -176,6 +187,14 @@
     },
 
     mounted () {
+
+      // Obtener la parte después de "?redirect="
+      const subcadena =  window.location.href.split('?redirect=')[1];
+
+      // Decodificar la URL y reemplazar %2F con /
+      const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
+
+      sessionStorage.setItem('urlDestination', ruta)
       document.getElementsByTagName('html')[0].classList.add('no-scroll')
       
     },

@@ -1028,7 +1028,7 @@ const messages = {
               title:'IA',
               subtitle:'Status sobre mi IA',
               goToIA:'Ir a mi IA',
-              pending:'Pendiente',
+              pending:'IA Semanal',
           },
           Holidays:{
             title:'Vacaciones',

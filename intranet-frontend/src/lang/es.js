@@ -636,7 +636,7 @@ const messages = {
     tFutureBreakNews: 'No te pierdas las últimas noticias sobre Future',
     tWalkWithYou: 'Cuidamos de ti, caminamos contigo',
     tInformation: 'Información de interés',
-    tAllToolsatOnlyClick: 'Todas tus herramientas de trabajo en un solo clik',
+    tAllToolsatOnlyClick: 'Todas tus herramientas de trabajo en un solo click',
     tLargoPlazo: 'Administración IAs a Largo Plazo',
     tLackOfIAWarning: 'Avisar de falta de imputación',
     tLackOfData2FillIn: 'Faltan datos por rellenar',
@@ -1141,7 +1141,7 @@ const messages = {
                 title: 'IA',
                 subtitle: 'Status sobre mi IA',
                 goToIA: 'Ir a mi IA',
-                pending: 'Pendiente',
+                pending: 'IA Semanal',
                 DownloadIA: 'Descargar Informe IA',
                 Excel: 'Excel'
             },
