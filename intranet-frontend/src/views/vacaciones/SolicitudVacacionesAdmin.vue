@@ -30,7 +30,7 @@
     </componente-cabecera>
 
     <!-- Card cabecera de solicitud de vacaciones -->
-    <cabecera-solicitud-vacaciones class="mt-n5" v-if="selectedEmpleados"
+    <cabecera-solicitud-vacaciones class="mt-5" v-if="selectedEmpleados"
                                    :info-vacaciones="infoHolidays ? infoHolidays: ''"
                                    :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
                                    :fecha-caducidad="this.fechaCaducidad"
