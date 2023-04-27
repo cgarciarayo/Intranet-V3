@@ -7,12 +7,13 @@ public class TagRecordatorioIAPL extends MailTagBuilder {
 
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.RECORDATORIO_RELLENAR_IA;
 
-    public TagRecordatorioIAPL(String idProyecto, String nombreProyecto, String fechaInicio, String fechaFin) {
+    public TagRecordatorioIAPL(String idProyecto, String nombreProyecto, String fechaInicio, String fechaFin, String url) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.ID_PROYECTO.getValue(), idProyecto);
         tags.put(MailTags.PROYECTO.getValue(), nombreProyecto);
         tags.put(MailTags.FECHA_INICIO.getValue(), fechaInicio);
         tags.put(MailTags.FECHA_FIN.getValue(), fechaFin);
+        tags.put(MailTags.URL_ENV.getValue(), url);
 
     }
 }
