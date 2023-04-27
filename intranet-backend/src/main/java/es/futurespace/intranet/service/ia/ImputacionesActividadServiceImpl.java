@@ -611,16 +611,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
         }
     }
-    @Autowired
-    private FichajesCron fichajesCron;
+
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
-
 
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
-            fichajesCron.checkConnectionTimeOfEmployees();
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
