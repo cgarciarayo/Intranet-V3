@@ -68,6 +68,7 @@ import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 Vue.use(VueRouter)
 
 function requireAuth (to, from, next){
+    console.log(to, from , next)
     if(!store.getters.token){
        next('/')
     }else{
