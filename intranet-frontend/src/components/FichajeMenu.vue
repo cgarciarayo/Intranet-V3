@@ -226,7 +226,7 @@ export default {
     getTiempoConexion(){
       fichajesOnlineService.getConnectionTimestamp()
       .then((response) => {
-        this.a = response.data // conexion
+        this.a = response.data //conexion
         this.b = response.data //pausa
         //console.log(response)
       })
@@ -328,7 +328,6 @@ getFormatTimeElapsedConnection() {
   tiempoAux2.setMinutes(0);
   tiempoAux2.setSeconds(0);
   tiempoAux2.setMilliseconds(diff);
-  
 
   tiempoAuxPausa.setTime(0);
   tiempoAuxPausa.setHours(0);

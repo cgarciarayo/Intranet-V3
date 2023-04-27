@@ -88,6 +88,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
         acTipoProcedencia.setIdProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
         acFichajes.setAcTipoProcedencia(acTipoProcedencia);
+        acFichajes.setHoraFichaje(new Date());
 
         AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
         if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
@@ -222,10 +223,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     public Long getConnectionTimestamp(Integer idCiaEmpleado) {
         Date horaConexion = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
-        Date horaDesconexion = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
+        List<AcFichajes> horasDesconexion = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado);
         Date inicioConexion = horaConexion;
 
-        if(horaDesconexion != null){
+        if(!horasDesconexion.isEmpty()){
+            Date horaDesconexion = horasDesconexion.get(0).getHoraFichaje();
+
             Integer comparacion = horaConexion.compareTo(horaDesconexion);
             if (comparacion < 0) {
                 inicioConexion = horaDesconexion;
