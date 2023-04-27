@@ -302,7 +302,7 @@ public class FichajesCron {
         }
     }
 
-    //@Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
         log.info(LogConstants.LOG_CRON_CHECK_LOG);
 
@@ -389,7 +389,7 @@ public class FichajesCron {
         List<PrProyectos> proyectos = proyectoRepository.findActiveProjectsByEmployee(empleado.getIdCiaEmpleado());
 
         //Se comprueba si la diferencia entre la hora de fichaje y la hora actual supera el umbral de corte
-        if (true) {
+        if (differenceBetweenCheckAndCurrentTimestamp >= cutOfConnectionThreshold) {
             //No se indica la tarjeta por que es un fichaje que registra la maquina de forma forzosa
             cutOfSign = new AcFichajes();
             cutOfSign.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
