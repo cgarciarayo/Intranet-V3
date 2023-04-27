@@ -25,6 +25,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRep
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.fichajes.FichajesCron;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -582,7 +583,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
-
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(

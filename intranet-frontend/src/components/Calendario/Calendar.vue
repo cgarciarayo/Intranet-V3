@@ -73,13 +73,36 @@ export default {
 
 <style scoped>
 .leyenda{
-  margin-top: 360px;
-  margin-left: 40px;
-  margin-right: 40px;
+  margin-top: 220px;
+  margin-left: 20px;
+  font-size: 100%;
 }
-@media(min-width: 1600px){
+@media(max-width: 1700px){
   .leyenda{
-    margin-top: 220px;
+    margin-top: 380px;
+    margin-left: 20px;
+    font-size: 90%;
+  }
+}
+@media(max-width: 1100px){
+  .leyenda{
+    margin-top: 380px;
+    margin-left: 20px;
+    font-size: 80%;
+  }
+}
+@media(max-width: 1030px){
+  .leyenda{
+    margin-top: 380px;
+    margin-left: 10px;
+    font-size: 70%;
+  }
+}
+@media(max-width: 940px){
+  .leyenda{
+    margin-top: 400px;
+    margin-left: 10px;
+    font-size: 60%;
   }
 }
 </style>
