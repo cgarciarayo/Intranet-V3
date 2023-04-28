@@ -21,6 +21,7 @@
             <v-switch color="green" input-value="false" inset dense class="pa-0" v-model="conectado" disabled>
             </v-switch>
           </v-list-item> -->
+
           <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
