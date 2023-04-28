@@ -659,7 +659,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 } else {
                     log.info(imputacionesProyectos);
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
+//                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
