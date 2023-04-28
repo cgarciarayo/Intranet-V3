@@ -220,9 +220,13 @@ export default {
     getTiempoConexion(){
       fichajesOnlineService.getConnectionTimestamp()
       .then((response) => {
-        this.conexion = response.data //conexion
-        this.pausa = response.data //pausa
-        //console.log(response)
+        console.log(response)
+        if(response.data != ""){
+          this.conexion = response.data
+          this.pausa = response.data
+        }else{
+          this.saveFichajeDesconexion()
+        }
       })
       .catch((error) => console.log(error))
     },

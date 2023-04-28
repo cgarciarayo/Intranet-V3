@@ -222,7 +222,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     public Long getConnectionTimestamp(Integer idCiaEmpleado) {
-        Date horaConexion = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
+        List<AcFichajes> horasConexion = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado);
+        Date horaConexion = null;
+        if(!horasConexion.isEmpty()){horaConexion = horasConexion.get(0).getHoraFichaje();}
+
         List<AcFichajes> horasDesconexion = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado);
         Date inicioConexion = horaConexion;
 
@@ -237,22 +240,25 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         }
 
-        List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
-
         Long total = 0L;
-        for(int i = 0; i < listaFichajes.size(); i++){
-            if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i+1){
-                Long conexion = listaFichajes.get(i+1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
-                total = total + conexion;
+        if(inicioConexion != null){
+            List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
+
+
+            for(int i = 0; i < listaFichajes.size(); i++){
+                if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i+1){
+                    Long conexion = listaFichajes.get(i+1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
+                    total = total + conexion;
+                }
+            }
+
+            if(listaFichajes.get(listaFichajes.size()-1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
+                Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size()-1).getHoraFichaje().getTime();
+                total += conexion;
             }
         }
 
-        if(listaFichajes.get(listaFichajes.size()-1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
-            Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size()-1).getHoraFichaje().getTime();
-            total += conexion;
-        }
-
-        return total;
+        return inicioConexion != null ? total : null;
     }
 
     /**
