@@ -149,7 +149,7 @@ public class SectoresServiceImpl implements SectoresService {
             oldCtSectores.setFechaBaja(null);
             oldCtSectores.setIdCiaUsuarioBaja(null);
             oldCtSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            sectoresRepository.save(oldCtSectores);
+            oldCtSectores = sectoresRepository.save(oldCtSectores);
 
             return oldCtSectores;
 
@@ -169,10 +169,7 @@ public class SectoresServiceImpl implements SectoresService {
      */
     @Override
     public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws IntranetException {
-
         try {
-
-
             CtSectores ctSectores = sectoresRepository.findById(idSector).get();
 
             validateIdSector(idSector, userLoggedIn);

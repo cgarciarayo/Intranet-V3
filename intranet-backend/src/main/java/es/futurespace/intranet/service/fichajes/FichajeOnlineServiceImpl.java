@@ -252,19 +252,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             total += conexion;
         }
 
-        /*Long tiempoConexion = 0L;
-        for(AcFichajes fichaje : listaFichajes){
-            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
-                tiempoConexion = tiempoConexion - (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
-            }
-            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.PAUSA.getIdTipoFichaje())){
-                tiempoConexion = tiempoConexion + (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
-            }
-        }*/
-
         return total;
     }
-
 
     /**
      * Método para obtener registros con las pausas del empleado en el dia actual

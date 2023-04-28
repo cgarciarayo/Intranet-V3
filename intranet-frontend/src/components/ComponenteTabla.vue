@@ -87,19 +87,6 @@
         </v-text-field>
       </v-card-title>
 
-      <v-card-title v-if="flagSearch2">
-        <v-text-field
-          class="text-field-class"
-          outlined
-          v-model="dataSearched"
-          append-icon="mdi-magnify"
-          :label="$t('lFilterSigning')"
-          single-line
-          hide-details
-        >
-        </v-text-field>
-      </v-card-title>
-
       <!-- Cabecera para el input de búsqueda por estado -->
       <v-card-title v-if="flagSearchByState && historial">
         <v-row cols="12" sm="3">
@@ -1309,6 +1296,12 @@
             :tooltipText="item.estado"
             textMaxLength="25"
           ></tooltip-tabla>
+          <!-- <span
+            v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null"
+          >
+            Activado
+          </span>
+          <span v-else> item.estado </span> -->
         </template>
         <template #[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null">
@@ -1519,7 +1512,7 @@
           <v-icon
             :color="'primary'"
             :disabled="
-              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4 && item.idEstadoImputacion!=2
+              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4
             "
             @click="$router.push({ name: 'iasPasadasEditar', params: item })"
             class="mr-2"
@@ -1828,7 +1821,6 @@ export default {
     flagTitle: { type: Boolean },
     cardTitle: { type: String },
     flagSearch: { type: Boolean },
-    flagSearch2: { type: Boolean },
     flagClientRent: { type: Boolean },
     flagValidacion: { type: Boolean },
     flagValidacionIA: { type: Boolean },
@@ -1889,7 +1881,7 @@ export default {
       itemsPerPageList: [5, 10, 15, 20],
       information: [
         { text: "Todos los elementos", disabled: false },
-        { text: "Proyectos Activos", disableddataSearched: false },
+        { text: "Proyectos Activos", disabled: false },
         { text: "Proyectos en proceso", disabled: false },
         { text: "Proyectos Cancelados", disabled: false },
         { text: "Papelera", disabled: false },

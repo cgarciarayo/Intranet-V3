@@ -105,14 +105,13 @@ public class FichajesController {
         return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
     }
 
-    @GetMapping(value = "/fichajesOnline/horaConexion",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOCONEXION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Long> getConnectionTimestamp() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        //log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
         Long tiempoConexion = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
         return new ResponseEntity<>(tiempoConexion, HttpStatus.OK);
     }

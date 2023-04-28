@@ -12,16 +12,6 @@ export const fichajesOnlineService = {
     getConnectionTimestamp
 }
 
-function getConnectionTimestamp () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/fichajesOnline/horaConexion',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
 // executes the request to save signing
 function newFichajeConexion () {
     return AXIOS({
@@ -115,6 +105,17 @@ function getDatabaseCurrentTimestamp(){
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/horaActualBBDD',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getConnectionTimestamp () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajesOnline/horaConexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

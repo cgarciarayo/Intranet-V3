@@ -551,8 +551,8 @@ export default {
 
 
       if (isWeekend) {
-        element.style.backgroundColor = '#D6D6D6'
-        element.parentElement.className = 'day disabled'
+        //element.style.color = 'red'
+        element.style.backgroundColor = 'rgb(196, 196, 196, 0.1)'
       }
 
       if (workdayDaysBetweenToday > 10) {

@@ -63,26 +63,21 @@
           <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.idCiaEmpleado">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
+                <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
+                    :label="$t('lFilterSigning')" outlined>
+                </v-text-field>
               </v-row>
-              <componente-tabla 
-                v-if="value.second && value.second.length > 0" 
-                :elements="value.second" 
-                :headers="headers" 
-                :flagSearch2="true"
-                :search="search">
-              </componente-tabla>
+              <componente-tabla v-if="value.second && value.second.length > 0" :elements="value.second" :headers="headers" :search="search"></componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
-        <v-card v-if="!isRight" elevation="0" color="background3" class="rounded-xl">  
+        <v-card v-if="!isRight" elevation="0" color="background3" class="rounded-xl">
           <v-row class="px-5 pt-5">
+            <v-text-field v-model="search"
+                class="mx-3 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
+            </v-text-field>
           </v-row>
-          <componente-tabla  
-            :elements="wrongSignings" 
-            :headers="headers" 
-            :flagSearch2="true" 
-            :search="search">
-          </componente-tabla>
+          <componente-tabla  :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
         </v-card>
 
       </v-tabs-items>
@@ -204,9 +199,13 @@ export default {
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-31')
             .then((response) => {
               this.empleadosFichajesList=[]
-              for (let d of response.data){
-                this.empleadosFichajesList.push(d)
-              }
+              this.empleadosFichajesList = response.data
+             
+              if (this.selectedIds.length === 0)
+                this.selectedIds = this.empleadosFichajesList.map(x => {
+                  return x.idCiaEmpleado
+                })
+              
               this.employeesSelected = true
               this.dialogLoadSpinner = false
             })
