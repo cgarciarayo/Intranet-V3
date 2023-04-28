@@ -2560,12 +2560,12 @@ export default {
               this.desactivarSpinner()
             })
       } else {
+        this.message = this.$t("lSavingProject");
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() => {
               this.$router.go(-1)
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch(() => {
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
