@@ -15,7 +15,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoField;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
@@ -174,15 +176,18 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
     private static Float calcularHorasEsperadas(Row row, LocalDate ldFechaFin, LocalDate ldFechaPuntero, int iColumn, List<CaCalendarios> calendarios, Float horasEsperadasTotales) {
         int k = 0;
-        float horasEsperadasDia;
         while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
+            float horasEsperadasDia = 8.0f;
             Cell cellHorasEsperadas = row.createCell(iColumn);
             if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
                 horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
                 cellHorasEsperadas.setCellValue(horasEsperadasDia);
                 k++;
             } else {
-                horasEsperadasDia = 0.0f;
+                DayOfWeek diaSemana = DayOfWeek.of(ldFechaPuntero.get(ChronoField.DAY_OF_WEEK));
+                if(diaSemana == DayOfWeek.SUNDAY || diaSemana == DayOfWeek.SATURDAY){
+                    horasEsperadasDia = 0.0f;
+                }
                 cellHorasEsperadas.setCellValue(horasEsperadasDia);
             }
             horasEsperadasTotales += horasEsperadasDia;
