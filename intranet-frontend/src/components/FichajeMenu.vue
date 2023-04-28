@@ -441,6 +441,7 @@ getFormatTimeElapsedConnection() {
      * Realiza la desconexion
      */
     saveFichajeDesconexion(){
+      console.log('ha entrado')
       this.conectado=false
       this.overlay=true
       this.disabledConnect=false
