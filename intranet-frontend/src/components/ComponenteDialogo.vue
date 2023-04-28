@@ -626,6 +626,7 @@
             <v-col v-if="flagEmpleado" cols="12">
               <h3>{{ $t("tVacations") }}</h3>
             </v-col>
+
             <v-col v-if="flagEmpleado" cols="12" sm="4">
               <v-text-field
                 outlined
@@ -636,17 +637,12 @@
                 min="0"
               >
               </v-text-field>
+          
             </v-col>
-            <v-col
-              v-if="flagEmpleado"
-              cols="12"
-              sm="4"
-              v-show="
-                editedItem.diasVacacionesPasado > 0 ||
-                editedItem.vacacionesPasadoNoCaducan === true
-              "
-            >
+            <v-col v-if="flagEmpleado" cols="12" sm="6" class="d-flex align-center">
               <v-checkbox
+                class="text-field-class mt-n3"
+                v-show="editedItem.diasVacacionesPasado > 0"
                 v-model="editedItem.vacacionesPasadoNoCaducan"
                 label="No caducan"
               >
@@ -675,7 +671,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="6">
               <v-autocomplete
                 outlined
                 class="text-field-class"
