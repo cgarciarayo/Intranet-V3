@@ -234,7 +234,7 @@ public class EmailService {
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             // Correo a empleado solicitud validada por PL
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString()));
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString(), empleado));
             // Aviso a manager para validar
             path = urlEntorno + RouterEnum.validacionVacacionesManager;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
@@ -245,7 +245,7 @@ public class EmailService {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo a empleado solicitud validada por manager
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByManager(manager, periodos.toString()));
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByManager(manager, periodos.toString(), empleado));
             // Aviso a RRHH para validar
             path = urlEntorno + RouterEnum.validacionVacacionesRRHH;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(0));
@@ -255,7 +255,7 @@ public class EmailService {
         else if (estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones()) || estadoSolicitud.equals(DISFRUTADA.getIdEstadoVacaciones())) {
             // Correo a empleado solicitud validada por RRHH
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidada(periodos.toString()));
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidada(periodos.toString(), empleado));
             Set<String> emailResponsables = new LinkedHashSet<>();
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
