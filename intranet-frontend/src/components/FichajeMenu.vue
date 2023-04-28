@@ -134,6 +134,8 @@ export default {
       disabledDisconnect: false,
       disabledPause: false,
       currentDateTime:'',
+      conexion: '',
+      pausa: '',
       conectado: false,
       horaConexion:'',
       tiempoConexionString:'',
@@ -172,6 +174,7 @@ export default {
       this.polling = setInterval(()=>{
           this.getFormatTimeElapsedConnection()
           this.getFormatTimeElapsedPause()
+          this.conexion += 1000
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
       },1000)
     },
@@ -213,6 +216,15 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    getTiempoConexion(){
+      fichajesOnlineService.getConnectionTimestamp()
+      .then((response) => {
+        this.conexion = response.data //conexion
+        this.pausa = response.data //pausa
+        //console.log(response)
+      })
+      .catch((error) => console.log(error))
     },
     /**
      * Obtiene la fecha del último fichaje
@@ -300,7 +312,7 @@ getFormatTimeElapsedConnection() {
   tiempoAux.setHours(0);
   tiempoAux.setMinutes(0);
   tiempoAux.setSeconds(0);
-  tiempoAux.setMilliseconds(diffDateTime);
+  tiempoAux.setMilliseconds(this.conexion);
 
   tiempoAux2.setTime(0);
   tiempoAux2.setHours(0);
@@ -313,7 +325,7 @@ getFormatTimeElapsedConnection() {
   tiempoAuxPausa.setHours(0);
   tiempoAuxPausa.setMinutes(0);
   tiempoAuxPausa.setSeconds(0);
-  tiempoAuxPausa.setMilliseconds(diffDateTimePausa);
+  tiempoAuxPausa.setMilliseconds(this.pausa);
 
   let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
   daysElapsed = parseInt(daysElapsed);
@@ -322,15 +334,22 @@ getFormatTimeElapsedConnection() {
   if (daysElapsed >= 1) {
     this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
       tiempoAux.getSeconds() + "s";
-    this.horaConexionString = this.setSeparatorToDatePickerDays(
+    if(this.horaConexion){
+      this.horaConexionString = this.setSeparatorToDatePickerDays(
         this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
-      this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-  } else {
-
-     if (this.estadoFichaje === 1) {
-       this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
-        tiempoAuxPausa.getSeconds() + "s";
-      this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+    }else{
+      this.horaConexionString = this.horaConexion
+    }
+  }else {
+    if (this.estadoFichaje === 1) {
+      this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
+      tiempoAuxPausa.getSeconds() + "s";
+      if(this.horaConexion){
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else{
+        this.horaConexionString = this.horaConexion
+      }
     }
     else {
       this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
@@ -339,8 +358,11 @@ getFormatTimeElapsedConnection() {
       this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
         (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
         */
-  this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-
+      if(this.horaConexion){
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else{
+        this.horaConexionString = this.horaConexion
+      }
     }
   }
 },
@@ -458,6 +480,7 @@ getFormatTimeElapsedConnection() {
     },
 
     refresh(){
+      this.getTiempoConexion()
       this.getEstadoFichaje()
       this.getHoraFichaje()
       this.getHoraPausa()
@@ -472,6 +495,7 @@ getFormatTimeElapsedConnection() {
     this.getHoraFichaje()
     this.getHoraPausa()
     this.getDatabaseCurrentTimestamp()
+    this.getTiempoConexion()
   },
   beforeDestroy() {
     clearInterval(this.polling)
