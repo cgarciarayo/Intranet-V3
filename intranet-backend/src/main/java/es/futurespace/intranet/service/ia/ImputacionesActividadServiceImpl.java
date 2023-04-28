@@ -572,7 +572,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             if(periodoImputaciones.getIdEstadoImputacion().equals(RECHAZADA)){
                 CtEstadosImputaciones estadosImputaciones=new CtEstadosImputaciones();
-                estadosImputaciones.setNombre("Modificada");
+                estadosImputaciones.setNombre(MODIFICADA_STR);
                 estadosImputaciones.setIdEstadoImputacion(MODIFICADA);
                 periodoImputaciones.setIdEstadoImputacion(MODIFICADA);
                 periodoImputaciones.setEstadoImputacion(estadosImputaciones);
