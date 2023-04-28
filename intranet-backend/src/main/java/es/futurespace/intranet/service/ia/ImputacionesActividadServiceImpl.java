@@ -1474,36 +1474,49 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             EmEmpleados empleado0 = periodoImputaciones.get(0).getEmpleado();
             for (IaPeriodoImputaciones periodoImputacion : periodoImputaciones) {
-                if (periodoImputacion.getIdCiaEmpleado().equals(empleado0.getIdCiaEmpleado())) {
-                    estados.add(periodoImputacion.getIdEstadoImputacion());
-                    fechasInicio.add(DateUtil.convertToLocalDate(periodoImputacion.getFechaInicio()));
-                } else {
-                    j = 0;
-                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
-                        if (j < fechasInicio.size() && fechasInicio.get(j).equals(date)) {
-                            fechasInicioFullSize.add(fechasInicio.get(j));
-                            estadosFullSize.add(estados.get(j));
-                            j++;
-                        } else {
-                            fechasInicioFullSize.add(null);
-                            estadosFullSize.add(null);
-                        }
+                if(periodoImputacion.getEmpleado()!=null){
+                    if (periodoImputacion.getIdCiaEmpleado().equals(empleado0.getIdCiaEmpleado())) {
+                        estados.add(periodoImputacion.getIdEstadoImputacion());
+                        fechasInicio.add(DateUtil.convertToLocalDate(periodoImputacion.getFechaInicio()));
+                    } else {
+                        j = 0;
+                            for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+
+                                    if (j < fechasInicio.size() && fechasInicio.get(j).equals(date)) {
+                                        fechasInicioFullSize.add(fechasInicio.get(j));
+                                        estadosFullSize.add(estados.get(j));
+
+                                        j++;
+
+                                    } else {
+                                        fechasInicioFullSize.add(null);
+                                        estadosFullSize.add(null);
+                                    }
+
+
+                            }
+
+                        ConsultaEstadoDTO consultaEstadoDTO = new ConsultaEstadoDTO();
+                        consultaEstadoDTO.setIdCiaEmpleado(empleado0.getIdCiaEmpleado());
+                        consultaEstadoDTO.setNombre(empleado0.getNombre());
+                        consultaEstadoDTO.setPrimerApellido(empleado0.getPrimerApellido());
+                        consultaEstadoDTO.setSegundoApellido(empleado0.getSegundoApellido());
+                        consultaEstadoDTO.setFechaInicio(fechasInicioFullSize);
+                        consultaEstadoDTO.setIdEstadoImputacion(estadosFullSize);
+                        consultaEstado.add(consultaEstadoDTO);
+                        empleado0 = periodoImputacion.getEmpleado();
+                        estados = new ArrayList<>();
+                        estadosFullSize = new ArrayList<>();
+                        fechasInicio = new ArrayList<>();
+                        fechasInicioFullSize = new ArrayList<>();
                     }
-                    ConsultaEstadoDTO consultaEstadoDTO = new ConsultaEstadoDTO();
-                    consultaEstadoDTO.setIdCiaEmpleado(empleado0.getIdCiaEmpleado());
-                    consultaEstadoDTO.setNombre(empleado0.getNombre());
-                    consultaEstadoDTO.setPrimerApellido(empleado0.getPrimerApellido());
-                    consultaEstadoDTO.setSegundoApellido(empleado0.getSegundoApellido());
-                    consultaEstadoDTO.setFechaInicio(fechasInicioFullSize);
-                    consultaEstadoDTO.setIdEstadoImputacion(estadosFullSize);
-                    consultaEstado.add(consultaEstadoDTO);
-                    empleado0 = periodoImputacion.getEmpleado();
-                    estados = new ArrayList<>();
-                    estadosFullSize = new ArrayList<>();
-                    fechasInicio = new ArrayList<>();
-                    fechasInicioFullSize = new ArrayList<>();
+
+
                 }
             }
+
+
+
 
             j = 0;
             for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
@@ -1515,6 +1528,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     fechasInicioFullSize.add(null);
                     estadosFullSize.add(null);
                 }
+
             }
 
             consultaEstado.add(ImputacionesUtil.generarConsultaEstadoDTO(empleado0, fechasInicioFullSize, estadosFullSize));
