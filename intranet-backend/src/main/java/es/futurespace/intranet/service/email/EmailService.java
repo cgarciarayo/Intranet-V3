@@ -159,7 +159,7 @@ public class EmailService {
 
         // Confirmación al empleado de cancelación de solicitud de vacaciones
         log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(2));
-        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString()));
+        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
@@ -301,7 +301,7 @@ public class EmailService {
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
             enviarCorreo(to.subList(2, 3), emailPLs, null, trId,
-                    new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo));
+                    new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
         }
         // Rechazo por manager
         else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones())) {
@@ -309,7 +309,7 @@ public class EmailService {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             enviarCorreo(to.subList(2, 3), Collections.singletonList(emp.getManager().getEmail()), null, trId,
-                    new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
+                    new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
 
         }
         // Rechazo por RRHH
@@ -501,7 +501,7 @@ public class EmailService {
     public void avisoAsignacionValidador(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
-        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre()));
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
