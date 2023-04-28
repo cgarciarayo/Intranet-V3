@@ -76,8 +76,6 @@ public class ContactosServiceImpl implements ContactosService {
         log.info(LogConstants.LOG_CREATE_CONTACT, userLoggedIn);
         try {
             // Validamos que el contacto tiene un cliente asociado (obligatorio)
-
-
             if (ctContactos.getIdCliente() == null) {
                 log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
                         IntranetException.class.getSimpleName());
@@ -89,7 +87,6 @@ public class ContactosServiceImpl implements ContactosService {
 
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
 
             // Añade fecha de alta del contacto
             ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
@@ -116,8 +113,8 @@ public class ContactosServiceImpl implements ContactosService {
         try {
             // Validamos el contacto
             this.validateContacto(ctContactos, false);
-            contactosRepository.save(ctContactos);
-            return contactosRepository.getContactoById(ctContactos.getIdContacto());
+            ctContactos = contactosRepository.save(ctContactos);
+            return ctContactos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

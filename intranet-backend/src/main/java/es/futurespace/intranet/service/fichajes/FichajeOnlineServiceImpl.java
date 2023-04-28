@@ -88,7 +88,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
         acTipoProcedencia.setIdProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
         acFichajes.setAcTipoProcedencia(acTipoProcedencia);
-        acFichajes.setHoraFichaje(new Date());
 
         AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
         if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
@@ -220,51 +219,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public Date getDatabaseCurrentTimestamp() {
         return acFichajesRepository.obtenerFechaActualServidor();
     }
-
-    public Long getConnectionTimestamp(Integer idCiaEmpleado) {
-        Date horaConexion = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado).get(0).getHoraFichaje();
-        List<AcFichajes> horasDesconexion = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado);
-        Date inicioConexion = horaConexion;
-
-        if(!horasDesconexion.isEmpty()){
-            Date horaDesconexion = horasDesconexion.get(0).getHoraFichaje();
-
-            Integer comparacion = horaConexion.compareTo(horaDesconexion);
-            if (comparacion < 0) {
-                inicioConexion = horaDesconexion;
-            }else {
-                inicioConexion = horaConexion;
-            }
-        }
-
-        List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
-
-        Long total = 0L;
-        for(int i = 0; i < listaFichajes.size(); i++){
-            if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i+1){
-                Long conexion = listaFichajes.get(i+1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
-                total = total + conexion;
-            }
-        }
-
-        if(listaFichajes.get(listaFichajes.size()-1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
-            Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size()-1).getHoraFichaje().getTime();
-            total += conexion;
-        }
-
-        /*Long tiempoConexion = 0L;
-        for(AcFichajes fichaje : listaFichajes){
-            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
-                tiempoConexion = tiempoConexion - (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
-            }
-            if(fichaje.getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.PAUSA.getIdTipoFichaje())){
-                tiempoConexion = tiempoConexion + (fichaje.getHoraFichaje().getTime() - inicioConexion.getTime());
-            }
-        }*/
-
-        return total;
-    }
-
 
     /**
      * Método para obtener registros con las pausas del empleado en el dia actual

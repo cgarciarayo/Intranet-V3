@@ -77,7 +77,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             for (EmpleadoEquipoDTO empleado : empleadosList) {
                 this.createWorkTeam(empleado, proyecto);
             }
-
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -119,14 +118,12 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 for (EmpleadoEquipoDTO empleadoNuevo : empleadosNuevos) {
                     if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
                         encontrado = true;
-
                         break;
                     }
                 }
                 if (!encontrado)
                     equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto());
             }
-
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;

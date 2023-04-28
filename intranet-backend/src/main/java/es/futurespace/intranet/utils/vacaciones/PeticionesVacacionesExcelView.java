@@ -48,7 +48,6 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
         log.debug(LogConstants.LOG_PETICIONESVACACIONES_BUILDEXCELINICIO);
 
-
         char estado = (char) mapa.get(Constants.ESTADO);
 
         Sheet sheet = workbook.createSheet(Constants.PETICIONESVACACIONES_PETICIONES + getEstado(estado));
@@ -131,12 +130,10 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             for (VcPeriodosVacaciones peti : peticiones) {
                 int idCiaEmpleado = peti.getIdCiaEmpleado();
                 EmEmpleados idEmpleadoAux = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                if (mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)) {
-                    mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
-                } else {
+                if (!mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)) {
                     mapaEmpleadoPeticiones.put(idEmpleadoAux, new LinkedList<>());
-                    mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
                 }
+                mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
             }
             /* ************* pasarle directamente el mapa **************/
 

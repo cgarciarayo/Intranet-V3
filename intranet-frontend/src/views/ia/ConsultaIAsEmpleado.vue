@@ -53,7 +53,6 @@ import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 export default {
   name: "ConsultaEmpleado",
@@ -110,7 +109,6 @@ export default {
         "items-per-page-options": [ 5, 10, 20, { text: this.$t("lAll"), value: "-1" },],
         "page-text": "{0}-{1} " + this.$t("lFooterOf") + " {2}",
       },
-      empleado: null,
 
     };
   },
@@ -126,15 +124,10 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
 
-    getIdEmpleado() {
-      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
-          .then((response)=>{
-            this.empleado = response.data
-          })
-          .catch((error)=>{
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
+    getIdEmpleado(idCiaEmpleado) {
+      if (idCiaEmpleado === -1) {
+        this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      }
     },
 
     searchIAs() {
@@ -184,7 +177,7 @@ export default {
       let listas = data;
       let suma = {};
       let header = this.headersFinal;
-      header = header.slice(4, header.length);
+      header = header.slice(5, header.length);
 
       suma["key"] = this.$t('lTotalHoursCharged')
       suma["total"] = 0;
@@ -208,53 +201,19 @@ export default {
       let jornadas = this.horasJornada;
       let suma = {};
       let header = this.headersFinal;
-      let horasSemanales = this.empleado.horasSemanales;
       suma["total"] = 0;
       suma["actividad"] = this.$t("lTotalexpectedHours")
       suma["key"] = this.$t("lTotalexpectedHours")
-      header = header.slice(4, header.length);
+      header = header.slice(5, header.length);
 
-      let fechasJornadas = jornadas.map(function(fecha){
-        return fecha.fechaCalendario
-      })
-
-
-      header.forEach(function (head) {
-        if(new Date(head.value).getDay() !== 0 && new Date(head.value).getDay() !== 6){
-          const tieneJornadaAplicada = fechasJornadas.filter(fecha => head.value === fecha)
-          //En caso de que exista
-          if(tieneJornadaAplicada.length !== 0) {
-
-            jornadas.forEach(function(jornada) {
-                if (tieneJornadaAplicada[0] === jornada.fechaCalendario) {
-                  suma[head.value] = jornada.tipoJornada.horas;
-                  suma["total"] = suma["total"] + jornada.tipoJornada.horas;
-                }
-            });
-
-            //Borrado de la fecha
-            let index = fechasJornadas.indexOf(tieneJornadaAplicada[0]);
-            if (index > -1) {
-              fechasJornadas.splice(index, 1);
-            }
-            //En caso de que no exista tipo de jornada asociado a ese dia
-          }else{
-            if(horasSemanales !== null){
-              suma[head.value] = horasSemanales/5;
-              suma["total"] = suma["total"] + horasSemanales/5;
-              //En el caso de que el empleado no tenga el dato de las horas semanales se seteará 8 por defecto
-            }else{
-              suma[head.value] = 8;
-              suma["total"] = suma["total"] + 8;
-            }
+      jornadas.forEach(function(jornada) {
+        header.forEach(function(head) {
+          if (head.value === jornada.fechaCalendario) {
+            suma[head.value] = jornada.tipoJornada.horas;
+            suma["total"] = suma["total"] + jornada.tipoJornada.horas;
           }
-          //Caso del fin de semana
-        }else{
-          suma[head.value] = 0
-        }
+        });
       });
-
-      console.log(suma)
       this.horasJornada = suma;
     },
 
@@ -315,6 +274,16 @@ export default {
       };
       header.push(b);
 
+      let c = {
+        text: this.$t("lEU"),
+        value: "unidadEjecucion",
+        width: "220",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(c);
+
       let d = {
         text: this.$t("lActivity"),
         value: "actividad",
@@ -372,6 +341,7 @@ export default {
           let ob = {
             codigo: impu.codigo,
             nombre: impu.nombre,
+            unidadEjecucion: impu.unidad ? impu.unidad : 'Ninguna',
             actividad: impu.actividad,
             key: impu.codigo + "-" + impu.actividad
           };

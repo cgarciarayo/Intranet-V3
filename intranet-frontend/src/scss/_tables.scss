@@ -133,13 +133,20 @@
 }
 .fluid-table table thead tr th:nth-of-type(4) {
   position: sticky !important;
-  left: 650px;
+  left: 580px;
   span{
     display: flex;
     justify-content: start !important;
   }
 }
-
+.fluid-table table thead tr th:nth-of-type(5) {
+  position: sticky !important;
+  left: 915px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
 .fluid-table table tr td{
   border-bottom: thin solid rgba(0,0,0,.12) !important;
 }
@@ -175,11 +182,16 @@
  }
 
 .fluid_table_dark td.headcol:nth-of-type(4) {
-   background-color: #0A1A26 !important;
+   background-color: #204051 !important;
    position: sticky;
-   left: 650px;
+   left: 580px;
  }
 
+.fluid_table_dark td.headcol:nth-of-type(5) {
+   background-color: #0A1A26 !important;
+   position: sticky;
+   left: 910px;
+}
 
 .fluid_table_dark tr.totalcol td:nth-of-type(1) {
    background-color: #204051 !important;
@@ -209,11 +221,15 @@
   left: 360px;
 }
 .fluid_table_light td.headcol:nth-of-type(4) {
+  background-color: white !important;
+  position: sticky;
+  left: 580px;
+}
+.fluid_table_light td.headcol:nth-of-type(5) {
   background-color: #F3F7FB !important;
   position: sticky;
-  left: 650px;
+  left: 910px;
 }
-
 .fluid_table_light tr.totalcol td:nth-of-type(1) {
   background-color: white !important;
   position: sticky;

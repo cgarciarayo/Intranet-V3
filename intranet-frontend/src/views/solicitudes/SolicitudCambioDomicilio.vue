@@ -12,7 +12,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle"
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7"
             v-if="(domProvisional.direccion !== null && this.tabs === 1) || (domHabitual.direccion !== null && this.tabs !== 1)">
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if="pageTitle"><h2>{{ this.tabs === 1 ? 'Domicilio Provisional' : 'Domicilio Habitual' }}</h2></div>
