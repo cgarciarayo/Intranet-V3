@@ -238,14 +238,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajes> horasDesconexionDelDia = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado);
         Date ultimaHoraDesconexion = null;
 
-        if(!horasConexionDelDia.isEmpty()){
+        if(!horasDesconexionDelDia.isEmpty()){
             ultimaHoraDesconexion = horasDesconexionDelDia.get(0).getHoraFichaje();
         }
 
         Date inicioConexion = primeraHoraConexion;
 
         // En el caso de que se haya desconecado en el dia
-        if(!horasDesconexionDelDia.isEmpty()){
+        if(!horasDesconexionDelDia.isEmpty() && primeraHoraConexion != null){
             /* En el caso de que la primera conexión sea posterior a la ultima desconexión se devolverá un valor mayor que 0
             * en el caso contrario, menos. En caso de que sean igual, un 0.*/
 
@@ -255,6 +255,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }else {
                 inicioConexion = primeraHoraConexion;
             }
+        }else{
+            inicioConexion = ultimaHoraDesconexion;
         }
 
         Long total = 0L;

@@ -221,10 +221,11 @@ export default {
       fichajesOnlineService.getConnectionTimestamp()
       .then((response) => {
         console.log(response)
-        if(response.data != ""){
+        if(response.data !== ''){
           this.conexion = response.data
           this.pausa = response.data
         }else{
+          console.log('ha entrado en el guardado')
           this.saveFichajeDesconexion()
         }
       })
