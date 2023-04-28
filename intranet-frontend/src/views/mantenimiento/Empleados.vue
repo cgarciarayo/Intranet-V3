@@ -1,5 +1,5 @@
 <template>
-  <div class="vista-mantenimiento">
+  <div >
     <componente-cabecera  ref="componenteCabecera"
                           :page-title="pageTitle"
                           :flag-filter-active="true"
@@ -24,7 +24,7 @@
                         :ancho="ancho" 
                         :cerrar="close" 
                         :dialogo="dialog"
-                        :itemPorDefecto="defaultEmployee"
+                        :dias-vacaciones-presente="diasVacacionesCalculadas"
                         :flagApellidos="true"
                         :flagNombre="true"
                         :flag-email-future="true"
@@ -50,10 +50,10 @@
 </template>
 
 <script>
-import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
-import { puestosService } from '@/services/mantenimiento/puestos.service'
-import { oficinasService } from '@/services/oficinas/oficinas.service'
+import {empleadosService} from '@/services/mantenimiento/empleados.service'
+import {solicitudCambioCuentaBancariaService} from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
+import {puestosService} from '@/services/mantenimiento/puestos.service'
+import {oficinasService} from '@/services/oficinas/oficinas.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
@@ -131,7 +131,8 @@ export default {
       offices: [],
       positions: [],
       userTextFilter: '',
-      diasAPagarAlEmpleadoDadoDeBaja: null
+      diasAPagarAlEmpleadoDadoDeBaja: null,
+      diasVacacionesCalculadas: null
     }
   },
   computed: {
@@ -250,10 +251,16 @@ export default {
     },
     addItem () {
       this.nuevo = true
+      this.calculaDiasVacaciones()
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
+    },
+    calculaDiasVacaciones(){
+      let today = new Date()
+      const mesesRestantes = 12 - (today.getMonth() + 1);
+      this.diasVacacionesCalculadas = Math.trunc(1.83333333 * mesesRestantes)
     },
     editItem (item) {
       if(!this.nuevo){
@@ -312,7 +319,7 @@ export default {
 
       getDiasAPagar
           .then((response) => {
-            if(response[0]==0){
+            if(response[0]===0){
             this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
                 ' El empleado ha gastado ' + response[1].toString() +' días de vacaciones de este año. ',
                 true, true)
@@ -365,6 +372,7 @@ export default {
       }
       this.nuevo = false
       this.dialog = false
+      this.diasVacacionesCalculadas = null
     },
     revisarCPDAlmacenDesactivado() {
       this.$refs.componenteDialogo.revisarCPDAlmacenDesactivado = !(this.$refs.componenteDialogo.editedItem.idOficina === 1 || this.$refs.componenteDialogo.editedItem.idOficina === 0)
