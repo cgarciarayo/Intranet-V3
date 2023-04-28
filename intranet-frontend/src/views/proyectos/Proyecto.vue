@@ -2555,6 +2555,7 @@ export default {
           
         })
       } else {
+        this.message = this.$t("lSavingProject");
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() => {
               this.$router.go(-1)

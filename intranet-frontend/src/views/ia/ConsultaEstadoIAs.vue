@@ -200,12 +200,14 @@ export default {
       }
     },
     searchIAs() {
+      
       this.empleadosImputaciones = []
         this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
         this.message = this.$t("lPerformingSearch");
         let estados = this.$refs.componenteCabecera.estadoSelected
+       
         if (estados === null || estados === '' || estados === -1) {
           estados = 0
         }
@@ -229,6 +231,8 @@ export default {
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
+              this.dialogLoadSpinner=false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
               console.log(error);
             });
         } else if (this.$refs.componenteCabecera.managerSelected.length > 0) {
@@ -251,6 +255,8 @@ export default {
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
+              this.dialogLoadSpinner=false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
               console.log(error);
             });
         } else if (this.$refs.componenteCabecera.rtsSelected.length > 0) {
@@ -272,8 +278,10 @@ export default {
 
             }).catch((error) => {
               console.log(error);
+              this.dialogLoadSpinner=false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
             });
-        } else {
+        } else {        
           imputacionesActividadService
             .getEstadosImputacionesEmpleados(
               [],
@@ -293,6 +301,8 @@ export default {
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
+                this.dialogLoadSpinner=false;
+                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
               console.log(error);
             });
         }

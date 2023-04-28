@@ -105,6 +105,17 @@ public class FichajesController {
         return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
     }
 
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOCONEXION_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Long> getConnectionTimestamp() throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        Long tiempoConexion = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
+        return new ResponseEntity<>(tiempoConexion, HttpStatus.OK);
+    }
+
     /**
      * GET  /fichajesOnline/ultimoFichajePorTipo : obtiene la fecha y hora del último registro de fichaje del empleado
      * de un determinado tipo
