@@ -54,33 +54,28 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             }
         }
 
-        
+        Page<CtEstadosProyecto> result;
         Integer[] ids = new Integer[0];
-        if(!isAdmin){
+        if(!isAdmin) {
             List<EstadosProyectoEnum> estados = new ArrayList<>(EstadosProyectoEnum.ESTADOS_ADMIN);
             ids = estados.stream()
                     .map(EstadosProyectoEnum::getIdEstadoProyecto)
                     .toArray(Integer[]::new);
-        }
-        
-        Page<CtEstadosProyecto> result;
-        if(isAdmin) {
+
+            result = estadosProyectoRepository.findAllEstadosNotAdmin(pageable,ids);
+        } else {
             if(filterActive) {
                 result = estadosProyectoRepository.findAllEstadosProyectoActivos(pageable, ids);
-            }
-            else {
+            } else {
                 result = estadosProyectoRepository.findAllEstadosProyecto(pageable,ids);
             }
-        } else {
-            result = estadosProyectoRepository.findAllEstadosNotAdmin(pageable,ids);
         }
+
         return result;
     }
 
     @Override
     public List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException {
-        Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
-        EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
         Integer[] ids = new Integer[0];
         List<CtEstadosProyecto> result;
         if(filterActive) {

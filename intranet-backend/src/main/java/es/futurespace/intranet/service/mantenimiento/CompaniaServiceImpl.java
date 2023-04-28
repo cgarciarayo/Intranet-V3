@@ -149,7 +149,7 @@ public class CompaniaServiceImpl implements CompaniaService {
                     userLoggedIn,
                     RequestMethod.POST);
 
-            return companiaRepository.getOne(compania.getIdCompania());
+            return compania;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -169,7 +169,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             log.debug(LogConstants.LOG_COCOMPANIA_BAJA_ID, userLoggedIn, idCompania);
             compania.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             compania.setFechaBaja(new Date(System.currentTimeMillis()));
-            companiaRepository.save(compania);
+            compania = companiaRepository.save(compania);
             log.debug(LogConstants.LOG_COCOMPANIA_BAJA, userLoggedIn, idCompania, compania.getIdCiaUsuarioBaja(), compania.getFechaBaja());
             return compania;
         } catch (Exception e) {
@@ -189,7 +189,7 @@ public class CompaniaServiceImpl implements CompaniaService {
         oldCompania.setIdCiaUsuarioBaja(null);
         oldCompania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
         oldCompania.setFechaAlta(new Date(System.currentTimeMillis()));
-        companiaRepository.save(oldCompania);
+        oldCompania = companiaRepository.save(oldCompania);
 
         log.debug(LOG_COCOMPANIAS_ALTA, userLoggedIn, compania, compania.getIdCiaUsuarioAlta(), compania.getFechaAlta());
         return oldCompania;

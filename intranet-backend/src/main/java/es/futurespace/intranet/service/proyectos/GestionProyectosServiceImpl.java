@@ -138,7 +138,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
-
             StringBuilder queryBuilder = new StringBuilder();
 
             queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
@@ -328,8 +327,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         queryBuilder.append(")");
-
-
         return queryBuilder.toString();
     }
 
@@ -361,7 +358,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(codeFilter).append("','%')))");
 
         return false;
-
     }
     ////////////////////////////////////////Filtrar por nombre de proyecto ///////////////////////////////////////////
 
@@ -391,7 +387,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         queryBuilder.append(" (LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(nameFilter).append("','%')))");
 
         return false;
-
     }
     ////////////////////////////////////Filtrar por fecha de inicio del proyecto////////////////////////////////////////
 

@@ -63,14 +63,7 @@ const actions = {
                         commit(AUTH_SUCCESS, response.data)
                         resolve(response)
                         // and move to the home view
-
-                        if(sessionStorage.getItem('urlDestination') !== '/intranet/inicio' &&
-                            sessionStorage.getItem('urlDestination') !== 'undefined'){
-                            router.push(sessionStorage.getItem('urlDestination')).then()
-                        }
-                        else{
-                            router.push('/intranet/inicio').then()
-                        }
+                        router.push('/intranet/inicio').then()
                     })
                     commit('setJustLoggedIn', true);
                 })

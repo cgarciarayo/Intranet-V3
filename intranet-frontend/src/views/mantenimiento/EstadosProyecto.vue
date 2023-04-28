@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div class="vista-mantenimiento">
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -304,7 +304,7 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-
+        console.log(editedItem)
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()

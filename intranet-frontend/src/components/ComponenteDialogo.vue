@@ -998,6 +998,7 @@ export default {
     tiposCliente: { type: Array },
     tiposVideo: { type: Array },
     titulo: { type: String },
+    diasVacacionesPresente: {type: Number, default: null},
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1182,6 +1183,13 @@ export default {
       this.tituloDiasVacacionesFuturas =
         this.$t("lPendingDays") + " " + nextYear;
     },
+  },
+  watch:{
+    diasVacacionesPresente(newValue){
+      if(newValue !== null){
+        this.editedItem.diasVacacionesPresente = newValue
+      }
+    }
   },
   computed: {
     isDark() {
