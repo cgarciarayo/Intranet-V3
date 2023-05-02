@@ -12,42 +12,38 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
-      <v-row class=" pl-7">
-        <div class="my-5" v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
+    <v-card color="background3" class="rounded-xl cabeceraStyle" elevation="0">
+      <v-row class="mt-5 mb-5 ml-0">
+        <div v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
-      <v-card-subtitle>
-        <v-card-subtitle class="pa-0 ma-0">
-          <v-row>
-            <v-col cols="auto" class="ml-4">
-              <span style="background-color:#026FC1; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lDayFuture') }}</label>
-            </v-col>
-            <v-col cols="auto" class="ml-4">
-              <span style="background-color:#F5207C; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lDayFestive') }}</label>
-            </v-col>
-            <v-col cols="auto" class="ml-4" v-if="!isDark">
-              <span style="background-color:#E6FBFE; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
-            </v-col>
-            <v-col cols="auto" class="ml-4" v-else>
-              <span style="background-color: #123142; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
+      <v-card-subtitle class="pa-0 ma-0">
+        <v-row>
+          <v-col cols="auto">
+            <span style="background-color:#026FC1; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            <label>{{ this.$t('lDayFuture') }}</label>
+          </v-col>
+          <v-col cols="auto" class="ml-4">
+            <span style="background-color:#F5207C; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            <label>{{ this.$t('lDayFestive') }}</label>
+          </v-col>
+          <v-col cols="auto" class="ml-4" v-if="!isDark">
+            <span style="background-color:#E6FBFE; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
+          </v-col>
+          <v-col cols="auto" class="ml-4" v-else>
+            <span style="background-color: #123142; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
+          </v-col>
+        </v-row>
       </v-card-subtitle>
     </v-card>
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
+    <v-card color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3" elevation="0" v-if="iaRechazada">
       <v-card-title class="mx-0 px-0">
         <v-row>
           <h3 class="ml-5 my-3">{{ $t('lActivityAllocationRejected') }}</h3>
         </v-row>
       </v-card-title>
-
       <v-spacer></v-spacer>
-
       <v-row class="mb-2 d-flex justify-space-between">
         <div style="width: 50% !important;">
           <v-row class="ml-3 mt-3">
@@ -62,9 +58,7 @@
             <p class="ml-2 mb-0 color-modificada" v-else>{{ estadoIARechazada }}</p>
           </v-row>
         </div>
-
         <div class="mr-5">
-
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
@@ -94,7 +88,6 @@
           </v-tooltip>
         </div>
       </v-row>
-
       <tabla-imputacion-ias
           class="mt-10"
           :rows="rowsRechazada"
@@ -112,25 +105,24 @@
           @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
-
         <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('tMessageIA') }}
         </v-col>
       </v-row>
     </v-card>
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0">
+    <v-card color="background3" class="rounded-xl card-consultas mx-2 pa-5 pb-16 mb-10" elevation="0">
       <v-card-title>
-        <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }}
+        <h3 class="ml-2">{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }}
           {{ this.user.segundoApellido }}</h3>
       </v-card-title>
       <v-card-text>
-        <v-row class="pa-2 mt-1">
+        <v-row class="pa-2 mt-1 ml-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
-        <v-row class="pa-2 mt-1">
+        <v-row class="pa-2 mt-1 ml-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
           <p class="ml-5 mb-0">{{ $t('lPeriod') }}: </p>
           <p class="ml-5 mb-0">{{ getPeriodo() }}
