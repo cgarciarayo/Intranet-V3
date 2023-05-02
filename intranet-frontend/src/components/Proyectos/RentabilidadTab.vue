@@ -95,8 +95,9 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    @focus="item[header.value].cellValue=proveData(item[header.value].cellValue)"
-                    @blur="item[header.value].cellValue = proveData(item[header.value].cellValue),updateTable(item, header)"
+                    :rules="[rules.validations.numeric()]"
+                    @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
+                    @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
                 >
                 </v-text-field>
               </td>
@@ -116,6 +117,7 @@ import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilida
 import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
+import validations from "@/mixins/validations";
 
 export default {
   name: 'RentabilidadTab',
@@ -123,7 +125,7 @@ export default {
     LoadSpinner,
     dialogAvisos
   },
-  mixins: [numberHandlers],
+  mixins: [numberHandlers, validations],
   props: {
     proyecto: Object
   },
@@ -164,6 +166,9 @@ export default {
 
       tablaEjecuciones: 0,
 
+      rules:{
+        validations: validations
+      }
     }
   },
   computed: {
@@ -191,7 +196,7 @@ export default {
     }
   },
   methods: {
-    proveData(data){
+    proveDataStringToNumber(data){
       let stringAux = data
       let stringNumber = this.stringToNumber(data)
       if(!isNaN(stringNumber)){
@@ -341,8 +346,10 @@ export default {
      */
     updatePorcentajeRentabilidad(header){
       if (this.itemsEjecucion.length > 0) {
-        this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
-        this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+        if(!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== ''){
+          this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue )) * 100)
+          this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
+        }
       }
     },
     updateDistribucion() {
@@ -358,12 +365,18 @@ export default {
         let totalSum = 0
         for (let item of this.itemsEjecucion) {
           if (item.idRow >= 3 && item.idRow <= 11) {
-            let value = this.stringToNumber(item[header.value].cellValue)
+            let value = null
+            if(!isNaN(this.stringToNumber(item[header.value].cellValue)))
+            {
+              value = this.stringToNumber(item[header.value].cellValue)
+            }
             totalSum += +value
           }
         }
-        this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(+totalSum)
-        this.itemsEjecucion[11][header.value].cellValue = this.numberToString(this.itemsEjecucion[11][header.value].cellValue)
+        if(totalSum !== 0){
+          this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(+totalSum)
+          this.itemsEjecucion[11][header.value].cellValue = this.numberToString(this.itemsEjecucion[11][header.value].cellValue)
+        }
       }
     },
     updateCostes(header) {
@@ -376,9 +389,13 @@ export default {
           } else if (item.idRow === 13) {
             value = this.stringToNumber(item[header.value].cellValue)
           }
-          totalSum += +value
+          if(!isNaN(value)){
+            totalSum += +value
+          }
         }
-        this.itemsEjecucion[13][header.value].cellValue = this.numberToString(this.roundDecimals(+totalSum))
+        if(this.itemsEjecucion[13][header.value].cellValue !== 'Coste total'){
+          this.itemsEjecucion[13][header.value].cellValue = this.numberToString(this.roundDecimals(+totalSum))
+        }
       }
     },
     calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
@@ -394,8 +411,10 @@ export default {
     },
     updateMargenes(header) {
       if (this.itemsEjecucion.length > 0) {
-        let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
-        this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+        if(!isNaN(this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue))){
+          let value = this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) - this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
+          this.itemsEjecucion[14][header.value].cellValue = this.numberToString(this.roundDecimals(value))
+        }
       }
     },
     updateAllMargenes(){
@@ -467,10 +486,10 @@ export default {
 
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
           .then((data) => {
-            console.log(data)
+
           })
           .catch((error) => {
-            console.log(error)
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
 
     },
