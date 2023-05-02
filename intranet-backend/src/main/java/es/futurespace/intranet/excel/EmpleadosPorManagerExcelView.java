@@ -44,7 +44,7 @@ public class EmpleadosPorManagerExcelView extends AbstractXlsxView {
         for (EmEmpleados e : listaEmpleados) {
             Row row = sheet.createRow(rowIdx++);
 
-            row.createCell(0).setCellValue(e.getIdCiaManager());
+            row.createCell(0).setCellValue(e.getManager().getNombre()+" "+e.getManager().getPrimerApellido() +" "+e.getManager().getSegundoApellido());
             row.createCell(1).setCellValue(e.getIdCiaEmpleado());
             row.createCell(2).setCellValue(e.getNombre());
             row.createCell(3).setCellValue(e.getPrimerApellido());
