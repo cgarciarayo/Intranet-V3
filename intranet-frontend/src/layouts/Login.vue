@@ -93,11 +93,11 @@
 </template>
 
 <script>
-  import { mapGetters } from 'vuex'
-  import { AUTH_REQUEST, AUTH_LOGOUT, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
-  import validations from '@/mixins/validations'
+import {mapGetters} from 'vuex'
+import {AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR} from '@/store/actions/auth'
+import validations from '@/mixins/validations'
 
-  export default {
+export default {
     data () {
       return {
         // indicates where the session was expired
@@ -163,6 +163,15 @@
       this.$router.push('/')      
     },
 
+    procesarURL(cadena) {
+    // Obtener la parte después de "?redirect="
+    const subcadena = cadena.split('?redirect=')[1];
+
+    // Decodificar la URL y reemplazar %2F con /
+      // Devolver la ruta resultante
+    return decodeURIComponent(subcadena).replace(/%2F/g, '/');
+  },
+
     created () {
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
@@ -176,6 +185,14 @@
     },
 
     mounted () {
+
+      // Obtener la parte después de "?redirect="
+      const subcadena =  window.location.href.split('?redirect=')[1];
+
+      // Decodificar la URL y reemplazar %2F con /
+      const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
+
+      sessionStorage.setItem('urlDestination', ruta)
       document.getElementsByTagName('html')[0].classList.add('no-scroll')
       
     },
