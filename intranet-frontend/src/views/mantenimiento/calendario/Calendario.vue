@@ -13,11 +13,11 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{ this.pageTitle }}</h2></div>
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+      <v-row class="mt-5 mb-5 ml-0">
+        <div v-if="this.pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
-      <v-row class=" px-5 justify-space-around">
+      <v-row class="justify-space-around">
         <v-col cols="4">
           <!-- Seleccion de MADRID -->
           <v-row justify="center">
@@ -76,7 +76,7 @@
       </v-row>
     </v-card>
     <v-card v-show="selectedOffice" :loading="!isCalendarLoaded"
-            elevation="0" color="background3" class="rounded-xl pt-5">
+            elevation="0" color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3">
       <v-container fluid>
         <!-- Formulario horas de los tipos de jornada -->
         <v-row>
@@ -497,7 +497,7 @@ export default {
       }   
     },
     validateSaveCalendar() {
-      console.log(this.selectedTypeOfDay.currentValue)
+
       if (this.selectedTypeOfDay.currentValue === "Día Festivo" || this.selectedTypeOfDay.currentValue === "Días Future") {
         //this.saveCalendar(this.selectedCalendarItemsList)
         this.gestionAvisos('warning', this.$t('tSaveItem'),

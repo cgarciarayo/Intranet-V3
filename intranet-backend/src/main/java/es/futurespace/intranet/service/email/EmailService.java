@@ -10,7 +10,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.MailConstants;
-import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -126,6 +125,7 @@ public class EmailService {
             emailPlList.add(emailPL);
             emailProyectoList.add(Pair.of(emailPL,proyectoIdNombre));
         }
+
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
@@ -360,7 +360,7 @@ public class EmailService {
      * @param fechaLimite fecha limite de ficaje
      * @throws MessagingException Si falla el envio de correos
      */
-    public void cronFichajesCutOff(String trId, EmEmpleados emp, Integer horas, String fechaLimite) throws MessagingException {
+    public void cronFichajesCutOff(String trId, EmEmpleados emp,List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
@@ -369,6 +369,17 @@ public class EmailService {
         enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
         // Correo a manager
         enviarCorreo(to.subList(0, 1), null, null, trId,
+                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
+        // Correo a los PL
+        List<String> emailPLs = new ArrayList<>();
+        for (PrProyectos proyectoAux : proyectos) {
+            String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+            //Que el PL no este ya en el to y que no se añada varias veces el PL
+            if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
+                emailPLs.add(emailPL);
+            }
+        }
+        enviarCorreo(emailPLs, null, null, trId,
                 new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
     }
 
@@ -597,13 +608,17 @@ public class EmailService {
         List<String> emailsCCList = new ArrayList<>();
 
         String emailCC = "";
-        if(proyecto.getIdProyecto()==0) {
+        if(proyecto.getIdProyecto()==0){
             emailCC = emp.getManager().getEmail();
-        } else if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
-            emailCC = proyecto.getResponsableTecnico().getEmail();
+        }else{
+            if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
+                emailCC = proyecto.getResponsableTecnico().getEmail();
+            }
         }
-
-        emailsCCList.add(emailCC);
+        //Que el email no este ya en el to y que no se añada varias veces
+        if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
+                emailsCCList.add(emailCC);
+            }
 
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         enviarCorreo(to, emailsCCList, null, trId,

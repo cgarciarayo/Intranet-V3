@@ -269,6 +269,7 @@ const messages = {
   lMeetingsClientSuplier: 'Meetings with client/supplier',
   lMeetingsClientSuplierDescription: 'Hours dedicated to meetings with clients or suppliers before the existence of a project and a code associated with it.',
   lMessageLongTerm: 'Public holidays and Future days will be taken into account',
+  lMessageProfitability: 'The average costs per position in effect on the kick-off date are being used.',
   lMinLength2: 'Min 2 characters',
   lMinLength4: 'Min 4 characters',
   lMinLength10: 'Min 10 characters',
@@ -1028,7 +1029,7 @@ const messages = {
               title:'IA',
               subtitle:'Status sobre mi IA',
               goToIA:'Ir a mi IA',
-              pending:'Pendiente',
+              pending:'IA Semanal',
           },
           Holidays:{
             title:'Vacaciones',

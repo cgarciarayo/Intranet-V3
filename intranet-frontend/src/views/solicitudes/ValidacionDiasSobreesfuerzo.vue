@@ -16,8 +16,13 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="messageLoadSpinner"
     />
-    <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true"
-                      :flag-validacion-vacaciones-manager="true"
+    <componente-cabecera ref="componenteCabecera"
+                        :pageTitle="pageTitle"
+                        :flag-search="true"
+                        :search="search"
+                        :filter-search-function="filterSearchFunction"
+                        />
+    <componente-tabla :elements="filteredElements" :headers="headers" :flag-validacion-vacaciones-manager="true"
                       :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>
@@ -28,6 +33,7 @@ import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import componenteTabla from "@/components/ComponenteTabla";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 /* Constantes comunes */
 const ESTADO_PENDIENTE = "Pendiente"
@@ -39,7 +45,8 @@ export default {
   components: {
     componenteTabla,
     LoadSpinner,
-    dialogAvisos
+    dialogAvisos,
+    ComponenteCabecera
   },
   data() {
     return {
@@ -149,7 +156,9 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject
       this.buttonYesOrNo = false
     },
-
+    filterSearchFunction(search) {
+      this.search = search
+    },
     fetchSolicitudesSobreesfuerzoValidacion() {
       //activamos el LoadSpinner
       this.activarSpinner()
@@ -195,7 +204,6 @@ export default {
     },
 
     confirmarValidacion(solicitud) {
-
       this.gestionAvisos('question', this.$t('tOverexertionDaysValidation'), this.$t('lOverexertionValidationAccept'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -216,12 +224,7 @@ export default {
               this.fetchValidarSolicitudSobreesfuerzo(solicitud, 3, result.value)
             }
           })
-    },
-
-    searchFunction(item) {
-      let field2Filter = item.idCiaEmpleado + ' - ' + item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
-      return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
-    },
+    },    
   },
 
   computed: {
@@ -234,12 +237,18 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    filteredElements(){
+      return this.validacion.filter((element) => {
+          let toSearch = element.empleado.nombre + element.empleado.primerApellido + element.empleado.segundoApellido
+
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        })
+    },
   },
 
   mounted() {
     this.fetchSolicitudesSobreesfuerzoValidacion()
   },
-
-
 }
 </script>
