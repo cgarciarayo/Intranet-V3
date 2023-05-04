@@ -109,7 +109,7 @@ public class EmailService {
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
-        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString()));
+        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString(), empleado));
     }
 
     /**
@@ -371,7 +371,7 @@ public class EmailService {
     public void cronFichajesOvertime(String trId, EmEmpleados emp, Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
-        enviarCorreo(to, null, null, trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
+        enviarCorreo(to, null, null, trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     /**
@@ -607,7 +607,7 @@ public class EmailService {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
         enviarCorreo(to, null, null, trId,
-                new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path));
+                new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " "));
     }
 
     /**
@@ -663,7 +663,7 @@ public class EmailService {
             path = urlEntorno + RouterEnum.validacionVacacionesPL;
         }
         enviarCorreo(to, null, null, trId,
-                new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path));
+                new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException {
@@ -740,7 +740,7 @@ public class EmailService {
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
         String urlEntorno = env.getProperty(this.url);
         String path = urlEntorno + RouterEnum.iaSemanal;
-        enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path));
+        enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
 
