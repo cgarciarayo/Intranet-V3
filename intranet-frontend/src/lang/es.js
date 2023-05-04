@@ -618,6 +618,8 @@ const messages = {
     tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
     tHolidaysValidationPendingRRHH: 'Pendientes de validar por RRHH',
     tHolidaysPendingValidation: 'Pendientes de validar',
+    tPermissionsValidationRRHH: 'Validación de Permisos RRHH',
+    tGestionPermisos:'Gestion de Permisos',
     tImputationDate: 'Fecha de imputación',
     tImputationReject: 'Rechazo de Imputación',
     tImputationOtherProjects: 'Imputación a otros proyectos',
@@ -1069,6 +1071,7 @@ const messages = {
                 calendar: {
                     title: 'Calendarios',
                 },
+                validationPermissions:'Validación Permisos',
                 employees: 'Empleados',
                 employeeManager: 'Empleado por Manager',
                 consults: {
@@ -1105,6 +1108,7 @@ const messages = {
                 projectsStatus: 'Estados de los proyectos',
                 probability: 'Probabilidad de venta',
                 stalls: 'Puestos',
+                permissions:'Permisos',
                 profitability: 'Calcular rentabilidad',
                 roles: 'Roles',
                 sections: 'Sectores',

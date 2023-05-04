@@ -8,7 +8,6 @@
    >
    </componente-cabecera>
      
-
  </div>
   
 </template>
