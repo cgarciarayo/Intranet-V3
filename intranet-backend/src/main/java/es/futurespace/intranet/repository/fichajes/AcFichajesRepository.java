@@ -65,7 +65,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje = 0 ORDER BY at.idFichaje ASC")
     List<AcFichajes> obtenerPrimerFichajeConexionHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje = 1 ORDER BY at.idFichaje DESC")
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
     List<AcFichajes> obtenerUltimoFichajeDesconexionHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= :horaFichaje AND at.idCiaEmpleado = :idCiaEmpleado")

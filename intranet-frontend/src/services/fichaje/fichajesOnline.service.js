@@ -115,7 +115,7 @@ function getDatabaseCurrentTimestamp(){
 function getConnectionTimestamp () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/horaConexion',
+        url: '/api/fichajesOnline/tiempoConexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
