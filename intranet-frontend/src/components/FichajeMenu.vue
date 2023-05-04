@@ -220,16 +220,25 @@ export default {
     getTiempoConexion(){
       fichajesOnlineService.getConnectionTimestamp()
       .then((response) => {
-        console.log(response)
         if(response.data !== ''){
           this.conexion = response.data
           this.pausa = response.data
         }else{
-          console.log('ha entrado en el guardado')
-          this.saveFichajeDesconexion()
+          fichajesOnlineService.lastConnection()
+            .then((response) => {
+              if(response.data !== ''){
+                this.horaConexionString = response.data
+              }else{
+                this.horaConexionString = 'No hay registros'
+              }
+            })
+            this.saveFichajeDesconexion()
         }
       })
-      .catch((error) => console.log(error))
+      .catch((error) => 
+        this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+      )
     },
     /**
      * Obtiene la fecha del último fichaje
@@ -335,38 +344,39 @@ getFormatTimeElapsedConnection() {
   let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
   daysElapsed = parseInt(daysElapsed);
 
-
-  if (daysElapsed >= 1) {
-    this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
-      tiempoAux.getSeconds() + "s";
-    if(this.horaConexion){
-      this.horaConexionString = this.setSeparatorToDatePickerDays(
-        this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
-        this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-    }else{
-      this.horaConexionString = this.horaConexion
-    }
-  }else {
-    if (this.estadoFichaje === 1) {
-      this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
-      tiempoAuxPausa.getSeconds() + "s";
+  if (!isNaN(this.horaConexion)) {
+    if (daysElapsed >= 1) {
+      this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+        tiempoAux.getSeconds() + "s";
       if(this.horaConexion){
-        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        this.horaConexionString = this.setSeparatorToDatePickerDays(
+          this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
+          this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
       }else{
         this.horaConexionString = this.horaConexion
       }
-    }
-    else {
-      this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
-      tiempoAux.getSeconds() + "s";
-      /*
-      this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
-        (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
-        */
-      if(this.horaConexion){
-        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-      }else{
-        this.horaConexionString = this.horaConexion
+    }else {
+      if (this.estadoFichaje === 1) {
+        this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
+        tiempoAuxPausa.getSeconds() + "s";
+        if(this.horaConexion){
+          this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        }else{
+          this.horaConexionString = this.horaConexion
+        }
+      }
+      else {
+        this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+        tiempoAux.getSeconds() + "s";
+        /*
+        this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
+          (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
+          */
+        if(this.horaConexion){
+          this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        }else{
+          this.horaConexionString = this.horaConexion
+        }
       }
     }
   }
@@ -442,7 +452,6 @@ getFormatTimeElapsedConnection() {
      * Realiza la desconexion
      */
     saveFichajeDesconexion(){
-      console.log('ha entrado')
       this.conectado=false
       this.overlay=true
       this.disabledConnect=false
