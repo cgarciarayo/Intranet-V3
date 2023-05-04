@@ -25,7 +25,7 @@ public class CmVideos {
     private String url;
 
     @Column(name = "fechaPublicacion", nullable = false)
-    private java.sql.Date fechaPublicacion;
+    private java.sql.Date fechaPublicacion; //TOFO: JAVA SQL DATE!
 
     @Column(name = "fechaAlta")
     private Date fechaAlta;

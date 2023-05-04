@@ -15,5 +15,5 @@ public class CtTiposVideo {
     private Integer idTipoVideo;
 
     @Column(name = "nombre", length = 50, nullable = false)
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 }

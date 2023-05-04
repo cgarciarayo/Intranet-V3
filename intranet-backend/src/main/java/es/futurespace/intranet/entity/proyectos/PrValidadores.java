@@ -33,13 +33,13 @@ public class PrValidadores implements Serializable {
     private PrProyectos proyecto;
 
     @Column(name = "fechaInicio")
-    private java.sql.Date fechaInicio;
+    private java.sql.Date fechaInicio; //TODO: JAVA SQL DATE!
 
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;

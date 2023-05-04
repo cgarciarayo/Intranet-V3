@@ -36,5 +36,5 @@ public class AcFichajes {
     private AcTipoProcedencia acTipoProcedencia;
 
     @Column(name = "horaFichaje")
-    private Date horaFichaje;
+    private Date horaFichaje; //TODO: Not nullable en bbdd
 }

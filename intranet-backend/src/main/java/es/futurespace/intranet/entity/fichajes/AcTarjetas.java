@@ -31,10 +31,10 @@ public class AcTarjetas {
     private String descripcion;
 
     @Column(name = "accesoCPD")
-    private Boolean accesoCPD;
+    private Boolean accesoCPD; //TODO: Not nullable en bbdd
 
     @Column(name = "accesoAlmacen")
-    private Boolean accesoAlmacen;
+    private Boolean accesoAlmacen; //TODO: Not nullable en bbdd
 
     @Column(name = "procedencia", length = 15, nullable = false)
     private String procedencia;

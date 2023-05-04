@@ -80,16 +80,16 @@ public class EmEmpleados implements Serializable {
     private String tarjeta;
 
     @Column(name = "accesoCPD")
-    private boolean accesoCPD;
+    private boolean accesoCPD;//TODO: Not nullable en bbdd
 
     @Column(name = "accesoAlmacen")
-    private boolean accesoAlmacen;
+    private boolean accesoAlmacen;//TODO: Not nullable en bbdd
 
     @Column(name = "excluidoNotificaciones")
     private boolean excluidoNotificaciones;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;

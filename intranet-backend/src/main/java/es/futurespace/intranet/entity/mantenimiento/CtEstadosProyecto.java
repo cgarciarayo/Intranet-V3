@@ -19,11 +19,11 @@ public class CtEstadosProyecto {
 
     @Type(type = "string")
     @Column(name = "nombre", length = 50)
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;

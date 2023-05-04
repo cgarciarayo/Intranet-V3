@@ -26,10 +26,10 @@ public class CtTiposActividad {
 
     @Column(name = "fechaAlta")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta;//TODO: Not nullable en bbdd
 
     @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)

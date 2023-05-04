@@ -41,7 +41,7 @@ public class VcSolicitudesVacacionesProyecto {
     private CtEstadosVacaciones estadoVacaciones;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioAlta", nullable = false)

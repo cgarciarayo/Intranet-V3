@@ -71,7 +71,7 @@ public class CoCompania {
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @NotNull
     @Type(type = "integer")
