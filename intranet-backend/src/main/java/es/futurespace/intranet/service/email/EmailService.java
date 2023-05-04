@@ -389,10 +389,10 @@ public class EmailService {
         String idCia = emp.getIdCiaEmpleado().toString();
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
         // Correo a empleado
-        enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
+        enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite, empleado));
         // Correo a manager
         enviarCorreo(to.subList(0, 1), null, null, trId,
-                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
+                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
     }
 
     /**
@@ -624,6 +624,7 @@ public class EmailService {
                                     String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> emailsCCList = new ArrayList<>();
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String urlEntorno = env.getProperty(this.url);
         String path = urlEntorno + RouterEnum.iaSemanal;
 
@@ -638,7 +639,7 @@ public class EmailService {
 
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         enviarCorreo(to, emailsCCList, null, trId,
-                new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo, path));
+                new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo, path, empleado));
     }
 
     /**
