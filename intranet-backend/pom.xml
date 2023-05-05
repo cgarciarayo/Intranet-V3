@@ -301,13 +301,19 @@
             </plugin>
         </plugins>
     </build>
-
     <profiles>
         <profile>
-            <id>dev</id>
+            <id>local</id>
             <activation>
                 <activeByDefault>true</activeByDefault>
             </activation>
+            <properties>
+                <activatedProperties>local</activatedProperties>
+                <log4j2.version>2.16.0</log4j2.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>dev</id>
             <properties>
                 <activatedProperties>dev</activatedProperties>
                 <log4j2.version>2.16.0</log4j2.version>
