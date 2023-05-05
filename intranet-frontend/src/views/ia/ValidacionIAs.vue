@@ -71,7 +71,7 @@
                   v-on="on"
                   @click="funcionamientoBtn(key,0)"
               >
-              mdi-menu-up
+                mdi-menu-up
               </v-icon>
             </template>
             <template v-else v-slot:activator="{ on, attrs }">
@@ -81,10 +81,10 @@
                   v-on="on"
                   @click="funcionamientoBtn(key,0)"
               >
-              mdi-menu-down
+                mdi-menu-down
               </v-icon>
             </template>
-            <span>{{  $t('tSeeImputations') }}</span>
+            <span>{{ $t('tSeeImputations') }}</span>
           </v-tooltip>
         </div>
       </v-row>
@@ -118,20 +118,20 @@
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
           <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-                class="mr-4 mt-5"
-                v-bind="attrs"
-                v-on="on"
-                @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
-            >
-              info
-            </v-icon>
-          </template>
-          <span>{{ $t('tEmployeesWithoutIA') }}</span>
-        </v-tooltip>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
+              >
+                info
+              </v-icon>
+            </template>
+            <span>{{ $t('tEmployeesWithoutIA') }}</span>
+          </v-tooltip>
 
-        <v-tooltip content-class="custom-tooltip" top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-if="logicaVShow(key, 1)" v-slot:activator="{ on, attrs }">
               <v-icon
                   class="mr-4 mt-5"
@@ -139,7 +139,7 @@
                   v-on="on"
                   @click="funcionamientoBtn(key,1)"
               >
-              mdi-menu-up
+                mdi-menu-up
               </v-icon>
             </template>
             <template v-else v-slot:activator="{ on, attrs }">
@@ -149,7 +149,7 @@
                   v-on="on"
                   @click="funcionamientoBtn(key,1)"
               >
-              mdi-menu-down
+                mdi-menu-down
               </v-icon>
             </template>
             <span>{{ $t('tSeeImputations') }}</span>
@@ -224,35 +224,36 @@
     </v-row>
     <v-row v-for="(item,i) in iasPendientes" :key="i">
       <v-col cols="12">
-      <v-card  elevation="0" color="background3" v-show="i !== undefined"
-               class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-               tile >
+        <v-card elevation="0" color="background3" v-show="i !== undefined"
+                class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+                tile>
 
-      <v-row class="d-flex flex-row justify-space-between">
-        <h3 class="ma-5"> {{ i }} </h3>
-      </v-row>
-      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
-        <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
           <v-row class="d-flex flex-row justify-space-between">
-            <h3 class="ma-5"> {{ formateoFechasPeriodo(periodo) }} </h3>
+            <h3 class="ma-5"> {{ i }} </h3>
           </v-row>
-          <componente-tabla
-              v-if="iasPendientesValidar"
-              :headers="getHeaders(imp)"
-              :elements="loadDataPendientes(imp, i, e, periodo)"
-              :callReject="confirmRejectIAPendiente"
-              :callAccept="confirmValidateIAPendiente"
-              :loading-data="showLoading"
-              :flag-validacion-ia-rt-val="true"
-              :no-paginacion="true"
-              :obj="imp"
-          ></componente-tabla>
+          <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
+            <h3 class="ma-5"> {{ e }} </h3>
+            <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
+              <v-row class="d-flex flex-row justify-space-between">
+                <span class="ml-10 my-3"> {{ formateoFechasPeriodo(periodo) }} </span>
+              </v-row>
+
+              <componente-tabla
+                  v-if="iasPendientesValidar"
+                  :headers="getHeaders(imp)"
+                  :elements="loadDataPendientes(imp, i, e, periodo)"
+                  :callReject="confirmRejectIAPendiente"
+                  :callAccept="confirmValidateIAPendiente"
+                  :flag-validacion-ia-rt-val="true"
+                  :no-paginacion="true"
+                  :obj="imp"
+              ></componente-tabla>
+            </v-card>
+          </v-card>
+          <v-card-actions v-if="isOpen">
+            <v-btn color="primary" @click="validateAllPendiente(i)">Validar todas</v-btn>
+          </v-card-actions>
         </v-card>
-      </v-card>
-        <v-card-actions v-if="isOpen">
-          <v-btn color="primary" @click="validateAllPendiente(i)">Validar todas</v-btn>
-        </v-card-actions>
-      </v-card>
       </v-col>
     </v-row>
   </div>
@@ -318,7 +319,7 @@ export default {
 
       // Funcionamiento boton que muestra IAs sin validar
       mapProyectos: new Map(),
-      
+
 
       user: {},
       roles: [],
@@ -449,8 +450,9 @@ export default {
     }
   },
   methods: {
-    formateoFechasPeriodo(periodo) {
-      let arrayPeriodo = periodo.split(' ')
+    formateoFechasPeriodo(datosImputacion) {
+      let arrayImputacion = datosImputacion.split('/')
+      let arrayPeriodo = arrayImputacion[0].split(' ')
       return "Periodo desde: " + dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[0]) + " hasta: " +
           dateFormatting.methods.setSeparatorToDatePickerDays(arrayPeriodo[1])
     },
@@ -751,27 +753,35 @@ export default {
     //Métodos para mapear el objeto y representarlo en la tabla
     loadDataPendientes(object, proyecto, empleado, periodo) {
 
+
       let data = []
       let idList = []
+      let imputacion = []
+
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
 
+
       for (let myD of myData) {
-        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
-          idList.push(myD.imputacionProyecto.idTipoActividad)
+        if (!idList.includes(myD[0].imputacionProyecto.idTipoActividad)) {
+          idList.push(myD[0].imputacionProyecto.idTipoActividad)
+          imputacion.push(myD)
         }
       }
-      data = this.loadIAsPendientes(myData, idList, proyecto, empleado, periodo)
+
+      data = this.loadIAsPendientes(imputacion, idList, proyecto, empleado, periodo)
       return data
     },
     loadIAsPendientes(data, list, proyectoImputado, empleadoImputado, periodoImputacion) {
 
-      let fecha = new Date(data[0].fechaImputacion)
+
+      let fecha = new Date(data[0][0].fechaImputacion)
       let fechas = []
       let proyecto = proyectoImputado
       let empleado = empleadoImputado
       let periodo = periodoImputacion
+      let imputaciones = []
 
       fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
       fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
@@ -782,10 +792,10 @@ export default {
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
 
 
-      let newArray = []
-      newArray.length = list.length
+      let newObject = {}
 
       for (let i of list) {
+        newObject = {}
         let horasL = 0
         let horasM = 0
         let horasX = 0
@@ -794,49 +804,62 @@ export default {
         let horasS = 0
         let horasD = 0
         let nombreActividad = null
+        let idImputacionProyecto = null
+        let idProyecto
         let total = 0
         let idCia = 0
         let nombre = null
+
+        //j es la imputacion
+        //data las imputaciones
+
         for (let j of data) {
-          if (i === j.imputacionProyecto.idTipoActividad) {
-            nombreActividad = j.imputacionProyecto.tipoActividad.nombre
-            idCia = j.imputacionProyecto.periodoImputacion.idCiaEmpleado
-            nombre = j.imputacionProyecto.periodoImputacion.nombre + " " + j.imputacionProyecto.periodoImputacion.primerApellido +
-                " " + j.imputacionProyecto.periodoImputacion.segundoApellido
-            switch (j.fechaImputacion.substring(0, 10)) {
-              case fechas[0]:
-                horasL = j.horasImputadas
-                break
-              case fechas[1]:
-                horasM = j.horasImputadas
-                break
-              case fechas[2]:
-                horasX = j.horasImputadas
-                break
-              case fechas[3]:
-                horasJ = j.horasImputadas
-                break
-              case fechas[4]:
-                horasV = j.horasImputadas
-                break
-              case fechas[5]:
-                horasS = j.horasImputadas
-                break
-              case fechas[6]:
-                horasD = j.horasImputadas
-                break
+
+          for (let dia of j) {
+            if (i == dia.imputacionProyecto.idTipoActividad) {
+              nombreActividad = dia.imputacionProyecto.tipoActividad.nombre
+              idCia = dia.imputacionProyecto.periodoImputacion.idCiaEmpleado
+              nombre = dia.imputacionProyecto.periodoImputacion.nombre + " " + dia.imputacionProyecto.periodoImputacion.primerApellido +
+                  " " + dia.imputacionProyecto.periodoImputacion.segundoApellido
+              idProyecto = dia.imputacionProyecto.idProyecto
+              idImputacionProyecto = dia.idImputacionProyecto
+              switch (dia.fechaImputacion.substring(0, 10)) {
+                case fechas[0]:
+                  horasL = dia.horasImputadas
+                  break
+                case fechas[1]:
+                  horasM = dia.horasImputadas
+                  break
+                case fechas[2]:
+                  horasX = dia.horasImputadas
+                  break
+                case fechas[3]:
+                  horasJ = dia.horasImputadas
+                  break
+                case fechas[4]:
+                  horasV = dia.horasImputadas
+                  break
+                case fechas[5]:
+                  horasS = dia.horasImputadas
+                  break
+                case fechas[6]:
+                  horasD = dia.horasImputadas
+                  break
+              }
             }
           }
         }
         total = (horasL + horasM + horasX + horasJ + horasV + horasS + horasD).toFixed(1)
 
-        newArray[0] = {
+        newObject = {
           idCiaEmpleado: idCia,
+          idProyecto: idProyecto,
           nombre: nombre,
           proyecto: proyecto,
           empleado: empleado,
           periodo: periodo,
           nombreActividad: nombreActividad,
+          idImputacionProyecto: idImputacionProyecto,
           horasLunes: horasL,
           horasMartes: horasM,
           horasMiercoles: horasX,
@@ -846,9 +869,10 @@ export default {
           horasDomingo: horasD,
           total: total
         }
+        imputaciones.push(newObject)
       }
 
-      return newArray
+      return imputaciones
     },
 
     validateAll(item) {
@@ -1011,24 +1035,28 @@ export default {
 
     //Metodos para obtener los headers y representarlos en la tabla al proyecto 0
     getHeaders(object) {
+
       let data = []
       let idList = []
+      let imputacionProyecto = []
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
 
       for (let myD of myData) {
-        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
-          idList.push(myD.imputacionProyecto.idTipoActividad)
+
+        if (!idList.includes(myD[0].imputacionProyecto.idTipoActividad)) {
+          idList.push(myD[0].imputacionProyecto.idTipoActividad)
+          imputacionProyecto.push(myD[0])
         }
       }
-      data = this.loadHeadersPro0(myData)
+      data = this.loadHeadersPro0(imputacionProyecto[0])
       return data
     },
     loadHeadersPro0(data) {
 
 
-      let fecha = new Date(data[0].fechaImputacion)
+      let fecha = new Date(data.fechaImputacion)
       let fechas = []
 
 
@@ -1193,7 +1221,16 @@ export default {
     confirmValidateIAPendiente(obj) {
       this.validateIA(obj, true, '', 1)
     },
-
+    filtrarImputacionesPorId(imputaciones, idImputacionProyecto) {
+      // Iteramos por cada sub-lista y verificamos si contiene el parámetro x.
+      let imputacionSemanal = null
+      imputaciones.forEach((imputacion) => {
+        if (imputacion[0].idImputacionProyecto == idImputacionProyecto){
+          imputacionSemanal = imputacion
+        }
+      })
+      return imputacionSemanal
+    },
     validateIA(ia, estado, comentario, comeFromIAsPasadas) {
 
 
@@ -1202,20 +1239,24 @@ export default {
       let empleado = ''
       let proyecto = ''
 
-      if(comeFromIAsPasadas){
-        imputacion = this.iasPendientes[ia.proyecto][ia.empleado][ia.periodo]
+      if (comeFromIAsPasadas) {
+
+        imputacion = this.filtrarImputacionesPorId(this.iasPendientes[ia.proyecto][ia.empleado][ia.periodo], ia.idImputacionProyecto)
+
         periodo = ia.periodo
         empleado = ia.empleado
         proyecto = ia.proyecto
-        if(imputacion !== null){
+        if (imputacion !== null) {
           ia = imputacion
         }
       }
+
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
       //Reseteo variables del dialog
       this.buttonAccpetOrReject = false
       this.flagTextArea = false
+
       imputacionesActividadService.validateIA(ia, estado, comentario)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
@@ -1239,13 +1280,15 @@ export default {
           .finally(() => {
             this.desactivarSpinner()
           })
-    },
+    }
+    ,
     ocultarCards() {
       if (Object.values(this.iasPendientes).length === 0) {
         this.iasPendientesValidar = false
       }
-    },
-    //Metodo para confirmar rechazo
+    }
+    ,
+//Metodo para confirmar rechazo
     confirmRejectIA(obj) {
 
       let imputacionIndividual = []
@@ -1263,45 +1306,67 @@ export default {
       }
 
       this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
-    },
-    //Método para confirmar rechazo de imp al proyecto 0
-    confirmRejectIAPendiente(obj) {
-      let periodo = this.getPeriodo(obj.periodo)
-      this.rejectIA(obj, false, periodo.fechaInicio, periodo.fechaFin, 1)
-    },
+    }
+    ,
+//Método para confirmar rechazo de imp al proyecto 0
+    confirmRejectIAPendiente(ia) {
+      let periodo = this.getPeriodo(ia.periodo)
+
+      this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.flagTextArea = false
+              this.buttonAccpetOrReject = false
+              this.textAreaValidation = ''
+
+              this.validateIA(ia, false, result.value, 1)
+            }
+            this.message = this.$t('lPerformingOperation')
+            this.enviarCorreoRechazo(ia.idCiaEmpleado, ia.idProyecto, periodo.fechaInicio, periodo.fechaFin, result.value)
+          })
+    }
+    ,
     getPeriodo(periodo) {
       let array = periodo.split(' ')
       return {fechaInicio: array[0], fechaFin: array[1]}
-    },
-    //Método de rechazo del IA
+    }
+    ,
+//Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromIAsPasadas) {
+
       this.confirmaOperacionConTextArea('question', this.$t('tImputationReject'), this.$t('lImputationValidationReject'), this.$t('lImputationRefuseTextAreaMessage'),
-        this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmptyOrMoreLengthThan200'), true, true, true)
       this.$refs.modalDialog.popUpPromise()
-        .then((result) => {
-          if (result.isConfirmed) {
-            this.flagTextArea = false
-            this.buttonAccpetOrReject = false
-            this.textAreaValidation = ''
-            this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
-          }
-          this.message = this.$t('lPerformingOperation')
-          this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-        })
-  },
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.flagTextArea = false
+              this.buttonAccpetOrReject = false
+              this.textAreaValidation = ''
+              this.validateIA(ia, estado, result.value, comeFromIAsPasadas)
+            }
+            this.message = this.$t('lPerformingOperation')
+            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
+          })
+    }
+    ,
 
     createStringProject(object, id) {
+
       let data = Object.values(object)
       let imputacion = Object(data[0])
       return id + " - " + Object(imputacion[0]).imputacionProyecto.nombreProyecto
-    },
+    }
+    ,
     createStringOtherProjects(object, id) {
       let data = Object.values(object)
       let imputacion = Object(data[0])
       return id + " - " + Object(imputacion[0]).imputacionProyecto.periodoImputacion.nombre + ' ' +
           Object(imputacion[0]).imputacionProyecto.periodoImputacion.primerApellido + ' ' +
           Object(imputacion[0]).imputacionProyecto.periodoImputacion.segundoApellido
-    },
+    }
+    ,
 
     getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
       this.activarSpinner()
@@ -1309,7 +1374,7 @@ export default {
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin)
           .then((response) => {
             this.employeesWithoutIAs = response.data
-            if(this.employeesWithoutIAs.length !== 0){
+            if (this.employeesWithoutIAs.length !== 0) {
               this.dialogEmployeesIAs = true
             }
           })
@@ -1320,11 +1385,13 @@ export default {
           .finally(() => {
             this.desactivarSpinner()
           })
-    },
+    }
+    ,
 
     confirmarEnviarRecordatorio(item) {
       this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, this.fechas[0], this.fechas[6])
-    },
+    }
+    ,
 
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
@@ -1335,7 +1402,8 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-    },
+    }
+    ,
 
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo) {
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
@@ -1345,15 +1413,17 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-    },
+    }
+    ,
 
     userRoles() {
       this.user = JSON.parse(this.$store.getters.user);
       this.user.roles.forEach((rol, index) => {
         this.roles[index] = rol.nombre
       });
-    },
-    //Método ejecutado en el caso de que se sea Mánager
+    }
+    ,
+//Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacion() {
       imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView)
 
@@ -1370,6 +1440,7 @@ export default {
                       this.isOpen = true
                       //Acceso a la primera posición del objeto
                       this.iasPendientes = result.data
+
                     } else {
                       this.buttonYesOrNo = false
                       this.iasPendientesValidar = false
@@ -1385,32 +1456,38 @@ export default {
           .finally(() => {
             this.desactivarSpinner()
           })
-    },
+    }
+    ,
 
-    //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
+//Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
     removeImputacion(proyecto, empleado, periodo) {
 
       delete this.iasPendientes[proyecto][empleado][periodo]
-      if(Object.keys(this.iasPendientes[proyecto][empleado]).length === 0){
+      if (Object.keys(this.iasPendientes[proyecto][empleado]).length === 0) {
         delete this.iasPendientes[proyecto][empleado]
-        if(Object.keys(this.iasPendientes[proyecto]).length === 0){
+        if (Object.keys(this.iasPendientes[proyecto]).length === 0) {
           delete this.iasPendientes[proyecto]
         }
       }
       this.desactivarSpinner()
-    },
+    }
+    ,
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title;
-    },
+    }
+    ,
     isDark() {
       return this.$vuetify.theme.dark;
-    },
+    }
+    ,
     isManager() {
       return this.$route.params.originView === 'Manager'
-    },
-  },
+    }
+    ,
+  }
+  ,
   created() {
     //this.dateSelection(new Date())
     this.inicializacionFechas()
@@ -1423,10 +1500,12 @@ export default {
           this.$refs.componenteCabecera.filterInitialDate = ''
         }
     )
-  },
+  }
+  ,
   mounted() {
     //Accederá a este método en el caso de que se entre desde la vista de manager
     this.getIAs()
-  },
+  }
+  ,
 }
 </script>
