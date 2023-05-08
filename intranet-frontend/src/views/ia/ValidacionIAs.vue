@@ -196,6 +196,7 @@
         </v-row>
       </v-card>
     </v-dialog>
+
     <!-- Imputacion a otros proyectos, solo aparecerá en el caso de que se entre a la vista de Manager-->
     <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
@@ -224,14 +225,16 @@
     </v-row>
     <v-row v-for="(item,i) in iasPendientes" :key="i">
       <v-col cols="12">
-        <v-card elevation="0" color="background3" v-show="i !== undefined"
+        <v-card elevation="0" color="background3" v-show="Object.keys(item).length !== 0"
                 class="rounded-xl ma-5 pb-2 card-formValidacionIA"
                 tile>
 
           <v-row class="d-flex flex-row justify-space-between">
+            <!--Proyecto-->
             <h3 class="ma-5"> {{ i }} </h3>
           </v-row>
-          <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
+          <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e" v-show="Object.values(obj).length !== 0">
+            <!--Empleado-->
             <h3 class="ma-5"> {{ e }} </h3>
             <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
               <v-row class="d-flex flex-row justify-space-between">
@@ -623,7 +626,9 @@ export default {
               this.activarSpinner()
               imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
                   .then((response) => {
-                    this.imputationsOtherProjects = response.data
+                    if(Object.keys(response.data).length !== 0){
+                      this.imputationsOtherProjects = response.data
+                    }
                   }).catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -1251,6 +1256,8 @@ export default {
         }
       }
 
+
+
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
       //Reseteo variables del dialog
@@ -1268,7 +1275,9 @@ export default {
                 this.getIAs()
               } else {
                 this.activarSpinner()
-                this.removeImputacion(proyecto, empleado, periodo)
+                if(comeFromIAsPasadas){
+                  this.removeImputacion(proyecto, empleado, periodo, imputacion, estado)
+                }
                 this.ocultarCards()
               }
             })
@@ -1463,15 +1472,37 @@ export default {
     ,
 
 //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
-    removeImputacion(proyecto, empleado, periodo) {
+    removeImputacion(proyecto, empleado, periodo, imputacion, estado) {
 
-      delete this.iasPendientes[proyecto][empleado][periodo]
+
+      if(imputacion === null){
+        delete this.iasPendientes[proyecto][empleado][periodo]
+      }else{
+        if(estado){
+          let indexImputacion = null
+          this.iasPendientes[proyecto][empleado][periodo].forEach((imputacionProyecto, index) => {
+            if(imputacionProyecto[0].idImputacionProyecto === imputacion[0].idImputacionProyecto){
+              indexImputacion = index
+            }
+          })
+          if(this.iasPendientes[proyecto][empleado][periodo].length == 1){
+            delete this.iasPendientes[proyecto][empleado][periodo]
+          }else{
+            this.iasPendientes[proyecto][empleado][periodo].splice(indexImputacion, 1)
+          }
+        }else{
+          delete this.iasPendientes[proyecto][empleado][periodo]
+        }
+      }
+
+      //Borrado de las keys del objeto para que desaparezcan del mismo al darle a validar todas
       if (Object.keys(this.iasPendientes[proyecto][empleado]).length === 0) {
         delete this.iasPendientes[proyecto][empleado]
         if (Object.keys(this.iasPendientes[proyecto]).length === 0) {
           delete this.iasPendientes[proyecto]
         }
       }
+
       this.desactivarSpinner()
     }
     ,
