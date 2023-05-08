@@ -877,7 +877,7 @@ export default {
 
     validateAll(item) {
       for (let i in item) {
-        this.validateIA(item[i], true, '')
+        this.validateIA(item[i], true, '', false)
       }
       this.getIAs()
     },
@@ -892,8 +892,8 @@ export default {
         })
       })
 
-      imputaciones.forEach((imputacion) => {
-        this.validateIA(imputacion[0], true, '', true)
+      imputaciones[0].forEach((imputacion) => {
+        this.validateIA(imputacion, true, '', true)
       })
 
     },
@@ -1272,6 +1272,9 @@ export default {
                 this.ocultarCards()
               }
             })
+                .finally(()=>{
+                  this.desactivarSpinner()
+                })
 
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
