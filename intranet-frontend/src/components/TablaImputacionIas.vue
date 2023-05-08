@@ -259,9 +259,20 @@
                     $t('hTotal')
                   }}
                 </v-subheader>
-                <p class="font-weight-bold" v-if="(isNaN(item.sumaFila) ? 0 : item.sumaFila) !== 0">{{ isNaN(item.sumaFila) ? 0 : item.sumaFila }}</p>
-                <p v-else>--</p>
+                <v-text-field
+                placeholder="0"
+                      @input="sumaFila(item);checkActivityNotNull()"
+                      @focus="item.sumaFila = item.sumaFila > 0 ? item.sumaFila : ''"
+                      @keypress="onlyForCurrency($event, item.sumaFila)"
+                      @blur="valueOr0(item)"
+                      v-model="item.sumaFila"
+                      :class="item.dClass" background-color="transparent"
+                      min="0" dense solo flat
+                      value="0">
+                  </v-text-field>
               </td>
+
+
             </template>
 
           </v-data-table>
