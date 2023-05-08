@@ -1,15 +1,14 @@
 package es.futurespace.intranet.service.fichajes;
 
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
-import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
@@ -59,6 +58,8 @@ public class FichajesCron {
 
     private final EmailService emailService;
 
+    private final ProyectoRepository proyectoRepository;
+
 
     @Autowired
     public FichajesCron(AcHorasTotalesRepository acHorasTotalesRepository,
@@ -68,7 +69,8 @@ public class FichajesCron {
                         Environment env,
                         ValoresRepository valoresRepository,
                         AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
-                        EmailService emailService) {
+                        EmailService emailService,
+                        ProyectoRepository proyectoRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
         this.empleadosRepository = empleadosRepository;
@@ -77,6 +79,7 @@ public class FichajesCron {
         this.valoresRepository = valoresRepository;
         this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
         this.emailService = emailService;
+        this.proyectoRepository = proyectoRepository;
     }
 
     /**
@@ -348,7 +351,7 @@ public class FichajesCron {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
         Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
-        Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(2).getFechaRegistro();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerUltimoMantenimientoFichaje().get(0).getFechaRegistro();
         ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastFichajeDateTime;
         AcFichajes cutOfSign;
@@ -382,6 +385,8 @@ public class FichajesCron {
         float differenceBetweenCheckAndCurrentTimestamp =
                 (float) ChronoUnit.SECONDS.between(lastFichajeDateTime, currentDateTime) / (3600);
 
+        //Se cogen los proyectos a los que pertenece el empleado
+        List<PrProyectos> proyectos = proyectoRepository.findActiveProjectsByEmployee(empleado.getIdCiaEmpleado());
 
         //Se comprueba si la diferencia entre la hora de fichaje y la hora actual supera el umbral de corte
         if (differenceBetweenCheckAndCurrentTimestamp >= cutOfConnectionThreshold) {
@@ -394,7 +399,8 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                emailService.cronFichajesCutOff(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+               emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+
             } else {
                 log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
@@ -409,7 +415,7 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                emailService.cronFichajesOvertime(USER_LOGGED, empleado, notificationThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
                 log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }

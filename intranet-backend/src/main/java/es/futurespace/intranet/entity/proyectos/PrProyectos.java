@@ -22,7 +22,7 @@ public class PrProyectos {
     private String nombre;
 
     @Column(name = "fechaInicio")
-    private java.sql.Date fechaInicio;
+    private java.sql.Date fechaInicio; //TODO: SQL DATE!
 
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;

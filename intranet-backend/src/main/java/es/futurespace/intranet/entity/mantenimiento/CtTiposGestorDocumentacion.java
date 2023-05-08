@@ -15,5 +15,5 @@ public class CtTiposGestorDocumentacion {
     private Integer idTipoGestorDocumental;
 
     @Column(name = "descripcion", length = 20, nullable = false)
-    private String descripcion;
+    private String descripcion; //TODO: Not nullable en bbdd
 }

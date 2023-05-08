@@ -194,6 +194,8 @@ public final class Constants {
     public static final String ESTADO_FICHAJE = "Conexion";
     public static final String ESTADO_FICHAJE2 = "Desconexion";
     public static final String ESTADO_FICHAJE3 = "Pausa";
+    public static final String ESTADO_FICHAJE4 = "Desconexión Forzosa";
+
 
     public static final String ESTADO_FECHA = "fechaInicio";
     public static final String ESTADO_FECHA2 = "fechaFin";
@@ -239,8 +241,8 @@ public final class Constants {
     public static final String PENDIENTE_STR = "Pendiente";
     public static final String COMPLETADA_STR = "Completada";
     public static final String RECHAZADA_STR = "Rechazada";
-    public static final String VALIDADA_STR = "Validada";
     public static final String MODIFICADA_STR = "Modificada";
+    public static final String VALIDADA_STR = "Validada";
     public static final String LUNES = "MONDAY";
     public static final String MARTES = "TUESDAY";
     public static final String MIERCOLES = "WEDNESDAY";

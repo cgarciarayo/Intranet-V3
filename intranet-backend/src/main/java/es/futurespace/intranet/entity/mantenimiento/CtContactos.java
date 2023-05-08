@@ -84,12 +84,12 @@ public class CtContactos {
 
 	@Column(name="fechaAlta")
 	@Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
 	
 	@NotNull
 	@Column(name="idCiaUsuarioAlta",length = 4)
 	@Type(type = "integer")
-	private Integer idCiaUsuarioAlta;
+	private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
 
 	@Column(name="fechaModi")
 	@Temporal(TemporalType.TIMESTAMP)

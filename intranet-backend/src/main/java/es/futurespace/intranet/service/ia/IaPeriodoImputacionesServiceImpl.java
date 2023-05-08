@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -20,7 +19,6 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +35,6 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 @Log4j2
@@ -196,7 +193,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
 
     @Override
-    public Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(String vistaOrigen) throws IntranetException {
+    public Map<String, Map<String, Map<String, List<List<ValidacionIAsHorasDTO>>>>> getImputacionesPendientesValidar(String vistaOrigen) throws IntranetException {
         List<Integer> idPeriodosImputaciones;
         List<Integer> idImputacionesProyectos = new ArrayList<>();
 
@@ -219,7 +216,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, Arrays.asList(0));
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, Arrays.asList(0));
                 break;
             case Constants.VALIDADOR_VIEW:
                 //Empleados de los que se es
@@ -230,7 +227,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
                 break;
             case Constants.RT_VIEW:
                 //Empleados de los que se es RT
@@ -241,16 +238,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
                 break;
         }
 
         //Mapa cuyo string hará referencia al periodo de imputación junto con la lista que contendrá la imputación de cada dia
-        Map<String, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
+        Map<String, List<List<ValidacionIAsHorasDTO>>> mapIdEmpleadoImputaciones;
         //Mapa que relacionará el idCia del empelado con el mapa anterior
-        Map<String, Map<String, List<ValidacionIAsHorasDTO>>> mapIdEmpleadoPeriodo;
+        Map<String, Map<String, List<List<ValidacionIAsHorasDTO>>>> mapIdEmpleadoPeriodo;
         //Mapa que relacionará al proyecto 0 con el mapa anterior
-        Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>> result = new TreeMap<>();
+        Map<String, Map<String, Map<String, List<List<ValidacionIAsHorasDTO>>>>> result = new TreeMap<>();
 
         //Recorro los empleados a validar
         for (Integer idProyecto : idProyectos) {
@@ -266,11 +263,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Accedo a las imputaciones del emplado al proyecto 0
                 List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
 
+                /*
+                TODO - Arrojar excepción en caso de que al lista de iaHorasEmpleado tenga menos de 7 elementos, eso querrá decir
+                que hay inconsistencia en BBDD en las imputaciones de la semana, y que se han creado menos de 7 registros para la semana.
+                 */
+
                 EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado).get();
 
                 //En el caso de que existan imputaciones..
                 if (!iaHorasEmpleado.isEmpty()) {
-
+                    String actividad=null;
                     String periodoImputacionProyecto = null;
                     //Objeto de tipo Set para que no se seteen elementos repetidos
                     Set<Integer> idImputacionesProyecto = new TreeSet<>();
@@ -285,6 +287,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                         List<ValidacionIAsHorasDTO> validacionHorasPeriodo = new ArrayList<>();
                         //Dentro de cada iteracción de ids recorro la lista de validacion de horas
+                        List<List<ValidacionIAsHorasDTO>> imputacionesProyecto = new ArrayList<>();
 
                         //Iterador que usaré para comprobar si el empleado ha imputado a dicho proyecto
                         Iterator<ValidacionIAsHorasDTO> iterator = iaHorasEmpleado.iterator();
@@ -304,12 +307,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                                 periodoImputacionProyecto = validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaInicio().toString() + ' '
                                         + validacionHoras.getImputacionProyecto().getPeriodoImputacion().getFechaFin().toString();
                                 validacionHorasPeriodo.add(validacionHoras);
+                                actividad = validacionProyecto.getIdTipoActividad() + "-" + validacionProyecto.getTipoActividad().getNombre();
                                 //Borramos el elemento seleccionado para que el iterador no vuelva a iterar sobre él
                                 iterator.remove();
                             }
                         }
                         //Put al mapa
-                        mapIdEmpleadoImputaciones.put(periodoImputacionProyecto, validacionHorasPeriodo);
+                        addToMapList(mapIdEmpleadoImputaciones, periodoImputacionProyecto, validacionHorasPeriodo);
+                        //mapIdEmpleadoImputaciones.put(periodoImputacionProyecto+"/" + actividad, validacionHorasPeriodo);
                     }
                     //Put al mapa
                     mapIdEmpleadoPeriodo.put(
@@ -324,6 +329,18 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
         return result;
     }
+
+    public static void addToMapList(Map<String, List<List<ValidacionIAsHorasDTO>>> map, String key, List<ValidacionIAsHorasDTO> valueToAdd) {
+        if (map.containsKey(key)) {
+            List<List<ValidacionIAsHorasDTO>> list = map.get(key);
+            list.add(valueToAdd);
+        } else {
+            List<List<ValidacionIAsHorasDTO>> list = new ArrayList<>();
+            list.add(valueToAdd);
+            map.put(key, list);
+        }
+    }
+
 
     /**
      * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
@@ -703,8 +720,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
                     iaPeriodoImputacionesRepository.actualizarEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
-                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
-                    log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
+                    //Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
+                    //log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
                 }
                 log.info(LogConstants.LOG_INFO_ACT_REGISTROS, numeroRegistros);
             }

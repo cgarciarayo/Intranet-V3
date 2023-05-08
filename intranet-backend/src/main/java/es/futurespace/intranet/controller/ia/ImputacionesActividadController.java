@@ -563,7 +563,7 @@ public class ImputacionesActividadController {
      * método para recuperar las IAs pendientes de periodos anteriores
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESPENDIENTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, Map<String, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(
+    public ResponseEntity<Map<String, Map<String, Map<String, List<List<ValidacionIAsHorasDTO>>>>>> getAllIAsFromPastManager(
             String vistaOrigen) throws IntranetException {
         return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesPendientesValidar(vistaOrigen));
     }

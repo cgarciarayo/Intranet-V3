@@ -20,7 +20,7 @@ public class AcFichajesExternos {
     private Integer idFichajeExterno;
 
     @Column(name = "idUsuario", nullable = false, length = 4)
-    private Integer idUsuario;
+    private Integer idUsuario; //Revisar si necesita referencias a Usuario
 
     @OneToOne
     @JoinColumn(name = "tipoFichaje", nullable = false,
@@ -28,7 +28,7 @@ public class AcFichajesExternos {
     private AcTipoFichaje acTipoFichaje;
 
     @Column(name = "tarjeta", length = 45)
-    private String tarjeta;
+    private String tarjeta; //TODO: Not nullable en bbdd
 
     @OneToOne
     @JoinColumn(name = "idProcedencia", nullable = false,

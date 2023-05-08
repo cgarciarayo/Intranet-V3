@@ -1,58 +1,49 @@
 <template>
   <div>
-    <Calendar 
-        class="mt-3"
-        :key="calendarKey"
-        :data-source="dataSourceCalendar"
-        :language="$i18n.locale"
-        :min-date="limitDates ? new Date(new Date().getFullYear()-1,0,1) : null"
-        :max-date="limitDates ? new Date(new Date().getFullYear()+1,11,31) : null"
-        :year="selectedYear"
-        render-style="custom"
-        :custom-day-renderer="customDayRender"
-        :allow-overlap="allowOverlap"
-        @select-range="daysSelected"
-        @click-day="daysSelected"
-        @year-changed.self="changeCalendarYear"
-    >
-    </Calendar>
-    <v-row class="mx-3 d-flex flex-row justify-space-between col-12">
-      <v-col class="text-center" v-if="!isDark">
-        {{  $t('lWorkingScheduleSpecial') }}
-        <span style="background-color:#E6FBFE;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+    <v-row>
+      <v-col cols="12" md="10" sm="10">
+        <Calendar 
+            class="mt-3"
+            :key="calendarKey"
+            :data-source="dataSourceCalendar"
+            :language="$i18n.locale"
+            :min-date="limitDates ? new Date(new Date().getFullYear()-1,0,1) : null"
+            :max-date="limitDates ? new Date(new Date().getFullYear()+1,11,31) : null"
+            :year="selectedYear"
+            render-style="custom"
+            :custom-day-renderer="customDayRender"
+            :allow-overlap="allowOverlap"
+            @select-range="daysSelected"
+            @click-day="daysSelected"
+            @year-changed.self="changeCalendarYear"
+        >
+        </Calendar>
       </v-col>
-      <v-col class="text-center" v-else>
-        {{  $t('lWorkingScheduleSpecial') }}
-        <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lDayFuture') }}
-        <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lDayFestive') }}
-        <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-      </v-col>
-      <v-col class="text-center">
-        {{ $t('lExpiration') }}
-        <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
+      <v-col cols="12" md="2" sm="2">
+        <div class="leyenda">
+          <v-row v-if="!isDark" class="mb-6">
+            <span style="background-color: #E6FBFE; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            {{  $t('lWorkingScheduleSpecial') }}
+          </v-row>
+          <v-row v-else class="mb-6">
+            <span style="background-color: #123142; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            {{  $t('lWorkingScheduleSpecial') }}
+          </v-row>
+          <v-row class="mb-6">
+            <span style="background-color: #026FC1; border-radius: 3px;  padding-right:19px; margin-right:5px"></span>
+            {{ $t('lDayFuture') }}
+          </v-row>
+          <v-row class="mb-6">
+            <span style="background-color: #F5207C; border-radius: 3px; padding-right:19px; margin-right:5px"></span>
+            {{ $t('lDayFestive') }}
+          </v-row>
+          <v-row>
+            <span style="background-color: #909090; border-radius: 3px; padding-right:19px; margin-right:5px" ></span>
+            {{ $t('lExpiration') }}
+          </v-row>
+        </div>
       </v-col>
     </v-row>
-    <!-- <Calendar
-        v-else
-        class="mt-3"
-        :key="calendarKey"
-        :data-source="dataSourceCalendar"
-        :language="$i18n.locale"
-        :year="selectedYear"
-        render-style="custom"
-        :custom-day-renderer="customDayRender"
-        :allow-overlap="allowOverlap"
-        @select-range="daysSelected"
-        @click-day="daysSelected"
-        @year-changed.self="changeCalendarYear"
-    >
-    </Calendar> -->
   </div>
 </template>
 <script>
@@ -79,3 +70,39 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.leyenda{
+  margin-top: 220px;
+  margin-left: 20px;
+  font-size: 100%;
+}
+@media(max-width: 1700px){
+  .leyenda{
+    margin-top: 380px;
+    margin-left: 20px;
+    font-size: 90%;
+  }
+}
+@media(max-width: 1100px){
+  .leyenda{
+    margin-top: 380px;
+    margin-left: 20px;
+    font-size: 80%;
+  }
+}
+@media(max-width: 1030px){
+  .leyenda{
+    margin-top: 380px;
+    margin-left: 10px;
+    font-size: 70%;
+  }
+}
+@media(max-width: 940px){
+  .leyenda{
+    margin-top: 400px;
+    margin-left: 10px;
+    font-size: 60%;
+  }
+}
+</style>

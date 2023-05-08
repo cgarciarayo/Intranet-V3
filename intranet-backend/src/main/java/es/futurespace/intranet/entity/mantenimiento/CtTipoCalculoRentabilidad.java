@@ -19,7 +19,7 @@ public class CtTipoCalculoRentabilidad {
     private CtPuestos puesto;
 
     @Column(name = "descripcion", length = 45)
-    private String descripcion;
+    private String descripcion; //TODO: Not nullable en bbdd
 
     @Column(name = "prioridad")
     private Integer prioridad;

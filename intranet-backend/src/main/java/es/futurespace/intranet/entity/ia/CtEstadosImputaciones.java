@@ -15,5 +15,5 @@ public class CtEstadosImputaciones {
     private Integer idEstadoImputacion;
 
     @Column(name = "nombre")
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 }

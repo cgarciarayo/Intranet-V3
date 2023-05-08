@@ -803,13 +803,23 @@ export default {
       this.dataSourceCalendar = []
       this.fetchVacationCalendar()
     },
+    statusColorRenderer: function (status){
+      switch (status.estado){
+        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
+        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
+        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
+        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
+        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
+        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
+      }
+    },
   },
   watch: {
   proyectoSeleccionado(newIdProyectos) {
     if (newIdProyectos) {
       this.getWorkTeam();
     }
-    if(newIdProyectos == null || undefined){
+    if(newIdProyectos = null || undefined){
       this.empleadosTWAux = []
     }
   }
@@ -885,7 +895,15 @@ export default {
       this.getWorkTeam()
   },
   created (){
-    this.fetchVacationCalendar()
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.validacion = []
+        this.solapesList = []
+        this.proyectoSeleccionado = ''
+        this.empleadoTWSeleccionado = ''
+        this.fetchVacationCalendar()
+      })
+    
   }
 }
 </script>

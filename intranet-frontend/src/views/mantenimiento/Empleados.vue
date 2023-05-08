@@ -67,6 +67,9 @@ import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
 const originView = 'empleados'
+const numDiasMedioPorMes = 30.436875
+const numDiasMedioPorAnio = 365.2422
+const numDiasVacacionesMedioPorMes = 1.83333333
 
 export default {
   name: 'empleados',
@@ -259,8 +262,18 @@ export default {
     },
     calculaDiasVacaciones(){
       let today = new Date()
-      const mesesRestantes = 12 - (today.getMonth() + 1);
-      this.diasVacacionesCalculadas = Math.trunc(1.83333333 * mesesRestantes)
+      //Numero de días medio por año menos el dia del año
+      const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(today))
+      //Numero de vacaciones medio por mes * díasRestantes / Número de días medio por mes
+      this.diasVacacionesCalculadas = Math.trunc((numDiasVacacionesMedioPorMes * diasRestantes)/numDiasMedioPorMes)
+    },
+    /*Función que devuelve el día del año , por ejemplo en caso de que se le pase el 31 de Diciembre
+     en caso de que el año tenga 365 días, devolverá 365 */
+    getDayOfYear(date) {
+      const startOfYear = new Date(date.getFullYear(), 0, 1);
+      const diffInMilliseconds = date - startOfYear;
+      const diffInDays = diffInMilliseconds / (1000 * 60 * 60 * 24);
+      return Math.ceil(diffInDays);
     },
     editItem (item) {
       if(!this.nuevo){

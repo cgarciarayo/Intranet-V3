@@ -551,8 +551,8 @@ export default {
 
 
       if (isWeekend) {
-        //element.style.color = 'red'
-        element.style.backgroundColor = 'rgb(196, 196, 196, 0.1)'
+        element.style.backgroundColor = '#D6D6D6'
+        element.parentElement.className = 'day disabled'
       }
 
       if (workdayDaysBetweenToday > 10) {
@@ -792,6 +792,7 @@ export default {
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
       this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
+      
     },
     saveVacationRequests(idCiaEmpleado) {
 
@@ -858,12 +859,6 @@ export default {
     this.fetchVacationRequests(this.idCiaEmpleado)
     this.fetchUserVacationData(this.idCiaEmpleado)
     this.fetchVacationCalendar(this.idCiaEmpleado)
-    this.searchVacations()
-    this.getDatosFromCabecera()
-    this.searchVacations()
-    this.$watch(
-        this.$refs.componenteTabla.selectEstadoVacaciones = []
-    )
   },
 
   options() {

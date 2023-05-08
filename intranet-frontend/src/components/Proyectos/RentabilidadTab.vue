@@ -95,7 +95,6 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    :rules="[rules.validations.numeric()]"
                     @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
                     @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
                 >
@@ -111,13 +110,13 @@
 </template>
 <script>
 
-// import validations from "@/mixins/validations";
+
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
 import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
-import validations from "@/mixins/validations";
+
 
 export default {
   name: 'RentabilidadTab',
@@ -125,7 +124,7 @@ export default {
     LoadSpinner,
     dialogAvisos
   },
-  mixins: [numberHandlers, validations],
+  mixins: [numberHandlers],
   props: {
     proyecto: Object
   },
@@ -166,9 +165,6 @@ export default {
 
       tablaEjecuciones: 0,
 
-      rules:{
-        validations: validations
-      }
     }
   },
   computed: {

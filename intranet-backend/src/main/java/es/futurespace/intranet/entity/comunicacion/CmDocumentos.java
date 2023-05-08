@@ -32,7 +32,7 @@ public class CmDocumentos {
     private java.sql.Date fechaPublicacion;
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
     private Integer idCiaUsuarioAlta;

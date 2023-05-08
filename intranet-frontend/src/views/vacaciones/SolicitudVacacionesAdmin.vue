@@ -30,7 +30,7 @@
     </componente-cabecera>
 
     <!-- Card cabecera de solicitud de vacaciones -->
-    <cabecera-solicitud-vacaciones class="mt-n5" v-if="selectedEmpleados"
+    <cabecera-solicitud-vacaciones class="mt-5" v-if="selectedEmpleados"
                                    :info-vacaciones="infoHolidays ? infoHolidays: ''"
                                    :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
                                    :fecha-caducidad="this.fechaCaducidad"
@@ -733,7 +733,8 @@ export default {
 
 
       if (isWeekend) {
-        element.style.backgroundColor = 'rgb(196, 196, 196, 0.1)'
+        element.style.backgroundColor = '#D6D6D6'
+        element.parentElement.className = 'day disabled'
       }
 
       if (workdayDaysBetweenToday > 10) {

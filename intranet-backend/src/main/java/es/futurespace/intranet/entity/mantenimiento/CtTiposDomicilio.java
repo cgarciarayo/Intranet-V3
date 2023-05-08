@@ -17,5 +17,5 @@ public class CtTiposDomicilio {
 
     @Type(type = "string")
     @Column(name = "descripcion", length = 20, nullable = false)
-    private String descripcion;
+    private String descripcion; //TODO: Not nullable en bbdd
 }

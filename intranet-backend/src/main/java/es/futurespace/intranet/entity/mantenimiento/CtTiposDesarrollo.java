@@ -19,15 +19,15 @@ public class CtTiposDesarrollo {
 
     @Column(name = "nombre", length = 50, nullable = false)
     @Type(type = "string")
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 
     @Column(name = "fechaAlta")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta;
+    private Date fechaAlta;//TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     @Type(type = "integer")
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta;//TODO: Not nullable en bbdd
 
     @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)
