@@ -216,7 +216,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, Arrays.asList(0));
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, Arrays.asList(0));
                 break;
             case Constants.VALIDADOR_VIEW:
                 //Empleados de los que se es
@@ -227,7 +227,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
                 break;
             case Constants.RT_VIEW:
                 //Empleados de los que se es RT
@@ -238,7 +238,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
-                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesYModificadas(idPeriodosImputaciones, idProyectos);
+                idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
                 break;
         }
 

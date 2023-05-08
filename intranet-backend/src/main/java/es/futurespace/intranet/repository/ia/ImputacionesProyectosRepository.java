@@ -349,7 +349,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
             "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (1,2,5)")
-    List<Integer> getImputacionProyectosByIdProyectosPendientesYModificadas(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
+    List<Integer> getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
                                                                     @Param("idProyectos") List<Integer> idProyectos);
 
 
