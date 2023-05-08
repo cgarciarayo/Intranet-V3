@@ -47,7 +47,10 @@ WORKDIR /app
 # adding logs folder
 RUN mkdir logs
 COPY --from=build intranet-backend/target/intranetv3.war .
+#TODO intentar copiar los ficheros properties con una unica expresion
 COPY --from=build intranet-backend/src/main/resources/config/application-dev.properties .
+COPY --from=build intranet-backend/src/main/resources/config/application-pre.properties .
+#COPY --from=build intranet-backend/src/main/resources/config/application-pro.properties .
 EXPOSE 8080
 # Change to non-root privilege
 RUN chown -R ${group}:${user} .
@@ -56,4 +59,6 @@ USER future
 ENTRYPOINT ["java","-jar","intranetv3.war", "-Dname=intranetv3", "--spring.profiles.active=${SPRING_PROFILE}", "--host=0.0.0.0"]
 
 # docker build -o out --target export .
-# docker build --build-arg ARG_GIT_COMMIT=${GIT_COMMIT_ID} --build-arg ARG_GIT_BRANCH=${SRC_BRANCH} --build-arg ARG_NEXUS_USERNAME --build-arg ARG_NEXUS_PWD .
+# docker build -t intranet-v3 .
+# docker build --build-arg ARG_GIT_COMMIT=local-no-comit --build-arg ARG_GIT_BRANCH=local-dev --build-arg ARG_NEXUS_USERNAME=usuario --build-arg ARG_NEXUS_PWD=contraselña -t intranet-v3 .
+#docker-compose --env-file ./dev/.env -p intranetv3 up -d
