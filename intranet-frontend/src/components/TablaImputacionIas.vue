@@ -260,18 +260,12 @@
                   }}
                 </v-subheader>
                 <v-text-field
-                placeholder="0"
-                      @input="sumaFila(item);checkActivityNotNull()"
-                      @focus="item.sumaFila = item.sumaFila > 0 ? item.sumaFila : ''"
-                      @keypress="onlyForCurrency($event, item.sumaFila)"
-                      @blur="valueOr0(item)"
                       v-model="item.sumaFila"
-                      :class="item.dClass" background-color="transparent"
-                      min="0" dense solo flat
-                      value="0">
+                      class="font-weight-bold" 
+                     readonly dense solo flat background-color="transparent"
+                      >
                   </v-text-field>
               </td>
-
 
             </template>
 
@@ -954,7 +948,6 @@ export default {
     },
 
     valueOr0(item) {
-
       item.L.hora = item.L.hora || 0
       if (parseFloat(item.L.hora) > 24) item.L.hora = 24
       else if (item.L.hora === "." || item.L.hora === ",") item.L.hora = 0
