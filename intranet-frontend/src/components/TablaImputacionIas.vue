@@ -262,7 +262,7 @@
                 <v-text-field
                       v-model="item.sumaFila"
                       class="font-weight-bold" 
-                     readonly dense solo flat background-color="transparent"
+                      readonly dense solo flat background-color="transparent"
                       >
                   </v-text-field>
               </td>
