@@ -328,6 +328,7 @@ export default {
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.isResponsible = 0
+                  this.getRoles()
                 })
                 .catch((error) => {
                   this.isResponsible = 0
