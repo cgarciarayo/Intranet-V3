@@ -1954,17 +1954,22 @@ export default {
           })
     },
     selectRT() {
+      
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+          
       if (indexRT !== -1) {
         this.proyectoDTO.validadores.splice(indexRT, 1)
       }
       if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
+        
         indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+            
         if (indexRT !== -1) {
           this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
         }
+
       }
       this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
       if (this.proyectoDTO.empleadosEquipo === null) {
@@ -1978,6 +1983,7 @@ export default {
         let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT === -1) {
+          
           for (const empleado of this.responsablesTecnicos) {
             if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
               let empleadoEncontrado = {
@@ -1991,12 +1997,16 @@ export default {
                 fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
                 fechaFin: null
               }
+              
               this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+              
               this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+              console.log(this.workTeamSelected);
             }
           }
         }
       }
+     
       this.getAllValidators()
     },
     /*RESPONSABLES*/
@@ -2033,8 +2043,10 @@ export default {
     },
     saveEquipo(equipo) {
       this.workTeamSelected = equipo
+      
     },
     saveWorkTeam() {
+      
       if (this.$refs.formWorkTeam.validate()) {
         for (const empleado of this.workTeamSelected) {
           let emAux = empleado
@@ -2055,6 +2067,7 @@ export default {
       }
     },
     saveEditEmpleadoEquipo() {
+      
       if (this.$refs.formEmpleadoEquipo.validate()) {
         let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
             empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
@@ -2077,6 +2090,7 @@ export default {
       this.closeSaveEquipoTrabajo()
     },
     editEmployeeWorkTeam(item) {
+      console.log(item);
       this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
@@ -2085,7 +2099,14 @@ export default {
       this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
-      this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true)
+      //proyecto.idCiaRT
+      //
+    
+      
+      if(this.proyectoDTO.proyecto.idCiaRT===item.idCiaEmpleado){
+        this.gestionAvisos('warning', this.$t('tWarning'),this.$t("lWarningDeletePL"))
+      }else{
+        this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -2095,6 +2116,9 @@ export default {
               this.resetEditedItem()
             }
           })
+
+      }
+      
     },
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
@@ -2508,6 +2532,7 @@ export default {
       }
     },
     save() {
+     
 
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
