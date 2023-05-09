@@ -282,7 +282,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
 
     //Obtiene una lista de empleados por su idCiaManager
-    @Query(value = "Select e.idCiaEmpleado from EmEmpleados e where e.idCiaManager = :idCiaManager")
+    @Query(value = "Select e.idCiaEmpleado from EmEmpleados e where e.idCiaManager = :idCiaManager AND e.fechaBajaCia IS NULL")
     List<Integer> getEmployeeIdCiaByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
     /* Obtiene un empleado (capado*) a través de su id Cia
