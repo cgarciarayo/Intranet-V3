@@ -878,9 +878,6 @@
       </v-row>
     </p>
             </v-tab-item>
-            <v-row>
-        
-      </v-row>
             <!--          Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
