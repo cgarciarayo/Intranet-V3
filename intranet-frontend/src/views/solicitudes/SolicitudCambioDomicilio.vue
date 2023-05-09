@@ -68,6 +68,7 @@
               class="rounded-lg"
               :centered="true"
               center-active
+              
       >
         <v-tab @click="showDomHabitual">
           {{ $t("tCurrentAddress") }}
