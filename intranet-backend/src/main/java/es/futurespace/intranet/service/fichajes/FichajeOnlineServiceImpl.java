@@ -221,6 +221,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp() {
+        log.info(LogConstants.LOG_ERROR_UNRECOGNIZED);
         return acFichajesRepository.obtenerFechaActualServidor();
     }
 

@@ -350,7 +350,7 @@ public class FichajesCron {
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) throws MessagingException {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
-        Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
+        Date currentTimestamp = new Date();
         Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerUltimoMantenimientoFichaje().get(0).getFechaRegistro();
         ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastFichajeDateTime;

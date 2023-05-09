@@ -430,6 +430,7 @@ getFormatTimeElapsedConnection() {
      * Realiza la conexión
      */
     saveFichajeConexion(){
+      console.log("Error: hora+1")
       this.conectado=true
       this.overlay=true
       this.disabledConnect=true
