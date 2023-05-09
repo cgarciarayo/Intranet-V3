@@ -21,7 +21,7 @@ public class CtCompromisos {
     private String nombre;
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;

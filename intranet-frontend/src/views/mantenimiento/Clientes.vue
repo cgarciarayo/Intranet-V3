@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
                          :flag-search-with-pagination="true"

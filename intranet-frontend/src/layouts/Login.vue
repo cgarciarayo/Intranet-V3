@@ -93,11 +93,11 @@
 </template>
 
 <script>
-  import { mapGetters } from 'vuex'
-  import { AUTH_REQUEST, AUTH_LOGOUT, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
-  import validations from '@/mixins/validations'
+import {mapGetters} from 'vuex'
+import {AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR} from '@/store/actions/auth'
+import validations from '@/mixins/validations'
 
-  export default {
+export default {
     data () {
       return {
         // indicates where the session was expired
@@ -168,10 +168,8 @@
     const subcadena = cadena.split('?redirect=')[1];
 
     // Decodificar la URL y reemplazar %2F con /
-    const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
-
-    // Devolver la ruta resultante
-    return ruta;
+      // Devolver la ruta resultante
+    return decodeURIComponent(subcadena).replace(/%2F/g, '/');
   },
 
     created () {

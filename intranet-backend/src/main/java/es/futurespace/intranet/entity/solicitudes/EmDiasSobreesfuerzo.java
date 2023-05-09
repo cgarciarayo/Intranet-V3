@@ -48,7 +48,7 @@ public class EmDiasSobreesfuerzo implements Serializable {
     private Timestamp fechaAlta;
 
     @Column(name = "fechaModi", nullable = false)
-    private Timestamp fechaModi;
+    private Timestamp fechaModi; //TODO: No es not nullable en bbdd
 
     @Column(name = "idCiaUsuarioModi", nullable = false)
     private Integer idCiaUsuarioModi;

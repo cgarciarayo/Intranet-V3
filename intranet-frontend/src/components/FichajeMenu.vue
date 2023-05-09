@@ -21,6 +21,7 @@
             <v-switch color="green" input-value="false" inset dense class="pa-0" v-model="conectado" disabled>
             </v-switch>
           </v-list-item> -->
+
           <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
@@ -133,6 +134,8 @@ export default {
       disabledDisconnect: false,
       disabledPause: false,
       currentDateTime:'',
+      conexion: '',
+      pausa: '',
       conectado: false,
       horaConexion:'',
       tiempoConexionString:'',
@@ -171,6 +174,7 @@ export default {
       this.polling = setInterval(()=>{
           this.getFormatTimeElapsedConnection()
           this.getFormatTimeElapsedPause()
+          this.conexion += 1000
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
       },1000)
     },
@@ -212,6 +216,29 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    getTiempoConexion(){
+      fichajesOnlineService.getConnectionTimestamp()
+      .then((response) => {
+        if(response.data !== ''){
+          this.conexion = response.data
+          this.pausa = response.data
+        }else{
+          fichajesOnlineService.lastConnection()
+            .then((response) => {
+              if(response.data !== ''){
+                this.horaConexionString = response.data
+              }else{
+                this.horaConexionString = 'No hay registros'
+              }
+            })
+            this.saveFichajeDesconexion()
+        }
+      })
+      .catch((error) => 
+        this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+      )
     },
     /**
      * Obtiene la fecha del último fichaje
@@ -299,7 +326,7 @@ getFormatTimeElapsedConnection() {
   tiempoAux.setHours(0);
   tiempoAux.setMinutes(0);
   tiempoAux.setSeconds(0);
-  tiempoAux.setMilliseconds(diffDateTime);
+  tiempoAux.setMilliseconds(this.conexion);
 
   tiempoAux2.setTime(0);
   tiempoAux2.setHours(0);
@@ -312,34 +339,45 @@ getFormatTimeElapsedConnection() {
   tiempoAuxPausa.setHours(0);
   tiempoAuxPausa.setMinutes(0);
   tiempoAuxPausa.setSeconds(0);
-  tiempoAuxPausa.setMilliseconds(diffDateTimePausa);
+  tiempoAuxPausa.setMilliseconds(this.pausa);
 
   let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24));
   daysElapsed = parseInt(daysElapsed);
 
-
-  if (daysElapsed >= 1) {
-    this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
-      tiempoAux.getSeconds() + "s";
-    this.horaConexionString = this.setSeparatorToDatePickerDays(
-        this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
-      this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-  } else {
-
-     if (this.estadoFichaje === 1) {
-       this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
+  if (!isNaN(this.horaConexion)) {
+    if (daysElapsed >= 1) {
+      this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+        tiempoAux.getSeconds() + "s";
+      if(this.horaConexion){
+        this.horaConexionString = this.setSeparatorToDatePickerDays(
+          this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
+          this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else{
+        this.horaConexionString = this.horaConexion
+      }
+    }else {
+      if (this.estadoFichaje === 1) {
+        this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
         tiempoAuxPausa.getSeconds() + "s";
-      this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-    }
-    else {
-      this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
-      tiempoAux.getSeconds() + "s";
-      /*
-      this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
-        (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
-        */
-  this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-
+        if(this.horaConexion){
+          this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        }else{
+          this.horaConexionString = this.horaConexion
+        }
+      }
+      else {
+        this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
+        tiempoAux.getSeconds() + "s";
+        /*
+        this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
+          (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
+          */
+        if(this.horaConexion){
+          this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        }else{
+          this.horaConexionString = this.horaConexion
+        }
+      }
     }
   }
 },
@@ -392,6 +430,7 @@ getFormatTimeElapsedConnection() {
      * Realiza la conexión
      */
     saveFichajeConexion(){
+      console.log("Error: hora+1")
       this.conectado=true
       this.overlay=true
       this.disabledConnect=true
@@ -457,6 +496,7 @@ getFormatTimeElapsedConnection() {
     },
 
     refresh(){
+      this.getTiempoConexion()
       this.getEstadoFichaje()
       this.getHoraFichaje()
       this.getHoraPausa()
@@ -471,6 +511,7 @@ getFormatTimeElapsedConnection() {
     this.getHoraFichaje()
     this.getHoraPausa()
     this.getDatabaseCurrentTimestamp()
+    this.getTiempoConexion()
   },
   beforeDestroy() {
     clearInterval(this.polling)

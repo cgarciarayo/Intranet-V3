@@ -21,6 +21,8 @@ public interface FichajeOnlineService {
 
     Date getDatabaseCurrentTimestamp();
 
+    Long getConnectionTimestamp(Integer idCiaEmpleado);
+
     List<Date> getTimesPause(Integer id) throws IntranetException;
 
     /*CONSULTAS*/

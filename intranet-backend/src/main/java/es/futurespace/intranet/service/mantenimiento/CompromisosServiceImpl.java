@@ -84,13 +84,10 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             validateNombre(compromiso.getNombre(), userLoggedIn);
 
-            CtCompromisos ctCompromisos = null;
             log.debug(LogConstants.LOG_COMPROMISOS_SEARCH, userLoggedIn, compromiso.getNombre());
-            ctCompromisos = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
-
+            CtCompromisos ctCompromisos = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
             if (ctCompromisos != null) {
-
                 if (ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null) {
                     log.debug(LogConstants.LOG_INFO_CREATE_COMP);
                     ctCompromisos.setFechaBaja(null);
@@ -100,15 +97,12 @@ public class CompromisosServiceImpl implements CompromisosService {
                     throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
                 }
                 ctCompromisos.setIdCiaUsuarioAlta(idCiaEmpleado);
-                compromisoRepository.save(ctCompromisos);
+                compromiso = compromisoRepository.save(ctCompromisos);
             } else {
                 compromiso.setIdCiaUsuarioAlta(idCiaEmpleado);
                 compromiso.setFechaAlta(new Date(System.currentTimeMillis()));
-                compromisoRepository.save(compromiso);
+                compromiso = compromisoRepository.save(compromiso);
             }
-
-            compromiso = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
-
 
             log.debug(LogConstants.LOG_CT_COMPROMISOS, userLoggedIn, compromiso);
             return compromiso;
@@ -129,7 +123,6 @@ public class CompromisosServiceImpl implements CompromisosService {
     @Override
     public CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
         try {
-
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
             log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
@@ -138,8 +131,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
 
             //Comprobar que el nuevo nombre no existiese anteriormente
-            CtCompromisos existeConOtroNombre = null;
-            existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
+            CtCompromisos existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
             if (existeConOtroNombre != null) {
                 log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST, userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
@@ -191,7 +183,7 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             compromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             compromiso.setFechaBaja(new Date(System.currentTimeMillis()));
-            compromisoRepository.save(compromiso);
+            compromiso = compromisoRepository.save(compromiso);
 
             log.debug(LogConstants.LOG_CTCOMPROMISOS_BAJA, userLoggedIn, idCompromiso, compromiso.getIdCiaUsuarioBaja(), compromiso.getFechaBaja());
             return compromiso;

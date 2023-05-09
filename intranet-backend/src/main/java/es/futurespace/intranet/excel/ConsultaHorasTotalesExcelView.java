@@ -23,7 +23,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
         String[] cTotal = {LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("hFullName"), LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate"), LANGUAGE_FILE.getString("lTotalHours")};
-        String[] cDia = {LANGUAGE_FILE.getString("lDay"), LANGUAGE_FILE.getString("lState"), LANGUAGE_FILE.getString("lConnectionTime") };
+        String[] cDia = {LANGUAGE_FILE.getString("lDay"), LANGUAGE_FILE.getString("lConnectionTime"),LANGUAGE_FILE.getString("lState"), };
 
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
@@ -100,8 +100,8 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                     row = sheet.createRow(iRow);
                     iRow++;
                     row.createCell(0).setCellValue(formatter.format(horasDia.getFechaJornada()));
-                    row.createCell(1).setCellValue(horasDia.getEstado());
-                    row.createCell(2).setCellValue(calculateHyM(horasDia.getTiempoTotal()));
+                    row.createCell(1).setCellValue(calculateHyM(horasDia.getTiempoTotal()));
+                    row.createCell(2).setCellValue(horasDia.getEstado());
                 }
             }
         }

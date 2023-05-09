@@ -22,14 +22,14 @@ public class AcUsuariosExternos {
     private String tarjeta;
 
     @Column(name = "tipo", length = 45, nullable = false)
-    private String tipo;
+    private String tipo; //TODO: Nullable en bbdd
 
     @Column(name = "procedencia", length = 15, nullable = false)
-    private String procedencia;
+    private String procedencia; //TODO: Nullable en bbdd
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;

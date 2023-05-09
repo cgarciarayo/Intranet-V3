@@ -62,6 +62,15 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
     List<AcFichajes> obtenerFichajeHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje = 0 ORDER BY at.idFichaje ASC")
+    List<AcFichajes> obtenerPrimerFichajeConexionHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
+    List<AcFichajes> obtenerUltimoFichajeDesconexionHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= :horaFichaje AND at.idCiaEmpleado = :idCiaEmpleado")
+    List<AcFichajes> cogerFichajesAPartirHoraFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("horaFichaje") Date horaFichaje);
+
     /**
      * Query para obtener la hora y fecha actual del servidor de la base de datos
      *

@@ -194,6 +194,8 @@ public final class Constants {
     public static final String ESTADO_FICHAJE = "Conexion";
     public static final String ESTADO_FICHAJE2 = "Desconexion";
     public static final String ESTADO_FICHAJE3 = "Pausa";
+    public static final String ESTADO_FICHAJE4 = "Desconexión Forzosa";
+
 
     public static final String ESTADO_FECHA = "fechaInicio";
     public static final String ESTADO_FECHA2 = "fechaFin";

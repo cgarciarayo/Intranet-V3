@@ -18,19 +18,19 @@ public class CtUnidadesEjecucion {
 
     @Type(type = "string")
     @Column(name = "nombre", length = 60, nullable = false)
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaDirector", length = 11, nullable = false)
-    private Integer idCiaDirector;
+    private Integer idCiaDirector; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaPM", length = 11)
     private Integer idCiaPM;
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta;//TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta;//TODO: Not nullable en bbdd
 
     @Column(name = "fechaModi")
     private Date fechaModi;

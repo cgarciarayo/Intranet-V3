@@ -141,12 +141,10 @@ public class OfertasServiceImpl implements OfertasService {
                 proyecto.setCliente(cliente);
                 oferta.setProyecto(proyecto);
 
-
                 String urlOferta = parseUrl(oferta);
                 if (!urlOferta.equals("")) {
                     oferta.setUrl(urlOferta);
                 }
-                //oferta.setUrl(ROOTDIRECTORY + urlOferta);
                 urlOfertaNew = oferta.getUrl();
                 try {
                     PrOfertas nuevaOferta = new PrOfertas();
@@ -184,14 +182,6 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
         try {
-
-            //String ROOTDIRECTORY = "C:"; // Descomentar subida a pre/dev
-            /*boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
-
-            if (env.getActiveProfiles()[0].equals("pre") && origin) {
-                ROOTDIRECTORY = "C:";
-            }*/
-
             log.debug(LogConstants.LOG_EDITAR_OFERTA, oferta.getIdOferta(), userLoggedIn);
 
             if (oferta != null) {
@@ -237,23 +227,6 @@ public class OfertasServiceImpl implements OfertasService {
         }
     }
 
-    /**
-     * Da de baja la oferta de bbdd
-     *
-     * @param idOferta - lista con los ids de oferta
-     * @return devuelve el id de la oferta
-     * @throws Exception
-     */
-    /*@Override
-    public void bajaOferta(int idOferta, String userLoggedIn) throws IntranetException {
-        log.info(LogConstants.LOG_RESET_USUOFERTA, userLoggedIn, idOferta);
-        try {
-            ofertasRepository.deleteOffer(idOferta, new Date(System.currentTimeMillis()));
-        } catch (NullPointerException e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
-        }
-    }*/
     @Override
     public Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception {
         List<PrOfertas> ofertaList = new ArrayList<>();
@@ -330,20 +303,12 @@ public class OfertasServiceImpl implements OfertasService {
         String projectDescription = oferta.getProyecto().getNombre();
         String fileName = oferta.getUrl();
         char firstCharRoot = nombreCliente.charAt(0);
-        /*if (projectDescription.contains("/")) {
-            Integer index = projectDescription.indexOf('/');
-            String projectDescriptionCut = projectDescription.substring(0, index);
-            return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
-        }*/
         // Se obtiene el nombre del documento
         if (!oferta.getUrl().contains(OFERTAS)) {
             return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA2 + BARRA + fileName;
         }
         return "";
-        /*return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
     }
 
     /**

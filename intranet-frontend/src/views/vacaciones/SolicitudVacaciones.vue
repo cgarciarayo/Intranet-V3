@@ -792,6 +792,7 @@ export default {
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
       this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
+      
     },
     saveVacationRequests(idCiaEmpleado) {
 
@@ -858,12 +859,6 @@ export default {
     this.fetchVacationRequests(this.idCiaEmpleado)
     this.fetchUserVacationData(this.idCiaEmpleado)
     this.fetchVacationCalendar(this.idCiaEmpleado)
-    this.searchVacations()
-    this.getDatosFromCabecera()
-    this.searchVacations()
-    this.$watch(
-        this.$refs.componenteTabla.selectEstadoVacaciones = []
-    )
   },
 
   options() {

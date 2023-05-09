@@ -75,7 +75,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
         PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
         // insertamos última fecha de modificación y el usuario que la está realizando
-        unidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos
         return unidadEjecucionRepository.save(oldUnidadEjecucion);
     }
@@ -220,8 +220,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 u.setEmpleadoPM(this.findEmpleadoPM(u));
             }
         }
-
-
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
 }

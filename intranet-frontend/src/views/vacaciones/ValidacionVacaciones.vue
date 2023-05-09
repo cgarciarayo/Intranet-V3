@@ -78,7 +78,7 @@
                 :label="$t('lEmployee')"
                 persistent-hint
                 return-object
-                clearable="true"
+                :clearable="true"
                 :disabled="!proyectoSeleccionado"
                 @click:clear="clearDaysEmpleadoTW"
                 @change="showDaysEmployeeTW"

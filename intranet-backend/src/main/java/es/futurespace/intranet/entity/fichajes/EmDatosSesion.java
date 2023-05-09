@@ -29,7 +29,7 @@ public class EmDatosSesion {
     private Date anteriorInicioSesion;
 
     @Column(name = "fechaFinSesion")
-    private Date fechaFinSesion;
+    private Date fechaFinSesion; //TODO: No existe en bbdd
 
     @Column(name = "habilitada")
     private Integer habilitada;
@@ -38,5 +38,5 @@ public class EmDatosSesion {
     private Integer iniciosSesionFallidos;
 
     @Column(name = "fechaDesbloqueo")
-    private Date fechaDesbloqueo;
+    private Date fechaDesbloqueo; //TODO: Not nullable en bbdd
 }

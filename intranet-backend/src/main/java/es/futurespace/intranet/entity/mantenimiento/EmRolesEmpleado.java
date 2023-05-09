@@ -19,13 +19,13 @@ public class EmRolesEmpleado {
     private Integer idCiaEmpleado;
 
     @Column(name = "idRol")
-    private Integer idRol;
+    private Integer idRol; //TODO: Not nullable en bbdd
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
 
     @ManyToOne
     @JoinColumn(name = "idRol", nullable = false,

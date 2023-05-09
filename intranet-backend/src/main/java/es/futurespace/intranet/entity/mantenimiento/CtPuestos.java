@@ -20,13 +20,13 @@ public class CtPuestos implements Serializable {
     private String nombre;
 
     @Column(name = "conRentabilidad")
-    private Boolean conRentabilidad;
+    private Boolean conRentabilidad; //TODO: Not nullable en bbdd
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private Date fechaAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "fechaModi")
     private Date fechaModi;

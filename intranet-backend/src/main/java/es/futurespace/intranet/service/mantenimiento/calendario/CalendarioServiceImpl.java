@@ -285,7 +285,6 @@ public class CalendarioServiceImpl implements CalendarioService {
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                         Constants.NOMBRE_JORNADA_NORMAL);
-//                tipoJornadaAux = calendarioOld != null ? calendarioOld.getTipoJornada() : null;
 
                 calendarioAux.setTipoJornada(tipoJornadaAux);
                 calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
@@ -303,8 +302,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                 calendarioAux.setIdTipoJornada(tipoJornadaAux != null ? tipoJornadaAux.getIdTipoJornada() : null);
                 calendarioAux.setTipoDia(tipoDiaAux);
                 calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia() : null);
-            }
-            else{
+            } else{
                 if(calendariosVacacionesOld.getFechaCaducidad() == null){
                     calendariosVacacionesOld.setFechaCaducidad(calendarioItem.getFechaCalendario());
                 }
@@ -319,7 +317,6 @@ public class CalendarioServiceImpl implements CalendarioService {
             if(tipoJornada != null){
                 calendarioAux.setIdTipoJornada(tipoJornada.getIdTipoJornada());
             }
-
 
             if(!calendariosVacacionesOld.getFechaCaducidad().equals(calendarioItem.getFechaCalendario())) {
                 // Guardamos el objeto de calendario si NO existe en BD
@@ -336,8 +333,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                             calendarioAux.getIdTipoJornada(),
                             calendarioAux.getIdCiaUsuarioModi());
                 }
-            }
-            else{
+            } else{
                 calendarioVacacionesRepository.saveAndFlush(calendariosVacacionesOld);
             }
             resultList.add(calendarioAux);
@@ -357,7 +353,6 @@ public class CalendarioServiceImpl implements CalendarioService {
     @Override
     public List<CaCalendarios> deleteCalendar(List<CaCalendarios> calendariosList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try {
             List<CaCalendarios> resultList = new ArrayList<>();
@@ -366,15 +361,6 @@ public class CalendarioServiceImpl implements CalendarioService {
             CaTiposJornadas tipoJornadaAux;
 
             for (CaCalendarios calendarioItem : calendariosList) {
-                //validateCalendarItem(calendarioItem, userLoggedIn);
-
-                /*
-                calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
-                        calendarioItem.getTipoJornada().getIdOficina(),
-                        calendarioItem.getFechaCalendario());
-
-                 */
-
                 CaTiposJornadas tipoJornada = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                   calendarioItem.getTipoJornada().getIdOficina(),
                   calendarioItem.getTipoJornada().getPeriodoAplicacion(),
@@ -403,7 +389,6 @@ public class CalendarioServiceImpl implements CalendarioService {
 
                 // Solo se borran eventos de objetos calendario que esten guardados
                 if (calendarioOld != null) {
-                    //validateCalendarItem(calendarioItem, userLoggedIn);
                     log.info(LogConstants.LOG_DELETE_CALENDAR, userLoggedIn, calendarioItem);
 
                     if(calendarioItem.getFechaCalendario().equals(datosVacacionesOld.getFechaCaducidad())){
@@ -418,9 +403,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                         calendarioOld.setTipoJornada(tipoJornadaAux);
                         calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                         calendarioOld.setTipoJornada(tipoJornadaAux);
-                    }
-                    else {
-
+                    } else {
                         if (calendarioItem.getIdTipoDia() != null) {
                             calendarioRepository.deleteByDateAndIdTipoDia(calendarioOld.getFechaCalendario(),
                                     calendarioOld.getIdTipoDia());
@@ -430,8 +413,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                         }
                     }
                     resultList.add(calendarioOld);
-                }
-                else if(datosVacacionesOld.getFechaCaducidad().equals(calendarioItem.getFechaCalendario())){
+                } else if(datosVacacionesOld.getFechaCaducidad().equals(calendarioItem.getFechaCalendario())){
                     datosVacacionesOld.setFechaCaducidad(null);
                     calendarioOld=new CaCalendarios();
                     calendarioVacacionesRepository.updateExpirationDateByYear(calendarioItem.getTipoJornada().getPeriodoAplicacion(), null);
@@ -445,9 +427,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                     calendarioOld.setTipoJornada(tipoJornadaAux);
                     resultList.add(calendarioOld);
-
                 }
-
             }
             return resultList;
         } catch (Exception e) {
@@ -455,40 +435,6 @@ public class CalendarioServiceImpl implements CalendarioService {
             throw e;
         }
     }
-
-
-
-//    @Override
-//    public void deleteFechaCaducidad(List<CaCalendarios> calendariosList) throws IntranetException {
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-//
-//        try {
-//            List<CaCalendarios> resultList = new ArrayList<>();
-//            CaTiposJornadas tipoJornadaAux;
-//
-//            for (CaCalendarios calendarioItem : calendariosList) {
-//
-//                CaCalendariosVacaciones calendarioOld = calendarioVacacionesRepository.getCalendariosVacacionesPorAnio(calendarioItem.getTipoJornada().getPeriodoAplicacion());
-//
-//                // Solo se borran eventos de objetos calendario que esten guardados
-//                if (calendarioOld != null) {
-//                    if(calendarioItem.getFechaCalendario() == calendarioOld.getFechaCaducidad()){
-//                        calendarioOld.setFechaCaducidad(null);
-//                        calendarioVacacionesRepository.updateExpirationDateByYear(calendarioItem.getTipoJornada().getPeriodoAplicacion(), null);
-//                    }
-//                }
-////                else if(datosVacacionesOld.getFechaCaducidad() == calendarioItem.getFechaCalendario()){
-////                    datosVacacionesOld.setFechaCaducidad(null);
-////                    calendarioVacacionesRepository.updateExpirationDateByYear(calendarioItem.getTipoJornada().getPeriodoAplicacion(), null);
-////                }
-//
-//            }
-//        } catch (Exception e) {
-//            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-//            throw e;
-//        }
-//    }
 
     /**
      * Devuelve la fecha de caducidad para los dias de vacaciones que se encuentra activa para el año en curso
@@ -662,8 +608,6 @@ public class CalendarioServiceImpl implements CalendarioService {
         validateDates(fechaInicio, fechaFin, userLoggedIn);
 
         int diasVacaciones = 0;
-
-
         try {
             Integer workingDays = calendarioRepository.findWorkingDaysBetweenDates(fechaInicio, fechaFin);
 
@@ -675,7 +619,6 @@ public class CalendarioServiceImpl implements CalendarioService {
                 int diasPeriodo = (int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) + 1;
 
                 diasVacaciones += diasPeriodo;
-
             }
 
             log.info(LogConstants.LOG_FESTIVE_DAY, userLoggedIn, workingDays, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
@@ -687,63 +630,6 @@ public class CalendarioServiceImpl implements CalendarioService {
     }
 
     //////////////////////////////////////////// MÉTODOS PRIVADOS //////////////////////////////////////////////////////
-
-    /**
-     * Comprueba los campos de un objeto CaCalendarios. El objeto es valido si:
-     * Si NO tiene tipo de dia:
-     * - El tipo de jornada debe estar guardado en BD
-     * Si tiene tipo de dia:
-     * - El tipo de dia debe estar guardado en BD
-     *
-     * @param calendarioItem objeto CaCalendario a validar
-     * @param userLoggedIn   usuario que llama al método
-     * @throws IntranetException INVALID_CALENDAR_ITEM
-     */
-    private void validateCalendarItem(CaCalendarios calendarioItem, String userLoggedIn) throws IntranetException {
-
-        // Comprobamos los campos no nulos
-        if (calendarioItem == null || calendarioItem.getTipoJornada() == null
-                || calendarioItem.getTipoJornada().getIdOficina() == null || calendarioItem.getFechaCalendario() == null) {
-            log.error(LogConstants.LOG_CALENDAR_NULL, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
-        }
-
-        // Comprobamos que la jornada asociada al objeto calendario existe
-        CaTiposJornadas jornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
-                calendarioItem.getTipoJornada().getIdOficina(),
-                calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                calendarioItem.getTipoJornada().getNombre());
-
-        if (jornadaAux == null) {
-            CtTiposDia ctTipoDia;
-            if (calendarioItem.getIdTipoDia().intValue() == 1) {
-                ctTipoDia = tiposDiaRepository.findByNombre(Constants.NOMBRE_DIA_FUTURE);
-                calendarioItem.setTipoDia(ctTipoDia);
-            } else if (calendarioItem.getIdTipoDia().intValue() == 2) {
-                ctTipoDia = tiposDiaRepository.findByNombre(Constants.NOMBRE_DIA_FESTIVO);
-                calendarioItem.setTipoDia(ctTipoDia);
-            }
-        }
-
-        if (calendarioItem.getTipoDia() == null && jornadaAux == null) {
-            log.error(LogConstants.LOG_WORKDAY_NOT_EXIST, userLoggedIn,
-                    calendarioItem.getTipoJornada(),
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
-        }
-
-        // Si el objeto tiene un tipo de dia asociado, comprobamos que este exista
-        if (calendarioItem.getTipoDia() != null) {
-            CtTiposDia tipoDiaAux = tiposDiaRepository.findByNombre(calendarioItem.getTipoDia().getNombre());
-            if (tipoDiaAux == null) {
-                log.error(LogConstants.LOG_DAY_NOT_EXIST, userLoggedIn,
-                        calendarioItem.getTipoDia(),
-                        IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
-            }
-        }
-    }
 
     /**
      * Comprueba que un objeto CaCalendariosVacaciones es valido para su guardado/actualizacion. Para ellos se deben
@@ -911,6 +797,4 @@ public class CalendarioServiceImpl implements CalendarioService {
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
     }
-
-
 }

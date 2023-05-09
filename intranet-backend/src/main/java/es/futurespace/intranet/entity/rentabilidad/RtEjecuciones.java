@@ -34,7 +34,7 @@ public class RtEjecuciones {
     private CtTipoCalculoRentabilidad tipoCalculoRentabilidad;
 
     @Column(name = "mes")
-    private java.sql.Date mes;
+    private java.sql.Date mes; //TODO: SQL DATE!
 
     @Column(name = "valor", scale = 9, precision = 2)
     private Double valor;
@@ -43,7 +43,7 @@ public class RtEjecuciones {
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
 
     @Column(name = "fechaModi")
     private Date fechaModi;
@@ -52,7 +52,7 @@ public class RtEjecuciones {
     private Integer idCiaUsuarioModi;
 
     @Column(name = "esEditable")
-    private Boolean editable;
+    private Boolean editable; //TODO: Not nullable en bbdd
 
     /**
      * Metodo creado para que en caso de que sea nulo devuelva 0 el valor

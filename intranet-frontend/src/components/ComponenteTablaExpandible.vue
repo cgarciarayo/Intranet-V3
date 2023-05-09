@@ -381,17 +381,6 @@ export default {
       } else
       return true
     },
-    statusColorRenderer: function (status){
-      switch (status.estado){
-        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
-        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
-        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
-        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
-        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
-        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
-      }
-    }
-
   },computed:{
     isDark(){
       return this.$vuetify.theme.dark

@@ -18,9 +18,9 @@ public class CtPaises {
 
     @Type(type = "string")
     @Column(name = "nombre", length = 100)
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 
     @Type(type = "string")
     @Column(name = "abreviatura", length = 3)
-    private String abreviatura;
+    private String abreviatura; //TODO: Not nullable en bbdd
 }

@@ -870,6 +870,13 @@
                   :proyecto="proyectoDTO"
                   @addPresupuesto="addPresupuesto"
               />
+              <p>
+              <v-row>
+        <v-col cols="auto" class="ml-4"><span
+            class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('lMessageRentabilidad') }}
+        </v-col>
+      </v-row>
+    </p>
             </v-tab-item>
             <!--          Pestaña de Documentación-->
             <v-tab-item>

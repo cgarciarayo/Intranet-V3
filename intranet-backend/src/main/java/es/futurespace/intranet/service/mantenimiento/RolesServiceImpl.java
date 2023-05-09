@@ -111,9 +111,7 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException {
-
         try {
-
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiasEmpleado);
             List<EmRolesEmpleado> rolesEmpleadosReturn = new ArrayList<>();
@@ -121,9 +119,9 @@ public class RolesServiceImpl implements RolesService {
             validateIdRol(idRol, userLoggedIn);
             validateidCiasEmpleadoList(idCiasEmpleado, userLoggedIn);
             validateRoleAlreadyExistsInIdCiasEmpleadoList(idRol, idCiasEmpleado, userLoggedIn);
+            EmRolesEmpleado rolEmpleado = null;
             for (Integer idCiaEmpleado : idCiasEmpleado) {
-
-                EmRolesEmpleado rolEmpleado = new EmRolesEmpleado();
+                rolEmpleado = new EmRolesEmpleado();
                 rolEmpleado.setIdRol(idRol);
                 rolEmpleado.setIdCiaEmpleado(idCiaEmpleado);
                 rolEmpleado.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -148,8 +146,6 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException {
-
-
         try {
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
@@ -158,8 +154,9 @@ public class RolesServiceImpl implements RolesService {
             validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
             validateIdRolesList(idRoles, userLoggedIn);
             validateRoleAlreadyExistsInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
+            EmRolesEmpleado rolEmpleado = null;
             for (Integer idRol : idRoles) {
-                EmRolesEmpleado rolEmpleado = new EmRolesEmpleado();
+                rolEmpleado = new EmRolesEmpleado();
                 rolEmpleado.setIdRol(idRol);
                 rolEmpleado.setIdCiaEmpleado(idCiaEmpleado);
                 rolEmpleado.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -191,9 +188,9 @@ public class RolesServiceImpl implements RolesService {
             validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
             validateIdRolesList(idRoles, userLoggedIn);
             validateRoleIsNotFoundInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
-
+            List<EmRolesEmpleado> rolesEmpleados = null;
             for (Integer idRol : idRoles) {
-                List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+                rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
                 EmRolesEmpleado rolEmpleado = rolesEmpleados.get(0);
                 rolesEmpleadoRepository.save(rolEmpleado);
                 rolesEmpleadoRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
@@ -222,7 +219,6 @@ public class RolesServiceImpl implements RolesService {
         //Lista de roles que acompaña al idCia del empleado
         List<Integer> idRoles = new ArrayList<>();
 
-
         rolesUser.forEach(rol -> {
             if (rol.equals(ROLE_JEFE_PROYECTO.getIdRol())) {//Verifico si el empleado tiene ese rol
                 if (optionalProyectosRT.isPresent()) {//Verifico si es RT de algun proyecto
@@ -233,7 +229,6 @@ public class RolesServiceImpl implements RolesService {
             }else if(rol.equals(ROLE_ADMIN.getIdRol())){
                 idRoles.add(rol);
             }
-
         });
 
         return new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve

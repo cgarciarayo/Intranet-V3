@@ -15,5 +15,5 @@ public class CtTiposDia {
     private Integer idTipoDia;
 
     @Column(name = "nombre", nullable = false)
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 }

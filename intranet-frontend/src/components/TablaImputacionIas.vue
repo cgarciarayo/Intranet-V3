@@ -259,9 +259,14 @@
                     $t('hTotal')
                   }}
                 </v-subheader>
-                <p class="font-weight-bold" v-if="(isNaN(item.sumaFila) ? 0 : item.sumaFila) !== 0">{{ isNaN(item.sumaFila) ? 0 : item.sumaFila }}</p>
-                <p v-else>--</p>
+                <v-text-field
+                      v-model="item.sumaFila"
+                      class="font-weight-bold" 
+                      readonly dense solo flat background-color="transparent"
+                      >
+                  </v-text-field>
               </td>
+
             </template>
 
           </v-data-table>
@@ -816,7 +821,7 @@ export default {
       this.$forceUpdate();
 
 
-      if (parseInt(item.sumaFila) === 0) {
+      if (item.sumaFila === 0) {
         this.$emit("save-button", true)
       } else if (parseFloat((this.totales[0].L).replace(",", ".")) > 24 || parseFloat((this.totales[0].M).replace(",", ".")) > 24 ||
           parseFloat((this.totales[0].X).replace(",", ".")) > 24 || parseFloat((this.totales[0].J).replace(",", ".")) > 24 ||
@@ -943,7 +948,6 @@ export default {
     },
 
     valueOr0(item) {
-
       item.L.hora = item.L.hora || 0
       if (parseFloat(item.L.hora) > 24) item.L.hora = 24
       else if (item.L.hora === "." || item.L.hora === ",") item.L.hora = 0

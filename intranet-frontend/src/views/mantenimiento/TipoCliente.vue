@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -97,14 +97,6 @@ export default {
           align: 'left',
           width: 100,
           filterable: true,
-          class: "headerTableColor"
-        },
-        {
-          text: this.$t('lState'),
-          value: 'estado',
-          cellClass: 'text-truncate truncate-config',
-          align: 'left',
-          width: 100,
           class: "headerTableColor"
         },
         {value: 'actions', align: 'right', filterable: false, width: '5%', class: "headerTableColor"}

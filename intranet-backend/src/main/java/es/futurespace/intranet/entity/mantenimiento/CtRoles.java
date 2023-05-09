@@ -20,7 +20,7 @@ public class CtRoles {
     private Integer idRol;
 
     @Column(name = "nombre")
-    private String nombre;
+    private String nombre; //TODO: Not nullable en bbdd
 
     public CtRoles(String nombre) {
         this.nombre = nombre;

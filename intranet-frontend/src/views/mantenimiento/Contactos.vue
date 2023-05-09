@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <load-spinner
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"
