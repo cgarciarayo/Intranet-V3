@@ -1,7 +1,6 @@
 services:
   intranet:
-    #image: ${REPO_URL}intranet-v3:${SPRING_PROFILE}
-    image: intranet-v3:local
+    image: ${REPO_URL}intranet-v3:${SPRING_PROFILE}
 #    restart: no
     depends_on:
       - intranet-db
