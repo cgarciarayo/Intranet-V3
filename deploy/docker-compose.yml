@@ -22,7 +22,7 @@ services:
     ports:
       - 3306:3306
     environment:
-      MYSQL_ROOT_PASSWORD: changeit
+      MYSQL_ROOT_PASSWORD: ${BD_PASS}
     volumes:
       - db_data:/var/lib/mysql
       - ./db:/docker-entrypoint-initdb.d/:ro
@@ -31,6 +31,7 @@ volumes:
   db_data:
     external: false
 
+#TODO¿REMOVE?
 secrets:
   ssh_id_rsa:
     file: ~/.ssh/id_rsa

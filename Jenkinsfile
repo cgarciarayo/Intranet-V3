@@ -73,7 +73,7 @@ def setEnvironmentVariablesForEnvironment(environment)
     else if (environment == "pre") {
         env.DEPLOY_SERVER_IP="10.0.16.5"
         // ssh connect sshPublisher plugin
-        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_pre"
+        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-s01"
         env.DEPLOY_SERVER_ALIAS="pre"
         env.SICARIUS_FOLDER="intranetv3"
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
@@ -81,7 +81,7 @@ def setEnvironmentVariablesForEnvironment(environment)
     else if (environment == "pro") {
         env.DEPLOY_SERVER_IP="10.0.16.4"
         // ssh connect sshPublisher plugin
-        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_pro"
+        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-p01"
         env.DEPLOY_SERVER_ALIAS="pro"
         env.SICARIUS_FOLDER="intranetv3"
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
@@ -114,7 +114,7 @@ pipeline {
                 name: 'DEPLOY_ENVIRONMENT')
         gitParameter (
                 branchFilter: 'origin/(.*)',
-                defaultValue: 'origin/develop',
+                defaultValue: 'CONFIG_DOCKER',
                 type: 'PT_BRANCH',
                 useRepository: "https://${SRC_URL_PROJECT}",
                 name: 'SRC_BRANCH',
@@ -260,6 +260,30 @@ pipeline {
                 }
             }
         }
+        stage('Deploy config files'){
+            when {
+                expression {
+                    return env.PUBLISH_ARTEFACT == "true"
+                }
+            }
+            steps {
+                // extracting as artefact .env and docker-compose files
+                archiveArtifacts artifacts: "deploy/docker-compose.yml", fingerprint: true
+                archiveArtifacts artifacts: "deploy/${DEPLOY_SERVER_ALIAS}/.env", fingerprint: true
+
+                // create folder target if not exists
+                sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}"
+                // copy docker compose files to destination target
+                sshPut remote: REMOTE_SERVER, from: "deploy/docker-compose.yml", into: "${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml"
+                sshPut remote: REMOTE_SERVER, from: "deploy/${DEPLOY_SERVER_ALIAS}/.env", into: "${DEPLOY_TARGET_DIR_PATH}/.env"
+                // ensure sessions.sqlite and  exists to avoid problems when docker-compose will do the binding
+
+                // crete folder for logs
+                sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}/logs"
+                sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}/logs"
+
+            }
+        }
         stage('Update image'){
             when {
                 expression {
@@ -277,7 +301,7 @@ pipeline {
                 // be sure you already have deployed configuration (crawler-deploy) and docker-compose.yml and .env files are in the DEPLOY_TARGET_DIR_PATH
                 // updating images into docker-compose stack with name sicarius3 (or creating if no exists)
                 sshCommand remote: REMOTE_SERVER, command: "docker-compose -f ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml pull"
-                sshCommand remote: REMOTE_SERVER, command: "docker-compose -f ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml up -d --remove-orphans"
+                sshCommand remote: REMOTE_SERVER, command: "docker-compose -f --env-file ./${DEPLOY_ENVIRONMENT}/.env ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml up -d --remove-orphans"
                 // logout into docker repository to avoid security problems - password stored unencrypted by docker
                 sshCommand remote: REMOTE_SERVER, command: "docker logout ${REGISTRY_HOST}"
             }
