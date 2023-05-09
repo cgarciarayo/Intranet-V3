@@ -267,6 +267,7 @@ pipeline {
                 }
             }
             steps {
+                setRemoteServer(env.DEPLOY_SERVER_ALIAS, env.DEPLOY_SERVER_CREDENTIALS_ID, env.DEPLOY_SERVER_IP)
                 // extracting as artefact .env and docker-compose files
                 archiveArtifacts artifacts: "deploy/docker-compose.yml", fingerprint: true
                 archiveArtifacts artifacts: "deploy/${DEPLOY_SERVER_ALIAS}/.env", fingerprint: true
@@ -276,11 +277,10 @@ pipeline {
                 // copy docker compose files to destination target
                 sshPut remote: REMOTE_SERVER, from: "deploy/docker-compose.yml", into: "${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml"
                 sshPut remote: REMOTE_SERVER, from: "deploy/${DEPLOY_SERVER_ALIAS}/.env", into: "${DEPLOY_TARGET_DIR_PATH}/.env"
-                // ensure sessions.sqlite and  exists to avoid problems when docker-compose will do the binding
 
                 // crete folder for logs
-                sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}/logs"
-                sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}/logs"
+                //sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}/logs"
+                //sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}/logs"
 
             }
         }
@@ -291,7 +291,6 @@ pipeline {
                 }
             }
             steps {
-                setRemoteServer(env.DEPLOY_SERVER_ALIAS, env.DEPLOY_SERVER_CREDENTIALS_ID, env.DEPLOY_SERVER_IP)
                 // login into docker repository into REMOTE host to allow to deploy
                 withCredentials([usernamePassword(credentialsId: env.REGISTRY_CREDENTIAL_PULL, passwordVariable: 'password', usernameVariable: 'username')]) {
                     script {
