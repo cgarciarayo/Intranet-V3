@@ -83,9 +83,10 @@
           <template v-slot:body="{ items, headers }">
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
-              <td v-for="(header, key) in headers" :key="key">
-                <v-text-field
 
+              <td v-for="(header, key) in headers" :key="key">
+                
+                <v-text-field
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
                     :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
@@ -99,7 +100,19 @@
                     @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
                 >
                 </v-text-field>
+                <!-- <v-tooltip content-class="custom-tooltip" bottom>
+                  <template v-slot:activator="{ on }">
+                     <span v-on="on">info</span>
+                  </template>
+                  <span>CONTENIDO</span>
+                </v-tooltip> -->
               </td>
+              <v-tooltip content-class="custom-tooltip" bottom>
+                  <template v-slot:activator="{ on }">
+                     <span v-on="on">info</span>
+                  </template>
+                  <span>{{ idx }}</span>
+                </v-tooltip>
             </tr>
             </tbody>
           </template>
