@@ -116,6 +116,7 @@ const messages = {
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
+    
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
@@ -509,6 +510,7 @@ const messages = {
     lVersion: 'Versión',
     lWarningNewProjectEndDate: 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?',
     lWarrantyDate: 'Fecha de garantía',
+    lWarningDeletePL:'Esta eliminando al Responsable técnico del proyecto, si desea eliminarlo debe cambiarlo en la pestaña de responsables',
     lWeb: 'Web',
     lWeekDays: 'Días de la semana',
     lWithActivity: 'Con Actividad',
