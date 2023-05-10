@@ -584,6 +584,20 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
+    public void testValidateAllIAs(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<HttpStatus> response;
+
+        try {
+            Mockito.doNothing().when(iaPeriodoImputacionesService).validateIAByIdImputacionProyecto(Mockito.anyList(), Mockito.anyBoolean(), Mockito.anyString());
+            response = imputacionesActividadController.validateAllIAs(new ArrayList<>());
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+    }
+
+    @Test
     public void testGetEmpleadosSinImputacion() {
         MockSecurityTest.mockSecurity();
         List<EmEmpleados> empleadosList = new ArrayList<>();
