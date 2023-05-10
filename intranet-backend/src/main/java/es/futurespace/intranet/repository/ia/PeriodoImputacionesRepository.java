@@ -238,10 +238,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      */
     @Query(value = "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
             "ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.periodoImputacion.idEstadoImputacion IN (1,2,5)" +
+            "AND ia.imputacionProyecto.periodoImputacion.idEstadoImputacion IN (5)" +
             "AND ia.imputacionProyecto.idProyecto IN (:idProyectos)" +
             "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
-    List<Integer> getIdPeriodoImputacionesPendientesValidar(@Param("fechaFin") Date fechaFin,
+    List<Integer> getIdPeriodoImputacionesModificadas(@Param("fechaFin") Date fechaFin,
                                                             @Param("idProyectos") List idProyectos,
                                                             @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
