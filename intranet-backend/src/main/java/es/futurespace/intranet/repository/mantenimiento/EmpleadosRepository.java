@@ -460,8 +460,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e" +
             " FROM EmEmpleados e WHERE e.idPuesto NOT IN (0)" +
             " AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
-            " AND e.idCiaEmpleado IN" +
-            " (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol NOT IN (8))" +
             " ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> findEmpleadosWithMoreThanUserRole();
 
