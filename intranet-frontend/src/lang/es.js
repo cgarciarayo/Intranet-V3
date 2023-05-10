@@ -364,6 +364,7 @@ const messages = {
     lPerformingSearch: 'Realizando búsqueda',
     lPerformingOperation: 'Realizando operación',
     lPermissionName:"Nombre permiso",
+    lPermissionCondition:"Condición especial",
     lTypeProject: 'Tipo de proyecto',
     lNumPeriod: 'Periodos de vacaciones',
     lNumDaysHolidays: 'Días solicitados',
