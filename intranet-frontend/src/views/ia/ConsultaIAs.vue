@@ -139,7 +139,7 @@ export default {
             this.horasTotales()
           }
           this.dialogLoadSpinner = false
-        })
+        })   
     },
     horasTotales() {
       let pro = {}
@@ -185,11 +185,13 @@ export default {
             this.rTSelectedIds.toString(),
             this.rTsIdsYNombres.toString(), 
             this.selectedProjectsIds.toString(),
-            this.executionUnitSelectedIds.toString() 
+            this.executionUnitSelectedIds.toString()
           )
           .then((response) => {
+            console.log(response.data)
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a")
+            console.log(link)
             link.href = url;
             link.setAttribute("download", "IAsConsulta" + this.$route.params.originView + "." + this.fechaInicio + "_" + this.fechaFin + ".xlsx")
             document.body.appendChild(link)
@@ -216,8 +218,9 @@ export default {
     createObject(data){
       this.dataTable = []
       this.imputacionesTotalesTodosLosProyectos = []
+      console.log(Object.values(data))
       let array = Object.values(data)
-      this.claves=[]
+      this.claves=[]   
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
           const imputaciones=[]
@@ -227,12 +230,12 @@ export default {
             empleados: array[i][j].empleados.nombre + " " +
                        array[i][j].empleados.primerApellido + " " +
                        array[i][j].empleados.segundoApellido,
-            unidadEjecucion: array[i][j].unidadEjecucion,
             actividad: array[i][j].empleados.actividad,
             total: array[i][j].empleados.horasTotales,
             key: j
           }
-          let headerFechas = this.headersFinal.slice(5)
+
+          let headerFechas = this.headersFinal.slice(4)
           headerFechas.forEach( function (fecha){
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
@@ -244,6 +247,7 @@ export default {
               object[[day]] = {horas: hora, state: estado}
               imputacionesAuxiliar.push(imputacionAuxiliar)
               imputaciones.push(imputacion)
+              
             } else{
                 const day = fecha.value
                 const imputacion = {[day]: 0}
@@ -253,9 +257,11 @@ export default {
                 imputaciones.push(imputacion)
               }
           })
+          
           this.sumasTotales = this.sumasTotales + object.total
           this.itemsTable.push(object)
         }
+        
         const infoGeneral ={
           idProyecto: array[i][0].idProyecto,
           nombreProyecto: array[i][0].nombreProyecto,
@@ -315,15 +321,7 @@ export default {
         sortable: false,
       };
       header.push(q)
-      let r = {
-        text: this.$t("lEU"),
-        value: "unidadEjecucion",
-        width: "220",
-        align: "left",
-        class: "headerTableColor",
-        sortable: false,
-      };
-      header.push(r)
+
       let a = {
         text: this.$t("lActivity"),
         value: "actividad",

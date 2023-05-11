@@ -1,5 +1,10 @@
 <template>
   <div class="vista-mantenimiento">
+    <!--Spinner-->
+    <load-spinner 
+    :dialogLoadSpinner="dialogLoadSpinner"
+    :message="message"  
+    ></load-spinner>
     <!--Cabecera-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
@@ -22,13 +27,27 @@
         }}</v-btn>
       </v-row>
     </v-card>
-    <!--TABLA-->
+    <!--TABLA DE PERMISOS-->
     <v-card
       elevation="0"
       class="rounded-xl mt-5 mr-3 ml-3 px-3"
       tile
       color="background3"
     >
+    <!--Cabecera de la tabla-->
+     <v-row class="d-flex flex-row justify-space-between mb-8">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-md-flex">{{pageOptions.totalItems}} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+        </v-row>
+
+    </v-row>
+    <!--Tabla-->
       <v-data-table
       :items="permissions"
       :headers="headers"
@@ -39,8 +58,37 @@
           scrollBarHorizontal1_dark: isDark,
           scrollBarHorizontal1_light: !isDark,
         }"
-        hide-default-footer
-      >
+      hide-default-footer
+      fixed-header
+      :no-data-text="this.$t('tNoDataAvailable')"
+      :loading-text="$t('lLoading')"
+      :no-results="this.permissions.length===0"     
+      :options.sync="pageOptions"
+      :server-items-length="totalItems"
+       >
+      <template  v-slot:[`item.actions`]="{item}">
+        <v-menu offset-y transition="slide-y-transition">
+          <template v-slot:activator="{ on }">
+            <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+          </template>
+            <v-list>
+              <v-list-item @click="editItem(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item >
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+
+        </v-menu>
+
+      </template>
       </v-data-table>
     </v-card>
 
@@ -61,6 +109,7 @@
             <!--Nombre del permiso-->
             <v-col cols="12" sm="6">
               <v-autocomplete
+              :disabled="allowChangeName"
                 class="text-field-class"
                 outlined
                 append-icon="mdi-text"
@@ -147,26 +196,52 @@
   </div>
 </template>
 <script>
+import LoadSpinner from '../../components/LoadSpinner.vue';
 export default {
+  components: { LoadSpinner },
   name: "gestionPermisos",
   data() {
     return {
       dialog: false,
+      dialogLoadSpinner:false,
+      message:"",
       width: "70%",
       specialCondition: true,
+      allowChangeName:false,
+      //Opciones de la data table
+      itemsPerPageList:[5,10,15,20],
+      pageOptions: {
+        page:1,
+        itemsPerPage:5,
+        totalPages:0,
+        totalItems:0,
+        page:0
+      },
       headers:[
-        {text:this.$t('lName'),class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDaysNumber'),class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDescription'),class: "headerTableColor"},
-        {text:"actions",value:'actions',class: "headerTableColor"}
+        {text:this.$t('lName'),value:"permissionName",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t('lDaysNumber'),value:"daysNumber",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t('lDescription'),value:"description",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        { value: 'actions', align: 'right',class: "headerTableColor" }
       ],
-      permissions:[],
+      permissions:[{permissionName:"Permiso de prueba",daysNumber:2,description:"Esto es un permiso de prueba"}],
       permissionSearched:""
     };
   },
   methods: {
-    addItem() {
+    activeSpinner(){
+      this.dialogLoadSpinner=true;
+    },
+    desactiveSpinner(){
+      this.dialogLoadSpinner=false;
+    },
+
+    addItem(item) {
       this.dialog = true;
+    },
+    editItem(){
+      this.dialog=true
+      this.allowChangeName=true;
+
     },
     closeDialog() {
       this.dialog = false;
@@ -180,7 +255,11 @@ export default {
     },
     getAllPermissions(){
 
-    }
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
   },
   computed: {
     pageTitle() {
