@@ -821,7 +821,7 @@ export default {
       this.$forceUpdate();
 
 
-      if (parseInt(item.sumaFila) === 0) {
+      if (item.sumaFila === 0) {
         this.$emit("save-button", true)
       } else if (parseFloat((this.totales[0].L).replace(",", ".")) > 24 || parseFloat((this.totales[0].M).replace(",", ".")) > 24 ||
           parseFloat((this.totales[0].X).replace(",", ".")) > 24 || parseFloat((this.totales[0].J).replace(",", ".")) > 24 ||

@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -21,6 +22,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -618,6 +620,31 @@ public class ImputacionesActividadController {
         }
 
         iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado, comentario);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * POST /api/ia/validarTodasLasImputaciones
+     * método para actualizar el estado de todas las imputaciones a proyectos a validada
+     *
+     * @return - ResponseEntity con status 201 (Created),
+     * - ResponseEntity con status 400 (Bad Request),
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> validateAllIAs(@RequestBody List<List<IaImputacionesHoras>> imputaciones)
+            throws IntranetException {
+        List<Integer> listaIdImputacion = new ArrayList<>();
+        imputaciones.forEach(ias -> {
+        for (IaImputacionesHoras ia : ias) {
+            if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
+                listaIdImputacion.add(ia.getIdImputacionProyecto());
+            }
+        }
+        });
+
+
+        iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
         return ResponseEntity.ok().build();
     }
 

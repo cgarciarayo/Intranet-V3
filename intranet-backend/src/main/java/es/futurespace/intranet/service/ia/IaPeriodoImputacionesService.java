@@ -28,6 +28,7 @@ public interface IaPeriodoImputacionesService {
 
     void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException;
 
+
     Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputationOtherProjectsInfo(Date fechaInicio, Date fechaFin, String vistaOrigen) throws IntranetException;
 
     void createIaVacia() throws IntranetException;

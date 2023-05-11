@@ -22,6 +22,13 @@ public class SmtpMailSender implements MailSender {
     private static final Logger log = LogManager.getLogger(SmtpMailSender.class);
     private JavaMailSender javaMailSender;
     private static final String CID_LOGO_FUTURE = java.util.UUID.randomUUID().toString();
+    private static final String CID_CUERPO = java.util.UUID.randomUUID().toString();
+    private static final String CID_CSQ = java.util.UUID.randomUUID().toString();
+    private static final String CID_ENS = java.util.UUID.randomUUID().toString();
+    private static final String CID_ISO_IEC = java.util.UUID.randomUUID().toString();
+    private static final String CID_SELLO_APPLUS = java.util.UUID.randomUUID().toString();
+    private static final String CID_SELLO_PYME = java.util.UUID.randomUUID().toString();
+    private static final String CID_SGS_ISO = java.util.UUID.randomUUID().toString();
 
 
 
@@ -57,7 +64,14 @@ public class SmtpMailSender implements MailSender {
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper;
 
-        body = body.replace(Constants.MONTAREMAIL_CID, Constants.MONTAREMAIL_CID + CID_LOGO_FUTURE);
+        body = body.replace(Constants.MONTAREMAIL_CID, Constants.MONTAREMAIL_CID  + CID_LOGO_FUTURE);
+        body = body.replace("cid-cuerpo:","cid:" + CID_CUERPO);
+        body = body.replace("cid-csq:","cid:" + CID_CSQ);
+        body = body.replace("cid-ens:","cid:" + CID_ENS);
+        body = body.replace("cid-applus:","cid:" + CID_SELLO_APPLUS);
+        body = body.replace("cid-pyme:","cid:" + CID_SELLO_PYME);
+        body = body.replace("cid-iec:","cid:" + CID_ISO_IEC);
+        body = body.replace("cid-sgs:","cid:" + CID_SGS_ISO);
 
         helper = new MimeMessageHelper(message, true); // true indicates
 
@@ -71,6 +85,13 @@ public class SmtpMailSender implements MailSender {
             helper.setTo(to.toArray(new String[0]));
             helper.setText(body, true); // true indicates html
             helper.addInline(CID_LOGO_FUTURE, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Future_Space_logo.png")));
+            helper.addInline(CID_CUERPO, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("mail.jpg")));
+            helper.addInline(CID_CSQ, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("CSQ-ITMS.jpg")));
+            helper.addInline(CID_ENS, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ens.png")));
+            helper.addInline(CID_SELLO_APPLUS, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Sello-Applus-27001.png")));
+            helper.addInline(CID_SELLO_PYME, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Sello-Pyme.jpg")));
+            helper.addInline(CID_ISO_IEC, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ISO_IEC_27001_RGB.png")));
+            helper.addInline(CID_SGS_ISO, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("SGS-ISO-14001.png")));
             if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {

@@ -57,6 +57,7 @@ import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
 import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasadas";
 import ConsultaVacaciones from "@/views/vacaciones/ConsultaVacaciones"
+import DashboardVacacionesManager from "@/views/vacaciones/DashboardVacacionesManager";
 import SolicitudDiasSobreesfuerzo from "@/views/solicitudes/SolicitudDiasSobreesfuerzo";
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
@@ -236,6 +237,13 @@ const routes = [
                 name: 'validacionVacacionesRRHH',
                 beforeEnter: requireAdmin,
                 component: ValidacionVacacionesRRHH,
+                meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
+            },
+            {
+                path: '/intranet/vacaciones/dashboardManager',
+                name: 'dashboardManager',
+                beforeEnter: requireAdmin,
+                component: DashboardVacacionesManager,
                 meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
             },
             {
