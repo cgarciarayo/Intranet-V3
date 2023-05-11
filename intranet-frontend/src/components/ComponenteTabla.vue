@@ -1519,7 +1519,7 @@
           <v-icon
             :color="'primary'"
             :disabled="
-              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4 && item.idEstadoImputacion!=2
+              item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4
             "
             @click="$router.push({ name: 'iasPasadasEditar', params: item })"
             class="mr-2"
