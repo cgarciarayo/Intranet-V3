@@ -85,7 +85,16 @@
             <tr v-for="(item, idx) in items" :key="idx">
 
               <td v-for="(header, key) in headers" :key="key">
-                
+                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0">
+              <template v-slot:activator="{ on }">
+                <v-btn tile fab small elevation="0"
+                       v-on="on" style="background-color: transparent; vertical-align: middle;"
+                       disable>
+                  <v-icon small style="vertical-align: middle;">mdi-information-variant</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ costeHora(idx+2) }}</span>
+            </v-tooltip>
                 <v-text-field
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
@@ -101,16 +110,7 @@
                 >
                 </v-text-field>
               </td>
-              <v-tooltip content-class="custom-tooltip" bottom v-if="idx>1 && idx<=9">
-              <template v-slot:activator="{ on }">
-                <v-btn tile fab small elevation="0"
-                       v-on="on" style="background-color: transparent;"
-                       disable>
-                  <v-icon small>mdi-information-variant</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ costeHora(idx+2) }}</span>
-            </v-tooltip>
+             
             </tr>
             </tbody>
           </template>
