@@ -620,6 +620,7 @@ const messages = {
     tHolidaysReject: 'Rechazo de Vacaciones',
     tHolidaysValidationManager: 'Validación de Vacaciones por el Mánager',
     tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
+    tDashboardManagerHolidays: 'Dashboard vacaciones Mánager',
     tHolidaysValidationPendingRRHH: 'Pendientes de validar por RRHH',
     tHolidaysPendingValidation: 'Pendientes de validar',
     tImputationDate: 'Fecha de imputación',
@@ -1029,6 +1030,7 @@ const messages = {
                     holidays: "Vacaciones"
                 },
                 validation: "Validacion Vacaciones",
+                holidaysEmployees: "Vacaciones Empleados",
                 IAs: "IAs",
                 overexertion: {
                     title: "Sobreesfuerzo",
