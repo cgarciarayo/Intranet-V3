@@ -28,6 +28,7 @@ export const imputacionesActividadService = {
   getEmployeesWithoutIA,
   sendReminderEmail,
   sendRejectedWarningEmail,
+  validateAllIAs,
   sendRejectedWarningEmailManagerRT,
   findWorkingDaysBetweenDates,
   getIasPendientesValidacion,
@@ -460,6 +461,19 @@ function validateIA(ia, estado, comentario) {
       comentario: comentario,
     },
     data: ia,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function validateAllIAs(imputaciones) {
+  console.log(imputaciones)
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/validarTodasLasImputaciones',
+    data: imputaciones,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

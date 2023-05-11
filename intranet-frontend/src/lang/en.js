@@ -554,6 +554,7 @@ const messages = {
   tHolidaysReject: 'Holidays reject',
   tHolidaysValidationManager: 'Vacation Validation by Manager',
   tHolidaysValidationRRHH: 'Holidays Validation RRHH',
+  tDashboardManagerHolidays: 'Dashboard vacaciones Mánager',
   tHolidaysValidationPendingRRHH: 'pending validation by HR',
   tHolidaysPendingValidation: 'Pending validation',
   tImputationDate: 'Imputation date',

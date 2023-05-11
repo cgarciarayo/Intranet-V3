@@ -376,6 +376,11 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH = PATH + "validarImputacion";
 
     /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH = PATH + "validarTodasLasImputaciones";
+
+    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH = PATH + "emptyIa";
