@@ -32,7 +32,3 @@ volumes:
   db_data:
     external: false
 
-#TODO¿REMOVE?
-secrets:
-  ssh_id_rsa:
-    file: ~/.ssh/id_rsa

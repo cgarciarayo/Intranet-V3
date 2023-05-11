@@ -300,7 +300,7 @@ pipeline {
                 // be sure you already have deployed configuration (crawler-deploy) and docker-compose.yml and .env files are in the DEPLOY_TARGET_DIR_PATH
                 // updating images into docker-compose stack with name sicarius3 (or creating if no exists)
                 sshCommand remote: REMOTE_SERVER, command: "docker-compose -f ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml pull"
-                sshCommand remote: REMOTE_SERVER, command: "docker-compose -f --env-file ./${DEPLOY_ENVIRONMENT}/.env ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml up -d --remove-orphans"
+                sshCommand remote: REMOTE_SERVER, command: "docker-compose -f ${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml up -d --remove-orphans"
                 // logout into docker repository to avoid security problems - password stored unencrypted by docker
                 sshCommand remote: REMOTE_SERVER, command: "docker logout ${REGISTRY_HOST}"
             }
