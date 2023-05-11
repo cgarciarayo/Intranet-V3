@@ -107,12 +107,16 @@
                   <span>CONTENIDO</span>
                 </v-tooltip> -->
               </td>
-              <v-tooltip content-class="custom-tooltip" bottom>
-                  <template v-slot:activator="{ on }">
-                     <span v-on="on">info</span>
-                  </template>
-                  <span>{{ idx }}</span>
-                </v-tooltip>
+              <v-tooltip content-class="custom-tooltip" bottom v-if="idx>1 && idx<=9">
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn tile fab small elevation="0"
+                       v-on="on" v-bind="attrs" style="background-color: transparent;"
+                       disable>
+                  <v-icon small>mdi-information-variant</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ costeHora(idx) }}</span>
+            </v-tooltip>
             </tr>
             </tbody>
           </template>
@@ -447,6 +451,22 @@ export default {
         }
       }
     },
+    costeHora(idx){
+        let coste
+        console.log(idx)
+        console.log(this.puestos[idx])
+        if(idx>4){
+        if(this.puestos[idx].puesto!=null){
+          if(this.puestos[idx].puesto.costeHora!=null){
+          coste=this.puestos[idx].puesto.costeHora
+          return `${coste}€`;
+          }else{
+            return 'No tiene coste hora'
+          }
+        }
+      }
+    },
+
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
