@@ -9,6 +9,7 @@ services:
     environment:
       SPRING_PROFILE: ${SPRING_PROFILE}
     volumes:
+      #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
     secrets:
       - source: ssh_id_rsa

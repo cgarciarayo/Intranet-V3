@@ -1,6 +1,18 @@
+
+
+CREATE USER 'future'@'localhost' IDENTIFIED BY '9QcjYz!81cY0';
+GRANT SELECT ON * . * TO 'future'@'localhost';
+-- TODO: define networks in docker-copmose with a explicit subnet and only allow that conexions
+CREATE USER 'sync-ad'@'%' IDENTIFIED BY 'RyBy2016#EclipsePro';
+GRANT SELECT ON * . * TO 'sync-ad'@'%';
+
+-- create database for application
 drop schema if exists INTRANET_V3;
 create database INTRANET_V3;
 use INTRANET_V3;
+
+GRANT ALL PRIVILEGES ON `INTRANET_V3` . * TO 'future'@'localhost';
+GRANT ALL PRIVILEGES ON `INTRANET_V3` . * TO 'sync-ad'@'%';
 
 create table AC_FICHAJES_EXTERNOS_HORAS_TOTALES
 (
