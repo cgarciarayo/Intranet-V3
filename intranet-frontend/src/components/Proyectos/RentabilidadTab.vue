@@ -100,22 +100,16 @@
                     @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
                 >
                 </v-text-field>
-                <!-- <v-tooltip content-class="custom-tooltip" bottom>
-                  <template v-slot:activator="{ on }">
-                     <span v-on="on">info</span>
-                  </template>
-                  <span>CONTENIDO</span>
-                </v-tooltip> -->
               </td>
               <v-tooltip content-class="custom-tooltip" bottom v-if="idx>1 && idx<=9">
-              <template v-slot:activator="{ on, attrs }">
+              <template v-slot:activator="{ on }">
                 <v-btn tile fab small elevation="0"
-                       v-on="on" v-bind="attrs" style="background-color: transparent;"
+                       v-on="on" style="background-color: transparent;"
                        disable>
                   <v-icon small>mdi-information-variant</v-icon>
                 </v-btn>
               </template>
-              <span>{{ costeHora(idx) }}</span>
+              <span>{{ costeHora(idx+2) }}</span>
             </v-tooltip>
             </tr>
             </tbody>
@@ -455,17 +449,19 @@ export default {
         let coste
         console.log(idx)
         console.log(this.puestos[idx])
-        if(idx>4){
+        if(idx>=4){
         if(this.puestos[idx].puesto!=null){
           if(this.puestos[idx].puesto.costeHora!=null){
           coste=this.puestos[idx].puesto.costeHora
-          return `${coste}€`;
-          }else{
-            return 'No tiene coste hora'
           }
         }
       }
-    },
+      if (coste!=null){
+        return `${coste}€`;
+      }
+      else
+        return 'No hay coste/hora'
+      },
 
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
