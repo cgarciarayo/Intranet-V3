@@ -432,7 +432,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
     @Query(value= "SELECT EXISTS (SELECT pp.idProyectoPadre " +
             "FROM PR_PROYECTOS pp " +
-            "JOIN PR_PROYECTOS pp2 ON pp.idProyectoPadre = pp2.idProyecto " +
+            "INNER JOIN PR_PROYECTOS pp2 ON pp.idProyectoPadre = pp2.idProyecto " +
             "WHERE pp2.idProyectoPadre = pp.idProyecto " +
             "AND pp.idProyecto = ?1)", nativeQuery = true)
     int checkDependenciaCircular(int idProyecto);
