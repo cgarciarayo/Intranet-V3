@@ -587,6 +587,7 @@ public class LogConstants {
     public static final String LOG_REVISAR_ENTRE_SOLICITUDES_FINALIZADO = "[{}] - Review finished, sending overlaps detected for request {}";
     public static final String LOG_MANAGER_SOLICITUDES_VALIDACION = "[{}] - Manager getting vacations pending of validation from him";
     public static final String LOG_MANAGER_SIN_SOLICITUDES_VALIDACION = "[{}] - Manager has not vacations pending of validation";
+    public static final String LOG_MANAGER_SIN_SOLICITUDES_VACACIONES = "[{}] - Manager has not vacations requests";
     public static final String LOG_MANAGER_SOLICITUDES_OBTENIDAS = "[{}] - Manager vacations pending of validation obtained successfully";
     public static final String LOG_MANAGER_CHECK_VALIDACION = "[{}] - Processing response from manager to a holiday validation request";
     public static final String LOG_VACACIONES_ID_NOT_FOUND = "[{}] - Holiday request with id {} not found ";

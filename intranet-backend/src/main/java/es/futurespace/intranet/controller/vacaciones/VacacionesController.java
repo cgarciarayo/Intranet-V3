@@ -487,6 +487,37 @@ public class VacacionesController {
     }
 
     /**
+     * GET /vacaciones/VacacionesEmpleadosDeManager
+     * Devuelve las vacaciones de los empleados de los que se es manager
+     *
+     * @return - ResponseEntity con status 200 (Ok) y body
+     * List<ValidacionesVacacionesDTO>,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
+     * Exception,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
+     * devolver el objeto con la información
+     */
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDESVACACIONESMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PeriodosVacacionesDTO>> getSolicitudesVacacionesEmpleadosPorManager() throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
+
+            List<PeriodosVacacionesDTO> result = vacacionesService
+                    .getSolicitudesVacacionesEmpleadosPorManager();
+
+            return ResponseEntity.ok().body(result);
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
+    }
+
+
+    /**
      * PUT /vacaciones/validacionVacacionesPL
      * Envia la respuesta a la solicitud de vacaciones que ha validado o rechazado
      * un PL o validador

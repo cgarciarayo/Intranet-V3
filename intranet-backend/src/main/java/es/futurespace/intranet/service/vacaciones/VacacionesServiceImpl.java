@@ -842,6 +842,85 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    /**
+     * Método que busca las solicitudes pendientes de validar del manager que está logueado. Si el empleado en cuestión
+     * no es un manager devuelve una excepción
+     *
+     * @return lista de validaciones pendientes agrupadas por empleado
+     */
+    @Override
+    public List<PeriodosVacacionesDTO> getSolicitudesVacacionesEmpleadosPorManager()
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<PeriodosVacacionesDTO> periodosVacacionesDTOList = new ArrayList<>();
+
+        log.info(LogConstants.LOG_MANAGER_SOLICITUDES_VALIDACION, userLoggedIn);
+        try {
+            List<Integer> idCiaEmpleados = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
+            //Se obtienen las solicitudes y se van agrupando por empleado
+            List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.
+                    findSolicitudesVacacionesByManager(idCiaEmpleados);
+            if (solicitudesVacaciones.isEmpty()) {
+                log.info(LogConstants.LOG_MANAGER_SIN_SOLICITUDES_VACACIONES, userLoggedIn);
+                return new ArrayList<>();
+            }
+
+            List<VcPeriodosVacaciones> periodosVacaciones;
+            ValidacionesVacacionesDTO validacionesVacacionesDTO;
+
+            for (VcSolicitudesVacaciones solicitud : solicitudesVacaciones) {
+
+                validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+                periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
+
+                validacionesVacacionesDTO.setSolicitudesVacaciones(createSolicitudVacacionesDTO(solicitud));
+                validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacaciones);
+
+                PeriodosVacacionesDTO periodosVacacionesDTO = new PeriodosVacacionesDTO();
+                periodosVacacionesDTO.setPeriodos(validacionesVacacionesDTO.getPeriodosVacaciones().size());
+                periodosVacacionesDTO.setEstadosVacaciones(validacionesVacacionesDTO.getSolicitudesVacaciones().getEstadoVacaciones());
+                periodosVacacionesDTO.setNombre(validacionesVacacionesDTO.getSolicitudesVacaciones().getEmpleado().getNombre());
+                periodosVacacionesDTO.setPrimerApellido(validacionesVacacionesDTO.getSolicitudesVacaciones().getEmpleado().getPrimerApellido());
+                periodosVacacionesDTO.setSegundoApellido(validacionesVacacionesDTO.getSolicitudesVacaciones().getEmpleado().getSegundoApellido());
+                periodosVacacionesDTO.setIdCiaEmpleado(validacionesVacacionesDTO.getSolicitudesVacaciones().getEmpleado().getIdCiaEmpleado());
+                periodosVacacionesDTO.setIdSolicitudVacaciones(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
+                periodosVacacionesDTO.setRtsPorValidar(validacionesVacacionesDTO.getSolicitudesVacaciones().getRtsPorValidar());
+
+                if(validacionesVacacionesDTO.getPeriodosVacaciones().size() == 1){
+                    periodosVacacionesDTO.setFechaInicioPeriodo(validacionesVacacionesDTO.getPeriodosVacaciones().get(0).getFechaInicio());
+                    periodosVacacionesDTO.setFechaFinPeriodo(validacionesVacacionesDTO.getPeriodosVacaciones().get(0).getFechaFin());
+                    periodosVacacionesDTOList.add(periodosVacacionesDTO);
+                }else{
+                    validacionesVacacionesDTO.getPeriodosVacaciones().forEach((periodo) -> {
+                        PeriodosVacacionesDTO periodosVacacionesDTOAux = new PeriodosVacacionesDTO();
+                        periodosVacacionesDTOAux.setPeriodos(periodosVacacionesDTO.getPeriodos());
+                        periodosVacacionesDTOAux.setEstadosVacaciones(periodosVacacionesDTO.getEstadosVacaciones());
+                        periodosVacacionesDTOAux.setNombre(periodosVacacionesDTO.getNombre());
+                        periodosVacacionesDTOAux.setPrimerApellido(periodosVacacionesDTO.getPrimerApellido());
+                        periodosVacacionesDTOAux.setSegundoApellido(periodosVacacionesDTO.getSegundoApellido());
+                        periodosVacacionesDTOAux.setIdCiaEmpleado(periodosVacacionesDTO.getIdCiaEmpleado());
+                        periodosVacacionesDTOAux.setIdSolicitudVacaciones(periodosVacacionesDTO.getIdSolicitudVacaciones());
+                        periodosVacacionesDTOAux.setRtsPorValidar(periodosVacacionesDTO.getRtsPorValidar());
+                        periodosVacacionesDTOAux.setFechaInicioPeriodo(periodo.getFechaInicio());
+                        periodosVacacionesDTOAux.setFechaFinPeriodo(periodo.getFechaFin());
+                        periodosVacacionesDTOList.add(periodosVacacionesDTOAux);
+                    });
+                }
+
+
+
+            }
+            log.info(LogConstants.LOG_MANAGER_SOLICITUDES_OBTENIDAS, userLoggedIn);
+
+            return periodosVacacionesDTOList;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
     @Override
     public void checkResponseValidationSolicitudByManager(

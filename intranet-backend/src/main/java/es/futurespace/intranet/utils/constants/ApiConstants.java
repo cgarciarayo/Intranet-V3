@@ -566,6 +566,10 @@ public class ApiConstants {
      */
     public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH = PATH + "validacionVacacionesManager";
     /**
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDESVACACIONESMANAGER_PATH = PATH + "solicitudesVacacionesManager";
+    /**
      * The constant VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PAT.
      */
     public static final String VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH = PATH + "validacionVacacionesPL";
