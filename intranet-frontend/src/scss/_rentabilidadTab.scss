@@ -83,7 +83,7 @@
     position: -webkit-sticky !important;
     left: 0;
     z-index: 1;
-    background: #ffffff;
+    background: #ffffff !important;
     border-right: 1px solid lightgray !important;
 }
 .theme--dark #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
@@ -92,7 +92,7 @@
     position: -webkit-sticky !important;
     left: 0;
     z-index: 1;
-    background: #204051;
+    background: #204051 !important;
     border-right: 1px solid #204051 !important;
 }
 .theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1),
