@@ -430,11 +430,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Page<PrProyectos> findActiveProjectsByManagerByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                         @Param("userTextFilter") String userTextFilter);
 
-    @Query(value= "SELECT EXISTS (SELECT pp.idProyectoPadre " +
-            "FROM PR_PROYECTOS pp " +
-            "INNER JOIN PR_PROYECTOS pp2 ON pp.idProyectoPadre = pp2.idProyecto " +
-            "WHERE pp2.idProyectoPadre = pp.idProyecto " +
-            "AND pp.idProyecto = ?1)", nativeQuery = true)
-    int checkDependenciaCircular(int idProyecto);
+    @Query(value= "SELECT EXISTS (SELECT *\n" +
+            "FROM INTRANET_V3.PR_PROYECTOS pp\n" +
+            "INNER JOIN PR_PROYECTOS pp2 ON pp.idProyectoPadre = pp2.idProyecto\n" +
+            "INNER JOIN PR_PROYECTOS pp3 ON pp2.idProyectoPadre = pp3.idProyecto\n" +
+            "WHERE pp.idProyectoPadre = ?1)", nativeQuery = true)
+    int checkDependenciaCircular(int idProyectoPadre);
 }
 
