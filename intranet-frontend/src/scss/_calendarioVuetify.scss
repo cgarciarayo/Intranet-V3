@@ -1,0 +1,41 @@
+
+.background-dark-card-calendar {
+  background-color: $backgroundDark3 !important;
+}
+
+.background-light-card-calendar {
+  background-color: $backgroundLight3 !important;
+}
+
+
+#sheetCalendario {
+  .theme--dark.v-sheet {
+    border-color: $backgroundDark1 !important;
+    background-color: $backgroundDark2 !important;
+    color: #FFFFFF;
+  }
+}
+
+.theme--dark.v-calendar-weekly {
+  background-color: $backgroundDark2 !important;
+  border-top: #9e9e9e 1px solid;
+  border-left: #9e9e9e 1px solid;
+}
+
+.theme--dark.v-calendar-daily {
+  background-color: $backgroundDark2 !important;
+  border-top: #9e9e9e 1px solid;
+  border-left: #9e9e9e 1px solid;
+}
+
+.theme--dark.v-calendar-weekly .v-calendar-weekly__day.v-outside {
+  background-color: $backgroundDark3 !important;
+}
+
+.theme--dark.v-calendar-weekly .v-calendar-weekly__head-weekday.v-outside {
+  background-color: $backgroundDark3 !important;
+}
+
+.theme--dark.v-calendar-events .v-event-more {
+  background-color: $error-button-normal !important;
+}
