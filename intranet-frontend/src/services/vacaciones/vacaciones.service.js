@@ -22,7 +22,8 @@ export const vacacionesService = {
     exportConsultaDiasVacacionesPasadas,
     getOverlaps,
     getProyectosRt,
-    getSolicitudVacacionesEmpleadoValidadas
+    getSolicitudVacacionesEmpleadoValidadas,
+    solicitudesVacacionesByManager
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
     return AXIOS({
@@ -105,6 +106,17 @@ function getValidateByManager () {
           Authorization: sessionStorage.getItem('token')
       }
   })
+}
+
+function solicitudesVacacionesByManager () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/solicitudesVacacionesManager',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
 
 function getSolicitudesVacacionesPendienteValidarPLManager () {

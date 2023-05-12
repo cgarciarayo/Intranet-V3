@@ -33,6 +33,18 @@ function getUserLoggedIn () {
   })
 }
 
+// executes the request to get the logged in employee
+function getInfoEmpleadoPorManager () {
+  return AXIOS({
+    method: 'get',
+    url: 'api/empleados/getInfoEmpleadosPorManager',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 /* executes the request to get all employees. The "active" variable indicates:
 active = true  -> only active employees
 active = false -> all employees

@@ -90,6 +90,17 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorManagerByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
     /**
+     * Query para obtener, dado el idCia de un empleado (lo suyo es que sea un empleado con rol de manager), todas las
+     * solicitudes de los empleados de los que se es manager
+     *
+     * @param idCiaEmpleados Lista de idCias de los empleados de los que se es mánaer
+     * @return una lista con las solicitudes pendientes de validar por este empelado
+     */
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE " +
+            "vc.idCiaEmpleado IN (:idCiaEmpleados) AND vc.idEstadoVacaciones NOT IN (17, 15, 14, 13)")
+    List<VcSolicitudesVacaciones> findSolicitudesVacacionesByManager(@Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    /**
      * Query para modificar el estado y descripción de una solicitud de vacaciones
      *
      * @param idSolicitudVacaciones el id de la solicitud a actualizar

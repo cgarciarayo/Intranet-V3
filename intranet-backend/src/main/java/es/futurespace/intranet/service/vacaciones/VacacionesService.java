@@ -58,6 +58,7 @@ public interface VacacionesService {
     List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
 
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
+    List<PeriodosVacacionesDTO> getSolicitudesVacacionesEmpleadosPorManager() throws IntranetException;
 
     Integer checkResponseValidationSolicitudByPL(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException, MessagingException;
 
