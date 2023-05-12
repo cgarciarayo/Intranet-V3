@@ -119,7 +119,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Optional<CoCompania> companiaDef = companiaRepository.findById(Constants.COMPANIA_DEF);
             if (companiaDef.isPresent()) {
                 CoCompania c = companiaDef.get();
-                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre());
+                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre());
 
             }
             return companiaDTO;
