@@ -117,13 +117,26 @@
               >
               </v-autocomplete>
             </v-col>
+            <!--Check permiso por horas-->
+            <v-col cols="12" sm="3">
+              <v-checkbox
+                class="my-0"
+                :label="$t('lPermissionHours')"
+                @click="setPermissionsByHour()"
+                
+              >
+              </v-checkbox>
+            </v-col>
+            
             <!--Numero de dias-->
-            <v-col cols="12" sm="6">
+            <v-col cols="12" sm="3">
               <v-text-field
+                :value="numDays"
+                :disabled="hourCondition"
                 outlined
                 class="text-field-class"
                 type="number"
-                append-icon="mdi-calendar-clock"
+                append-icon="mdi-calendar-month"
                 min="0"
                 :label="$t('lDaysNumber')"
               ></v-text-field>
@@ -142,29 +155,32 @@
           </v-row>
           <v-row>
             <!--Condicion especial-->
-            <v-col cols="12" sm="6">
+            <v-col cols="12" sm="3">
               <v-checkbox
+                v-on="on" 
+                v-bind="attrs"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
                 @click="allowSpecialCondition()"
               >
-              </v-checkbox>
+              </v-checkbox>            
             </v-col>
-          </v-row>
-          <v-row>
             <!--Numero de dias especial-->
-            <v-col cols="12" sm="6">
+            <v-col cols="12" sm="9"   >
               <v-text-field
                 :disabled="specialCondition"
                 outlined
                 class="text-field-class"
                 type="number"
-                append-icon="mdi-calendar-clock"
+                append-icon="mdi-calendar-month"
                 min="0"
-                :label="$t('lDaysNumber')"
+                :label="$t('lDaysExtra')"
               ></v-text-field>
             </v-col>
           </v-row>
+
+            
+      
           <v-row>
             <!--Descripción dias especiales-->
             <v-col cols="12">
@@ -172,7 +188,7 @@
                 :disabled="specialCondition"
                 outlined
                 class="text-field-class"
-                :label="$t('lDescription')"
+                :label="$t('lDescriptionSpecialCondition')"
                 rows="1"
               ></v-textarea>
             </v-col>
@@ -207,7 +223,10 @@ export default {
       message:"",
       width: "70%",
       specialCondition: true,
+      hourCondition:false,
       allowChangeName:false,
+      permissionsByHour:0,
+      numDays:"",
       //Opciones de la data table
       itemsPerPageList:[5,10,15,20],
       pageOptions: {
@@ -260,6 +279,20 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
+    setPermissionsByHour(){
+
+      if(this.hourCondition===true){
+        this.hourCondition=false;
+        this.numDays="";
+      }else{
+      this.hourCondition=true;
+      this.numDays=1;
+      }
+     
+    }
+  },
+  rules:{
+
   },
   computed: {
     pageTitle() {

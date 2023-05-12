@@ -204,7 +204,7 @@ const routes = [
                 name:'permisos',
                 beforeEnter: requireAdmin,
                 component: GestionPermisos,
-                meta:{requireAuth:true,title:i18n.t("tMantenimientoPermisos")}  
+                meta:{requireAuth:true,title:i18n.t("tPermissionsManteinance")}  
             },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
