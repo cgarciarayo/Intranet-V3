@@ -223,6 +223,10 @@
                     <include>**/Sello-Applus-27001.png</include>
                     <include>**/ISO_IEC_27001_RGB.png</include>
                     <include>**/SGS-ISO-14001.png</include>
+                    <include>**/Instagram.png</include>
+                    <include>**/Linkedin.png</include>
+                    <include>**/Twitter.png</include>
+                    <include>**/Youtube.png</include>
                     <include>**/mailtemplates/**</include>
                     <include>**/log4j2.xml</include>
                     <include>**/banner.txt</include>

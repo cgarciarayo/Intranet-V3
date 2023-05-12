@@ -14,10 +14,8 @@ public class CompaniaDTO {
     public CompaniaDTO() {
     }
 
-    public CompaniaDTO(Integer idCompania, String nombre, String cif, String pais) {
+    public CompaniaDTO(Integer idCompania, String nombre) {
         this.idCompania = idCompania;
         this.nombre = nombre;
-        this.cif = cif;
-        this.pais = pais;
     }
 }

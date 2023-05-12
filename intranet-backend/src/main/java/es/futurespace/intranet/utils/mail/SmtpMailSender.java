@@ -29,6 +29,10 @@ public class SmtpMailSender implements MailSender {
     private static final String CID_SELLO_APPLUS = java.util.UUID.randomUUID().toString();
     private static final String CID_SELLO_PYME = java.util.UUID.randomUUID().toString();
     private static final String CID_SGS_ISO = java.util.UUID.randomUUID().toString();
+    private static final String CID_YT = java.util.UUID.randomUUID().toString();
+    private static final String CID_LINK = java.util.UUID.randomUUID().toString();
+    private static final String CID_TW = java.util.UUID.randomUUID().toString();
+    private static final String CID_IG = java.util.UUID.randomUUID().toString();
 
 
 
@@ -65,13 +69,17 @@ public class SmtpMailSender implements MailSender {
         MimeMessageHelper helper;
 
         body = body.replace(Constants.MONTAREMAIL_CID, Constants.MONTAREMAIL_CID  + CID_LOGO_FUTURE);
-        body = body.replace("cid-cuerpo:","cid:" + CID_CUERPO);
-        body = body.replace("cid-csq:","cid:" + CID_CSQ);
-        body = body.replace("cid-ens:","cid:" + CID_ENS);
-        body = body.replace("cid-applus:","cid:" + CID_SELLO_APPLUS);
-        body = body.replace("cid-pyme:","cid:" + CID_SELLO_PYME);
-        body = body.replace("cid-iec:","cid:" + CID_ISO_IEC);
-        body = body.replace("cid-sgs:","cid:" + CID_SGS_ISO);
+        body = body.replace("cid-cuerpo:",Constants.MONTAREMAIL_CID + CID_CUERPO);
+        body = body.replace("cid-csq:",Constants.MONTAREMAIL_CID + CID_CSQ);
+        body = body.replace("cid-ens:",Constants.MONTAREMAIL_CID + CID_ENS);
+        body = body.replace("cid-applus:",Constants.MONTAREMAIL_CID + CID_SELLO_APPLUS);
+        body = body.replace("cid-pyme:",Constants.MONTAREMAIL_CID + CID_SELLO_PYME);
+        body = body.replace("cid-iec:",Constants.MONTAREMAIL_CID + CID_ISO_IEC);
+        body = body.replace("cid-sgs:",Constants.MONTAREMAIL_CID + CID_SGS_ISO);
+        body = body.replace("cid-youtube:",Constants.MONTAREMAIL_CID + CID_YT);
+        body = body.replace("cid-twitter:",Constants.MONTAREMAIL_CID + CID_TW);
+        body = body.replace("cid-linkedin:",Constants.MONTAREMAIL_CID + CID_LINK);
+        body = body.replace("cid-instagram:",Constants.MONTAREMAIL_CID + CID_IG);
 
         helper = new MimeMessageHelper(message, true); // true indicates
 
@@ -92,6 +100,10 @@ public class SmtpMailSender implements MailSender {
             helper.addInline(CID_SELLO_PYME, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Sello-Pyme.jpg")));
             helper.addInline(CID_ISO_IEC, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ISO_IEC_27001_RGB.png")));
             helper.addInline(CID_SGS_ISO, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("SGS-ISO-14001.png")));
+            helper.addInline(CID_YT, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Youtube.png")));
+            helper.addInline(CID_TW, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Twitter.png")));
+            helper.addInline(CID_LINK, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Linkedin.png")));
+            helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
             if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {

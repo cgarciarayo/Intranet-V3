@@ -36,7 +36,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
      **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE " +
             "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR " +
-            " ss.empleado.nombre LIKE %:textFilter% )" +
+            " ss.empleado.primerApellido LIKE %:textFilter% )" +
             " ORDER BY ss.fechaAlta DESC")
     Page<EmDiasSobreesfuerzo> getAllSolicitudesByAdminOrderByFechaAlta(Pageable pageable,
                                                                        @Param("textFilter") String textFilter);
