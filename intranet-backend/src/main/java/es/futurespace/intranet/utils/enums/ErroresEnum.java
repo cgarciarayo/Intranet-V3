@@ -66,7 +66,7 @@ public enum ErroresEnum {
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
 
 
-    //Modulo Proyectos (1300 - 1399)
+    //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),
     INVALID_CLIENT_ID("1301", "Invalid Client"),
     INVALID_CLIENT_PM_TAM("1302", "Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
@@ -108,6 +108,8 @@ public enum ErroresEnum {
     PROJECT_FATHER_GARANTEE_DATE_SMALLER("1338", "Project father garantee date must be before to the project sons garantee dates"),
     PROJECT_FATHER_FINAL_DATE_SMALLER("1339", "Project father final date must be before to the project sons garantee dates"),
     PROJECT_FATHER_INITIAL_DATE_SMALLER("1340", "Project father initial date must be before to the project sons garantee dates"),
+    PROJECT_FATHER_CIRCULAR_DEPENDENCE("1928", "No se puede asociar a un proyecto un proyecto padre si ese proyecto depende de éste mismo."),
+
     PROJECT_ID_IS_NULL("1341", "The project cannot be found if an id is not specified"),
     PROJECT_DTO_IS_NULL("1342", "The project DTO is null"),
     PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1343", "Project not found and can not get its validators"),
