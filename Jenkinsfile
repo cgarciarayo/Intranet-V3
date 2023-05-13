@@ -12,8 +12,8 @@
 TODO: Completar los entornos(info)
  + DEPLOY_ENVIRONMENT: mandatory - environment where artefact must be deployed. Options available:
  DEV 
- PRE    --> 10.0.16.5
- PRO    --> 
+ PRE    --> 10.0.16.4
+ PRO    --> 10.0.17.4
 
  *************************************************************/
 
@@ -71,7 +71,7 @@ def setEnvironmentVariablesForEnvironment(environment)
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
     }
     else if (environment == "pre") {
-        env.DEPLOY_SERVER_IP="10.0.16.5"
+        env.DEPLOY_SERVER_IP="10.0.16.4"
         // ssh connect sshPublisher plugin
         env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-s01"
         env.DEPLOY_SERVER_ALIAS="pre"
@@ -79,7 +79,7 @@ def setEnvironmentVariablesForEnvironment(environment)
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
     }
     else if (environment == "pro") {
-        env.DEPLOY_SERVER_IP="10.0.16.4"
+        env.DEPLOY_SERVER_IP="10.0.17.4"
         // ssh connect sshPublisher plugin
         env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-p01"
         env.DEPLOY_SERVER_ALIAS="pro"
