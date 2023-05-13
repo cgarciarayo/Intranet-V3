@@ -15,7 +15,6 @@
       <v-row>
         <v-text-field
           outlined
-          v-model="permissionSearched"
           class="text-field-class ml-3"
           append-icon="mdi-form-select"
           :label="$t('lFilerPermisos')"
@@ -61,10 +60,9 @@
       hide-default-footer
       fixed-header
       :no-data-text="this.$t('tNoDataAvailable')"
-      :loading-text="$t('lLoading')"
-      :no-results="this.permissions.length===0"     
+      :loading-text="$t('lLoading')"   
       :options.sync="pageOptions"
-      :server-items-length="totalItems"
+      :server-items-length="pageOptions.totalItems"
        >
       <template  v-slot:[`item.actions`]="{item}">
         <v-menu offset-y transition="slide-y-transition">
@@ -108,14 +106,16 @@
           <v-row>
             <!--Nombre del permiso-->
             <v-col cols="12" sm="6">
-              <v-autocomplete
-              :disabled="allowChangeName"
+              <v-text-field
                 class="text-field-class"
                 outlined
+                :disabled="allowChangeName"
                 append-icon="mdi-text"
                 :label="$t('lPermissionName')"
+                :rules="[rules.val.required,rules.val.notEmptyText]"
               >
-              </v-autocomplete>
+              >
+              </v-text-field>
             </v-col>
             <!--Check permiso por horas-->
             <v-col cols="12" sm="3">
@@ -139,6 +139,8 @@
                 append-icon="mdi-calendar-month"
                 min="0"
                 :label="$t('lDaysNumber')"
+                :rules="[rules.val.required]"
+                
               ></v-text-field>
             </v-col>
           </v-row>
@@ -157,8 +159,6 @@
             <!--Condicion especial-->
             <v-col cols="12" sm="3">
               <v-checkbox
-                v-on="on" 
-                v-bind="attrs"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
                 @click="allowSpecialCondition()"
@@ -170,6 +170,7 @@
               <v-text-field
                 :disabled="specialCondition"
                 outlined
+                :rules="specialCondition? []: [rules.val.required,rules.val.notEmptyText] "
                 class="text-field-class"
                 type="number"
                 append-icon="mdi-calendar-month"
@@ -178,8 +179,6 @@
               ></v-text-field>
             </v-col>
           </v-row>
-
-            
       
           <v-row>
             <!--Descripción dias especiales-->
@@ -194,7 +193,7 @@
             </v-col>
           </v-row>
           <v-row class="justificacion-botonera mr-1">
-            <v-btn class="mr-5 ml-3" color="primary">
+            <v-btn class="mr-5 ml-3" color="primary" @click="saveData()">
               {{ $t("bSave") }}
             </v-btn>
             <v-btn
@@ -213,6 +212,7 @@
 </template>
 <script>
 import LoadSpinner from '../../components/LoadSpinner.vue';
+import validations from '@/mixins/validations'
 export default {
   components: { LoadSpinner },
   name: "gestionPermisos",
@@ -225,8 +225,9 @@ export default {
       specialCondition: true,
       hourCondition:false,
       allowChangeName:false,
-      permissionsByHour:0,
-      numDays:"",
+      numDays:0,
+      
+
       //Opciones de la data table
       itemsPerPageList:[5,10,15,20],
       pageOptions: {
@@ -236,14 +237,29 @@ export default {
         totalItems:0,
         page:0
       },
+
       headers:[
         {text:this.$t('lName'),value:"permissionName",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
         {text:this.$t('lDaysNumber'),value:"daysNumber",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t("lPermissionByHours"), value:"hoursPermission",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
         {text:this.$t('lDescription'),value:"description",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t('lPermissionCondition'),value:"specialCondition",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t('lDaysExtra'),value:"extraDays",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
+        {text:this.$t('lDescriptionSpecialCondition'),value:"specialConditionDescription",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
         { value: 'actions', align: 'right',class: "headerTableColor" }
       ],
-      permissions:[{permissionName:"Permiso de prueba",daysNumber:2,description:"Esto es un permiso de prueba"}],
-      permissionSearched:""
+
+      permissions:[{permissionName:"Permiso de prueba",daysNumber:2,description:"Esto es un permiso de prueba",specialCondition:"No",extraDays:0,specialConditionDescription:"-"}],
+     
+
+
+      permissionSearched:"",
+      
+      rules:{
+        val:validations,
+
+
+      },
     };
   },
   methods: {
@@ -253,7 +269,7 @@ export default {
     desactiveSpinner(){
       this.dialogLoadSpinner=false;
     },
-
+    
     addItem(item) {
       this.dialog = true;
     },
@@ -268,12 +284,25 @@ export default {
     allowSpecialCondition() {
       if (this.specialCondition === true) {
         this.specialCondition = false;
+        
       } else {
         this.specialCondition = true;
+        
+        
       }
     },
     getAllPermissions(){
 
+    },
+    saveData(){
+      if(this.validar()){
+        //HABRA UN SERVICE
+
+        this.closeDialog();
+      }
+    },
+    validar() {
+      return this.$refs.form.validate();
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
@@ -283,7 +312,7 @@ export default {
 
       if(this.hourCondition===true){
         this.hourCondition=false;
-        this.numDays="";
+         this.numDays=0;
       }else{
       this.hourCondition=true;
       this.numDays=1;
@@ -291,10 +320,9 @@ export default {
      
     }
   },
-  rules:{
-
-  },
+  
   computed: {
+    
     pageTitle() {
       return this.$route.meta.title;
     },
