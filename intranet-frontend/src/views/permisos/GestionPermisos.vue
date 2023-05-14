@@ -1,10 +1,19 @@
 <template>
   <div class="vista-mantenimiento">
     <!--Spinner-->
-    <load-spinner 
-    :dialogLoadSpinner="dialogLoadSpinner"
-    :message="message"  
+    <load-spinner
+      :dialogLoadSpinner="dialogLoadSpinner"
+      :message="message"
     ></load-spinner>
+    <!--Dialogo de avisos-->
+    <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+    ></dialog-avisos>
+
     <!--Cabecera-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
@@ -33,23 +42,37 @@
       tile
       color="background3"
     >
-    <!--Cabecera de la tabla-->
-     <v-row class="d-flex flex-row justify-space-between mb-8">
+      <!--Cabecera de la tabla-->
+      <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
-          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
+          <v-subheader class="pr-0 hide_element1000px">{{
+            this.$t("lRowsPerPage")
+          }}</v-subheader>
+          <v-select
+            v-model="pageOptions.itemsPerPage"
+            :items="itemsPerPageList"
+            class="px-3 mx-3 mt-2 py-0 "
+            style="max-width: 90px"
+          ></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-md-flex">{{pageOptions.totalItems}} {{$t('lElementsFounded')}}</v-subheader>
-          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
-          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+          <v-subheader class="pr-5 d-md-flex"
+            >{{ pageOptions.totalItems }}
+            {{ $t("lElementsFounded") }}</v-subheader
+          >
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
+          <v-select
+            v-model="pageOptions.page"
+            :items="getArrayNumPages(pageOptions.totalPages)"
+            class="px-3 mr-1 mt-2 py-0"
+            style="max-width: 90px"
+          ></v-select>
         </v-row>
-
-    </v-row>
-    <!--Tabla-->
+      </v-row>
+      <!--Tabla-->
       <v-data-table
-      :items="permissions"
-      :headers="headers"
+        :headers="headers"
+        :items="permissions"
         class="elevation-0 table mt-3 mb-3"
         :class="{
           headerTablaDark: isDark,
@@ -57,36 +80,34 @@
           scrollBarHorizontal1_dark: isDark,
           scrollBarHorizontal1_light: !isDark,
         }"
-      hide-default-footer
-      fixed-header
-      :no-data-text="this.$t('tNoDataAvailable')"
-      :loading-text="$t('lLoading')"   
-      :options.sync="pageOptions"
-      :server-items-length="pageOptions.totalItems"
-       >
-      <template  v-slot:[`item.actions`]="{item}">
-        <v-menu offset-y transition="slide-y-transition">
-          <template v-slot:activator="{ on }">
-            <v-btn icon v-on="on">
+        hide-default-footer
+        fixed-header
+        :no-data-text="this.$t('tNoDataAvailable')"
+        :loading-text="$t('lLoading')"
+        :options.sync="pageOptions"
+        :server-items-length="pageOptions.totalItems"
+      >
+        <template v-slot:[`item.actions`]="{ item }">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
-          </template>
+            </template>
             <v-list>
               <v-list-item @click="editItem(item)">
                 <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                  <v-list-item-title>{{ $t("ttEdit") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item >
+              <v-list-item @click="deletePermission(item)">
                 <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
+                  <v-list-item-title>{{ $t("ttDelete") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
-
-        </v-menu>
-
-      </template>
+          </v-menu>
+        </template>
       </v-data-table>
     </v-card>
 
@@ -112,9 +133,9 @@
                 :disabled="allowChangeName"
                 append-icon="mdi-text"
                 :label="$t('lPermissionName')"
-                :rules="[rules.val.required,rules.val.notEmptyText]"
+                :rules="[rules.val.required, rules.val.notEmptyText]"
               >
-              >
+                
               </v-text-field>
             </v-col>
             <!--Check permiso por horas-->
@@ -123,11 +144,9 @@
                 class="my-0"
                 :label="$t('lPermissionHours')"
                 @click="setPermissionsByHour()"
-                
               >
               </v-checkbox>
             </v-col>
-            
             <!--Numero de dias-->
             <v-col cols="12" sm="3">
               <v-text-field
@@ -140,7 +159,6 @@
                 min="0"
                 :label="$t('lDaysNumber')"
                 :rules="[rules.val.required]"
-                
               ></v-text-field>
             </v-col>
           </v-row>
@@ -163,14 +181,18 @@
                 :label="$t('lPermissionCondition')"
                 @click="allowSpecialCondition()"
               >
-              </v-checkbox>            
+              </v-checkbox>
             </v-col>
             <!--Numero de dias especial-->
-            <v-col cols="12" sm="9"   >
+            <v-col cols="12" sm="9">
               <v-text-field
                 :disabled="specialCondition"
                 outlined
-                :rules="specialCondition? []: [rules.val.required,rules.val.notEmptyText] "
+                :rules="
+                  specialCondition
+                    ? []
+                    : [rules.val.required, rules.val.notEmptyText]
+                "
                 class="text-field-class"
                 type="number"
                 append-icon="mdi-calendar-month"
@@ -179,7 +201,7 @@
               ></v-text-field>
             </v-col>
           </v-row>
-      
+
           <v-row>
             <!--Descripción dias especiales-->
             <v-col cols="12">
@@ -211,72 +233,125 @@
   </div>
 </template>
 <script>
-import LoadSpinner from '../../components/LoadSpinner.vue';
-import validations from '@/mixins/validations'
+import LoadSpinner from "../../components/LoadSpinner.vue";
+import validations from "@/mixins/validations";
+import DialogAvisos from "@/components/Avisos/Dialog";
 export default {
-  components: { LoadSpinner },
+  components: { LoadSpinner, DialogAvisos },
   name: "gestionPermisos",
   data() {
     return {
       dialog: false,
-      dialogLoadSpinner:false,
-      message:"",
+      dialogLoadSpinner: false,
+      message: null,
       width: "70%",
       specialCondition: true,
-      hourCondition:false,
-      allowChangeName:false,
-      numDays:0,
-      
+      hourCondition: false,
+      allowChangeName: false,
+      numDays: 0,
+      //Avisos
+      stringAviso: "",
+      titleAviso: "",
+      icon: "",
+      buttonYesOrNo: false,
 
       //Opciones de la data table
-      itemsPerPageList:[5,10,15,20],
+      itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
-        page:1,
-        itemsPerPage:5,
-        totalPages:0,
-        totalItems:0,
-        page:0
+        page: 1,
+        itemsPerPage: 5,
+        totalPages: 0,
+        totalItems: 0,
+        page: 0,
       },
-
-      headers:[
-        {text:this.$t('lName'),value:"permissionName",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDaysNumber'),value:"daysNumber",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t("lPermissionByHours"), value:"hoursPermission",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDescription'),value:"description",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lPermissionCondition'),value:"specialCondition",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDaysExtra'),value:"extraDays",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        {text:this.$t('lDescriptionSpecialCondition'),value:"specialConditionDescription",class: "headerTableColor",cellClass: 'text-truncate truncate-config'},
-        { value: 'actions', align: 'right',class: "headerTableColor" }
+      //Cambiar nombres a los de la bbdd
+      headers: [
+        {
+          text: this.$t("lName"),
+          value: "permissionName",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lDaysNumber"),
+          value: "daysNumber",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lPermissionByHours"),
+          value: "hoursPermission",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lDescription"),
+          value: "description",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lPermissionCondition"),
+          value: "specialCondition",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lDaysExtra"),
+          value: "extraDays",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        {
+          text: this.$t("lDescriptionSpecialCondition"),
+          value: "specialConditionDescription",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+        { value: "actions", align: "right", class: "headerTableColor" },
       ],
 
-      permissions:[{permissionName:"Permiso de prueba",daysNumber:2,description:"Esto es un permiso de prueba",specialCondition:"No",extraDays:0,specialConditionDescription:"-"}],
-     
+      permissions: [
+        {
+          permissionName: "Permiso de prueba",
+          daysNumber: 2,
+          hoursPermission:0,
+          description: "Esto es un permiso de prueba",
+          specialCondition: "No",
+          extraDays: 0,
+          specialConditionDescription: "-",
+        },
+      ],
 
+      permissionSearched: "",
 
-      permissionSearched:"",
-      
-      rules:{
-        val:validations,
-
-
+      rules: {
+        val: validations,
       },
     };
   },
   methods: {
-    activeSpinner(){
-      this.dialogLoadSpinner=true;
+    activeSpinner() {
+      this.dialogLoadSpinner = true;
     },
-    desactiveSpinner(){
-      this.dialogLoadSpinner=false;
+    desactiveSpinner() {
+      this.dialogLoadSpinner = false;
     },
-    
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+    },
+
     addItem(item) {
       this.dialog = true;
     },
-    editItem(){
-      this.dialog=true
-      this.allowChangeName=true;
-
+    editItem() {
+      this.dialog = true;
+      this.allowChangeName = true;
     },
     closeDialog() {
       this.dialog = false;
@@ -284,18 +359,13 @@ export default {
     allowSpecialCondition() {
       if (this.specialCondition === true) {
         this.specialCondition = false;
-        
       } else {
         this.specialCondition = true;
-        
-        
       }
     },
-    getAllPermissions(){
-
-    },
-    saveData(){
-      if(this.validar()){
+    getAllPermissions() {},
+    saveData() {
+      if (this.validar()) {
         //HABRA UN SERVICE
 
         this.closeDialog();
@@ -304,25 +374,29 @@ export default {
     validar() {
       return this.$refs.form.validate();
     },
-    getArrayNumPages(value){
-      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+    getArrayNumPages(value) {
+      let range = (start, stop, step) =>
+        Array.from(
+          { length: (stop - start) / step + 1 },
+          (_, i) => start + i * step
+        );
       return range(1, value, 1);
     },
-    setPermissionsByHour(){
-
-      if(this.hourCondition===true){
-        this.hourCondition=false;
-         this.numDays=0;
-      }else{
-      this.hourCondition=true;
-      this.numDays=1;
+    setPermissionsByHour() {
+      if (this.hourCondition === true) {
+        this.hourCondition = false;
+        this.numDays = 0;
+      } else {
+        this.hourCondition = true;
+        this.numDays = 1;
       }
-     
-    }
+    },
+    deletePermission() {
+      this.permissions.splice(this.editedIndex, 1);
+    },
   },
-  
+
   computed: {
-    
     pageTitle() {
       return this.$route.meta.title;
     },

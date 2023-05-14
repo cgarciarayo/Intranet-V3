@@ -647,6 +647,7 @@ const messages = {
   tNewTypeClient: 'New Type of Client',
   tNewVideo: 'New Video',
   tNoDataAvailable: 'No data available',
+  tNoPermissionSelected:'No permission selected',
   tNoDataFound: 'No data found',
   tNoEmployeeAssigned: 'No assigned employees',
   tNoOverlapsFound: 'No overlaps found',
