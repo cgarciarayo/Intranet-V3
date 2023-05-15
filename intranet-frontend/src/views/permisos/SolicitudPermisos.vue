@@ -26,7 +26,7 @@
           v-model="permissionName"
           outlined
           class="v-selector-class"
-          :items="permissions"
+          :items="permissions.nombres"
           :label="$t('tPermissionsManteinance')"
           :rules="[rules.val.required]"
         >
@@ -104,7 +104,7 @@
       color="background3"
       class="rounded-xl cabeceraStyle"
     >
-      <v-row>
+      <v-row class="mt-5 mb-5 ml-0">
         <div>
           <h2>{{ this.permissionName }}</h2>
         </div>
@@ -117,21 +117,27 @@
             transition="scale-transition"
             offset-y
             max-width="290px"
+            v-model="startDateDialog"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 outlined
                 class="text-field-class"
                 append-icon="mdi-calendar"
+                persistent-hint
                 readonly
                 v-bind="attrs"
                 v-on="on"
+                :label="$t('lStartDate')"
+                :rules="[rules.val.required]"
               ></v-text-field>
             </template>
             <v-date-picker
               locale="es-ES"
               :first-day-of-week="1"
               show-current
+              v-model="finishDateDialog"
+              @input="startDateDialog=false"
             ></v-date-picker>
           </v-menu>
         </v-col>
@@ -157,9 +163,14 @@
               locale="es-ES"
               :first-day-of-week="1"
               show-current
+              @input="finishDateDialog=false"
             ></v-date-picker>
           </v-menu>
         </v-col>
+      </v-row>
+      <v-row class="d-flex justificacion-botonera mr-5">
+          <v-btn class="mr-2" color="primary">{{ $t("bSave") }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false">{{ $t("bCancel") }}</v-btn>
       </v-row>
     </v-card>
   </div>
@@ -189,17 +200,23 @@ export default {
       titleAviso: "",
       icon: "",
       buttonYesOrNo: false,
+      //fechas
+      startDateDialog:false,
+      finishDateDialog:false,
 
-      permissions: [
-        "Permiso 1",
+
+
+      permissions: {
+        nombres:["Permiso 1",
         "Permiso 2",
         "Permiso 3",
         "Permiso 4 ",
         "Permiso 5",
         "Permiso 6",
         "Permiso 7",
-        "Permiso 8",
-      ],
+        "Permiso 8",]
+        
+      },
       rules: {
         val: validations,
       },
@@ -217,11 +234,18 @@ export default {
           cellClass: "text-truncate truncate-config",
         },
         {
-          text: this.$t("lPermissionPeriod"),
-          value: "permissionPeriod",
+          text: this.$t("lStartDate"),
+          value: "startDate",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
+        {
+          text: this.$t("lEndDate"),
+          value: "finishDate",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+        },
+
         {
           text: this.$t("lProof"),
           value: "actions",

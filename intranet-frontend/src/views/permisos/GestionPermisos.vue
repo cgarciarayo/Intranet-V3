@@ -71,21 +71,21 @@
       </v-row>
       <!--Tabla-->
       <v-data-table
-        :headers="headers"
         :items="permissions"
+        :headers="headers"
+        hide-default-footer
+        fixed-header
         class="elevation-0 table mt-3 mb-3"
+        :loading-text="$t('lLoading')"
+        :options.sync="pageOptions"
+        :no-data-text="this.$t('tNoDataAvailable')"
         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
           scrollBarHorizontal1_dark: isDark,
           scrollBarHorizontal1_light: !isDark,
         }"
-        hide-default-footer
-        fixed-header
-        :no-data-text="this.$t('tNoDataAvailable')"
-        :loading-text="$t('lLoading')"
-        :options.sync="pageOptions"
-        :server-items-length="pageOptions.totalItems"
+      >
       >
         <template v-slot:[`item.actions`]="{ item }">
           <v-menu offset-y transition="slide-y-transition">
@@ -100,7 +100,7 @@
                   <v-list-item-title>{{ $t("ttEdit") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item @click="deletePermission(item)">
+              <v-list-item @click="deleteItem(item)">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t("ttDelete") }}</v-list-item-title>
                 </v-list-item-content>
@@ -128,6 +128,7 @@
             <!--Nombre del permiso-->
             <v-col cols="12" sm="6">
               <v-text-field
+                v-model="editedItem.nombre"
                 class="text-field-class"
                 outlined
                 :disabled="allowChangeName"
@@ -150,7 +151,7 @@
             <!--Numero de dias-->
             <v-col cols="12" sm="3">
               <v-text-field
-                :value="numDays"
+                v-model="editedItem.dias"
                 :disabled="hourCondition"
                 outlined
                 class="text-field-class"
@@ -158,7 +159,7 @@
                 append-icon="mdi-calendar-month"
                 min="0"
                 :label="$t('lDaysNumber')"
-                :rules="[rules.val.required]"
+                :rules="[rules.val.required,rules.val.numeric]"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -166,6 +167,7 @@
             <!--Descripcion-->
             <v-col cols="12" sm="12">
               <v-textarea
+              v-model="editedItem.descripcion"
                 outlined
                 class="text-field-class"
                 :label="$t('lDescription')"
@@ -186,12 +188,13 @@
             <!--Numero de dias especial-->
             <v-col cols="12" sm="9">
               <v-text-field
+              v-model="editedItem.diasExtra"
                 :disabled="specialCondition"
                 outlined
                 :rules="
                   specialCondition
                     ? []
-                    : [rules.val.required, rules.val.notEmptyText]
+                    : [rules.val.required, rules.val.notEmptyText,rules.val.numeric]
                 "
                 class="text-field-class"
                 type="number"
@@ -206,6 +209,7 @@
             <!--Descripción dias especiales-->
             <v-col cols="12">
               <v-textarea
+              v-model="editedItem.descripcionCasoExtra"
                 :disabled="specialCondition"
                 outlined
                 class="text-field-class"
@@ -215,7 +219,7 @@
             </v-col>
           </v-row>
           <v-row class="justificacion-botonera mr-1">
-            <v-btn class="mr-5 ml-3" color="primary" @click="saveData()">
+            <v-btn class="mr-5 ml-3" color="primary" @click="save">
               {{ $t("bSave") }}
             </v-btn>
             <v-btn
@@ -248,78 +252,104 @@ export default {
       specialCondition: true,
       hourCondition: false,
       allowChangeName: false,
-      numDays: 0,
+      new:false,
       //Avisos
       stringAviso: "",
       titleAviso: "",
       icon: "",
       buttonYesOrNo: false,
-
       //Opciones de la data table
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
         page: 1,
         itemsPerPage: 5,
         totalPages: 0,
-        totalItems: 0,
         page: 0,
       },
-      //Cambiar nombres a los de la bbdd
+
+      //Edit
+      editedIndex:-1,
+      editedItem: {},
+      defaultPermission:{
+        nombre:"",
+        dias:0,
+        descripcion:"",
+        diasExtra:"",
+        descripcionCasoExtra:"",
+
+      },
       headers: [
         {
           text: this.$t("lName"),
-          value: "permissionName",
+          value: "nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDaysNumber"),
-          value: "daysNumber",
+          value: "dias",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lPermissionByHours"),
-          value: "hoursPermission",
+          value: "permisoPorHoras",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDescription"),
-          value: "description",
+          value: "descripcion",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lPermissionCondition"),
-          value: "specialCondition",
+          value: "condicionEspecial",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDaysExtra"),
-          value: "extraDays",
+          value: "diasExtra",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDescriptionSpecialCondition"),
-          value: "specialConditionDescription",
+          value: "descripcionCasoExtra",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
+
         },
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
 
       permissions: [
         {
-          permissionName: "Permiso de prueba",
-          daysNumber: 2,
-          hoursPermission:0,
-          description: "Esto es un permiso de prueba",
-          specialCondition: "No",
-          extraDays: 0,
-          specialConditionDescription: "-",
+          nombre: "Permiso de prueba 1",
+          dias: 2,
+          permisoPorHoras:"No",
+          descripcion: "Esto es un permiso de prueba",
+          condicionEspecial: "No",
+          diasExtra: 0,
+          descripcionCasoExtra: "-",
+        },
+        {
+          nombre: "Permiso de prueba 2 ",
+          dias: 1,
+          permisoPorHoras:"Si",
+          descripcion: "Esto es un permiso de prueba 2",
+          condicionEspecial: "No",
+          diasExtra: 0,
+          descripcionCasoExtra: "-",
+        },
+        {
+          nombre: "Permiso de prueba 3 ",
+          dias: 2,
+          permisoPorHoras:"No",
+          descripcion: "Esto es un permiso de prueba 3",
+          condicionEspecial: "Si",
+          diasExtra: 2,
+          descripcionCasoExtra: "En caso de mudarse fuera de su ciudad de residencia",
         },
       ],
 
@@ -346,14 +376,44 @@ export default {
       !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
     },
 
-    addItem(item) {
+    addItem() {
+      this.allowChangeName=false;
+      this.specialCondition=true;
+      this.editedItem=Object.assign({},this.defaultPermission);
+      this.new=true;
+      console.log(this.editedItem);
       this.dialog = true;
     },
-    editItem() {
-      this.dialog = true;
+    save(){
+      if(this.validar()){
+        if(this.editedIndex>-1) {//si ya existe
+        Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
+        //ACTUALIZAR EN EL BACK!!
+      }else{//si no existe
+          this.permissions.push(this.editedItem);
+          //Añadir en el back!!
+      }
+      this.closeDialog();
+        
+      }
+      
+    },
+    editItem(item) {
+      if(!this.new){//No es nuevo
+      this.editedIndex=this.permissions.indexOf(item);//busco el index del item para editar
+      this.editedItem=Object.assign({},item);
       this.allowChangeName = true;
+      }
+      this.new=this.editedIndex===-1;
+      this.dialog = true;
+      
     },
     closeDialog() {
+      if(!this.new){
+        this.editedIndex=-1;
+        this.editedItem=Object.assign({},{})
+      }
+      this.new=false;
       this.dialog = false;
     },
     allowSpecialCondition() {
@@ -364,13 +424,6 @@ export default {
       }
     },
     getAllPermissions() {},
-    saveData() {
-      if (this.validar()) {
-        //HABRA UN SERVICE
-
-        this.closeDialog();
-      }
-    },
     validar() {
       return this.$refs.form.validate();
     },
@@ -385,14 +438,26 @@ export default {
     setPermissionsByHour() {
       if (this.hourCondition === true) {
         this.hourCondition = false;
-        this.numDays = 0;
+        this.editedItem.dias = "";
       } else {
         this.hourCondition = true;
-        this.numDays = 1;
+        this.editedItem.dias = 1;
       }
     },
-    deletePermission() {
-      this.permissions.splice(this.editedIndex, 1);
+  
+    deleteItem(item) {
+      //lDeletePermission,tDeactivatePermission, hay que comprobar si ya se ha usado
+      
+       this.gestionAvisos('question', this.$t('tDeletePermission'), this.$t('lDeletePermission'), true, true);
+       this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.editedIndex=this.permissions.indexOf(item);
+              this.permissions.splice(this.editedIndex, 1);
+            } else if (result.isDismissed) {
+              this.editedIndex=-1;
+            }
+          })
     },
   },
 
