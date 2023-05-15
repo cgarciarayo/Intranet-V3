@@ -35,13 +35,10 @@ export default {
     getVacacionesEmpleadosManager() {
       vacacionesService.solicitudesVacacionesByManager()
           .then((result) => {
-            console.log(result.data)
-
             this.vacacionesEmpleadosPorManager = this.mapeoEventos(result.data)
 
-
           })
-          .catch((error) => {
+          .catch(() => {
 
           })
     },
@@ -77,11 +74,6 @@ export default {
 
       return eventos
     },
-  },
-  computed: {
-    getEvents() {
-      return []
-    }
   },
   mounted() {
     this.getVacacionesEmpleadosManager()
