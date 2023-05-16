@@ -1278,6 +1278,8 @@ const messages = {
     e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
+    e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta es nulo',
+
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401: 'Error al actualizar la cuenta del empleado',
