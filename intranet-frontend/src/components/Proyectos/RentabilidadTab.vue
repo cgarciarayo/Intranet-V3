@@ -83,14 +83,13 @@
           <template v-slot:body="{ items, headers }">
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
-
               <td v-for="(header, key) in headers" :key="key">
                 <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0">
               <template v-slot:activator="{ on }">
                 <v-btn tile fab small elevation="0"
-                       v-on="on" style="background-color: transparent; vertical-align: middle;"
+                       v-on="on" style="display: flex; background-color: transparent; align-items: center;"
                        disable>
-                  <v-icon small style="vertical-align: middle;">mdi-information-variant</v-icon>
+                  <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
                 </v-btn>
               </template>
               <span>{{ costeHora(idx+2) }}</span>
@@ -157,7 +156,7 @@ export default {
       ejecuciones: null,
 
       headersEjecucion: [],
-      itemsEjecucion: [],
+      itemsEjecucion: [{showTooltip: false}],
       progressValue: 0,
       loading: true,
 
@@ -457,7 +456,7 @@ export default {
         }
       }
       if (coste!=null){
-        return `${coste}€`;
+        return `El coste por hora es de ${coste}€`;
       }
       else
         return 'No hay coste/hora'
