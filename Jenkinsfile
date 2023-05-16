@@ -212,14 +212,43 @@ pipeline {
                         env.ARG_NEXUS_USERNAME="${username}"
                         env.ARG_NEXUS_PWD="${password}"
                         // build image again to extract target and artefacts - it is needed to execute it twice, but thanks to cache mechanism in docker, second time is very fast
-                        docker.build("${IMAGE_TAG_NAME}:${BUILD_NUMBER}", ". -o out --target export")
                         dockerImage = docker.build("${IMAGE_TAG_NAME}:${BUILD_NUMBER}", "--build-arg ARG_GIT_COMMIT=${GIT_COMMIT_ID} --build-arg ARG_GIT_BRANCH=${SRC_BRANCH} --build-arg ARG_NEXUS_USERNAME --build-arg ARG_NEXUS_PWD .")
+                        docker.build("${IMAGE_TAG_NAME}:${BUILD_NUMBER}", ". -o out --target export")
                     }
                 }
                 archiveArtifacts artifacts: "out/artifacts/*.war", fingerprint: true
             }
         }
+        /*stage('SonarQube analysis') {
+            steps {
+                // moving out files from build to been able to make sonar scan
+                sh 'mv ./out/target ./target';
+                // credentials to been able to use settings and download dependencies from Nexus (future)
+                withCredentials([usernamePassword(credentialsId: 'nexus_only_read', passwordVariable: 'password', usernameVariable: 'username')]) {
+                    // need credentials to use as arg variables to deploy docker
+                    script {
+                        env.NEXUS_USERNAME="${username}"
+                        env.NEXUS_PWD="${password}"
 
+                        // Sonar scan
+                        withSonarQubeEnv(installationName: 'sonar.futurespace.es') {
+                            sh 'mvn sonar:sonar --settings deploy/mvn_settings.xml'
+                        }
+                    }
+                }
+            }
+        }
+         stage("Sonar Quality Gate") {
+             steps {
+                 retry (5){
+                     timeout(time: 5, unit: 'SECONDS') {
+                         // Parameter indicates whether to set pipeline to UNSTABLE if Quality Gate fails
+                         // true = set pipeline to UNSTABLE, false = don't
+                         waitForQualityGate abortPipeline: true
+                     }
+                 }
+             }
+         }*/
         stage('Push image'){
             steps {
                 script {
