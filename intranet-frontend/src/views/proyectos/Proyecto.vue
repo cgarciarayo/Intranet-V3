@@ -2600,7 +2600,6 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch(() => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
             })
             .finally(() => {
