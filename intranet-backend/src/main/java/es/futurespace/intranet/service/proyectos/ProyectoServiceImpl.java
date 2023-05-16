@@ -329,6 +329,23 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
             }
+           if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
+                // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
+
+                if (Arrays.asList(PROPUESTA,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+                        || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                    throw new IntranetException(OFFER_VALUE_PEDIDO_IS_NULL);
+                }
+            }
+
+                proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
+                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                        proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
+                        proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
+                        proyecto.getIdCiaRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaKickOff());
+
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
@@ -345,12 +362,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 comprobarDocumentacion(proyectosDTO, proyecto);
             }
 
-            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
-                    proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
-                    proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                    proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
-                    proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
-                    proyecto.getIdCiaRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaKickOff());
+
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 

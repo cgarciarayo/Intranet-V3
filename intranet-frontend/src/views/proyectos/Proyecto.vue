@@ -2572,13 +2572,13 @@ export default {
 
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-            .then(() => {
+            .then(() => {        
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)
-
+              this.$router.go(-1)  
             })
             .catch(() => {
-
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)
@@ -2600,6 +2600,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch(() => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
             })
             .finally(() => {
