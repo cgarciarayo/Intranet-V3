@@ -2,17 +2,20 @@
   <div style="height: 800px !important;">
 
     <v-row>
-      <v-col cols="12" lg="6">
+      <v-col cols="12" lg="6" class="py-4"> <!-- Añadir padding vertical -->
         <v-row></v-row>
         <v-row>
           <componenteManagerVacacionesPendientes :employeesData="validationManager" 
-                                                  :empleados="empleados"
-                                                  :validacionesVacacionesDTOList="validacionesVacacionesDTOList"
-                                                  @getValidations="getValidations"
-                                                  >
-                                                </componenteManagerVacacionesPendientes>
+                                                :empleados="empleados"
+                                                :validacionesVacacionesDTOList="validacionesVacacionesDTOList"
+                                                @getValidations="getValidations"
+          >
+          </componenteManagerVacacionesPendientes>
         </v-row>
       </v-col>
+
+      <v-divider vertical></v-divider> <!-- Separador vertical -->
+
       <v-col cols="12" lg="6" style="height: 100%">
         <v-row>
           <CalendarioDasboard :events="vacacionesEmpleadosPorManager"></CalendarioDasboard>
