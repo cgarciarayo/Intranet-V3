@@ -99,6 +99,7 @@ const messages = {
     lDateAfterCurrent: 'La fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'La fecha seleccionada no puede ser antes que la actual',
     lDateRequest: 'Fecha de solicitud',
+    lDateFormatError:'El formato de fecha debe de ser dd-mm-aaaa',
     lDateStringFormat: 'es-ES',
     lDenieddAccess: 'Acceso denegado',
     lDenieddAccessDoesNotHavePermissions: 'No tiene permisos para acceder a esta página',
