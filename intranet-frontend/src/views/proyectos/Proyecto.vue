@@ -2577,8 +2577,13 @@ export default {
               this.$router.go(-1)  
             })
             .catch(() => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
-              
+              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
+
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+              }
+              if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              }
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)

@@ -397,7 +397,7 @@ public enum ErroresEnum {
 
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
-    OFFER_VALUE_PEDIDO_IS_NULL("1928", "El estado del proyecto no puede ser pedido si el valor de oferta es nulo"),
+    OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos."),
 
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
