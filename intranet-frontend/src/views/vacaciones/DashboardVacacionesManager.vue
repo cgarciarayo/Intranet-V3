@@ -4,7 +4,14 @@
     <v-row>
       <v-col cols="12" lg="6">
         <v-row></v-row>
-        <v-row></v-row>
+        <v-row>
+          <componenteManagerVacacionesPendientes :employeesData="validationManager" 
+                                                  :empleados="empleados"
+                                                  :validacionesVacacionesDTOList="validacionesVacacionesDTOList"
+                                                  @getValidations="getValidations"
+                                                  >
+                                                </componenteManagerVacacionesPendientes>
+        </v-row>
       </v-col>
       <v-col cols="12" lg="6" style="height: 100%">
         <v-row>
@@ -20,15 +27,21 @@
 
 import CalendarioDasboard from "@/components/Calendario/CalendarioDasboard";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import componenteManagerVacacionesPendientes from '@/components/ComponenteManagerVacacionesPendientes.vue';
 
 export default {
   name: "DashboardVacacionesManager",
   components: {
     CalendarioDasboard,
+    componenteManagerVacacionesPendientes,
   },
   data() {
     return {
-      vacacionesEmpleadosPorManager: []
+      vacacionesEmpleadosPorManager: [],
+
+      validationManager : [],
+      validacionesVacacionesDTOList:[],
+      empleados:[]
     }
   },
   methods: {
@@ -74,9 +87,42 @@ export default {
 
       return eventos
     },
+
+    getValidations() {
+      this.empleados = []
+      this.validacionesVacacionesDTOList = []
+      vacacionesService.getValidateByManager()
+          .then((response) => {
+            this.validacionManager = response.data
+            console.log(this.validacionManager)
+            if (this.validacionManager.length === 0) {
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'), false, false)
+            }
+
+            for(let i = 0; i < this.validacionManager.length; i++){
+              this.empleados.push( this.validacionManager[i].empleado );
+
+              for (let a = 0; a < this.validacionManager[i].validacionesVacacionesDTOList.length; a++){
+                this.validacionesVacacionesDTOList.push( this.validacionManager[i].validacionesVacacionesDTOList[a] );
+              }
+
+            }
+
+            console.log("empleados:")
+            console.log(this.empleados)
+            console.log("validacionesVacacionesDTOList:")
+            console.log(this.validacionesVacacionesDTOList)
+
+          })
+          .catch((error) => {
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
   },
   mounted() {
     this.getVacacionesEmpleadosManager()
+    this.getValidations()
   }
 }
 </script>
