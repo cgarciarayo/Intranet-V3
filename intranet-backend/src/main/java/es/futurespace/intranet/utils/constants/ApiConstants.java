@@ -376,6 +376,11 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH = PATH + "validarImputacion";
 
     /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH = PATH + "validarTodasLasImputaciones";
+
+    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH = PATH + "emptyIa";
@@ -560,6 +565,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH = PATH + "validacionVacacionesManager";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDESVACACIONESMANAGER_PATH = PATH + "solicitudesVacacionesManager";
     /**
      * The constant VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PAT.
      */

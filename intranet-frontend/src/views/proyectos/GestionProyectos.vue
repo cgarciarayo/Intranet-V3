@@ -8,6 +8,9 @@
         :icon="icon"
     >
     </dialog-avisos>
+    <load-spinner
+    :dialog-load-spinner="dialogLoadSpinner"
+    :message="message"></load-spinner>
     <componente-cabecera ref="componenteCabecera"
                          class="mb-10"
                          :page-title="pageTitle"
@@ -58,10 +61,12 @@ import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import componenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import loadSpinner from "@/components/LoadSpinner";
 
 export default {
   name: 'gestionProyectos',
   components:{
+    loadSpinner,
     componenteCabecera,
     dialogAvisos,
     componenteTablaPaginacionBack
@@ -126,9 +131,17 @@ export default {
       defaultProject: {idProyecto: -1},
       loadingData: false,
       filteredElements: false,
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -202,7 +215,7 @@ export default {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
               if (this.projectsItems.length === 0) {
-                this.dialogLoadSpinner = false
+                this.desactivarSpinner()
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
               } else {
                 this.filteredElements = true;
@@ -291,6 +304,8 @@ export default {
     exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
                   status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
 
+      this.activarSpinner()
+      this.message = this.$t('lExportingData')
         this.sorting()
         let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
         optionsAux.page = optionsAux.page-1
@@ -336,6 +351,9 @@ export default {
                 this.gestionAvisos('error',this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false )
                 this.loadingExcel = false
+              })
+              .finally(()=>{
+                this.desactivarSpinner()
               })
         }
 

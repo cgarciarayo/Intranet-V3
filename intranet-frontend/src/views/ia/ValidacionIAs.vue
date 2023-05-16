@@ -104,7 +104,7 @@
         ></componente-tabla>
       </v-card>
       <v-card-actions v-if="mapProyectos.get([key, 0].toString())">
-        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAll(iasRechazadasItems)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
 
@@ -172,7 +172,7 @@
         ></componente-tabla>
       </v-card>
       <v-card-actions v-if="mapProyectos.get([key, 1].toString())">
-        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAll(iasItems)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
     <v-dialog v-model="dialogEmployeesIAs"
@@ -233,7 +233,8 @@
             <!--Proyecto-->
             <h3 class="ma-5"> {{ i }} </h3>
           </v-row>
-          <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e" v-show="Object.values(obj).length !== 0">
+          <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
+                  v-show="Object.values(obj).length !== 0">
             <!--Empleado-->
             <h3 class="ma-5"> {{ e }} </h3>
             <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
@@ -626,7 +627,7 @@ export default {
               this.activarSpinner()
               imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
                   .then((response) => {
-                    if(Object.keys(response.data).length !== 0){
+                    if (Object.keys(response.data).length !== 0) {
                       this.imputationsOtherProjects = response.data
                     }
                   }).catch((error) => {
@@ -880,27 +881,37 @@ export default {
       return imputaciones
     },
 
-    validateAll(item) {
-      for (let i in item) {
-        this.validateIA(item[i], true, '', false)
+    validateAll(imputacionesProyectos) {
+      let imputaciones = []
+      for (let imputacionesEmpleado in imputacionesProyectos) {
+        for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
+          imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
+        }
       }
+      this.validateAllIAs(imputaciones)
       this.getIAs()
     },
     validateAllPendiente(proyectoKey) {
+
 
       let imputaciones = []
       Object.keys(this.iasPendientes[proyectoKey]).forEach((empleado) => {
         let empleadoKey = empleado
         Object.keys(this.iasPendientes[proyectoKey][empleadoKey]).forEach((periodo) => {
           let periodoKey = periodo
-          imputaciones.push(this.loadDataPendientes(this.iasPendientes[proyectoKey][empleadoKey][periodoKey], proyectoKey, empleadoKey, periodoKey))
+          if(this.iasPendientes[proyectoKey][empleadoKey][periodoKey].length > 1){
+            this.iasPendientes[proyectoKey][empleadoKey][periodoKey].forEach((impu) => {
+              imputaciones.push(impu)
+            })
+          }else if(this.iasPendientes[proyectoKey][empleadoKey][periodoKey].length === 1){
+            imputaciones.push(this.iasPendientes[proyectoKey][empleadoKey][periodoKey][0])
+          }
         })
       })
 
-      imputaciones[0].forEach((imputacion) => {
-        this.validateIA(imputacion, true, '', true)
-      })
 
+      this.validateAllIAs(imputaciones)
+      this.iasPendientes = []
     },
     loadIAs(data, list, fechas) {
 
@@ -1230,11 +1241,23 @@ export default {
       // Iteramos por cada sub-lista y verificamos si contiene el parámetro x.
       let imputacionSemanal = null
       imputaciones.forEach((imputacion) => {
-        if (imputacion[0].idImputacionProyecto == idImputacionProyecto){
+        if (imputacion[0].idImputacionProyecto == idImputacionProyecto) {
           imputacionSemanal = imputacion
         }
       })
       return imputacionSemanal
+    },
+    validateAllIAs(imputaciones){
+
+      imputacionesActividadService.validateAllIAs(imputaciones)
+          .then(()=>{
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
+          })
+          .catch((error)=>{
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+
     },
     validateIA(ia, estado, comentario, comeFromIAsPasadas) {
 
@@ -1257,7 +1280,6 @@ export default {
       }
 
 
-
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
       //Reseteo variables del dialog
@@ -1275,13 +1297,10 @@ export default {
                 this.getIAs()
               } else {
                 this.activarSpinner()
-                if(comeFromIAsPasadas){
-                  this.removeImputacion(proyecto, empleado, periodo, imputacion, estado)
-                }
                 this.ocultarCards()
               }
             })
-                .finally(()=>{
+                .finally(() => {
                   this.desactivarSpinner()
                 })
 
@@ -1475,22 +1494,22 @@ export default {
     removeImputacion(proyecto, empleado, periodo, imputacion, estado) {
 
 
-      if(imputacion === null){
+      if (imputacion === null) {
         delete this.iasPendientes[proyecto][empleado][periodo]
-      }else{
-        if(estado){
+      } else {
+        if (estado) {
           let indexImputacion = null
           this.iasPendientes[proyecto][empleado][periodo].forEach((imputacionProyecto, index) => {
-            if(imputacionProyecto[0].idImputacionProyecto === imputacion[0].idImputacionProyecto){
+            if (imputacionProyecto[0].idImputacionProyecto === imputacion[0].idImputacionProyecto) {
               indexImputacion = index
             }
           })
-          if(this.iasPendientes[proyecto][empleado][periodo].length == 1){
+          if (this.iasPendientes[proyecto][empleado][periodo].length == 1) {
             delete this.iasPendientes[proyecto][empleado][periodo]
-          }else{
+          } else {
             this.iasPendientes[proyecto][empleado][periodo].splice(indexImputacion, 1)
           }
-        }else{
+        } else {
           delete this.iasPendientes[proyecto][empleado][periodo]
         }
       }
