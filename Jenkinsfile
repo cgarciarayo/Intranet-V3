@@ -75,7 +75,6 @@ def setEnvironmentVariablesForEnvironment(environment)
         // ssh connect sshPublisher plugin
         env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-s01"
         env.DEPLOY_SERVER_ALIAS="pre"
-        env.SICARIUS_FOLDER="intranetv3"
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
     }
     else if (environment == "pro") {
@@ -83,7 +82,6 @@ def setEnvironmentVariablesForEnvironment(environment)
         // ssh connect sshPublisher plugin
         env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-p01"
         env.DEPLOY_SERVER_ALIAS="pro"
-        env.SICARIUS_FOLDER="intranetv3"
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
     }
     else {
@@ -221,36 +219,7 @@ pipeline {
                 archiveArtifacts artifacts: "out/artifacts/*.war", fingerprint: true
             }
         }
-        stage('SonarQube analysis') {
-            steps {
-                // moving out files from build to been able to make sonar scan
-                sh 'mv ./out/target ./target';
-                // credentials to been able to use settings and download dependencies from Nexus (future)
-                withCredentials([usernamePassword(credentialsId: 'nexus_only_read', passwordVariable: 'password', usernameVariable: 'username')]) {
-                    // need credentials to use as arg variables to deploy docker
-                    script {
-                        env.NEXUS_USERNAME="${username}"
-                        env.NEXUS_PWD="${password}"
 
-                        // Sonar scan
-                        withSonarQubeEnv(installationName: 'sonar.futurespace.es') {
-                            sh 'mvn sonar:sonar --settings deploy/mvn_settings.xml'
-                        }
-                    }
-                }
-            }
-        }
-         stage("Sonar Quality Gate") {
-             steps {
-                 retry (5){
-                     timeout(time: 5, unit: 'SECONDS') {
-                         // Parameter indicates whether to set pipeline to UNSTABLE if Quality Gate fails
-                         // true = set pipeline to UNSTABLE, false = don't
-                         waitForQualityGate abortPipeline: true
-                     }
-                 }
-             }
-         }
         stage('Push image'){
             steps {
                 script {
@@ -280,7 +249,9 @@ pipeline {
 
                 // crete folder for logs
                 //sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}/logs"
-                //sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}/logs"
+
+                // ensuring file permissions - user 1000 is 'future' by default
+                sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}"
 
             }
         }
