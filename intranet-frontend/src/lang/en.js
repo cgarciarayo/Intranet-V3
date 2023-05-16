@@ -576,6 +576,7 @@ const messages = {
   tLackOfData2FillIn: 'Lack of data to fill in',
   tLackOfData2CreateAProject:'The data entered is not enough to save the project. Review the data of the project and those responsible for it.',
   tLegendProfitabilityProject: 'Legend of the Profitability of a project',
+  tCircularDependence:'The selected parent proyect has its own parent project as this one',
   tListRequests: 'List of requests',
   lLinkJenkins: 'Go to Jenkins',
   lLinkWekan: 'Go to Wekan',
