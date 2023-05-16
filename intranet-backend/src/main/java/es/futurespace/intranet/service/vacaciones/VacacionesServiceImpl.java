@@ -35,8 +35,8 @@ import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.tuple.Triple;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
@@ -58,7 +58,8 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service

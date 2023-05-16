@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,8 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     public CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio) {
-        return puestosRepository.findHistoricalPuestoByDate(idPuesto, proyectoFechaInicio)
+        Integer periodo = DateUtil.getYear(proyectoFechaInicio);
+        return puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
                 .orElse(puestosRepository.findById(idPuesto).orElse(null));
     }
 
