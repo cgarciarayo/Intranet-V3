@@ -725,7 +725,6 @@
                 v-model.number="editedItem.costeHora"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                    rules.validations.required,
                   rules.validations.noNegativeValue,
                 ]"
                 :label="$t('lCostpHour')"
@@ -733,18 +732,16 @@
               >
               </v-text-field>
             </v-col>
-
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field
                 outlined
                 append-icon="mdi-calendar-month"
                 class="text-field-class"
-                v-model.number="editedItem.periodo"
+                v-model="editedItem.periodo"
                 :rules="[
                   editedItem.conRentabilidad === false ||
                     rules.validations.required,
                     rules.validations.noNegativeValue,
-                    rules.validations.dateFormat,
                 ]"
                 :label="$t('lPeriod')"
               >

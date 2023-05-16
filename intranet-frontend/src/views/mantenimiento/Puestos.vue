@@ -114,7 +114,6 @@ export default {
           width: '15%',
           class: "headerTableColor"
         },
-        ,
         {
           text: this.$t('lWithProfitability'),
           value: 'conRentabilidad',
@@ -135,6 +134,7 @@ export default {
         idPuesto: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: '',
+        periodo:'',
         profitUpdate: false,
       }
     }
