@@ -496,6 +496,11 @@ public class ApiConstants {
      * The constant SOLICITUDESCONTROLLER_CREAR_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_CREAR_PATH = PATH + "save";
+    /////////////////////////////PERMISOS CONTROLLER///////////////////////////////
+    /**
+     * The constant PERMISOSCONTROLLER_PATH
+     */
+    public static final String PERMISOSCONTROLLER_PATH=API_PATH+PATH + "permisos";
 
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 

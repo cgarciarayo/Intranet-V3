@@ -161,6 +161,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      
       if (item.conRentabilidad) {
         this.profitUpdate = true
       }
@@ -168,8 +169,9 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
+      console.log(this.editedItem);
       this.nuevo = this.editedIndex === -1;
-      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedItem = this.editedItem;
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
@@ -213,6 +215,7 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
+      console.log(editedItem);
       if (editedItem.conRentabilidad === true) {
         this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'),
             true, true)
@@ -313,6 +316,7 @@ export default {
               this.desactivaSpinner()
             })
       } else {
+        console.log(this.editedItem)
         puestosService.updatePosition(this.editedItem)
             .then(() => {
               this.getPuestos()

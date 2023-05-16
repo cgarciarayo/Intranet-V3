@@ -140,13 +140,15 @@
               </v-text-field>
             </v-col>
             <!--Check permiso por horas-->
-            <v-col cols="12" sm="3">
+            <v-col cols="12" sm="3" class="text-right">
+              <div class="d-flex justify-end">
               <v-checkbox
                 class="my-0"
                 :label="$t('lPermissionHours')"
                 @click="setPermissionsByHour()"
               >
               </v-checkbox>
+              </div>
             </v-col>
             <!--Numero de dias-->
             <v-col cols="12" sm="3">
@@ -186,7 +188,7 @@
               </v-checkbox>
             </v-col>
             <!--Numero de dias especial-->
-            <v-col cols="12" sm="9">
+            <v-col cols="12" sm="3">
               <v-text-field
               v-model="editedItem.diasExtra"
                 :disabled="specialCondition"
