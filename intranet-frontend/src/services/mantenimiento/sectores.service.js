@@ -23,7 +23,6 @@ function retrieveSectors (filterActive) {
 
 // executes the request to add a new Sector
 function addSector (sector) {
-  console.log(sector.nombre)
   return AXIOS({
     method: 'post',
     url: '/api/sectores',
@@ -37,7 +36,6 @@ function addSector (sector) {
 
 // executes the request to add a new Sector
 function deleteSector (idSector) {
-  console.log(idSector)
   return AXIOS({
     method: 'put',
     url: '/api/sectores/' + idSector,
