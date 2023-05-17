@@ -272,15 +272,16 @@ pipeline {
 
                 // create folder target if not exists
                 sshCommand remote: REMOTE_SERVER, command: "sudo mkdir -p ${DEPLOY_TARGET_DIR_PATH}"
+
+                // ensuring file permissions - user 1000 is 'future' by default
+                sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}"
+
                 // copy docker compose files to destination target
                 sshPut remote: REMOTE_SERVER, from: "deploy/docker-compose.yml", into: "${DEPLOY_TARGET_DIR_PATH}/docker-compose.yml"
                 sshPut remote: REMOTE_SERVER, from: "deploy/${DEPLOY_SERVER_ALIAS}/.env", into: "${DEPLOY_TARGET_DIR_PATH}/.env"
 
                 // crete folder for logs
                 //sshCommand remote: REMOTE_SERVER, command: "mkdir -p ${DEPLOY_TARGET_DIR_PATH}/logs"
-
-                // ensuring file permissions - user 1000 is 'future' by default
-                sshCommand remote: REMOTE_SERVER, command: "sudo chown -R 1000:1000 ${DEPLOY_TARGET_DIR_PATH}"
 
             }
         }
