@@ -397,7 +397,11 @@ public enum ErroresEnum {
 
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
+    //Módulo Permisos(2000-)
+    PERMISSION_ALREADY_EXIST("2000","Permission already exists"),
+    PERMISSION_NOT_FOUND("2001","Permission not found"),
 
+    PERMISSION_ID_FOUND("2002","Permission id found"),
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 

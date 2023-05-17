@@ -28,9 +28,6 @@ public class PmSolicitudPermiso implements Serializable {
     @Column(name = "fechaFin",nullable = false)
     private java.util.Date fechaFin;
 
-    @Column(name="fechaBaja")
-    private java.util.Date fechaBaja;
-
     @Column(name = "justificante",length = 30)
     private String justificante;
     @ManyToOne
@@ -44,14 +41,13 @@ public class PmSolicitudPermiso implements Serializable {
     @JoinColumn(name ="idCiaEmpleado",nullable = false,referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false  )
     private EmEmpleados empleado;
 
-    public PmSolicitudPermiso(Integer idSolicitudPermiso, Integer idCiaEmpleado, Integer idTipoPermiso, Integer idEstado, Date fechaInicio, Date fechaFin, Date fechaBaja, String justificante, CtTipoPermiso permiso, CtEstadoPermiso estado) {
+    public PmSolicitudPermiso(Integer idSolicitudPermiso, Integer idCiaEmpleado, Integer idTipoPermiso, Integer idEstado, Date fechaInicio, Date fechaFin, String justificante, CtTipoPermiso permiso, CtEstadoPermiso estado) {
         this.idSolicitudPermiso = idSolicitudPermiso;
         this.idCiaEmpleado = idCiaEmpleado;
         this.idTipoPermiso = idTipoPermiso;
         this.idEstado = idEstado;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
-        this.fechaBaja = fechaBaja;
         this.justificante = justificante;
         this.permiso = permiso;
         this.estado = estado;

@@ -1,13 +1,84 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.permisos.PermisosRepository;
+import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
+import jdk.nashorn.internal.runtime.regexp.joni.exception.InternalException;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+import java.util.List;
+
 @Service
-@Log4j2
 public class PermisosServiceImpl implements PermisosService {
-    private static final String ESTADO = Constants.ESTADO;
-    private static final String MANAGER = Constants.MANAGER;
+    @Autowired
+    private PermisosRepository permisosRepository;
+    @Autowired
+    private SolicitudesPermisosRepository solicitudesPermisosRepository;
+    /**
+     * Método que devuelve todos los permiso
+     * @return
+     */
+    @Override
+    public List<CtTipoPermiso> getAllPermisos(){return permisosRepository.findAll();}
+
+
+
+    /**
+     * Método para dar de alta un nuevo permiso
+     * @param permiso
+     * @return permiso que se da de alta
+     * @throws IntranetException en caso de que ya exista
+     */
+    @Override
+    public CtTipoPermiso createPermiso(CtTipoPermiso permiso) throws IntranetException{
+        //Compruebo si existe el permiso
+        if(permisosRepository.existsByNombre(permiso.getNombre())){
+            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
+        }
+        //Guardamos objeto en la Base de datos
+        return permisosRepository.save(permiso);
+    }
+
+    /**
+     * Método para actualizar un permiso
+     * @param permiso
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public CtTipoPermiso updatePermiso(CtTipoPermiso permiso) throws IntranetException{
+        //Obtengo el permiso antiguo por su id
+        CtTipoPermiso oldPermission=permisosRepository.findById(permiso.getIdTipoPermiso())
+                .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+        //Compruebo que el nombre no es el mismo
+        if (permiso.getNombre().equals(oldPermission.getNombre())&& permisosRepository.existsByNombre(permiso.getNombre())){
+            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
+        }
+        //Actualizamos objeto en la Base de datos
+        return permisosRepository.save(permiso);
+    }
+
+    public CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException{
+
+        //Obtengo el permiso con ese id
+        CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
+                .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+        //Comprobar si esta en uso en las solicitud de permisos, en caso de no estar la elimino
+        if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)){
+            permisosRepository.delete(permiso);
+        }else {
+            permiso.setFechaBaja(new Date(System.currentTimeMillis()));
+
+        }
+        return permisosRepository.save(permiso);
+
+
+    }
 }

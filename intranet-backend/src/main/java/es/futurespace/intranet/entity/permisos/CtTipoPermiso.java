@@ -4,6 +4,7 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.Date;
 
 @Entity
 @Table(name = "CT_TIPOS_PERMISO")
@@ -30,8 +31,10 @@ public class CtTipoPermiso implements Serializable {
 
     @Column(name = "diasExtra",length = 2)
     private Integer diasExtra;
+    @Column(name="fechaBaja")
+    private java.util.Date fechaBaja;
 
-    public CtTipoPermiso(Integer idTipoPermiso, String nombre, Integer dias, String descripcion, Boolean casoPorHoras, Boolean condicionEspecial, String descCondicionEspecial, Integer diasExtra) {
+    public CtTipoPermiso(Integer idTipoPermiso, String nombre, Integer dias, String descripcion, Boolean casoPorHoras, Boolean condicionEspecial, String descCondicionEspecial, Integer diasExtra, Date fechaBaja) {
         this.idTipoPermiso = idTipoPermiso;
         this.nombre = nombre;
         this.dias = dias;
@@ -40,6 +43,7 @@ public class CtTipoPermiso implements Serializable {
         this.condicionEspecial = condicionEspecial;
         this.descCondicionEspecial = descCondicionEspecial;
         this.diasExtra = diasExtra;
+        this.fechaBaja = fechaBaja;
     }
 
     public CtTipoPermiso() {

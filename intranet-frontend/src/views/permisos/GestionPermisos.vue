@@ -143,9 +143,10 @@
             <v-col cols="12" sm="3" class="text-right">
               <div class="d-flex justify-end">
               <v-checkbox
+              @change="permissionsByHour"
+                v-model="editedItem.casoPorHoras"
                 class="my-0"
                 :label="$t('lPermissionHours')"
-                @click="setPermissionsByHour()"
               >
               </v-checkbox>
               </div>
@@ -181,16 +182,17 @@
             <!--Condicion especial-->
             <v-col cols="12" sm="3">
               <v-checkbox
+              v-model="editedItem.condicionEspecial"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
-                @click="allowSpecialCondition()"
+
               >
               </v-checkbox>
             </v-col>
             <!--Numero de dias especial-->
             <v-col cols="12" sm="3">
               <v-text-field
-              v-model="editedItem.diasExtra"
+               v-model="editedItem.diasExtra"
                 :disabled="specialCondition"
                 outlined
                 :rules="
@@ -239,6 +241,7 @@
   </div>
 </template>
 <script>
+import {permisosService} from '@/services/permisos/permisos.service'
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
@@ -274,9 +277,12 @@ export default {
       editedItem: {},
       defaultPermission:{
         nombre:"",
-        dias:0,
+        dias:"",
         descripcion:"",
-        diasExtra:"",
+        casoPorHoras:false,
+        condicionEspecial:false,
+        descCondicionEspecial:"",
+        diasExtra:0,
         descripcionCasoExtra:"",
 
       },
@@ -295,7 +301,7 @@ export default {
         },
         {
           text: this.$t("lPermissionByHours"),
-          value: "permisoPorHoras",
+          value: "casoPorHoras",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
@@ -383,7 +389,7 @@ export default {
       this.specialCondition=true;
       this.editedItem=Object.assign({},this.defaultPermission);
       this.new=true;
-      console.log(this.editedItem);
+
       this.dialog = true;
     },
     save(){
@@ -392,8 +398,9 @@ export default {
         Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
         //ACTUALIZAR EN EL BACK!!
       }else{//si no existe
-          this.permissions.push(this.editedItem);
-          //Añadir en el back!!
+        this.savePermission(this.editedItem);
+         // this.permissions.push(this.editedItem);
+          
       }
       this.closeDialog();
         
@@ -418,14 +425,23 @@ export default {
       this.new=false;
       this.dialog = false;
     },
-    allowSpecialCondition() {
-      if (this.specialCondition === true) {
-        this.specialCondition = false;
-      } else {
-        this.specialCondition = true;
-      }
+    
+    getPermissions() {
+      this.message = this.$t('lPerformingSearch')
+      this.activeSpinner()
+      this.permissions=[]
+      permisosService.getPermissions()
+      .then((response)=>{
+        this.permissions=response.data
+      })
+      .catch((error) => {
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+      })
+      .finally(()=>{
+        this.desactiveSpinner()
+      })
     },
-    getAllPermissions() {},
     validar() {
       return this.$refs.form.validate();
     },
@@ -437,16 +453,29 @@ export default {
         );
       return range(1, value, 1);
     },
-    setPermissionsByHour() {
-      if (this.hourCondition === true) {
-        this.hourCondition = false;
-        this.editedItem.dias = "";
-      } else {
-        this.hourCondition = true;
-        this.editedItem.dias = 1;
-      }
+    permissionsByHour() {
+      this.editedItem.casoPorHoras?this.editedItem.dias='1':this.editedItem.dias='';
     },
-  
+    savePermission(editedItem){
+      this.message = this.$t('lSaving')
+      this.activeSpinner()
+      this.editedItem = editedItem
+      permisosService.addPermission(this.editedItem)
+      .then(()=>{
+        this.getPermissions()
+        this.editedItem=Object.assign({},this.defaultPermission)
+        this.editedIndex=-1;
+         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+      })
+      .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactiveSpinner()
+            })
+
+    },
     deleteItem(item) {
       //lDeletePermission,tDeactivatePermission, hay que comprobar si ya se ha usado
       
@@ -464,6 +493,7 @@ export default {
   },
 
   computed: {
+  
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -471,5 +501,8 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
+  mounted(){
+    this.getPermissions()
+  }
 };
 </script>

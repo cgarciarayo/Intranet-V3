@@ -500,7 +500,8 @@ public class ApiConstants {
     /**
      * The constant PERMISOSCONTROLLER_PATH
      */
-    public static final String PERMISOSCONTROLLER_PATH=API_PATH+PATH + "permisos";
+    public static final String PERMISOSCONTROLLER_PATH=PATH + "permiso";
+    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PATH+"permiso/{id}";
 
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
