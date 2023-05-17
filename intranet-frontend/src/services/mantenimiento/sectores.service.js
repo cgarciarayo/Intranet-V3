@@ -23,6 +23,7 @@ function retrieveSectors (filterActive) {
 
 // executes the request to add a new Sector
 function addSector (sector) {
+  console.log(sector.nombre)
   return AXIOS({
     method: 'post',
     url: '/api/sectores',
@@ -36,6 +37,7 @@ function addSector (sector) {
 
 // executes the request to add a new Sector
 function deleteSector (idSector) {
+  console.log(idSector)
   return AXIOS({
     method: 'put',
     url: '/api/sectores/' + idSector,
@@ -62,7 +64,7 @@ function updateSector (sector) {
   return AXIOS({
     method: 'put',
     url: '/api/sectores',
-    data: sector, // JSON.stringify({ id: sector.id, descripcionSubsector: sector.descripcionSubsector, usuarioAlta: sector.usuarioAlta }),
+    data: JSON.stringify(sector), // JSON.stringify({ id: sector.id, descripcionSubsector: sector.descripcionSubsector, usuarioAlta: sector.usuarioAlta }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

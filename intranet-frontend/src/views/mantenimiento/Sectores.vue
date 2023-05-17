@@ -83,7 +83,7 @@ export default {
       editedItem: {
         nombre: '',
         idSector: -1,
-        idCiaUsuarioAlta: ''
+        idCiaUsuarioAlta: -1
       },
       headers: [
         {
@@ -104,8 +104,8 @@ export default {
         fechaBaja: null,
         fechaModi: 0,
         idSector: -1,
-        idCiaUsuarioAlta: '',
-        idCiaUsuarioModi: ''
+        idCiaUsuarioAlta: -1,
+        idCiaUsuarioModi: -1
       }
     }
   },
@@ -240,10 +240,10 @@ export default {
           })
     },
     sendSector(editedItem) {
-      this.message = this.$t('lSaving')
-      this.activaSpinner()
       this.editedItem = editedItem
-      if (!this.editedItem.idSector) {
+      this.activaSpinner()
+      this.message = this.$t('lSaving')
+       if(this.editedIndex===-1){
         sectoresService.addSector(this.editedItem)
             .then(() => {
               this.getSector()
