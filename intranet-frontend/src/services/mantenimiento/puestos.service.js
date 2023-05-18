@@ -26,7 +26,7 @@ function addPosition (position) {
   return AXIOS({
     method: 'post',
     url: '/api/puestos',
-    data: JSON.stringify({ nombre: position.nombre, conRentabilidad: position.conRentabilidad, costeHora: position.costeHora }),
+    data: JSON.stringify({ nombre: position.nombre, conRentabilidad: position.conRentabilidad, costeHora: position.costeHora, periodo: position.periodo }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
