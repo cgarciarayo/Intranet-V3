@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration monitorInterval="30">
     <Properties>
-        <Property name="logDirectory">/servicioco/logs/intranet</Property>
+        <Property name="logDirectory">/logs/intranet</Property>
         <Property name="logPathBackup">/servicioco/logs/intranet/backup</Property>
     </Properties>
     <Appenders>
