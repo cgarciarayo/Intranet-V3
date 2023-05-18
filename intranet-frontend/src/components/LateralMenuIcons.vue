@@ -538,11 +538,14 @@
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'dashboardManager' }">
+      <!--Manager>Vacaciones por empleado
+          Ocultado hasta nuevo aviso 18/05-->
+      <!--<v-list-item link :to="{ name: 'dashboardManager' }">
         <v-list-item-title style="color: white">{{
             $t("menu.others.managers.holidaysEmployees")
           }}</v-list-item-title>
       </v-list-item>
+      -->
       <v-list-group style="color: white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color: white">{{
