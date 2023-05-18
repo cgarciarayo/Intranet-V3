@@ -84,6 +84,7 @@ export default {
         nombre: '',
         conRentabilidad: false,
         idPuesto: -1,
+        periodo:'',
         idCiaUsuarioAlta: ''
       },
       headers: [
@@ -101,14 +102,23 @@ export default {
           align: 'left',
           sortable: false,
           filterable: false,
-          width: '25%',
+          width: '20%',
+          class: "headerTableColor"
+        },
+         {
+          text: this.$t('lPeriod'),
+          value: 'periodo',
+          sortable: false,
+          filterable: false,
+          align: 'left',
+          width: '15%',
           class: "headerTableColor"
         },
         {
           text: this.$t('lWithProfitability'),
           value: 'conRentabilidad',
           align: 'left',
-          width: '25%',
+          width: '15%',
           type: 'checkbox',
           class: "headerTableColor"
         },
@@ -124,6 +134,7 @@ export default {
         idPuesto: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: '',
+        periodo:'',
         profitUpdate: false,
       }
     }

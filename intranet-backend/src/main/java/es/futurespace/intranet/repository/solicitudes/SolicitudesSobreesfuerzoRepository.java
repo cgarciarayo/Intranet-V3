@@ -35,8 +35,8 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
      * Consulta todas las solicitudes por administración ordenadas por fecha de alta
      **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE " +
-            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR " +
-            " ss.empleado.primerApellido LIKE %:textFilter% )" +
+            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR " +
+            "CONCAT(ss.empleado.nombre, ' ', ss.empleado.primerApellido) LIKE %:textFilter% )" +
             " ORDER BY ss.fechaAlta DESC")
     Page<EmDiasSobreesfuerzo> getAllSolicitudesByAdminOrderByFechaAlta(Pageable pageable,
                                                                        @Param("textFilter") String textFilter);
