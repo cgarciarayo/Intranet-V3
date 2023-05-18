@@ -126,7 +126,6 @@ function deleteActivity (idTipoActividad) {
 
 // executes the request to update an activity
 function updateActivity (activity) {
-  console.log(activity.nombre)
   return AXIOS({
     method: 'put',
     url: '/api/tipoActividad',
