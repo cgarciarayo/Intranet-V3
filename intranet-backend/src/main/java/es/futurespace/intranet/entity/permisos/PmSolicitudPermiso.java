@@ -28,7 +28,7 @@ public class PmSolicitudPermiso implements Serializable {
     @Column(name = "fechaFin",nullable = false)
     private java.util.Date fechaFin;
 
-    @Column(name = "justificante",length = 30)
+    @Column(name = "justificante",length = 300)
     private String justificante;
     @ManyToOne
     @JoinColumn(name="idTipoPermiso",nullable = false,referencedColumnName = "idTipoPermiso", insertable = false, updatable = false)

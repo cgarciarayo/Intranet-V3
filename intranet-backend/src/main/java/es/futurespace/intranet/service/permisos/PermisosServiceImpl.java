@@ -28,7 +28,7 @@ public class PermisosServiceImpl implements PermisosService {
     @Override
     public List<CtTipoPermiso> getAllPermisos(){return permisosRepository.findAll();}
 
-
+    public List<CtTipoPermiso> getAllPermisosSinBaja(){return permisosRepository.findByBajaNull();}
 
     /**
      * Método para dar de alta un nuevo permiso

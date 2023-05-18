@@ -53,7 +53,7 @@ function updatePosition (position) {
     method: 'put',
     url: '/api/puestos',
     // data: JSON.stringify({ id: position.idPuesto, descripcion: position.descripcion, costeHora: position.costeHora }),
-    data: position,
+    data: JSON.stringify(position),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

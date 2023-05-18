@@ -15,18 +15,18 @@ public class CtTipoPermiso implements Serializable {
     @Column(name ="idTipoPermiso", length = 11,nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idTipoPermiso;
-    @Column(name = "nombre",length = 100,nullable = false)
+    @Column(name = "nombre",length = 250,nullable = false)
     private String nombre;
     @Column(name = "dias",length = 2,nullable = false)
     private Integer dias;
-    @Column(name="descripcion", length = 300)
+    @Column(name="descripcion", length = 500)
     private String descripcion;
     @Column(name = "casoPorHoras",nullable = false)
     private Boolean casoPorHoras;
     @Column(name="condicionEspecial",nullable = false)
     private Boolean condicionEspecial;
 
-    @Column(name = "descCondicionEspecial",length = 300)
+    @Column(name = "descCondicionEspecial",length = 500)
     private String descCondicionEspecial;
 
     @Column(name = "diasExtra",length = 2)

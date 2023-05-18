@@ -13,7 +13,7 @@ public class CtEstadoPermiso implements Serializable {
     @Column(name="idEstado",length = 11,nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstado;
-    @Column(name="estado",length = 30,nullable = false)
+    @Column(name="estado",length = 100,nullable = false)
     private String estado;
 
     public CtEstadoPermiso(Integer idEstado, String estado) {

@@ -26,7 +26,7 @@
           v-model="permissionName"
           outlined
           class="v-selector-class"
-          :items="permissions.nombres"
+          :items="permissions"
           :label="$t('tPermissionsManteinance')"
           :rules="[rules.val.required]"
         >
@@ -180,6 +180,7 @@
 import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from '../../components/LoadSpinner.vue';
+import {permisosService} from '@/services/permisos/permisos.service'
 export default {
   name: "solicitudPermisos",
   components: {
@@ -206,17 +207,8 @@ export default {
 
 
 
-      permissions: {
-        nombres:["Permiso 1",
-        "Permiso 2",
-        "Permiso 3",
-        "Permiso 4 ",
-        "Permiso 5",
-        "Permiso 6",
-        "Permiso 7",
-        "Permiso 8",]
+      permissions:[],
         
-      },
       rules: {
         val: validations,
       },
@@ -280,6 +272,23 @@ export default {
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user);
     },
+    getPermissionsTypes() {
+      this.message = this.$t('lPerformingSearch')
+      this.activeSpinner()
+      this.permissions=[]
+      permisosService.getPermisosTypes()
+      .then((response)=>{
+       this.permissions=response.data.map((e)=>e.nombre)
+        
+      })
+      .catch((error) => {
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+      })
+      .finally(()=>{
+        this.desactiveSpinner()
+      })
+    },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
       this.titleAviso = title;
@@ -313,6 +322,7 @@ export default {
   },
   mounted() {
     this.getUserLoggedIn();
+    this.getPermissionsTypes()
   },
 };
 </script>

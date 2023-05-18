@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.PermisosService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class PermisosController {
 
     private final PermisosService permisosService;
@@ -35,6 +37,18 @@ public class PermisosController {
     public ResponseEntity<List<CtTipoPermiso>> getPermisos() throws IntranetException{
         List<CtTipoPermiso> permisos=permisosService.getAllPermisos();
         return ResponseEntity.ok(permisos);
+    }
+
+    /**
+     * GET /permiso/nombres
+     * @return
+     * @throws IntranetException
+     */
+
+    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_TIPOS_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtTipoPermiso>> getPermisosSinBaja() throws IntranetException{
+        List<CtTipoPermiso> tipospermisos=permisosService.getAllPermisosSinBaja();
+        return ResponseEntity.ok(tipospermisos);
     }
 
     /**

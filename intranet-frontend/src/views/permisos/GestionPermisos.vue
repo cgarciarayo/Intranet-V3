@@ -160,7 +160,7 @@
             <!--Numero de dias-->
             <v-col cols="12" sm="3">
               <v-text-field
-                v-model="editedItem.dias"
+                v-model.trim="editedItem.dias"
                 :disabled="hourCondition"
                 outlined
                 class="text-field-class"
@@ -206,7 +206,7 @@
                 :rules="
                   disableSpecialCondition
                     ? []
-                    : [rules.val.required, rules.val.notEmptyText,rules.val.numeric,rules.maxLength2]
+                    : [rules.val.required,rules.val.numeric,rules.maxLength2]
                 "
                 class="text-field-class"
                 type="number"
@@ -222,7 +222,7 @@
             <!--Descripción dias especiales-->
             <v-col cols="12">
               <v-textarea
-              v-model="editedItem.descCondicionEspecial"
+                v-model="editedItem.descCondicionEspecial"
                 :disabled="disableSpecialCondition"
                 outlined
                 class="text-field-class"
@@ -254,6 +254,7 @@ import {permisosService} from '@/services/permisos/permisos.service'
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
+
 export default {
   components: { LoadSpinner, DialogAvisos },
   name: "gestionPermisos",
@@ -285,14 +286,14 @@ export default {
       editedIndex:-1,
       editedItem: {},
       defaultPermission:{
-        nombre:"",
-        dias:"",
-        descripcion:"",
+        nombre:'',
+        dias:0,
+        descripcion:'',
         casoPorHoras:false,
         condicionEspecial:false,
-        descCondicionEspecial:"",
+        descCondicionEspecial:'',
         diasExtra:0,
-        descripcionCasoExtra:"",
+        descripcionCasoExtra:'',
 
       },
       headers: [
@@ -340,47 +341,17 @@ export default {
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
 
-      permissions: [
-        {
-          nombre: "Permiso de prueba 1",
-          dias: 2,
-          permisoPorHoras:"No",
-          descripcion: "Esto es un permiso de prueba",
-          condicionEspecial: "No",
-          diasExtra: 0,
-          descripcionCasoExtra: "-",
-        },
-        {
-          nombre: "Permiso de prueba 2 ",
-          dias: 1,
-          permisoPorHoras:"Si",
-          descripcion: "Esto es un permiso de prueba 2",
-          condicionEspecial: "No",
-          diasExtra: 0,
-          descripcionCasoExtra: "-",
-        },
-        {
-          nombre: "Permiso de prueba 3 ",
-          dias: 2,
-          permisoPorHoras:"No",
-          descripcion: "Esto es un permiso de prueba 3",
-          condicionEspecial: "Si",
-          diasExtra: 2,
-          descripcionCasoExtra: "En caso de mudarse fuera de su ciudad de residencia",
-        },
-      ],
+      permissions: [],
 
       permissionSearched: "",
-
+    
       rules: {
         val: validations,
         maxLength2:(value)=>{
-          return (
-            !value ||
-            (value && value.length <= 2) ||
-            this.$t("lMaxLengthDefault")
-          );
-        }
+          const valueString=String(value)
+         return(!valueString||(valueString&&valueString.length<=2)||this.$t("lMaxLengthDefault"));
+        },
+        
       },
     };
   },
@@ -402,6 +373,7 @@ export default {
 
     addItem() {
       this.allowChangeName=false;
+      this.disableSpecialCondition=true;
       this.editedItem=Object.assign({},this.defaultPermission);
       this.new=true;
 
@@ -419,7 +391,6 @@ export default {
           
       }
       this.closeDialog();
-        
       }
       
     },
@@ -428,7 +399,8 @@ export default {
       
       this.editedIndex=this.permissions.indexOf(item);//busco el index del item para editar
       this.editedItem=Object.assign({},item);
-      if(this.editedItem.condicionEspecial==true){this.disableSpecialCondition=false}else{this.disableSpecialCondition=true}
+      if(this.editedItem.condicionEspecial){this.disableSpecialCondition=false}else{this.disableSpecialCondition=true}
+      if(this.editedItem.casoPorHoras){this.hourCondition=true}else{this.hourCondition=false}
       this.allowChangeName = true;
       }
       this.new=this.editedIndex===-1;
@@ -438,7 +410,7 @@ export default {
     closeDialog() {
       if(!this.new){
         this.editedIndex=-1;
-        this.editedItem=Object.assign({},{})
+        this.editedItem=Object.assign({},{});
       }
       this.new=false;
       this.dialog = false;
@@ -472,10 +444,17 @@ export default {
       return range(1, value, 1);
     },
     permissionsByHour() {
-      this.editedItem.casoPorHoras?this.editedItem.dias='1':this.editedItem.dias='';
+      this.editedItem.casoPorHoras?(this.editedItem.dias='1',this.hourCondition=true
+      ):(
+        this.editedItem.dias='',this.hourCondition=false)
     },
     allowSpecialCondition(){
-      this.editedItem.condicionEspecial?this.disableSpecialCondition=false:this.disableSpecialCondition=true;
+      this.editedItem.condicionEspecial?(this.disableSpecialCondition=false
+      ):(
+        this.disableSpecialCondition=true,
+        this.editedItem.diasExtra='',
+        this.editedItem.descCondicionEspecial=''
+        );
     },
     savePermission(editedItem){
       this.message = this.$t('lSaving')
@@ -498,7 +477,7 @@ export default {
 
     },
     updatePermission(editedItem){
-         this.message = this.$t('lSaving')
+      this.message = this.$t('lSaving')
       this.activeSpinner()
       this.editedItem = editedItem
       permisosService.updatePermission(this.editedItem)

@@ -15,6 +15,8 @@ public interface PermisosService {
      */
     List<CtTipoPermiso> getAllPermisos()throws IntranetException;
 
+
+    List<CtTipoPermiso> getAllPermisosSinBaja()throws IntranetException;
     /**
      * Método para crear permiso
      * @param permiso Permiso que se va a insertar en la Bade de datos

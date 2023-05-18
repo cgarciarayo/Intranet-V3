@@ -4,7 +4,8 @@ export const permisosService={
     addPermission,
     updatePermission,
     deletePermission,
-    getPermissions
+    getPermissions,
+    getPermisosTypes
 
 }
 
@@ -48,8 +49,18 @@ function getPermissions(){
         method:'get',
         url:'/api/permiso',
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
+          }
+    })
+}
+function getPermisosTypes(){
+    return AXIOS({
+        method:'get',
+        url:'/api/permiso/tipos',
+        headers: {
+            'Content-Type': 'application/json',
+             Authorization: sessionStorage.getItem('token')
           }
     })
 }
