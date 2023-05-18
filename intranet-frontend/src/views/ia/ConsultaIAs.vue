@@ -23,7 +23,6 @@
                           :flagFinalDate="true"
                           :flagSelectorEmployee="true"
                           :flagSelectorProject="true"
-                          :flagRT="true"
                           :flagManagers="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
                           :flagUE="true"
                           :searchFunction="searchIAs"

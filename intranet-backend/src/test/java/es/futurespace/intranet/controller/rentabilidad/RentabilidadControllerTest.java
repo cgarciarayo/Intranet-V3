@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
@@ -21,13 +23,10 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static org.mockito.Mockito.times;
 import static org.springframework.http.HttpStatus.OK;
 
 public class RentabilidadControllerTest {

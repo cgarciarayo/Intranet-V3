@@ -1,6 +1,5 @@
 package es.futurespace.intranet.email.templates.tags;
 
-import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 

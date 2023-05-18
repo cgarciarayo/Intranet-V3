@@ -84,8 +84,17 @@
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
               <td v-for="(header, key) in headers" :key="key">
+                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0">
+              <template v-slot:activator="{ on }">
+                <v-btn tile fab small elevation="0"
+                       v-on="on" style="display: flex; background-color: transparent; align-items: center;"
+                       disable>
+                  <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ costeHora(idx+2) }}</span>
+            </v-tooltip>
                 <v-text-field
-
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
                     :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
@@ -100,6 +109,7 @@
                 >
                 </v-text-field>
               </td>
+             
             </tr>
             </tbody>
           </template>
@@ -146,7 +156,7 @@ export default {
       ejecuciones: null,
 
       headersEjecucion: [],
-      itemsEjecucion: [],
+      itemsEjecucion: [{showTooltip: false}],
       progressValue: 0,
       loading: true,
 
@@ -434,6 +444,24 @@ export default {
         }
       }
     },
+    costeHora(idx){
+        let coste
+        console.log(idx)
+        console.log(this.puestos[idx])
+        if(idx>=4){
+        if(this.puestos[idx].puesto!=null){
+          if(this.puestos[idx].puesto.costeHora!=null){
+          coste=this.puestos[idx].puesto.costeHora
+          }
+        }
+      }
+      if (coste!=null){
+        return `El coste por hora es de ${coste}€`;
+      }
+      else
+        return 'No hay coste/hora'
+      },
+
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {

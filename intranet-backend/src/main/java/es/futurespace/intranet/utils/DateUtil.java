@@ -4,11 +4,11 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 
+import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Calendar;
-import java.sql.Date;
 import java.util.Objects;
 
 public class DateUtil {
@@ -37,6 +37,16 @@ public class DateUtil {
         return formato.format(fecha);
     }
 
+    /**
+     * Format year date.
+     *
+     * @param fecha the fecha
+     * @return the string
+     */
+    public static Integer getYear(java.util.Date fecha) {
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.YEAR_FORMAT);
+        return Integer.valueOf(formato.format(fecha));
+    }
 
     /**
      * Sumar dias a una fecha.

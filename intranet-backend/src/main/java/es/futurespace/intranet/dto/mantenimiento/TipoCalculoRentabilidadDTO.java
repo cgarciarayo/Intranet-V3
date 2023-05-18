@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import lombok.Data;
 import lombok.ToString;
 

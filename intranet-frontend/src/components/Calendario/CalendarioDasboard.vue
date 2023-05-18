@@ -129,8 +129,7 @@ export default {
     selectedEvent: {},
     selectedElement: null,
     selectedOpen: false,
-    colors: ['blue', 'indigo', 'deep-purple', 'cyan', 'green', 'orange', 'grey darken-1'],
-    names: ['Meeting', 'Holiday', 'PTO', 'Travel', 'Event', 'Birthday', 'Conference', 'Party'],
+
   }),
   mounted () {
     this.$refs.calendar.checkChange()
@@ -141,9 +140,6 @@ export default {
     },
   },
   methods: {
-    defaultEvents(){
-      return []
-    },
     viewDay ({ date }) {
       this.focus = date
       this.type = 'day'

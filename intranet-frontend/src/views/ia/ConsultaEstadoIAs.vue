@@ -14,26 +14,27 @@
     >
     </dialog-avisos>
     <LoadSpinner
-      :dialogLoadSpinner.sync="dialogLoadSpinner"
-      :message.sync="message"
-      :progressColor.sync="progressColor"
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
     />
     <componente-cabecera
-                  ref="componenteCabecera"
-                  :pageTitle="this.pageTitle"
-                  :flagInitialDate="true"
-                  :flagFinalDate="true"
-                  :flag-expand-date-range="true"
-                  :flagSelectorEmployee="true"
-                  :flagManagers="true"
-                  :flagRT="true"
-                  :flagEstadosImputaciones="true"
-                  :estadosImputaciones="estadosImputaciones"
-                  :searchFunction="searchIAs"
-                  :exportFunction="confirmExport"
-                  />
-    <br>            
-    <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3" class="rounded-xl mx-2">
+        ref="componenteCabecera"
+        :pageTitle="this.pageTitle"
+        :flagInitialDate="true"
+        :flagFinalDate="true"
+        :flag-expand-date-range="true"
+        :flagSelectorEmployee="true"
+        :flagManagers="true"
+        :flagRT="true"
+        :flagEstadosImputaciones="true"
+        :estadosImputaciones="estadosImputaciones"
+        :searchFunction="searchIAs"
+        :exportFunction="confirmExport"
+    />
+    <br>
+    <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3"
+            class="rounded-xl mx-2">
       <!-- Leyendas de tipos de estado de imputaciones -->
       <v-row class="mx-7 py-6 justify-start" no-gutters>
         <div class="mr-15">
@@ -49,38 +50,38 @@
           {{ $t("lValidated") }}
         </div>
         <div class="mr-15">
-          <span class="Rechazada rounded pl-5 mr-2" ></span>
+          <span class="Rechazada rounded pl-5 mr-2"></span>
           {{ $t("lRejected") }}
         </div>
-        <div class="mr-15" >
-          <span class="Cancelada rounded pl-5 mr-2" ></span>
+        <div class="mr-15">
+          <span class="Cancelada rounded pl-5 mr-2"></span>
           {{ $t("lModificada") }}
         </div>
       </v-row>
     </v-card>
-      
-    <componente-tabla 
-              v-if="empleadosImputaciones && empleadosImputaciones.length > 0"
-              :headers="headersFinal"
-              :elements="listaFinal"
-              :flagValidacionIA="true"
-              :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+
+    <componente-tabla
+        v-if="empleadosImputaciones && empleadosImputaciones.length > 0"
+        :headers="headersFinal"
+        :elements="listaFinal"
+        :flagValidacionIA="true"
+        :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                       status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
-              />
+    />
 
   </div>
 </template>
 <script>
 import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
-import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
-  mixins:[dateFormatting],
+  mixins: [dateFormatting],
   components: {
     dialogAvisos,
     LoadSpinner,
@@ -94,10 +95,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       // Fechas de inicio y fin
@@ -128,7 +129,7 @@ export default {
     };
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -136,88 +137,88 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     confirmExport() {
-      if (this.$refs.form.validate()) {
-        this.gestionAvisos(
-            "question",
-            this.$t("tExportIAs"),
-            this.$t("lExportIAs"),
-        true,
-        true)
-        this.$refs.modalDialog.popUpPromise()
-            .then((result) => {
-              if (result.isConfirmed) {
-                this.exportIAs();
-              }
-        });
-      }
+
+      this.gestionAvisos(
+          "question",
+          this.$t("tExportIAs"),
+          this.$t("lExportIAs"),
+          true,
+          true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.exportIAs();
+            }
+          });
+
     },
-    exportIAs () {
-      if (this.$refs.form.validate()) {
-        this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-        this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
+    exportIAs() {
+
+        this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
         let idEmpleados = [];
         let nombreEmpleados = [];
         this.listaFinal.forEach((empleado) => {
-            idEmpleados.push(empleado.idCiaEmpleado)
-            nombreEmpleados.push(empleado.nombre)
+          idEmpleados.push(empleado.idCiaEmpleado)
+          nombreEmpleados.push(empleado.nombre)
         })
         imputacionesActividadService
-          .exportIAsConsultaEstado(
-            idEmpleados.toString(),
-            nombreEmpleados.toString(),
-            this.getPeriodoByDate(this.fechaInicio)[0],
-            this.getPeriodoByDate(this.fechaFin)[6],
-            this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
-            this.$refs.componenteCabecera.estadoSelected,
-          )
-          .then((response) => {
-            this.dialogLoadSpinner = false;
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute(
-                "download",
-                "IAsConsultaEstado." +
-                this.fechaInicio +
-                "_" +
-                this.fechaFin +
-                ".xlsx"
-            );
-            document.body.appendChild(link);
-            link.click();
-          })
+            .exportIAsConsultaEstado(
+                idEmpleados.toString(),
+                nombreEmpleados.toString(),
+                this.getPeriodoByDate(this.fechaInicio)[0],
+                this.getPeriodoByDate(this.fechaFin)[6],
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
+                this.$refs.componenteCabecera.estadoSelected,
+            )
+            .then((response) => {
+              this.dialogLoadSpinner = false;
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement("a");
+              link.href = url;
+              link.setAttribute(
+                  "download",
+                  "IAsConsultaEstado." +
+                  this.fechaInicio +
+                  "_" +
+                  this.fechaFin +
+                  ".xlsx"
+              );
+              document.body.appendChild(link);
+              link.click();
+            })
             .catch((error) => {
               this.gestionAvisos("error",
                   this.$t("tErrorAlert"),
                   this.$t("e" + error.response.headers["errorKey"]), false, false)
               this.dialogLoadSpinner = false;
             });
-      }
+
     },
     searchIAs() {
-      
+
       this.empleadosImputaciones = []
-        this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-        this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-        this.dialogLoadSpinner = true;
-        this.message = this.$t("lPerformingSearch");
-        let estados = this.$refs.componenteCabecera.estadoSelected
-       
-        if (estados === null || estados === '' || estados === -1) {
-          estados = 0
-        }
-        if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
-          imputacionesActividadService
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+      this.dialogLoadSpinner = true;
+      this.message = this.$t("lPerformingSearch");
+      let estados = this.$refs.componenteCabecera.estadoSelected
+
+      if (estados === null || estados === '' || estados === -1) {
+        estados = 0
+      }
+      if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
+        imputacionesActividadService
             .getEstadosImputacionesEmpleados(
-              this.$refs.componenteCabecera.selectedIdsEmployees,
-              this.getPeriodoByDate(this.fechaInicio)[0],
-              this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(estados)
+                this.$refs.componenteCabecera.selectedIdsEmployees,
+                this.getPeriodoByDate(this.fechaInicio)[0],
+                this.getPeriodoByDate(this.fechaFin)[6],
+                this.estadosImputaciones.indexOf(estados)
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -227,21 +228,21 @@ export default {
                     this.$t("lNoIAs"),
                     false,
                     false)
-              } 
+              }
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
-              this.dialogLoadSpinner=false;
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
+              this.dialogLoadSpinner = false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
               console.log(error);
             });
-        } else if (this.$refs.componenteCabecera.managerSelected.length > 0) {
-          imputacionesActividadService
+      } else if (this.$refs.componenteCabecera.managerSelected.length > 0) {
+        imputacionesActividadService
             .getEstadosImputacionesEmpleadosManager(
-              this.$refs.componenteCabecera.managerSelectedIds,
-              this.getPeriodoByDate(this.fechaInicio)[0],
-              this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                this.$refs.componenteCabecera.managerSelectedIds,
+                this.getPeriodoByDate(this.fechaInicio)[0],
+                this.getPeriodoByDate(this.fechaFin)[6],
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -249,23 +250,23 @@ export default {
                 this.gestionAvisos("warning",
                     this.$t("tInfoAlert"),
                     this.$t("lNoIAs"),
-                false,
-                false)
-              } 
+                    false,
+                    false)
+              }
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
-              this.dialogLoadSpinner=false;
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
+              this.dialogLoadSpinner = false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
               console.log(error);
             });
-        } else if (this.$refs.componenteCabecera.rtsSelected.length > 0) {
-          imputacionesActividadService
+      } else if (this.$refs.componenteCabecera.rtsSelected.length > 0) {
+        imputacionesActividadService
             .getEstadosImputacionesEmpleadosRT(
-              this.$refs.componenteCabecera.rtsSelectedIds,
-              this.getPeriodoByDate(this.fechaInicio)[0],
-              this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                this.$refs.componenteCabecera.rtsSelectedIds,
+                this.getPeriodoByDate(this.fechaInicio)[0],
+                this.getPeriodoByDate(this.fechaFin)[6],
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -273,21 +274,21 @@ export default {
                 this.gestionAvisos("warning",
                     this.$t("tInfoAlert"),
                     this.$t("lNoIAs"), false, false)
-              } 
+              }
               this.dialogLoadSpinner = false;
 
             }).catch((error) => {
-              console.log(error);
-              this.dialogLoadSpinner=false;
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
-            });
-        } else {        
-          imputacionesActividadService
+          console.log(error);
+          this.dialogLoadSpinner = false;
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+        });
+      } else {
+        imputacionesActividadService
             .getEstadosImputacionesEmpleados(
-              [],
-              this.getPeriodoByDate(this.fechaInicio)[0],
-              this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                [],
+                this.getPeriodoByDate(this.fechaInicio)[0],
+                this.getPeriodoByDate(this.fechaFin)[6],
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -295,17 +296,17 @@ export default {
                 this.gestionAvisos("warning",
                     this.$t("tInfoAlert"),
                     this.$t("lNoIAs"),
-                false,
-                false)
-              } 
+                    false,
+                    false)
+              }
               this.dialogLoadSpinner = false;
             })
             .catch((error) => {
-                this.dialogLoadSpinner=false;
-                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["errorKey"] ), false, false)
+              this.dialogLoadSpinner = false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
               console.log(error);
             });
-        }
+      }
     },
     getPeriodoByDate(date) {
       let fecha;
@@ -316,60 +317,60 @@ export default {
       }
       let fechas = [];
       fechas[0] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1)
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1)
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[1] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 1
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 1
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[2] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 2
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 2
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[3] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 3
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 3
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[4] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 4
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 4
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[5] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 5
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 5
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       fechas[6] = new Date(
-        fecha.setDate(
-          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 6
-        )
+          fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 6
+          )
       )
-        .toISOString()
-        .substring(0, 10);
+          .toISOString()
+          .substring(0, 10);
       return fechas;
     },
 
   },
   computed: {
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark
     },
     pageTitle() {
@@ -404,12 +405,12 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            ("0" + lunes.getDate()).slice(-2) + "." +
-            ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
-            lunes.getFullYear() +" - " +
-            ("0" + domingo.getDate()).slice(-2) + "." +
-            ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
-            domingo.getFullYear(),
+              ("0" + lunes.getDate()).slice(-2) + "." +
+              ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
+              lunes.getFullYear() + " - " +
+              ("0" + domingo.getDate()).slice(-2) + "." +
+              ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
+              domingo.getFullYear(),
 
           value: dates[0],
           width: "100",
@@ -431,12 +432,12 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            ("0" + lunes.getDate()).slice(-2) + "." +
-            ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
-            lunes.getFullYear() + " - " +
-            ("0" + domingo.getDate()).slice(-2) + "." +
-            ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
-            domingo.getFullYear(),
+              ("0" + lunes.getDate()).slice(-2) + "." +
+              ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
+              lunes.getFullYear() + " - " +
+              ("0" + domingo.getDate()).slice(-2) + "." +
+              ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
+              domingo.getFullYear(),
           value: dates[0],
           width: "100",
           align: "center",
@@ -452,46 +453,46 @@ export default {
     listaFinal() {
       let lista = []
       //construimos el objeto a mostrar
-      this.empleadosImputaciones.forEach(function(emp) {
+      this.empleadosImputaciones.forEach(function (emp) {
 
         let ob = {
           idCiaEmpleado: emp.idCiaEmpleado,
-          nombre: emp.nombre+' '+emp.primerApellido+' '+emp.segundoApellido
+          nombre: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido
         }
         // eliminamos los elementos vacios de los array
         let listFecha = emp.fechaInicio.filter(Boolean)
         let listEstados = emp.idEstadoImputacion.filter(Boolean)
 
-        if(listFecha.length != 0 && listEstados.length != 0){
+        if (listFecha.length != 0 && listEstados.length != 0) {
           let i = 0
-          listFecha.forEach(function(fecha){
+          listFecha.forEach(function (fecha) {
 
-          let estadoFinal = ''
+            let estadoFinal = ''
 
-          switch(listEstados[i]){
-            case 1:
-              estadoFinal = 'Pendiente'
-            break
-            case 2: 
-              estadoFinal = 'Completada'
-              break
-            case 3:
-              estadoFinal = 'Validada'
-            break
-            case 4:
-              estadoFinal = 'Rechazada'
-            break
-            case 5:
-              estadoFinal = 'Modificada'
-              break    
-                }
-            ob[fecha] = { value: estadoFinal, color: estadoFinal}
+            switch (listEstados[i]) {
+              case 1:
+                estadoFinal = 'Pendiente'
+                break
+              case 2:
+                estadoFinal = 'Completada'
+                break
+              case 3:
+                estadoFinal = 'Validada'
+                break
+              case 4:
+                estadoFinal = 'Rechazada'
+                break
+              case 5:
+                estadoFinal = 'Modificada'
+                break
+            }
+            ob[fecha] = {value: estadoFinal, color: estadoFinal}
             i++
-            })
-        lista.push(ob)
-          }
+          })
+          lista.push(ob)
+        }
       })
-      
+
       return lista;
     },
   },

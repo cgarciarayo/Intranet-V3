@@ -96,15 +96,15 @@
                 <v-img class="ens-icon ml-2"
                        :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
                 </v-img>
-                <v-img class="sello-pyme-icon ml-1"
-                       :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+                <v-img class="sello-pyme-icon-other ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/ISO_9001 SN_RGB.png')">
                 </v-img>
 
                 <v-img class="sello-pyme-icon ml-1"
                        :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
                 </v-img>
 
-                <v-img class="sello-pyme-icon ml-1"
+                <v-img class="sello-pyme-icon"
                        :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
                 </v-img>
               </div>
@@ -169,6 +169,11 @@ export default {
 }
 .sello-pyme-icon {
   width: 44px;
+  height: 63px;
+  display: inline-block;
+}
+.sello-pyme-icon-other {
+  width: 36px;
   height: 63px;
   display: inline-block;
 }
