@@ -403,6 +403,7 @@ public enum ErroresEnum {
 
     PERMISSION_ID_FOUND("2002","Permission id found"),
 
+    PERMISSION_NAME_SAME("2003","Permission duplicated"),
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),

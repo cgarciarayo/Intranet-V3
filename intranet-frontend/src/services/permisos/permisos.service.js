@@ -24,6 +24,7 @@ function updatePermission(permission){
     return AXIOS({
         method:'put',
         url:'/api/permiso',
+        data:JSON.stringify(permission),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

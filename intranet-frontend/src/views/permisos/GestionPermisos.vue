@@ -108,6 +108,12 @@
             </v-list>
           </v-menu>
         </template>
+         <template v-slot:[`item.condicionEspecial`]="{ item }">
+              {{ item.condicionEspecial==true?(item="Si"):(item="No") }}
+            </template><!--Modifico la S o la N por Sí o por No-->
+            <template v-slot:[`item.casoPorHoras`]="{ item }">
+              {{item.casoPorHoras==true?(item="Si"):(item="No") }}
+            </template>
       </v-data-table>
     </v-card>
 
@@ -143,7 +149,7 @@
             <v-col cols="12" sm="3" class="text-right">
               <div class="d-flex justify-end">
               <v-checkbox
-              @change="permissionsByHour"
+                @change="permissionsByHour"
                 v-model="editedItem.casoPorHoras"
                 class="my-0"
                 :label="$t('lPermissionHours')"
@@ -161,8 +167,9 @@
                 type="number"
                 append-icon="mdi-calendar-month"
                 min="0"
+                max="99"
                 :label="$t('lDaysNumber')"
-                :rules="[rules.val.required,rules.val.numeric]"
+                :rules="[rules.val.required,rules.val.numeric,rules.maxLength2]"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -182,7 +189,8 @@
             <!--Condicion especial-->
             <v-col cols="12" sm="3">
               <v-checkbox
-              v-model="editedItem.condicionEspecial"
+                @change="allowSpecialCondition"
+                v-model="editedItem.condicionEspecial"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
 
@@ -193,17 +201,18 @@
             <v-col cols="12" sm="3">
               <v-text-field
                v-model="editedItem.diasExtra"
-                :disabled="specialCondition"
+                :disabled="disableSpecialCondition"
                 outlined
                 :rules="
-                  specialCondition
+                  disableSpecialCondition
                     ? []
-                    : [rules.val.required, rules.val.notEmptyText,rules.val.numeric]
+                    : [rules.val.required, rules.val.notEmptyText,rules.val.numeric,rules.maxLength2]
                 "
                 class="text-field-class"
                 type="number"
                 append-icon="mdi-calendar-month"
                 min="0"
+                max="99"
                 :label="$t('lDaysExtra')"
               ></v-text-field>
             </v-col>
@@ -213,8 +222,8 @@
             <!--Descripción dias especiales-->
             <v-col cols="12">
               <v-textarea
-              v-model="editedItem.descripcionCasoExtra"
-                :disabled="specialCondition"
+              v-model="editedItem.descCondicionEspecial"
+                :disabled="disableSpecialCondition"
                 outlined
                 class="text-field-class"
                 :label="$t('lDescriptionSpecialCondition')"
@@ -254,7 +263,7 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       width: "70%",
-      specialCondition: true,
+      disableSpecialCondition: true,
       hourCondition: false,
       allowChangeName: false,
       new:false,
@@ -324,7 +333,7 @@ export default {
         },
         {
           text: this.$t("lDescriptionSpecialCondition"),
-          value: "descripcionCasoExtra",
+          value: "descCondicionEspecial",
           class: "headerTableColor",
 
         },
@@ -365,6 +374,13 @@ export default {
 
       rules: {
         val: validations,
+        maxLength2:(value)=>{
+          return (
+            !value ||
+            (value && value.length <= 2) ||
+            this.$t("lMaxLengthDefault")
+          );
+        }
       },
     };
   },
@@ -386,7 +402,6 @@ export default {
 
     addItem() {
       this.allowChangeName=false;
-      this.specialCondition=true;
       this.editedItem=Object.assign({},this.defaultPermission);
       this.new=true;
 
@@ -395,7 +410,8 @@ export default {
     save(){
       if(this.validar()){
         if(this.editedIndex>-1) {//si ya existe
-        Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
+        this.updatePermission(this.editedItem)
+        //Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
         //ACTUALIZAR EN EL BACK!!
       }else{//si no existe
         this.savePermission(this.editedItem);
@@ -409,8 +425,10 @@ export default {
     },
     editItem(item) {
       if(!this.new){//No es nuevo
+      
       this.editedIndex=this.permissions.indexOf(item);//busco el index del item para editar
       this.editedItem=Object.assign({},item);
+      if(this.editedItem.condicionEspecial==true){this.disableSpecialCondition=false}else{this.disableSpecialCondition=true}
       this.allowChangeName = true;
       }
       this.new=this.editedIndex===-1;
@@ -456,6 +474,9 @@ export default {
     permissionsByHour() {
       this.editedItem.casoPorHoras?this.editedItem.dias='1':this.editedItem.dias='';
     },
+    allowSpecialCondition(){
+      this.editedItem.condicionEspecial?this.disableSpecialCondition=false:this.disableSpecialCondition=true;
+    },
     savePermission(editedItem){
       this.message = this.$t('lSaving')
       this.activeSpinner()
@@ -475,6 +496,25 @@ export default {
               this.desactiveSpinner()
             })
 
+    },
+    updatePermission(editedItem){
+         this.message = this.$t('lSaving')
+      this.activeSpinner()
+      this.editedItem = editedItem
+      permisosService.updatePermission(this.editedItem)
+      .then(()=>{
+        this.getPermissions()
+        this.editedItem=Object.assign({},this.defaultPermission)
+        this.editedIndex=-1;
+         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+      })
+      .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactiveSpinner()
+            })
     },
     deleteItem(item) {
       //lDeletePermission,tDeactivatePermission, hay que comprobar si ya se ha usado

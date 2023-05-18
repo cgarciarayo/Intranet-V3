@@ -59,10 +59,12 @@ public class PermisosServiceImpl implements PermisosService {
                 .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
         //Compruebo que el nombre no es el mismo
         if (permiso.getNombre().equals(oldPermission.getNombre())&& permisosRepository.existsByNombre(permiso.getNombre())){
-            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
+            return permisosRepository.save(permiso);
+        }else {
+            throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
         }
         //Actualizamos objeto en la Base de datos
-        return permisosRepository.save(permiso);
+
     }
 
     public CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException{
