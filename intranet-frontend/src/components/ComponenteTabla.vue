@@ -317,7 +317,7 @@
         <template #[`item.fullName`]="{ item }">
           <tooltip-tabla
             v-if="item.tooltip != null"
-            :tooltipText="item.tooltip"
+            :tooltipText="item.nombre"
           >
           </tooltip-tabla>
           <tooltip-tabla
@@ -1513,7 +1513,9 @@
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
-
+        <template v-if="flagVacacionesPasadas"  #[`item.empleado`]="{ item }">
+          {{ item.empleado }}
+        </template>
         <!-- actions to menu for redirect -->
         <template v-if="redirect" #[`item.actions`]="{ item }">
           <v-icon
@@ -1673,7 +1675,6 @@
             </v-list>
           </v-menu>
         </template>
-
         <!-- acciones de menu -->
         <template v-else #[`item.actions`]="{ item }">
           <v-menu offset-y transition="slide-y-transition">
@@ -1855,7 +1856,7 @@ export default {
     flagHistorialVacaciones: { Type: Boolean },
     flagOfertas: { type: Boolean },
     flagPedidos: { type: Boolean },
-    flagVacacionesPasadas: { type: Boolean, default: false }, //Este flag se usa principalmente para mostrar el nombre del
+    flagVacacionesPasadas: { type: Boolean, default: false}, //Este flag se usa principalmente para mostrar el nombre del
     // empleado cuando viene el nombre completo en un string, en caso contrario se desglosará, se llama flag-vacaciones-pasadas
     // porque esa vista es donde ocurre, no obstante pueden aparecer más en la aplicación ya que desde backend no se ha
     // establecido un formato a la hora de enviar estos datos del empleado.
