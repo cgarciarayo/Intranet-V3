@@ -152,6 +152,7 @@ const validations = {
     notBeforeCurrentDate: (value, dirty) => (!dirty || checkDate(value)) || i18n.t('lDateBeforeCurrent'),
     notBeforeCurrentTime: (time, date, dirty) => (!dirty || checkTime(time, date)) || i18n.t('lTimeBeforeCurrent'),
     notAfterOtherDate: (value, otherDate) => checkIfDate1IsBeforeDate2(value, otherDate) || i18n.t('lInitialDateAterFinalDate'),
+    dateFormat: (value) => /^\d{2}-\d{2}-\d{4}$/.test(value) || i18n.t('lDateFormatError'),
     noNegativeValue: value => ((!value || (value) && (value >= 0))) || i18n.t('lNoNegativeValue'),
     requiredNumeric: value => value !== null || i18n.t('lRequired'),
     cif: value => (!value || (value) && cifRegex.test(value) )|| i18n.t('lInvalidCIF'),
