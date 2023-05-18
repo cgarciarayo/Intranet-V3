@@ -80,6 +80,7 @@
             disable-sort
             :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
         >
+        
           <template v-slot:body="{ items, headers }">
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
