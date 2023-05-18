@@ -54,6 +54,7 @@ function updatePosition (position) {
     url: '/api/puestos',
     // data: JSON.stringify({ id: position.idPuesto, descripcion: position.descripcion, costeHora: position.costeHora }),
     data: position,
+     data: JSON.stringify(position), // JSON.stringify({ id: sector.id, descripcionSubsector: sector.descripcionSubsector, usuarioAlta: sector.usuarioAlta }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

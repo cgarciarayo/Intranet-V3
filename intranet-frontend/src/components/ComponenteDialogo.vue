@@ -1120,7 +1120,7 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
-        this.cerrarDialogo();
+       // this.cerrarDialogo();
       }
     },
     cerrarDialogo() {
