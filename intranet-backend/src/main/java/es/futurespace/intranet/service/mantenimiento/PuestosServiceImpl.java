@@ -67,7 +67,10 @@ public class PuestosServiceImpl implements PuestosService {
 
         if(costeHora == null) {
             Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
-            costeHora = puesto.get().getCosteHora();
+
+            if(puesto.isPresent()) {
+                costeHora = puesto.get().getCosteHora();
+            }
         }
 
         return costeHora;
