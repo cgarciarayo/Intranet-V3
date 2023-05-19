@@ -56,7 +56,7 @@ public interface PuestosService {
      */
     List<CtPuestos> getAllPuestosActivos() throws IntranetException;
 
-    CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio);
+    double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio);
 
     CtPuestos activarPuestos(CtPuestos puesto) throws IntranetException;
 

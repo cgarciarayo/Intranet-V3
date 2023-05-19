@@ -150,7 +150,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
         //Documentación
-        List<PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
+        List<PrOfertas> ofertas = ofertasRepository.findByProyecto(pr.getIdProyecto());
 
         proyectosDTO.setOfertas(ofertas);
         proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
