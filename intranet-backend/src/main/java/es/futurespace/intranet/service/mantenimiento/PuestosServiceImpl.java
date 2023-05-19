@@ -7,6 +7,7 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,7 @@ import java.util.List;
  * Clase que implementa interfaz PuestosService para la gestión de operaciones relativas a Puestos
  */
 @Service
+@Log4j2
 public class PuestosServiceImpl implements PuestosService {
     // encapsulado de las propiedades del usuario autenticado en la aplicación
     private final AuthenticationFacade principal;
@@ -54,6 +56,8 @@ public class PuestosServiceImpl implements PuestosService {
 
     public CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio) {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
+        log.info("Se utilizará para el calculo de coste/hora el periodo: " + periodo + " porque la fecha es " +
+                proyectoFechaInicio.toString());
         return puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
                 .orElse(puestosRepository.findById(idPuesto).orElse(null));
     }
