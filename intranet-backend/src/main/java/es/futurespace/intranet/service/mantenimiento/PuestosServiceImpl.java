@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz PuestosService para la gestión de operaciones relativas a Puestos
@@ -54,12 +55,22 @@ public class PuestosServiceImpl implements PuestosService {
         return puestosRepository.findAllActive();
     }
 
-    public CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio) {
+    /**
+     * Servicio para devolver el coste/hora de un puesto
+     * @param idPuesto
+     * @param proyectoFechaInicio
+     * @return
+     */
+    public double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio) {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        CtPuestos puesto =  puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
-                .orElse(puestosRepository.findById(idPuesto).orElse(null));
-        log.info("Puesto: "+ puesto.getNombre() + ", Coste/hora: " + puesto.getCosteHora() + ", Periodo: " + periodo);
-        return puesto;
+        Double costeHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo);
+
+        if(costeHora != null) {
+            Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
+            costeHora = puesto.get().getCosteHora();
+        }
+
+        return costeHora;
     }
 
     /**
