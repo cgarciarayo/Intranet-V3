@@ -65,7 +65,7 @@ public class PuestosServiceImpl implements PuestosService {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
         Double costeHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo);
 
-        if(costeHora != null) {
+        if(costeHora == null) {
             Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
             costeHora = puesto.get().getCosteHora();
         }
