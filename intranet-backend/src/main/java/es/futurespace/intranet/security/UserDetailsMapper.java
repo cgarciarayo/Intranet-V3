@@ -1,5 +1,6 @@
 package es.futurespace.intranet.security;
 
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -56,6 +57,13 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
                 .stream()
                 .map(authority -> new SimpleGrantedAuthority(authority.getNombre()))
                 .collect(Collectors.toList());
+
+        //TODO: Eliminar esta comprobación de roles
+        String roles = StringUtils.EMPTY;
+        for(CtRoles rol : userOptional.get().getRoles()) {
+            roles += " " + rol.getNombre();
+        }
+        log.info(userOptional.get().getEmail() + "-" + roles.trim());
 
         return new AuthenticatedUser(userOptional.get().getIdCiaEmpleado(), username.toLowerCase(), username.toLowerCase(), authorities, null);
     }
