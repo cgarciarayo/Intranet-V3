@@ -3,6 +3,8 @@ package es.futurespace.intranet.controller.permisos;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.PermisosService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import lombok.extern.log4j.Log4j2;
@@ -28,28 +30,17 @@ public class PermisosController {
 
     /**
      * GET /permiso
-     * Método que obtiene todos los permiso
+     * Método que obtiene todos los permiso segun si quiero activos, o por nombre
      * @return
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value= ApiConstants.PERMISOSCONTROLLER_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTipoPermiso>> getPermisos() throws IntranetException{
-        List<CtTipoPermiso> permisos=permisosService.getAllPermisos();
+    public ResponseEntity<List<CtTipoPermiso>> getPermisos(@RequestParam(value = "userTextFilter", required = false, defaultValue = "")String userTextFilter, Boolean activos) throws IntranetException{
+        List<CtTipoPermiso> permisos=permisosService.getAllPermisos(userTextFilter,activos);
         return ResponseEntity.ok(permisos);
     }
 
-    /**
-     * GET /permiso/nombres
-     * @return
-     * @throws IntranetException
-     */
-
-    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_TIPOS_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTipoPermiso>> getPermisosSinBaja() throws IntranetException{
-        List<CtTipoPermiso> tipospermisos=permisosService.getAllPermisosSinBaja();
-        return ResponseEntity.ok(tipospermisos);
-    }
 
     /**
      * POST /permiso
@@ -78,6 +69,13 @@ public class PermisosController {
     public ResponseEntity<CtTipoPermiso> updatePermiso(@RequestBody CtTipoPermiso permiso) throws IntranetException{
         return ResponseEntity.ok(permisosService.updatePermiso(permiso));
     }
+
+    /**
+     * Método para eliminar o dar de baja permiso
+     * @param id
+     * @return
+     * @throws IntranetException
+     */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping (value= ApiConstants.PERMISOSCONTROLLER_BORRARPERMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPermiso(@PathVariable Integer id)throws IntranetException{

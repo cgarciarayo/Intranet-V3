@@ -23,11 +23,27 @@
       </v-row>
       <v-row>
         <v-text-field
+          clearable
           outlined
+          v-model="permissionSearched"
           class="text-field-class ml-3"
           append-icon="mdi-form-select"
           :label="$t('lFilerPermisos')"
+          @input="filterSeachFunction(permissionSearched)"
         />
+      </v-row>
+      <v-row class="pt-0">
+        <!--Filtro de permisos activos-->
+        <v-col cols="12" sm="3">
+          <v-checkbox
+          class="mt-n1 mb-8 ml-2 mr-8"
+          v-model="filterActive"
+          hide-details
+          :label="$t('lSeeActive')"
+          @change="getPermissions"
+          ></v-checkbox>
+
+        </v-col>
       </v-row>
       <v-row class="justificacion-botonera pr-3">
         <v-btn @click="addItem" color="primary" class="ml-3 mb-4">{{
@@ -57,7 +73,7 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-md-flex"
-            >{{ pageOptions.totalItems }}
+            >{{ permissions.length }}
             {{ $t("lElementsFounded") }}</v-subheader
           >
           <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
@@ -273,6 +289,8 @@ export default {
       titleAviso: "",
       icon: "",
       buttonYesOrNo: false,
+      //Filtros
+      filterActive:true,
       //Opciones de la data table
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
@@ -356,6 +374,14 @@ export default {
     };
   },
   methods: {
+    filterSeachFunction(item){
+      clearTimeout(this.timer)
+        this.timer=setTimeout(()=>{
+          this.permissionSearched=item;
+          this.getPermissions();
+        },500)
+    },
+    
     activeSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -374,6 +400,7 @@ export default {
     addItem() {
       this.allowChangeName=false;
       this.disableSpecialCondition=true;
+      this.hourCondition=false;
       this.editedItem=Object.assign({},this.defaultPermission);
       this.new=true;
 
@@ -420,7 +447,8 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.activeSpinner()
       this.permissions=[]
-      permisosService.getPermissions()
+      
+      permisosService.getPermissions(this.permissionSearched,this.filterActive)
       .then((response)=>{
         this.permissions=response.data
       })
@@ -497,13 +525,22 @@ export default {
     },
     deleteItem(item) {
       //lDeletePermission,tDeactivatePermission, hay que comprobar si ya se ha usado
-      
        this.gestionAvisos('question', this.$t('tDeletePermission'), this.$t('lDeletePermission'), true, true);
        this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.editedIndex=this.permissions.indexOf(item);
-              this.permissions.splice(this.editedIndex, 1);
+              permisosService.deletePermission(item.idTipoPermiso)
+              .then(()=>{
+                this.getPermissions()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeleteAlert'), false, false)
+              })
+              .catch((error)=>{
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              .finally(() => {
+              this.desactiveSpinner()
+            })
             } else if (result.isDismissed) {
               this.editedIndex=-1;
             }

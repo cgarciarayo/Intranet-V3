@@ -23,6 +23,7 @@
       </v-row>
       <v-row>
         <v-select
+          clearable
           v-model="permissionName"
           outlined
           class="v-selector-class"

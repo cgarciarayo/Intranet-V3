@@ -21,14 +21,25 @@ public class PermisosServiceImpl implements PermisosService {
     private PermisosRepository permisosRepository;
     @Autowired
     private SolicitudesPermisosRepository solicitudesPermisosRepository;
+
     /**
-     * Método que devuelve todos los permiso
+     * Si activos es true devuelve los permisos activos y sino todos
+     * @param userTextFilter
+     * @param activos
      * @return
      */
     @Override
-    public List<CtTipoPermiso> getAllPermisos(){return permisosRepository.findAll();}
+    public List<CtTipoPermiso> getAllPermisos(String userTextFilter,Boolean activos){
+        List<CtTipoPermiso> permisos;
+        if(Boolean.TRUE.equals(activos)){
+            permisos=permisosRepository.getCtTipoPermisoActivosByNombre(userTextFilter);
+        }else {
+            permisos=permisosRepository.getCtTipoPermisoByNombre(userTextFilter);
+        }
 
-    public List<CtTipoPermiso> getAllPermisosSinBaja(){return permisosRepository.findByBajaNull();}
+        return permisos;
+    }
+
 
     /**
      * Método para dar de alta un nuevo permiso
@@ -73,14 +84,13 @@ public class PermisosServiceImpl implements PermisosService {
         CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
                 .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
         //Comprobar si esta en uso en las solicitud de permisos, en caso de no estar la elimino
-        if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)){
-            permisosRepository.delete(permiso);
+        if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)) {
+           permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
+            return new CtTipoPermiso();
         }else {
             permiso.setFechaBaja(new Date(System.currentTimeMillis()));
-
+            return permisosRepository.save(permiso);
         }
-        return permisosRepository.save(permiso);
-
 
     }
 }
