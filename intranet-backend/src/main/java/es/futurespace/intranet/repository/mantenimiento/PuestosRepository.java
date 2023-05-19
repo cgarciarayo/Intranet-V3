@@ -21,7 +21,7 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     List<CtPuestos> findAllActive();
 
     @Query(nativeQuery = true, value = "SELECT *  FROM CT_PUESTOS_H " +
-            "WHERE idPuesto = :id AND costeHora IS NOT NULL AND periodo = :periodo ORDER BY fechaModi ASC LIMIT 1")
+            "WHERE idPuesto = :id AND costeHora IS NOT NULL AND periodo = :periodo ORDER BY fechaModi DESC LIMIT 1")
     Optional<CtPuestos> findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo);
 
     boolean existsByNombre(String nombre);

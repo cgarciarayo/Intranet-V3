@@ -1998,7 +1998,6 @@ export default {
               this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
               
               this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-              console.log(this.workTeamSelected);
             }
           }
         }
@@ -2087,7 +2086,6 @@ export default {
       this.closeSaveEquipoTrabajo()
     },
     editEmployeeWorkTeam(item) {
-      console.log(item);
       this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
@@ -2096,10 +2094,6 @@ export default {
       this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
-      //proyecto.idCiaRT
-      //
-    
-      
       if(this.proyectoDTO.proyecto.idCiaRT===item.idCiaEmpleado){
         this.gestionAvisos('warning', this.$t('tWarning'),this.$t("lWarningDeletePL"))
       }else{
@@ -2529,8 +2523,7 @@ export default {
       }
     },
     save() {
-     
-
+      this.message = this.$t("lSavingProject");
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
 
@@ -2572,13 +2565,18 @@ export default {
 
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-            .then(() => {
+            .then(() => {        
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)
-
+              this.$router.go(-1)  
             })
             .catch(() => {
+              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
 
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+              }
+              if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              }
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)

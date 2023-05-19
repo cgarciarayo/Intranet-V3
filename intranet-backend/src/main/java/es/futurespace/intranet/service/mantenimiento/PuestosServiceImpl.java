@@ -56,10 +56,10 @@ public class PuestosServiceImpl implements PuestosService {
 
     public CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio) {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        log.info("Se utilizará para el calculo de coste/hora el periodo: " + periodo + " porque la fecha es " +
-                proyectoFechaInicio.toString());
-        return puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
+        CtPuestos puesto =  puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
                 .orElse(puestosRepository.findById(idPuesto).orElse(null));
+        log.info("Puesto: "+ puesto.getNombre() + ", Coste/hora: " + puesto.getCosteHora() + ", Periodo: " + periodo);
+        return puesto;
     }
 
     /**

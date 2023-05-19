@@ -637,9 +637,13 @@
                 min="0"
               >
               </v-text-field>
-          
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6" class="d-flex align-center">
+            <v-col
+              v-if="flagEmpleado"
+              cols="12"
+              sm="6"
+              class="d-flex align-center"
+            >
               <v-checkbox
                 class="text-field-class mt-n3"
                 v-show="editedItem.diasVacacionesPasado > 0"
@@ -721,7 +725,6 @@
                 v-model.number="editedItem.costeHora"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                    rules.validations.required,
                   rules.validations.noNegativeValue,
                 ]"
                 :label="$t('lCostpHour')"
@@ -729,9 +732,25 @@
               >
               </v-text-field>
             </v-col>
+            <v-col v-if="flagPuestos" cols="12" sm="6">
+              <v-text-field
+                outlined
+                append-icon="mdi-calendar-month"
+                class="text-field-class"
+                v-model="editedItem.periodo"
+                :rules="[
+                  editedItem.conRentabilidad === false ||
+                    rules.validations.required,
+                    rules.validations.noNegativeValue,
+                ]"
+                :label="$t('lPeriod')"
+              >
+              </v-text-field>
+            </v-col>
+
             <div v-if="flagPuestos" class="ml-3">
               <v-checkbox
-                class="mb-3 mt-n4"
+                class="mb-3 mt-n4 pt-8"
                 v-model="editedItem.conRentabilidad"
                 :label="$t('lWithProfitability')"
               >
@@ -994,7 +1013,7 @@ export default {
     tiposCliente: { type: Array },
     tiposVideo: { type: Array },
     titulo: { type: String },
-    diasVacacionesPresente: {type: Number, default: null},
+    diasVacacionesPresente: { type: Number, default: null },
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1101,7 +1120,7 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
-        this.cerrarDialogo();
+       // this.cerrarDialogo();
       }
     },
     cerrarDialogo() {
@@ -1180,12 +1199,12 @@ export default {
         this.$t("lPendingDays") + " " + nextYear;
     },
   },
-  watch:{
-    diasVacacionesPresente(newValue){
-      if(newValue !== null){
-        this.editedItem.diasVacacionesPresente = newValue
+  watch: {
+    diasVacacionesPresente(newValue) {
+      if (newValue !== null) {
+        this.editedItem.diasVacacionesPresente = newValue;
       }
-    }
+    },
   },
   computed: {
     isDark() {

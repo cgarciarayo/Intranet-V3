@@ -99,6 +99,7 @@ const messages = {
     lDateAfterCurrent: 'La fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'La fecha seleccionada no puede ser antes que la actual',
     lDateRequest: 'Fecha de solicitud',
+    lDateFormatError:'El formato de fecha debe de ser dd-mm-aaaa',
     lDateStringFormat: 'es-ES',
     lDenieddAccess: 'Acceso denegado',
     lDenieddAccessDoesNotHavePermissions: 'No tiene permisos para acceder a esta página',
@@ -208,7 +209,7 @@ const messages = {
     lFooterOf: 'de',
     lFrom: 'desde',
     lHolidayDays: 'Días Vacaciones',
-    lMsgVacationRange: 'Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
+    lMsgVacationRange: 'No se puede solicitar  vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
     lHolidayDaysCurrentYear: 'Días vacaciones año en curso',
     lHolidayDaysPreviousYear: 'Días vacaciones año pasado',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
@@ -773,7 +774,7 @@ const messages = {
     tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
-    tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
+    tOkoverexertiondays: 'Error al guardar sobreesfuerzo',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',
@@ -1278,6 +1279,8 @@ const messages = {
     e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
+    e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
+
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401: 'Error al actualizar la cuenta del empleado',

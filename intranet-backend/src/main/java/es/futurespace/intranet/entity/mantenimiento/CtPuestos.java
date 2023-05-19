@@ -22,6 +22,9 @@ public class CtPuestos implements Serializable {
     @Column(name = "conRentabilidad")
     private Boolean conRentabilidad; //TODO: Not nullable en bbdd
 
+    @Column(name = "periodo")
+    private Integer periodo;
+
     @Column(name = "fechaAlta")
     private Date fechaAlta; //TODO: Not nullable en bbdd
 
