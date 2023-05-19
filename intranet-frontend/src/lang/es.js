@@ -209,7 +209,7 @@ const messages = {
     lFooterOf: 'de',
     lFrom: 'desde',
     lHolidayDays: 'Días Vacaciones',
-    lMsgVacationRange: 'Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
+    lMsgVacationRange: 'No se puede solicitar  vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
     lHolidayDaysCurrentYear: 'Días vacaciones año en curso',
     lHolidayDaysPreviousYear: 'Días vacaciones año pasado',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
