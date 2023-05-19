@@ -219,7 +219,7 @@ pipeline {
                 archiveArtifacts artifacts: "out/artifacts/*.war", fingerprint: true
             }
         }
-        /*stage('SonarQube analysis') {
+        stage('SonarQube analysis') {
             steps {
                 // moving out files from build to been able to make sonar scan
                 sh 'mv ./out/target ./target';
@@ -248,7 +248,7 @@ pipeline {
                      }
                  }
              }
-         }*/
+         }
         stage('Push image'){
             steps {
                 script {
