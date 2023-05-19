@@ -364,6 +364,8 @@ public final class Constants {
     ///////////////////////PROYECTOS////////////////////////////
     public static final String DATE_FORMAT_DDMMYYYY = "dd/MM/yyyy";
     public static final String MONTH_FORMAT_MMMMYYYY = "MMMM-yyyy";
+    public static final String YEAR_FORMAT = "yyyy";
+
     public static final String WHERE_STRING = " WHERE";
     public static final String AND_STRING = " AND";
     public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";

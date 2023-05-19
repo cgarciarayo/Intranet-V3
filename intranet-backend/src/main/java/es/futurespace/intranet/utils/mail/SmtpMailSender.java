@@ -96,7 +96,7 @@ public class SmtpMailSender implements MailSender {
             helper.addInline(CID_CUERPO, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("mail.jpg")));
             helper.addInline(CID_CSQ, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("CSQ-ITMS.jpg")));
             helper.addInline(CID_ENS, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ens.png")));
-            helper.addInline(CID_SELLO_APPLUS, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Sello-Applus-27001.png")));
+            helper.addInline(CID_SELLO_APPLUS, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ISO_9001 SN_RGB.png")));
             helper.addInline(CID_SELLO_PYME, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Sello-Pyme.jpg")));
             helper.addInline(CID_ISO_IEC, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("ISO_IEC_27001_RGB.png")));
             helper.addInline(CID_SGS_ISO, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("SGS-ISO-14001.png")));
