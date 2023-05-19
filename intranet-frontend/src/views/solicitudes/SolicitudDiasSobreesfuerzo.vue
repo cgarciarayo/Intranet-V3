@@ -117,7 +117,7 @@ export default {
               this.sobreesfuerzo.idProyecto = null
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tOkoverexertiondays'),
+              this.gestionAvisos('error', this.$t('tErroroverexertiondays'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
