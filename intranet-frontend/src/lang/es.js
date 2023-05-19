@@ -209,7 +209,7 @@ const messages = {
     lFooterOf: 'de',
     lFrom: 'desde',
     lHolidayDays: 'Días Vacaciones',
-    lMsgVacationRange: 'Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
+    lMsgVacationRange: 'No se puede solicitar  vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
     lHolidayDaysCurrentYear: 'Días vacaciones año en curso',
     lHolidayDaysPreviousYear: 'Días vacaciones año pasado',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
@@ -774,7 +774,7 @@ const messages = {
     tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
-    tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
+    tOkoverexertiondays: 'Error al guardar sobreesfuerzo',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',

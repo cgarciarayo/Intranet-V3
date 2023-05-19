@@ -80,11 +80,13 @@
             disable-sort
             :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
         >
+        
           <template v-slot:body="{ items, headers }">
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
               <td v-for="(header, key) in headers" :key="key">
-                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0">
+                <div class="d-flex align-center" >
+                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0" >
               <template v-slot:activator="{ on }">
                 <v-btn tile fab small elevation="0"
                        v-on="on" style="display: flex; background-color: transparent; align-items: center;"
@@ -94,6 +96,7 @@
               </template>
               <span>{{ costeHora(idx+2) }}</span>
             </v-tooltip>
+          </div>
                 <v-text-field
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
