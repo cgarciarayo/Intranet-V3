@@ -774,7 +774,7 @@ const messages = {
     tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
-    tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
+    tOkoverexertiondays: 'Error al guardar sobreesfuerzo',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',
