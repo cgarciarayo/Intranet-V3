@@ -24,10 +24,10 @@
       <v-row>
         <v-select
           clearable
-          v-model="permissionName"
+          v-model="permissionType"
           outlined
           class="v-selector-class"
-          :items="permissions"
+          :items="permissions.map((e)=>e.nombre)"
           :label="$t('tPermissionsManteinance')"
           :rules="[rules.val.required]"
         >
@@ -37,6 +37,107 @@
         <v-btn @click="setShowForm" class="mr-5 ml-3" color="primary">
           {{ this.$t("bRequest") }}
         </v-btn>
+      </v-row>
+    </v-card>
+    <!--FORMULARIOS-->
+    <v-card
+      v-if="showForm"
+      elevation="0"
+      color="background3"
+      class="rounded-xl cabeceraStyle"
+    >
+      <v-row class="mt-5 mb-5 ml-0">
+        <div>
+          <h2>{{ this.permissionType }}</h2>
+        </div>
+        <v-tooltip content-class="custom-tooltip" right>
+          <template  v-slot:activator="{ on, attrs }">
+            <v-icon
+            size="small"
+            style="margin-top: 4px"
+            v-bind="attrs"
+            v-on="on">mdi-information</v-icon>
+          </template>
+          <span>{{this.$t("lDescription")}}: {{this.formPermission.descripcion}}</span>
+        </v-tooltip>
+      </v-row>
+      <v-row class="mt-5 mb-5 ml-0">
+         <div>
+          {{this.$t("lDaysNumber")}}: {{this.formPermission.dias}}
+          </div> 
+      </v-row>
+      <v-row v-if="this.formPermission.condicionEspecial" class="mt-5 mb-5 ml-0">
+        <div>
+          {{this.$t("lDescriptionSpecialCondition")}}: {{this.formPermission.descCondicionEspecial}}
+        </div>
+      </v-row>
+      <v-row>
+        <v-col cols="12" sm="6">
+          <v-menu
+            ref="dialogFecha"
+            :close-on-content-click="false"
+            transition="scale-transition"
+            offset-y
+            max-width="290px"
+            v-model="startDateDialog"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-calendar"
+                persistent-hint
+                @click:append="on.click"
+                readonly
+                v-model="request.fechaInicio"
+                v-bind="attrs"
+                v-on="on"
+                :label="$t('lStartDate')"
+                :rules="[rules.val.required]"
+              ></v-text-field>
+            </template>
+            <v-date-picker
+              locale="es-ES"
+              :first-day-of-week="1"
+              show-current
+              v-model="request.fechaInicio"
+              @input="startDateDialog=false"
+            ></v-date-picker>
+          </v-menu>
+        </v-col>
+        
+        <v-col cols="12" sm="6">
+          <v-menu
+            ref="dialogFecha"
+            :close-on-content-click="false"
+            transition="scale-transition"
+            offset-y
+            max-width="290px"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field
+              v-model="request.finishDate"
+                outlined
+                class="text-field-class"
+                append-icon="mdi-calendar"
+                readonly
+                v-bind="attrs"
+                v-on="on"
+              ></v-text-field>
+            </template>
+            <v-date-picker
+              locale="es-ES"
+              :first-day-of-week="1"
+              show-current
+              v-model="request.finishDate"
+              @input="finishDateDialog=false"
+            ></v-date-picker>
+          </v-menu>
+        </v-col>
+      </v-row>
+      <v-row class="d-flex justificacion-botonera mr-5">
+          <v-btn class="mr-2" color="primary">{{ $t("bSave") }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false">{{ $t("bCancel") }}</v-btn>
       </v-row>
     </v-card>
     <!--HISTORIAL DE PERMISOS-->
@@ -99,81 +200,7 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card
-      v-if="showForm"
-      elevation="0"
-      color="background3"
-      class="rounded-xl cabeceraStyle"
-    >
-      <v-row class="mt-5 mb-5 ml-0">
-        <div>
-          <h2>{{ this.permissionName }}</h2>
-        </div>
-      </v-row>
-      <v-row>
-        <v-col cols="12" sm="6">
-          <v-menu
-            ref="dialogFecha"
-            :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y
-            max-width="290px"
-            v-model="startDateDialog"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field
-                outlined
-                class="text-field-class"
-                append-icon="mdi-calendar"
-                persistent-hint
-                readonly
-                v-bind="attrs"
-                v-on="on"
-                :label="$t('lStartDate')"
-                :rules="[rules.val.required]"
-              ></v-text-field>
-            </template>
-            <v-date-picker
-              locale="es-ES"
-              :first-day-of-week="1"
-              show-current
-              v-model="finishDateDialog"
-              @input="startDateDialog=false"
-            ></v-date-picker>
-          </v-menu>
-        </v-col>
-        <v-col cols="12" sm="6">
-          <v-menu
-            ref="dialogFecha"
-            :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y
-            max-width="290px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field
-                outlined
-                class="text-field-class"
-                append-icon="mdi-calendar"
-                readonly
-                v-bind="attrs"
-                v-on="on"
-              ></v-text-field>
-            </template>
-            <v-date-picker
-              locale="es-ES"
-              :first-day-of-week="1"
-              show-current
-              @input="finishDateDialog=false"
-            ></v-date-picker>
-          </v-menu>
-        </v-col>
-      </v-row>
-      <v-row class="d-flex justificacion-botonera mr-5">
-          <v-btn class="mr-2" color="primary">{{ $t("bSave") }}</v-btn>
-          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false">{{ $t("bCancel") }}</v-btn>
-      </v-row>
-    </v-card>
+    
   </div>
 </template>
 
@@ -191,9 +218,12 @@ export default {
   data() {
     return {
       user: {},
-      permissionName: null,
+      permissionType: null,
       record: false,
       showForm: false,
+      //Condiciones permisos
+      hourCondition:false,
+      specialCondition:false,
       //Spinner
       message:null,
       dialogLoadSpinner:false,
@@ -205,9 +235,10 @@ export default {
       //fechas
       startDateDialog:false,
       finishDateDialog:false,
+      //Solicitudes
+      request:{},
 
-
-
+      formPermission:{},
       permissions:[],
         
       rules: {
@@ -215,7 +246,7 @@ export default {
       },
       headers: [
         {
-          text: this.$t("lPermissionName"),
+          text: this.$t("lPermissionType"),
           value: "permissionsName",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
@@ -276,11 +307,11 @@ export default {
     getPermissionsTypes() {
       this.message = this.$t('lPerformingSearch')
       this.activeSpinner()
+      this.permissionsTypes=[]
       this.permissions=[]
-      permisosService.getPermisosTypes()
+      permisosService.getPermissions(this.permissionSearched,this.filterActive)
       .then((response)=>{
-       this.permissions=response.data.map((e)=>e.nombre)
-        
+        this.permissions=response.data;
       })
       .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
@@ -305,10 +336,12 @@ export default {
     recordFalse() {
       this.record = false;
     },
-    setShowForm() {
-      if (this.permissionName === null || this.permissionName === "") {
+    setShowForm() {      
+      if (this.permissionType === null || this.permissionType === "") {
         this.gestionAvisos('warning', this.$t('tNoPermissionSelected'), this.$t('lNoPermissionSelected'), false, false)
       } else {
+        this.formPermission=Object.assign({}, this.permissions.filter((e)=>e.nombre==this.permissionType))[0];
+        console.log(this.formPermission.descripcion)
         this.showForm = true;
       }
     },

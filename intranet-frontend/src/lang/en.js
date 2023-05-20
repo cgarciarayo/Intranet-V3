@@ -327,6 +327,7 @@ const messages = {
   lProjects: 'Projects',
   lPerformingSearch: 'Performing search',
   lPermissionName:"Permission name",
+  lPermissionType:"Permission type",
   lPermissionCondition:"Special condition",
   lPermissionHours:"Permission by hours",
   lTypeProject: 'Type project',
