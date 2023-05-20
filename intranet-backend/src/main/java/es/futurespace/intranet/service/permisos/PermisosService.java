@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import io.swagger.models.auth.In;
 
@@ -40,5 +41,9 @@ public interface PermisosService {
      * @throws IntranetException
      */
     CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException;
+
+    List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException;
+
+    PmSolicitudPermiso createSolicitud(PmSolicitudPermiso solicitud) throws IntranetException;
 
 }

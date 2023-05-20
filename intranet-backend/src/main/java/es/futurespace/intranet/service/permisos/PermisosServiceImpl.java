@@ -1,10 +1,12 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import jdk.nashorn.internal.runtime.regexp.joni.exception.InternalException;
@@ -78,6 +80,12 @@ public class PermisosServiceImpl implements PermisosService {
 
     }
 
+    /**
+     * Método para dar de baja en caso de que este en uso, o eliminar el permiso
+     * @param idPermiso identificador del permiso que se quiere dar de baja
+     * @return
+     * @throws IntranetException
+     */
     public CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException{
 
         //Obtengo el permiso con ese id
@@ -92,5 +100,16 @@ public class PermisosServiceImpl implements PermisosService {
             return permisosRepository.save(permiso);
         }
 
+    }
+
+    public List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException{
+
+            return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
+    }
+
+
+    public PmSolicitudPermiso createSolicitud(PmSolicitudPermiso solicitud) throws IntranetException{
+        //Mirar si hay que comprobar algo
+       return solicitudesPermisosRepository.save(solicitud);
     }
 }

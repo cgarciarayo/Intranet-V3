@@ -5,8 +5,8 @@ export const permisosService={
     updatePermission,
     deletePermission,
     getPermissions,
-    getPermisosTypes
-
+    createSolicitud,
+    getRequest
 }
 
 function addPermission(permission){
@@ -58,13 +58,32 @@ function getPermissions(userTextFilter,activos){
           }
     })
 }
-function getPermisosTypes(){
+
+function getRequest(idCiaEmpleado){
     return AXIOS({
         method:'get',
-        url:'/api/permiso/tipos',
+        url:'api/permiso/solicitudes',
+        params:{
+            idCiaEmpleado:idCiaEmpleado
+        },
         headers: {
             'Content-Type': 'application/json',
-             Authorization: sessionStorage.getItem('token')
+            Authorization: sessionStorage.getItem('token')
           }
     })
+}
+
+function createSolicitud(solicitud){
+    return AXIOS({
+        method:'post',
+        url:'/api/permiso/solicitudes',
+        data:JSON.stringify(solicitud),
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+         Authorization: sessionStorage.getItem('token')
+      }
+    })
+    
+
+
 }

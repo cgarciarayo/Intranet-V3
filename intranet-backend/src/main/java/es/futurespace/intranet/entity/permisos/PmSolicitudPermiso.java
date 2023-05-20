@@ -18,6 +18,9 @@ public class PmSolicitudPermiso implements Serializable {
 
     @Column(name="idCiaEmpleado",length = 11,nullable = false)
     private Integer idCiaEmpleado;
+    @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleado;
     @Column(name = "idTipoPermiso",length = 11,nullable = false)
     private Integer idTipoPermiso;
     @Column(name = "idEstado",nullable = false)
@@ -30,16 +33,13 @@ public class PmSolicitudPermiso implements Serializable {
 
     @Column(name = "justificante",length = 300)
     private String justificante;
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name="idTipoPermiso",nullable = false,referencedColumnName = "idTipoPermiso", insertable = false, updatable = false)
     private CtTipoPermiso permiso;
 
     @ManyToOne
     @JoinColumn(name ="idEstado",nullable = false,referencedColumnName = "idEstado", insertable = false, updatable = false )
     private CtEstadoPermiso estado;
-    @ManyToOne
-    @JoinColumn(name ="idCiaEmpleado",nullable = false,referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false  )
-    private EmEmpleados empleado;
 
     public PmSolicitudPermiso(Integer idSolicitudPermiso, Integer idCiaEmpleado, Integer idTipoPermiso, Integer idEstado, Date fechaInicio, Date fechaFin, String justificante, CtTipoPermiso permiso, CtEstadoPermiso estado) {
         this.idSolicitudPermiso = idSolicitudPermiso;
