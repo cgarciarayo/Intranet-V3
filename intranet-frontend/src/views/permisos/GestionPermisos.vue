@@ -104,7 +104,7 @@
       >
       >
         <template v-slot:[`item.actions`]="{ item }">
-          <v-menu offset-y transition="slide-y-transition">
+          <v-menu v-if="item.fechaBaja===null" offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
@@ -122,6 +122,20 @@
                 </v-list-item-content>
               </v-list-item>
             </v-list>
+          </v-menu>
+          <v-menu v-if="item.fechaBaja != null" offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+              </template>
+              <v-list>
+                <v-list-item @click="activatePermission(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{$t("ttActivate")}}</v-list-item-title>
+                </v-list-item-content>
+                </v-list-item>
+              </v-list>
           </v-menu>
         </template>
          <template v-slot:[`item.condicionEspecial`]="{ item }">
@@ -381,7 +395,30 @@ export default {
           this.getPermissions();
         },500)
     },
-    
+    activatePermission(item){
+
+       this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.message=this.$t('lActivatingPermission');
+              this.activeSpinner();
+              permisosService.activatePermission(item.idTipoPermiso)
+              .then(()=>{
+                this.getPermissions()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeleteAlert'), false, false)
+              })
+              .catch((error)=>{
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              .finally(() => {
+              this.desactiveSpinner()
+            })
+            } else if (result.isDismissed) {
+              this.editedIndex=-1;
+            }
+          })
+    },
     activeSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -451,6 +488,7 @@ export default {
       permisosService.getPermissions(this.permissionSearched,this.filterActive)
       .then((response)=>{
         this.permissions=response.data
+        console.log("🚀 ~ file: GestionPermisos.vue:454 ~ .then ~ permissions:", this.permissions)
       })
       .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
@@ -537,10 +575,7 @@ export default {
               .catch((error)=>{
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-              .finally(() => {
-              this.desactiveSpinner()
-            })
+              })        
             } else if (result.isDismissed) {
               this.editedIndex=-1;
             }

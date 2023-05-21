@@ -86,7 +86,7 @@ public class PermisosController {
     }
 
     /**
-     * DELETE /permiso/permiso{id}
+     * DELETE /permiso/permiso/{id}
      * Método para eliminar o dar de baja permiso
      * @param id
      * @return
@@ -99,6 +99,20 @@ public class PermisosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
         permisosService.bajaPermiso(id);
         return ResponseEntity.ok().build();
+    }
+
+    /**
+     * PUT /permiso/activar/{id}
+     * @param idPermiso
+     * @return
+     * @throws IntranetException
+     */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE )
+    public ResponseEntity<CtTipoPermiso> activarPermiso(@PathVariable Integer idPermiso)throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+        return ResponseEntity.ok(permisosService.activarPermiso(idPermiso));
     }
 
 

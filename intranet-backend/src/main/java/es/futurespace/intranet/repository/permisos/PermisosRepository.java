@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.permisos;
 
 
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,14 @@ import java.util.List;
 public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer> {
 
     boolean existsByNombre(String nombre);
+
+    /**
+     * Método que busca si el permiso tiene fecha baja distinta de null, que esta dado de baja
+     * @param idPermiso
+     * @return
+     */
+    @Query(value = "SELECT p from CtTipoPermiso  p WHERE p.idTipoPermiso =:idPermiso AND p.fechaBaja!=NULL")
+    CtTipoPermiso getByIdTipoPermisoFechaBajaNotNull(@Param("idPermiso")Integer idPermiso);
 
     List<CtTipoPermiso> findAll();
 
@@ -37,8 +46,7 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
      * Método que devuelve los permisos de los permisos activos
      * @return una lista con los nombres de los permisos activos
      */
-    @Query(value = "SELECT p from CtTipoPermiso p WHERE p.fechaBaja=null ")
-    List<CtTipoPermiso> findByBajaNull();
+
 
     @Modifying
     @Query(value="DELETE FROM CtTipoPermiso p WHERE p.idTipoPermiso = :idPermiso")

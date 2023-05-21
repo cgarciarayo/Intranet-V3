@@ -42,8 +42,28 @@ public interface PermisosService {
      */
     CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException;
 
+    /**
+     * Método para activar de nuevo el permiso
+     * @param idPermiso
+     * @return
+     * @throws IntranetException
+     */
+    CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException;
+
+    /**
+     * Método para obtener las solicitudes de un empleado
+     * @param idCiaEmpleado
+     * @return
+     * @throws IntranetException
+     */
     List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException;
 
+    /**
+     * Método para crear una solicitud
+     * @param solicitud
+     * @return
+     * @throws IntranetException
+     */
     PmSolicitudPermiso createSolicitud(PmSolicitudPermiso solicitud) throws IntranetException;
 
 }

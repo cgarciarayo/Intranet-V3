@@ -6,6 +6,7 @@ const messages = {
   lAccessCPD: 'Access to CPD',
   lAccessAlmacen: 'Access to warehouse',
   lActions: 'Actions',
+  lActivatingPermission:'Activating permission ...',
   lActivity: 'Activity',
   lActivityIA: 'Activity',
   lActivityAllocation: 'Activity allocation',

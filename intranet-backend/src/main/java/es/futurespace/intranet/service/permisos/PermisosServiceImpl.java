@@ -101,6 +101,19 @@ public class PermisosServiceImpl implements PermisosService {
         }
 
     }
+    public CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException{
+        CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
+                .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+
+        CtTipoPermiso permisoConBajaNoNUll=permisosRepository.getByIdTipoPermisoFechaBajaNotNull(permiso.getIdTipoPermiso());
+        if(permisoConBajaNoNUll ==null){
+            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_CANCELED);
+        }else {
+            permisoConBajaNoNUll.setFechaBaja(null);
+            return permisosRepository.save(permisoConBajaNoNUll);
+        }
+
+    }
 
     public List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException{
 

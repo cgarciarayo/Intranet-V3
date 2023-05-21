@@ -6,7 +6,8 @@ export const permisosService={
     deletePermission,
     getPermissions,
     createSolicitud,
-    getRequest
+    getRequest,
+    activatePermission
 }
 
 function addPermission(permission){
@@ -33,7 +34,7 @@ function updatePermission(permission){
     })
 }
 
-function deletePermission(id){
+function deletePermission(id){//O dar de baja
     return AXIOS({
         method:'put',
         url:'/api/permiso/'+id,
@@ -44,6 +45,16 @@ function deletePermission(id){
     })
 }
 
+function activatePermission(id){
+    return AXIOS({
+        method:'put',
+        url:'/api/permiso/actviar/'+id,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+          }
+    })
+}
 function getPermissions(userTextFilter,activos){
     return AXIOS({
         method:'get',
