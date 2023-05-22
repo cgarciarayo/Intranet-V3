@@ -103,16 +103,17 @@ public class PermisosController {
 
     /**
      * PUT /permiso/activar/{id}
-     * @param idPermiso
+     * @param id
      * @return
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE )
-    public ResponseEntity<CtTipoPermiso> activarPermiso(@PathVariable Integer idPermiso)throws IntranetException{
+    public ResponseEntity<CtTipoPermiso> activarPermiso(@PathVariable Integer id)throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        return ResponseEntity.ok(permisosService.activarPermiso(idPermiso));
+        permisosService.activarPermiso(id);
+        return ResponseEntity.ok().build();
     }
 
 

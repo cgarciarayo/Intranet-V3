@@ -396,7 +396,7 @@ export default {
         },500)
     },
     activatePermission(item){
-
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true);
        this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -405,7 +405,7 @@ export default {
               permisosService.activatePermission(item.idTipoPermiso)
               .then(()=>{
                 this.getPermissions()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeleteAlert'), false, false)
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
               })
               .catch((error)=>{
                 this.gestionAvisos('error', this.$t('tErrorAlert'),

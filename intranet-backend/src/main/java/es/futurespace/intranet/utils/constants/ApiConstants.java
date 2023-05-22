@@ -505,14 +505,16 @@ public class ApiConstants {
     /**
      * The constant PERMISOSCONTROLLER_BORRARPERMISOID_PATH
      */
-    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PATH+"permiso/{id}";
+    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/{id}";
 
     /**
      * The constant PERMISOSCONTROLLER_NOMBRE_PATH
      */
     public static final String PERMISOSCONTROLLER_SOLICITUDES_PATH=PERMISOSCONTROLLER_PATH+"/solicitudes";
-
-    public static final String PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH="permiso/activar/{id}";
+    /**
+     * The constant PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH
+     */
+    public static final String PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH=PERMISOSCONTROLLER_PATH +"/activar/{id}";
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**

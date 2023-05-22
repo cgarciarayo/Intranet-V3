@@ -48,7 +48,7 @@ function deletePermission(id){//O dar de baja
 function activatePermission(id){
     return AXIOS({
         method:'put',
-        url:'/api/permiso/actviar/'+id,
+        url:'/api/permiso/activar/'+id,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

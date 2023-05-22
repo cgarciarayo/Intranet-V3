@@ -64,18 +64,20 @@
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
          <div>
-          {{this.$t("lDaysNumber")}}: {{this.formPermission.dias}}
+        <strong>{{ this.$t("lDaysNumber")}} :  </strong>{{this.formPermission.dias}}
           </div> 
       </v-row>
       <v-row v-if="this.formPermission.condicionEspecial" class="mt-5 mb-5 ml-0">
         <div>
-           {{this.formPermission.descCondicionEspecial}}: 
+          <strong>{{this.$t("lPermissionCondition")}} :</strong> {{this.formPermission.descCondicionEspecial}}
         </div>
-        <div>
-           {{this.formPermission.diasExtra}}
+        
+      </v-row>
+      <v-row v-if="this.formPermission.condicionEspecial" class="mt-5 mb-5 ml-0">
+      <div>
+          <strong>{{this.$t("lDaysExtra")}} :</strong> {{this.formPermission.diasExtra}}
         </div>
       </v-row>
-      
       <v-row v-if="this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
         <v-col cols="12" sm="6">
           <v-menu
@@ -102,8 +104,8 @@
               ></v-text-field>
             </template>
             <v-date-picker
-              locale="es-ES"
-              :first-day-of-week="1"
+              :min="now"
+              locale="es-ES" first-day-of-week="1"
               show-current
               v-model="newRequest.fechaInicio"
               @input="startDateDialog=false"
@@ -135,9 +137,10 @@
               ></v-text-field>
             </template>
             <v-date-picker
-              locale="es-ES"
-              :first-day-of-week="1"
+                locale="es-ES" first-day-of-week="1"
+             
               show-current
+              :min="newRequest.fechaInicio"
               v-model="newRequest.finishDate"
               @input="finishDateDialog=false"
             ></v-date-picker>
@@ -275,6 +278,8 @@ export default {
       permissionType: null,
       record: false,
       showForm: false,
+      now:false,
+      disableSelector:false,
       //Condiciones permisos
       hourCondition:false,
       specialCondition:false,
@@ -345,6 +350,22 @@ export default {
     },
     formatDate(){
 
+    },
+    dateNow() {
+      this.now = new Date();
+      this.month = '' + (this.now.getMonth() + 1);
+      this.day = '' + this.now.getDate();
+      this.year = this.now.getFullYear();
+
+      if (this.month.length < 2) {
+        this.month = '0' + this.month;
+      }
+      if (this.day.length < 2) {
+        this.day = '0' + this.day;
+      }
+      this.now = [ this.year,this.month,this.day].join('-')
+      console.log("🚀 ~ file: SolicitudPermisos.vue:368 ~ dateNow ~ now:", this.now)
+    
     },
     activeSpinner(){
       this.dialogLoadSpinner=true;
@@ -424,6 +445,7 @@ export default {
     },
   },
   mounted() {
+    this.dateNow();
     this.getUserLoggedIn();
     this.getPermissionsTypes()
     this.getRequests();
