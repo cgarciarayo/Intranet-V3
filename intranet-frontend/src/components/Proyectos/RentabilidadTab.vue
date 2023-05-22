@@ -85,7 +85,7 @@
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
               <td v-for="(header, key) in headers" :key="key">
-                <div class="d-flex align-center" >
+                <!-- <div class="d-flex align-center" >
                 <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0" >
               <template v-slot:activator="{ on }">
                 <v-btn tile fab small elevation="0"
@@ -96,7 +96,7 @@
               </template>
               <span>{{ costeHora(idx+2) }}</span>
             </v-tooltip>
-          </div>
+          </div> -->
                 <v-text-field
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
