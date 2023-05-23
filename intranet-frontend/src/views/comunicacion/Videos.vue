@@ -247,13 +247,17 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    close () {
-      if(!this.nuevo){
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+    close() {
+      if (this.dialogEdit) {
+        this.dialogEdit = false; // Cierra el diálogo de edición sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogEdit = false;
       }
-      this.nuevo = false
-      this.dialogEdit = false
     },
     resetearEditedItem(){
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, {})

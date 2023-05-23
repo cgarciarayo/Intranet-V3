@@ -194,10 +194,16 @@ export default {
           });
     },
     close() {
-      this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultValue)
-      this.editedIndex = -1
-      this.clearValidations()
+      if (this.dialogSave) {
+        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogSave = false;
+      }
     },
     closeDelete() {
       this.editedItem = Object.assign({}, this.defaultValue)
