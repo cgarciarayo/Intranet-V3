@@ -9,6 +9,7 @@ services:
     environment:
       SPRING_PROFILE: ${SPRING_PROFILE}
       IntranetV3File: intranet-backend/src/main/resources/config/application-${SPRING_PROFILE}.properties
+      TZ: Europe/Madrid
     volumes:
       #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
@@ -25,6 +26,7 @@ services:
       - 3306:3306
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      TZ: Europe/Madrid
     volumes:
       - db_data:/var/lib/mysql
       - ./db:/docker-entrypoint-initdb.d/:ro
