@@ -391,20 +391,6 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                            @Param("comentario") String comentario);
 
     /**
-     * Query para actualizar el estado de todas las imputaciones de un periodo excepto la rechazada
-     *
-     * @param idImputacionProyecto id de IaImputacionesProyectos
-     * @param idEstadoImputacion   id del estado de la imputación
-     */
-    @Modifying
-    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputacion AND ia.idImputacionProyecto NOT IN (:idImputacionProyecto)" +
-            " AND ia.idEstadoImputacion <> 4")
-    Integer validateImputacionProyectoByIdPeriodo(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
-                                                  @Param("idPeriodoImputacion") Integer idPeriodoImputacion,
-                                                  @Param("idEstadoImputacion") Integer idEstadoImputacion);
-
-    /**
      * Query para obtener una lista con los id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto
      **/
     @Query(value = "SELECT ia.idPeriodoImputacion FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")

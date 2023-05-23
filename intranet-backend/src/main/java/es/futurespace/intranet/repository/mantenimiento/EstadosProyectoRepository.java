@@ -4,11 +4,9 @@ import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import javax.transaction.Transactional;
 import java.util.List;
 
 public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyecto, Integer> {
@@ -30,16 +28,6 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     List<CtEstadosProyecto> findAllEstadosProyectoActivos(@Param("ids") Integer... estados);
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep")
     List<CtEstadosProyecto>  findAllEstadosProyecto(@Param("ids") Integer... estados);
-
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE CtEstadosProyecto ct SET ct.nombre = :nombre, " +
-            "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE ct.idEstadoProyecto = :idEstadoProyecto")
-    void updateEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
-                               @Param("nombre") String nombre,
-                               @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     boolean existsByNombre(String nombre);
 }

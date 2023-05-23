@@ -447,23 +447,22 @@ export default {
         }
       }
     },
-    costeHora(idx){
-        let coste
-        console.log(idx)
-        console.log(this.puestos[idx])
-        if(idx>=4){
-        if(this.puestos[idx].puesto!=null){
-          if(this.puestos[idx].puesto.costeHora!=null){
-          coste=this.puestos[idx].puesto.costeHora
-          }
-        }
-      }
-      if (coste!=null){
+costeHora(idx) {
+  if (this.puestos[idx].puesto != null) {
+    return consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
+      .then(response => {
+        console.log(response.data)
+        let coste = response.data;
+        console.log(`El coste por hora es de ${coste}€`);
         return `El coste por hora es de ${coste}€`;
-      }
-      else
-        return 'No hay coste/hora'
-      },
+      }).catch(error=>{
+        this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        return 'Error al obtener el coste por hora';
+      });
+  } else {
+    return 'No hay coste/hora';
+  }
+},
 
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {

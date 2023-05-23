@@ -645,29 +645,9 @@ public class ApiConstants {
     public static final String RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "ejecucionesProyecto";
 
     /**
-     * The constant RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH.
      */
-    public static final String RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "deleteEjecucion";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "saveEjecucionesProyecto";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "costePuestos";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "estadosRentabilidad";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH = RENTABILIDADCONTROLLER_PATH + PATH + "saveEstadosRentabilidad";
+    public static final String RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH = PATH + "costehora" + PATH + "{idProyecto}" + PATH + "{idPuesto}";
 
     /**
      * The constant RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH.
@@ -683,16 +663,6 @@ public class ApiConstants {
      * The constant RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH.
      */
     public static final String RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "calidad";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH = PATH + "batchIntegracionIAsRentabilidad";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH = PATH + "batchRentabilidadProyectosPadre";
 
     /////////////////////////////PEDIDO CONTROLLER///////////////////////////////
 
@@ -868,11 +838,6 @@ public class ApiConstants {
      * The constant VALORESCONTROLLER_PATH.
      */
     public static final String VALORESCONTROLLER_PATH = PATH + "valores";
-
-    /**
-     * The constant VALORESCONTROLLER_BORRARVALORESID_PATH.
-     */
-    public static final String VALORESCONTROLLER_BORRARVALORESID_PATH = PATH + "valores/{idValores}";
 
     /**
      * The constant VALORESCONTROLLER_OBTENERVALORESID_PATH.
@@ -1388,10 +1353,6 @@ public class ApiConstants {
      */
     public static final String CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH = PATH + "calendario/tipoJornada";
 
-    /**
-     * The constant CALENDARIOCONTROLLER_BORRARFECHACADUCIDAD.
-     */
-    public static final String CALENDARIOCONTROLLER_BORRARFECHACADUCIDAD= PATH + "calendario/fechaCaducidad";
     /**
      * The constant CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH.
      */
