@@ -5,7 +5,7 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="true"
+                         :flag-filter-active="false"
                          :filter-active-function="getEstadosProyecto"
                          :add-function="addItem">
     </componente-cabecera>
