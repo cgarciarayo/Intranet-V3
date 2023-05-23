@@ -253,7 +253,7 @@ export default {
     },
     addValue() {
       this.message = this.$t('lSaving')
-      this.activaSpinner()
+      this.activarSpinner()
       if (this.editedItem.idValor === -1) {
         valoresService.createValues(this.editedItem)
             .then(() => {
