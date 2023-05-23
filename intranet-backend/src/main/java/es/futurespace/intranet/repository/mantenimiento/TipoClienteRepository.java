@@ -13,6 +13,9 @@ import java.util.Optional;
 @Transactional
 public interface TipoClienteRepository extends JpaRepository<CtTiposCliente, Integer> {
 
+    @Query(value = "SELECT tipo FROM CtTiposCliente tipo ORDER BY tipo.nombre ASC ")
+    List<CtTiposCliente> findAll();
+
     /**
      * Query que devuelve todos los tipo cliente activos
      *
