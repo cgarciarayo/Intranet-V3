@@ -240,9 +240,12 @@ public class VacacionesServiceImpl implements VacacionesService {
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         userUidCia);
-
                 /* Save projects of employee */
-                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),proyectsEmployeeList);
+                for (PrProyectos proyecto : proyectsEmployeeList) {
+                    vcSolicitudesVacaciones.setIdEstadoVacaciones(this.compruebaSiEsResponsableTecnico(proyecto));
+                    saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),proyectsEmployeeList);
+                }
+
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
