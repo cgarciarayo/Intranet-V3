@@ -148,9 +148,8 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if (this.buttonYesOrNo) {
-        this.$refs.modalDialog.popUp()
-      }
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp() : ''
     },
     filterSearchFunction(search) {
       this.search = search
@@ -263,7 +262,7 @@ export default {
     },
     activateEstadoProyecto(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
+      this.activaSpinner();
       estadosProyectoService.activateEstadoProyecto(item)
           .then(() => {
             this.getEstadosProyecto()
@@ -287,16 +286,17 @@ export default {
               this.getEstadosProyecto()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
+              this.close();
               this.desactivaSpinner()
             })
       } else {
-        console.log(editedItem)
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()
@@ -308,6 +308,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
+              this.close();
               this.desactivaSpinner()
             })
       }
