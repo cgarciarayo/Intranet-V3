@@ -37,7 +37,7 @@
         </v-row>
       </v-card-subtitle>
     </v-card>
-    <v-card color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3" elevation="0" v-if="iaRechazada">
+    <v-card color="background3" class="rounded-xl card-consultas mt-5 mr-3 ml-3 px-3 mx-2 pa-5 pb-16 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title class="mx-0 px-0">
         <v-row>
           <h3 class="ml-5 my-3">{{ $t('lActivityAllocationRejected') }}</h3>

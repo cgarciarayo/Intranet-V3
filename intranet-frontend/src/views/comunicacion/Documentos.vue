@@ -1,279 +1,381 @@
 <template>
   <div>
     <dialog-avisos
-        ref="modalDialog"
-        :string="stringAviso"
-        :title="titleAviso"
-        :flag-button-yes-or-no="buttonYesOrNo"
-        :icon="icon"
-        :flag-button-cancel-or-reject="buttonAccpetOrReject"
-        :flag-text-area="flagTextArea"
-        :text-area-validation="textAreaValidation"
-        :text-area-label="labelTextArea"
-        :persistent="isPersistent"
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
     >
-
     </dialog-avisos>
-    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
-    <componente-cabecera  :page-title="pageTitle"
-                          :search="search"
-                          :filter-search-function="filterSearchFunction"
-                          :flag-search="true"
-                          :add-function="addItem">
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
+    <componente-cabecera
+      :page-title="pageTitle"
+      :search="search"
+      :filter-search-function="filterSearchFunction"
+      :flag-search="true"
+      :add-function="addItem"
+    >
     </componente-cabecera>
-    <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
-                        :dialogo="dialogEdit"
-                        :flagDocumento="true"
-                        :flagNombre="true"
-                        @guardarDatos="saveItemConfirm"
-                        :titulo="itemDialogTitle">
+    <componente-dialogo
+      ref="componenteDialogo"
+      :ancho="ancho"
+      :cerrar="close"
+      :dialogo="dialogEdit"
+      :flagDocumento="true"
+      :flagNombre="true"
+      @guardarDatos="saveItemConfirm"
+      :titulo="itemDialogTitle"
+    >
     </componente-dialogo>
-    <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+    <componente-tabla
+      v-if="documents && documents.length > 0"
+      :elements="filteredElements"
+      :headers="headers"
+      :call-edit="editItem"
+      :call-delete="deleteItem"
+    ></componente-tabla>
   </div>
 </template>
 
 <script>
-import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
+import { comunicacionService } from "@/services/comunicacion/comunicacion.service.js";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
-import ComponenteCabecera from "@/components/ComponenteCabecera"
-import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import LoadSpinner from "../../components/LoadSpinner.vue";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from "../../components/ComponenteDialogo.vue"
+import ComponenteDialogo from "../../components/ComponenteDialogo.vue";
 
-const originView = 'cmDocumentos'
+const originView = "cmDocumentos";
 
 export default {
-  name: 'documents',
-  mixins:[dateFormatting],
-  components:{
+  name: "documents",
+  mixins: [dateFormatting],
+  components: {
     componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
     LoadSpinner,
-    dialogAvisos
+    dialogAvisos,
   },
-  data () {
+  data() {
     return {
       //LoadSpinner
       dialogLoadSpinner: false,
-      message: '',
+      message: "",
       //Avisos
-      stringAviso: '',
-      titleAviso: '',
-      icon: '',
+      stringAviso: "",
+      titleAviso: "",
+      icon: "",
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: "",
+      flagTextArea: false,
+      textAreaValidation: "",
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       nuevo: false,
-      ancho: '500px',
+      ancho: "500px",
       dialogEdit: false,
       fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
       editedItem: {
         idDocumento: -1,
-        nombre: '',
-        idCiaUsuarioAlta: '',
+        nombre: "",
+        idCiaUsuarioAlta: "",
       },
-      defaultItem:{
+      defaultItem: {
         idDocumento: -1,
-        nombre: '',
-        idCiaUsuarioAlta: '',
-        idCiaUsuarioModi: '',
+        nombre: "",
+        idCiaUsuarioAlta: "",
+        idCiaUsuarioModi: "",
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '15%' */},
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 ,class: "headerTableColor"},
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100,class: "headerTableColor" },
-        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 ,class: "headerTableColor"},
-        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '10%',align:'left'*/},
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {
+          text: this.$t("lName"),
+          value: "nombre",
+          sortable: true,
+          cellClass: "text-truncate truncate-config",
+          width: 100,
+          align: "left",
+          class: "headerTableColor" /* TODO REVISAR , width: '15%' */,
+        },
+        {
+          text: this.$t("lOffice"),
+          value: "oficinas.nombre",
+          align: "left",
+          sortable: true,
+          width: 100,
+          class: "headerTableColor",
+        },
+        {
+          text: this.$t("lPublicationDate"),
+          value: "fechaPublicacion",
+          align: "left",
+          sortable: true,
+          width: 100,
+          class: "headerTableColor",
+        },
+        {
+          text: this.$t("lModificationDate"),
+          value: "fechaModi",
+          align: "left",
+          sortable: false,
+          width: 100,
+          class: "headerTableColor",
+        },
+        {
+          text: this.$t("lUrl"),
+          value: "url",
+          sortable: false,
+          cellClass: "text-truncate truncate-config",
+          width: 100,
+          align: "left",
+          class:
+            "headerTableColor" /* TODO REVISAR , width: '10%',align:'left'*/,
+        },
+        {
+          value: "actions",
+          align: "right",
+          sortable: false,
+          filterable: false,
+          width: "5%",
+          class: "headerTableColor",
+        },
       ],
-      search: '',
-      user: '',
-    }
+      search: "",
+      user: "",
+    };
   },
   computed: {
-    itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewDocument') : this.$t('tEditDocument')
+    itemDialogTitle() {
+      return this.editedIndex === -1
+        ? this.$t("tNewDocument")
+        : this.$t("tEditDocument");
     },
-    pageTitle () {
-      return this.$route.meta.title
+    pageTitle() {
+      return this.$route.meta.title;
     },
-    filteredElements(){
+    filteredElements() {
       return this.documents.filter((element) => {
-          let toSearch = element.nombre
+        let toSearch = element.nombre;
 
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-
-        })
+        return this.search
+          ? !this.search
+              .toLowerCase()
+              .split(" ")
+              .some((p) => !toSearch.toLowerCase().includes(p))
+          : " ";
+      });
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
   methods: {
-    activarSpinner(){
-      this.dialogLoadSpinner = true
+    activarSpinner() {
+      this.dialogLoadSpinner = true;
     },
-    desactivarSpinner(){
-      this.dialogLoadSpinner = false
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false;
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
-      this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      this.flagTextArea = false;
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
     },
     filterSearchFunction(search) {
-      this.search = search
+      this.search = search;
     },
-    getDocuments () {
+    getDocuments() {
       //activamos el LoadSpinner
-      this.activarSpinner()
-      this.message = this.$t('lPerformingSearch')
-      comunicacionService.getDocuments(originView)
+      this.activarSpinner();
+      this.message = this.$t("lPerformingSearch");
+      comunicacionService
+        .getDocuments(originView)
         .then((response) => {
-          this.desactivarSpinner()
-          this.documents = response.data
+          this.desactivarSpinner();
+          this.documents = response.data;
         })
         .catch((error) => {
-          this.desactivarSpinner()
+          this.desactivarSpinner();
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["errorKey"], false, false)
           );
-        })
-
+        });
     },
-    actionSelection (editedItem) {
-      this.editedItem = editedItem
+    actionSelection(editedItem) {
+      this.editedItem = editedItem;
       if (this.editedItem.idDocumento === -1) {
-        this.newDocument(this.editedItem)
+        this.newDocument(this.editedItem);
       } else {
-        this.updateDocument(this.editedItem)
+        this.updateDocument(this.editedItem);
       }
     },
-    addItem () {
-      this.nuevo = true
-      this.editItem(this.editedItem)
+    addItem() {
+      this.nuevo = true;
+      this.editItem(this.editedItem);
     },
-    editItem (item) {
-      if(!this.nuevo){
-        this.editedIndex = this.documents.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+    editItem(item) {
+      if (!this.nuevo) {
+        this.editedIndex = this.documents.indexOf(item);
+        this.editedItem = Object.assign({}, item);
       }
       this.nuevo = this.editedIndex === -1;
-      this.$refs.componenteDialogo.editedItem = this.editedItem
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex
-      this.dialogEdit = true
+      this.$refs.componenteDialogo.editedItem = this.editedItem;
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex;
+      this.dialogEdit = true;
     },
-    deleteItem (item) {
-      this.editedIndex = this.documents.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
-          true, true)
-          this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  this.deleteItemConfirm()
-                } else if (result.isDismissed) {
-                  this.closeDelete()
-                }
-              })
+    deleteItem(item) {
+      this.editedIndex = this.documents.indexOf(item);
+      this.editedItem = Object.assign({}, item);
+      this.gestionAvisos(
+        "question",
+        this.$t("tDeleteItem"),
+        this.$t("lDeleteDocument"),
+        true,
+        true
+      );
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+          this.deleteItemConfirm();
+        } else if (result.isDismissed) {
+          this.closeDelete();
+        }
+      });
     },
-    newDocument () {
-      this.activarSpinner()
-      this.message = this.$t('lSaving')
-      this.editedItem.fechaPublicacion = new Date()
-      this.editedItem.idOficina = this.user.oficina.idOficina
-      comunicacionService.newDocument(this.editedItem)
+    newDocument() {
+      this.activarSpinner();
+      this.message = this.$t("lSaving");
+      this.editedItem.fechaPublicacion = new Date();
+      this.editedItem.idOficina = this.user.oficina.idOficina;
+      comunicacionService
+        .newDocument(this.editedItem)
         .then(() => {
-          this.getDocuments()
-          this.desactivarSpinner()
-          this.resetearEditedItem()
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          this.getDocuments();
+          this.desactivarSpinner();
+          this.resetearEditedItem();
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterAlert"),
+            false,
+            false
+          );
         })
         .catch(() => {
-          this.desactivarSpinner()
-          this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          this.desactivarSpinner();
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
-    updateDocument () {
-      this.message = this.$t('lSaving')
-      this.activarSpinner()
-      comunicacionService.updateDocument(this.editedItem)
+    updateDocument() {
+      this.message = this.$t("lSaving");
+      this.activarSpinner();
+      comunicacionService
+        .updateDocument(this.editedItem)
         .then(() => {
-          this.desactivarSpinner()
-          this.getDocuments()
-          this.resetearEditedItem()
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+          this.desactivarSpinner();
+          this.getDocuments();
+          this.resetearEditedItem();
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lEditAlert"),
+            false,
+            false
+          );
         })
         .catch(() => {
-          this.desactivarSpinner()
-          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          this.desactivarSpinner();
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
-    deleteDocument () {
-      this.activarSpinner()
-      this.message = this.$t('lPerformingOperation')
-      comunicacionService.deleteDocument(this.editedItem.idDocumento)
+    deleteDocument() {
+      this.activarSpinner();
+      this.message = this.$t("lPerformingOperation");
+      comunicacionService
+        .deleteDocument(this.editedItem.idDocumento)
         .then(() => {
-          this.desactivarSpinner()
-          this.getDocuments()
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
+          this.desactivarSpinner();
+          this.getDocuments();
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lDeleteAlert"),
+            false,
+            false
+          );
         })
         .catch(() => {
-          this.desactivarSpinner()
-          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          this.desactivarSpinner();
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
-    close () {
-      if(!this.nuevo){
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+    close() {
+      if (this.dialogEdit) {
+        this.dialogEdit = false; // Cierra el diálogo de edición sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogEdit = false;
       }
-      this.nuevo = false
-      this.dialogEdit = false
     },
-    closeDelete () {
-      this.resetearEditedItem()
+    closeDelete() {
+      this.resetearEditedItem();
     },
-    deleteItemConfirm () {
-      this.deleteDocument()
-      this.closeDelete()
+    deleteItemConfirm() {
+      this.deleteDocument();
+      this.closeDelete();
     },
-    saveItemConfirm (editedItem) {
-      this.actionSelection(editedItem)
-      this.close()
+    saveItemConfirm(editedItem) {
+      this.actionSelection(editedItem);
+      this.close();
     },
-    resetearEditedItem(){
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
-    }
+    resetearEditedItem() {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign(
+        {},
+        this.defaultItem
+      );
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
+    },
   },
-  mounted () {
-    this.getDocuments()
-    this.user = JSON.parse(this.$store.getters.user)
-  }
-}
+  mounted() {
+    this.getDocuments();
+    this.user = JSON.parse(this.$store.getters.user);
+  },
+};
 </script>
