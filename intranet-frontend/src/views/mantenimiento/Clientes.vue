@@ -237,12 +237,16 @@ export default {
       this.dialogSave = true
     },
     close() {
-      if (!this.nuevo) {
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+      if (this.dialogSave) {
+        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogSave = false;
       }
-      this.nuevo = false
-      this.dialogSave = false
     },
     saveItemConfirm(editedItem) {
       this.saveCliente(editedItem)
