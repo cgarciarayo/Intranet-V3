@@ -1,5 +1,5 @@
 <template>
-  <div class="vista-mantenimiento">
+  <div >
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -84,6 +84,7 @@ export default {
         nombre: '',
         conRentabilidad: false,
         idPuesto: -1,
+        periodo:'',
         idCiaUsuarioAlta: ''
       },
       headers: [
@@ -101,23 +102,24 @@ export default {
           align: 'left',
           sortable: false,
           filterable: false,
-          width: '25%',
+          width: '20%',
+          class: "headerTableColor"
+        },
+         {
+          text: this.$t('lPeriod'),
+          value: 'periodo',
+          sortable: false,
+          filterable: false,
+          align: 'left',
+          width: '15%',
           class: "headerTableColor"
         },
         {
           text: this.$t('lWithProfitability'),
           value: 'conRentabilidad',
           align: 'left',
-          width: '25%',
+          width: '15%',
           type: 'checkbox',
-          class: "headerTableColor"
-        },
-        {
-          text: this.$t('lState'),
-          value: 'estado',
-          cellClass: 'text-truncate truncate-config',
-          align: 'left',
-          width: 100,
           class: "headerTableColor"
         },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%', class: "headerTableColor"}
@@ -132,6 +134,7 @@ export default {
         idPuesto: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: '',
+        periodo:'',
         profitUpdate: false,
       }
     }
@@ -161,7 +164,6 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
-      
       if (item.conRentabilidad) {
         this.profitUpdate = true
       }
@@ -169,9 +171,8 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      console.log(this.editedItem);
       this.nuevo = this.editedIndex === -1;
-      this.$refs.componenteDialogo.editedItem = this.editedItem;
+      this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
@@ -200,12 +201,16 @@ export default {
           })
     },
     close() {
-      if (!this.nuevo) {
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+      if (this.dialogSave) {
+        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogSave = false;
       }
-      this.nuevo = false
-      this.dialogSave = false
     },
     closeDelete() {
       this.resetearEditedItem()
@@ -215,7 +220,6 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
-      console.log(editedItem);
       if (editedItem.conRentabilidad === true) {
         this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'),
             true, true)
@@ -316,7 +320,6 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-        console.log(this.editedItem)
         puestosService.updatePosition(this.editedItem)
             .then(() => {
               this.getPuestos()

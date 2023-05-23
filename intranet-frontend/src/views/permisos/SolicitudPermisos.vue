@@ -78,7 +78,7 @@
           <strong>{{this.$t("lDaysExtra")}} :</strong> {{this.formPermission.diasExtra}}
         </div>
       </v-row>
-      <v-row v-if="this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
+      <v-row v-if="!this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
         <v-col cols="12" sm="6">
           <v-menu
             ref="dialogFecha"
@@ -134,11 +134,12 @@
                 :label="$t('lEndDate')"
                 @click:append="on.click"
                 :rules="[rules.val.required]"
+                @click  ="sumarDias(newRequest.fechaInicio)"
               ></v-text-field>
             </template>
             <v-date-picker
-                locale="es-ES" first-day-of-week="1"
-             
+              :max="this.sumado"
+              locale="es-ES" first-day-of-week="1"
               show-current
               :min="newRequest.fechaInicio"
               v-model="newRequest.finishDate"
@@ -147,7 +148,7 @@
           </v-menu>
         </v-col>
       </v-row>
-      <v-row v-if="!this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
+      <v-row v-if="this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
           <v-col cols="12" sm="6">
             <v-menu
             ref="dialogFecha"
@@ -279,6 +280,7 @@ export default {
       record: false,
       showForm: false,
       now:false,
+      sumado:"",
       disableSelector:false,
       //Condiciones permisos
       hourCondition:false,
@@ -300,7 +302,7 @@ export default {
 
       formPermission:{},
       permissions:[],
-        
+       fechaSumanda:null, 
       rules: {
         val: validations,
       },
@@ -351,6 +353,23 @@ export default {
     formatDate(){
 
     },
+   sumarDias(fechaInicio){
+    this.sumado=''
+    const fecha=new Date(fechaInicio);
+   fecha.setDate(fecha.getDate()+this.formPermission.dias+this.formPermission.diasExtra);
+    this.month = '' + (fecha.getMonth() + 1);
+    this.days=''+fecha.getDate();
+    this.year=fecha.getFullYear();
+  if (this.month.length < 2) {
+        this.month = '0' + this.month;
+      }
+      if (this.day.length < 2) {
+        this.day = '0' + this.day;
+      }
+    this.sumado=[this.year,this.month,this.days].join('-')
+  console.log([this.year,this.month,this.days].join('-'))
+
+   },
     dateNow() {
       this.now = new Date();
       this.month = '' + (this.now.getMonth() + 1);
@@ -364,7 +383,6 @@ export default {
         this.day = '0' + this.day;
       }
       this.now = [ this.year,this.month,this.day].join('-')
-      console.log("🚀 ~ file: SolicitudPermisos.vue:368 ~ dateNow ~ now:", this.now)
     
     },
     activeSpinner(){
@@ -400,7 +418,7 @@ export default {
     permisosService.getRequest(this.user.idCiaEmpleado)
     .then((response)=>{
       this.requests=response.data;
-      console.log(response.data)
+
      
     })
     .catch((error) => {

@@ -36,13 +36,12 @@
         <!--Filtro de permisos activos-->
         <v-col cols="12" sm="3">
           <v-checkbox
-          class="mt-n1 mb-8 ml-2 mr-8"
-          v-model="filterActive"
-          hide-details
-          :label="$t('lSeeActive')"
-          @change="getPermissions"
+            class="mt-n1 mb-8 ml-2 mr-8"
+            v-model="filterActive"
+            hide-details
+            :label="$t('lSeeActive')"
+            @change="getPermissions"
           ></v-checkbox>
-
         </v-col>
       </v-row>
       <v-row class="justificacion-botonera pr-3">
@@ -73,8 +72,7 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-md-flex"
-            >{{ permissions.length }}
-            {{ $t("lElementsFounded") }}</v-subheader
+            >{{ permissions.length }} {{ $t("lElementsFounded") }}</v-subheader
           >
           <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
           <v-select
@@ -87,6 +85,10 @@
       </v-row>
       <!--Tabla-->
       <v-data-table
+        @page-count="pageOptions.pageCount = $event"
+        :header-props="{ sortIcon: null }"
+        :items-per-page="pageOptions.itemsPerPage"
+        :disable-sort="true"
         :items="permissions"
         :headers="headers"
         hide-default-footer
@@ -102,9 +104,13 @@
           scrollBarHorizontal1_light: !isDark,
         }"
       >
-      >
+        >
         <template v-slot:[`item.actions`]="{ item }">
-          <v-menu v-if="item.fechaBaja===null" offset-y transition="slide-y-transition">
+          <v-menu
+            v-if="item.fechaBaja === null"
+            offset-y
+            transition="slide-y-transition"
+          >
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
@@ -123,29 +129,55 @@
               </v-list-item>
             </v-list>
           </v-menu>
-          <v-menu v-if="item.fechaBaja != null" offset-y transition="slide-y-transition">
+          <v-menu
+            v-if="item.fechaBaja != null"
+            offset-y
+            transition="slide-y-transition"
+          >
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
-              </template>
-              <v-list>
-                <v-list-item @click="activatePermission(item)">
+            </template>
+            <v-list>
+              <v-list-item @click="activatePermission(item)">
                 <v-list-item-content>
-                  <v-list-item-title>{{$t("ttActivate")}}</v-list-item-title>
+                  <v-list-item-title>{{ $t("ttActivate") }}</v-list-item-title>
                 </v-list-item-content>
-                </v-list-item>
-              </v-list>
+              </v-list-item>
+            </v-list>
           </v-menu>
         </template>
-         <template v-slot:[`item.condicionEspecial`]="{ item }">
-              {{ item.condicionEspecial==true?(item="Si"):(item="No") }}
-            </template><!--Modifico la S o la N por Sí o por No-->
-            <template v-slot:[`item.casoPorHoras`]="{ item }">
-              {{item.casoPorHoras==true?(item="Si"):(item="No") }}
-            </template>
+        <template v-slot:[`item.condicionEspecial`]="{ item }">
+          {{
+            item.condicionEspecial == true ? (item = "Si") : (item = "No")
+          }} </template
+        ><!--Modifico la S o la N por Sí o por No-->
+        <template v-slot:[`item.casoPorHoras`]="{ item }">
+          {{ item.casoPorHoras == true ? (item = "Si") : (item = "No") }}
+        </template>
       </v-data-table>
     </v-card>
+     <v-card color="background1" elevation="0" class="px-5">
+    <v-row class="mt-3 d-flex flex-row justify-space-between">
+      <v-col cols="auto">
+        <v-row>
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+        </v-row>
+      </v-col>
+      <v-col cols="auto" class="custom-pagination" >
+        <v-pagination   v-model="pageOptions.page" :length="pageOptions.pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+      </v-col>
+      <v-col cols="auto" md="auto" class="mr-0">
+        <v-row justify="end">
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+        </v-row>
+      </v-col>
+    </v-row>
+  </v-card>
+  
 
     <!--DIALOGO para dar de alta permiso-->
     <v-dialog
@@ -172,19 +204,18 @@
                 :label="$t('lPermissionName')"
                 :rules="[rules.val.required, rules.val.notEmptyText]"
               >
-                
               </v-text-field>
             </v-col>
             <!--Check permiso por horas-->
             <v-col cols="12" sm="3" class="text-right">
               <div class="d-flex justify-end">
-              <v-checkbox
-                @change="permissionsByHour"
-                v-model="editedItem.casoPorHoras"
-                class="my-0"
-                :label="$t('lPermissionHours')"
-              >
-              </v-checkbox>
+                <v-checkbox
+                  @change="permissionsByHour"
+                  v-model="editedItem.casoPorHoras"
+                  class="my-0"
+                  :label="$t('lPermissionHours')"
+                >
+                </v-checkbox>
               </div>
             </v-col>
             <!--Numero de dias-->
@@ -199,7 +230,11 @@
                 min="0"
                 max="99"
                 :label="$t('lDaysNumber')"
-                :rules="[rules.val.required,rules.val.numeric,rules.maxLength2]"
+                :rules="[
+                  rules.val.required,
+                  rules.val.numeric,
+                  rules.maxLength2,
+                ]"
               ></v-text-field>
             </v-col>
           </v-row>
@@ -207,7 +242,7 @@
             <!--Descripcion-->
             <v-col cols="12" sm="12">
               <v-textarea
-              v-model="editedItem.descripcion"
+                v-model="editedItem.descripcion"
                 outlined
                 class="text-field-class"
                 :label="$t('lDescription')"
@@ -223,20 +258,19 @@
                 v-model="editedItem.condicionEspecial"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
-
               >
               </v-checkbox>
             </v-col>
             <!--Numero de dias especial-->
             <v-col cols="12" sm="3">
               <v-text-field
-               v-model="editedItem.diasExtra"
+                v-model="editedItem.diasExtra"
                 :disabled="disableSpecialCondition"
                 outlined
                 :rules="
                   disableSpecialCondition
                     ? []
-                    : [rules.val.required,rules.val.numeric,rules.maxLength2]
+                    : [rules.val.required, rules.val.numeric, rules.maxLength2]
                 "
                 class="text-field-class"
                 type="number"
@@ -280,7 +314,7 @@
   </div>
 </template>
 <script>
-import {permisosService} from '@/services/permisos/permisos.service'
+import { permisosService } from "@/services/permisos/permisos.service";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
@@ -297,36 +331,35 @@ export default {
       disableSpecialCondition: true,
       hourCondition: false,
       allowChangeName: false,
-      new:false,
+      new: false,
       //Avisos
       stringAviso: "",
       titleAviso: "",
       icon: "",
       buttonYesOrNo: false,
       //Filtros
-      filterActive:true,
+      filterActive: true,
       //Opciones de la data table
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
         page: 1,
         itemsPerPage: 5,
         totalPages: 0,
-        page: 0,
+        pageCount: 0,
       },
 
       //Edit
-      editedIndex:-1,
+      editedIndex: -1,
       editedItem: {},
-      defaultPermission:{
-        nombre:'',
-        dias:0,
-        descripcion:'',
-        casoPorHoras:false,
-        condicionEspecial:false,
-        descCondicionEspecial:'',
-        diasExtra:0,
-        descripcionCasoExtra:'',
-
+      defaultPermission: {
+        nombre: "",
+        dias: 0,
+        descripcion: "",
+        casoPorHoras: false,
+        condicionEspecial: false,
+        descCondicionEspecial: "",
+        diasExtra: 0,
+        descripcionCasoExtra: "",
       },
       headers: [
         {
@@ -368,7 +401,6 @@ export default {
           text: this.$t("lDescriptionSpecialCondition"),
           value: "descCondicionEspecial",
           class: "headerTableColor",
-
         },
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
@@ -376,48 +408,68 @@ export default {
       permissions: [],
 
       permissionSearched: "",
-    
+
       rules: {
         val: validations,
-        maxLength2:(value)=>{
-          const valueString=String(value)
-         return(!valueString||(valueString&&valueString.length<=2)||this.$t("lMaxLengthDefault"));
+        maxLength2: (value) => {
+          const valueString = String(value);
+          return (
+            !valueString ||
+            (valueString && valueString.length <= 2) ||
+            this.$t("lMaxLengthDefault")
+          );
         },
-        
       },
     };
   },
   methods: {
-    filterSeachFunction(item){
-      clearTimeout(this.timer)
-        this.timer=setTimeout(()=>{
-          this.permissionSearched=item;
-          this.getPermissions();
-        },500)
+    filterSeachFunction(item) {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => {
+        this.permissionSearched = item;
+        this.getPermissions();
+      }, 500);
     },
-    activatePermission(item){
-      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true);
-       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.message=this.$t('lActivatingPermission');
-              this.activeSpinner();
-              permisosService.activatePermission(item.idTipoPermiso)
-              .then(()=>{
-                this.getPermissions()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-              })
-              .catch((error)=>{
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-              .finally(() => {
-              this.desactiveSpinner()
+    activatePermission(item) {
+      this.gestionAvisos(
+        "question",
+        this.$t("tActivateItem"),
+        this.$t("lActivateItem"),
+        true,
+        true
+      );
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+          this.message = this.$t("lActivatingPermission");
+          this.activeSpinner();
+          permisosService
+            .activatePermission(item.idTipoPermiso)
+            .then(() => {
+              this.getPermissions();
+              this.gestionAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lActivateAlert"),
+                false,
+                false
+              );
             })
-            } else if (result.isDismissed) {
-              this.editedIndex=-1;
-            }
-          })
+            .catch((error) => {
+              this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["errorKey"]),
+                false,
+                false
+              );
+            })
+            .finally(() => {
+              this.desactiveSpinner();
+            });
+        } else if (result.isDismissed) {
+          this.editedIndex = -1;
+        }
+      });
     },
     activeSpinner() {
       this.dialogLoadSpinner = true;
@@ -435,68 +487,86 @@ export default {
     },
 
     addItem() {
-      this.allowChangeName=false;
-      this.disableSpecialCondition=true;
-      this.hourCondition=false;
-      this.editedItem=Object.assign({},this.defaultPermission);
-      this.new=true;
+      this.allowChangeName = false;
+      this.disableSpecialCondition = true;
+      this.hourCondition = false;
+      this.editedItem = Object.assign({}, this.defaultPermission);
+      this.new = true;
 
       this.dialog = true;
     },
-    save(){
-      if(this.validar()){
-        if(this.editedIndex>-1) {//si ya existe
-        this.updatePermission(this.editedItem)
-        //Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
-        //ACTUALIZAR EN EL BACK!!
-      }else{//si no existe
-        this.savePermission(this.editedItem);
-         // this.permissions.push(this.editedItem);
-          
+    save() {
+      if (this.validar()) {
+        if (this.editedIndex > -1) {
+          //si ya existe
+          this.updatePermission(this.editedItem);
+          //Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
+          //ACTUALIZAR EN EL BACK!!
+        } else {
+          //si no existe
+          this.savePermission(this.editedItem);
+          // this.permissions.push(this.editedItem);
+        }
+        this.closeDialog();
       }
-      this.closeDialog();
-      }
-      
     },
     editItem(item) {
-      if(!this.new){//No es nuevo
-      
-      this.editedIndex=this.permissions.indexOf(item);//busco el index del item para editar
-      this.editedItem=Object.assign({},item);
-      if(this.editedItem.condicionEspecial){this.disableSpecialCondition=false}else{this.disableSpecialCondition=true}
-      if(this.editedItem.casoPorHoras){this.hourCondition=true}else{this.hourCondition=false}
-      this.allowChangeName = true;
+      if (!this.new) {
+        //No es nuevo
+
+        this.editedIndex = this.permissions.indexOf(item); //busco el index del item para editar
+        this.editedItem = Object.assign({}, item);
+        if (this.editedItem.condicionEspecial) {
+          this.disableSpecialCondition = false;
+        } else {
+          this.disableSpecialCondition = true;
+        }
+        if (this.editedItem.casoPorHoras) {
+          this.hourCondition = true;
+        } else {
+          this.hourCondition = false;
+        }
+        this.allowChangeName = true;
       }
-      this.new=this.editedIndex===-1;
+      this.new = this.editedIndex === -1;
       this.dialog = true;
-      
     },
     closeDialog() {
-      if(!this.new){
-        this.editedIndex=-1;
-        this.editedItem=Object.assign({},{});
+      if (!this.new) {
+        this.editedIndex = -1;
+        this.editedItem = Object.assign({}, {});
       }
-      this.new=false;
+      this.new = false;
       this.dialog = false;
     },
-    
+
     getPermissions() {
-      this.message = this.$t('lPerformingSearch')
-      this.activeSpinner()
-      this.permissions=[]
-      
-      permisosService.getPermissions(this.permissionSearched,this.filterActive)
-      .then((response)=>{
-        this.permissions=response.data
-        console.log("🚀 ~ file: GestionPermisos.vue:454 ~ .then ~ permissions:", this.permissions)
-      })
-      .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
-      .finally(()=>{
-        this.desactiveSpinner()
-      })
+      this.message = this.$t("lPerformingSearch");
+      this.activeSpinner();
+      this.permissions = [];
+
+      permisosService
+        .getPermissions(this.permissionSearched, this.filterActive)
+        .then((response) => {
+          this.permissions = response.data;
+          console.log(
+            "🚀 ~ file: GestionPermisos.vue:454 ~ .then ~ permissions:",
+            this.permissions
+          );
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+        .finally(() => {
+          this.desactiveSpinner();
+        });
     },
     validar() {
       return this.$refs.form.validate();
@@ -510,81 +580,119 @@ export default {
       return range(1, value, 1);
     },
     permissionsByHour() {
-      this.editedItem.casoPorHoras?(this.editedItem.dias='1',this.hourCondition=true
-      ):(
-        this.editedItem.dias='',this.hourCondition=false)
+      this.editedItem.casoPorHoras
+        ? ((this.editedItem.dias = "1"), (this.hourCondition = true))
+        : ((this.editedItem.dias = ""), (this.hourCondition = false));
     },
-    allowSpecialCondition(){
-      this.editedItem.condicionEspecial?(this.disableSpecialCondition=false
-      ):(
-        this.disableSpecialCondition=true,
-        this.editedItem.diasExtra='',
-        this.editedItem.descCondicionEspecial=''
-        );
+    allowSpecialCondition() {
+      this.editedItem.condicionEspecial
+        ? (this.disableSpecialCondition = false)
+        : ((this.disableSpecialCondition = true),
+          (this.editedItem.diasExtra = ""),
+          (this.editedItem.descCondicionEspecial = ""));
     },
-    savePermission(editedItem){
-      this.message = this.$t('lSaving')
-      this.activeSpinner()
-      this.editedItem = editedItem
-      permisosService.addPermission(this.editedItem)
-      .then(()=>{
-        this.getPermissions()
-        this.editedItem=Object.assign({},this.defaultPermission)
-        this.editedIndex=-1;
-         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-      })
-      .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactiveSpinner()
-            })
-
+    savePermission(editedItem) {
+      this.message = this.$t("lSaving");
+      this.activeSpinner();
+      this.editedItem = editedItem;
+      permisosService
+        .addPermission(this.editedItem)
+        .then(() => {
+          this.getPermissions();
+          this.editedItem = Object.assign({}, this.defaultPermission);
+          this.editedIndex = -1;
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterAlert"),
+            false,
+            false
+          );
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+        .finally(() => {
+          this.desactiveSpinner();
+        });
     },
-    updatePermission(editedItem){
-      this.message = this.$t('lSaving')
-      this.activeSpinner()
-      this.editedItem = editedItem
-      permisosService.updatePermission(this.editedItem)
-      .then(()=>{
-        this.getPermissions()
-        this.editedItem=Object.assign({},this.defaultPermission)
-        this.editedIndex=-1;
-         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-      })
-      .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactiveSpinner()
-            })
+    updatePermission(editedItem) {
+      this.message = this.$t("lSaving");
+      this.activeSpinner();
+      this.editedItem = editedItem;
+      permisosService
+        .updatePermission(this.editedItem)
+        .then(() => {
+          this.getPermissions();
+          this.editedItem = Object.assign({}, this.defaultPermission);
+          this.editedIndex = -1;
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterAlert"),
+            false,
+            false
+          );
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+        .finally(() => {
+          this.desactiveSpinner();
+        });
     },
     deleteItem(item) {
       //lDeletePermission,tDeactivatePermission, hay que comprobar si ya se ha usado
-       this.gestionAvisos('question', this.$t('tDeletePermission'), this.$t('lDeletePermission'), true, true);
-       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              permisosService.deletePermission(item.idTipoPermiso)
-              .then(()=>{
-                this.getPermissions()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeleteAlert'), false, false)
-              })
-              .catch((error)=>{
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })        
-            } else if (result.isDismissed) {
-              this.editedIndex=-1;
-            }
-          })
+      this.gestionAvisos(
+        "question",
+        this.$t("tDeletePermission"),
+        this.$t("lDeletePermission"),
+        true,
+        true
+      );
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+          permisosService
+            .deletePermission(item.idTipoPermiso)
+            .then(() => {
+              this.getPermissions();
+              this.gestionAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lDeleteAlert"),
+                false,
+                false
+              );
+            })
+            .catch((error) => {
+              this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["errorKey"]),
+                false,
+                false
+              );
+            });
+        } else if (result.isDismissed) {
+          this.editedIndex = -1;
+        }
+      });
     },
   },
 
   computed: {
-  
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -592,8 +700,8 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
-  mounted(){
-    this.getPermissions()
-  }
+  mounted() {
+    this.getPermissions();
+  },
 };
 </script>
