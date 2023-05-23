@@ -6,7 +6,6 @@ import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoEstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoRentabilidadDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -473,7 +472,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .stream()
                             .mapToDouble(tipo -> {
                                 // obtener el coste/hora del puesto cuando se inició el proyecto
-                                CtPuestos puesto = puestosService.obtenerPuestoAplicableAProyecto(tipo.getPuesto().getIdPuesto(), proyecto.getFechaInicio());
+                                double costehora = puestosService.obtenerCosteHora(tipo.getPuesto().getIdPuesto(), proyecto.getFechaInicio());
                                 // obtener las ejecuciones de un mes y tipo concreto
                                 double horas = entry.getValue()
                                         .stream()
@@ -481,7 +480,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                         .mapToDouble(RtEjecuciones::getValor)
                                         .reduce(0, Double::sum);
                                 // calcular el coste total del mes para la categoría correspondiente
-                                return puesto != null ? puesto.getCosteHora() * horas : 0;
+                                return costehora * horas;
                             })
                             .reduce(0, Double::sum);
 

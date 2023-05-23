@@ -87,7 +87,5 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     @Query(value = " UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idPeriodoImputacion = :idPeriodo")
     void actualizarEstadoImputacion(@Param("idEstado") Integer idEstado,
                                     @Param("idPeriodo") Integer idPeriodo);
-    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia ORDER BY ia.idEstadoImputacion DESC")
-    IaPeriodoImputaciones obtenerUltimoElemento();
 
 }

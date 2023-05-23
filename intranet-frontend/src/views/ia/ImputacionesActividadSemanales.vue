@@ -60,13 +60,13 @@
         </div>
         <div class="mr-5">
           <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                     v-on="on" @click="addRowRechazada()">
-                <v-icon>mdi-plus</v-icon>
-              </v-btn>
-            </template>
-            <span>{{ this.$t('bAddRow') }}</span>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" @click="addRowRechazada()">
+                  <v-icon>mdi-plus</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ this.$t('bAddRow') }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
@@ -109,7 +109,7 @@
         </v-col>
       </v-row>
     </v-card>
-    <v-card color="background3" class="rounded-xl card-consultas mx-2 pa-5 pb-16 mb-10" elevation="0">
+    <v-card color="background3" class="rounded-xl card-consultas mt-5 mr-3 ml-3 px-3 mx-2 pa-5 pb-16 mb-10" elevation="0">
       <v-card-title>
         <h3 class="ml-2">{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }}
           {{ this.user.segundoApellido }}</h3>
@@ -120,6 +120,7 @@
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-rechazada" v-else-if="estadoIA==='Rechazada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1 ml-1">

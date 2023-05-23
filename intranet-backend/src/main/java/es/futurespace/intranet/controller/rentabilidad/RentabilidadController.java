@@ -1,7 +1,10 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.service.mantenimiento.PuestosService;
+import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
@@ -36,13 +39,20 @@ public class RentabilidadController {
 
     private final EjecucionesService ejecucionesService;
 
+    private final ProyectoService proyectoService;
+
+    private final PuestosService puestosService;
+
     @Autowired
     public RentabilidadController(RentabilidadService rentabilidadService,
                                   EstadosRentabilidadService estadosRentabilidadService,
-                                  EjecucionesService ejecucionesService) {
+                                  EjecucionesService ejecucionesService, ProyectoService proyectoService,
+                                  PuestosService puestosService) {
         this.rentabilidadService = rentabilidadService;
         this.estadosRentabilidadService = estadosRentabilidadService;
         this.ejecucionesService = ejecucionesService;
+        this.proyectoService = proyectoService;
+        this.puestosService = puestosService;
     }
 
     /**
@@ -160,8 +170,21 @@ public class RentabilidadController {
 
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto, @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
+    public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto,
+                                                                                  @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
+    }
+
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Double> obtenerCosteHoraPuesto(@PathVariable Integer idProyecto, @PathVariable Integer idPuesto) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
+        Double costeHora = puestosService.obtenerCosteHora(idPuesto, proyecto.getProyecto().getFechaInicio());
+        return new ResponseEntity<>(costeHora, HttpStatus.OK);
     }
 
     /**

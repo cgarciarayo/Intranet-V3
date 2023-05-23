@@ -191,58 +191,6 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                                                                      @Param("idProyecto") Integer idProyecto);
 
     /**
-     * Obtener imputaciones de proyecto por fecha de inicio e id de proyecto
-     * new: Este método obtiene las imputaciones de las IAs a proyectos posterior a la fecha de finalización del proyecto
-     *
-     * @param idsPadres      ids proyecto padres
-     * @param fechaInicioIAs fecha inicio
-     * @param inicioRango    fecha inicio rango
-     * @param finRango       fecha fin rango
-     * @param idsProyectos   identificadores de proyecto
-     * @return lista de imputaciones
-     */
-    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
-            "ih.imputacionProyecto.idTipoActividad = 21 AND " +
-            "(ih.imputacionProyecto.estadoImputacion.nombre = 'Validada' OR ih.imputacionProyecto.estadoImputacion.nombre = 'Completada') AND " +
-            "ih.imputacionProyecto.idProyecto <> 0 " +
-            "AND ih.imputacionProyecto.idProyecto NOT IN :idsPadres " +
-            "AND ih.imputacionProyecto.proyecto.tipoProyecto.nombre = 'Cliente' " +
-            "AND (ih.imputacionProyecto.proyecto.fechaAlta <= :fechaInicioIAs " +
-            "OR ih.imputacionProyecto.fechaModi <= :fechaInicioIAs " +
-            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModi <= :fechaInicioIAs) " +
-            "AND ih.fechaImputacion >= :inicioRango AND ih.fechaImputacion <:finRango " +
-            "AND ih.imputacionProyecto.proyecto.idProyecto IN :idsProyectos")
-    List<IaImputacionesHoras> obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos(@Param("idsPadres") List<Integer> idsPadres,
-                                                                                          @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
-                                                                                          @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango,
-                                                                                          @Param("idsProyectos") List<Integer> idsProyectos);
-
-    /**
-     * Obtener imputaciones de proyecto activo por fecha de inicio
-     * Este método es el mismo que el superior solo que para este también se tienen en cuenta las imputaciones
-     * a los proyectos finalizados
-     *
-     * @param idsPadres      identificadores de proyecto padres
-     * @param fechaInicioIAs fecha de inicio IA
-     * @param inicioRango    fecha de inicio rango
-     * @param finRango       fecha de fin de rango
-     * @return lista de imputaciones
-     */
-    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
-            "ih.imputacionProyecto.idTipoActividad = 21 AND " +
-            "(ih.imputacionProyecto.estadoImputacion.nombre = 'Validada' OR ih.imputacionProyecto.estadoImputacion.nombre = 'Completada') AND " +
-            "ih.imputacionProyecto.idProyecto <> 0 " +
-            "AND ih.imputacionProyecto.idProyecto NOT IN :idsPadres " +
-            "AND ih.imputacionProyecto.proyecto.tipoProyecto.nombre = 'Cliente' " +
-            "AND (ih.imputacionProyecto.proyecto.fechaAlta <= :fechaInicioIAs " +
-            "OR ih.imputacionProyecto.fechaModi <= :fechaInicioIAs " +
-            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModi <= :fechaInicioIAs) " +
-            "AND ih.fechaImputacion >= :inicioRango AND ih.fechaImputacion <:finRango ")
-    List<IaImputacionesHoras> obtenerImputacionesProyectoActivoPorFechaInicio(@Param("idsPadres") List<Integer> idsPadres,
-                                                                              @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
-                                                                              @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango);
-
-    /**
      * Consulta los empleados que han imputado en una fecha y un proyecto determinado
      *
      * @param idProyecto  identificador de proyecto

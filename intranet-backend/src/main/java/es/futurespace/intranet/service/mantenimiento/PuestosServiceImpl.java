@@ -7,16 +7,19 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz PuestosService para la gestión de operaciones relativas a Puestos
  */
 @Service
+@Log4j2
 public class PuestosServiceImpl implements PuestosService {
     // encapsulado de las propiedades del usuario autenticado en la aplicación
     private final AuthenticationFacade principal;
@@ -39,7 +42,7 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public List<CtPuestos> getAllPuestos() {
-        return puestosRepository.findAll();
+        return puestosRepository.findAllPuestos();
     }
 
     /**
@@ -52,10 +55,25 @@ public class PuestosServiceImpl implements PuestosService {
         return puestosRepository.findAllActive();
     }
 
-    public CtPuestos obtenerPuestoAplicableAProyecto(Integer idPuesto, Date proyectoFechaInicio) {
+    /**
+     * Servicio para devolver el coste/hora de un puesto
+     * @param idPuesto
+     * @param proyectoFechaInicio
+     * @return
+     */
+    public double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio) {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        return puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo)
-                .orElse(puestosRepository.findById(idPuesto).orElse(null));
+        Double costeHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo);
+
+        if(costeHora == null) {
+            Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
+
+            if(puesto.isPresent()) {
+                costeHora = puesto.get().getCosteHora();
+            }
+        }
+
+        return costeHora;
     }
 
     /**

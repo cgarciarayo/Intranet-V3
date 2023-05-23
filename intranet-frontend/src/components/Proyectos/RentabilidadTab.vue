@@ -80,12 +80,24 @@
             disable-sort
             :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
         >
+        
           <template v-slot:body="{ items, headers }">
             <tbody>
             <tr v-for="(item, idx) in items" :key="idx">
               <td v-for="(header, key) in headers" :key="key">
+                <div class="d-flex align-center" >
+                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0" >
+              <template v-slot:activator="{ on }">
+                <v-btn tile fab small elevation="0"
+                       v-on="on" style="display: flex; background-color: transparent; align-items: center;"
+                       disable>
+                  <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ costeHora(idx+2) }}</span>
+            </v-tooltip>
+          </div>
                 <v-text-field
-
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
                     :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
@@ -100,6 +112,7 @@
                 >
                 </v-text-field>
               </td>
+             
             </tr>
             </tbody>
           </template>
@@ -146,7 +159,7 @@ export default {
       ejecuciones: null,
 
       headersEjecucion: [],
-      itemsEjecucion: [],
+      itemsEjecucion: [{showTooltip: false}],
       progressValue: 0,
       loading: true,
 
@@ -434,6 +447,23 @@ export default {
         }
       }
     },
+costeHora(idx) {
+  if (this.puestos[idx].puesto != null) {
+    return consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
+      .then(response => {
+        console.log(response.data)
+        let coste = response.data;
+        console.log(`El coste por hora es de ${coste}€`);
+        return `El coste por hora es de ${coste}€`;
+      }).catch(error=>{
+        this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        return 'Error al obtener el coste por hora';
+      });
+  } else {
+    return 'No hay coste/hora';
+  }
+},
+
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {

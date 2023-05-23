@@ -150,7 +150,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
         //Documentación
-        List<PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
+        List<PrOfertas> ofertas = ofertasRepository.findByProyecto(pr.getIdProyecto());
 
         proyectosDTO.setOfertas(ofertas);
         proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
@@ -323,16 +323,17 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
                 // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
 
-                if (Arrays.asList(ACUERDO,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
-                        || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
+                if (Arrays.asList(ACUERDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+                        && CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
             }
-           if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
-                // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
 
-                if (Arrays.asList(PROPUESTA,PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+           if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
+                // Si el estado del proyecto se cambia a pedido compruebo si el valor de la oferta es null
+
+                if (Arrays.asList(PEDIDO).contains(proyectosDTO.getProyecto().getIdEstadoProyecto()) && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
                         || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
                     log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_PEDIDO_IS_NULL);

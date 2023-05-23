@@ -727,7 +727,7 @@ export default {
             }})
           )
 
-      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
+      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD))
       this.fechaCaducidad.setHours(0)
 
       this.vistaCalendario = true

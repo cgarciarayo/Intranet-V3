@@ -79,6 +79,8 @@
 
 .theme--light #rentabilidad-tabla-ejecucion  table  tbody  tr  td:nth-child(1),
 .theme--light #rentabilidad-tabla-ejecucion  table  thead  tr  th:nth-child(1) {
+    display: flex;
+    align-items: center;
     position: sticky !important;
     position: -webkit-sticky !important;
     left: 0;
