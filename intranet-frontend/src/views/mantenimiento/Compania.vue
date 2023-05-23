@@ -4,7 +4,7 @@
                          :page-title="pageTitle"
                          :search="userTextFilter"
                          :filter-active-function="filterSearchFunction"
-                         :flag-filter-active="true"
+                         :flag-filter-active="false"
                          @datosParaBuscar="buscarInformacion"
                          :add-function="addItem"
                          :flag-search-with-pagination="true">
