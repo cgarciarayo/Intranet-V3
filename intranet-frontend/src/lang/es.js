@@ -650,6 +650,7 @@ const messages = {
     tLackOfData3CreateAProject: 'Por favor, debe cumplimentar el documento de acuerdo.',
     tLackOfData4CreateAProject: 'Por favor, debe cumplimentar el documento de pedido.',
     tLegendProfitabilityProject: 'Leyenda de la Rentabilidad de un proyecto',
+    tCircularDependenceES: 'El proyecto padre seleccionado tiene a su vez este como proyecto padre',
     tListRequests: 'Listado solicitudes',
     lLinkJenkins: 'Ir a Jenkins',
     lLinkWekan: 'Ir a Wekan',

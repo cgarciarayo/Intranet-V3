@@ -276,12 +276,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Optional<EmEmpleados> findByEmailAndFechaBajaCiaNull(String email);
 
     //Obtiene una lista de empleados por su idCiaManager
-    @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "from EmEmpleados e where e.idCiaManager = :idCiaManager")
-    List<EmEmpleados> getEmployeeByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
-
-
-    //Obtiene una lista de empleados por su idCiaManager
     @Query(value = "Select e.idCiaEmpleado from EmEmpleados e where e.idCiaManager = :idCiaManager AND e.fechaBajaCia IS NULL")
     List<Integer> getEmployeeIdCiaByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
@@ -291,15 +285,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
             "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
     EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    // Obtiene una lista de correos de los empleados activos
-    @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL")
-    List<Object> getEmailsListOfActivesEmployees();
-
-    // Obtiene una lista de correos de los empleados activos exceptuando el del empleado con el idCia que se indica
-    @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL " +
-            "AND e.idCiaEmpleado NOT IN (:idCiaEmpleado)")
-    List<Object> getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Actualiza los datos de un empleado
     @Modifying
@@ -373,13 +358,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             , nativeQuery = true)
     List<EmEmpleados> findAllActiveManagers();
 
-    // Obtiene una lista con los empleados activos en un rango de fechas asociados a un manager
-    @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaAltaCia <= :fechaFin" +
-            " AND (e.fechaBajaCia IS NULL OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
-    List<EmEmpleados> findEmployeesByIdCiaManagerOnDateRange(@Param("fechaInicio") Date fechaInicio,
-                                                             @Param("fechaFin") Date fechaFin,
-                                                             @Param("idsCiaManagers") List<Integer> idsCiaManagers);
-
     //Obtiene solo los idCia de los empleados asignados a un determinado manager
     @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)" +
             " AND e.fechaBajaCia is NULL " +
@@ -414,9 +392,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(@Param("idCiaManager") Integer idCiaManager,
                                                                                    @Param("userTextFilter") String userTextFilter);
-
-
-
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -501,13 +476,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                         @Param("diasSobreesfuerzo") Integer diasSobreesfuerzo,
                                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesTotal =:diasVacacionesTotal, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE e.idCiaEmpleado = :idEmpleadoCia")
-    void updateTotalDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
-                                        @Param("diasVacacionesTotal") Integer diasVacacionesTotal,
-                                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
     // Establece el contador de diasVacacionesPasado a 0 a todos los empleado que tengan dias de vacaciones del año anterio
     // y ademas esos dias caduquen (flag vacacionesPasadoNoCaducan false)
     @Modifying
@@ -576,13 +544,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             ">= current_date) ORDER BY e.idCiaEmpleado ")
     List<EmEmpleados> findEmpleadosCanBeValidators();
 
-    ///////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
-    List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
-
-
     //////////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
-
 
     //Devuelve una lista de empleados de los proyectos que se es responsable técnico
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT IN (:idRTList) )")

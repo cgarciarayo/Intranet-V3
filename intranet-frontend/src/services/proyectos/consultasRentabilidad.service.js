@@ -10,6 +10,7 @@ export const consultasRentabilidadService = {
   saveEjecuciones,
   getCostePuestos,
   getEstadosProyecto,
+  getCosteHoraPuesto,
   exportRentabilidadExcel,
   exportCalidadExcel,
   exportDistribucionMensualIngresos,
@@ -143,6 +144,17 @@ function getCostePuestos(){
   return AXIOS({
     method: 'get',
     url: '/api/rentabilidad/costePuestos',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getCosteHoraPuesto(idProyecto, idPuesto){
+  return AXIOS({
+    method: 'get',
+    url: '/api/costehora/'+idProyecto+'/'+idPuesto,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

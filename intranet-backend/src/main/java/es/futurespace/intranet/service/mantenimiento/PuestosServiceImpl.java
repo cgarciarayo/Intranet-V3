@@ -42,7 +42,7 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public List<CtPuestos> getAllPuestos() {
-        return puestosRepository.findAll();
+        return puestosRepository.findAllPuestos();
     }
 
     /**
@@ -67,7 +67,10 @@ public class PuestosServiceImpl implements PuestosService {
 
         if(costeHora == null) {
             Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
-            costeHora = puesto.get().getCosteHora();
+
+            if(puesto.isPresent()) {
+                costeHora = puesto.get().getCosteHora();
+            }
         }
 
         return costeHora;

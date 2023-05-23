@@ -57,9 +57,6 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
     @Query(value = "SELECT c FROM CtContactos c WHERE c.email = :email")
     List<CtContactos> getCtContactosByEmail(@Param("email") String email);
 
-    @Query(value = "SELECT c FROM CtContactos c WHERE c.idContacto = :idContacto")
-    CtContactos getContactoById(@Param("idContacto") Integer idContacto);
-
     @Query(value = "SELECT * FROM CT_CONTACTOS co " +
             " WHERE CAST(co.idContacto as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC"
             , nativeQuery = true)

@@ -1,7 +1,5 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -23,9 +21,6 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
     RtEstadosRentabilidad getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
-    <T> T getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto, Class<T> type);
-
 
     //Da de alta o modifica un estado de rentabilidad
     @Modifying(clearAutomatically = true)
@@ -38,23 +33,6 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                            @Param("rentInicial") BigDecimal rentInicial,
                            @Param("rentActualFinal") BigDecimal rentActualFinal,
                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto " +
-            "AND r.valorOferta IS NOT NULL")
-    BigDecimal getValorOfertaNotNull(@Param("idProyecto") Integer idProyecto);
-
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT DISTINCT r.proyecto FROM RtEstadosRentabilidad r")
-    List<PrProyectos> getProyectosRent();
-
-    //Obtiene Rentabilidad Actual-Final de los hijos pasando el id del proyecto padre por parametro
-    @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
-            "WHERE r.proyecto.idProyectoPadre = :idPadre")
-    List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") Integer idPadre);
-
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    Double getValorOferta(@Param("idProyecto") Integer idProyecto);
 
     /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
 
@@ -100,12 +78,5 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                             @Param("idsProjects") List<Integer> idsProjects,
                                             @Param("idsClientes") List<Integer> idsClientes);
-
-    @Query(value = "SELECT r  " +
-            "FROM RtEjecuciones r " +
-            "WHERE r.idProyecto = :idProyecto " +
-            "AND r.idTipoCalculoRentabilidad IN :idsTipoCalculoRentabilidad ")
-    List<RtEjecuciones> findGastosByProyecto(@Param("idProyecto") int idProyecto,
-                                             @Param("idsTipoCalculoRentabilidad") List<Integer> idsTipoCalculoRentabilidad);
 
 }
