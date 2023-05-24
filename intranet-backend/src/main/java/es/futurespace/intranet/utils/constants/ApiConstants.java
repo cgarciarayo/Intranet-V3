@@ -960,7 +960,7 @@ public class ApiConstants {
     /**
      * The constant TIPORENTABILIDADCONTROLLER_PATH.
      */
-    public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad";
+    public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad/{idProyecto}";
 
 
     /////////////////////////////TIPO CLIENTE CONTROLLER///////////////////////////////
