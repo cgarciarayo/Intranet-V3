@@ -92,7 +92,7 @@
                           <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
-                      <span>{{ costeHora(idx) }}</span>
+                      <span>{{ costeHora(idx+2) }}</span>
                     </v-tooltip>
                   </div>
                   <v-text-field
@@ -351,12 +351,6 @@ export default {
       //this.updateRentabilidadActualFinal()
       this.updateTotals()
     },
-
-    /*updateRentabilidadActualFinal(){
-      this.estadosRentabilidadInit.rentabilidadActualFinal = this.itemsEjecucion[15][header.value].cellValue
-    },
-
-     */
     updatePorcentajeRentabilidad(header){
       if (this.itemsEjecucion.length > 0) {
         if(!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== ''){
@@ -369,7 +363,9 @@ export default {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
           const date = new Date(month);
-          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
+          if(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue !== ""){
+            this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
+          }
         }
       }
     },
@@ -434,8 +430,10 @@ export default {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
           const date = new Date(month);
-          let value = this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue) - this.stringToNumber(this.itemsEjecucion[13][date.getFullYear() + '-' + date.getMonth()].cellValue)
+          if(this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue !==""){
+            let value = this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue) - this.stringToNumber(this.itemsEjecucion[13][date.getFullYear() + '-' + date.getMonth()].cellValue)
           this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString(this.roundDecimals(value))
+          }
         }
       }
     },
@@ -443,24 +441,18 @@ export default {
       for (let month in this.ejecuciones) {
         if (month !== 'Total Proyecto') {
           const date = new Date(month);
-          let value = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue )) * 100)
-          if(!isNaN(value)){
-            this.itemsEjecucion[15][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString(value)
+          if(this.itemsEjecucion[15][date.getFullYear() + '-' + date.getMonth()].cellValue !== ""){
+            let value = this.roundDecimals((this.stringToNumber(this.itemsEjecucion[14][date.getFullYear() + '-' + date.getMonth()].cellValue )/ this.stringToNumber(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue )) * 100)
+            if(!isNaN(value)){
+              this.itemsEjecucion[15][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString(value)
+            }
           }
-
         }
       }
     },
     costeHora(idx) {
       if (this.puestos[idx] && this.puestos[idx].idPuesto !== null) {
-        consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].idPuesto)
-          .then(response => {
-            let coste = response.data;
-            return `El coste por hora es de ${coste}€`;
-          }).catch(error=>{
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-            return 'Error al obtener el coste por hora';
-          });
+        return `El coste por hora es de ${this.puestos[idx].costeHora}€`;
       } else {
         return 'No hay coste/hora';
       }
