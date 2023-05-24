@@ -59,7 +59,6 @@ public class EmailService {
         String urlEntorno = env.getProperty(this.url);
         String path = null;
 
-
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
             List<String> toSubList = to.subList(0, 2);
@@ -91,23 +90,44 @@ public class EmailService {
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
             //Correo para PL
-            //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
-            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-                String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
-                    log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, emailPL);
-                    path = urlEntorno + RouterEnum.validacionVacacionesPL;
-                    enviarCorreo(Collections.singletonList(emailPL), null, null, trId,
-                            new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString(), path));
-                }
-            }
-
+            agruparEnviarCorreoPL(proyectosEmpleadoList, emp.getIdCiaEmpleado(), trId, urlEntorno,
+                    empleado, periodos.toString());
         }
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
         enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString(), empleado));
+    }
+
+    private void agruparEnviarCorreoPL(List<PrProyectos> proyectosEmpleadoList, Integer idCiaEmpleado,
+                                       String trId, String urlEntorno, String empleado,
+                                       String periodos) throws MessagingException {
+
+        Map<String, String> listaMails = new HashMap<>();
+
+        // Ordena mail
+        for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+            String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+            String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+            //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
+            if (!proyectoAux.getIdCiaRT().equals(idCiaEmpleado)) {
+                if(listaMails.containsKey(emailPL)) {
+                    String proyectos = listaMails.get(emailPL);
+                    proyectos += ", " + proyectoIdNombre;
+                    listaMails.put(emailPL, proyectos);
+                } else {
+                    listaMails.put(emailPL, proyectoIdNombre);
+                }
+            }
+        }
+
+        // Envia mials ordenados
+        for(String email : listaMails.keySet()) {
+            log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, email);
+            String path = urlEntorno + RouterEnum.validacionVacacionesPL;
+            enviarCorreo(Collections.singletonList(email), null, null, trId,
+                    new TagSolicitudVacacionesPL(empleado, listaMails.get(email), periodos, path));
+        }
     }
 
     /**
@@ -134,7 +154,6 @@ public class EmailService {
             emailPlList.add(emailPL);
             emailProyectoList.add(Pair.of(emailPL,proyectoIdNombre));
         }
-
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
