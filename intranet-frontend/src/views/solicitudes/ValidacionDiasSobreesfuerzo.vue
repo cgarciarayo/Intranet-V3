@@ -167,6 +167,7 @@ export default {
       solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
           .then((response) => {
             this.validacion = response.data
+            console.log(response.data)
             if (this.validacion.length === 0) {
               this.desactivarSpinner()
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
@@ -185,6 +186,7 @@ export default {
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
+      
       this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
@@ -201,6 +203,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
+         
     },
 
     confirmarValidacion(solicitud) {
@@ -237,6 +240,7 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+  
     filteredElements(){
       return this.validacion.filter((element) => {
           let toSearch = element.empleado.nombre + element.empleado.primerApellido + element.empleado.segundoApellido
