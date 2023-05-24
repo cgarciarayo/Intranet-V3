@@ -53,13 +53,17 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
         tipoDto.setDescripcion(tipo.getDescripcion());
         tipoDto.setPrioridad(tipo.getPrioridad());
         tipoDto.setEditable(tipo.getEditable());
-        tipoDto.setIdPuesto(tipo.getPuesto().getIdPuesto());
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
-        Date fecha = proyecto.getProyecto().getFechaKickOff() != null ? proyecto.getProyecto().getFechaKickOff() :
-                proyecto.getProyecto().getFechaInicio();
-        tipoDto.setCosteHora(puestosService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
+        if(tipo.getPuesto() != null){
+            tipoDto.setIdPuesto(tipo.getPuesto().getIdPuesto());
+
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
+            Date fecha = proyecto.getProyecto().getFechaKickOff() != null ? proyecto.getProyecto().getFechaKickOff() :
+                    proyecto.getProyecto().getFechaInicio();
+            tipoDto.setCosteHora(puestosService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
+        }
+
         return tipoDto;
     }
 }
