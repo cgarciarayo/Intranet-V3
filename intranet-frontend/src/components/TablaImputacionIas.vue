@@ -88,6 +88,8 @@
 
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer
                         hide-default-header>
+
+            
             <template v-slot:[`item.L`]="{ item }">
               <td class="td-width"
                   :class="{'iaRechazada': item.idEstado===4,
@@ -212,11 +214,12 @@
                   :class="{
               'iaRechazada': item.idEstado===4,
                      'td-dark td-width text-center': item.idEstado !==4 & isDark ,
-                     'td-light td-width text-center':item.idEstado !==4 & !isDark
+                     'td-light td-width text-center':item.idEstado !==4 & !isDark,
+                     
                      }"
               >
-                <div class="pa-0">
-                  <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
+                <div class="pa-0 shaded-backgroung">
+                  <v-subheader >{{ $t('hDays.Saturday') }}</v-subheader>
                   <v-text-field
                       placeholder="0"
                       @input="sumaFila(item);checkActivityNotNull()"
@@ -228,6 +231,7 @@
                       min="0"
                       dense solo flat background-color="transparent"
                       value="0"
+  
                   >
                   </v-text-field>
                 </div>
@@ -237,7 +241,7 @@
               <td :class="{ 'td-dark td-width text-center': isDark,
              'td-light td-width text-center': !isDark ,
              'iaRechazada': item.idEstado===4}">
-                <div class="pa-0">
+                <div class="pa-0 shaded-backgroung">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                   <v-text-field
                       placeholder="0"
@@ -248,7 +252,9 @@
                       v-model="item.D.hora"
                       :class="item.dClass" background-color="transparent"
                       min="0" dense solo flat
-                      value="0">
+                      value="0"
+                      >
+
                   </v-text-field>
                 </div>
               </td>
@@ -326,6 +332,7 @@
                 <v-text-field v-model="item.sumaFila" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
+    
             </v-data-table>
           </td>
         </tr>
@@ -1108,5 +1115,7 @@ export default {
   color: #dd5555 !important;
 }
 
-
+.shaded-backgroung{
+  background-color: rgb(240, 240, 240);
+}
 </style>

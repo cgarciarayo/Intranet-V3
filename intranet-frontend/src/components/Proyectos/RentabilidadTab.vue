@@ -80,40 +80,37 @@
             disable-sort
             :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
         >
-        
           <template v-slot:body="{ items, headers }">
             <tbody>
-            <tr v-for="(item, idx) in items" :key="idx">
-              <td v-for="(header, key) in headers" :key="key">
-                <div class="d-flex align-center" >
-                <v-tooltip content-class="custom-tooltip" bottom v-if="(idx>1 && idx<=9) && key===0" >
-              <template v-slot:activator="{ on }">
-                <v-btn tile fab small elevation="0"
-                       v-on="on" style="display: flex; background-color: transparent; align-items: center;"
-                       disable>
-                  <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ costeHora(idx+2) }}</span>
-            </v-tooltip>
-          </div>
-                <v-text-field
-                    v-model="item[header.value].cellValue"
-                    :outlined="isOutlined(header)"
-                    :class="{ boldCell: !isOutlined(header), danger: isAvanceOver100 }"
-                    :solo="!isOutlined(header)"
-                    :readonly="!item[header.value].isEditable"
-                    :filled="!item[header.value].isEditable"
-                    flat
-                    dense
-                    :suffix="getSuffix(item, header)"
-                    @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
-                    @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
-                >
-                </v-text-field>
-              </td>
-             
-            </tr>
+              <tr v-for="(item, idx) in items" :key="idx">
+                <td v-for="(header, key) in headers" :key="key">
+                  <div class="d-flex align-center" >
+                    <v-tooltip content-class="custom-tooltip" bottom v-if="idx>=2 && idx<=9 && key===0">
+                      <template v-slot:activator="{ on }">
+                        <v-btn tile fab small elevation="0"
+                              v-on="on" style="display: flex; background-color: transparent; align-items: center;">
+                          <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
+                        </v-btn>
+                      </template>
+                      <span>{{ costeHora(idx) }}</span>
+                    </v-tooltip>
+                  </div>
+                  <v-text-field
+                      v-model="item[header.value].cellValue"
+                      :outlined="isOutlined(header)"
+                      :class="{ boldCell: !isOutlined(header)}"
+                      :solo="!isOutlined(header)"
+                      :disabled="!item[header.value].isEditable"
+                      :filled="!item[header.value].isEditable"
+                      flat
+                      dense
+                      :suffix="getSuffix(item, header)"
+                      @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
+                      @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
+                  >
+                  </v-text-field>
+                </td>
+              </tr>
             </tbody>
           </template>
         </v-data-table>
@@ -257,6 +254,11 @@ export default {
      */
     mapHeadersEjecucion() {
       this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
+      let headerTotales = {
+        text: "Total Proyecto",
+        value: "total",
+        width: "180"
+      }
       let monthNames = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.']
       let headerNames = Object.keys(this.ejecuciones)
           .map(month => new Date(month))
@@ -270,9 +272,7 @@ export default {
         }
         this.headersEjecucion.push(header)
       }
-      this.headersEjecucion[this.headersEjecucion.length - 1].text = "Total Proyecto"
-      this.headersEjecucion[this.headersEjecucion.length - 1].value = "total"
-      this.headersEjecucion[this.headersEjecucion.length - 1].width = "180"
+      this.headersEjecucion.push(headerTotales)
     },
     mapItemsEjecucion() {
       let items = []
@@ -287,18 +287,22 @@ export default {
           }
         })
       }
-
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
           for (let row of items) {
             if (row.name.cellValue === cell.descripcion) {
+              let isEditable = cell.editable
+              if (cell.descripcion === 'Grado de avance'){
+                isEditable = this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true
+              } 
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
-                cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
-                id: +cell.idEjecucion,
-                isEditable: cell.editable,
-                idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
+              cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
+              id: +cell.idEjecucion,
+              isEditable: isEditable,
+              idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
               }
+              
             }
           }
         }
@@ -447,22 +451,20 @@ export default {
         }
       }
     },
-costeHora(idx) {
-  if (this.puestos[idx].puesto != null) {
-    return consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
-      .then(response => {
-        console.log(response.data)
-        let coste = response.data;
-        console.log(`El coste por hora es de ${coste}€`);
-        return `El coste por hora es de ${coste}€`;
-      }).catch(error=>{
-        this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-        return 'Error al obtener el coste por hora';
-      });
-  } else {
-    return 'No hay coste/hora';
-  }
-},
+    costeHora(idx) {
+      if (this.puestos[idx] && this.puestos[idx].puesto !== null) {
+        consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
+          .then(response => {
+            let coste = response.data;
+            return `El coste por hora es de ${coste}€`;
+          }).catch(error=>{
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            return 'Error al obtener el coste por hora';
+          });
+      } else {
+        return 'No hay coste/hora';
+      }
+    },
 
     updateTotals() {
       if (this.itemsEjecucion.length > 0) {
