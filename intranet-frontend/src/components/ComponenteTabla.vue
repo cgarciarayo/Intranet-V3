@@ -367,7 +367,8 @@
             textMaxLength="25"
           ></tooltip-tabla>
         </template>
-
+         
+        
         <!-- Dias de sobreesfuerzo -->
         <template #[`item.estadoSolicitud`]="{ item }">
           <badge
@@ -770,8 +771,8 @@
             <span>{{ $t("bReject") }}</span>
           </v-tooltip>
         </template>
-
-        <template #[`item.empleado`]="{ item }">
+        
+        <template v-if="flagValidacionVacacionesManager" #[`item.empleado`]="{ item }">
           <tooltip-tabla
             v-if="item.empleado.segundoApellido != null"
             :tooltipText="
@@ -1521,9 +1522,9 @@
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
-        <template v-if="flagVacacionesPasadas"  #[`item.empleado`]="{ item }">
+        <!-- <template v-if="flagVacacionesPasadas"  #[`item.empleado`]="{ item }">
           {{ item.empleado }}
-        </template>
+        </template> -->
         <!-- actions to menu for redirect -->
         <template v-if="redirect" #[`item.actions`]="{ item }">
           <v-icon

@@ -1,70 +1,69 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.dto.rentabilidad.CtTipoCalculoRentabilidadDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoCalculoRentabilidadRepository;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
 @Log4j2
 public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilidadService {
 
+    private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
+
+    private final ProyectoService proyectoService;
+
+    private final PuestosService puestosService;
+
     @Autowired
-    private TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
-
-    @Override
-    public List<CtTipoCalculoRentabilidad> getAllTipoCalculoRentabilidad() throws IntranetException {
-        return tipoCalculoRentabilidadRepository.findAllExceptNone();
+    public TipoCalculoRentabilidadServiceImpl(TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository,
+                                              ProyectoService proyectoService,
+                                              PuestosService puestosService) {
+        this.tipoCalculoRentabilidadRepository = tipoCalculoRentabilidadRepository;
+        this.proyectoService = proyectoService;
+        this.puestosService = puestosService;
     }
 
     @Override
-    public CtTipoCalculoRentabilidad createTipoCalculoRentabilidad(CtTipoCalculoRentabilidad tipoCalculoRentabilidad) throws IntranetException {
-        if (tipoCalculoRentabilidadRepository.existsByDescripcion(tipoCalculoRentabilidad.getDescripcion())) {
-            throw new IntranetException(ErroresEnum.RENTABILITY_CALCULATION_TYPE_ALREADY_EXISTS);
+    public List<CtTipoCalculoRentabilidadDTO> getAllTipoCalculoRentabilidad(Integer idProyecto) throws IntranetException {
+        List<CtTipoCalculoRentabilidadDTO> result = new ArrayList<>();
+        for(CtTipoCalculoRentabilidad tipo : tipoCalculoRentabilidadRepository.findAllExceptNone()) {
+            result.add(mapToDto(tipo, idProyecto));
         }
-        return tipoCalculoRentabilidadRepository.save(tipoCalculoRentabilidad);
+        return result;
     }
 
-    @Override
-    public CtTipoCalculoRentabilidad updateTipoCalculoRentabilidad(CtTipoCalculoRentabilidad tipoCalculoRentabilidad) throws IntranetException {
-        CtTipoCalculoRentabilidad oldTipoCalculoRentabilidad = tipoCalculoRentabilidadRepository.findById(tipoCalculoRentabilidad.getIdTipoCalculoRent())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.RENTABILITY_CALCULATION_TYPE_NOT_FOUND));
-        if (tipoCalculoRentabilidadRepository.existsByDescripcion(tipoCalculoRentabilidad.getDescripcion())) {
-            throw new IntranetException(ErroresEnum.RENTABILITY_CALCULATION_TYPE_ALREADY_EXISTS);
+    private CtTipoCalculoRentabilidadDTO mapToDto(CtTipoCalculoRentabilidad tipo, Integer idProyecto) throws IntranetException {
+        CtTipoCalculoRentabilidadDTO tipoDto = new CtTipoCalculoRentabilidadDTO();
+        tipoDto.setIdTipoCalculoRent(tipo.getIdTipoCalculoRent());
+        tipoDto.setDescripcion(tipo.getDescripcion());
+        tipoDto.setPrioridad(tipo.getPrioridad());
+        tipoDto.setEditable(tipo.getEditable());
+
+        if(tipo.getPuesto() != null){
+            tipoDto.setIdPuesto(tipo.getPuesto().getIdPuesto());
+
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
+            Date fecha = proyecto.getProyecto().getFechaKickOff() != null ? proyecto.getProyecto().getFechaKickOff() :
+                    proyecto.getProyecto().getFechaInicio();
+            tipoDto.setCosteHora(puestosService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
         }
-        oldTipoCalculoRentabilidad.setDescripcion(tipoCalculoRentabilidad.getDescripcion());
-        return tipoCalculoRentabilidadRepository.save(oldTipoCalculoRentabilidad);
+
+        return tipoDto;
     }
-
-    @Override
-    public int deleteTipoCalculoRentabilidad(Integer idTipoCalculoRentabilidad) throws IntranetException {
-        int numeroBorrados;
-        try {
-            numeroBorrados = tipoCalculoRentabilidadRepository.removeCtTipoCalculoRentabilidadByIdTipoCalculoRent(idTipoCalculoRentabilidad);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-        return numeroBorrados;
-    }
-
-    @Override
-    public CtTipoCalculoRentabilidad getTipoCalculoRentabilidadByDescripcion(String descripcion) throws IntranetException {
-        return tipoCalculoRentabilidadRepository.findByDescripcion(descripcion);
-    }
-
-    @Override
-    public CtTipoCalculoRentabilidad getTipoCalculoRentabilidadById(Integer idTipoCalculoRentabilidad) throws IntranetException {
-        return tipoCalculoRentabilidadRepository.findByIdTipoCalculoRent(idTipoCalculoRentabilidad);
-    }
-
-
 }
