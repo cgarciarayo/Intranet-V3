@@ -2,7 +2,7 @@
   <div >
     <componente-cabecera  ref="componenteCabecera"
                           :page-title="pageTitle"
-                          :flag-filter-active="true"
+                          :flag-filter-active="false"
                           @datosParaBuscar="buscarInformacion"
                           :filter-active-function="getEmployees"
                           :flag-search-with-pagination="true"

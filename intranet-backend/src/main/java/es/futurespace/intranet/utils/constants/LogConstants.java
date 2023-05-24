@@ -519,6 +519,7 @@ public class LogConstants {
     public static final String LOG_VALID_FECHAINICIO = "[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_FECHAGARANTIA = "[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_NOMBRE = "[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}";
+    public static final String LOG_DEP_CIRCULAR = "[{}] El campo idProyectoPadre provoca una dependencia circular. Lanzando {}";
     public static final String LOG_VALID_OBSERVACIONES = "[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}";
     public static final String LOG_VALID_NOMBRE2 = "[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}";
     public static final String LOG_VALID_NOMBRE3 = "[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}";

@@ -4,7 +4,7 @@
                          :page-title="pageTitle"
                          :search="userTextFilter"
                          :filter-active-function="filterSearchFunction"
-                         :flag-filter-active="true"
+                         :flag-filter-active="false"
                          @datosParaBuscar="buscarInformacion"
                          :add-function="addItem"
                          :flag-search-with-pagination="true">
@@ -246,12 +246,16 @@ export default {
           })
     },
     close() {
-      if (!this.nuevo) {
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+      if (this.dialogSave) {
+        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogSave = false;
       }
-      this.nuevo = false
-      this.dialogSave = false
     },
     cancelEmpleadoSelector() {
       this.dialogEmpleadoByPuestoSelector = false
