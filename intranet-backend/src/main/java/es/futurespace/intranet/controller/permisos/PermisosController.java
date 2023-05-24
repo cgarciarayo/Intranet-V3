@@ -134,16 +134,21 @@ public class PermisosController {
     }
 
     /**
-     * GET /permiso/solicitudes
+     * POST /permiso/solicitudes
      * Método para crear un solicitud de permiso
      * @param solicitud
      * @return
      * @throws IntranetException
      */
     @PostMapping(value= ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestBody PmSolicitudPermiso solicitud) throws IntranetException {
+    public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado,@RequestBody PmSolicitudPermiso solicitud) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
+        PmSolicitudPermiso permisoAcrear=new PmSolicitudPermiso();
+        permisoAcrear.setFechaFin(solicitud.getFechaFin());
+        permisoAcrear.setFechaInicio(solicitud.getFechaInicio());
+        permisoAcrear.setIdSolicitudPermiso(solicitud.getIdSolicitudPermiso());
+
         PmSolicitudPermiso solicitudPermiso=permisosService.createSolicitud(solicitud);
         return ResponseEntity.ok(solicitudPermiso);
 

@@ -24,7 +24,7 @@
       <v-row>
         <v-autocomplete
           :disabled="disableSelector"
-          v-model="permissionType"
+          v-model="newRequest.permissionType"
           outlined
           class="v-selector-class"
           :items="permissions.map((e)=>e.nombre)"
@@ -42,14 +42,14 @@
     </v-card>
     <!--FORMULARIOS-->
     <v-card
-      v-if="showForm && this.permissionType!=''"
+      v-if="showForm && this.newRequest.permissionType!=''"
       elevation="0"
       color="background3"
       class="rounded-xl cabeceraStyle"
     >
       <v-row class="mt-5 mb-5 ml-0">
         <div>
-          <h2>{{ this.permissionType }}</h2>
+          <h2>{{ this.newRequest.permissionType }}</h2>
         </div>
         <v-tooltip content-class="custom-tooltip" right>
           <template  v-slot:activator="{ on, attrs }">
@@ -124,7 +124,7 @@
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
-                v-model="newRequest.finishDate"
+                v-model="newRequest.fechaFin"
                 outlined
                 class="text-field-class"
                 append-icon="mdi-calendar"
@@ -142,7 +142,7 @@
               locale="es-ES" first-day-of-week="1"
               show-current
               :min="newRequest.fechaInicio"
-              v-model="newRequest.finishDate"
+              v-model="newRequest.fechaFin"
               @input="finishDateDialog=false"
             ></v-date-picker>
           </v-menu>
@@ -180,8 +180,8 @@
           </v-col>
       </v-row>
       <v-row class="d-flex justificacion-botonera mr-5">
-          <v-btn class="mr-2" color="primary">{{ $t("bSave") }}</v-btn>
-          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false;permissionType='';disableSelector=false">{{ $t("bCancel") }}</v-btn>
+          <v-btn class="mr-2" @click="sendRequest()" color="primary">{{ $t("bSave") }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false;newRequest.permissionType='';disableSelector=false">{{ $t("bCancel") }}</v-btn>
       </v-row>
     </v-card>
     <!--HISTORIAL DE PERMISOS-->
@@ -276,7 +276,7 @@ export default {
   data() {
     return {
       user: {},
-      permissionType: null,
+
       record: false,
       showForm: false,
       now:false,
@@ -347,8 +347,34 @@ export default {
     };
   },
   methods: {
-    createRequest(item){
-
+    sendRequest(){
+      this.newRequest.idTipoPermiso=this.permissions.filter((e)=>e.nombre==this.newRequest.permissionType)[0].idTipoPermiso;
+      console.log(this.newRequest)
+      this.message = this.$t("lSaving");
+      this.activeSpinner();
+        permisosService.createSolicitud(this.newRequest,this.user.idCiaEmpleado)
+        .then(()=>{
+          this.getPermissionsTypes();
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterAlert"),
+            false,
+            false
+          );
+        })
+        .catch((error)=>{
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+         .finally(() => {
+          this.desactiveSpinner();
+        });
     },
     formatDate(){
 
@@ -356,18 +382,21 @@ export default {
    sumarDias(fechaInicio){
     this.sumado=''
     const fecha=new Date(fechaInicio);
-   fecha.setDate(fecha.getDate()+this.formPermission.dias+this.formPermission.diasExtra);
+   fecha.setDate(fecha.getDate()+this.formPermission.dias+this.formPermission.diasExtra-1);
+   console.log(fecha)
     this.month = '' + (fecha.getMonth() + 1);
     this.days=''+fecha.getDate();
+
     this.year=fecha.getFullYear();
   if (this.month.length < 2) {
         this.month = '0' + this.month;
       }
-      if (this.day.length < 2) {
-        this.day = '0' + this.day;
+      if (this.days.length < 2) {
+        this.days = '0' + this.days;
       }
+
     this.sumado=[this.year,this.month,this.days].join('-')
-  console.log([this.year,this.month,this.days].join('-'))
+
 
    },
     dateNow() {
@@ -445,10 +474,10 @@ export default {
       this.record = false;
     },
     setShowForm() {      
-      if (this.permissionType === null || this.permissionType === "") {
+      if (this.newRequest.permissionType === null || this.newRequest.permissionType === "") {
         this.gestionAvisos('warning', this.$t('tNoPermissionSelected'), this.$t('lNoPermissionSelected'), false, false)
       } else {
-        this.formPermission=Object.assign({}, this.permissions.filter((e)=>e.nombre==this.permissionType))[0];
+        this.formPermission=Object.assign({}, this.permissions.filter((e)=>e.nombre==this.newRequest.permissionType))[0];
         this.disableSelector=true;
         this.showForm = true;
       }
