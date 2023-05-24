@@ -451,9 +451,7 @@ costeHora(idx) {
   if (this.puestos[idx].puesto != null) {
     return consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
       .then(response => {
-        console.log(response.data)
         let coste = response.data;
-        console.log(`El coste por hora es de ${coste}€`);
         return `El coste por hora es de ${coste}€`;
       }).catch(error=>{
         this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
@@ -465,11 +463,8 @@ costeHora(idx) {
 },
 
     updateTotals() {
-      console.log("updateTotals")
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
-          console.log("itemsEjecu+cion")
-          console.log(item)
           let totalSum = 0
           let nMonths = 0
           //Porcentajes de rentabilidad
