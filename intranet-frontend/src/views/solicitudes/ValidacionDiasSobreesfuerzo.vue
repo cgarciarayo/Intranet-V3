@@ -185,6 +185,7 @@ export default {
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
+      
       this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
@@ -201,6 +202,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
+         
     },
 
     confirmarValidacion(solicitud) {
@@ -237,6 +239,7 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+  
     filteredElements(){
       return this.validacion.filter((element) => {
           let toSearch = element.empleado.nombre + element.empleado.primerApellido + element.empleado.segundoApellido
