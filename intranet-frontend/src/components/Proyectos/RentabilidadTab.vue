@@ -467,8 +467,11 @@ export default {
     },
 
     updateTotals() {
+      console.log("updateTotals")
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
+          console.log("itemsEjecu+cion")
+          console.log(item)
           let totalSum = 0
           let nMonths = 0
           //Porcentajes de rentabilidad
@@ -536,6 +539,12 @@ export default {
 
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
+
+                // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta 
+                if(response.data == ""){
+                  return Promise.reject(new Error("El proyecto no tiene valor de oferta"));
+                }
+
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
 
@@ -544,7 +553,6 @@ export default {
                   this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
                   this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
                   this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
-
 
                   this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta
                   this.estadosRentabilidadInit.rentabilidadInicial = this.estadoRentabilidad.rentabilidadInicial
@@ -560,16 +568,25 @@ export default {
                   this.progressValue = 100;
 
                 }
-
+                
                 this.desactivarSpinner()
+                this.updateTotals()
+                
               })
               .catch((error) => {
                 this.desactivarSpinner()
-                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+                if(typeof error.response == "undefined"){
+                  this.gestionAvisos("warning", this.$t("tWarning"), error.toString().substring(7), false, false)
+                }
+                else{
+                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+                }
+
+                //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+
               })
               .finally(() => {
                 this.desactivarSpinner()
-                this.updateTotals()
                 this.tablaEjecuciones++
               })
         })
