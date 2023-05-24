@@ -13,6 +13,9 @@ import java.util.Optional;
 @Transactional
 public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarrollo, Integer> {
 
+    @Query(value = "SELECT td FROM CtTiposDesarrollo td ORDER BY td.nombre ASC")
+    List<CtTiposDesarrollo> findAll();
+
     /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
     @Query(value = "SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
     List<CtTiposDesarrollo> findAllFilterActives();

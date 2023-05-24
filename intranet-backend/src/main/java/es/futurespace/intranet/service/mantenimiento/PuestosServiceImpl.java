@@ -42,7 +42,7 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public List<CtPuestos> getAllPuestos() {
-        return puestosRepository.findAll();
+        return puestosRepository.findAllPuestos();
     }
 
     /**

@@ -12,10 +12,10 @@ import java.util.List;
 public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyecto, Integer> {
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.fechaBaja is NULL or ep.fechaAlta < current_date and" +
-            " ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids)")
+            " ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids) ORDER BY ep.nombre ASC")
     Page<CtEstadosProyecto> findAllEstadosProyectoActivos(Pageable pageable, @Param("ids") Integer... estados);
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep")
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep  ORDER BY ep.nombre ASC")
     Page<CtEstadosProyecto>  findAllEstadosProyecto(Pageable pageable,@Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto NOT IN (:ids)")

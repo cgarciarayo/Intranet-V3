@@ -1039,9 +1039,14 @@
             :tooltipText="item.url"
             textMaxLength="25"
           ></tooltip-tabla>
-          <!-- <template v-if="flagOfertas">
-           {{ item.url ? item.url.split("/")[7] : null }}
-         </template>  -->
+          <!--<tooltip-tabla
+            v-if="flagOfertas"
+            :tooltipText="getLastURLITEM(item.url)"
+            textMaxLength="25"
+          ></tooltip-tabla>-->
+           <template v-if="flagOfertas">
+           {{ getLastURLItem(item.url) }}
+           </template>  
           <template v-else>
             <a
               v-if="item.fechaBaja !== null"
@@ -1069,6 +1074,9 @@
             :tooltipText="item.uri"
             textMaxLength="25"
           ></tooltip-tabla>
+          <template v-if="flagPedidos">
+           {{ getLastURLItem(item.uri) }}
+           </template> 
           <template v-else>
             <a v-if="item.fechaBaja !== null" style="color: black">
               <tooltip-tabla
@@ -1929,6 +1937,13 @@ export default {
     };
   },
   methods: {
+    getLastURLItem(url){
+      if(url){
+        const urlParts=url.split(/\/|\\/);
+        return urlParts[urlParts.length - 1]
+      }
+      return null;
+    },
     getValidators(item) {
       switch (item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
         case 10:

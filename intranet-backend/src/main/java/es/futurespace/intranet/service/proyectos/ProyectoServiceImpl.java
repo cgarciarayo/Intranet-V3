@@ -832,6 +832,11 @@ public class ProyectoServiceImpl implements ProyectoService {
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FINAL_DATE);
         }
+        /*if (proyectoRepository.checkDependenciaCircular(idProyecto) != 0) {
+            log.error(LogConstants.LOG_DEP_CIRCULAR,
+                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(PROJECT_FATHER_CIRCULAR_DEPENDENCE);
+        }*/
 
         validateParamLength(proyectosDTO);
         validateSpecialCharacters(proyectosDTO);

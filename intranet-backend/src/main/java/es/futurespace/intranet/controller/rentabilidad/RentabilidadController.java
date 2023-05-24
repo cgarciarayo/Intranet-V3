@@ -183,7 +183,9 @@ public class RentabilidadController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
-        Double costeHora = puestosService.obtenerCosteHora(idPuesto, proyecto.getProyecto().getFechaInicio());
+        Date fecha = proyecto.getProyecto().getFechaKickOff() != null ? proyecto.getProyecto().getFechaKickOff() :
+                proyecto.getProyecto().getFechaInicio();
+        Double costeHora = puestosService.obtenerCosteHora(idPuesto, fecha);
         return new ResponseEntity<>(costeHora, HttpStatus.OK);
     }
 

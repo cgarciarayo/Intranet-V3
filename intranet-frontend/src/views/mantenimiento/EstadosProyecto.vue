@@ -5,7 +5,7 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="true"
+                         :flag-filter-active="false"
                          :filter-active-function="getEstadosProyecto"
                          :add-function="addItem">
     </componente-cabecera>
@@ -148,9 +148,8 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if (this.buttonYesOrNo) {
-        this.$refs.modalDialog.popUp()
-      }
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp() : ''
     },
     filterSearchFunction(search) {
       this.search = search
@@ -197,12 +196,16 @@ export default {
           })
     },
     close() {
-      if (!this.nuevo) {
-        this.editedIndex = -1
-        this.editedItem = Object.assign({}, {})
+      if (this.dialogSave) {
+        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+      } else {
+        if (!this.nuevo) {
+          this.editedIndex = -1;
+          this.editedItem = Object.assign({}, {});
+        }
+        this.nuevo = false;
+        this.dialogSave = false;
       }
-      this.nuevo = false
-      this.dialogSave = false
     },
     closeDelete() {
       this.resetearEditedItem()
@@ -263,7 +266,7 @@ export default {
     },
     activateEstadoProyecto(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
+      this.activaSpinner();
       estadosProyectoService.activateEstadoProyecto(item)
           .then(() => {
             this.getEstadosProyecto()
@@ -287,16 +290,17 @@ export default {
               this.getEstadosProyecto()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
+              this.close();
               this.desactivaSpinner()
             })
       } else {
-        console.log(editedItem)
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()
@@ -308,6 +312,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
+              this.close();
               this.desactivaSpinner()
             })
       }
