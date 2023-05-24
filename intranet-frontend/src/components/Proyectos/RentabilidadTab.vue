@@ -100,13 +100,13 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled="!item[header.value].isEditable"
+                      :readonly="!item[header.value].isEditable"
                       :filled="!item[header.value].isEditable"
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
                       @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
-                      @blur="item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)"
+                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
                   >
                   </v-text-field>
                 </td>
@@ -418,7 +418,7 @@ export default {
           horasPuesto = this.stringToNumber(horasPuesto)
         }
         if (puesto.puesto !== null) {
-          return this.roundDecimals(puesto.puesto.costeHora * horasPuesto)
+          return this.roundDecimals(puesto.costeHora * horasPuesto)
         }
       }
     },
@@ -452,8 +452,8 @@ export default {
       }
     },
     costeHora(idx) {
-      if (this.puestos[idx] && this.puestos[idx].puesto !== null) {
-        consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].puesto.idPuesto)
+      if (this.puestos[idx] && this.puestos[idx].idPuesto !== null) {
+        consultasRentabilidadService.getCosteHoraPuesto(this.proyecto.proyecto.idProyecto, this.puestos[idx].idPuesto)
           .then(response => {
             let coste = response.data;
             return `El coste por hora es de ${coste}€`;
@@ -528,7 +528,7 @@ export default {
     this.message = this.$t('lRentabilityProgress')
     this.progressValue = 10;
 
-    tipoRentabilidadService.getAllTiposRentabilidad()
+    tipoRentabilidadService.getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
         .then(response => {
           this.tiposRentabilidad = response.data
 
@@ -574,7 +574,7 @@ export default {
               })
         })
 
-    tipoRentabilidadService.getAllTiposRentabilidad()
+    tipoRentabilidadService.getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
         .then((response) => {
           this.puestos = response.data
         })
