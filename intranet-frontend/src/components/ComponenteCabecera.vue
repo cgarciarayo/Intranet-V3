@@ -691,8 +691,8 @@
       <v-row class="justificacion-botonera pr-3">
         <v-btn class="ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo"
                v-if="flagJustificacionSobreesfuerzo"
-               :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
-          {{ $t('bSave') }}
+               :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && numeroDiasSobreesfuerzoAct>0 && numeroDiasSobreesfuerzoAct<=999 &&(selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
+          {{$t('bSave') }}
         </v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-3" right
                color="primary" @click="consult">{{ $t('bSearch') }}
@@ -1181,7 +1181,7 @@ export default {
           return (isNaN(value) || this.$t('hRequired'));
         },
         numberRule: (value) => {
-          return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
+          return ((!isNaN(parseFloat(value)) && parseFloat(value) >= 1 && parseFloat(value) <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
         noSpecialCharacters: (value) => {
           value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|_"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|_"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"_<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
