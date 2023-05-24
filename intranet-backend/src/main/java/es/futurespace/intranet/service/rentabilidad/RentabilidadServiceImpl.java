@@ -92,7 +92,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO obtenerRentabilidad(Integer idProyecto) throws IntranetException {
-        calcularRentabilidad(idProyecto);
+        if(calcularRentabilidad(idProyecto) == null){
+            return null;
+        }
         return generarDTORentabilidad(idProyecto);
     }
 
@@ -264,7 +266,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     public ProyectoRentabilidadDTO calcularRentabilidad(Integer idProyecto) throws IntranetException {
 
         if(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto) == null){
-            throw new IntranetException(ErroresEnum.RENTABILITY_OFFER_VALUE_DOESNOT_EXIST);
+            //throw new IntranetException(ErroresEnum.RENTABILITY_OFFER_VALUE_DOESNOT_EXIST);
+            return null;
         }
         ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
         // inicializar matriz si fuera necesario
