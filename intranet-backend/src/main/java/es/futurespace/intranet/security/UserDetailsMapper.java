@@ -58,13 +58,6 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
                 .map(authority -> new SimpleGrantedAuthority(authority.getNombre()))
                 .collect(Collectors.toList());
 
-        //TODO: Eliminar esta comprobación de roles
-        String roles = StringUtils.EMPTY;
-        for(CtRoles rol : userOptional.get().getRoles()) {
-            roles += " " + rol.getNombre();
-        }
-        log.info(userOptional.get().getEmail() + "-" + roles.trim());
-
         return new AuthenticatedUser(userOptional.get().getIdCiaEmpleado(), username.toLowerCase(), username.toLowerCase(), authorities, null);
     }
 
