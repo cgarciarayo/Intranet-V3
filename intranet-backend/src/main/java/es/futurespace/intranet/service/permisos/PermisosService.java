@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
@@ -14,7 +15,7 @@ public interface PermisosService {
      * @return Lista de permisos
      * @throws IntranetException
      */
-    List<CtTipoPermiso> getAllPermisos(String userTextFilter,Boolean activos)throws IntranetException;
+    List<TipoPermisoDTO> getAllPermisos()throws IntranetException;
 
 
 

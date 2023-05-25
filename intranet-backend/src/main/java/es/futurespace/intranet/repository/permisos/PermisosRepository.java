@@ -25,7 +25,7 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
     @Query(value = "SELECT p from CtTipoPermiso  p WHERE p.idTipoPermiso =:idPermiso AND p.fechaBaja!=NULL")
     CtTipoPermiso getByIdTipoPermisoFechaBajaNotNull(@Param("idPermiso")Integer idPermiso);
 
-    List<CtTipoPermiso> findAll();
+
 
     /**
      * Buscar todos los permisos por nombre
@@ -41,13 +41,13 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
      * @return
      */
     @Query(value = "SELECT e FROM CtTipoPermiso e WHERE e.nombre LIKE %:userTextFilter%  AND e.fechaBaja=NULL")
-    List<CtTipoPermiso> getCtTipoPermisoActivosByNombre(@Param("userTextFilter")String userTextFilter);
+    List<CtTipoPermiso> getCtTipoPermisoActivosByNombre(@Param("userTextFilter") String userTextFilter);
+
+
     /**
      * Método que devuelve los permisos de los permisos activos
      * @return una lista con los nombres de los permisos activos
      */
-
-
     @Modifying
     @Query(value="DELETE FROM CtTipoPermiso p WHERE p.idTipoPermiso = :idPermiso")
     void deleteCtTipoPermisoByIdTipoPermiso(@Param("idPermiso") Integer idPermiso);

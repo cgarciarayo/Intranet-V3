@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
@@ -8,14 +9,18 @@ import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import jdk.nashorn.internal.runtime.regexp.joni.exception.InternalException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
 public class PermisosServiceImpl implements PermisosService {
@@ -24,22 +29,21 @@ public class PermisosServiceImpl implements PermisosService {
     @Autowired
     private SolicitudesPermisosRepository solicitudesPermisosRepository;
 
-    /**
-     * Si activos es true devuelve los permisos activos y sino todos
-     * @param userTextFilter
-     * @param activos
-     * @return
-     */
-    @Override
-    public List<CtTipoPermiso> getAllPermisos(String userTextFilter,Boolean activos){
-        List<CtTipoPermiso> permisos;
-        if(Boolean.TRUE.equals(activos)){
-            permisos=permisosRepository.getCtTipoPermisoActivosByNombre(userTextFilter);
-        }else {
-            permisos=permisosRepository.getCtTipoPermisoByNombre(userTextFilter);
-        }
 
-        return permisos;
+    @Override
+    public List<TipoPermisoDTO> getAllPermisos() throws IntranetException{
+            //Obtengo todos los permisos
+            List<CtTipoPermiso> permisos=permisosRepository.findAll();
+            //Obtengo todas las solicitudes
+            List<TipoPermisoDTO> result=new ArrayList<>();
+            for (CtTipoPermiso permiso:permisos){
+                TipoPermisoDTO permisoDTOS;
+                //Miro si esta en uso el permiso
+                Boolean enUso=solicitudesPermisosRepository.existsByIdTipoPermiso(permiso.getIdTipoPermiso());
+                permisoDTOS=new TipoPermisoDTO(permiso,enUso);
+                result.add(permisoDTOS);
+            }
+        return result;
     }
 
 

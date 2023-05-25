@@ -150,27 +150,18 @@
       </v-row>
       <v-row v-if="this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
           <v-col cols="12" sm="6">
-            <v-menu
-            ref="dialogFecha"
-            :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y
-            max-width="290px">
-            <template v-slot:activator="{ on, attrs }">
+         
+            
 
               <v-text-field
                outlined
                class="text-field-class"
-               readonly
-               v-bind="attrs"
-               v-on="on"
-              ></v-text-field>
-              </template>
-              <v-date-picker no title=" scrollable">
-                <v-time-picker></v-time-picker>
-              </v-date-picker>
+               type="datetime-local"
+              />
+              
+              
             
-            </v-menu>
+       
             
             
           </v-col>

@@ -55,14 +55,12 @@ function activatePermission(id){
           }
     })
 }
-function getPermissions(userTextFilter,activos){
+function getPermissions(){
     return AXIOS({
         method:'get',
         url:'/api/permiso',
-        params:{
-            userTextFilter:userTextFilter,
-            activos:activos
-        },
+        
+
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

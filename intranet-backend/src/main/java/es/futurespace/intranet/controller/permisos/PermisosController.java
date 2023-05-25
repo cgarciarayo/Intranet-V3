@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.permisos;
 
+import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
@@ -45,10 +46,10 @@ public class PermisosController {
      * @throws IntranetException
      */
     @GetMapping(value= ApiConstants.PERMISOSCONTROLLER_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTipoPermiso>> getPermisos(@RequestParam(value = "userTextFilter", required = false, defaultValue = "")String userTextFilter, Boolean activos) throws IntranetException{
+    public ResponseEntity<List<TipoPermisoDTO>> getPermisos() throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        List<CtTipoPermiso> permisos=permisosService.getAllPermisos(userTextFilter,activos);
+        List<TipoPermisoDTO> permisos=permisosService.getAllPermisos();
         return ResponseEntity.ok(permisos);
     }
 
