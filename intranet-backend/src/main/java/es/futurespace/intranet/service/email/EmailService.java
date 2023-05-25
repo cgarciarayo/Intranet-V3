@@ -279,6 +279,7 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         List<String> emailPLs = new ArrayList<>();
+        List<String> emailPLsManager = new ArrayList<>();
 
         for (PrProyectos proyectoAux : proyectos) {
             if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
@@ -286,7 +287,9 @@ public class EmailService {
                 //Que el PL no este ya en el to y que no se añada varias veces el PL
                 if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
                     emailPLs.add(emailPL);
+                    emailPLsManager = Arrays.asList(emailPL,emp.getManager().getEmail());
                 }
+
             }
         }
         // Rechazada por PL
@@ -302,7 +305,7 @@ public class EmailService {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), Collections.singletonList(emp.getManager().getEmail()), null, trId,
+            enviarCorreo(to.subList(2, 3), emailPLsManager, null, trId,
                     new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
         }
         // Rechazo por RRHH
