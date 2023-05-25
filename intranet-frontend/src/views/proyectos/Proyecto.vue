@@ -2584,11 +2584,14 @@ export default {
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData2CreateAProject'), false, false)
-              }
+              
+          }
+          /*
               else {
                 this.gestionAvisos('warning', this.$t('tCircularDependence'),
                     this.$t('tCircularDependenceES'), false, false)
               }
+              */
             })
             .finally(() => {
               this.desactivarSpinner()
