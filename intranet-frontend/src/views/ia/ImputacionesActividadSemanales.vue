@@ -838,6 +838,7 @@ export default {
             if (!actual) this.proveIsValidated()
           })
           .catch(() => {
+            this.rows = []
             this.rows.push(
                 this.addDefaultDayTime({...this.proyecto0}, true, true, false)
             );
