@@ -371,11 +371,12 @@ export default {
         }
       }
       /* Compruebo si el primer días seleccionado es a pasado o a futuro para impedir que se seleccionen días a pasado y a futuro en la misma solicitud */
+     
       if (this.selectedDatesList.length === 1) {
         this.isFirstDaySelectedPast(date)
       }
 
-      if (this.selectedDatesList.length === 0) {
+      else {
         globalThis.isDaySelectedPast = undefined
       }
 
