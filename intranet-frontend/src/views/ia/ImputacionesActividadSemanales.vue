@@ -422,7 +422,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -838,6 +838,7 @@ export default {
             if (!actual) this.proveIsValidated()
           })
           .catch(() => {
+            this.rows = []
             this.rows.push(
                 this.addDefaultDayTime({...this.proyecto0}, true, true, false)
             );
