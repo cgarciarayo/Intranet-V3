@@ -715,6 +715,14 @@ export default {
       imputacionHeaders[8].text = "S - " + myData[5].split('-')[2]
       imputacionHeaders[9].text = "D - " + myData[6].split('-')[2]
 
+      // Se comprueba si algún header es null
+      if( myData[0].split('-')[2] == null || myData[1].split('-')[2] == null || myData[2].split('-')[2] == null
+          || myData[3].split('-')[2] == null || myData[4].split('-')[2] == null || myData[5].split('-')[2] == null
+          || myData[6].split('-')[2] == null){
+        this.gestionAvisos('error', 'Error', 'Se ha producido un error', false, false)
+        this.desactivarSpinner()
+      }
+
       return imputacionHeaders
     },
 
