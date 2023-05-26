@@ -268,12 +268,10 @@ export default {
       
       if (this.selectedDatesList.length === 1){
         this.isFirstDaySelectedPast(date)
-        console.log("cumple cond 1")
       }
 
       if (this.selectedDatesList.length === 0){
         globalThis.isDaySelectedPast = undefined
-        console.log("cumple cond 2")
 
       }
 
