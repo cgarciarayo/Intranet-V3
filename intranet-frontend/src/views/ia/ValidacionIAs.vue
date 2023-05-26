@@ -721,6 +721,7 @@ export default {
           || myData[6].split('-')[2] == null){
         this.gestionAvisos('error', 'Error', 'Se ha producido un error', false, false)
         this.desactivarSpinner()
+        return null
       }
 
       return imputacionHeaders
