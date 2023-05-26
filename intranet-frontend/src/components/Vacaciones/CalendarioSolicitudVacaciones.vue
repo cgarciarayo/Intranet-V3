@@ -265,12 +265,16 @@ export default {
         }
       }
       /* Compruebo si el primer días seleccionado es a pasado o a futuro para impedir que se seleccionen días a pasado y a futuro en la misma solicitud */
+      
       if (this.selectedDatesList.length === 1){
         this.isFirstDaySelectedPast(date)
+        console.log("cumple cond 1")
       }
 
       if (this.selectedDatesList.length === 0){
         globalThis.isDaySelectedPast = undefined
+        console.log("cumple cond 2")
+
       }
 
     },
@@ -402,6 +406,7 @@ export default {
             this.dialogLoadSpinner = false
             this.updateParent()//this.isCalendarLoaded = false
           })
+          globalThis.isDaySelectedPast = undefined
     },//Metodo que guarda la solicitud de vacaciones
 
     getUserIdCia(){
