@@ -499,12 +499,9 @@ export default {
         if (this.editedIndex > -1) {
           //si ya existe
           this.updatePermission(this.editedItem);
-          //Object.assign(this.permissions[this,this.editedIndex],this.editedItem);
-          //ACTUALIZAR EN EL BACK!!
         } else {
-          //si no existe
           this.savePermission(this.editedItem);
-          // this.permissions.push(this.editedItem);
+
         }
         this.closeDialog();
       }
@@ -603,6 +600,7 @@ export default {
             false,
             false
           );
+          this.$refs.form.resetValidation()
         })
         .catch((error) => {
           this.gestionAvisos(

@@ -23,6 +23,7 @@
       </v-row>
       <v-row>
         <v-autocomplete
+          ref="buscador"
           :disabled="disableSelector"
           v-model="newRequest.permissionType"
           outlined
@@ -31,18 +32,15 @@
           :label="$t('tPermissionsManteinance')"
           append-icon="mdi-text"
           :rules="[rules.val.required]"
+          @change="setShowForm"
         >
         </v-autocomplete>
+      
       </v-row>
-      <v-row class="justificacion-botonera mr-1">
-        <v-btn @click="setShowForm" class="mr-5 ml-3" color="primary">
-          {{ this.$t("bRequest") }}
-        </v-btn>
-      </v-row>
-    </v-card>
-    <!--FORMULARIOS-->
+ 
+      <!--FORMULARIOS-->
     <v-card
-      v-if="showForm && this.newRequest.permissionType!=''"
+      v-if="showForm"
       elevation="0"
       color="background3"
       class="rounded-xl cabeceraStyle"
@@ -51,16 +49,13 @@
         <div>
           <h2>{{ this.newRequest.permissionType }}</h2>
         </div>
-        <v-tooltip content-class="custom-tooltip" right>
-          <template  v-slot:activator="{ on, attrs }">
-            <v-icon
-            size="small"
-            style="margin-top: 4px"
-            v-bind="attrs"
-            v-on="on">mdi-information</v-icon>
-          </template>
-          <span> {{this.formPermission.descripcion}}</span>
-        </v-tooltip>
+      </v-row>
+      <v-row class="mt-5 mb-5 ml-0">
+        <div>
+
+          <strong>{{this.$t("lDescription")}}: </strong> {{this.formPermission.descripcion}}
+        </div>
+
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
          <div>
@@ -171,10 +166,12 @@
           </v-col>
       </v-row>
       <v-row class="d-flex justificacion-botonera mr-5">
-          <v-btn class="mr-2" @click="sendRequest()" color="primary">{{ $t("bSave") }}</v-btn>
-          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false;newRequest.permissionType='';disableSelector=false">{{ $t("bCancel") }}</v-btn>
+          <v-btn class="mr-2" @click="sendRequest()" color="primary">{{ this.$t("bRequest") }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false;newRequest.permissionType='';disableSelector=false;">{{ $t("bCancel") }}</v-btn>
       </v-row>
     </v-card>
+    </v-card>
+    
     <!--HISTORIAL DE PERMISOS-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
@@ -418,9 +415,10 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.activeSpinner()
       this.permissions=[]
-      permisosService.getPermissions(this.permissionSearched,this.filterActive)
+      permisosService.getPermissions()
       .then((response)=>{
-        this.permissions=response.data;
+        this.permissions = response.data.filter((item)=>item.fechaBaja===null) ;
+         console.log(this.permissions)
       })
       .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),

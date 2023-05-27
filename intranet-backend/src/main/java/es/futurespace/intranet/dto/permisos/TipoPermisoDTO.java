@@ -1,0 +1,38 @@
+package es.futurespace.intranet.dto.permisos;
+
+import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+public class TipoPermisoDTO {
+
+    private Integer idTipoPermiso;
+    private String nombre;
+
+    private Integer dias;
+    private String descripcion;
+    private Boolean casoPorHoras;
+
+    private Boolean condicionEspecial;
+
+    private Integer diasExtra;
+
+    private java.util.Date fechaBaja;
+    private Boolean enUso;
+
+    public TipoPermisoDTO(CtTipoPermiso tipoPermiso,Boolean enUso){
+        this.idTipoPermiso=tipoPermiso.getIdTipoPermiso();
+        this.nombre=tipoPermiso.getNombre();
+        this.dias=tipoPermiso.getDias();
+        this.descripcion=tipoPermiso.getDescripcion();
+        this.casoPorHoras=tipoPermiso.getCasoPorHoras();
+        this.condicionEspecial=tipoPermiso.getCondicionEspecial();
+        this.diasExtra=tipoPermiso.getDiasExtra();
+        this.fechaBaja=tipoPermiso.getFechaBaja();
+        this.enUso=enUso;
+    }
+
+
+}
