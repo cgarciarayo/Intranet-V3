@@ -90,20 +90,21 @@
                 append-icon="mdi-calendar"
                 persistent-hint
                 @click:append="on.click"
-                readonly
                 v-model="newRequest.fechaInicio"
                 v-bind="attrs"
                 v-on="on"
+                readonly
                 :label="$t('lStartDate')"
                 :rules="[rules.val.required]"
               ></v-text-field>
             </template>
             <v-date-picker
-              :min="now"
+              :min="newRequest.fechaInicio!=''||newRequest.fechaInicio==null?(newRequest.fechaInicio):(now)"
+              :max="newRequest.fechaFin"
               locale="es-ES" first-day-of-week="1"
               show-current
               v-model="newRequest.fechaInicio"
-              @input="startDateDialog=false"
+              @input="startDateDialog=false;disableFinishDate=false"
             ></v-date-picker>
           </v-menu>
         </v-col>
@@ -116,16 +117,19 @@
             offset-y
             max-width="290px"
             v-model="finishDateDialog"
+            
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
+                readonly
                 v-model="newRequest.fechaFin"
                 outlined
                 class="text-field-class"
                 append-icon="mdi-calendar"
-                readonly
                 v-bind="attrs"
                 v-on="on"
+
+                :disabled="disableFinishDate"
                 :label="$t('lEndDate')"
                 @click:append="on.click"
                 :rules="[rules.val.required]"
@@ -167,7 +171,7 @@
       </v-row>
       <v-row class="d-flex justificacion-botonera mr-5">
           <v-btn class="mr-2" @click="sendRequest()" color="primary">{{ this.$t("bRequest") }}</v-btn>
-          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="showForm=false;newRequest.permissionType='';disableSelector=false;">{{ $t("bCancel") }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeFormulario">{{ $t("bCancel") }}</v-btn>
       </v-row>
     </v-card>
     </v-card>
@@ -284,6 +288,7 @@ export default {
       //fechas
       startDateDialog:false,
       finishDateDialog:false,
+      disableFinishDate:true,
       //Solicitudes
       newRequest:{},
       requests:[],
@@ -319,7 +324,11 @@ export default {
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
-
+        {
+          text: this.$t('lState'),
+          value: 'estado.estado',
+          class: "headerTableColor"
+        },
         {
           text: this.$t("lProof"),
           value: "justificante",
@@ -336,6 +345,7 @@ export default {
   },
   methods: {
     sendRequest(){
+      console.log(this.newRequest)
       this.newRequest.idTipoPermiso=this.permissions.filter((e)=>e.nombre==this.newRequest.permissionType)[0].idTipoPermiso;
       console.log(this.newRequest)
       this.message = this.$t("lSaving");
@@ -366,6 +376,11 @@ export default {
     },
     formatDate(){
 
+    },
+    closeFormulario(){
+    this.showForm=false;
+    this.newRequest=Object.assign({},{});
+    this.disableSelector=false;
     },
    sumarDias(fechaInicio){
     this.sumado=''
@@ -436,7 +451,7 @@ export default {
     permisosService.getRequest(this.user.idCiaEmpleado)
     .then((response)=>{
       this.requests=response.data;
-
+      console.log(this.requests)
      
     })
     .catch((error) => {
@@ -462,7 +477,9 @@ export default {
     recordFalse() {
       this.record = false;
     },
-    setShowForm() {      
+    setShowForm() {  
+      
+      console.log(this.newRequest)
       if (this.newRequest.permissionType === null || this.newRequest.permissionType === "") {
         this.gestionAvisos('warning', this.$t('tNoPermissionSelected'), this.$t('lNoPermissionSelected'), false, false)
       } else {
@@ -471,6 +488,7 @@ export default {
         this.showForm = true;
       }
     },
+
   },
   computed: {
     pageTitle() {
