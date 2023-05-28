@@ -82,13 +82,10 @@ function getRequest(idCiaEmpleado){
     })
 }
 
-function createSolicitud(solicitud,id){
+function createSolicitud(solicitud){
     return AXIOS({
         method:'post',
         url:'/api/permiso/solicitudes',
-        params:{
-            idCiaEmpleado:id
-        },
         data:JSON.stringify(solicitud),
         headers: {
             'Content-Type': 'application/json',

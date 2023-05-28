@@ -25,7 +25,7 @@
         <v-autocomplete
           ref="buscador"
           :disabled="disableSelector"
-          v-model="newRequest.permissionType"
+          v-model="newRequest.nombre"
           outlined
           class="v-selector-class"
           :items="permissions.map((e)=>e.nombre)"
@@ -47,33 +47,33 @@
     >
       <v-row class="mt-5 mb-5 ml-0">
         <div>
-          <h2>{{ this.newRequest.permissionType }}</h2>
+          <h2>{{ this.newRequest.nombre }}</h2>
         </div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
         <div>
 
-          <strong>{{this.$t("lDescription")}}: </strong> {{this.formPermission.descripcion}}
+          <strong>{{this.$t("lDescription")}}: </strong> {{this.newRequest.descripcion}}
         </div>
 
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
          <div>
-        <strong>{{ this.$t("lDaysNumber")}} :  </strong>{{this.formPermission.dias}}
+        <strong>{{ this.$t("lDaysNumber")}} :  </strong>{{this.newRequest.dias}}
           </div> 
       </v-row>
-      <v-row v-if="this.formPermission.condicionEspecial" class="mt-5 mb-5 ml-0">
+      <v-row v-if="this.newRequest.condicionEspecial" class="mt-5 mb-5 ml-0">
         <div>
-          <strong>{{this.$t("lPermissionCondition")}} :</strong> {{this.formPermission.descCondicionEspecial}}
+          <strong>{{this.$t("lPermissionCondition")}} :</strong> {{this.newRequest.descCondicionEspecial}}
         </div>
         
       </v-row>
-      <v-row v-if="this.formPermission.condicionEspecial" class="mt-5 mb-5 ml-0">
+      <v-row v-if="this.newRequest.condicionEspecial" class="mt-5 mb-5 ml-0">
       <div>
-          <strong>{{this.$t("lDaysExtra")}} :</strong> {{this.formPermission.diasExtra}}
+          <strong>{{this.$t("lDaysExtra")}} :</strong> {{this.newRequest.diasExtra}}
         </div>
       </v-row>
-      <v-row v-if="!this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
+      <v-row v-if="!this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
         <v-col cols="12" sm="6">
           <v-menu
             ref="dialogFecha"
@@ -99,7 +99,7 @@
               ></v-text-field>
             </template>
             <v-date-picker
-              :min="newRequest.fechaInicio!=''||newRequest.fechaInicio==null?(newRequest.fechaInicio):(now)"
+              :min="newRequest.fechaInicio!=''||newRequest.fechaInicio==null?(newRequest.fechaInicio):(this.now)"
               :max="newRequest.fechaFin"
               locale="es-ES" first-day-of-week="1"
               show-current
@@ -147,7 +147,7 @@
           </v-menu>
         </v-col>
       </v-row>
-      <v-row v-if="this.formPermission.casoPorHoras" class="mt-5 mb-5 ml-0">
+      <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
           <v-col cols="12" sm="6">
          
             
@@ -293,7 +293,6 @@ export default {
       newRequest:{},
       requests:[],
 
-      formPermission:{},
       permissions:[],
        fechaSumanda:null, 
       rules: {
@@ -345,12 +344,16 @@ export default {
   },
   methods: {
     sendRequest(){
-      console.log(this.newRequest)
-      this.newRequest.idTipoPermiso=this.permissions.filter((e)=>e.nombre==this.newRequest.permissionType)[0].idTipoPermiso;
-      console.log(this.newRequest)
+      this.solicitud={}
+      this.solicitud.idTipoPermiso=this.permissions.filter((e)=>e.nombre==this.newRequest.nombre)[0].idTipoPermiso;
+      this.solicitud.fechaInicio=this.newRequest.fechaInicio;
+      this.solicitud.fechaFin=this.newRequest.fechaFin;
+      this.solicitud.idCiaEmpleado=this.user.idCiaEmpleado;
+      this.solicitud.fechaSolicitud=this.now;
+      console.log(this.solicitud)
       this.message = this.$t("lSaving");
       this.activeSpinner();
-        permisosService.createSolicitud(this.newRequest,this.user.idCiaEmpleado)
+        permisosService.createSolicitud(this.solicitud)
         .then(()=>{
           this.getPermissionsTypes();
           this.gestionAvisos(
@@ -385,7 +388,7 @@ export default {
    sumarDias(fechaInicio){
     this.sumado=''
     const fecha=new Date(fechaInicio);
-   fecha.setDate(fecha.getDate()+this.formPermission.dias+this.formPermission.diasExtra-1);
+   fecha.setDate(fecha.getDate()+this.newRequest.dias+this.newRequest.diasExtra-1);
    console.log(fecha)
     this.month = '' + (fecha.getMonth() + 1);
     this.days=''+fecha.getDate();
@@ -479,11 +482,12 @@ export default {
     },
     setShowForm() {  
       
-      console.log(this.newRequest)
-      if (this.newRequest.permissionType === null || this.newRequest.permissionType === "") {
+
+      if (this.newRequest.nombre === null || this.newRequest.nombre === "") {
         this.gestionAvisos('warning', this.$t('tNoPermissionSelected'), this.$t('lNoPermissionSelected'), false, false)
       } else {
-        this.formPermission=Object.assign({}, this.permissions.filter((e)=>e.nombre==this.newRequest.permissionType))[0];
+        this.newRequest=Object.assign({}, this.permissions.filter((e)=>e.nombre==this.newRequest.nombre))[0];
+        console.log(this.newRequest);
         this.disableSelector=true;
         this.showForm = true;
       }
