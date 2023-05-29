@@ -270,13 +270,21 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
             if (empleadosRepository.existsByIdCiaEmpleado(idCiaEmpleado) && empleadosRepository.existsByIdCiaEmpleado(idCiaManager)) {
+
+                //Enviar correo a Empleado y Mánager
+                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                EmEmpleados empleado=empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
+                //Enviar correo a Empleado y Mánager
+                emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
                 log.info(Constants.EMPLEADOS_INFO);
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
