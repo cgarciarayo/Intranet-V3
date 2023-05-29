@@ -124,7 +124,8 @@
               </v-list-item>
               <v-list-item @click="deleteItem(item)">
                 <v-list-item-content>
-                  <v-list-item-title>{{ $t("ttDelete") }}</v-list-item-title>
+                  <v-list-item-title v-if="!item.enUso">{{ $t("ttDelete") }}</v-list-item-title>
+                  <v-list-item-title v-if="item.enUso">{{$t("ttDeactivate")}}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -471,6 +472,7 @@ export default {
         }
       });
     },
+  
     activeSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -734,3 +736,4 @@ export default {
   },
 };
 </script>
+
