@@ -218,7 +218,7 @@
                      
                      }"
               >
-                <div class="pa-0 shaded-backgroung">
+                <div :class="isDark? 'pa-0 shaded-background-dark':'pa-0 shaded-backgroung-light'">
                   <v-subheader >{{ $t('hDays.Saturday') }}</v-subheader>
                   <v-text-field
                       placeholder="0"
@@ -241,7 +241,7 @@
               <td :class="{ 'td-dark td-width text-center': isDark,
              'td-light td-width text-center': !isDark ,
              'iaRechazada': item.idEstado===4}">
-                <div class="pa-0 shaded-backgroung">
+                <div :class="isDark? 'pa-0 shaded-background-dark':'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                   <v-text-field
                       placeholder="0"
@@ -1115,7 +1115,10 @@ export default {
   color: #dd5555 !important;
 }
 
-.shaded-backgroung{
+.shaded-backgroung-light{
   background-color: rgb(240, 240, 240);
+}
+.shaded-background-dark{
+  background-color: #f4f6fa25;
 }
 </style>
