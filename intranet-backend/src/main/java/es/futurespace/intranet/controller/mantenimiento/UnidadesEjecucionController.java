@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -87,6 +88,19 @@ public class UnidadesEjecucionController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         return new ResponseEntity<>(unidadesEjecucionService.getUnidadesEjecicion(activos, pageable, userTextFilter), HttpStatus.OK);
+    }
+
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_EMPLEADOS_LISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtUnidadesEjecucion>> getAllUnidadesEjecucion(String vistaOrigen)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET, vistaOrigen);
+
+        List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getAllUnidadesEjecucion(vistaOrigen);
+        return new ResponseEntity<>(unidadesEjecucion, HttpStatus.OK);
     }
 
 

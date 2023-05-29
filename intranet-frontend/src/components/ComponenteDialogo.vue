@@ -397,6 +397,23 @@
               </v-text-field>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="editedItem.idCiaEmpleado"
+                :rules="[
+                  rules.validations.required,
+                  rules.validations.noNegativeValue,
+                ]"
+                :label="$t('lCode')"
+                type="number"
+                append-icon="mdi-numeric"
+                :disabled="!idCiaEditable"
+                min="0"
+              >
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-select
                 outlined
                 class="v-selector-class"
@@ -411,6 +428,20 @@
                 @change="cambioOficina()"
               >
               </v-select>
+            </v-col>
+            <v-col cols="12" sm="6" md="3">
+              <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idUnidadEjecucion"
+                  :items="unidadesEjecucion"
+                  :item-text="(item) => item.nombre"
+                  item-value="idUnidadEjecucion"
+                  :label="$t('lEU')"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.validations.required]"
+              >
+              </v-autocomplete>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-select
@@ -451,23 +482,6 @@
                 min="0"
                 max="40"
                 oninput="if(Number(this.value) > Number(this.max)) this.value = this.max;"
-              >
-              </v-text-field>
-            </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6" md="2">
-              <v-text-field
-                outlined
-                class="text-field-class"
-                v-model="editedItem.idCiaEmpleado"
-                :rules="[
-                  rules.validations.required,
-                  rules.validations.noNegativeValue,
-                ]"
-                :label="$t('lCode')"
-                type="number"
-                append-icon="mdi-numeric"
-                :disabled="!idCiaEditable"
-                min="0"
               >
               </v-text-field>
             </v-col>
@@ -627,7 +641,7 @@
               <h3>{{ $t("tVacations") }}</h3>
             </v-col>
 
-            <v-col v-if="flagEmpleado" cols="12" sm="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -638,12 +652,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col
-              v-if="flagEmpleado"
-              cols="12"
-              sm="6"
-              class="d-flex align-center"
-            >
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="8" class="d-flex align-center">
               <v-checkbox
                 class="text-field-class mt-n3"
                 v-show="editedItem.diasVacacionesPasado > 0"
@@ -652,7 +661,7 @@
               >
               </v-checkbox>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -664,7 +673,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -675,33 +684,35 @@
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6">
-              <v-autocomplete
-                outlined
-                class="text-field-class"
-                v-model="editedItem.idCiaManager"
-                :items="managers"
-                :item-text="
-                  (item) =>
-                    item.idCiaEmpleado +
-                    ' - ' +
-                    item.nombre +
-                    ' ' +
-                    item.primerApellido +
-                    ' ' +
-                    item.segundoApellido
-                "
-                :item-disabled="
-                  (item) => editedItem.idCiaEmpleado === item.idCiaEmpleado
-                "
-                item-value="idCiaEmpleado"
-                :label="$t('lManager')"
-                type="String"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :rules="[rules.validations.required]"
-              >
-              </v-autocomplete>
-            </v-col>
+            <div style="width: 100%;">
+              <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
+                <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idCiaManager"
+                  :items="managers"
+                  :item-text="
+                    (item) =>
+                      item.idCiaEmpleado +
+                      ' - ' +
+                      item.nombre +
+                      ' ' +
+                      item.primerApellido +
+                      ' ' +
+                      item.segundoApellido
+                  "
+                  :item-disabled="
+                    (item) => editedItem.idCiaEmpleado === item.idCiaEmpleado
+                  "
+                  item-value="idCiaEmpleado"
+                  :label="$t('lManager')"
+                  type="String"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.validations.required]"
+                >
+                </v-autocomplete>
+              </v-col>
+            </div>
             <v-col v-if="flagProbabilidad" cols="12" md="12">
               <v-text-field
                 outlined
@@ -1002,6 +1013,7 @@ export default {
     guardar: { type: Function },
     managers: { type: Array },
     oficinas: { type: Array },
+    unidadesEjecucion: { type: Array},
     paises: { type: Array },
     puestos: { type: Array },
     productManagers: { type: Array },
@@ -1306,4 +1318,4 @@ export default {
     this.getTitulosVacaciones();
   },
 };
-</script>
+</script> 
