@@ -237,7 +237,7 @@ export default {
           })
     },
     getUEs () {
-      unidadEjecucionService.getAllUnits()
+      unidadEjecucionService.getAllUnidadesEjecucion()
           .then((response) => {
             this.units = response.data
           })
