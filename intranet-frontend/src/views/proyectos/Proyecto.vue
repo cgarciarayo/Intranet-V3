@@ -1235,7 +1235,7 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
               this.validName || this.$t("lNoSpecialCharacters")
           )
@@ -2584,11 +2584,9 @@ export default {
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData2CreateAProject'), false, false)
-              }
-              else {
-                this.gestionAvisos('warning', this.$t('tCircularDependence'),
-                    this.$t('tCircularDependenceES'), false, false)
-              }
+              
+          }
+       
             })
             .finally(() => {
               this.desactivarSpinner()

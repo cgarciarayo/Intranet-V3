@@ -27,9 +27,7 @@ public class MailTemplateLoader {
         String transformedSubject = mailTagBuilder.replaceTags(preSubject);
         log.debug("[{}] transformedSubject = [{}]", trId, transformedSubject);
         String preBody = loadHtmlBody(trId, mailTagBuilder.getHTML_FILE_ENUM());
-        log.debug("[{}] preBody = [{}]", trId, preBody);
         String transformedBody = mailTagBuilder.replaceTags(preBody);
-        log.debug("[{}] transformedBody = [{}]", trId, transformedBody);
         return new MailBean(transformedBody, transformedSubject);
     }
 
@@ -42,7 +40,6 @@ public class MailTemplateLoader {
                 new InputStreamReader(inputStream, StandardCharsets.UTF_8))
                 .lines()
                 .collect(Collectors.joining("\n"));
-        log.debug("[{}] body found:\n{}", trId, body);
         return body;
     }
 

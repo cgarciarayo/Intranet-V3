@@ -240,16 +240,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         userUidCia);
-                /* Save projects of employee */
-                for (PrProyectos proyecto : proyectsEmployeeList) {
-                    vcSolicitudesVacaciones.setIdEstadoVacaciones(this.compruebaSiEsResponsableTecnico(proyecto));
-                    saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),proyectsEmployeeList);
-                }
 
+                /* Save projects of employee */
+                saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
+                        vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
-                    /* Save requested days */
                     periodosVacacionesRepository.saveAndFlush(vacationPeriod);
                 }
 
@@ -258,6 +255,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 SolicitudesVacacionesDTO solVacDto = new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
                 vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia);
             }
+
             return generatedRequest;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -391,18 +389,23 @@ public class VacacionesServiceImpl implements VacacionesService {
      * Estos registros facilitan la búsqueda del PL actual en el proyecto para validar la solicitud de vacaciones
      *
      * @param idSolicitud      el id de la solicitud a la que se quieren asociar los proyectos
+     * @param idEstado         el id del estado de la solicitud
      * @param projectsEmployee lista de proyectos asociados al empleado que ha solicitado las vacaciones
      */
-    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee) throws IntranetException {
+    private void saveSolicitudProyectos(Integer idSolicitud, Integer idEstado, List<PrProyectos> projectsEmployee)
+            throws IntranetException {
+
         Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
-        VcSolicitudesVacacionesProyecto solicitudVacacionesProyecto = null;
+        VcSolicitudesVacacionesProyecto solicitudVacacionesProyecto;
         for (PrProyectos proyecto : projectsEmployee) {
-            solicitudVacacionesProyecto = new VcSolicitudesVacacionesProyecto();
-            solicitudVacacionesProyecto.setIdSolicitudVacaciones(idSolicitud);
-            solicitudVacacionesProyecto.setIdProyecto(proyecto.getIdProyecto());
-            solicitudVacacionesProyecto.setIdCiaUsuarioAlta(userIdCia);
-            solicitudVacacionesProyecto.setIdEstadoVacaciones(this.compruebaSiEsResponsableTecnico(proyecto));
-            solicitudesVacacionesProyectoRepository.save(solicitudVacacionesProyecto);
+            if(!proyecto.getIdCiaRT().equals(userIdCia)) {
+                solicitudVacacionesProyecto = new VcSolicitudesVacacionesProyecto();
+                solicitudVacacionesProyecto.setIdSolicitudVacaciones(idSolicitud);
+                solicitudVacacionesProyecto.setIdProyecto(proyecto.getIdProyecto());
+                solicitudVacacionesProyecto.setIdCiaUsuarioAlta(userIdCia);
+                solicitudVacacionesProyecto.setIdEstadoVacaciones(idEstado);
+                solicitudesVacacionesProyectoRepository.save(solicitudVacacionesProyecto);
+            }
         }
     }
 
@@ -413,11 +416,11 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return
      * @throws IntranetException
      */
-    private Integer compruebaSiEsResponsableTecnico(PrProyectos proyecto) throws IntranetException {
+    private Integer obtenerEstadoSiRT(PrProyectos proyecto) throws IntranetException {
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         if(Objects.equals(proyecto.getResponsableTecnico().getIdCiaEmpleado(), idCiaEmpleado)){
             return PENDIENTE_MANAGER.getIdEstadoVacaciones();
-        }else{
+        } else {
             return PENDIENTE_PL.getIdEstadoVacaciones();
         }
     }
@@ -511,8 +514,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
 
                 solicitudVacaciones.setIdEstadoVacaciones(
-                        calculateVacationPeriodState(periodosVacaciones.getFechaFin(), periodosVacaciones.getIdCiaEmpleado(),
-                                !proyectosEmpleadoList.isEmpty()));
+                        calcularEstadoVacaciones(periodosVacaciones.getFechaFin(),
+                                periodosVacaciones.getIdCiaEmpleado(),
+                                proyectosEmpleadoList));
 
                 solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
                 solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
@@ -895,8 +899,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                     periodosVacacionesDTO.setFechaInicioPeriodo(validacionesVacacionesDTO.getPeriodosVacaciones().get(0).getFechaInicio());
                     periodosVacacionesDTO.setFechaFinPeriodo(validacionesVacacionesDTO.getPeriodosVacaciones().get(0).getFechaFin());
                     periodosVacacionesDTOList.add(periodosVacacionesDTO);
-                }else{
-                    validacionesVacacionesDTO.getPeriodosVacaciones().forEach((periodo) -> {
+                } else {
+                    validacionesVacacionesDTO.getPeriodosVacaciones().forEach(periodo -> {
                         PeriodosVacacionesDTO periodosVacacionesDTOAux = new PeriodosVacacionesDTO();
                         periodosVacacionesDTOAux.setPeriodos(periodosVacacionesDTO.getPeriodos());
                         periodosVacacionesDTOAux.setEstadosVacaciones(periodosVacacionesDTO.getEstadosVacaciones());
@@ -911,10 +915,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                         periodosVacacionesDTOList.add(periodosVacacionesDTOAux);
                     });
                 }
-
-
-
             }
+
             log.info(LogConstants.LOG_MANAGER_SOLICITUDES_OBTENIDAS, userLoggedIn);
 
             return periodosVacacionesDTOList;
@@ -1554,19 +1556,28 @@ public class VacacionesServiceImpl implements VacacionesService {
      *
      * @param fechaFinSolicitud   fecha fin de la solicitud
      * @param idCiaEmpleado       IdCia del empleado para el que se solicitan las vacaciones
-     * @param isEmployeeInProject Flag que indica si el empleado esta en algun proyecto
+     * @param proyectos           lista de proyectos que pertenece el empleado
      * @return EstadoVacacionesEnum correspondiente a la solicitud a guardar
      */
-    private Integer calculateVacationPeriodState(@NonNull Date fechaFinSolicitud, Integer idCiaEmpleado, boolean isEmployeeInProject) throws IntranetException {
+    private Integer calcularEstadoVacaciones(@NonNull Date fechaFinSolicitud, Integer idCiaEmpleado,
+                                             List<PrProyectos> proyectos) throws IntranetException {
         LocalDate today = LocalDate.now();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
         if (userUidCia.equals(idCiaEmpleado)) {
             if (fechaFinSolicitud.toLocalDate().isBefore(today)) {
                 return DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones();
-            } else if (!isEmployeeInProject) {
+            } else if (proyectos.isEmpty()) {
                 return PENDIENTE_MANAGER.getIdEstadoVacaciones();
             } else {
-                return PENDIENTE_PL.getIdEstadoVacaciones();
+                Integer estado = null;
+                for(PrProyectos proyecto : proyectos) {
+                    estado = obtenerEstadoSiRT(proyecto);
+                    if(PENDIENTE_PL.getIdEstadoVacaciones().equals(estado)) {
+                        return estado;
+                    }
+                }
+                return estado;
             }
         }
 
@@ -1575,7 +1586,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         } else {
             return VALIDADA.getIdEstadoVacaciones();
         }
-
     }
 
     /**
@@ -1770,7 +1780,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                 case MAIL_OPTION_SAVE:
                     proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
                     mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos);
-
                     break;
                 case MAIL_OPTION_CANCEL:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());

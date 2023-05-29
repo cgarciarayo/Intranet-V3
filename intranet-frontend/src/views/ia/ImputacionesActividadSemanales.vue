@@ -422,7 +422,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -768,6 +768,7 @@ export default {
       this.currentWeek = false
     },
     goCurrentWeek() {
+      
       this.fechaInicio = this.fechas[0]
       this.fechaFin = this.fechas[6]
       this.fechasActual = this.fechas
@@ -785,14 +786,18 @@ export default {
       }
       this.message = this.$t('lOnlyLoading')
       this.activaSpinner()
+      
       imputacionesActividadService
           .getIAPorSemana(this.fechaInicio, this.fechaFin, this.user.idCiaEmpleado)
-          .then((resultIA) => {
+          .then((resultIA) => {      
             this.desactivaSpinner()
+            console.log(resultIA.data)
             if (resultIA.data.length === 0) {
+              
               this.rows.push(
                   this.addDefaultDayTime({...this.proyecto0}, true, true, false)
               );
+         
               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             } else {
 
@@ -820,24 +825,20 @@ export default {
                 proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".", ",");
                 proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",");
                 proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",");
-
                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-
                 this.rows.push({...proyecto});
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})));
 
               });
             }
-
             this.deleteEnabled = this.rows.length >= 2;
-
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
             this.estadoIA = resultIA.data.estadoImputacion.nombre
-
             if (!actual) this.proveIsValidated()
           })
           .catch(() => {
+            this.rows = []
             this.rows.push(
                 this.addDefaultDayTime({...this.proyecto0}, true, true, false)
             );
