@@ -502,12 +502,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
-            empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), acTarjetas.getTarjeta(), acTarjetas.getAccesoCPD(),
+            empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), null, acTarjetas.getAccesoCPD(),
                     acTarjetas.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
+                    empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), acTarjetas.getIdCiaUsuarioModi());
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
+
             log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
                     RequestMethod.POST);
@@ -555,7 +556,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), null, deleteTarjeta.getAccesoCPD(),
                     deleteTarjeta.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
+                    empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
 
@@ -1062,7 +1063,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
                         empleado.getFechaBajaCia(), empleado.getNombre(),
                         empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                        empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(),
+                        empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(),
                         empleado.isExcluidoNotificaciones(), empleado.getIdCiaManager(),
                         empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                         empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(),
