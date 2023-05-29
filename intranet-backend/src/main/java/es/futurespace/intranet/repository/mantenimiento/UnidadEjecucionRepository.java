@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

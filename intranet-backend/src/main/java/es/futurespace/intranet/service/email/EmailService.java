@@ -567,6 +567,15 @@ public class EmailService {
         enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
+    public void avisoManager(String trId,EmEmpleados emp,EmEmpleados man)throws MessagingException{
+
+        List<String>to=Collections.singletonList(emp.getEmail());
+        List<String>toManager=Collections.singletonList(man.getEmail());
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId,to,toManager);
+        enviarCorreo(to,toManager,null,trId,new TagEmpleadoAsignacionManager(man.getNombre()+" "+man.getPrimerApellido()+" "+man.getSegundoApellido(),emp.getNombre()+ " "+emp.getPrimerApellido()+" "+emp.getSegundoApellido()));
+
+    }
+
     /**
      * Envia correos correspondientes a la solicitud de sobreesfuerzo
      *

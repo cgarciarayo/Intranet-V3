@@ -314,6 +314,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 String primerApellido = empleado.getPrimerApellido();
                 String segundoApellido = empleado.getSegundoApellido();
                 String email = empleado.getEmail();
+                Integer idUnidadEjecucion = empleado.getIdUnidadEjecucion();
                 Integer idPuesto = empleado.getIdPuesto();
                 Integer idOficina = empleado.getIdOficina();
                 boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
@@ -355,7 +356,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
-                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
 
                 if (empleado.getTarjeta() != null) {
 

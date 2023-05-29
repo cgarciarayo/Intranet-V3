@@ -1,6 +1,7 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const unidadesEjecucionService = {
+  getAllUnidadesEjecucion,
   getAllUnits,
   getEU,
   getUnidadesEjecicion,
@@ -11,6 +12,20 @@ export const unidadesEjecucionService = {
   getListEUByEmployee,
   getListEUFromProjectsByCurrentUser,
   activateUnidadEjecucion
+}
+
+
+
+function  getAllUnidadesEjecucion (originView) {
+  return AXIOS({
+      method: 'get',
+      url: '/api/lista/unidadesEjecucionEmpleados',
+      params: {vistaOrigen: originView},
+      headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 
 //
