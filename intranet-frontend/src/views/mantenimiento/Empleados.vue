@@ -55,7 +55,7 @@ import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import {solicitudCambioCuentaBancariaService} from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import {puestosService} from '@/services/mantenimiento/puestos.service'
 import {oficinasService} from '@/services/oficinas/oficinas.service'
-import {unidadEjecucionService} from '@/services/mantenimiento/unidadEjecucion.service'
+import {unidadesEjecucionService} from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
@@ -237,7 +237,7 @@ export default {
           })
     },
     getUEs () {
-      unidadEjecucionService.getAllUnidadesEjecucion()
+      unidadesEjecucionService.getAllUnidadesEjecucion(originView)
           .then((response) => {
             this.units = response.data
           })
