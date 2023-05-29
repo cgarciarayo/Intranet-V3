@@ -33,6 +33,7 @@
                         :managers="managers"
                         :oficinas="offices"
                         :puestos="positions"
+                        :unidadesEjecucion="units"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
 
@@ -54,6 +55,7 @@ import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import {solicitudCambioCuentaBancariaService} from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import {puestosService} from '@/services/mantenimiento/puestos.service'
 import {oficinasService} from '@/services/oficinas/oficinas.service'
+import {unidadEjecucionService} from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
@@ -133,6 +135,7 @@ export default {
       managers: [],
       offices: [],
       positions: [],
+      units: [],
       userTextFilter: '',
       diasAPagarAlEmpleadoDadoDeBaja: null,
       diasVacacionesCalculadas: null
@@ -231,6 +234,12 @@ export default {
       oficinasService.getAllOffices(originView)
           .then((response) => {
             this.offices = response.data
+          })
+    },
+    getUEs () {
+      unidadEjecucionService.getAllUnits()
+          .then((response) => {
+            this.units = response.data
           })
     },
     splitAccountParts (accountBank) {
@@ -400,6 +409,7 @@ export default {
     this.getManagers()
     this.getPositions()
     this.getOffices()
+    this.getUEs()
     this.getUserLoggedRoles()
   }
 }

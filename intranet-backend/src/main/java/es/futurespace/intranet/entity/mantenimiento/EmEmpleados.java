@@ -40,6 +40,9 @@ public class EmEmpleados implements Serializable {
     @Column(name = "email")
     private String email;
 
+    @Column(name = "idUnidadEjecucion", nullable = false)
+    private Integer idUnidadEjecucion;
+
     @Column(name = "idPuesto")
     private Integer idPuesto;
 

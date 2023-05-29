@@ -412,6 +412,20 @@
               >
               </v-select>
             </v-col>
+            <v-col cols="12" sm="6" md="3">
+              <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idUnidadEjecucion"
+                  :items="unidadesEjecucion"
+                  :item-text="(item) => item.nombre"
+                  item-value="idUnidadEjecucion"
+                  :label="$t('lEU')"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.validations.required]"
+              >
+              </v-autocomplete>
+            </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-select
                 outlined
@@ -1002,6 +1016,7 @@ export default {
     guardar: { type: Function },
     managers: { type: Array },
     oficinas: { type: Array },
+    unidadesEjecucion: { type: Array},
     paises: { type: Array },
     puestos: { type: Array },
     productManagers: { type: Array },
