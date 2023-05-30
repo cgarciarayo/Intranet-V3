@@ -193,7 +193,7 @@ export default {
             }
           });
     },
-    close() {
+ close() {
       if (this.dialogSave) {
         this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
       } else {

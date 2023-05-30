@@ -429,7 +429,7 @@
               >
               </v-select>
             </v-col>
-            <v-col cols="12" sm="6" md="3">
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-autocomplete
                   outlined
                   class="text-field-class"
