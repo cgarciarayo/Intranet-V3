@@ -830,7 +830,7 @@ export default {
               });
             }
 
-            //añadido para el error de volver a la IA de la semana actual 
+            //añadido para el error de volver a la IA de la semana actual
             if (this.rows.length == 0){
               this.rows.push(
                 this.addDefaultDayTime({...this.proyecto0}, true, true, false)
