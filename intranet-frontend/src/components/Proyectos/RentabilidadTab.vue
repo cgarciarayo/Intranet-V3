@@ -572,10 +572,8 @@ costeHora(idx) {
                   this.gestionAvisos("warning", this.$t("tWarning"), error.toString().substring(7), false, false)
                 }
                 else{
-                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]) + ". Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.", false, false);
                 }
-
-                //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
 
               })
               .finally(() => {
