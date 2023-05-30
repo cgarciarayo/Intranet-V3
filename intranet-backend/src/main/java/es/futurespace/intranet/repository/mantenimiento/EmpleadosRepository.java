@@ -290,7 +290,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Modifying
     @Query(value = "UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales," +
             " e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre," +
-            " e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.email = :email," +
+            " e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.idUnidadEjecucion = :idUnidadEjecucion, e.email = :email," +
             " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
             " e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado," +
             " e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente," +
@@ -306,6 +306,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                         @Param("nombre") String nombre,
                         @Param("primerApellido") String primerApellido,
                         @Param("segundoApellido") String segundoApellido,
+                        @Param("idUnidadEjecucion") Integer idUnidadEjecucion,
                         @Param("email") String email,
                         @Param("idPuesto") Integer idPuesto,
                         @Param("idOficina") Integer idOficina,
