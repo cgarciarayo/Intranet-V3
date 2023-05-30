@@ -567,10 +567,10 @@ export default {
                 if(typeof error.response == "undefined"){
                   this.gestionAvisos("warning", this.$t("tWarning"), error.toString().substring(7), false, false)
                 }
+            
                 else{
-                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]) + this.$t("tErrorRentabiliad"), false, false);
                 }
-
                 //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
 
               })
