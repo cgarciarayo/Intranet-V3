@@ -294,7 +294,7 @@ export default {
               let isEditable = cell.editable
               if (cell.descripcion === 'Grado de avance'){
                 isEditable = this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true
-              } 
+              }
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
               cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
@@ -302,7 +302,7 @@ export default {
               isEditable: isEditable,
               idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
               }
-              
+
             }
           }
         }
@@ -459,11 +459,8 @@ export default {
     },
 
     updateTotals() {
-      console.log("updateTotals")
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
-          console.log("itemsEjecu+cion")
-          console.log(item)
           let totalSum = 0
           let nMonths = 0
           //Porcentajes de rentabilidad
@@ -532,7 +529,7 @@ export default {
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
 
-                // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta 
+                // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
                 if(response.data == ""){
                   return Promise.reject(new Error("El proyecto no tiene valor de oferta"));
                 }
@@ -560,10 +557,10 @@ export default {
                   this.progressValue = 100;
 
                 }
-                
+
                 this.desactivarSpinner()
                 this.updateTotals()
-                
+
               })
               .catch((error) => {
                 this.desactivarSpinner()
