@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
@@ -57,7 +58,7 @@ public interface PermisosService {
      * @return
      * @throws IntranetException
      */
-    List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException;
+    List<SolicitudPermisosDTO>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException;
 
     /**
      * Método para crear una solicitud
@@ -65,6 +66,9 @@ public interface PermisosService {
      * @return
      * @throws IntranetException
      */
-    PmSolicitudPermiso createSolicitud(PmSolicitudPermiso solicitud) throws IntranetException;
+    PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException;
+
+    List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin()throws IntranetException;
+    List<SolicitudPermisosDTO> getAllSolicitudesPermisosByManager()throws IntranetException;
 
 }

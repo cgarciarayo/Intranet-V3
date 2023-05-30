@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.permisos;
 
+import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
@@ -11,6 +12,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -126,10 +128,10 @@ public class PermisosController {
      * @throws IntranetException
      */
     @GetMapping(value= ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PmSolicitudPermiso>> getSolicitudesPermisos(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException{
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesPermisos(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        List<PmSolicitudPermiso> solicitudes=permisosService.getSolicitudesPermisos(idCiaEmpleado);
+        List<SolicitudPermisosDTO> solicitudes=permisosService.getSolicitudesPermisos(idCiaEmpleado);
         return ResponseEntity.ok(solicitudes);
 
     }
@@ -142,16 +144,28 @@ public class PermisosController {
      * @throws IntranetException
      */
     @PostMapping(value= ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestBody PmSolicitudPermiso solicitud) throws IntranetException {
+    public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        PmSolicitudPermiso permisoAcrear=new PmSolicitudPermiso();
-        permisoAcrear.setFechaFin(solicitud.getFechaFin());
-        permisoAcrear.setFechaInicio(solicitud.getFechaInicio());
-        permisoAcrear.setIdSolicitudPermiso(solicitud.getIdSolicitudPermiso());
-
         PmSolicitudPermiso solicitudPermiso=permisosService.createSolicitud(solicitud);
         return ResponseEntity.ok(solicitudPermiso);
 
+    }
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOSMANAGER_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesManager(@PathVariable String originView) throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+        List<SolicitudPermisosDTO> solicitudPermisosValidacion=null;
+        switch (originView){
+            case Constants.ADMINISTRACION:
+                solicitudPermisosValidacion= permisosService.getAllSolicitudesPermisosByAdmin();
+                break;
+            case Constants.MANAGER:
+                solicitudPermisosValidacion= permisosService.getAllSolicitudesPermisosByManager();
+                break;
+        }
+
+        return ResponseEntity.ok(solicitudPermisosValidacion);
     }
 }

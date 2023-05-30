@@ -636,6 +636,7 @@ const messages = {
     tHolidaysValidationPendingRRHH: 'Pendientes de validar por RRHH',
     tHolidaysPendingValidation: 'Pendientes de validar',
     tPermissionsValidationRRHH: 'Validación de Permisos RRHH',
+    tPermissionsValidationManager:'Validación de permisos Manager',
     tPermissionsManteinance:'Permisos',
     tImputationDate: 'Fecha de imputación',
     tImputationReject: 'Rechazo de Imputación',
@@ -1009,6 +1010,7 @@ const messages = {
             projectLeader: {
                 title: 'Project Leader',
                 IaValidation: 'Validación IA',
+                PermissionValidation:'Validación Permisos',
                 projects: "Proyectos",
                 holidaysValidator: "Validación Vacaciones",
                 consults: {

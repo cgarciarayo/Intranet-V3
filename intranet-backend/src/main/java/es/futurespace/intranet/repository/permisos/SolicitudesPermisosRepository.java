@@ -18,8 +18,15 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
      * @return
      */
     boolean existsByIdTipoPermiso(Integer id);
-    @Query(value = "SELECT s from PmSolicitudPermiso s WHERE s.idCiaEmpleado = :idCiaEmpleado")
+
+    /**
+     * Método que obtiene todas las solicitudes de un empleado ordenador por fecha de solicitud
+     * @param idCiaEmpleado
+     * @return
+     */
+    @Query(value = "SELECT s from PmSolicitudPermiso s WHERE s.idCiaEmpleado = :idCiaEmpleado ORDER BY s.fechaSolicitud DESC")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 
 }

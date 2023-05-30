@@ -47,7 +47,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_IDCIA_NOT_FOUND;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -127,30 +128,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
         return empleados;
-    }
-
-
-    /**
-     * Metodo que obtiene los empleados activas en un período de tiempo
-     *
-     * @param userLoggedIn String con el usuario logado
-     * @param fechaInicio  Date con la fecha de inicio que selecciona el usuario
-     * @param fechaFin     Date con la fecha de final que selecciona el usuario
-     * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado
-     */
-    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, String userLoggedIn) {
-        List<EmEmpleados> empleados;
-
-        try {
-            empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(fechaInicio, fechaFin);
-            log.debug(LOG_EJECUACION_SIZE, userLoggedIn, empleados.size());
-
-            return empleados;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
     }
 
     /**
@@ -290,13 +267,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
             if (empleadosRepository.existsByIdCiaEmpleado(idCiaEmpleado) && empleadosRepository.existsByIdCiaEmpleado(idCiaManager)) {
+
+                //Enviar correo a Empleado y Mánager
+                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                EmEmpleados empleado=empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
                 log.info(Constants.EMPLEADOS_INFO);
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -337,6 +320,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 String primerApellido = empleado.getPrimerApellido();
                 String segundoApellido = empleado.getSegundoApellido();
                 String email = empleado.getEmail();
+          //      Integer idUnidadEjecucion = empleado.getIdUnidadEjecucion();
                 Integer idPuesto = empleado.getIdPuesto();
                 Integer idOficina = empleado.getIdOficina();
                 boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
@@ -442,7 +426,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer diasVacacionesPresentes = empleado.getDiasVacacionesPresente();
         Integer diasSobreEsfuerzo = empleado.getDiasSobreesfuerzo();
 
-
         //Fecha de inicio para contabilizar el periodo, 1 de Enero si lleva trabajando desde antes de esta fecha
         LocalDate fechaInicioCalculo = empleado.getFechaAltaCia().toLocalDate().getYear() >= LocalDate.now().getYear() ?
                 empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
@@ -456,8 +439,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             fechaBaja = fechaBajaDate.toLocalDate();
         }
 
-
-
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
         if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
             if(empleado.getDiasVacacionesPasado() != null){
@@ -468,8 +449,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         diasConsumidos = diasVacacionesTotales - (diasVacacionesPresentes + diasSobreEsfuerzo +diasVacacionesPasado);
-
-
 
         // OTRAS FORMAS DE HACERLO
         // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
@@ -591,9 +570,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             for (Integer idCia : empleados) {
                 if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null) == null)
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
-            }
-            for (Integer idEmpleado : empleados) {
-                countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idEmpleado));
+
+                countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idCia));
             }
 
             return countEmployees;
@@ -625,11 +603,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             auxManagers = empleadosRepository.findAllManagers();
 
-            if (idCiaManagers == null) {
-                throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_LIST_NULL);
-            }
-            if (idCiaManagers.isEmpty()) {
-                auxManagers = empleadosRepository.findAllManagers();
+            if (idCiaManagers == null || idCiaManagers.isEmpty()) {
                 for (EmEmpleados e : auxManagers) {
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
@@ -727,11 +701,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
                 }
                 idMan = idsEmpleadosManager;
-                listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
             } else { //En el caso de no filtrar por ningún manager, se devuelven todos.
                 idMan = empleadosRepository.findAllIdCiaManagersActive();
-                listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idMan);
             }
+            listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idMan);
 
             Map<String, Object> mapa = new HashMap<>();
             mapa.put(Constants.MANAGER, idMan);
@@ -739,7 +712,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"empleadosPorManager.xlsx\"");
             return new ModelAndView(empleadosDeManagerExcelView, mapa);
-
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -794,7 +766,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
             empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
-
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
@@ -1201,9 +1172,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
-        Integer diasPresentes = empleado.getDiasVacacionesPresente();
-        Integer diasPasados = empleado.getDiasVacacionesPasado();
-        Integer diasSobreesfuerso = empleado.getDiasSobreesfuerzo();
         return calculoVacacionesPagarEmpleadoBaja(empleado);
     }
 

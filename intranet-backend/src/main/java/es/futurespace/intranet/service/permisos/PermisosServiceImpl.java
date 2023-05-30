@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
@@ -119,14 +120,67 @@ public class PermisosServiceImpl implements PermisosService {
 
     }
 
-    public List<PmSolicitudPermiso>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException{
+    public List<SolicitudPermisosDTO>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException{
+            List<SolicitudPermisosDTO> solicitudPermisosDTOS=new ArrayList<>();
+            List<PmSolicitudPermiso> solicitudPermisos=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
+            for (PmSolicitudPermiso solicitud:solicitudPermisos){
+                SolicitudPermisosDTO permiso;
+                Boolean justificado;
+                Boolean justicantePendiente;
+                if(solicitud.getJustificante()==null){//Si no hay justificante subido
+                    justificado=false;
 
-            return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
+                }else {
+                    justificado=true;
+                }
+                if(solicitud.getIdEstado()==5){//Compruebo si esta esta pendiente el justificante
+                    justicantePendiente=true;
+                }else {
+                    justicantePendiente=false;
+                }
+                permiso=new SolicitudPermisosDTO(solicitud,justificado,justicantePendiente);
+                solicitudPermisosDTOS.add(permiso);
+            }
+            return solicitudPermisosDTOS;
     }
 
 
-    public PmSolicitudPermiso createSolicitud(PmSolicitudPermiso solicitud) throws IntranetException{
+    public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException{
         //Mirar si hay que comprobar algo
-       return solicitudesPermisosRepository.save(solicitud);
+        PmSolicitudPermiso solicitudPermiso=new PmSolicitudPermiso();
+        solicitudPermiso.setIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+        solicitudPermiso.setIdTipoPermiso(solicitud.getIdTipoPermiso());
+        solicitudPermiso.setFechaSolicitud(solicitud.getFechaSolicitud());
+        solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
+        solicitudPermiso.setFechaFin(solicitud.getFechaFin());
+        //Le pongo a 1 que es "Pendiente Validación Mánager"
+        solicitudPermiso.setIdEstado(1);
+
+       return solicitudesPermisosRepository.save(solicitudPermiso);
+    }
+
+    public List<SolicitudPermisosDTO>getAllSolicitudesPermisosByManager()throws IntranetException{
+        //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
+        List<PmSolicitudPermiso> permisosList=solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(1);
+        List<SolicitudPermisosDTO> permisosAdmin=new ArrayList<>();
+        for(PmSolicitudPermiso permisos: permisosList){
+            SolicitudPermisosDTO solicitud;
+            solicitud=new SolicitudPermisosDTO(permisos);
+            permisosAdmin.add(solicitud);
+        }
+        return permisosAdmin;
+    }
+
+    public List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin() throws IntranetException{
+        //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
+        List<PmSolicitudPermiso> permisosList=solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(3);
+        List<SolicitudPermisosDTO> permisosAdmin=new ArrayList<>();
+        for(PmSolicitudPermiso permisos: permisosList){
+            SolicitudPermisosDTO solicitud;
+            solicitud=new SolicitudPermisosDTO(permisos);
+            permisosAdmin.add(solicitud);
+        }
+        return permisosAdmin;
+
     }
 }

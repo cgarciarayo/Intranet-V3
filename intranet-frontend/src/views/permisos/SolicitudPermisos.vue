@@ -15,6 +15,7 @@
     >
     </dialog-avisos>
     <!--Cabecera-->
+     <v-form ref="buscador">
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
         <div>
@@ -23,7 +24,7 @@
       </v-row>
       <v-row>
         <v-autocomplete
-          ref="buscador"
+         
           :disabled="disableSelector"
           v-model="newRequest.nombre"
           outlined
@@ -35,7 +36,6 @@
           @change="setShowForm"
         >
         </v-autocomplete>
-      
       </v-row>
  
       <!--FORMULARIOS-->
@@ -153,19 +153,26 @@
             
 
               <v-text-field
+              :label="$t('lStartDate')"
+              class="text-field-class"
+     
                outlined
-               class="text-field-class"
+               v-model="newRequest.fechaInicio"
                type="datetime-local"
               />
               
               
-            
-       
-            
-            
+        
           </v-col>
           <v-col  cols="12" sm="6">
-
+             <v-text-field
+                class="text-field-class"
+              
+                v-model="newRequest.fechaFin"
+               outlined
+               :label="$t('lEndDate')"
+               type="datetime-local"
+              />
 
           </v-col>
       </v-row>
@@ -173,8 +180,11 @@
           <v-btn class="mr-2" @click="sendRequest()" color="primary">{{ this.$t("bRequest") }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeFormulario">{{ $t("bCancel") }}</v-btn>
       </v-row>
+      
     </v-card>
+  
     </v-card>
+       </v-form>
     
     <!--HISTORIAL DE PERMISOS-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
@@ -197,11 +207,38 @@
           </v-btn>
         </div>
       </v-row>
-
+  
+      <div v-if="record">
+          <!--Cabecera de la tabla-->
+      <v-row class="d-flex flex-row justify-space-between mb-8">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0 hide_element1000px">{{
+            this.$t("lRowsPerPage")
+          }}</v-subheader>
+          <v-select
+            v-model="pageOptions.itemsPerPage"
+            :items="itemsPerPageList"
+            class="px-3 mx-3 mt-2 py-0 "
+            style="max-width: 90px"
+          ></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-md-flex"
+            >{{ permissions.length }} {{ $t("lElementsFounded") }}</v-subheader
+          >
+           <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+        </v-row>
+      </v-row>
       <v-data-table
         :items="requests"
-        v-if="record"
         :headers="headers"
+        :header-props="{ sortIcon: null }"
+        :options.sync="pageOptions"
+        :items-per-page="pageOptions.itemsPerPage"
+        @page-count="pageOptions.pageCount = $event"
+         :disable-sort="true"
+         :loading-text="$t('lLoading')"
         hide-default-footer
         fixed-header
         class="elevation-0 table mt-3 mb-3"
@@ -219,6 +256,7 @@
               <v-btn
                 icon
                 v-on="on"
+                :disabled="!requests.justificantePendiente"
               >
                 <v-icon>
                   mdi-file-plus
@@ -233,6 +271,7 @@
               <v-btn
                 icon
                 v-on="on"
+                :disabled="!requests.justificado"
               >
                 <v-icon>
                   mdi-file-download  
@@ -248,8 +287,32 @@
         <template v-slot:[`item.fechaFin`]="{item}">
           {{new Date(item.fechaFin).toLocaleDateString()}}
         </template>
+        <template  v-slot:[`item.fechaSolicitud`]="{item}">
+                  {{new Date(item.fechaSolicitud).toLocaleDateString()}}
+        </template>
       </v-data-table>
+      
+      </div>
     </v-card>
+    <v-card  v-if="record" color="background1" elevation="0" class="px-5">
+    <v-row class="mt-3 d-flex flex-row justify-space-between">
+      <v-col cols="auto">
+        <v-row>
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+        </v-row>
+      </v-col>
+      <v-col cols="auto" class="custom-pagination" >
+        <v-pagination   v-model="pageOptions.page" :length="pageOptions.pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+      </v-col>
+      <v-col cols="auto" md="auto" class="mr-0">
+        <v-row justify="end">
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+        </v-row>
+      </v-col>
+    </v-row>
+  </v-card>
     
   </div>
 </template>
@@ -292,6 +355,14 @@ export default {
       //Solicitudes
       newRequest:{},
       requests:[],
+      //Opciones de la data table
+      itemsPerPageList: [5, 10, 15, 20],
+      pageOptions: {
+        page: 1,
+        itemsPerPage: 5,
+        totalPages: 0,
+        pageCount: 0,
+      },
 
       permissions:[],
        fechaSumanda:null, 
@@ -307,7 +378,7 @@ export default {
         },
         {
           text: this.$t("lDateRequest"),
-          value: "dateRequest",
+          value: "fechaSolicitud",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
         },
@@ -356,6 +427,8 @@ export default {
         permisosService.createSolicitud(this.solicitud)
         .then(()=>{
           this.getPermissionsTypes();
+          this.getRequests();
+          this.closeFormulario();
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
@@ -377,13 +450,20 @@ export default {
           this.desactiveSpinner();
         });
     },
-    formatDate(){
-
+    getArrayNumPages(value) {
+      let range = (start, stop, step) =>
+        Array.from(
+          { length: (stop - start) / step + 1 },
+          (_, i) => start + i * step
+        );
+      return range(1, value, 1);
     },
     closeFormulario(){
     this.showForm=false;
     this.newRequest=Object.assign({},{});
     this.disableSelector=false;
+    this.$refs.buscador.resetValidation();
+    
     },
    sumarDias(fechaInicio){
     this.sumado=''

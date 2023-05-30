@@ -569,7 +569,8 @@ const messages = {
   tHolidaysValidationRRHH: 'Holidays Validation RRHH',
   tHolidaysValidationPendingRRHH: 'pending validation by HR',
   tHolidaysPendingValidation: 'Pending validation',
-  tPermissionsValidationRRHH:'Permissions Validation by HR',
+  tPermissionValidationRRHH:'Permissions Validation by RRHH',
+  tPermissionValidationManager:'Permissions Validation by Manager',
   tPermissionsManteinance:"Permissions",
   tGestionPermisos:'Permission management',
   tImputationDate: 'Imputation date',
@@ -910,9 +911,10 @@ const messages = {
       questions: 'FAQs',
       projectLeader: {
         title: 'Project Leader',
-        IaValidation: 'Validaction AI',
+        IaValidation: 'Validation AI',
+        PermissionValidation:'Validation Permissions',
         projects: "Projects",
-        holidaysValidator: "VValidation holidays",
+        holidaysValidator: "Validation holidays",
         consults: {
           title: "Consults",
           holidays: "Holidays",
