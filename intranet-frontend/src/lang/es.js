@@ -76,7 +76,7 @@ const messages = {
     lCountryCode: 'C.P.',
     lControlDigit: 'D.C.',
     lCostEffectivenessMinimumTarget: 'Rent. Mín. Objetivo',
-    lCostEffectivenessInitial: 'Rent. Inicial',
+    lCostEffectivenessInitial: 'Rent. Inicial (Oferta)',
     lCostEffectivenessActual: 'Rent. Actual-Final',
     lCountry: 'País',
     lCostpHour: 'Coste/Hora',
