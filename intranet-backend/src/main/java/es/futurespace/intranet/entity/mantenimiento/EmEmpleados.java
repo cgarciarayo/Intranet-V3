@@ -40,6 +40,9 @@ public class EmEmpleados implements Serializable {
     @Column(name = "email")
     private String email;
 
+    @Column(name = "idUnidadEjecucion", nullable = false)
+    private Integer idUnidadEjecucion;
+
     @Column(name = "idPuesto")
     private Integer idPuesto;
 
@@ -156,7 +159,10 @@ public class EmEmpleados implements Serializable {
         this.email = email;
     }
 
-    public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email, Integer idPuesto, BigDecimal horasSemanales, java.util.Date fechaAltaCia, java.util.Date fechaBajaCia, Integer diasVacacionesPasado, boolean vacacionesPasadoNoCaducan, Integer diasVacacionesPresente, Integer diasVacacionesFuturo, Integer idOficina, String tarjeta, boolean accesoCPD, boolean accesoAlmacen, boolean excluidoNotificaciones) {
+    public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email,
+                       Integer idPuesto, BigDecimal horasSemanales, java.util.Date fechaAltaCia, java.util.Date fechaBajaCia, Integer diasVacacionesPasado,
+                       boolean vacacionesPasadoNoCaducan, Integer diasVacacionesPresente, Integer diasVacacionesFuturo, Integer idOficina, String tarjeta,
+                       boolean accesoCPD, boolean accesoAlmacen, boolean excluidoNotificaciones) {
         this.idEmpleado = idEmpleado;
         this.idCiaEmpleado = idCiaEmpleado;
         this.idCiaManager = idCiaManager;

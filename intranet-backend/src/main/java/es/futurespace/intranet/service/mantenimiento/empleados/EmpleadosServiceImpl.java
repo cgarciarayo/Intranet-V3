@@ -15,7 +15,6 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
-import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
@@ -77,12 +76,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
-    private final EmailService emailService;
 
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository,EmailService emailService) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -95,7 +93,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.validadoresRepository = validadoresRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
-        this.emailService=emailService;
     }
 
     /**
@@ -317,6 +314,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 String primerApellido = empleado.getPrimerApellido();
                 String segundoApellido = empleado.getSegundoApellido();
                 String email = empleado.getEmail();
+                Integer idUnidadEjecucion = empleado.getIdUnidadEjecucion();
                 Integer idPuesto = empleado.getIdPuesto();
                 Integer idOficina = empleado.getIdOficina();
                 boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
@@ -358,12 +356,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
-                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
-                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
 
-                //Enviar correo a Empleado y Mánager
-                emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
                 if (empleado.getTarjeta() != null) {
 
                     if (empleado.getIdOficina() == 1) {
@@ -389,7 +383,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
+            throw e;
         }
     }
 

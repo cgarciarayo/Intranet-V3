@@ -3,11 +3,16 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+
+import lombok.extern.log4j.Log4j2;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -24,6 +29,7 @@ import java.util.List;
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
  */
 @Service
+@Log4j2
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
     private final AuthenticationFacade principal;
@@ -83,6 +89,19 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     @Override
     public List<CtUnidadesEjecucion> getAllUnits() {
         return unidadEjecucionRepository.findAll();
+    }
+
+    public List<CtUnidadesEjecucion> getAllUnidadesEjecucion(String vistaOrigen) {
+        List<CtUnidadesEjecucion> listUnidadesEjecucion = new ArrayList<>();
+        try {
+            if (vistaOrigen.equals(Constants.EMPLEADOS)) {
+                listUnidadesEjecucion = unidadEjecucionRepository.findAll();
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_GET_UNIDADEJECUCION, e);
+            throw e;
+        }
+        return listUnidadesEjecucion;
     }
 
     @Override
