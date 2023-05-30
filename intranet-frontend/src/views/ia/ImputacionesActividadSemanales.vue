@@ -422,7 +422,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -828,6 +828,13 @@ export default {
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})));
 
               });
+            }
+
+            if (this.rows.length == 0){
+              this.rows.push(
+                this.addDefaultDayTime({...this.proyecto0}, true, true, false)
+              );
+              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             }
 
             this.deleteEnabled = this.rows.length >= 2;
