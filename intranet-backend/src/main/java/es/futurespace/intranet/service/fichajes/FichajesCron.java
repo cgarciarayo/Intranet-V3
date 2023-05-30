@@ -305,7 +305,7 @@ public class FichajesCron {
 
     @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
-        log.info(LogConstants.LOG_CRON_CHECK_LOG);
+         log.info(LogConstants.LOG_CRON_CHECK_LOG);
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
         AcFichajes lastFichajeOficina;
