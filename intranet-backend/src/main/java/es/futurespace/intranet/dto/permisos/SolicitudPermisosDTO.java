@@ -9,7 +9,6 @@ import lombok.Data;
 @Data
 public class SolicitudPermisosDTO {
     private Integer idTipoPermiso;
-
     private EmEmpleados empleado;
     private CtTipoPermiso permiso;
     private CtEstadoPermiso estado;
@@ -17,10 +16,10 @@ public class SolicitudPermisosDTO {
     private java.util.Date fechaFin;
     private java.util.Date fechaSolicitud;
     private Integer idCiaEmpleado;
-    private Boolean justicantePendiente;
+    private Boolean justificantePendiente;
     private Boolean justificado;
 
-    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justicantePendiente){
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente){
         this.idTipoPermiso=solicitudPermiso.getIdTipoPermiso();
         this.permiso=solicitudPermiso.getPermiso();
         this.estado=solicitudPermiso.getEstado();
@@ -29,17 +28,16 @@ public class SolicitudPermisosDTO {
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
         this.idCiaEmpleado=solicitudPermiso.getIdCiaEmpleado();
         this.justificado=justificado;
-        this.justicantePendiente=justicantePendiente;
+        this.justificantePendiente=justificantePendiente;
     }
 
     public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso){
-        this.idTipoPermiso=solicitudPermiso.getIdTipoPermiso();
+        this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
         this.estado=solicitudPermiso.getEstado();
         this.fechaInicio=solicitudPermiso.getFechaInicio();
         this.fechaFin=solicitudPermiso.getFechaFin();
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
-        this.idCiaEmpleado=solicitudPermiso.getIdCiaEmpleado();
     }
     public SolicitudPermisosDTO() {
     }

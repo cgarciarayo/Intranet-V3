@@ -7,7 +7,10 @@ export const permisosService={
     getPermissions,
     createSolicitud,
     getRequest,
-    activatePermission
+    activatePermission,
+    getRequests,
+    updateEstadoSolicitudValidacionAprobada,
+    updateEstadoSolicitudValidacionRechazada
 }
 
 function addPermission(permission){
@@ -95,4 +98,42 @@ function createSolicitud(solicitud){
     
 
 
+}
+
+function getRequests(originView){
+    return AXIOS({
+        method:'get',
+        url:'/api/permiso/validacionPermisos/'+originView,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+      }
+
+    })
+
+    function updateEstadoSolicitudValidacionAprobada(originView,solicitud){
+        return AXIOS({
+            method:'post',
+            url:'/api/permiso/updateEstado/'+originView,
+            data:JSON.stringify(solicitud),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: sessionStorage.getItem('token')
+          }
+
+        })
+    }
+    
+    function updateEstadoSolicitudValidacionRechazada(originView,solicitud){
+        return AXIOS({
+            method:'post',
+            url:'/api/permiso/updateEstado/'+originView,
+            data:JSON.stringify(solicitud),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: sessionStorage.getItem('token')
+          }
+
+        })
+    }
 }

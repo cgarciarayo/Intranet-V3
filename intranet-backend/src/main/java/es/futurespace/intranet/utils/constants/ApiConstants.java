@@ -516,7 +516,8 @@ public class ApiConstants {
      */
     public static final String PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH=PERMISOSCONTROLLER_PATH +"/activar/{id}";
 
-    public static final String PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOSMANAGER_PATH=PATH+"/validacionPermisosManager";
+    public static final String PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH=PERMISOSCONTROLLER_PATH+"/validacionPermisos"+ORIGIN_VIEW;
+    public static final String PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH=PERMISOSCONTROLLER_PATH+"/updateEstado"+ORIGIN_VIEW;
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**

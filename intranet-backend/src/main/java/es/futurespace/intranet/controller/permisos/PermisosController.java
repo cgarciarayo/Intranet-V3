@@ -15,6 +15,7 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.MediaType;
@@ -152,7 +153,7 @@ public class PermisosController {
 
     }
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOSMANAGER_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesManager(@PathVariable String originView) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
@@ -167,5 +168,42 @@ public class PermisosController {
         }
 
         return ResponseEntity.ok(solicitudPermisosValidacion);
+    }
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PostMapping(value =ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<SolicitudPermisosDTO> updateEstadoSolicitudValidacionAprobada(@PathVariable String originView,@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        switch (originView){
+            case Constants.ADMINISTRACION:
+
+                break;
+            case Constants.MANAGER:
+
+                break;
+        }
+
+        permisosService.updateSolicitudAprobada(solicitud);
+return null;
+    }
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PostMapping(value =ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<SolicitudPermisosDTO> updateEstadoSolicitudValidacionRechazada(@PathVariable String originView,@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+
+        switch (originView){
+            case Constants.ADMINISTRACION:
+
+                break;
+            case Constants.MANAGER:
+
+                break;
+        }
+
+        permisosService.updateSolicitudRechazada(solicitud);
+        return null;
     }
 }

@@ -250,28 +250,31 @@
           scrollBarHorizontal1_light: !isDark,
         }"
       >
-        <template v-slot:[`item.justificante`]="{}">
+        <template v-slot:[`item.justificante`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn
                 icon
+                v-bind="attrs"
                 v-on="on"
-                :disabled="!requests.justificantePendiente"
+                :disabled="!item.justificantePendiente"
               >
                 <v-icon>
                   mdi-file-plus
                 </v-icon>
+      
               </v-btn>  
             </template>
           </v-menu>
         </template>
-        <template  v-slot:[`item.actions`]="{}">
+        <template  v-slot:[`item.actions`]="{item}">
             <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn
                 icon
+                v-bind="attrs"
                 v-on="on"
-                :disabled="!requests.justificado"
+                :disabled="!item.justificado"
               >
                 <v-icon>
                   mdi-file-download  

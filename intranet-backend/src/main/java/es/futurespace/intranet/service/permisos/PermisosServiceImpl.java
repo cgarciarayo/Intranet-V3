@@ -183,4 +183,9 @@ public class PermisosServiceImpl implements PermisosService {
         return permisosAdmin;
 
     }
+    public SolicitudPermisosDTO updateSolicitud(SolicitudPermisosDTO solicitud,String motivoRechazo){
+
+
+        return null;
+    }
 }

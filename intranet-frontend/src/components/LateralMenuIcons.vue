@@ -528,7 +528,8 @@
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link to="/intranet/permisos/validacionPermisosManager">
+      
+      <v-list-item link to="/intranet/permisos/validacionPermisos/manager">
         <v-list-item-title style="color:white">
           {{ $t("menu.others.projectLeader.PermissionValidation")}}
         </v-list-item-title>
@@ -696,7 +697,7 @@
              
       </v-list-item>    
       <!--Validacion Permisos-->
-           <v-list-item link :to="{ name: 'validacionPermisosRRHH' }">
+           <v-list-item link to="/intranet/permisos/validacionPermisos/administraciónRRHH">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationPermissions")
         }}</v-list-item-title>
