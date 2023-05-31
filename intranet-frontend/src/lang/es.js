@@ -601,6 +601,7 @@ const messages = {
     tErrorProject: 'El proyecto con el código',
     tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
     tErrorAlert: 'Error',
+    tErrorRentabiliad: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
     tExport: 'Exportar',
     tExportIAs: 'Exportar IAs',
