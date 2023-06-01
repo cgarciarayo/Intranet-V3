@@ -1045,9 +1045,9 @@
             :tooltipText="getLastURLITEM(item.url)"
             textMaxLength="25"
           ></tooltip-tabla>-->
-           <template v-if="flagOfertas">
+           <div v-if="flagOfertas" @click="downloadOffer(item.url)">
            {{ getLastURLItem(item.url) }}
-           </template>  
+           </div>  
           <template v-else>
             <a
               v-if="item.fechaBaja !== null"
@@ -2044,10 +2044,10 @@ export default {
     confirmarEnvioEmail(item) {
       this.callEmail(item);
     },
-    downloadOffer(nameFileFromUrl) {console.log(nameFileFromUrl)
+    downloadOffer(nameFileFromUrl) {
       this.$emit("downloadOfferEvent", nameFileFromUrl);
     },
-    downloadOrder(nameFileFromUrl) {console.log(nameFileFromUrl)
+    downloadOrder(nameFileFromUrl) {
       this.$emit("downloadOrderEvent", nameFileFromUrl);
     },
     /**
