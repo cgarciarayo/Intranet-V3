@@ -369,6 +369,7 @@ export default {
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
     reviewValidation(item){
+      console.log("entro")
       this.loadVacationCalendar()
       this.getWorkTeam()
       this.getSolicitudesTeamWork()
