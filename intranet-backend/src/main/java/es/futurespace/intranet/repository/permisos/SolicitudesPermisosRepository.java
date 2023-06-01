@@ -29,4 +29,5 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
 
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 
+
 }

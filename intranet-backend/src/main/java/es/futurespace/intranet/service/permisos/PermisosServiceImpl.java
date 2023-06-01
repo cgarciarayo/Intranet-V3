@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
@@ -183,8 +184,34 @@ public class PermisosServiceImpl implements PermisosService {
         return permisosAdmin;
 
     }
-    public SolicitudPermisosDTO updateSolicitud(SolicitudPermisosDTO solicitud,String motivoRechazo){
+    public Object updateSolicitudAprobada(String originView,SolicitudPermisosDTO solicitud){
 
+        Optional<PmSolicitudPermiso> permisoSolicitado= solicitudesPermisosRepository.findById(solicitud.getIdSolicitudPermiso());
+
+
+
+        switch (originView){
+            case Constants.ADMINISTRACION:
+                permisoSolicitado.get().setIdEstado(5);
+                break;
+            case Constants.MANAGER:
+                permisoSolicitado.get().setIdEstado(3);
+                break;
+        }
+        solicitudesPermisosRepository.save(permisoSolicitado.get());
+
+        return solicitudesPermisosRepository.save(permisoSolicitado.get());
+    }
+    public SolicitudPermisosDTO updateSolicitudRechazada(String originView,SolicitudPermisosDTO solicitud){
+
+        switch (originView){
+            case Constants.ADMINISTRACION:
+
+                break;
+            case Constants.MANAGER:
+
+                break;
+        }
 
         return null;
     }

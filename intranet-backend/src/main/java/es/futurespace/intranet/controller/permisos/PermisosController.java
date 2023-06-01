@@ -172,9 +172,10 @@ public class PermisosController {
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value =ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<SolicitudPermisosDTO> updateEstadoSolicitudValidacionAprobada(@PathVariable String originView,@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException{
+    public ResponseEntity<Object> updateEstadoSolicitudValidacionAprobada(@PathVariable String originView,@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         switch (originView){
             case Constants.ADMINISTRACION:
 
@@ -184,7 +185,7 @@ public class PermisosController {
                 break;
         }
 
-        permisosService.updateSolicitudAprobada(solicitud);
+        permisosService.updateSolicitudAprobada(originView,solicitud);
 return null;
     }
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
@@ -194,16 +195,8 @@ return null;
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
 
-        switch (originView){
-            case Constants.ADMINISTRACION:
 
-                break;
-            case Constants.MANAGER:
-
-                break;
-        }
-
-        permisosService.updateSolicitudRechazada(solicitud);
+        permisosService.updateSolicitudRechazada(originView,solicitud);
         return null;
     }
 }

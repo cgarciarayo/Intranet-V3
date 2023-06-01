@@ -8,6 +8,8 @@ import lombok.Data;
 
 @Data
 public class SolicitudPermisosDTO {
+
+    private Integer idSolicitudPermiso;
     private Integer idTipoPermiso;
     private EmEmpleados empleado;
     private CtTipoPermiso permiso;
@@ -20,6 +22,7 @@ public class SolicitudPermisosDTO {
     private Boolean justificado;
 
     public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente){
+        this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.idTipoPermiso=solicitudPermiso.getIdTipoPermiso();
         this.permiso=solicitudPermiso.getPermiso();
         this.estado=solicitudPermiso.getEstado();
@@ -32,6 +35,7 @@ public class SolicitudPermisosDTO {
     }
 
     public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso){
+        this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
         this.estado=solicitudPermiso.getEstado();

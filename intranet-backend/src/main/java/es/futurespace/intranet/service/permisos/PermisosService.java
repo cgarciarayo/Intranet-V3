@@ -71,7 +71,7 @@ public interface PermisosService {
     List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin()throws IntranetException;
     List<SolicitudPermisosDTO> getAllSolicitudesPermisosByManager()throws IntranetException;
 
-    SolicitudPermisosDTO updateSolicitudAprobada(SolicitudPermisosDTO solicitud);
-    SolicitudPermisosDTO updateSolicitudRechazada(SolicitudPermisosDTO solicitud);
+    Object updateSolicitudAprobada(String originView,SolicitudPermisosDTO solicitud);
+    Object updateSolicitudRechazada(String originView,SolicitudPermisosDTO solicitud);
 
 }
