@@ -1045,9 +1045,9 @@
             :tooltipText="getLastURLITEM(item.url)"
             textMaxLength="25"
           ></tooltip-tabla>-->
-           <div v-if="flagOfertas" @click="downloadOffer(item.url)" style="cursor: pointer">
+           <a v-if="flagOfertas" @click="downloadOffer(item.url)" style="cursor: pointer">
            {{ getLastURLItem(item.url) }}
-           </div>  
+           </a>  
           <template v-else>
             <a
               v-if="item.fechaBaja !== null"
@@ -1075,9 +1075,9 @@
             :tooltipText="item.uri"
             textMaxLength="25"
           ></tooltip-tabla>
-          <div v-if="flagPedidos" @click="downloadOrder(item.uri)" style="cursor: pointer">
+          <a v-if="flagPedidos" @click="downloadOrder(item.uri)" style="cursor: pointer">
            {{ getLastURLItem(item.uri) }}
-           </div> 
+          </a> 
           <template v-else>
             <a v-if="item.fechaBaja !== null" style="color: black">
               <tooltip-tabla
