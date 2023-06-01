@@ -851,6 +851,8 @@ public class ApiConstants {
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_PATH = PATH + "unidadesEjecucion";
 
+    public static final String UNIDADESEJECUCIONCONTROLLER_EMPLEADOS_LISTAUNIDADES_PATH = PATH + "lista/unidadesEjecucionEmpleados";
+
     /**
      * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH.
      */
@@ -960,7 +962,7 @@ public class ApiConstants {
     /**
      * The constant TIPORENTABILIDADCONTROLLER_PATH.
      */
-    public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad";
+    public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad/{idProyecto}";
 
 
     /////////////////////////////TIPO CLIENTE CONTROLLER///////////////////////////////

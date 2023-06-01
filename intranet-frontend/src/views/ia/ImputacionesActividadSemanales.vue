@@ -422,7 +422,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -830,6 +830,14 @@ export default {
               });
             }
 
+            //añadido para el error de volver a la IA de la semana actual
+            if (this.rows.length == 0){
+              this.rows.push(
+                this.addDefaultDayTime({...this.proyecto0}, true, true, false)
+              );
+              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
+            }
+
             this.deleteEnabled = this.rows.length >= 2;
 
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
@@ -838,6 +846,7 @@ export default {
             if (!actual) this.proveIsValidated()
           })
           .catch(() => {
+            this.rows = []
             this.rows.push(
                 this.addDefaultDayTime({...this.proyecto0}, true, true, false)
             );

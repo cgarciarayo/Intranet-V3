@@ -1235,7 +1235,7 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
               this.validName || this.$t("lNoSpecialCharacters")
           )
@@ -2535,29 +2535,32 @@ export default {
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
-          this.message = this.$t("lSavingProfitability");
+          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+          if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined'){            
+            this.message = this.$t("lSavingProfitability");
 
+            /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
 
-          /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-          if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                  this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                  this.roles.includes("ROLE_DIRECTOR") ||
-                  this.roles.includes("ROLE_ADMIN"))) {
+              //Guardado de los grados de ejecución
+              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+              if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
+                this.desactivarSpinner()
+                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                return //Corto el método
 
-            //Guardado de los grados de ejecución
-            //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-              this.desactivarSpinner()
-              this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-              return //Corto el método
+              } else {
+                this.message = this.$t("lSavingProfitability");
+                this.activarSpinner()
+                this.$refs.rentabilidad.saveEjecuciones()
 
-            } else {
-              this.message = this.$t("lSavingProfitability");
-              this.activarSpinner()
-              this.$refs.rentabilidad.saveEjecuciones()
-
+              }
             }
+
           }
         }
 
@@ -2584,11 +2587,9 @@ export default {
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData2CreateAProject'), false, false)
-              }
-              else {
-                this.gestionAvisos('warning', this.$t('tCircularDependence'),
-                    this.$t('tCircularDependenceES'), false, false)
-              }
+              
+          }
+       
             })
             .finally(() => {
               this.desactivarSpinner()

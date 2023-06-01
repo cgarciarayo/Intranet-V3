@@ -832,14 +832,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FINAL_DATE);
         }
-        if (proyectoRepository.checkDependenciaCircular(idProyecto) != 0) {
-            log.error(LogConstants.LOG_DEP_CIRCULAR,
-                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
-            throw new IntranetException(PROJECT_FATHER_CIRCULAR_DEPENDENCE);
-        }
 
         validateParamLength(proyectosDTO);
-        validateSpecialCharacters(proyectosDTO);
         validateReservedNames(proyectosDTO);
     }
 
@@ -854,20 +848,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error(LogConstants.LOG_VALID_OBSERVACIONES,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
-        }
-    }
-
-    private void validateSpecialCharacters(ProyectosDTO proyectosDTO) throws IntranetException {
-        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
-        String nombre = proyectosDTO.getProyecto().getNombre();
-
-        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
-
-        if (!MATCHER.find()) {
-            log.error(LogConstants.LOG_VALID_NOMBRE2,
-                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
-            throw new IntranetException(SPECIAL_CHARACTERS);
         }
     }
 
