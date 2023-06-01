@@ -279,25 +279,62 @@ export default ({
       return range(1, value, 1);
     },
     confirmarRechazo(item){
-      console.log(item)
+     
       this.confirmaOperacionConTextArea('question', this.$t('tPermissionReject'), this.$t('lPermissionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'), this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
-          this.$refs.modalDialog.popUpPromise()
+        this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              
+              item.isValidada=false;
+              permisosService.updateEstadoSolicitudValidacion(this.$route.params.originView,item,result.value)
+              .then(()=>{
+                
+              this.getRequests()
+              })
              
             }
           })
+          .catch((error) => {
+          this.gestionAvisos(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+        .finally(() => {
+          this.desactiveSpinner();
+        });
     },
     confirmarValidate(item){
+      console.log(item)
       this.gestionAvisos('question', this.$t('tPermissionAccept'), this.$t('lPermissionValidationAccept'), true, true)
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
+               item.isValidada=true;
+               permisosService.updateEstadoSolicitudValidacion(this.$route.params.originView,item,'')
+               .then(()=>{
+              this.getRequests()
+              })
              
             }
           })
+          .catch((error) => {
+          this.gestionAvisos(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        })
+        .finally(() => {
+          this.desactiveSpinner();
+        });
     }
   },
    computed:{

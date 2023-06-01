@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.permisos;
 
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -14,20 +15,37 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
 
     /**
      * Método que comprueba si existe algun permiso con ese tipo de permiso
-     * @param id
-     * @return
+     * @param id id del tipo de permiso buscado
+     * @return devuelve un boolean confirmando si existe o no
      */
     boolean existsByIdTipoPermiso(Integer id);
 
     /**
      * Método que obtiene todas las solicitudes de un empleado ordenador por fecha de solicitud
-     * @param idCiaEmpleado
-     * @return
+     * @param idCiaEmpleado id del empleado
+     * @return lista de solicitudes de permisos
      */
     @Query(value = "SELECT s from PmSolicitudPermiso s WHERE s.idCiaEmpleado = :idCiaEmpleado ORDER BY s.fechaSolicitud DESC")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
+    /**
+     * Query para obtener la solicitudes pendiente de un empleado con un determinado manager
+     * @param idCiaManager
+     * @return
+     */
+    @Query(value ="SELECT s from PmSolicitudPermiso as s WHERE s.idEstado=1 AND " +
+            "s.empleado.idCiaManager = :idCiaManager")
+    List<PmSolicitudPermiso> getPermisosPendientesDeValidarPorManagerByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
+    /**
+     * Query para obtener la solicitudes pendiente de un empleado con un determinado RRHH
+     * @return
+     */
+    @Query(value="SELECT s from PmSolicitudPermiso as s WHERE s.idEstado=3  ")
+    List<PmSolicitudPermiso> getPermisosPendientesDeValidarByIdRRHH();
 
-
+    PmSolicitudPermiso findByIdSolicitudPermiso(Integer idSolicitudPermiso);
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE PmSolicitudPermiso s SET s.idEstado=:idEstado WHERE s.idSolicitudPermiso=:idSolicitudPermiso")
+    void updateSolicitudPermisoState(@Param("idSolicitudPermiso") Integer idSolicitudPermiso,@Param("idEstado") Integer idEstado);
 }

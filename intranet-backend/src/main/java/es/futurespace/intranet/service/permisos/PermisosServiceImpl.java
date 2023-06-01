@@ -2,9 +2,11 @@ package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
@@ -23,14 +25,25 @@ import java.util.List;
 import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.SOLICITUD_NOT_FOUND;
 
 @Service
+@Log4j2
 public class PermisosServiceImpl implements PermisosService {
     @Autowired
     private PermisosRepository permisosRepository;
     @Autowired
     private SolicitudesPermisosRepository solicitudesPermisosRepository;
 
+    private EmpleadosRepository empleadosRepository;
+
+    private static final Integer ESTADO_PENDIENTE_MANAGER = 1;
+    private static final Integer ESTADO_RECHAZADA_MANAGER = 2;
+    private static final Integer ESTADO_PENDIENTE_RRHH = 3;
+    private static final Integer ESTADO_RECHAZADA_RRHH = 4;
+    private static final Integer ESTADO_JUSTIFICANTE_PENDIENTE = 5;
+    private static final Integer ESTADO_APROBADA = 6;
 
     @Override
     public List<TipoPermisoDTO> getAllPermisos() throws IntranetException{
@@ -134,7 +147,7 @@ public class PermisosServiceImpl implements PermisosService {
                 }else {
                     justificado=true;
                 }
-                if(solicitud.getIdEstado()==5){//Compruebo si esta esta pendiente el justificante
+                if(solicitud.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE){//Compruebo si esta esta pendiente el justificante
                     justicantePendiente=true;
                 }else {
                     justicantePendiente=false;
@@ -155,64 +168,103 @@ public class PermisosServiceImpl implements PermisosService {
         solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
         solicitudPermiso.setFechaFin(solicitud.getFechaFin());
         //Le pongo a 1 que es "Pendiente Validación Mánager"
-        solicitudPermiso.setIdEstado(1);
+        solicitudPermiso.setIdEstado(ESTADO_PENDIENTE_MANAGER);
 
        return solicitudesPermisosRepository.save(solicitudPermiso);
     }
 
     public List<SolicitudPermisosDTO>getAllSolicitudesPermisosByManager()throws IntranetException{
-        //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
-        List<PmSolicitudPermiso> permisosList=solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(1);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         List<SolicitudPermisosDTO> permisosAdmin=new ArrayList<>();
-        for(PmSolicitudPermiso permisos: permisosList){
-            SolicitudPermisosDTO solicitud;
-            solicitud=new SolicitudPermisosDTO(permisos);
-            permisosAdmin.add(solicitud);
+        System.out.println(SecurityUtils.getCurrentUserUidCia());
+        try{
+            List<PmSolicitudPermiso> permisosList=solicitudesPermisosRepository.getPermisosPendientesDeValidarPorManagerByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
+
+            for(PmSolicitudPermiso permisos: permisosList){
+                SolicitudPermisosDTO solicitud;
+                solicitud=new SolicitudPermisosDTO(permisos);
+                permisosAdmin.add(solicitud);
+            }
+            return permisosAdmin;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
         }
-        return permisosAdmin;
+
+
     }
 
     public List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin() throws IntranetException{
-        //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
-        List<PmSolicitudPermiso> permisosList=solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(3);
-        List<SolicitudPermisosDTO> permisosAdmin=new ArrayList<>();
-        for(PmSolicitudPermiso permisos: permisosList){
-            SolicitudPermisosDTO solicitud;
-            solicitud=new SolicitudPermisosDTO(permisos);
-            permisosAdmin.add(solicitud);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        List<SolicitudPermisosDTO> permisosAdmin = new ArrayList<>();
+        try {
+            //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
+            List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.getPermisosPendientesDeValidarByIdRRHH();
+            for (PmSolicitudPermiso permisos : permisosList) {
+                SolicitudPermisosDTO solicitud;
+                solicitud = new SolicitudPermisosDTO(permisos);
+                permisosAdmin.add(solicitud);
+            }
+            return permisosAdmin;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
         }
-        return permisosAdmin;
+
 
     }
-    public Object updateSolicitudAprobada(String originView,SolicitudPermisosDTO solicitud){
 
-        Optional<PmSolicitudPermiso> permisoSolicitado= solicitudesPermisosRepository.findById(solicitud.getIdSolicitudPermiso());
+    public void checkResponseValidationPermisoManager(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_MANAGER_CHECK_VALIDACION, userLoggedIn);
 
-
-
-        switch (originView){
-            case Constants.ADMINISTRACION:
-                permisoSolicitado.get().setIdEstado(5);
-                break;
-            case Constants.MANAGER:
-                permisoSolicitado.get().setIdEstado(3);
-                break;
+        //Obtengo el permiso
+        PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+        //Se comprueba que existe la solicitud
+        if (solicitudPermiso == null) {
+            log.error(LogConstants.LOG_VACACIONES_ID_NOT_FOUND, userLoggedIn, idSolicitud);
+            throw new IntranetException(SOLICITUD_NOT_FOUND);
         }
-        solicitudesPermisosRepository.save(permisoSolicitado.get());
 
-        return solicitudesPermisosRepository.save(permisoSolicitado.get());
+        try{
+            if(isValidada){
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_PENDIENTE_RRHH);
+                //Mandar correo??
+            }else {
+                //Incluir motivo rechazo
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER);
+                //Mandar correo
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+        }
+
     }
-    public SolicitudPermisosDTO updateSolicitudRechazada(String originView,SolicitudPermisosDTO solicitud){
 
-        switch (originView){
-            case Constants.ADMINISTRACION:
+    public void checkRespondeValidationPermisoRRHH(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_MANAGER_CHECK_VALIDACION, userLoggedIn);
 
-                break;
-            case Constants.MANAGER:
-
-                break;
+        //Obtengo el permiso
+        PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+        //Se comprueba que existe la solicitud
+        if (solicitudPermiso == null) {
+            log.error(LogConstants.LOG_VACACIONES_ID_NOT_FOUND, userLoggedIn, idSolicitud);
+            throw new IntranetException(SOLICITUD_NOT_FOUND);
         }
-
-        return null;
+        try{
+            if(isValidada){
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_JUSTIFICANTE_PENDIENTE);
+                //mail
+            }else {
+                //Motivo del rechazo
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH);
+                //mail
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+        }
     }
 }

@@ -71,7 +71,6 @@ public interface PermisosService {
     List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin()throws IntranetException;
     List<SolicitudPermisosDTO> getAllSolicitudesPermisosByManager()throws IntranetException;
 
-    Object updateSolicitudAprobada(String originView,SolicitudPermisosDTO solicitud);
-    Object updateSolicitudRechazada(String originView,SolicitudPermisosDTO solicitud);
-
+    void checkResponseValidationPermisoManager(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
+    void checkRespondeValidationPermisoRRHH(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
 }

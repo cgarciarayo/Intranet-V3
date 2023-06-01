@@ -317,12 +317,13 @@ export default {
                     this.getVacacionesDisfrutadas();
                     this.getValidateByRRHH();
                     this.gestionAvisos('success', this.$t('tOkAlertVacationValidate'), this.$t('lOkAlertVacationValidate'), false, false)
-                  }).catch((error) => {
+                  })
+            }
+          })
+          .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
-            }
-          })
           .finally(() => {
             this.desactivaSpinner()
           })
@@ -346,14 +347,17 @@ export default {
                 this.getVacacionesDisfrutadas();
                 this.getValidateByRRHH();
                 this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
-              }).catch((error) => {
+              })
+            }
+
+          })
+          .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               }).finally(() => {
                   this.desactivaSpinner()
               })
-            }
-          })
+
     },
     calculateDays(validaciones) {
 
