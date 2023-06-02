@@ -95,6 +95,7 @@ export default {
       nuevo: false,
       filterActive: true,
       elements: [],
+      elementsEstado : [], 
       dialogSave: false,
       search: '',
       ancho: '500px',
@@ -222,6 +223,7 @@ export default {
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive
+      console.log(pageOptions)
       if (pageOptions === undefined) {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
@@ -332,9 +334,12 @@ export default {
     filteredElements() {
       return this.elements.filter((element) => {
         let toSearch = element.nombre
-        return (this.search ? !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
-      })
+        let toSearchEstado = element.idEstadoProyecto
+        if(toSearchEstado=== 3 || toSearchEstado === 4 || toSearchEstado=== 6 || toSearchEstado === 351){
+          this.elementsEstado = element.nombre
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+              p => !toSearch.toLowerCase().includes(p)) : ' ')
+        }})
     },
     isDark() {
       return this.$vuetify.theme.dark;
