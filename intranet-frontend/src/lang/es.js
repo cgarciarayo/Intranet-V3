@@ -573,6 +573,7 @@ const messages = {
     tConsultRtCostEffectiveness: 'Consulta Rentabilidad Responsable Técnico',
     tConsultRtVacations: 'Consulta Vacaciones Responsable Técnico',
     tConsultTotalHours: 'Consulta Horas Totales',
+    tConsultPermissions:'Consulta de Solicitud de Permisos',
     tCostEffectivenessState: 'Estados de rentabilidad',
     tCuenca: 'Cuenca',
     tCurrentAddress: 'Domicilio Habitual',
@@ -1108,7 +1109,8 @@ const messages = {
                     PastHolidays: 'Vacaciones Pasadas',
                     projects: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
-                    qualityProject: 'Calidad Proyecto'
+                    qualityProject: 'Calidad Proyecto',
+                    permissions:'Permisos'
                 },
                 overexertion: {
                     title: "Sobreesfuerzo",

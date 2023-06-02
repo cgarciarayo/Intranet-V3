@@ -748,6 +748,11 @@
             $t("menu.others.administrationRrhh.consults.yieldDocument")
           }}</v-list-item-title>
         </v-list-item>  
+        <v-list-item link :to="{ name: 'consultaPermisosRRHH' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.permissions")
+          }}</v-list-item-title>
+        </v-list-item>
         <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
