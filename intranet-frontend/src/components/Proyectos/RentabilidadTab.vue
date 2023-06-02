@@ -85,14 +85,15 @@
               <tr v-for="(item, idx) in items" :key="idx">
                 <td v-for="(header, key) in headers" :key="key">
                   <div class="d-flex align-center" >
-                    <v-tooltip content-class="custom-tooltip" bottom v-if="idx>=2 && idx<=9 && key===0">
+                    <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
                         <v-btn tile fab small elevation="0"
                               v-on="on" style="display: flex; background-color: transparent; align-items: center;">
                           <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
-                      <span>{{ costeHora(idx+2) }}</span>
+                      <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
+                      <span v-else>{{ 'Costes de infraestructura, mercadería, guardias ,etc.' }}</span>
                     </v-tooltip>
                   </div>
                   <v-text-field
