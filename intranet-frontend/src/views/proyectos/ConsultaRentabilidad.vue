@@ -299,11 +299,12 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     editItem(item) {
+  
       let idProyectoEdit = item.codigo.toString()
 
       this.$route.params.originView = 'rentabilidad'
-      //this.$router.push({path:'/intranet/gestionProyectos/proyecto/' + idProyectoEdit, params:{originView: 'rentabilidad'}})
-      this.$router.push({name: 'proyecto', params: {originView: 'rentabilidad', id: idProyectoEdit}})
+      
+      this.$router.push({path:'/intranet/gestionProyectos/proyecto/' + idProyectoEdit, params:{originView: 'rentabilidad'}})
 
     },
     getRentabilidadProyectos() {
@@ -313,6 +314,7 @@ export default {
       this.getDatosFromCabecera()
       consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
+       
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
             this.itemsProyectoSinRentabilidad = response.data.second
