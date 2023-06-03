@@ -6,10 +6,11 @@ export const permisosService={
     deletePermission,
     getPermissions,
     createSolicitud,
-    getRequest,
+    getRequestEmpleado,
     activatePermission,
-    getRequests,
+    getRequestsValidaciones,
     updateEstadoSolicitudValidacion,
+    getAllRequest
 
 }
 
@@ -71,7 +72,7 @@ function getPermissions(){
     })
 }
 
-function getRequest(idCiaEmpleado){
+function getRequestEmpleado(idCiaEmpleado){
     return AXIOS({
         method:'get',
         url:'api/permiso/solicitudes',
@@ -100,7 +101,7 @@ function createSolicitud(solicitud){
 
 }
 
-function getRequests(originView){
+function getRequestsValidaciones(originView){
     return AXIOS({
         method:'get',
         url:'/api/permiso/validacionPermisos/'+originView,
@@ -121,6 +122,17 @@ function getRequests(originView){
                 isValidada:solicitudDTO.isValidada,
                 comentario:comentario
             }),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: sessionStorage.getItem('token')
+          }
+
+        })
+    }
+    function getAllRequest(){
+        return AXIOS({
+            method:'get',
+            url:'/api/permiso/solicitudesConsulta',
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: sessionStorage.getItem('token')

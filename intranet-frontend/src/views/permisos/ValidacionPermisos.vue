@@ -153,7 +153,6 @@
 
 import { permisosService } from "@/services/permisos/permisos.service";
 import LoadSpinner from "../../components/LoadSpinner.vue";
-import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 export default ({
    name:"validacionPermisos",
@@ -251,11 +250,11 @@ export default ({
       this.activeSpinner();
       this.requests = [];
 
-    permisosService.getRequests(this.$route.params.originView)
-    .then((response=>{
+    permisosService.getRequestsValidaciones(this.$route.params.originView)
+    .then((response)=>{
       this.requests=response.data;
       console.log(this.requests);
-    }))
+    })
     .catch((error) => {
           this.gestionAvisos(
             error,
@@ -347,7 +346,7 @@ export default ({
    },
    mounted(){
     this.getRequests()
-    console.log(this.$route)
+
    }
 })
 </script>

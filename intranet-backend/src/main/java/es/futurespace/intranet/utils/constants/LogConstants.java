@@ -589,6 +589,8 @@ public class LogConstants {
     public static final String LOG_MANAGER_SIN_SOLICITUDES_VALIDACION = "[{}] - Manager has not vacations pending of validation";
     public static final String LOG_MANAGER_SOLICITUDES_OBTENIDAS = "[{}] - Manager vacations pending of validation obtained successfully";
     public static final String LOG_MANAGER_CHECK_VALIDACION = "[{}] - Processing response from manager to a holiday validation request";
+
+    public static final String LOG_MANAGER_CHECK_PERMISSION="[{}] - Processing responde from manager to a permission validation request";
     public static final String LOG_VACACIONES_ID_NOT_FOUND = "[{}] - Holiday request with id {} not found ";
     public static final String LOG_MANAGER_DISTINTO_EMPLEADO = "[{}] - Manager logged is not equals to manager of the employee that does the holiday request with id {}";
     public static final String LOG_MANAGER_SOLICITUD_NO_PENDIENTE = "[{}] - Holidays request {} state is not pending of validation by manager";
@@ -599,6 +601,7 @@ public class LogConstants {
     public static final String LOG_ACTUALIZAR_VALIDACION = "[{}] updateValidation";
     public static final String LOG_RRHH_VALIDACION_VACACIONES_ID = "[{}] - RRHH validate holidays request with id {}";
     public static final String LOG_RRHH_RECHAZADA_VACACIONES_ID = "[{}] - RRHH rejects holidays request with id {}";
+    public static final String LOG_RRHH_CHECK_PERMISSION="[{}] - Processing responde from RRHH to a permission validation request";
     public static final String LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID = "[{}] - RRHH validate holidays request in the past with id {}";
     public static final String LOG_RESPUESTA_PL_SOLICITUD_VACACIONES = "[{}] - Processing response from PL to holiday validation request with id {}";
     public static final String LOG_PL_SOLICITUD_NO_PENDIENTE = "[{}] - Holidays request {} state is not pending of validation by PL";

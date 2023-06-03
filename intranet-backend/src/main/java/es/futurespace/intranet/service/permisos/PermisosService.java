@@ -73,4 +73,6 @@ public interface PermisosService {
 
     void checkResponseValidationPermisoManager(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
     void checkRespondeValidationPermisoRRHH(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
+
+    List<SolicitudPermisosDTO> getSolicitudesConsulta() throws IntranetException;
 }

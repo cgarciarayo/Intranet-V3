@@ -400,7 +400,8 @@ export default {
         {
           text: this.$t('lState'),
           value: 'estado.estado',
-          class: "headerTableColor"
+          class: "headerTableColor",
+           cellClass: "text-truncate truncate-config"
         },
         {
           text: this.$t("lProof"),
@@ -534,7 +535,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.activeSpinner()
       this.requests=[];
-    permisosService.getRequest(this.user.idCiaEmpleado)
+    permisosService.getRequestEmpleado(this.user.idCiaEmpleado)
     .then((response)=>{
       this.requests=response.data;
       console.log(this.requests)

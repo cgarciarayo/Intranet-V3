@@ -40,9 +40,7 @@ public class PermisosController {
     }
 
     /**
-     * GET /permiso
-     * Método que obtiene todos los permiso segun si quiero activos, o por nombre
-     *
+     * Método para obtener todos los permiso
      * @return
      * @throws IntranetException
      */
@@ -75,7 +73,6 @@ public class PermisosController {
     /**
      * PUT /permiso
      * Método que actualiza el permiso pasado por parámetro
-     *
      * @param permiso Permiso que deseo actualizar
      * @return
      * @throws IntranetException
@@ -91,8 +88,7 @@ public class PermisosController {
     /**
      * DELETE /permiso/permiso/{id}
      * Método para eliminar o dar de baja permiso
-     *
-     * @param id
+     * @param id Identificado del permiso que se desea dar de baja
      * @return
      * @throws IntranetException
      */
@@ -126,8 +122,8 @@ public class PermisosController {
      * GET /permiso/solicitudes
      * Método para obtener todas las solicitudes de permisos de un empleado
      *
-     * @param idCiaEmpleado
-     * @return
+     * @param idCiaEmpleado id que identifica al empleado
+     * @return devuelve las solicitudes de ese empleado
      * @throws IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -156,6 +152,12 @@ public class PermisosController {
 
     }
 
+    /**
+     * Método para obtener los permisos a justificar segun si es manager o admin
+     * @param originView String que da información de si la petición se hace desde la página del manager o desde la de RRHH
+     * @return
+     * @throws IntranetException
+     */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudes(@PathVariable String originView) throws IntranetException {
@@ -174,6 +176,13 @@ public class PermisosController {
         return ResponseEntity.ok(solicitudPermisosValidacion);
     }
 
+    /**
+     * Méotodo para cambiar el estado según si eres admin o RRHH
+     * @param originView
+     * @param respuesta
+     * @return
+     * @throws IntranetException
+     */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudPermiso(@PathVariable String originView, @RequestBody RespuestaPermisosDTO respuesta) throws IntranetException {
@@ -195,6 +204,20 @@ public class PermisosController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(e);
+        }
+    }
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesConsulta() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            return ResponseEntity.ok(permisosService.getSolicitudesConsulta());
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+
         }
     }
 }

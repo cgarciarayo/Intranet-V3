@@ -43,6 +43,16 @@ public class SolicitudPermisosDTO {
         this.fechaFin=solicitudPermiso.getFechaFin();
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
     }
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado){
+        this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
+        this.empleado=solicitudPermiso.getEmpleado();
+        this.permiso=solicitudPermiso.getPermiso();
+        this.estado=solicitudPermiso.getEstado();
+        this.fechaInicio=solicitudPermiso.getFechaInicio();
+        this.fechaFin=solicitudPermiso.getFechaFin();
+        this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
+        this.justificado=justificado;
+    }
     public SolicitudPermisosDTO() {
     }
 }

@@ -218,7 +218,7 @@ public class PermisosServiceImpl implements PermisosService {
 
     public void checkResponseValidationPermisoManager(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_MANAGER_CHECK_VALIDACION, userLoggedIn);
+        log.info(LogConstants.LOG_MANAGER_CHECK_PERMISSION, userLoggedIn);
 
         //Obtengo el permiso
         PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
@@ -245,7 +245,7 @@ public class PermisosServiceImpl implements PermisosService {
 
     public void checkRespondeValidationPermisoRRHH(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_MANAGER_CHECK_VALIDACION, userLoggedIn);
+        log.info(LogConstants.LOG_RRHH_CHECK_PERMISSION, userLoggedIn);
 
         //Obtengo el permiso
         PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
@@ -266,5 +266,33 @@ public class PermisosServiceImpl implements PermisosService {
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
         }
+    }
+    public List<SolicitudPermisosDTO> getSolicitudesConsulta()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<SolicitudPermisosDTO> permisosBuscados=new ArrayList<>();
+        //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
+        try {
+            List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.findAll();
+            Boolean justificado;
+            for (PmSolicitudPermiso permisos : permisosList) {
+                SolicitudPermisosDTO solicitud;
+                if(permisos.getJustificante()==null){//Si no hay justificante subido
+                    justificado=false;
+
+                }else {
+                    justificado=true;
+                }
+
+
+                solicitud = new SolicitudPermisosDTO(permisos,justificado);
+                permisosBuscados.add(solicitud);
+            }
+            return permisosBuscados;
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
+        }
+
     }
 }
