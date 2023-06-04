@@ -10,7 +10,8 @@ export const permisosService={
     activatePermission,
     getRequestsValidaciones,
     updateEstadoSolicitudValidacion,
-    getAllRequest
+    getAllRequest,
+    getVacationCalendar
 
 }
 
@@ -138,6 +139,17 @@ function getRequestsValidaciones(originView){
                 Authorization: sessionStorage.getItem('token')
           }
 
+        })
+    }
+    function getVacationCalendar (year, idCiaEmpleado) {
+        return AXIOS({
+            method: 'get',
+            url: 'api/pruebasCalendario',
+            params: {year: year, idCiaEmpleado: idCiaEmpleado},
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                Authorization: sessionStorage.getItem('token')
+            }
         })
     }
     

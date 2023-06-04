@@ -293,6 +293,7 @@ const messages = {
   lNoIAs: 'There are no activity allocations for the selected days',
   lNoNegativeValue: 'Negative value not allowed',
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',
+  lNoPermissionValidation:'There are no permission requests to validate',
   lNotEmpty: 'Not empty field required',
   lNoChangesAlert: 'No changes detected',
   lNotificationTypeEmailSent: 'Email Sent',

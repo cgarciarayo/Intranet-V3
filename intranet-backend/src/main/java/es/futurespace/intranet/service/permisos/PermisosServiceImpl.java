@@ -203,8 +203,21 @@ public class PermisosServiceImpl implements PermisosService {
             //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
             List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.getPermisosPendientesDeValidarByIdRRHH();
             for (PmSolicitudPermiso permisos : permisosList) {
+                Boolean justificado;
+                Boolean justicantePendiente;
+                if(permisos.getJustificante()==null){//Si no hay justificante subido
+                    justificado=false;
+
+                }else {
+                    justificado=true;
+                }
+                if(permisos.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE){//Compruebo si esta esta pendiente el justificante
+                    justicantePendiente=true;
+                }else {
+                    justicantePendiente=false;
+                }
                 SolicitudPermisosDTO solicitud;
-                solicitud = new SolicitudPermisosDTO(permisos);
+                solicitud = new SolicitudPermisosDTO(permisos,justificado,justicantePendiente);
                 permisosAdmin.add(solicitud);
             }
             return permisosAdmin;

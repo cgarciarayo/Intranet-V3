@@ -813,6 +813,7 @@ public class LogConstants {
     public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: [{}]";
     public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
     public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
+    public static final String LOG_CREATE_NUEVOJUSTIFICANTE="[{}] {} -Se da de alta un nuevo justificante: {}";
 
     //////////////////////Rentabilidad controller//////////////////////
     public static final String LOG_GET_EXCELRENTABILIDADQUERY = "[{}] {} - Get rent projects excel request query";

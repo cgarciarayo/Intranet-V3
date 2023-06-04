@@ -90,19 +90,37 @@
                 v-on="on"
                 :disabled="!item.justificado"
               >
-                <v-icon>
+                <v-icon dense style="color: #026FC1">
                   mdi-file-download  
                 </v-icon>
               </v-btn>
             </template>
           </v-menu>
         </template>
-         <template v-slot:[`item.fechaInicio`]="{item}">
-          {{ new Date(item.fechaInicio).toLocaleDateString()}}
+        <template #[`item.periodoPermiso`]="{ item }">
+          <v-div class="justify-center my-4">
+          <v-row>
+        <div style="width: 110px">
+              <span>{{formateDatePeriodo(item.fechaInicio)}}</span>
+            </div>
+            <div class="mr-2">
+                <v-icon
+                  class="mx-2"
+                  :class="{
+                    flecha_icon_dark: isDark,
+                    flecha_icon_light: !isDark,
+                  }"
+                  small
+                >
+                  mdi-arrow-right-box
+                </v-icon>
+              </div>
+              <div>
+                <span>{{formateDatePeriodo(item.fechaFin)}}</span>
+              </div>
+          </v-row>
+          </v-div>
 
-        </template>
-        <template v-slot:[`item.fechaFin`]="{item}">
-          {{new Date(item.fechaFin).toLocaleDateString()}}
         </template>
          <template v-slot:[`item.empleado`]="{item}">
           {{item.empleado.nombre+' '+item.empleado.primerApellido+' '+item.empleado.segundoApellido}}
@@ -118,7 +136,7 @@
           >
 </template>
 <template  v-slot:[`item.fechaSolicitud`]="{item}">
-                  {{new Date(item.fechaSolicitud).toLocaleDateString()}}
+                  {{formateDatePeriodo(item.fechaSolicitud)}}
         </template>
          </v-data-table>
   </v-card>
@@ -186,19 +204,11 @@ export default {
                 filterable:false,
                 },
                 {
-                text: this.$t("lStartDate"),
-                value: "fechaInicio",
-                class: "headerTableColor",
-                cellClass: "text-truncate truncate-config",
-                filterable:false,
-                },
-                {
-                text: this.$t("lEndDate"),
-                value: "fechaFin",
-                class: "headerTableColor",
-                cellClass: "text-truncate truncate-config",
-                filterable:false,
-                },
+          text: this.$t('lNunPermissionPeriod'),
+          value: 'periodoPermiso',
+          align: 'left',
+          class: "headerTableColor"
+        },
                 {
           text: this.$t('lState'),
           value: 'estado.estado',
@@ -233,6 +243,54 @@ export default {
           (_, i) => start + i * step
         );
       return range(1, value, 1);
+    },
+    formateDatePeriodo(date){
+      let fecha = new Date(date);
+      let numMonth = fecha.getMonth();
+      let year = fecha.getFullYear();
+      let month = null;
+      let day = fecha.getDate();
+      switch (numMonth) {
+        case 0:
+          month = "Ene";
+          break;
+        case 1:
+          month = "Feb";
+          break;
+        case 2:
+          month = "Mar";
+          break;
+        case 3:
+          month = "Abr";
+          break;
+        case 4:
+          month = "May";
+          break;
+        case 5:
+          month = "Jun";
+          break;
+        case 6:
+          month = "Jul";
+          break;
+        case 7:
+          month = "Ago";
+          break;
+        case 8:
+          month = "Sep";
+          break;
+        case 9:
+          month = "Oct";
+          break;
+        case 10:
+          month = "Nov";
+          break;
+        case 11:
+          month = "Dic";
+          break;
+      }
+      fecha = day + " de " + month + " " + year;
+      return fecha;
+
     },
     getRequests(){
         this.message = this.$t("lPerformingSearch");

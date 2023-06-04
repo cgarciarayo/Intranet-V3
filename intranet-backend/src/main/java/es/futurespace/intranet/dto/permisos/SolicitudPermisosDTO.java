@@ -23,7 +23,7 @@ public class SolicitudPermisosDTO {
 
     public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente){
         this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
-        this.idTipoPermiso=solicitudPermiso.getIdTipoPermiso();
+        this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
         this.estado=solicitudPermiso.getEstado();
         this.fechaInicio=solicitudPermiso.getFechaInicio();
