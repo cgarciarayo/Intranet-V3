@@ -84,84 +84,64 @@
             </div>
           </v-row>
           <v-row v-if="!this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
-            <v-col cols="12" sm="6">
-              <v-menu
-                ref="dialogFecha"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                max-width="290px"
-                v-model="startDateDialog"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    outlined
-                    class="text-field-class"
-                    append-icon="mdi-calendar"
-                    persistent-hint
-                    @click:append="on.click"
-                    v-model="newRequest.fechaInicio"
-                    v-bind="attrs"
-                    v-on="on"
-                    readonly
-                    :label="$t('lStartDate')"
-                    :rules="[rules.val.required]"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  :allowed-dates="allowedDates"
-                  :min="this.now"
-                  :max="newRequest.fechaFin"
-                  locale="es-ES"
-                  first-day-of-week="1"
-                  show-current
-                  v-model="newRequest.fechaInicio"
-                  @input="
-                    startDateDialog = false;
-                    disableFinishDate = false;
-                    newRequest.fechaFin=''
-                  "
-                ></v-date-picker>
-              </v-menu>
-            </v-col>
+            <v-card-subtitle class="ma-4 mt-8">
+              <v-row class="d-flex flex-row justify-space-between">
+                <div class="mr-5">
+                  {{ $t("lDayValidateEnjoy") }}
+                  <span
+                    style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"
+                  ></span>
+                </div>
 
-            <v-col cols="12" sm="6">
-              <v-menu
-                ref="dialogFecha"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                max-width="290px"
-                v-model="finishDateDialog"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    readonly
-                    v-model="newRequest.fechaFin"
-                    outlined
-                    class="text-field-class"
-                    append-icon="mdi-calendar"
-                    v-bind="attrs"
-                    v-on="on"
-                    :disabled="disableFinishDate"
-                    :label="$t('lEndDate')"
-                    @click:append="on.click"
-                    :rules="[rules.val.required]"
-                    @click="sumarDias(newRequest.fechaInicio)"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  :allowed-dates="allowedDates"
-                  :max="this.sumado"
-                  locale="es-ES"
-                  first-day-of-week="1"
-                  show-current
-                  :min="newRequest.fechaInicio"
-                  v-model="newRequest.fechaFin"
-                  @input="finishDateDialog = false"
-                ></v-date-picker>
-              </v-menu>
-            </v-col>
+                <div class="mr-5">
+                  {{ $t("lDayFuture") }}
+                  <span
+                    style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"
+                  ></span>
+                </div>
+                <div class="mr-5">
+                  {{ $t("lDayFestive") }}
+                  <span
+                    style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"
+                  ></span>
+                </div>
+
+                <div class="mr-5" v-if="!isDark">
+                  {{ $t("lWorkingScheduleSpecial") }}
+                  <span
+                    style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"
+                  ></span>
+                </div>
+                <div class="mr-5" v-if="isDark">
+                  {{ $t("lWorkingScheduleSpecial") }}
+                  <span
+                    style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"
+                  ></span>
+                </div>
+              </v-row>
+            </v-card-subtitle>
+            <v-card-text>
+        <v-row>
+          <v-col class="ma-5 mt-0">
+            <Calendar
+            class="mt-3"
+              :data-source="dataSourceCalendar"
+              :language="$i18n.locale"
+              :min-date="new Date(now)"
+              :max-date="
+                new Date(new Date().getFullYear() , 11, 31)
+              "
+              :disabled-week-days="[0,6]"
+              render-style="custom"
+              :custom-day-renderer="themeRendererFuntion"
+              
+       
+              
+            >
+            </Calendar>
+          </v-col>
+        </v-row>
+      </v-card-text>
           </v-row>
           <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
             <v-col cols="12" sm="6">
@@ -251,7 +231,7 @@
           </v-row>
         </v-row>
         <v-data-table
-        v-if="this.$route"
+          v-if="this.$route"
           :items="requests"
           :headers="headers"
           :header-props="{ sortIcon: null }"
@@ -380,20 +360,42 @@
 </template>
 
 <script>
+import Calendar from "v-year-calendar";
 import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import { permisosService } from "@/services/permisos/permisos.service";
+import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
+/* Constantes de calendario */
+const DIA_CADUCIDAD = "Caducidad";
+const DIA_FUTURE = "Dia Future";
+const DIA_FESTIVO = "Dia Festivo";
+const DIA_SELECCIONADO = "Seleccionado";
+
+/* Constantes comunes */
+
+const ESTADO_PENDIENTE_RRHH = "Pendiente RRHH";
+const ESTADO_RECHAZADA_PL = "Rechazada PL";
+
 export default {
   name: "solicitudPermisos",
   components: {
+     Calendar,
     DialogAvisos,
     LoadSpinner,
   },
   data() {
     return {
       user: {},
-
+      idCiaEmpleado:-1,
+      //Calendario
+      calendarItemsList: [],
+      selectedDatesList: [],
+      dataSourceCalendar: [],
+      globalCalendarItemsList: [],
+  
+      isCalendarLoaded:false,
+      calendarKey: 0,
       record: false,
       showForm: false,
       now: false,
@@ -474,6 +476,39 @@ export default {
     };
   },
   methods: {
+     
+    fetchVacationCalendar(idCiaEmpleado) {
+      vacacionesService
+        .getVacationCalendar(
+          /*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/ new Date().getFullYear(),
+          idCiaEmpleado
+        )
+        .then((response) => {
+          this.calendarItemsList = response.data;
+        
+          
+          this.calendarItemsList.forEach((element) =>
+            this.globalCalendarItemsList.push(element)
+          );
+    
+         
+        console.log(this.globalCalendarItemsList)    
+
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+
+    },
+
+
+
     sendRequest() {
       this.solicitud = {};
       this.solicitud.idTipoPermiso = this.permissions.filter(
@@ -571,7 +606,7 @@ export default {
     },
     closeFormulario() {
       this.showForm = false;
-      this.newRequest = Object.assign({}, {});
+      this.newRequest = {};
       this.disableSelector = false;
       this.$refs.buscador.resetValidation();
     },
@@ -585,7 +620,7 @@ export default {
         if (day !== 0 && day !== 6) {
           addedDays++;
         }
-        this.fechaFin="";
+        this.fechaFin = "";
       }
 
       this.month = "" + (fecha.getMonth() + 1);
@@ -599,7 +634,6 @@ export default {
         this.days = "0" + this.days;
       }
 
-       
       this.sumado = [this.year, this.month, this.days].join("-");
     },
     dateNow() {
@@ -623,6 +657,7 @@ export default {
       this.dialogLoadSpinner = false;
     },
     getUserLoggedIn() {
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       this.user = JSON.parse(this.$store.getters.user);
     },
     getPermissionsTypes() {
@@ -635,7 +670,6 @@ export default {
           this.permissions = response.data.filter(
             (item) => item.fechaBaja === null
           );
-      
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -659,7 +693,6 @@ export default {
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
-       
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -706,10 +739,110 @@ export default {
         )[0];
         this.disableSelector = true;
         this.showForm = true;
+        this.loadVacationCalendar()
       }
     },
+ 
+    loadVacationCalendar() {
+      this.selectedDatesList = [];
+      this.dataSourceCalendar = [];
+
+      //document.body.scrollIntoView({ behavior: 'smooth', inline: 'end', block: 'end' });
+
+    
+      console.log( this.calendarItemsList)
+      this.dataSourceCalendar = this.dataSourceCalendar.concat(
+        this.globalCalendarItemsList.map((calendarItem) => {
+          return {
+            startDate: new Date(calendarItem.first),
+            endDate: new Date(calendarItem.first),
+            name: calendarItem.second,
+          };
+        })
+      );
+
+    
+    },
+    customDayRendererDark: function(element, date) {
+
+       let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
+
+      element.style.color = "#ffffff";
+
+     if (intensiveWorkingDay) {
+        element.style.backgroundColor = '#123142'
+      }
+let eventsList = this.dataSourceCalendar.filter(item =>
+          new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
+          && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
+     for (let i = 0; i < eventsList.length; i++) {
+        let dataSourceItem = eventsList[i]
+        if (dataSourceItem.name === DIA_FESTIVO) {
+          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+          element.style.color = 'rgb(245, 32, 124)'
+          element.parentElement.className = "day disabled bold"
+        }
+        if (dataSourceItem.name === DIA_FUTURE) {
+          element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+          element.style.color = '#C2E5FF';
+          element.parentElement.className = "day disabled bold"
+        }
+     }
+
+
+    if (isWeekend) {
+        element.style.backgroundColor = '#0A1A26'
+      }
+    
+    },
+    customDayRendererLight: function(element, date) {
+     
+      let isWeekend = date.getDay() === 0 || date.getDay() === 6;
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
+      
+      let eventsList = this.dataSourceCalendar.filter(
+        (item) =>
+          new Date(item.startDate).setHours(0) <= new Date(date).setHours(0) &&
+          new Date(date).setHours(0) <= new Date(item.endDate).setHours(0)
+      );
+       element.style.color = "#000000";
+       if (intensiveWorkingDay) {
+        element.parentElement.style.backgroundColor = "#F3F7FB";
+      }
+
+    for (let i = 0; i < eventsList.length; i++) {
+        let dataSourceItem = eventsList[i];
+
+      
+         if (dataSourceItem.name === DIA_FESTIVO) {
+          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
+          element.style.color = '#F5207C';
+          element.parentElement.className = "day disabled bold"
+        }
+        if (dataSourceItem.name === DIA_FUTURE) {
+          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+          element.style.color = '#026fc1';
+          element.parentElement.className = "day disabled bold"
+        }
+       
+       
+      }
+       if (isWeekend) {
+        element.style.backgroundColor = 'rgb(196, 196, 196, 0.1)'
+      }
+ 
+      
+     
+    },
   },
+
+    
   computed: {
+     themeRendererFuntion() {
+      if (this.isDark) return this.customDayRendererDark;
+      else return this.customDayRendererLight;
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -718,12 +851,26 @@ export default {
     },
   },
   mounted() {
-    this.dateNow();
-    this.getUserLoggedIn();
+    
+   
     this.getPermissionsTypes();
     this.getRequests();
+
   },
+
+  created(){
+    
+     this.getUserLoggedIn();
+     this.fetchVacationCalendar(this.idCiaEmpleado);
+     this.dateNow(); 
+     
+      
+  }
 };
 </script>
 
-<style></style>
+<style>
+.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
+  color: inherit;
+}
+</style>
