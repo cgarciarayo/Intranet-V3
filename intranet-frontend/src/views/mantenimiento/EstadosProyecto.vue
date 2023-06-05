@@ -220,6 +220,7 @@ export default {
     },
     getEstadosProyecto(pageOptions) {
       //activamos el LoadSpinner
+      console.log("getEstadosProyecto")
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive
@@ -237,17 +238,44 @@ export default {
       this.loadingData = true
       estadosProyectoService.retrieveEstadosProyecto(optionsAux, this.filterActive)
           .then((response) => {
-            this.elements = response.data.content
+            console.log(response.data)
+            /*this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
-            this.optionsTable.totalPages = response.data.totalPages
-            this.loadingData = false
+            this.optionsTable.totalPages = response.data.totalPages*/
+
+            //Se guardan tan sólo ACUERDO, FINALIZADO, PEDIDO Y PROPUESTA
+
+            optionsAux.itemsPerPage = response.data.totalElements
+            
+            estadosProyectoService.retrieveEstadosProyecto(optionsAux, this.filterActive).then((response) =>{
+              console.log(response)
+
+              this.optionsTable.totalItems = response.data.totalElements
+              this.optionsTable.totalPages = response.data.totalPages
+
+              for(let i=0; i<response.data.totalElements; i++){
+                let estado = response.data.content[i].idEstadoProyecto
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 ){
+                  this.elements.push( response.data.content[i] )
+                }
+              }
+              console.log(this.elements)
+
+              this.loadingData = false
+            }).catch((error) => {
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
+
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(() => {
-            this.desactivaSpinner()
+
+                this.desactivaSpinner()
           })
     },
     deleteEstadosProyecto() {
@@ -334,12 +362,9 @@ export default {
     filteredElements() {
       return this.elements.filter((element) => {
         let toSearch = element.nombre
-        let toSearchEstado = element.idEstadoProyecto
-        if(toSearchEstado=== 3 || toSearchEstado === 4 || toSearchEstado=== 6 || toSearchEstado === 351){
-          this.elementsEstado = element.nombre
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
+        return (this.search ? !this.search.toLowerCase().split(' ').some(
               p => !toSearch.toLowerCase().includes(p)) : ' ')
-        }})
+      })
     },
     isDark() {
       return this.$vuetify.theme.dark;
