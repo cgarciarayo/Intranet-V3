@@ -276,16 +276,6 @@ public class EmailService {
 
         }
 
-        // Validad por PL
-        if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
-            // Correo a empleado solicitud validada por PL
-            log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString(), empleado));
-            // Aviso a manager para validar
-            path = urlEntorno + RouterEnum.validacionVacacionesManager;
-            log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
-        }
         // Validada por MANAGER
         // Si ha validado el PL, pero el PL es a parte manager de un empleado,
         if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) || PLIsManager == true) {
