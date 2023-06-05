@@ -109,9 +109,10 @@ public class EmailService {
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
                 emailValidador.add(emailValid);
+                String datoProyecto = proyectoAuxValidador.getIdProyecto().toString()+" - "+proyectoAuxValidador.getProyecto().getNombre();
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
                 enviarCorreo(emailValidador, null, null, trId,
-                        new TagSolicitudVacacionesPL(empleado, emailValidador.toString(), periodos.toString(), path));
+                        new TagSolicitudVacacionesPL(empleado, datoProyecto, periodos.toString(), path));
 
             }
 
@@ -167,9 +168,10 @@ public class EmailService {
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                String datoProyecto = proyectoAuxValidador.getIdProyecto().toString()+" - "+proyectoAuxValidador.getProyecto().getNombre();
                 emailValidador.add(emailValid);
                 enviarCorreo(emailValidador, null, null, trId,
-                        new TagSolicitudVacacionesCanceladaPL(empleado, emailValidador.toString(), periodos.toString()));
+                        new TagSolicitudVacacionesCanceladaPL(empleado, datoProyecto, periodos.toString()));
 
             }
             for(String email : listaMails.keySet()){
