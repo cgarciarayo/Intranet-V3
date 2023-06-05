@@ -220,11 +220,9 @@ export default {
     },
     getEstadosProyecto(pageOptions) {
       //activamos el LoadSpinner
-      console.log("getEstadosProyecto")
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      console.log(pageOptions)
       if (pageOptions === undefined) {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
