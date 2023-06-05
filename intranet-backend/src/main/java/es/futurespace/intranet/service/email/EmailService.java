@@ -7,7 +7,9 @@ import es.futurespace.intranet.email.templates.tags.*;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.MailConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
@@ -33,13 +35,14 @@ public class EmailService {
 
     private final MailSender mailSender;
     private final Environment env;
-
+    private final ValidadoresRepository validadoresRepository;
     private static final String url = "notification.url";
 
     @Autowired
-    public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env) {
+    public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env, ValidadoresRepository validadoresRepository) {
         this.mailSender = mailSender;
         this.env = env;
+        this.validadoresRepository = validadoresRepository;
     }
 
     /**
@@ -57,15 +60,22 @@ public class EmailService {
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String urlEntorno = env.getProperty(url);
         String path;
+        List<Integer> idProyectos = new ArrayList<>();
 
+        for (PrProyectos proyectoAux : proyectosEmpleadoList){
+            idProyectos.add(proyectoAux.getIdProyecto());
+
+        }
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
             List<String> toSubList = to.subList(0, 2);
             List<String> emailPLs = new ArrayList<>();
+
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                 //Correo para PL
                 //Aviso a los PL's en copia
                 //Que el PL no sea el mismo empleado
+
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
                     String emailPL = proyectoAux.getResponsableTecnico().getEmail();
                     //Que el PL no este ya en el to y que no se añada varias veces el PL
@@ -89,16 +99,32 @@ public class EmailService {
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
             //Agrupar correos PL
-            Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
+            List<String> emailValidador = new ArrayList<>();
+            List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
+            List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
+            for(Integer idproyecto: idProyectos) {
+                validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                        idproyecto);
+                validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
 
-            // Envia mials ordenados
-            for(String email : listaMails.keySet()) {
+            }
+            for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                emailValidador.add(emailValid);
+                path = urlEntorno + RouterEnum.validacionVacacionesPL;
+                enviarCorreo(emailValidador, null, null, trId,
+                        new TagSolicitudVacacionesPL(empleado, emailValidador.toString(), periodos.toString(), path));
+
+            }
+
+            Map<String, String>    listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
+            for (String email : listaMails.keySet()) {
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, email);
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
                         new TagSolicitudVacacionesPL(empleado, listaMails.get(email), periodos.toString(), path));
-            }
-        }
+                                }
+                            }
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
@@ -119,14 +145,35 @@ public class EmailService {
     public void cancelaVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList,
                                   List<String> periodos, Integer estadoSolicitud) throws MessagingException {
 
+        List<Integer> idProyectos = new ArrayList<>();
+        for (PrProyectos proyectoAux : proyectosEmpleadoList){
+            idProyectos.add(proyectoAux.getIdProyecto());
+
+        }
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+        List<String> emailValidador = new ArrayList<>();
+        List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
+        List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
+        for(Integer idproyecto: idProyectos) {
+            validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                    idproyecto);
+            validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+
+        }
 
         //Agrupar correos PL
         Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
+            for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                emailValidador.add(emailValid);
+                enviarCorreo(emailValidador, null, null, trId,
+                        new TagSolicitudVacacionesCanceladaPL(empleado, emailValidador.toString(), periodos.toString()));
+
+            }
             for(String email : listaMails.keySet()){
                 enviarCorreo(Collections.singletonList(email), null, null,
                         trId, new TagSolicitudVacacionesCanceladaPL(empleado, listaMails.get(email), periodos.toString()));
@@ -224,6 +271,12 @@ public class EmailService {
         String urlEntorno = env.getProperty(url);
         String path;
 
+        List<Integer> idProyectos = new ArrayList<>();
+
+        for (PrProyectos proyectoAux : proyectosEmpleadoList){
+            idProyectos.add(proyectoAux.getIdProyecto());
+
+        }
 
         // Validad por PL
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
@@ -280,6 +333,22 @@ public class EmailService {
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         List<String> emailPLs = new ArrayList<>();
         List<String> emailPLsManager = new ArrayList<>();
+        List<String> emailPLsValidador = new ArrayList<>();
+        List<Integer> idProyectos = new ArrayList<>();
+        List<String> emailValidador = new ArrayList<>();
+        List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
+        List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
+
+        for (PrProyectos proyectoAux : proyectos){
+            idProyectos.add(proyectoAux.getIdProyecto());
+
+        }
+        for(Integer idproyecto: idProyectos) {
+            validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                    idproyecto);
+            validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+
+        }
 
         for (PrProyectos proyectoAux : proyectos) {
             if (proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
@@ -287,17 +356,25 @@ public class EmailService {
                 //Que el PL no este ya en el to y que no se añada varias veces el PL
                 if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
                     emailPLs.add(emailPL);
-                    emailPLsManager = Arrays.asList(emailPL,emp.getManager().getEmail());
+                }
+                for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                    String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                    emailValidador.add(emailValid);
+                    emailPLsValidador= Arrays.asList(emailValid,emailPL);
+                    emailPLsManager = Arrays.asList(emailPL,emp.getManager().getEmail(),emailValid);
+
                 }
 
             }
         }
         // Rechazada por PL
         if (estadoSolicitud.equals(RECHAZADA_PL.getIdEstadoVacaciones())) {
+            String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
+
+
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
-            enviarCorreo(to.subList(2, 3), emailPLs, null, trId,
+            enviarCorreo(to.subList(2, 3), emailPLsValidador, null, trId,
                     new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
         }
         // Rechazo por manager
@@ -323,6 +400,14 @@ public class EmailService {
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
                         new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, listaMails.get(email), periodos.toString(),
                                 rechazo));
+                for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                    String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                    emailValidador.add(emailValid);
+                    enviarCorreo(emailValidador, null, null, trId,
+                            new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, listaMails.get(email), periodos.toString(),
+                                    rechazo));
+
+                }
             }
 
             // Correo al manager
