@@ -249,8 +249,10 @@ export default {
            link.click()
            document.parentNode.removeChild(link)
           }).catch((error) => {
+            if(error&&error.response&&error.response.header){
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+            }
           })
     },
     getLastOrder(uriUltimoPedido){
@@ -268,8 +270,10 @@ export default {
                    document.parentNode.removeChild(link)
 
                   }).catch((error) => {
+                    if(error&&error.response&&error.response.header){
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    }
                   })
     },
     confirmExport(){

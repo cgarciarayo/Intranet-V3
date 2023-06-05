@@ -85,14 +85,15 @@
               <tr v-for="(item, idx) in items" :key="idx">
                 <td v-for="(header, key) in headers" :key="key">
                   <div class="d-flex align-center" >
-                    <v-tooltip content-class="custom-tooltip" bottom v-if="idx>=2 && idx<=9 && key===0">
+                    <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
                         <v-btn tile fab small elevation="0"
                               v-on="on" style="display: flex; background-color: transparent; align-items: center;">
                           <v-icon small style="vertical-align: margin-right: 4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
-                      <span>{{ costeHora(idx+2) }}</span>
+                      <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
+                      <span v-else>{{ 'Costes de infraestructura, mercadería, guardias ,etc.' }}</span>
                     </v-tooltip>
                   </div>
                   <v-text-field
@@ -294,7 +295,7 @@ export default {
               let isEditable = cell.editable
               if (cell.descripcion === 'Grado de avance'){
                 isEditable = this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true
-              } 
+              }
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
               cellValue: cell.valor ? this.numberToString(this.roundDecimals(+cell.valor)) : '',
@@ -302,7 +303,7 @@ export default {
               isEditable: isEditable,
               idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
               }
-              
+
             }
           }
         }
@@ -459,11 +460,8 @@ export default {
     },
 
     updateTotals() {
-      console.log("updateTotals")
       if (this.itemsEjecucion.length > 0) {
         for (let item of this.itemsEjecucion) {
-          console.log("itemsEjecu+cion")
-          console.log(item)
           let totalSum = 0
           let nMonths = 0
           //Porcentajes de rentabilidad
@@ -532,7 +530,7 @@ export default {
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
 
-                // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta 
+                // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
                 if(response.data == ""){
                   return Promise.reject(new Error("El proyecto no tiene valor de oferta"));
                 }
@@ -560,20 +558,20 @@ export default {
                   this.progressValue = 100;
 
                 }
-                
+
                 this.desactivarSpinner()
                 this.updateTotals()
-                
+
               })
               .catch((error) => {
                 this.desactivarSpinner()
                 if(typeof error.response == "undefined"){
                   this.gestionAvisos("warning", this.$t("tWarning"), error.toString().substring(7), false, false)
                 }
+            
                 else{
-                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]) + this.$t("tErrorRentabiliad"), false, false);
                 }
-
                 //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
 
               })

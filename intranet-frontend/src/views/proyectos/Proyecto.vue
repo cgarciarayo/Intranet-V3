@@ -1834,7 +1834,14 @@ export default {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
           .then((response) => {
-            this.estadosProyecto = response.data
+
+            for(let i=0; i<response.data.length; i++){
+                let estado = response.data[i].idEstadoProyecto
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7){
+                  this.estadosProyecto.push( response.data[i] )
+                }
+              }
+
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2236,9 +2243,11 @@ export default {
             document.parentNode.removeChild(link)
 
           }).catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
+            if(error&&error.response&&error.response.header){
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            }
+          })
     },
     saveOffer() {
       if (this.$refs.formOffer.validate()) {
@@ -2424,9 +2433,11 @@ export default {
             document.parentNode.removeChild(link)
 
           }).catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
+            if(error&&error.response&&error.response.header){
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            }
+          })
     },
     saveOrder() {
       if (this.$refs.formOrder.validate()) {
@@ -2535,29 +2546,32 @@ export default {
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
-          this.message = this.$t("lSavingProfitability");
+          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+          if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined'){            
+            this.message = this.$t("lSavingProfitability");
 
+            /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
 
-          /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-          if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                  this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                  this.roles.includes("ROLE_DIRECTOR") ||
-                  this.roles.includes("ROLE_ADMIN"))) {
+              //Guardado de los grados de ejecución
+              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+              if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
+                this.desactivarSpinner()
+                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                return //Corto el método
 
-            //Guardado de los grados de ejecución
-            //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-            if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-              this.desactivarSpinner()
-              this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-              return //Corto el método
+              } else {
+                this.message = this.$t("lSavingProfitability");
+                this.activarSpinner()
+                this.$refs.rentabilidad.saveEjecuciones()
 
-            } else {
-              this.message = this.$t("lSavingProfitability");
-              this.activarSpinner()
-              this.$refs.rentabilidad.saveEjecuciones()
-
+              }
             }
+
           }
         }
 
