@@ -95,6 +95,7 @@ export default {
       nuevo: false,
       filterActive: true,
       elements: [],
+      elementsEstado : [], 
       dialogSave: false,
       search: '',
       ancho: '500px',
@@ -243,10 +244,10 @@ export default {
           .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(() => {
-            this.desactivaSpinner()
-          })
+                this.desactivaSpinner()
+          }).finally(() => {
+              this.desactivaSpinner()
+            })
     },
     deleteEstadosProyecto() {
       this.message = this.$t('lDeleting')
@@ -333,7 +334,7 @@ export default {
       return this.elements.filter((element) => {
         let toSearch = element.nombre
         return (this.search ? !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
+              p => !toSearch.toLowerCase().includes(p)) : ' ')
       })
     },
     isDark() {

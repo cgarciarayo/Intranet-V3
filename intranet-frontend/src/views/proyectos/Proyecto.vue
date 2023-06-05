@@ -1834,7 +1834,14 @@ export default {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
           .then((response) => {
-            this.estadosProyecto = response.data
+
+            for(let i=0; i<response.data.length; i++){
+                let estado = response.data[i].idEstadoProyecto
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7){
+                  this.estadosProyecto.push( response.data[i] )
+                }
+              }
+
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
