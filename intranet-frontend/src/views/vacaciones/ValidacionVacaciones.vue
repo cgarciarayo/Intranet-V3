@@ -544,7 +544,7 @@ export default {
               this.rechazarSolicitud(result.value)
             }
             else{
-              console.log
+              console.log()
             }
           })
     },

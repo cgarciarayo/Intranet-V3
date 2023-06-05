@@ -217,26 +217,16 @@ public class EmailService {
      * @param empleadoOperante
      * @throws MessagingException Si falla el envio de correos
      */
-    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud, EmEmpleados empleadoOperante) throws MessagingException {
+    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud, EmEmpleados empleadoOperante, boolean PLIsManager) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String emOperante = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         String urlEntorno = env.getProperty(url);
         String path;
 
-
-        // Validad por PL
-        if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
-            // Correo a empleado solicitud validada por PL
-            log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
-            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString(), empleado));
-            // Aviso a manager para validar
-            path = urlEntorno + RouterEnum.validacionVacacionesManager;
-            log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
-        }
         // Validada por MANAGER
-        else if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
+        // Si ha validado el PL, pero el PL es a parte manager de un empleado,
+        if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) || PLIsManager == true) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo a empleado solicitud validada por manager
             log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
@@ -245,6 +235,16 @@ public class EmailService {
             path = urlEntorno + RouterEnum.validacionVacacionesRRHH;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(0));
             enviarCorreo(to.subList(0, 1), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+        }
+        // Validado por PL
+        else if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
+            // Correo a empleado solicitud validada por PL
+            log.debug(LogConstants.LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesValidadaByPL(emOperante, periodos.toString(), empleado));
+            // Aviso a manager para validar
+            path = urlEntorno + RouterEnum.validacionVacacionesManager;
+            log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
         }
         // Validada por RRHH
         else if (estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones()) || estadoSolicitud.equals(DISFRUTADA.getIdEstadoVacaciones())) {
