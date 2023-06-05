@@ -243,7 +243,7 @@ export default {
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages*/
 
-            //Se guardan tan sólo ACUERDO, FINALIZADO, PEDIDO Y PROPUESTA
+            //Se guardan tan sólo ACUERDO, FINALIZADO, PEDIDO, PROPUESTA, PERDIDA Y CIERRE
 
             optionsAux.itemsPerPage = response.data.totalElements
             
@@ -255,7 +255,7 @@ export default {
 
               for(let i=0; i<response.data.totalElements; i++){
                 let estado = response.data.content[i].idEstadoProyecto
-                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 ){
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7){
                   this.elements.push( response.data.content[i] )
                 }
               }
