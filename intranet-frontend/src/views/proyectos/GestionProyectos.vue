@@ -268,8 +268,10 @@ export default {
                    document.parentNode.removeChild(link)
 
                   }).catch((error) => {
+                    if(error&&error.response&&error.response.header){
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    }
                   })
     },
     confirmExport(){
