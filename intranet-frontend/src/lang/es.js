@@ -368,6 +368,7 @@ const messages = {
     lPermissionByHours:'Permiso por horas',
     lPermissionValidationAccept:'¿Está de acuerdo en validar la solicitud de permiso?',
     lPermissionValidationReject:'¿Está de acuerdo en rechazar la solicitud de permiso?',
+    lPermissionDaysExceeded:'Número de días superior a los disponibles por dicho tipo de permiso',
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
     lProjectsLoading: 'Cargando proyectos...',
