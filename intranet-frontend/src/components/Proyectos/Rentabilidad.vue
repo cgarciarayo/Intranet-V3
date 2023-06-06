@@ -22,6 +22,7 @@
               :headers="headersEstados"
               :elements="estadosOfertaProyectoArray"
               :estados-oferta-proyecto="estadosOfertaProyecto"
+              @actualizarEstados="actualizarEstados"
               :disabled-rent-inicaly-valor-oferta="disabledRentInicalyValorOferta"
               :disabled-rent-min-obj="disabledRentMinObj"
               :no-paginacion="true"
