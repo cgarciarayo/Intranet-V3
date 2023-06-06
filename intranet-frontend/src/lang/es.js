@@ -1282,6 +1282,7 @@ const messages = {
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
     e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
+    e1929: 'Para el estado pedido, debe introducir la fecha de kick-off y la descripcion del proyecto',
 
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
