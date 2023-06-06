@@ -50,7 +50,8 @@ COPY --from=build intranet-backend/target/intranetv3.war .
 #TODO intentar copiar los ficheros properties con una unica expresion
 #COPY --from=build intranet-backend/src/main/resources/config/application-local.properties .
 #COPY --from=build intranet-backend/src/main/resources/config/application-dev.properties .
-COPY --from=build intranet-backend/src/main/resources/config/application-${SPRING_PROFILE}.properties .
+COPY --from=build intranet-backend/src/main/resources/config/application-pre.properties .
+COPY --from=build intranet-backend/src/main/resources/config/application-pro.properties .
 EXPOSE 8080
 # Change to non-root privilege
 RUN chown -R ${group}:${user} .
