@@ -2586,10 +2586,7 @@ export default {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData2CreateAProject'), false, false)
              }
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===6 && (!this.proyectoDTO.proyecto.fechaKickOff || !this.proyectoDTO.proyecto.observaciones)){
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1929'), false, false)
-              
-          }
+ 
        
             })
             .finally(() => {
