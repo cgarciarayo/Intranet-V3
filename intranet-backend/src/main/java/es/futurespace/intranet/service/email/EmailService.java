@@ -62,10 +62,7 @@ public class EmailService {
         String path;
         List<Integer> idProyectos = new ArrayList<>();
 
-        for (PrProyectos proyectoAux : proyectosEmpleadoList){
-            idProyectos.add(proyectoAux.getIdProyecto());
 
-        }
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
             List<String> toSubList = to.subList(0, 2);
@@ -100,15 +97,20 @@ public class EmailService {
             List<String> emailValidador = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
-            for(Integer idproyecto: idProyectos) {
-                validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
-                        idproyecto);
-                validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
 
-            }
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
+                    idProyectos.add(proyectoAux.getIdProyecto());
+
+                    for(Integer idproyecto: idProyectos) {
+                        validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                                idproyecto);
+                        validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+
+                    }
                     for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+
                         String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
                         emailValidador.add(emailValid);
                         String datoProyecto = proyectoAuxValidador.getIdProyecto().toString() + " - " + proyectoAuxValidador.getProyecto().getNombre();
