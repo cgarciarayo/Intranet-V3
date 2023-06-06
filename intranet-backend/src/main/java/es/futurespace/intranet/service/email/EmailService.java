@@ -298,17 +298,27 @@ public class EmailService {
         if (estadoSolicitud.equals(RECHAZADA_PL.getIdEstadoVacaciones()) || PLIsManager == true) {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
-            enviarCorreo(to.subList(1, 2), emailPLs, null, trId,
-                    new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+            if(PLIsManager){
+                String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
+                enviarCorreo(to.subList(1, 3), emailPLs, null, trId,
+                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+
+            }else {
+                String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
+                enviarCorreo(to.subList(2, 3), emailPLs, null, trId,
+                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+            }
+
+
         }
         // Rechazo por manager
-        else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones())) {
+        else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones()) ) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             enviarCorreo(to.subList(2, 3), emailPLsManager, null, trId,
                     new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+
         }
         // Rechazo por RRHH
         else if (estadoSolicitud.equals(RECHAZADA_RRHH.getIdEstadoVacaciones())) {

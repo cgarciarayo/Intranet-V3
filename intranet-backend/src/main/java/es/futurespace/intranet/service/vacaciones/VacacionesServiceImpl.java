@@ -1326,6 +1326,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     idSolicitud);
             throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
         }
+
         //Como las solicitudes antiguas tienen los campos de dias a null, si los tienen a null, se ponen a 0 para
         //evitar conflictos con las antiguas solicitudes
 
