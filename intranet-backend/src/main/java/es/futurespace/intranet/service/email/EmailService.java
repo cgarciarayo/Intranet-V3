@@ -148,23 +148,27 @@ public class EmailService {
      */
     public void cancelaVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList,
                                   List<String> periodos, Integer estadoSolicitud) throws MessagingException {
-
-        List<Integer> idProyectos = new ArrayList<>();
-        for (PrProyectos proyectoAux : proyectosEmpleadoList){
-            idProyectos.add(proyectoAux.getIdProyecto());
-
-        }
-        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
-        List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         List<String> emailValidador = new ArrayList<>();
         List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
         List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
-        for(Integer idproyecto: idProyectos) {
-            validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
-                    idproyecto);
-            validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+        List<Integer> idProyectos = new ArrayList<>();
+        for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+            if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
+                idProyectos.add(proyectoAux.getIdProyecto());
 
+                for (Integer idproyecto : idProyectos) {
+                    validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                            idproyecto);
+                    validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+
+                }
+
+            }
         }
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+
+
 
         //Agrupar correos PL
         Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
