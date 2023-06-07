@@ -276,9 +276,16 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 // Comprueba que el empleado no sea el manager de su manager
                 checkMangerOfManager(empleado);
+
+                EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
-                //Enviar correo a Empleado y Mánager
-                emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                //Se comprueba que se haya modificado el manager
+                if(!empleadoSinActualizar.getIdCiaManager().equals(idCiaManager)){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                }
                 log.info(Constants.EMPLEADOS_INFO);
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
@@ -367,11 +374,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
+
                 empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
                 EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
                         .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-                //Enviar correo a Empleado y Mánager
-                emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                //Se comprueba que se haya modificado el manager
+                if(!empleadoSinActualizar.getIdCiaManager().equals(idCiaManager)){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                }
                 if (empleado.getTarjeta() != null) {
 
                     if (empleado.getIdOficina() == 1) {
