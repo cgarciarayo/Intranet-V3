@@ -139,7 +139,8 @@
                     :disabled-week-days="[0, 6]"
                     render-style="custom"
                     :custom-day-renderer="themeRendererFuntion"
-                    @click-day="clickDay"
+                    @select-range="clickDay"
+                    :enable-range-selection="true"
                   >
                   </Calendar>
                 </v-col>
