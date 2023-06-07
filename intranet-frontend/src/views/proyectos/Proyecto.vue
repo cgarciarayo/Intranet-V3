@@ -416,6 +416,7 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
                         <v-date-picker
@@ -451,7 +452,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="[rules.maxLength300]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[maxLength300]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -2594,8 +2595,8 @@ export default {
               if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData2CreateAProject'), false, false)
-              
-          }
+             }
+ 
        
             })
             .finally(() => {
