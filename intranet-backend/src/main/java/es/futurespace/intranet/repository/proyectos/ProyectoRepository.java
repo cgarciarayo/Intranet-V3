@@ -162,7 +162,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
 
     @Modifying
-    @Query(value = "UPDATE PrProyectos p SET " + "p.idEstadoProyecto=:idEstadoProyecto" + " WHERE p.idProyecto = :idProyecto")
+    @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
     void projectFinished(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
 
