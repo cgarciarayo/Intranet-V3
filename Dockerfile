@@ -51,7 +51,7 @@ COPY --from=build intranet-backend/target/intranetv3.war .
 #COPY --from=build intranet-backend/src/main/resources/config/application-local.properties .
 #COPY --from=build intranet-backend/src/main/resources/config/application-dev.properties .
 COPY --from=build intranet-backend/src/main/resources/config/application-pre.properties .
-#COPY --from=build intranet-backend/src/main/resources/config/application-pro.properties .
+COPY --from=build intranet-backend/src/main/resources/config/application-pro.properties .
 EXPOSE 8080
 # Change to non-root privilege
 RUN chown -R ${group}:${user} .
