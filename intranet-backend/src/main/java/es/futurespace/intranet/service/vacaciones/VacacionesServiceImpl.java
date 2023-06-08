@@ -1788,7 +1788,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                     break;
                 case MAIL_OPTION_VALIDATED:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
-                    mailService.solicitudVacacionesValidada(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solicitudVacaciones.getIdEstadoVacaciones(), empleadoOperante, PLIsManager);
+                    String pls = getNamesPLs( solicitudVacaciones.getIdSolicitudVacaciones() );
+                    mailService.solicitudVacacionesValidada(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solicitudVacaciones.getIdEstadoVacaciones(), empleadoOperante, PLIsManager, pls);
                     break;
                 case MAIL_OPTION_REJECTED:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
@@ -1801,6 +1802,30 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error(LogConstants.LOG_ERROR_ENVIO_MAIL_VACACIONES, userLoggedIn);
             throw e;
         }
+    }
+
+    private String getNamesPLs(int idSolicitudVacaciones){
+
+        //1. get ID de los proyectos de VC_SOLICITUES_VACACIONES_PROYECTO by idSolicitudVacaciones
+        List <Integer> idProyectos = solicitudesVacacionesProyectoRepository.findIdProyectosByIdSolicitudVacaciones(idSolicitudVacaciones);
+
+        //2. get idCIaEmpleado de los RT de PR_PROYECTOS by idProyecto
+        List<Integer> idCiaRTs = solicitudesVacacionesProyectoRepository.getIdCiaRTByidProyecto(idProyectos);
+
+        //3. get Empleados by idCIaEMpleado
+        List<EmEmpleados> rts = empleadosRepository.getAllEmployeesByIdCia(idCiaRTs);
+
+        String emailTagRT = "";
+
+        int counter = 0;
+        for(EmEmpleados rt: rts){
+            counter++;
+            emailTagRT = emailTagRT + rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido();
+            if(counter < rts.size()){
+                emailTagRT = emailTagRT + ", ";
+            }
+        }
+        return emailTagRT;
     }
 
     private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac) {

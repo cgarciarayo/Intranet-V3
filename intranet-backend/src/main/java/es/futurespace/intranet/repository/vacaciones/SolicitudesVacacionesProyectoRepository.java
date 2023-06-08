@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -56,4 +57,19 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN (SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp WHERE (vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones = :idEstadoVacaciones))")
     List<PrProyectos> getProyectosByIdSolicitudAndIdEstado(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones, @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
+
+    /**
+    * Query para obtener los iDproyectos a los que está asignado un empleado por su idCiaEmpleado
+     **/
+    @Query(value = "SELECT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto vsp WHERE vsp.idCiaUsuarioAlta=:idCiaUsuarioAlta")
+    List<Integer> findIdProyectosByIdCiaUsuarioAlta(@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta);
+
+    @Query(value = "SELECT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto vsp WHERE vsp.idSolicitudVacaciones=:idSolicitudVacaciones")
+    List<Integer> findIdProyectosByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    /**
+     * Query para obtener los RT de varios proyectos
+     */
+    @Query("SELECT pr.idCiaRT FROM PrProyectos pr WHERE pr.idProyecto IN (:idsProyecto)")
+    List<Integer> getIdCiaRTByidProyecto(@Param("idsProyecto") List<Integer> idsProyecto);
 }

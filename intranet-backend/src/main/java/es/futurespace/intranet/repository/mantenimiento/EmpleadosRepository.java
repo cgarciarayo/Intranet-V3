@@ -612,5 +612,4 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1")
     Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
 
-
 }
