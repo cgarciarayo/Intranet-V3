@@ -72,4 +72,5 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      */
     @Query("SELECT pr.idCiaRT FROM PrProyectos pr WHERE pr.idProyecto IN (:idsProyecto)")
     List<Integer> getIdCiaRTByidProyecto(@Param("idsProyecto") List<Integer> idsProyecto);
+
 }

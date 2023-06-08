@@ -266,7 +266,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin);
 
-
     boolean existsByIdCiaEmpleado(Integer idCiaEmpleado);
 
 

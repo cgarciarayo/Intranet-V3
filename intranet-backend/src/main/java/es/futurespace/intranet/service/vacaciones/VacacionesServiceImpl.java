@@ -1826,6 +1826,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
         return emailTagRT;
+
     }
 
     private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac) {

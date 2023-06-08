@@ -225,6 +225,7 @@ public class EmailService {
         String urlEntorno = env.getProperty(url);
         String path;
 
+
         // Validada por MANAGER
         // Si ha validado el PL, pero el PL es a parte manager de un empleado,
         if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) || PLIsManager == true) {

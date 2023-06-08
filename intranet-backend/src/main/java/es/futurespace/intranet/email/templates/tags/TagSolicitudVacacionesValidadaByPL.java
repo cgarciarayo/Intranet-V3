@@ -14,4 +14,5 @@ public class TagSolicitudVacacionesValidadaByPL extends MailTagBuilder {
         tags.put(MailTags.VACACIONES_PERIODOS.getValue(), periodos);
         tags.put(MailTags.EMPLEADO.getValue(), empleado);
     }
+
 }
