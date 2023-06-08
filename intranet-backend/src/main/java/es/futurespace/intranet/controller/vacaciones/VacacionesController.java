@@ -635,6 +635,7 @@ public class VacacionesController {
             @PathVariable Integer idSolicitudVacaciones,
             @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
 
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
