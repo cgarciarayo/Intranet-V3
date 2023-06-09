@@ -52,27 +52,5 @@ public interface PermisosService {
      */
     CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException;
 
-    /**
-     * Método para obtener las solicitudes de un empleado
-     * @param idCiaEmpleado
-     * @return
-     * @throws IntranetException
-     */
-    List<SolicitudPermisosDTO>getSolicitudesPermisos(Integer idCiaEmpleado) throws IntranetException;
 
-    /**
-     * Método para crear una solicitud
-     * @param solicitud
-     * @return
-     * @throws IntranetException
-     */
-    PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException;
-
-    List<SolicitudPermisosDTO> getAllSolicitudesPermisosByAdmin()throws IntranetException;
-    List<SolicitudPermisosDTO> getAllSolicitudesPermisosByManager()throws IntranetException;
-
-    void checkResponseValidationPermisoManager(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
-    void checkRespondeValidationPermisoRRHH(Integer idSolicitud,Boolean isValidada,String motivo) throws IntranetException;
-
-    List<SolicitudPermisosDTO> getSolicitudesConsulta() throws IntranetException;
 }
