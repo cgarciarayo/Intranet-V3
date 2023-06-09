@@ -1,11 +1,7 @@
 package es.futurespace.intranet.controller.permisos;
-
-import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
-import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
-import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -15,11 +11,8 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
-import es.futurespace.intranet.utils.constants.Constants;
-
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,26 +31,28 @@ public class PermisosController {
 
     private final PermisosService permisosService;
 
-    private final EmpleadosService empleadosService;
+
 
     @Autowired
-    public PermisosController(PermisosService permisosService, EmpleadosService empleadosService) {
+    public PermisosController(PermisosService permisosService) {
         this.permisosService = permisosService;
-        this.empleadosService = empleadosService;
+
 
     }
 
     /**
-     * Método para obtener todos los permiso
+     * Método para obtener todos los permisos
      * @return
      * @throws IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TipoPermisoDTO>> getPermisos() throws IntranetException {
+        //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         List<TipoPermisoDTO> permisos = permisosService.getAllPermisos();
         return ResponseEntity.ok(permisos);
+
     }
 
 
@@ -73,9 +68,16 @@ public class PermisosController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoPermiso> createPermiso(@RequestBody CtTipoPermiso permiso) throws IntranetException {
+        //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        return ResponseEntity.ok(permisosService.createPermiso(permiso));
+        try {
+            return ResponseEntity.ok(permisosService.createPermiso(permiso));
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }
+
     }
 
     /**
@@ -88,41 +90,62 @@ public class PermisosController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoPermiso> updatePermiso(@RequestBody CtTipoPermiso permiso) throws IntranetException {
+        //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        return ResponseEntity.ok(permisosService.updatePermiso(permiso));
+        try {
+            return ResponseEntity.ok(permisosService.updatePermiso(permiso));
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }
+
     }
 
     /**
      * DELETE /permiso/permiso/{id}
      * Método para eliminar o dar de baja permiso
-     * @param id Identificado del permiso que se desea dar de baja
+     * @param id, es el id del permiso que se desea dar de baja
      * @return
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BORRARPERMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoPermiso> bajaPermiso(@PathVariable Integer id) throws IntranetException {
+        //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        permisosService.bajaPermiso(id);
-        return ResponseEntity.ok().build();
+        try{
+            permisosService.bajaPermiso(id);
+            return ResponseEntity.ok().build();
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }
+
     }
 
     /**
      * PUT /permiso/activar/{id}
-     *
-     * @param id
+     *Método que sirve para activar el permiso pasado por parámetro
+     * @param id , es Id del permiso que sea desea activar
      * @return
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoPermiso> activarPermiso(@PathVariable Integer id) throws IntranetException {
+        //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        permisosService.activarPermiso(id);
-        return ResponseEntity.ok().build();
+        try{
+            permisosService.activarPermiso(id);
+            return ResponseEntity.ok().build();
+        }catch (IntranetException e){
+            log.error(e);
+            throw  e;
+        }
+
     }
 
 

@@ -134,13 +134,14 @@
                     class="mt-3"
                     :data-source="dataSourceCalendar"
                     :language="$i18n.locale"
-                    :min-date="new Date(now)"
-                    :max-date="new Date(new Date().getFullYear(), 11, 31)"
+                    :min-date="fechaInicio"
+                    :max-date="fechaFin"
                     :disabled-week-days="[0, 6]"
                     render-style="custom"
                     :custom-day-renderer="themeRendererFuntion"
                     @select-range="clickDay"
                     :enable-range-selection="true"
+                    
                   >
                   </Calendar>
                 </v-col>
@@ -378,7 +379,7 @@ export default {
       selectedDatesList: [],
       dataSourceCalendar: [],
       globalCalendarItemsList: [],
-
+      fechaFin:new Date(new Date().getFullYear(), 11, 31),
       record: false,
       showForm: false,
       now: false,
@@ -485,69 +486,46 @@ export default {
         });
     },
 clickDay(event) {
-      let date = new Date(event.date);
-      
+  console.log(event)
+      let startDate = new Date(event.startDate);
+      let finishDate=new Date(event.endDate);
       let isDateSelected =
         this.selectedDatesList.find(
-          (item) => item.setHours(0) === date.setHours(0)
+          (item) => item.setHours(0) === startDate.setHours(0) && item.setHours(0) === finishDate.setHours(0)
         ) !== undefined;
+        console.log(this.selectedDatesList)
+        console.log(isDateSelected)
       let dataSourceItem = {
-        startDate: date,
-        endDate: date,
+        startDate: startDate,
+        endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
 
 
-  
-        if (!isDateSelected) {
+
           // Operacion de SELECCION
-          this.selectedDatesList.push(date);
+          this.selectedDatesList.push(startDate,finishDate);
           this.dataSourceCalendar.push(dataSourceItem);
-        } else {
-          // Operacion de DESELECCION
-          this.selectedDatesList.splice(
-            this.selectedDatesList.findIndex(
-              (item) => item.setHours(0) === date.setHours(0)
-            ),
-            1
-          );
-          this.dataSourceCalendar.splice(
-            this.dataSourceCalendar.findIndex(
-              (item) =>
-                item.name === DIA_SELECCIONADO &&
-                item.startDate.setHours(0) === date.setHours(0)
-            ),
-            1
-          );
+
+      let addedDays = 0;
+      const fecha = new Date(startDate);
+      while (addedDays < this.newRequest.dias + this.newRequest.diasExtra - 1) {
+        fecha.setDate(fecha.getDate() + 1);
+        const day = fecha.getDay();
+        if (day !== 0 && day !== 6) {
+          addedDays++;
         }
-        
+        this.fechaFin = "";
+      }
+      this.fechaFin=fecha
+      this.fechaInicio=startDate
+      
+    
+  
     
        
         
-      //Comprobar que no se eligen más días de los permitidos
-      if(this.selectedDatesList.length>(this.newRequest.dias + this.newRequest.diasExtra)){
-        this.gestionAvisos(
-            "warning",
-            this.$t('tInfoAlert'),
-            this.$t("lPermissionDaysExceeded"),
-            false,
-            false
-          );
-     this.selectedDatesList.splice(
-            this.selectedDatesList.findIndex(
-              (item) => item.setHours(0) === date.setHours(0)
-            ),
-            1
-          );
-          this.dataSourceCalendar.splice(
-            this.dataSourceCalendar.findIndex(
-              (item) =>
-                item.name === DIA_SELECCIONADO &&
-                item.startDate.setHours(0) === date.setHours(0)
-            ),
-            1
-          );
-      }
+     
     },
     sendRequest() {
       //Ordeno las fechas para obtener el periodo bien
@@ -696,6 +674,7 @@ clickDay(event) {
         this.day = "0" + this.day;
       }
       this.now = [this.year, this.month, this.day].join("-");
+      this.fechaInicio=new Date(this.now)
     },
     activeSpinner() {
       this.dialogLoadSpinner = true;
