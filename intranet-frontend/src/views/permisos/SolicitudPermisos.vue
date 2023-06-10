@@ -486,46 +486,100 @@ export default {
         });
     },
 clickDay(event) {
-  console.log(event)
+ 
       let startDate = new Date(event.startDate);
       let finishDate=new Date(event.endDate);
-      let isDateSelected =
-        this.selectedDatesList.find(
-          (item) => item.setHours(0) === startDate.setHours(0) && item.setHours(0) === finishDate.setHours(0)
-        ) !== undefined;
-        console.log(this.selectedDatesList)
-        console.log(isDateSelected)
+      
+       
       let dataSourceItem = {
         startDate: startDate,
         endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
+   
+   
+       
 
+      // Operacion de SELECCION
+      this.selectedDatesList.push(startDate,finishDate)
+      this.dataSourceCalendar.push(dataSourceItem)
+      let festivos=this.dataSourceCalendar.map((e)=>{
+        let date=e.startDate
+         this.month = "" + (date.getMonth() + 1);
+      this.days = "" + date.getDate();
 
-
-          // Operacion de SELECCION
-          this.selectedDatesList.push(startDate,finishDate);
-          this.dataSourceCalendar.push(dataSourceItem);
-
-      let addedDays = 0;
-      const fecha = new Date(startDate);
-      while (addedDays < this.newRequest.dias + this.newRequest.diasExtra - 1) {
-        fecha.setDate(fecha.getDate() + 1);
-        const day = fecha.getDay();
-        if (day !== 0 && day !== 6) {
-          addedDays++;
-        }
-        this.fechaFin = "";
+      this.year = date.getFullYear();
+      if (this.month.length < 2) {
+        this.month = "0" + this.month;
       }
-      this.fechaFin=fecha
-      this.fechaInicio=startDate
+      if (this.days.length < 2) {
+        this.days = "0" + this.days;
+      }
+
+      return [this.year, this.month, this.days].join("-");
+        
+        } );
+      
+      const fecha = new Date(startDate);
+     
+        
+     
+      let addedDays = 0;
+      let diasPermiso=this.newRequest.dias + this.newRequest.diasExtra - 1;
+      while(addedDays<diasPermiso){
+        fecha.setDate(fecha.getDate()+1)
+        if(!this.esFinDeSemana(fecha) && !this.esFestivo(fecha,festivos)){
+            addedDays++
+        }
+   
+      }
+     
+      if(event.endDate>fecha){
+        console.log(event.endDate)
+        console.log(fecha)
+        this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" ),
+            false,
+            false
+          );
+          this.dataSourceCalendar.pop()
+          
+          
+      }else{
+        console.log(fecha)
+       
+          this.fechaFin=fecha;
+      }
+      
+      
+    
       
     
   
     
-       
-        
      
+    },
+    esFinDeSemana(fecha){
+
+      
+      const dia=fecha.getDay()
+      return dia===0|| dia===6
+    },
+    esFestivo(fecha,festivos){
+       this.month = "" + (fecha.getMonth() + 1);
+      this.days = "" + fecha.getDate();
+
+      this.year = fecha.getFullYear();
+      if (this.month.length < 2) {
+        this.month = "0" + this.month;
+      }
+      if (this.days.length < 2) {
+        this.days = "0" + this.days;
+      }
+      fecha = [this.year, this.month, this.days].join("-");
+      return festivos.includes(fecha)
     },
     sendRequest() {
       //Ordeno las fechas para obtener el periodo bien
