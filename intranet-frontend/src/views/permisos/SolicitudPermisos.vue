@@ -86,14 +86,69 @@
           </v-row>
           <v-row v-if="this.newRequest.casoPorHoras"  class="mt-5 mb-5 ml-0">
             <v-col class="ma-5 mt-0">
-               <v-text-field label="HORA INICIO"  >
-              
+              <v-menu
+               class="px-4 ma-4"
+               v-model="menuHoraInicio"
+              :close-on-content-click="false"
+            transition="scale-transition"
+            offset-y
+            min-width="auto"
+            ref="menuKickOffDate"
+            >
+              <template v-slot:activator="{ on, attrs }">
+               <v-text-field 
+               
+               :label="$t('lInitialHour')" 
+               class="text-field-class"
+                append-icon="mdi-calendar-month-outline"
+                readonly
+                clearable
+                outlined
+               v-model="menuHoraInicio"
+                v-bind="attrs"
+                v-on="on"
+               @click:append="on.click"
+                >
+                 
             </v-text-field>
+            </template>
+            <v-time-picker
+            v-model="menuHoraInicio"
+            ></v-time-picker>
+              
+
+              </v-menu>
             </v-col>
             <v-col class="ma-5 mt-0">
-               <v-text-field  label="HORA FIN">
-              
-            </v-text-field>
+              <v-menu
+               class="px-4 ma-4"
+               v-model="menuHoraFin"
+              :close-on-content-click="false"
+            transition="scale-transition"
+            offset-y
+            min-width="auto"
+            ref="menuKickOffDate"
+            >
+              <template v-slot:activator="{ on, attrs }">
+               <v-text-field 
+               outlined
+               :label=" $t('lFinalHour')"
+                class="text-field-class"
+                append-icon="mdi-calendar-month-outline"
+                readonly
+                clearable
+                v-model="menuHoraFin"
+                v-bind="attrs"
+                v-on="on"
+               @click:append="on.click">
+
+                  
+                </v-text-field>
+             </template>
+            <v-time-picker
+            v-model="menuHoraFin"
+            ></v-time-picker>
+            </v-menu>
             </v-col>
          
             </v-row>
@@ -384,8 +439,9 @@ export default {
       record: false,
       showForm: false,
       now: false,
-      sumado: "",
-
+      sumado: '',
+      menuHoraInicio:'',
+      menuHoraFin:'',
       fechaPrimera:null,
 
       disableSelector: false,

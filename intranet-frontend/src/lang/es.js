@@ -244,6 +244,7 @@ const messages = {
     lInformationDocumentationSearchDescription: 'Horas dedicadas a la búsqueda de información y documentación para propuestas o pruebas de concepto que no tengan un código de proyecto asociado.',
     lInitialDateAterFinalDate: 'Fecha de inicio no puede ser posterior a fecha final',
     lInitialHour: 'Hora Inicio',
+    lFinalHour:'Hora fin',
     lInitialMonth: 'Mes Inicio',
     lMonth: 'Mes',
     lMonthJanuary: 'Enero',
