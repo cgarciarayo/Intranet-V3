@@ -379,11 +379,15 @@ export default {
       selectedDatesList: [],
       dataSourceCalendar: [],
       globalCalendarItemsList: [],
+      fechaInicio:'',
       fechaFin:new Date(new Date().getFullYear(), 11, 31),
       record: false,
       showForm: false,
       now: false,
       sumado: "",
+
+      fechaPrimera:null,
+
       disableSelector: false,
       //Condiciones permisos
       hourCondition: false,
@@ -486,22 +490,26 @@ export default {
         });
     },
 clickDay(event) {
- 
+      
       let startDate = new Date(event.startDate);
       let finishDate=new Date(event.endDate);
-      
-       
+      //Si es solo un dia
+      if(this.fechaPrimera===null){
+        this.fechaPrimera=startDate
+      this.fechaInicio=startDate
+      }
       let dataSourceItem = {
-        startDate: startDate,
+        startDate: this.fechaPrimera,
         endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
-   
-   
+      
+      
+  
        
 
       // Operacion de SELECCION
-      this.selectedDatesList.push(startDate,finishDate)
+      this.selectedDatesList.push(this.fechaPrimera,finishDate)
       this.dataSourceCalendar.push(dataSourceItem)
       let festivos=this.dataSourceCalendar.map((e)=>{
         let date=e.startDate
@@ -520,20 +528,24 @@ clickDay(event) {
         
         } );
       
-      const fecha = new Date(startDate);
-     
-        
-     
+
+      
+      let fecha = new Date(this.fechaPrimera)
       let addedDays = 0;
-      let diasPermiso=this.newRequest.dias + this.newRequest.diasExtra - 1;
-      while(addedDays<diasPermiso){
+     
+      let fechasDisponibles=this.newRequest.dias + this.newRequest.diasExtra -1
+     
+      while(addedDays<fechasDisponibles){
+        
         fecha.setDate(fecha.getDate()+1)
         if(!this.esFinDeSemana(fecha) && !this.esFestivo(fecha,festivos)){
-            addedDays++
+            addedDays++;
+          
         }
-   
+        console.log(addedDays)
       }
-     
+ 
+      
       if(event.endDate>fecha){
         console.log(event.endDate)
         console.log(fecha)
@@ -548,7 +560,6 @@ clickDay(event) {
           
           
       }else{
-        console.log(fecha)
        
           this.fechaFin=fecha;
       }
@@ -558,7 +569,7 @@ clickDay(event) {
       
     
   
-    
+  
      
     },
     esFinDeSemana(fecha){
@@ -578,6 +589,7 @@ clickDay(event) {
       if (this.days.length < 2) {
         this.days = "0" + this.days;
       }
+      console.log(fecha)
       fecha = [this.year, this.month, this.days].join("-");
       return festivos.includes(fecha)
     },
@@ -687,6 +699,7 @@ clickDay(event) {
       this.showForm = false;
       this.newRequest = {};
       this.disableSelector = false;
+      
       this.$refs.buscador.resetValidation();
     },
     sumarDias(fechaInicio) {
@@ -817,6 +830,10 @@ clickDay(event) {
           {},
           this.permissions.filter((e) => e.nombre == this.newRequest.nombre)
         )[0];
+        console.log(this.now)
+        this.fechaPrimera=null
+        this.fechaInicio=new Date(this.now)
+        this.fechaFin=new Date(new Date().getFullYear(), 11, 31)
         this.disableSelector = true;
         this.showForm = true;
         this.loadVacationCalendar();
