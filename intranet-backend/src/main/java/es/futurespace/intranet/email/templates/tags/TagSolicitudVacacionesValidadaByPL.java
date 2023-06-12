@@ -3,6 +3,8 @@ package es.futurespace.intranet.email.templates.tags;
 import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
+import java.util.List;
+
 public class TagSolicitudVacacionesValidadaByPL extends MailTagBuilder {
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_VACACIONES_VALIDADA_BY_PL;
 
@@ -12,4 +14,5 @@ public class TagSolicitudVacacionesValidadaByPL extends MailTagBuilder {
         tags.put(MailTags.VACACIONES_PERIODOS.getValue(), periodos);
         tags.put(MailTags.EMPLEADO.getValue(), empleado);
     }
+
 }

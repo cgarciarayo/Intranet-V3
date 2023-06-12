@@ -2596,11 +2596,6 @@ export default {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)
               }
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
-                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData2CreateAProject'), false, false)
-             }
- 
        
             })
             .finally(() => {
@@ -2629,9 +2624,7 @@ export default {
     saveCreateProyect() {
       if (this.validate()) {
         this.save()
-      } else {
-        this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-      }
+      } 
     },
     validate() {
       return this.$refs.form.validate()
