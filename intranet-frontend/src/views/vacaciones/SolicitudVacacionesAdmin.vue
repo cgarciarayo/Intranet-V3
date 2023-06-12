@@ -37,12 +37,14 @@
                                    :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
 
     <!-- Card del listado de solicitud de vacaciones -->
-    <componente-tabla
+    <componente-tabla ref="componenteTabla"
         v-show="isVacationRequestListLoaded && selectedEmpleados"
         :elements="vacationRequestsList"
         :call-delete="cancelVacationRequestDialog"
         :headers="headers"
         :flag-search-by-state="true"
+        :searchFunction="searchVacations"
+        :itemsEstadoVacaciones="estadosArray"
         :flag-historial-solicitudes-vacaciones="true"
         :flag-historial-vacaciones="true"
         :card-title="this.$t('lRecordHolidays')"
@@ -109,11 +111,17 @@ const PRESENT = "Presnte"
 const DAY_SELECTED = "Seleccionado"
 
 const ESTADO_PENDIENTE = "Pendiente"
-const ESTADO_RECHAZADA = "Rechazada"
+const ESTADO_PENDIENTE_PL = "Pendiente PL"
+const ESTADO_PENDIENTE_MANAGER = "Pendiente Manager"
+const ESTADO_PENDIENTE_RRHH = "Pendiente RRHH"
+const ESTADO_RECHAZADA_PL = "Rechazada PL"
+const ESTADO_RECHAZADA_MANAGER = "Rechazada Manager"
+const ESTADO_RECHAZADA_RRHH = "Rechazada RRHH"
 const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+const ESTADO_RECHAZADA = "Rechazada"
 
 
 var isDaySelectedPast;
@@ -139,7 +147,12 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      selectEstadoVacaciones: '',
+      selectEstado: "",
+      // Array de estados
+      estadosArray: [
+      ESTADO_CANCELADA,ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE,ESTADO_PENDIENTE_MANAGER,ESTADO_PENDIENTE_PL,ESTADO_PENDIENTE_RRHH,ESTADO_RECHAZADA_MANAGER,ESTADO_RECHAZADA_PL,ESTADO_RECHAZADA_RRHH, ESTADO_VALIDADA
+      ],
       showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
@@ -267,6 +280,68 @@ export default {
       this.flagTextArea = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
+    },   
+    getDatosFromCabecera(){
+      /**Para acceder a variables del hijo */
+      this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
+      
+    },
+    searchVacations(){
+      // Activamos el LoadSpinner
+      this.message = this.$t('lPerformingSearch')
+      this.getDatosFromCabecera()
+      if(this.selectEstado==="Pendiente PL") this.idEstadoVacaciones=10
+      if(this.selectEstado==="Pendiente Manager")  this.idEstadoVacaciones=11
+      if(this.selectEstado==="Pendiente RRHH")  this.idEstadoVacaciones=12
+      if(this.selectEstado === "Rechazada PL") this.idEstadoVacaciones=13;
+      if(this.selectEstado === "Rechazada Manager") this.idEstadoVacaciones=14;
+      if(this.selectEstado === "Rechazada RRHH") this.idEstadoVacaciones=15;
+      if(this.selectEstado === "Validada") this.idEstadoVacaciones=16;
+      if(this.selectEstado === "Cancelada") this.idEstadoVacaciones=17;
+      if(this.selectEstado === "Disfrutada") this.idEstadoVacaciones=18;
+      if(this.selectEstado === "Disfrutada/Pendiente") this.idEstadoVacaciones=19;
+      if(this.selectEstado === "") this.idEstadoVacaciones == null
+      if(typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
+      this.dialogLoadSpinner = true
+      if(this.selectEstado !== "undefined"){
+
+          vacacionesService.getVacationRequestEstado(this.idCiaEmpleado,this.idEstadoVacaciones)
+          .then((response) => {
+            try {
+              this.vacationRequestsList = []
+              this.vacationRequestsList = response.data
+              this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
+            } catch (e) {
+              console.log(e)
+            }
+          })
+          .catch((error) => {
+            console.log(error)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+        }
+        if(this.selectEstado === null){
+
+          vacacionesService.getVacationRequest(this.idCiaEmpleado)
+          .then((response) => {
+            try {
+              this.vacationRequestsList = []
+              this.vacationRequestsList = response.data
+              this.isVacationRequestListLoaded = true
+              this.dialogLoadSpinner = false
+            } catch (e) {
+              console.log(e)
+            }
+          })
+          .catch((error) => {
+            console.log(error)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+        }
+
     },
     clearEmployee(clear) {
       this.selectedEmpleados = clear
