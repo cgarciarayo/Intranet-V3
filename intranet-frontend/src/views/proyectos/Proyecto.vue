@@ -2599,7 +2599,7 @@ export default {
 							else {
 	              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
 	            }
-       
+
             })
             .finally(() => {
               this.desactivarSpinner()
