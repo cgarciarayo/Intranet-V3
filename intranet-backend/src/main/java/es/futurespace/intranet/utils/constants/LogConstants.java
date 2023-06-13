@@ -590,6 +590,8 @@ public class LogConstants {
     public static final String LOG_MANAGER_SOLICITUDES_OBTENIDAS = "[{}] - Manager vacations pending of validation obtained successfully";
     public static final String LOG_MANAGER_CHECK_VALIDACION = "[{}] - Processing response from manager to a holiday validation request";
 
+    public static final String LOG_PERMISSION_REQUEST_NOT_FOUND="[{}] - Permission request with id {} not found ";
+    public static final String LOG_PERMISSION_ID_ALREADY_EXIST="[{}] - Permission request with id {} already exists ";
     public static final String LOG_MANAGER_CHECK_PERMISSION="[{}] - Processing responde from manager to a permission validation request";
     public static final String LOG_VACACIONES_ID_NOT_FOUND = "[{}] - Holiday request with id {} not found ";
     public static final String LOG_MANAGER_DISTINTO_EMPLEADO = "[{}] - Manager logged is not equals to manager of the employee that does the holiday request with id {}";

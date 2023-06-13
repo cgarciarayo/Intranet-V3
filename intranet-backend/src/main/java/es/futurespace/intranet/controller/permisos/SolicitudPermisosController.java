@@ -4,13 +4,13 @@ import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.service.permisos.PermisosService;
 import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -33,7 +33,7 @@ public class SolicitudPermisosController {
     }
 
     /**
-     * Méotodo para cambiar el estado según si eres admin o RRHH
+     * Método para cambiar el estado según si eres admin o RRHH
      * @param originView
      * @param respuesta
      * @return
@@ -52,6 +52,8 @@ public class SolicitudPermisosController {
                 case Constants.MANAGER:
                     solicitudPermisosService.checkResponseValidationPermisoManager(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
                     break;
+
+
             }
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
@@ -63,8 +65,9 @@ public class SolicitudPermisosController {
         }
     }
     /**
-     * Método para obtener los permisos a justificar segun si es manager o admin
-     * @param originView String que da información de si la petición se hace desde la página del manager o desde la de RRHH
+     * /GET /api/permiso/validacionPermisos/@param originView
+     * Método para obtener los permisos a justificar según si es manager o admin
+     * @param originView String que de información que indica si la petición se hace desde la página del manager o desde la de RRHH
      * @return
      * @throws IntranetException
      */
@@ -73,21 +76,32 @@ public class SolicitudPermisosController {
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudes(@PathVariable String originView) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
-        List<SolicitudPermisosDTO> solicitudPermisosValidacion = null;
-        switch (originView) {
-            case Constants.ADMINISTRACION:
-                solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByAdmin();
-                break;
-            case Constants.MANAGER:
-                solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByManager();
-                break;
+        try {
+            List<SolicitudPermisosDTO> solicitudPermisosValidacion = null;
+            switch (originView) {
+                case Constants.ADMINISTRACION:
+                    solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByAdmin();
+                    break;
+                case Constants.MANAGER:
+                    solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByManager();
+                    break;
+            }
+            //Compruebo que no sea null
+            if(solicitudPermisosValidacion==null){
+                throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_NOT_FOUND);
+            }
+
+            return ResponseEntity.ok(solicitudPermisosValidacion);
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
         }
 
-        return ResponseEntity.ok(solicitudPermisosValidacion);
+
     }
     /**
      * POST /permiso/solicitudes
-     * Método para crear un solicitud de permiso
+     * Método para crear una solicitud de permiso
      *
      * @param solicitud
      * @return
@@ -95,10 +109,16 @@ public class SolicitudPermisosController {
      */
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
-        PmSolicitudPermiso solicitudPermiso = solicitudPermisosService.createSolicitud(solicitud);
-        return ResponseEntity.ok(solicitudPermiso);
+        try {
+            String userLogged = SecurityUtils.getCurrentUserLogin();
+            ValidationUtils.comprobarLoginUsuario(userLogged);
+            PmSolicitudPermiso solicitudPermiso = solicitudPermisosService.createSolicitud(solicitud);
+            return ResponseEntity.ok(solicitudPermiso);
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }
+
 
     }
     /**
@@ -111,10 +131,17 @@ public class SolicitudPermisosController {
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesPermisosEmpleado(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
-        List<SolicitudPermisosDTO> solicitudes = solicitudPermisosService.getSolicitudesPermisos(idCiaEmpleado);
-        return ResponseEntity.ok(solicitudes);
+        try {
+            String userLogged = SecurityUtils.getCurrentUserLogin();
+            ValidationUtils.comprobarLoginUsuario(userLogged);
+            List<SolicitudPermisosDTO> solicitudes = solicitudPermisosService.getSolicitudesPermisos(idCiaEmpleado);
+            return ResponseEntity.ok(solicitudes);
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+
+        }
+
 
     }
 
@@ -125,6 +152,20 @@ public class SolicitudPermisosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             return ResponseEntity.ok(solicitudPermisosService.getSolicitudesConsulta());
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+
+        }
+    }
+
+    @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDCANCELADA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> cancelSolicitud(@RequestParam("idSolicitud") Integer idSolicitud)throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            solicitudPermisosService.cancelSolicitud(idSolicitud);
+            return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
             log.error(e);
             throw e;

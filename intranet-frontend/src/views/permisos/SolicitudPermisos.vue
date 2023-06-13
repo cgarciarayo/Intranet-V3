@@ -82,83 +82,82 @@
               <strong>{{ this.$t("lDaysExtra") }} :</strong>
               {{ this.newRequest.diasExtra }}
             </div>
-
           </v-row>
-          <v-row v-if="this.newRequest.casoPorHoras"  class="mt-5 mb-5 ml-0">
+          <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
             <v-col class="ma-5 mt-0">
               <v-menu
-               class="px-4 ma-4"
-               v-model="menuHoraInicio"
-              :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y min-width="auto"
-            ref="dialogTiempo"
-            >
-              <template v-slot:activator="{ on, attrs }">
-               <v-text-field 
-               append-icon="access_time"
-               :label="$t('lInitialHour')" 
-               :placeholder="$t('lRequiredPlaceholder')"
-               :rules="[rules.val.required]"
-               v-model="newRequest.horaInicio"
-               class="text-field-class"
-                readonly
-                clearable
-                outlined
-                v-bind="attrs"
-                v-on="on"
-               @click:append="on.click"
-                >   
-            </v-text-field>
-            </template>
-            <v-time-picker
-            
-            v-model="newRequest.horaInicio"
-             locale="es-ES"
-             @input="menuHoraInicio = false"
-            ></v-time-picker>
-              
-
+                class="px-4 ma-4"
+                v-model="menuHoraInicio"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+                ref="dialogTiempo"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    append-icon="access_time"
+                    :label="$t('lInitialHour')"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :rules="[rules.val.required]"
+                    v-model="newRequest.horaInicio"
+                    class="text-field-class"
+                    readonly
+                    clearable
+                    outlined
+                    v-bind="attrs"
+                    v-on="on"
+                    @click:append="on.click"
+                  >
+                  </v-text-field>
+                </template>
+                <v-time-picker
+                  ampm-in-title
+                  @input="hourControll"
+                  v-model="newRequest.horaInicio"
+                  locale="es-ES"
+                ></v-time-picker>
               </v-menu>
             </v-col>
             <v-col class="ma-5 mt-0">
               <v-menu
-              ref="dialogTiempo"
-               class="px-4 ma-4"
-               v-model="menuHoraFin"
-              :close-on-content-click="false"
-            transition="scale-transition"
-            offset-y min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-               <v-text-field 
-               outlined
-               :label=" $t('lFinalHour')"
-               :placeholder="$t('lRequiredPlaceholder')"
-               :rules="[rules.val.required]"
-                class="text-field-class"
-                append-icon="access_time"
-                readonly
-                clearable
-                v-model="newRequest.horaFin"
-                v-bind="attrs"
-                v-on="on"
-               @click:append="on.click">
-
-                  
-                </v-text-field>
-             </template>
-            <v-time-picker
-            format="ampm"
-             locale="es-ES"
-            @input="menuHoraFin = false"
-            v-model="newRequest.horaFin"
-            ></v-time-picker>
-            </v-menu>
+                ref="dialogTiempo"
+                class="px-4 ma-4"
+                v-model="menuHoraFin"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    outlined
+                    :label="$t('lFinalHour')"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :rules="[rules.val.required]"
+                    class="text-field-class"
+                    append-icon="access_time"
+                    readonly
+                    clearable
+                    v-model="newRequest.horaFin"
+                    v-bind="attrs"
+                    v-on="on"
+                    @click:append="on.click"
+                  >
+                  </v-text-field>
+                </template>
+                <v-time-picker
+                  ampm-in-title
+                  :min="newRequest.horaInicio"
+                  format="ampm"
+                  locale="es-ES"
+                  @input="menuHoraFin = false"
+                  v-model="newRequest.horaFin"
+                ></v-time-picker>
+              </v-menu>
             </v-col>
-         
-            </v-row>
-          <v-row  class="mt-5 mb-5 ml-0">
+          </v-row>
+          <v-row class="mt-5 mb-5 ml-0">
             <v-card-subtitle class="ma-4 mt-8">
               <v-row class="d-flex flex-row justify-space-between">
                 <div class="mr-5">
@@ -202,16 +201,13 @@
                     :custom-day-renderer="themeRendererFuntion"
                     @select-range="clickDay"
                     :enable-range-selection="true"
-                    
                   >
                   </Calendar>
                 </v-col>
               </v-row>
             </v-card-text>
-            
           </v-row>
           <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
-            
           </v-row>
           <v-row class="d-flex justificacion-botonera mr-5">
             <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
@@ -301,55 +297,63 @@
             scrollBarHorizontal1_light: !isDark,
           }"
         >
-         
           <template v-slot:[`item.actions`]="{ item }">
             <v-row>
-            <v-menu offset-y transition="slide-y-transition">
-              <template v-slot:activator="{ on }">
-                <v-btn icon v-on="on" :disabled="!item.justificado" v-if="item.justificado">
-                  <v-icon>
-                    mdi-file-download
+              <v-menu offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on }">
+                  <v-btn
+                    icon
+                    v-on="on"
+                    :disabled="!item.justificado"
+                    v-if="item.justificado"
+                  >
+                    <v-icon>
+                      mdi-file-download
+                    </v-icon>
+                  </v-btn>
+                  <v-btn
+                    icon
+                    v-on="on"
+                    :disabled="!item.justificantePendiente "
+                    v-if="item.justificantePendiente"
+                  >
+                    <v-icon dense style="color: #026FC1">
+                      mdi-file-plus
+                    </v-icon>
+                  </v-btn>
+                </template>
+              </v-menu>
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-icon
+                    v-bind="attrs"
+                    v-on="on"
+                    class="mr-2"
+                    :disabled="item.motivo === null"
+                  >
+                    mdi-chat-plus-outline
                   </v-icon>
-                </v-btn>
-                <v-btn icon v-on="on" :disabled="!item.justificantePendiente" v-if="item.justificantePendiente">
-                  <v-icon dense style="color: #026FC1">
-                    mdi-file-plus
+                </template>
+                <span
+                  >Motivo:
+                  {{ item.motivo }}
+                </span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-icon
+                    @click="cancelRequest(item)"
+                    style="color: red"
+                    v-bind="attrs"
+                    v-on="on"
+                    class="mr-2"
+                    :disabled="item.estado.estado === 'Aprobada' || item.estado.estado==='Cancelada'"
+                  >
+                    mdi-close-circle-outline
                   </v-icon>
-
-                </v-btn>
-              </template>
-            </v-menu>
-            <v-tooltip bottom>
-               <template #activator="{ on, attrs }">
-                <v-icon
-                v-bind="attrs"
-                v-on="on"
-                class="mr-2" 
-                :disabled="item.motivo"
-                >
-                  mdi-chat-plus-outline
-
-                </v-icon>
-               </template>
-               <span
-              >Motivo:
-              {{ item.motivo }}
-            </span>
-            </v-tooltip>
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-icon
-                  style="color: red"
-                  v-bind="attrs"
-                  v-on="on"
-                  class="mr-2"
-                >
-                  mdi-close-circle-outline
-                </v-icon>
-              </template>
-              <span>Cancelar solicitud</span>
-            </v-tooltip>
-            
+                </template>
+                <span>Cancelar solicitud</span>
+              </v-tooltip>
             </v-row>
           </template>
           <template #[`item.periodoPermiso`]="{ item }">
@@ -433,8 +437,6 @@ const DIA_FESTIVO = "Dia Festivo";
 const DIA_SELECCIONADO = "Seleccionado";
 
 /* Constantes comunes */
-
-
 export default {
   name: "solicitudPermisos",
   components: {
@@ -451,15 +453,15 @@ export default {
       selectedDatesList: [],
       dataSourceCalendar: [],
       globalCalendarItemsList: [],
-      fechaInicio:'',
-      fechaFin:new Date(new Date().getFullYear(), 11, 31),
+      fechaInicio: "",
+      fechaFin: new Date(new Date().getFullYear(), 11, 31),
       record: false,
       showForm: false,
       now: false,
-      sumado: '',
-      menuHoraInicio:'',
-      menuHoraFin:'',
-      fechaPrimera:null,
+      sumado: "",
+      menuHoraInicio: "",
+      menuHoraFin: "",
+      fechaPrimera: null,
 
       disableSelector: false,
       //Condiciones permisos
@@ -534,7 +536,7 @@ export default {
     fetchVacationCalendar(idCiaEmpleado) {
       vacacionesService
         .getVacationCalendar(
-          /*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/ new Date().getFullYear(),
+           new Date().getFullYear(),
           idCiaEmpleado
         )
         .then((response) => {
@@ -544,7 +546,7 @@ export default {
             this.globalCalendarItemsList.push(element)
           );
 
-          console.log(this.globalCalendarItemsList);
+          
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -556,97 +558,81 @@ export default {
           );
         });
     },
-clickDay(event) {
-      
+    hourControll() {
+      this.menuHoraInicio = false;
+      console.log(this.newRequest.horaInicio);
+      if (this.newRequest.horaInicio > this.newRequest.horaFin) {
+        this.newRequest.horaFin = "";
+      }
+    },
+    clickDay(event) {
       let startDate = new Date(event.startDate);
-      let finishDate=new Date(event.endDate);
+      let finishDate = new Date(event.endDate);
       //Si es solo un dia
-      if(this.fechaPrimera===null){
-        this.fechaPrimera=startDate
-      this.fechaInicio=startDate
+      if (this.fechaPrimera === null) {
+        this.fechaPrimera = startDate;
+        this.fechaInicio = startDate;
       }
       let dataSourceItem = {
         startDate: this.fechaPrimera,
         endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
-      
-      
-  
-       
 
       // Operacion de SELECCION
-      this.selectedDatesList.push(this.fechaPrimera,finishDate)
-      this.dataSourceCalendar.push(dataSourceItem)
-      let festivos=this.dataSourceCalendar.map((e)=>{
-        let date=e.startDate
-         this.month = "" + (date.getMonth() + 1);
-      this.days = "" + date.getDate();
+      this.selectedDatesList.push(this.fechaPrimera, finishDate);
+      this.dataSourceCalendar.push(dataSourceItem);
+      let festivos = this.dataSourceCalendar.map((e) => {
+        let date = e.startDate;
+        this.month = "" + (date.getMonth() + 1);
+        this.days = "" + date.getDate();
 
-      this.year = date.getFullYear();
-      if (this.month.length < 2) {
-        this.month = "0" + this.month;
-      }
-      if (this.days.length < 2) {
-        this.days = "0" + this.days;
-      }
-
-      return [this.year, this.month, this.days].join("-");
-        
-        } );
-      
-
-      
-      let fecha = new Date(this.fechaPrimera)
-      let addedDays = 0;
-     
-      let fechasDisponibles=this.newRequest.dias + this.newRequest.diasExtra -1
-     
-      while(addedDays<fechasDisponibles){
-        
-        fecha.setDate(fecha.getDate()+1)
-        if(!this.esFinDeSemana(fecha) && !this.esFestivo(fecha,festivos)){
-            addedDays++;
-          
+        this.year = date.getFullYear();
+        if (this.month.length < 2) {
+          this.month = "0" + this.month;
         }
-        console.log(addedDays)
-      }
- 
-      
-      if(event.endDate>fecha){
-        console.log(event.endDate)
-        console.log(fecha)
-        this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" ),
-            false,
-            false
-          );
-          this.dataSourceCalendar.pop()
-          
-          
-      }else{
-       
-          this.fechaFin=fecha;
-      }
-      
-      
-    
-      
-    
-  
-  
-     
-    },
-    esFinDeSemana(fecha){
+        if (this.days.length < 2) {
+          this.days = "0" + this.days;
+        }
 
-      
-      const dia=fecha.getDay()
-      return dia===0|| dia===6
+        return [this.year, this.month, this.days].join("-");
+      });
+
+      let fecha = new Date(this.fechaPrimera);
+      let addedDays = 0;
+
+      let fechasDisponibles =
+        this.newRequest.dias + this.newRequest.diasExtra - 1;
+
+      while (addedDays < fechasDisponibles) {
+        fecha.setDate(fecha.getDate() + 1);
+        if (!this.esFinDeSemana(fecha) && !this.esFestivo(fecha, festivos)) {
+          addedDays++;
+        }
+        console.log(addedDays);
+      }
+
+      if (event.endDate > fecha) {
+        console.log(event.endDate);
+        console.log(fecha);
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e"),
+          false,
+          false
+        );
+        this.dataSourceCalendar.pop();
+      } else {
+        this.fechaFin = fecha;
+      }
     },
-    esFestivo(fecha,festivos){
-       this.month = "" + (fecha.getMonth() + 1);
+    esFinDeSemana(fecha) {
+      const dia = fecha.getDay();
+      return dia === 0 || dia === 6;
+    },
+    esFestivo(fecha, festivos) {
+      this.month = "" + (fecha.getMonth() + 1);
       this.days = "" + fecha.getDate();
 
       this.year = fecha.getFullYear();
@@ -656,38 +642,78 @@ clickDay(event) {
       if (this.days.length < 2) {
         this.days = "0" + this.days;
       }
-      console.log(fecha)
+      console.log(fecha);
       fecha = [this.year, this.month, this.days].join("-");
-      return festivos.includes(fecha)
+      return festivos.includes(fecha);
+    },
+    cancelRequest(permiso){
+      console.log(permiso.idSolicitudPermiso)
+      this.gestionAvisos(
+        "question",
+        this.$t("tCancelRequest"),
+        this.$t("lCancelRequest"),
+        true,
+        true
+      )
+       this.message = this.$t("lSaving");
+      this.activeSpinner();
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+          permisosService.cancelRequest(permiso.idSolicitudPermiso)
+          .then(()=>{
+            this.getRequests()
+            this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterAlert"),
+            false,
+            false
+          );
+          })
+          .catch((error)=>{
+             this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        
+          })
+        } 
+      });
+      
+
     },
     sendRequest() {
-      console.log(this.selectedDatesList)
-      
+      console.log(this.selectedDatesList);
+
       //Ordeno las fechas para obtener el periodo bien
-      this.selectedDatesList.sort((a,b)=>{
-          const fechaA=new Date(a);
-          const fechaB=new Date(b);
-          return fechaA-fechaB
-        })
+      this.selectedDatesList.sort((a, b) => {
+        const fechaA = new Date(a);
+        const fechaB = new Date(b);
+        return fechaA - fechaB;
+      });
       this.solicitud = {};
       this.solicitud.idTipoPermiso = this.permissions.filter(
         (e) => e.nombre == this.newRequest.nombre
       )[0].idTipoPermiso;
-      this.solicitud.fechaInicio=this.selectedDatesList[0];
-      this.solicitud.fechaFin=this.selectedDatesList[this.selectedDatesList.length-1];
-      console.log(this.newRequest)
+      this.solicitud.fechaInicio = this.selectedDatesList[0];
+      this.solicitud.fechaFin = this.selectedDatesList[
+        this.selectedDatesList.length - 1
+      ];
+      console.log(this.newRequest);
       this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
       this.solicitud.fechaSolicitud = this.now;
-      if(this.newRequest.casoPorHoras){
-        let [horaI,minI]=this.newRequest.horaInicio.split(':')
-        this.solicitud.fechaInicio.setHours(horaI)
+      if (this.newRequest.casoPorHoras) {
+        let [horaI, minI] = this.newRequest.horaInicio.split(":");
+        this.solicitud.fechaInicio.setHours(horaI);
         this.solicitud.fechaInicio.setMinutes(minI);
-        let [horaF,minF]=this.newRequest.horaFin.split(':')
-        this.solicitud.fechaFin.setHours(horaF)
+        let [horaF, minF] = this.newRequest.horaFin.split(":");
+        this.solicitud.fechaFin.setHours(horaF);
         this.solicitud.fechaFin.setMinutes(minF);
-        
       }
-      console.log(this.solicitud)
+      console.log(this.solicitud);
       this.message = this.$t("lSaving");
       this.activeSpinner();
       permisosService
@@ -715,7 +741,7 @@ clickDay(event) {
         })
         .finally(() => {
           this.desactiveSpinner();
-        })
+        });
     },
 
     formateDatePeriodo(date) {
@@ -724,6 +750,8 @@ clickDay(event) {
       let year = fecha.getFullYear();
       let month = null;
       let day = fecha.getDate();
+      let hour = fecha.getHours();
+      let minutes = fecha.getMinutes();
       switch (numMonth) {
         case 0:
           month = "Ene";
@@ -762,7 +790,9 @@ clickDay(event) {
           month = "Dic";
           break;
       }
+
       fecha = day + " de " + month + " " + year;
+
       return fecha;
     },
     getArrayNumPages(value) {
@@ -777,7 +807,7 @@ clickDay(event) {
       this.showForm = false;
       this.newRequest = {};
       this.disableSelector = false;
-      
+
       this.$refs.buscador.resetValidation();
     },
     sumarDias(fechaInicio) {
@@ -819,7 +849,7 @@ clickDay(event) {
         this.day = "0" + this.day;
       }
       this.now = [this.year, this.month, this.day].join("-");
-      this.fechaInicio=new Date(this.now)
+      this.fechaInicio = new Date(this.now);
     },
     activeSpinner() {
       this.dialogLoadSpinner = true;
@@ -863,9 +893,8 @@ clickDay(event) {
       permisosService
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
-        
           this.requests = response.data;
-          console.log(this.requests)
+          console.log(this.requests);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -910,10 +939,10 @@ clickDay(event) {
           {},
           this.permissions.filter((e) => e.nombre == this.newRequest.nombre)
         )[0];
-        console.log(this.now)
-        this.fechaPrimera=null
-        this.fechaInicio=new Date(this.now)
-        this.fechaFin=new Date(new Date().getFullYear(), 11, 31)
+        console.log(this.now);
+        this.fechaPrimera = null;
+        this.fechaInicio = new Date(this.now);
+        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.disableSelector = true;
         this.showForm = true;
         this.loadVacationCalendar();

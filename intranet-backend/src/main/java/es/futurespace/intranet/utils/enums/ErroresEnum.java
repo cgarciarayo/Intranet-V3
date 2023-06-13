@@ -407,6 +407,8 @@ public enum ErroresEnum {
 
     PERMISSION_ALREADY_CANCELED("2004","Permission already canceled"),
 
+    PERMISSION_REQUEST_NOT_FOUND("2005","Permission request not found"),
+
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),

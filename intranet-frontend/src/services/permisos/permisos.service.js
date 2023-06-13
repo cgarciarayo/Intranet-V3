@@ -11,7 +11,7 @@ export const permisosService={
     getRequestsValidaciones,
     updateEstadoSolicitudValidacion,
     getAllRequest,
-    getVacationCalendar
+    cancelRequest
 
 }
 
@@ -141,11 +141,14 @@ function getRequestsValidaciones(originView){
 
         })
     }
-    function getVacationCalendar (year, idCiaEmpleado) {
+  
+    function cancelRequest(idSolicitud){
         return AXIOS({
-            method: 'get',
-            url: 'api/pruebasCalendario',
-            params: {year: year, idCiaEmpleado: idCiaEmpleado},
+            method: 'put',
+            url: 'api/permiso/cancelarSolicitud',
+            params:{
+                idSolicitud:idSolicitud
+            },
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 Authorization: sessionStorage.getItem('token')
