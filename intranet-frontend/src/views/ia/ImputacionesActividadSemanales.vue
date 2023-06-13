@@ -781,7 +781,22 @@ export default {
       if (actual) {
         this.goCurrentWeek()
       } else {
-        this.goLastWeek()
+        let checkSave=true
+        console.log(this.rows,'Pasadas')
+        console.log(this.rowsBeginning,'Comienzo')
+        imputacionesActividadService
+          .getIAPorSemana(this.fechaInicio, this.fechaFin, this.user.idCiaEmpleado)
+          .then((resultIA) => {
+            if(resultIA){
+              console.log(resultIA)
+            }
+            })
+        if(!checkSave){
+          this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+          this.goCurrentWeek()
+        }else{
+          this.goLastWeek()
+        }
       }
       this.message = this.$t('lOnlyLoading')
       this.activaSpinner()
