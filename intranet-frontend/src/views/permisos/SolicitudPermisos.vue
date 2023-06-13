@@ -91,29 +91,31 @@
                v-model="menuHoraInicio"
               :close-on-content-click="false"
             transition="scale-transition"
-            offset-y
-            min-width="auto"
-            ref="menuKickOffDate"
+            offset-y min-width="auto"
+            ref="dialogTiempo"
             >
               <template v-slot:activator="{ on, attrs }">
                <v-text-field 
-               
+               append-icon="access_time"
                :label="$t('lInitialHour')" 
+               :placeholder="$t('lRequiredPlaceholder')"
+               :rules="[rules.val.required]"
+               v-model="newRequest.horaInicio"
                class="text-field-class"
-                append-icon="mdi-calendar-month-outline"
                 readonly
                 clearable
                 outlined
-               v-model="menuHoraInicio"
                 v-bind="attrs"
                 v-on="on"
                @click:append="on.click"
-                >
-                 
+                >   
             </v-text-field>
             </template>
             <v-time-picker
-            v-model="menuHoraInicio"
+            
+            v-model="newRequest.horaInicio"
+             locale="es-ES"
+             @input="menuHoraInicio = false"
             ></v-time-picker>
               
 
@@ -121,23 +123,24 @@
             </v-col>
             <v-col class="ma-5 mt-0">
               <v-menu
+              ref="dialogTiempo"
                class="px-4 ma-4"
                v-model="menuHoraFin"
               :close-on-content-click="false"
             transition="scale-transition"
-            offset-y
-            min-width="auto"
-            ref="menuKickOffDate"
+            offset-y min-width="auto"
             >
               <template v-slot:activator="{ on, attrs }">
                <v-text-field 
                outlined
                :label=" $t('lFinalHour')"
+               :placeholder="$t('lRequiredPlaceholder')"
+               :rules="[rules.val.required]"
                 class="text-field-class"
-                append-icon="mdi-calendar-month-outline"
+                append-icon="access_time"
                 readonly
                 clearable
-                v-model="menuHoraFin"
+                v-model="newRequest.horaFin"
                 v-bind="attrs"
                 v-on="on"
                @click:append="on.click">
@@ -146,7 +149,10 @@
                 </v-text-field>
              </template>
             <v-time-picker
-            v-model="menuHoraFin"
+            format="ampm"
+             locale="es-ES"
+            @input="menuHoraFin = false"
+            v-model="newRequest.horaFin"
             ></v-time-picker>
             </v-menu>
             </v-col>
@@ -295,32 +301,39 @@
             scrollBarHorizontal1_light: !isDark,
           }"
         >
-          <template v-slot:[`item.justificante`]="{ item }">
-            <v-menu offset-y transition="slide-y-transition">
-              <template v-slot:activator="{ on }">
-                <v-btn
-                  icon
-                  v-on="on"
-                  :disabled="!item.justificantePendiente"
-                >
-                  <v-icon dense style="color: #026FC1">
-                    mdi-file-plus
-                  </v-icon>
-                </v-btn>
-              </template>
-            </v-menu>
-          </template>
+         
           <template v-slot:[`item.actions`]="{ item }">
+            <v-row>
             <v-menu offset-y transition="slide-y-transition">
               <template v-slot:activator="{ on }">
-                <v-btn icon v-on="on" :disabled="!item.justificado">
+                <v-btn icon v-on="on" :disabled="!item.justificado" v-if="item.justificado">
                   <v-icon>
                     mdi-file-download
                   </v-icon>
                 </v-btn>
+                <v-btn icon v-on="on" :disabled="!item.justificantePendiente" v-if="item.justificantePendiente">
+                  <v-icon dense style="color: #026FC1">
+                    mdi-file-plus
+                  </v-icon>
+
+                </v-btn>
               </template>
             </v-menu>
+            <v-tooltip bottom>
+               <template #activator="{ on, attrs }">
+                <v-icon
+                v-bind="attrs"
+                v-on="on"
+                class="mr-2" >
+                  mdi-chat-plus-outline
 
+                </v-icon>
+               </template>
+               <span
+              >Motivo:
+              {{ "s" }}
+            </span>
+            </v-tooltip>
             <v-tooltip bottom>
               <template #activator="{ on, attrs }">
                 <v-icon
@@ -334,6 +347,8 @@
               </template>
               <span>Cancelar solicitud</span>
             </v-tooltip>
+            
+            </v-row>
           </template>
           <template #[`item.periodoPermiso`]="{ item }">
             <div class="justify-center my-4">
@@ -650,6 +665,8 @@ clickDay(event) {
       return festivos.includes(fecha)
     },
     sendRequest() {
+      console.log(this.selectedDatesList)
+      
       //Ordeno las fechas para obtener el periodo bien
       this.selectedDatesList.sort((a,b)=>{
           const fechaA=new Date(a);
@@ -662,13 +679,22 @@ clickDay(event) {
       )[0].idTipoPermiso;
       this.solicitud.fechaInicio=this.selectedDatesList[0];
       this.solicitud.fechaFin=this.selectedDatesList[this.selectedDatesList.length-1];
-     
+      console.log(this.newRequest)
       this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
       this.solicitud.fechaSolicitud = this.now;
+      if(this.newRequest.casoPorHoras){
+        let [horaI,minI]=this.newRequest.horaInicio.split(':')
+        this.solicitud.fechaInicio.setHours(horaI)
+        this.solicitud.fechaInicio.setMinutes(minI);
+        let [horaF,minF]=this.newRequest.horaFin.split(':')
+        this.solicitud.fechaFin.setHours(horaF)
+        this.solicitud.fechaFin.setMinutes(minF);
+        
+      }
       console.log(this.solicitud)
       this.message = this.$t("lSaving");
       this.activeSpinner();
-      permisosService
+     /* permisosService
         .createSolicitud(this.solicitud)
         .then(() => {
           this.getPermissionsTypes();
@@ -693,7 +719,7 @@ clickDay(event) {
         })
         .finally(() => {
           this.desactiveSpinner();
-        });
+        });*/
     },
 
     formateDatePeriodo(date) {

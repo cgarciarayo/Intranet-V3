@@ -41,6 +41,7 @@ public class PermisosController {
     }
 
     /**
+     * GET /permiso
      * Método para obtener todos los permisos
      * @return
      * @throws IntranetException
@@ -54,6 +55,9 @@ public class PermisosController {
         return ResponseEntity.ok(permisos);
 
     }
+
+
+
 
 
     /**

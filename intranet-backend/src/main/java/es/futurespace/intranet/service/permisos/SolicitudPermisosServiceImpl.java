@@ -27,6 +27,8 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final Integer ESTADO_JUSTIFICANTE_PENDIENTE = 5;
     private static final Integer ESTADO_APROBADA = 6;
 
+    private static final Integer ESTADO_CANCELADA=7;
+
 
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     @Autowired
@@ -40,20 +42,10 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         List<PmSolicitudPermiso> solicitudPermisos=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
         for (PmSolicitudPermiso solicitud:solicitudPermisos){
             SolicitudPermisosDTO permiso;
-            Boolean justificado;
-            Boolean justicantePendiente;
-            if(solicitud.getJustificante()==null){//Si no hay justificante subido
-                justificado=false;
-
-            }else {
-                justificado=true;
-            }
-            if(solicitud.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE){//Compruebo si esta esta pendiente el justificante
-                justicantePendiente=true;
-            }else {
-                justicantePendiente=false;
-            }
-            permiso=new SolicitudPermisosDTO(solicitud,justificado,justicantePendiente);
+            Boolean justificado = solicitud.getJustificante()==null;
+            Boolean justificantePendiente=solicitud.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE;
+            Boolean cancelado=solicitud.getIdEstado()==ESTADO_CANCELADA;
+            permiso=new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado);
             solicitudPermisosDTOS.add(permiso);
         }
         return solicitudPermisosDTOS;
@@ -79,21 +71,11 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud){
             //Busco la que tenga el estado 3 que es "Pendiente de Validación RRHH"
             List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.getPermisosPendientesDeValidarByIdRRHH();
             for (PmSolicitudPermiso permisos : permisosList) {
-                Boolean justificado;
-                Boolean justicantePendiente;
-                if(permisos.getJustificante()==null){//Si no hay justificante subido
-                    justificado=false;
-
-                }else {
-                    justificado=true;
-                }
-                if(permisos.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE){//Compruebo si esta esta pendiente el justificante
-                    justicantePendiente=true;
-                }else {
-                    justicantePendiente=false;
-                }
+                Boolean justificado=permisos.getJustificante()==null;
+                Boolean justificantePendiente=permisos.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE;
+                Boolean cancelado=permisos.getIdEstado().equals(ESTADO_CANCELADA);
                 SolicitudPermisosDTO solicitud;
-                solicitud = new SolicitudPermisosDTO(permisos,justificado,justicantePendiente);
+                solicitud = new SolicitudPermisosDTO(permisos,justificado,justificantePendiente,cancelado);
                 permisosAdmin.add(solicitud);
             }
             return permisosAdmin;
