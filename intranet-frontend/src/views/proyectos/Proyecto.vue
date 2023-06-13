@@ -452,7 +452,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[maxLength300]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
