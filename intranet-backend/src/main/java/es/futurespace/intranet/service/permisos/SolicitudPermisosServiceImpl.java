@@ -49,7 +49,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 Boolean justificado = solicitud.getJustificante()!=null;
                 Boolean justificantePendiente=ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitud.getIdEstado());
                 Boolean cancelado=ESTADO_CANCELADA.equals(solicitud.getIdEstado());
-                permiso=new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado);
+                permiso=new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado,solicitud.getMotivo());
                 solicitudPermisosDTOS.add(permiso);
             }
             return solicitudPermisosDTOS;
@@ -98,7 +98,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                 Boolean justificantePendiente=permisos.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE;
                 Boolean cancelado=permisos.getIdEstado().equals(ESTADO_CANCELADA);
                 SolicitudPermisosDTO solicitud;
-                solicitud = new SolicitudPermisosDTO(permisos,justificado,justificantePendiente,cancelado);
+                solicitud = new SolicitudPermisosDTO(permisos,justificado,justificantePendiente,cancelado,permisos.getMotivo());
                 permisosAdmin.add(solicitud);
             }
             return permisosAdmin;

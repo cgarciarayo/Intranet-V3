@@ -24,7 +24,7 @@ public class SolicitudPermisosDTO {
     private Boolean justificantePendiente;
     private Boolean justificado;
 
-    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente,Boolean cancelado){
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente,Boolean cancelado,String motivo){
         this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
@@ -33,6 +33,7 @@ public class SolicitudPermisosDTO {
         this.fechaFin=solicitudPermiso.getFechaFin();
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
         this.idCiaEmpleado=solicitudPermiso.getIdCiaEmpleado();
+        this.motivo=solicitudPermiso.getMotivo();
         this.cancelado=cancelado;
         this.justificado=justificado;
         this.justificantePendiente=justificantePendiente;

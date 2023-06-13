@@ -15,7 +15,7 @@
     >
     </dialog-avisos>
     <!--Cabecera-->
-    <v-form ref="buscador">
+    <v-form ref="form">
       <v-card
         elevation="0"
         color="background3"
@@ -42,6 +42,7 @@
         </v-row>
 
         <!--FORMULARIOS-->
+        
         <v-card
           v-if="showForm"
           elevation="0"
@@ -223,6 +224,7 @@
             >
           </v-row>
         </v-card>
+
       </v-card>
     </v-form>
 
@@ -299,7 +301,7 @@
         >
           <template v-slot:[`item.actions`]="{ item }">
             <v-row>
-              <v-menu offset-y transition="slide-y-transition">
+              <v-menu v-if="item.justificado" offset-y transition="slide-y-transition">
                 <template v-slot:activator="{ on }">
                   <v-btn
                     icon
@@ -307,10 +309,16 @@
                     :disabled="!item.justificado"
                     v-if="item.justificado"
                   >
-                    <v-icon>
+                      <v-icon dense style="color: #026FC1">
                       mdi-file-download
                     </v-icon>
                   </v-btn>
+                  
+                </template>
+              </v-menu>
+              <v-menu  v-if="item.justificantePendiente" offset-y transition="slide-y-transition">
+                <template v-slot:activator="{ on }">
+          
                   <v-btn
                     icon
                     v-on="on"
@@ -560,7 +568,7 @@ export default {
     },
     hourControll() {
       this.menuHoraInicio = false;
-      console.log(this.newRequest.horaInicio);
+
       if (this.newRequest.horaInicio > this.newRequest.horaFin) {
         this.newRequest.horaFin = "";
       }
@@ -609,23 +617,24 @@ export default {
         if (!this.esFinDeSemana(fecha) && !this.esFestivo(fecha, festivos)) {
           addedDays++;
         }
-        console.log(addedDays);
+
       }
 
       if (event.endDate > fecha) {
-        console.log(event.endDate);
-        console.log(fecha);
-        this.gestionAvisos(
-          "error",
-          this.$t("tErrorAlert"),
-          this.$t("e"),
-          false,
-          false
-        );
+         this.gestionAvisos(
+            "warning",
+            this.$t("tInfoAlert"),
+            this.$t("lPermissionDaysExceeded"),
+            false,
+            false
+          );
+          this.fechaInicio = new Date(this.now);
+        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.dataSourceCalendar.pop();
       } else {
         this.fechaFin = fecha;
       }
+
     },
     esFinDeSemana(fecha) {
       const dia = fecha.getDay();
@@ -642,12 +651,11 @@ export default {
       if (this.days.length < 2) {
         this.days = "0" + this.days;
       }
-      console.log(fecha);
       fecha = [this.year, this.month, this.days].join("-");
       return festivos.includes(fecha);
     },
     cancelRequest(permiso){
-      console.log(permiso.idSolicitudPermiso)
+
       this.gestionAvisos(
         "question",
         this.$t("tCancelRequest"),
@@ -685,9 +693,11 @@ export default {
       
 
     },
+    validar() {
+      return this.$refs.form.validate();
+    },
     sendRequest() {
-      console.log(this.selectedDatesList);
-
+      if(this.validar()){
       //Ordeno las fechas para obtener el periodo bien
       this.selectedDatesList.sort((a, b) => {
         const fechaA = new Date(a);
@@ -702,7 +712,6 @@ export default {
       this.solicitud.fechaFin = this.selectedDatesList[
         this.selectedDatesList.length - 1
       ];
-      console.log(this.newRequest);
       this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
       this.solicitud.fechaSolicitud = this.now;
       if (this.newRequest.casoPorHoras) {
@@ -713,7 +722,6 @@ export default {
         this.solicitud.fechaFin.setHours(horaF);
         this.solicitud.fechaFin.setMinutes(minF);
       }
-      console.log(this.solicitud);
       this.message = this.$t("lSaving");
       this.activeSpinner();
       permisosService
@@ -725,7 +733,7 @@ export default {
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lRegisterAlert"),
+            this.$t("lRegisterRequestAlert"),
             false,
             false
           );
@@ -734,7 +742,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("lNoPermissionDaysSelected"),
             false,
             false
           );
@@ -742,6 +750,7 @@ export default {
         .finally(() => {
           this.desactiveSpinner();
         });
+        }
     },
 
     formateDatePeriodo(date) {
@@ -790,7 +799,6 @@ export default {
           month = "Dic";
           break;
       }
-
       fecha = day + " de " + month + " " + year;
 
       return fecha;
@@ -808,33 +816,7 @@ export default {
       this.newRequest = {};
       this.disableSelector = false;
 
-      this.$refs.buscador.resetValidation();
-    },
-    sumarDias(fechaInicio) {
-      let addedDays = 0;
-      this.finde = "";
-      const fecha = new Date(fechaInicio);
-      while (addedDays < this.newRequest.dias + this.newRequest.diasExtra - 1) {
-        fecha.setDate(fecha.getDate() + 1);
-        const day = fecha.getDay();
-        if (day !== 0 && day !== 6) {
-          addedDays++;
-        }
-        this.fechaFin = "";
-      }
-
-      this.month = "" + (fecha.getMonth() + 1);
-      this.days = "" + fecha.getDate();
-
-      this.year = fecha.getFullYear();
-      if (this.month.length < 2) {
-        this.month = "0" + this.month;
-      }
-      if (this.days.length < 2) {
-        this.days = "0" + this.days;
-      }
-
-      this.sumado = [this.year, this.month, this.days].join("-");
+      this.$refs.form.resetValidation();
     },
     dateNow() {
       this.now = new Date();
@@ -894,7 +876,7 @@ export default {
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
-          console.log(this.requests);
+          console.log(this.requests)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -939,7 +921,7 @@ export default {
           {},
           this.permissions.filter((e) => e.nombre == this.newRequest.nombre)
         )[0];
-        console.log(this.now);
+
         this.fechaPrimera = null;
         this.fechaInicio = new Date(this.now);
         this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
@@ -952,10 +934,6 @@ export default {
     loadVacationCalendar() {
       this.selectedDatesList = [];
       this.dataSourceCalendar = [];
-
-      //document.body.scrollIntoView({ behavior: 'smooth', inline: 'end', block: 'end' });
-
-      console.log(this.calendarItemsList);
       this.dataSourceCalendar = this.dataSourceCalendar.concat(
         this.globalCalendarItemsList.map((calendarItem) => {
           return {
