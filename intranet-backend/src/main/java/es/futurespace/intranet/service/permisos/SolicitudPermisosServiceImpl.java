@@ -42,7 +42,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         List<PmSolicitudPermiso> solicitudPermisos=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
         for (PmSolicitudPermiso solicitud:solicitudPermisos){
             SolicitudPermisosDTO permiso;
-            Boolean justificado = solicitud.getJustificante()==null;
+            Boolean justificado = solicitud.getJustificante()!=null;
             Boolean justificantePendiente=solicitud.getIdEstado()==ESTADO_JUSTIFICANTE_PENDIENTE;
             Boolean cancelado=solicitud.getIdEstado()==ESTADO_CANCELADA;
             permiso=new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado);

@@ -324,14 +324,16 @@
                 <v-icon
                 v-bind="attrs"
                 v-on="on"
-                class="mr-2" >
+                class="mr-2" 
+                :disabled="item.motivo"
+                >
                   mdi-chat-plus-outline
 
                 </v-icon>
                </template>
                <span
               >Motivo:
-              {{ "s" }}
+              {{ item.motivo }}
             </span>
             </v-tooltip>
             <v-tooltip bottom>
@@ -521,14 +523,8 @@ export default {
           cellClass: "text-truncate truncate-config",
         },
         {
-          text: this.$t("lProof"),
-          value: "justificante",
-          class: "headerTableColor",
-        },
-        {
           text: this.$t("lActions"),
           value: "actions",
-          align: "right",
           class: "headerTableColor",
         },
       ],
@@ -694,7 +690,7 @@ clickDay(event) {
       console.log(this.solicitud)
       this.message = this.$t("lSaving");
       this.activeSpinner();
-     /* permisosService
+      permisosService
         .createSolicitud(this.solicitud)
         .then(() => {
           this.getPermissionsTypes();
@@ -719,7 +715,7 @@ clickDay(event) {
         })
         .finally(() => {
           this.desactiveSpinner();
-        });*/
+        })
     },
 
     formateDatePeriodo(date) {
@@ -867,7 +863,9 @@ clickDay(event) {
       permisosService
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
+        
           this.requests = response.data;
+          console.log(this.requests)
         })
         .catch((error) => {
           this.gestionAvisos(
