@@ -646,7 +646,7 @@ public class ImputacionesActividadController {
         });
 
 
-        iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
+       iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
         return ResponseEntity.ok().build();
     }
 
