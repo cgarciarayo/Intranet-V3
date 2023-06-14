@@ -163,7 +163,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
-    void projectFinished(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
+    void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
 
     @Query(value = "select p " +
@@ -182,7 +182,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      *
      * @return lista con los proyectos activos
      */
-    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6 OR p.idEstadoProyecto=352)")
     List<PrProyectos> getAllActiveProjects();
 
     /**

@@ -452,7 +452,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[maxLength300]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -1838,7 +1838,7 @@ export default {
 
             for(let i=0; i<response.data.length; i++){
                 let estado = response.data[i].idEstadoProyecto
-                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7){
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7 || estado == 352){
                   this.estadosProyecto.push( response.data[i] )
                 }
               }
@@ -2584,18 +2584,21 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               this.$router.go(-1)  
             })
-            .catch(() => {
+            .catch((error) => {
               if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
               }
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
               }
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+              else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)
               }
+							else {
+	              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+	            }
        
             })
             .finally(() => {
