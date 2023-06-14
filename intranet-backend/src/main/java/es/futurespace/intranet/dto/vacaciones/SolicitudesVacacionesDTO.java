@@ -29,6 +29,7 @@ public class SolicitudesVacacionesDTO {
 
     private EmpleadosDTO empleado;
     private List<String> rtsPorValidar;
+    private String rtRechazar;
 
     private String descripcion;
 
@@ -65,4 +66,20 @@ public class SolicitudesVacacionesDTO {
         this.diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos;
         this.fechaAlta = fechaAlta;
     }
+
+    public SolicitudesVacacionesDTO(Integer idSolicitudVacaciones, Integer idEstadoVacaciones, CtEstadosVacaciones estadoVacaciones, Integer idCiaEmpleado, EmpleadosDTO empleado, List<String> rtsPorValidar,String rtRechazar, String descripcion, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasSobreEsfuerzoConsumidos, Date fechaAlta) {
+        this.idSolicitudVacaciones = idSolicitudVacaciones;
+        this.idEstadoVacaciones = idEstadoVacaciones;
+        this.estadoVacaciones = estadoVacaciones;
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.empleado = empleado;
+        this.rtsPorValidar = rtsPorValidar;
+        this.rtRechazar=rtRechazar;
+        this.descripcion = descripcion;
+        this.diasPasadoConsumidos = diasPasadoConsumidos;
+        this.diasPresenteConsumidos = diasPresenteConsumidos;
+        this.diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos;
+        this.fechaAlta = fechaAlta;
+    }
+
 }

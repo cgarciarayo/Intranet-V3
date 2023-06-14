@@ -1947,8 +1947,9 @@ export default {
     },
     getValidators(item) {
       switch (item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
-        case 10:
         case 13:
+        return item.solicitudesVacaciones.rtRechazar;
+        case 10:
           return item.solicitudesVacaciones.rtsPorValidar
             .toString()
             .split(",")
