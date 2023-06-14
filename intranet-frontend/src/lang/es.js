@@ -827,6 +827,8 @@ const messages = {
     mAccountNumberCopied: 'Número de cuenta copiado',
     mFailCopyAccountNumber: 'Fallo al copiar el número de cuenta',
     mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
+    mEstadoProyectoAceptado: 'Tan sólo se puede cambiar de estado si existe una oferta aceptada',
+    mEstadoProyectoPedido: 'Tan sólo se puede pasar el proyecto a pedido si existe un documento subido en "pedido" que esté aceptado',
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
