@@ -19,7 +19,7 @@
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
-                         :add-function="this.$route.params.originView==='rrhh'?addItem:null"
+                         :add-function="this.$route.params.originView==='rrhh'||this.$route.params.originView==='responsableComercial'?addItem:null"
                          :export-function="confirmExport"
                          :search-function="clickSearchButton"
                          :flag-u-e="true"
