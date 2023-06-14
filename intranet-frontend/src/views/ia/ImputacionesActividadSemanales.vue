@@ -286,6 +286,7 @@ export default {
               this.message = this.$t('lOnlySaving')
               this.activaSpinner()
               this.remapeoPrevioAlEnvioDeDatos(true)
+
               imputacionesActividadService.saveIA(this.imputacionActividad, 0)
                 .then(() => {
                   this.rowsRechazadaBeginning = []
@@ -543,7 +544,6 @@ export default {
       return valida
     },
     remapeoPrevioAlEnvioDeDatos(rechazada) {
-      console.log('REMAP')
       if (rechazada) {
         this.filas = this.rowsRechazada
         this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
@@ -751,12 +751,11 @@ export default {
       if (actual) {
         this.goCurrentWeek()
       } else {
-        console.log(this.imputacionActividad,'ANTESS')
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), false, true)
         this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             this.alertSaveIA = false
-            let resultado = false
+            //let resultado = false
             if (result.isConfirmed) {
               this.rows.forEach(row => {
                 if (row.actividad === null) {
@@ -771,12 +770,14 @@ export default {
               }
               if (this.alertSaveIA) {
                 resultado = false
-              }              
-              console.log(this.imputacionActividad,'ANTES')
+              } 
+              this.currentWeek=true  
+              console.log(this.imputacionActividad,'ActividadAntes')
+           
               this.remapeoPrevioAlEnvioDeDatos(false)
               this.activaSpinner()
-              console.log(this.imputacionActividad)
-              /*imputacionesActividadService.saveIA(this.imputacionActividad, 0)
+              console.log(this.imputacionActividad,'Actividad')
+              imputacionesActividadService.saveIA(this.imputacionActividad, 0)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                   this.rowsBeginning = []
@@ -789,11 +790,9 @@ export default {
                 })
                 .finally(() => {
                   this.desactivaSpinner()
-                })*/
+                })
             }
           })
-          
-          this.desactivaSpinner()
         this.goLastWeek()
       }
       this.message = this.$t('lOnlyLoading')
