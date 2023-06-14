@@ -21,7 +21,8 @@
           <h2>{{ this.pageTitle }}</h2>
         </div>
       </v-row>
-      <v-row>
+      <v-row class="pt-0">
+         <v-col cols="12" >
         <v-text-field
           clearable
           outlined
@@ -30,16 +31,31 @@
           append-icon="mdi-form-select"
           :label="$t('lFilerPermisos')"
         />
+         </v-col>
       </v-row>
       <v-row class="pt-0">
-        <!--Filtro de permisos activos-->
+        <!--TextField para meter la dirección de los justificantes-->
+        <v-col cols="12" sm="3">
+          <v-text-field
+          clearable
+          outlined
+          class="text-field-class ml-3"
+          append-icon="mdi-web"
+          :label="$t('lUrl')"
+          :placeholder="$t('lRequiredPlaceholder')"
+        />
+        </v-col>
+       
+      </v-row>
+      <v-row class="pt-0">
+         <!--Filtro de permisos activos-->
         <v-col cols="12" sm="3">
           <v-checkbox
             class="mt-n1 mb-8 ml-2 mr-8"
             v-model="filterActive"
             hide-details
             :label="$t('lSeeActive')"
-            @change="filterByActive"
+            @change="getPermissions"
           ></v-checkbox>
         </v-col>
       </v-row>
@@ -74,12 +90,7 @@
             >{{ permissions.length }} {{ $t("lElementsFounded") }}</v-subheader
           >
           <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
-          <v-select
-            v-model="pageOptions.page"
-            :items="getArrayNumPages(pageOptions.totalPages)"
-            class="px-3 mr-1 mt-2 py-0"
-            style="max-width: 90px"
-          ></v-select>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(pageOptions.pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
       <!--Tabla-->
@@ -153,10 +164,8 @@
           {{
             item.condicionEspecial == true ? (item = "Si") : (item = "No")
           }} </template
-        ><!--Modifico la S o la N por Sí o por No-->
-        <template v-slot:[`item.casoPorHoras`]="{ item }">
-          {{ item.casoPorHoras == true ? (item = "Si") : (item = "No") }}
-        </template>
+        >
+
       </v-data-table>
     </v-card>
      <v-card color="transparent" elevation="0" class="px-5">
@@ -200,7 +209,7 @@
                 v-model="editedItem.nombre"
                 class="text-field-class"
                 outlined
-                :disabled="allowChangeName"
+                :disabled="editPermission"
                 append-icon="mdi-text"
                 :label="$t('lPermissionName')"
                 :rules="[rules.val.required, rules.val.notEmptyText]"
@@ -211,6 +220,7 @@
             <v-col cols="12" sm="3" class="text-right">
               <div class="d-flex justify-end">
                 <v-checkbox
+                :disabled="editPermission"
                   @change="permissionsByHour"
                   v-model="editedItem.casoPorHoras"
                   class="my-0"
@@ -223,7 +233,7 @@
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model.trim="editedItem.dias"
-                :disabled="hourCondition"
+                :disabled="hourCondition||editPermission"
                 outlined
                 class="text-field-class"
                 type="number"
@@ -251,6 +261,7 @@
               ></v-textarea>
             </v-col>
           </v-row>
+          <div v-if="!editedItem.casoPorHoras">
           <v-row>
             <!--Condicion especial-->
             <v-col cols="12" sm="3">
@@ -259,6 +270,7 @@
                 v-model="editedItem.condicionEspecial"
                 class="my-0"
                 :label="$t('lPermissionCondition')"
+                :disabled="editPermission"
               >
               </v-checkbox>
             </v-col>
@@ -266,7 +278,7 @@
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model="editedItem.diasExtra"
-                :disabled="disableSpecialCondition"
+                :disabled="disableSpecialCondition||editPermission"
                 outlined
                 :rules="
                   disableSpecialCondition
@@ -296,6 +308,7 @@
               ></v-textarea>
             </v-col>
           </v-row>
+          </div>
           <v-row class="justificacion-botonera mr-1">
             <v-btn class="mr-5 ml-3" color="primary" @click="save">
               {{ $t("bSave") }}
@@ -331,7 +344,7 @@ export default {
       width: "70%",
       disableSpecialCondition: true,
       hourCondition: false,
-      allowChangeName: false,
+      editPermission: false,
 
       //Avisos
       stringAviso: "",
@@ -339,7 +352,7 @@ export default {
       icon: "",
       buttonYesOrNo: false,
       //Filtros
-      filterActive: false,
+      filterActive: true,
       //Opciones de la data table
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
@@ -376,13 +389,7 @@ export default {
           cellClass: "text-truncate truncate-config",
           filterable:false,
         },
-        {
-          text: this.$t("lPermissionByHours"),
-          value: "casoPorHoras",
-          class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
-          filterable:false,
-        },
+
         {
           text: this.$t("lDescription"),
           value: "descripcion",
@@ -490,7 +497,8 @@ export default {
     },
 
     addItem() {
-      this.allowChangeName = false;
+      
+      this.editPermission = false;
       this.disableSpecialCondition = true;
       this.hourCondition = false;
       this.editedItem = Object.assign({}, this.defaultPermission);
@@ -510,7 +518,7 @@ export default {
     },
     editItem(item) {
 
-        //No es nuevo
+     
 
         this.editedIndex = this.permissions.indexOf(item); //busco el index del item para editar
         this.editedItem = Object.assign({}, item);
@@ -524,15 +532,14 @@ export default {
         } else {
           this.hourCondition = false;
         }
-        this.allowChangeName = true;
-      
+        this.editPermission = true;
 
       this.dialog = true;
     },
     closeDialog() {
-      this.editedIndex = -1;
-      this.$refs.form.resetValidation();
-      this.dialog = false;
+      this.editedIndex = -1
+      this.$refs.form.resetValidation()
+      this.dialog = false
     },
 
     getPermissions() {
@@ -542,11 +549,13 @@ export default {
       permisosService
         .getPermissions()
         .then((response) => {
-          this.permissions = response.data;
-          console.log(
-            "🚀 ~ file: GestionPermisos.vue:454 ~ .then ~ permissions:",
-            this.permissions
-          );
+          if(this.filterActive){
+            this.permissions =  response.data.filter(item=>item.fechaBaja === null);
+          }else{
+              this.permissions = response.data;
+          }
+          
+          
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -575,7 +584,7 @@ export default {
     },
     permissionsByHour() {
       this.editedItem.casoPorHoras
-        ? ((this.editedItem.dias = "1"), (this.hourCondition = true))
+        ? ((this.editedItem.dias = "0"), (this.hourCondition = true))
         : ((this.editedItem.dias = ""), (this.hourCondition = false));
     },
     allowSpecialCondition() {
@@ -649,17 +658,9 @@ export default {
           this.desactiveSpinner();
         });
     },
-    filterByActive(){
-        if(this.filterActive){
-         this.permissions = this.permissions.filter(item=>item.fechaBaja === null);
-          console.log("🚀 ~ file: GestionPermisos.vue:655 ~ filterByActive ~ permissions:", this.permissions)
-          
-
-          }else{
-            this.getPermissions();
-           
-          }
-        
+    
+    filterPermissionsByActive(){
+        this.permissions = this.permissions.filter(item=>item.fechaBaja === null);
     },
     deleteItem(item) {
       let question="";
@@ -733,6 +734,7 @@ export default {
   },
   mounted() {
     this.getPermissions();
+ 
   },
 };
 </script>

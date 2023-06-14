@@ -273,10 +273,10 @@ public class ProyectosController {
     /**
      * Controlador usado para el selector de proyectos.
      *
-     * @param page           objeto page con la paticion de las paginas
+     * @param page           objeto page con la participation de las paginas
      * @param userTextFilter Parámetro que hace referencia o al nombre del proyecto o el código
      * @param activos        Parámetro que indica si el proyecto está activo o no
-     * @return Una pagina de la entidad ProyectosDTO
+     * @return Una página de la entidad ProyectosDTO
      * @throws IntranetException
      */
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH,
@@ -292,7 +292,7 @@ public class ProyectosController {
     /**
      * Método que devuelve una lista de empleados que pueden ser validadores de un proyecto
      *
-     * @return un lista de empleados
+     * @return una lista de empleados
      */
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)

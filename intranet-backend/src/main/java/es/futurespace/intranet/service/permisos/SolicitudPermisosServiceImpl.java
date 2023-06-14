@@ -68,7 +68,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         //Se comprueba si existe ya esa solicitud
         if (solicitudExistente != null) {
             log.error(LogConstants.LOG_PERMISSION_ID_ALREADY_EXIST, userLoggedIn, solicitud.getIdSolicitudPermiso());
-            throw new IntranetException(SOLICITUD_NOT_FOUND);
+            throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_ALREADY_EXIST);
         }
 
         //Mirar si hay que comprobar algo
@@ -221,6 +221,28 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }catch (IntranetException e){
             log.error(e);
             throw e;
+        }
+    }
+
+    public List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            List<PmSolicitudPermiso> solicitesDePermiso;
+            if(ESTADO_PENDIENTE_MANAGER.equals(idEstado)){
+                solicitesDePermiso=solicitudesPermisosRepository.getPermisosPendientesDeValidarPorManagerByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
+            }else {
+                solicitesDePermiso= solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(idEstado);
+            }
+            List<SolicitudPermisosDTO> solicitudPermisosDTOS =new ArrayList<>();
+            for (PmSolicitudPermiso solitudes : solicitesDePermiso) {
+                SolicitudPermisosDTO solicitud;
+                solicitud = new SolicitudPermisosDTO(solitudes);
+                solicitudPermisosDTOS.add(solicitud);
+            }
+            return solicitudPermisosDTOS;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
         }
     }
 }

@@ -75,6 +75,7 @@ public class PermisosController {
         //Se comprueba que el usuario esta loggeado
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
+
         try {
             return ResponseEntity.ok(permisosService.createPermiso(permiso));
         }catch (IntranetException e){

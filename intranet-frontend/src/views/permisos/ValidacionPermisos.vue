@@ -187,48 +187,7 @@
         </v-col>
       </v-row>
     </v-card>
-    <v-card
-      elevation="0"
-      class="rounded-xl mt-5 mr-3 ml-3 px-3"
-      tile
-      color="background3"
-       v-if="this.$route.params.originView==='administraciónRRHH' && this.justRequest.length!=0"
-    >
-    <v-row class="pt-5 ml-3 pb-5">
-        <h2 class="font-weight-bold mt-1">{{ "Validación de justificante"}}</h2>
-      </v-row>
-    <v-data-table
-    :headers="headerJust"
-    :items="justRequest"
-      fixed-header
-      class="elevation-0 table mt-3 mb-3"
-      :loading-text="$t('lLoading')"
-      :no-data-text="this.$t('tNoDataAvailable')"
-      :items-per-page="pageOptions.itemsPerPage"
-      @page-count="pageOptions.pageCount = $event"
-      :header-props="{ sortIcon: null }"
-      :disable-sort="true"
-      :options.sync="pageOptions"
-      :class="{
-        headerTablaDark: isDark,
-        headerTablaLight: !isDark,
-        scrollBarHorizontal1_dark: isDark,
-        scrollBarHorizontal1_light: !isDark,
-      }"
-    >
-      <template v-slot:[`item.actions`]="{ }">
-         <v-menu offset-y transition="slide-y-transition">
-              <template v-slot:activator="{ on }">
-                <v-btn icon v-on="on">
-                  <v-icon>
-                    mdi-file-download
-                  </v-icon>
-                </v-btn>
-              </template>
-            </v-menu>
-      </template>
-    </v-data-table>
-    </v-card>
+    
   </div>
 </template>
 <script>
@@ -251,7 +210,6 @@ export default {
         pageCount: 0,
       },
       requests: [],
-      justRequest:[],
       //Avisos
       stringAviso: "",
       titleAviso: "",
@@ -365,17 +323,15 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject;
       this.buttonYesOrNo = false;
     },
-    getRequests() {
+    getRequestsPendienteManager() {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requests = [];
 
       permisosService
-        .getRequestsValidaciones(this.$route.params.originView)
+        .getRequestsValidaciones(1)
         .then((response) => {
           this.requests = response.data;
-          this.justRequest=response.data.filter((e)=>e.justificado===true)
-          console.log(this.justRequest)
           if (this.requests.length === 0) {
             this.gestionAvisos(
               "warning",
@@ -479,7 +435,7 @@ export default {
                 result.value
               )
               .then(() => {
-                this.getRequests();
+                this.getRequestsPendienteManager();
               });
           }
         })
@@ -518,7 +474,7 @@ export default {
                 ""
               )
               .then(() => {
-                this.getRequests();
+                this.getRequestsPendienteManager();
               });
           }
         })
@@ -546,7 +502,7 @@ export default {
     },
   },
   mounted() {
-    this.getRequests();
+    this.getRequestsPendienteManager();
   },
 };
 </script>

@@ -48,4 +48,6 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     @Transactional
     @Query(value = "UPDATE PmSolicitudPermiso s SET s.idEstado=:idEstado WHERE s.idSolicitudPermiso=:idSolicitudPermiso")
     void updateSolicitudPermisoState(@Param("idSolicitudPermiso") Integer idSolicitudPermiso,@Param("idEstado") Integer idEstado);
+
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 }

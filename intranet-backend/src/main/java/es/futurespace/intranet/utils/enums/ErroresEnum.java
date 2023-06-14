@@ -405,9 +405,11 @@ public enum ErroresEnum {
 
     PERMISSION_NAME_SAME("2003","Permission duplicated"),
 
+
     PERMISSION_ALREADY_CANCELED("2004","Permission already canceled"),
 
     PERMISSION_REQUEST_NOT_FOUND("2005","Permission request not found"),
+    PERMISSION_REQUEST_ALREADY_EXIST("2006","Permission request already exists"),
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 

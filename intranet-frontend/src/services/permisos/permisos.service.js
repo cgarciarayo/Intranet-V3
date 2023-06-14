@@ -102,10 +102,13 @@ function createSolicitud(solicitud){
 
 }
 
-function getRequestsValidaciones(originView){
+function getRequestsValidaciones(idEstado){
     return AXIOS({
         method:'get',
-        url:'/api/permiso/validacionPermisos/'+originView,
+        url:'/api/permiso/validacionPermisos',
+        params:{
+            idEstado:idEstado
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

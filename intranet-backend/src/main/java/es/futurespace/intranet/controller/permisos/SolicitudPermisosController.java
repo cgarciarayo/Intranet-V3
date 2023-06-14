@@ -71,7 +71,7 @@ public class SolicitudPermisosController {
      * @return
      * @throws IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    /*@PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudes(@PathVariable String originView) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -98,7 +98,7 @@ public class SolicitudPermisosController {
         }
 
 
-    }
+    }*/
     /**
      * POST /permiso/solicitudes
      * Método para crear una solicitud de permiso
@@ -172,4 +172,17 @@ public class SolicitudPermisosController {
 
         }
     }
+    @GetMapping( value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH)
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesByEstado(@RequestParam("idEstado") Integer idEstado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+           return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado));
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
+    }
+
+
 }

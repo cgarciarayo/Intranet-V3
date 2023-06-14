@@ -25,6 +25,7 @@ import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
 import SolicitudPermisos from '@/views/permisos/SolicitudPermisos'
 import ValidacionPermisos from '@/views/permisos/ValidacionPermisos'
+import ValidacionPermisosRRHH from '@/views/permisos/ValidacionPermisosRRHH'
 import GestionPermisos from '@/views/permisos/GestionPermisos'
 import ConsultaPermisos from '@/views/permisos/ConsultaPermisos'
 import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
@@ -195,9 +196,15 @@ const routes = [
                 meta:{requiresAuth:true,title:i18n.t('tPermissionRequest')}
             },
             {
-                path:'/intranet/permisos/validacionPermisos/:originView',
+                path:'/intranet/permisos/validacionPermisos/manager',
                 name:'validacionPermisos',
                 component: ValidacionPermisos,
+                meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
+            },
+            {
+                path:'/intranet/permisos/validacionPermisos/administraciónRRHH',
+                name:'validacionPermisosRRHH',
+                component: ValidacionPermisosRRHH,
                 meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
             },
 
