@@ -494,6 +494,7 @@
                         :label="$t('lRoleFilter2')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -511,6 +512,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -1202,6 +1204,7 @@ export default {
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
+      creatingProject: false,
       now: null,
       empleadoAdmin: null,
       tabItems: [
@@ -1740,6 +1743,15 @@ export default {
       this.userLoggedInIdCia = user.idCiaEmpleado
       this.getUserRoles()
       this.checkUserRoles()
+      this.checkAdmin()
+    },
+    checkAdmin(){
+      if( this.roles.includes('ROLE_ADMIN') ){
+        this.empleadoAdmin = true
+      }
+      else{
+        this.empleadoAdmin = false
+      }
     },
     getUserRoles() {
       this.userLoggedInRoles.forEach((rol, index) => {
@@ -2637,6 +2649,7 @@ export default {
       if (this.$route.params.id === undefined) {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
+        this.creatingProject = true
         this.disabledTabs = [false, false, true, true, true]
       }
     },
