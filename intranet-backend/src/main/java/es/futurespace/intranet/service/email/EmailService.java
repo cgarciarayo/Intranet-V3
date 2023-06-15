@@ -58,12 +58,16 @@ public class EmailService {
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String urlEntorno = env.getProperty(url);
         String path;
+        //Miro si es PL del proyecto
+
 
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
             List<String> toSubList = to.subList(0, 2);
             List<String> emailPLs = new ArrayList<>();
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+                //Mirar si el empleado es el PL del proyecto
+
                 //Correo para PL
                 //Aviso a los PL's en copia
                 //Que el PL no sea el mismo empleado
@@ -87,12 +91,29 @@ public class EmailService {
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
             enviarCorreo(to.subList(1,2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
         }
-        // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
+        // Día solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
             //Agrupar correos PL
             Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
 
-            // Envia mials ordenados
+            List<String> emailsManager=new ArrayList<>();
+            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+                //El PL es el empleado solicitante
+                if (proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
+                    if(!emailsManager.contains(emp.getManager().getEmail()))
+                        emailsManager.add(emp.getManager().getEmail());
+                }
+
+
+            }
+            if(emailsManager!=null){
+                path = urlEntorno + RouterEnum.validacionVacacionesManager;
+                log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+                enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            }
+
+
+            // Envía mails ordenados a los PL
             for(String email : listaMails.keySet()) {
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, email);
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
@@ -351,6 +372,7 @@ public class EmailService {
         for (PrProyectos proyectoAux : proyectosEmpleadoList) {
             String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
             String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+
             //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
             if (!proyectoAux.getIdCiaRT().equals(idCiaEmpleado)) {
                 if(listaMails.containsKey(emailPL)) {
@@ -360,6 +382,7 @@ public class EmailService {
                 } else {
                     listaMails.put(emailPL, proyectoIdNombre);
                 }
+                //Se le debe mandar un mail al mánager
             }
         }
 

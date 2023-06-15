@@ -207,10 +207,10 @@ public class VacacionesServiceImpl implements VacacionesService {
                 throw new IntranetException(ErroresEnum.VACATION_CALENDAR_NOT_FOUND);
             }
 
-            /* Ordenacion de dias solicitados */
+            /* Ordenación de días solicitados */
             Collections.sort(diasSolicitados);
 
-            /* Validacion de dias, generacion de solicitudes y guardado */
+            /* Validacion de días, generación de solicitudes y guardado */
             List<VcPeriodosVacaciones> generatedRequest = new ArrayList<>();
             if (!diasSolicitados.isEmpty()) {
                 /*Compruebo que no se pidan días a pasado y a futuro en la misma solicitud*/
