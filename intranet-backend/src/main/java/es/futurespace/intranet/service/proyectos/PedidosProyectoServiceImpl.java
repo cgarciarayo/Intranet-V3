@@ -13,6 +13,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
@@ -45,7 +46,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty(Constants.BARRA);
     private static final String PEDIDOS = Constants.OFERTAS;
-    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
+    @Value("${project.files.folder}")
+    private String rootDirectory;
     private String urlPedidoNew;
 
     private final ClienteRepository clienteRepository;
@@ -133,23 +135,23 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
         //El fichero se va a guardar en este directorio
-        File path = new File(ROOT_DIRECTORY + urlPedidoNew);   // Pruebas en DEV/PRE
-        if (!path.exists()) {
+        Path path = Paths.get(rootDirectory, urlPedidoNew);
+
+        if (!Files.exists(path)) {
             log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
-            File path2 = new File(nuevo);
+            Path fileDirectory = Paths.get(rootDirectory, nuevo);
 
-            log.info("PATH: " + path);
-            log.info("PATH2: " + path2);
+            log.info("PATH: {}", path);
+            log.info("PATH2: {}", fileDirectory);
 
-            path2.mkdirs();
+            Files.createDirectories(fileDirectory);
+            Files.createFile(path);
 
         }
 
-        path.createNewFile();
-
         // Se escribe en ese directorio el contenido del fichero enviado.
-        try(FileOutputStream output = new FileOutputStream(path)){
+        try(FileOutputStream output = new FileOutputStream(path.toFile())){
             output.write(multipartFile.getBytes());
         }
         return multipartFile.getOriginalFilename();
@@ -173,7 +175,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(ROOT_DIRECTORY + urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(rootDirectory, urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;
