@@ -171,7 +171,6 @@ export default {
     },
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
-
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
