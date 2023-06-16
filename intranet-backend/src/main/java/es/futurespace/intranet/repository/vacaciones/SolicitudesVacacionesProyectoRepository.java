@@ -26,6 +26,7 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
                                                           @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                                           @Param("idCiaUserModi") Integer idCiaUserModi);
 
+
     /**
      * Query para obtener Solicitudes VacacionesProyecto dado un determinado id de solicitud
      *

@@ -37,7 +37,7 @@
                                    :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
 
     <!-- Card del listado de solicitud de vacaciones -->
-    <componente-tabla  ref="componenteTabla"
+    <componente-tabla ref="componenteTabla"
         v-show="isVacationRequestListLoaded && selectedEmpleados"
         :elements="vacationRequestsList"
         :call-delete="cancelVacationRequestDialog"
@@ -284,7 +284,7 @@ export default {
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
       this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
-      
+
     },
     searchVacations(){
       // Activamos el LoadSpinner
@@ -341,7 +341,8 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }
-      },
+
+    },
     clearEmployee(clear) {
       this.selectedEmpleados = clear
     },
