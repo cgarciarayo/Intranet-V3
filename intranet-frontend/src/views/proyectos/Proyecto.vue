@@ -2256,9 +2256,11 @@ export default {
             document.parentNode.removeChild(link)
 
           }).catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
+            if(error&&error.response&&error.response.header){
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            }
+          })
     },
     saveOffer() {
       if (this.$refs.formOffer.validate()) {
@@ -2444,9 +2446,11 @@ export default {
             document.parentNode.removeChild(link)
 
           }).catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
+            if(error&&error.response&&error.response.header){
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            }
+          })
     },
     saveOrder() {
       if (this.$refs.formOrder.validate()) {
@@ -2607,7 +2611,7 @@ export default {
 							else {
 	              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
 	            }
-       
+
             })
             .finally(() => {
               this.desactivarSpinner()
