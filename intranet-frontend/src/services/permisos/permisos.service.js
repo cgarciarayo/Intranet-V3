@@ -9,7 +9,8 @@ export const permisosService={
     getRequestEmpleado,
     activatePermission,
     getRequestsValidaciones,
-    updateEstadoSolicitudValidacion,
+    updateEstadoSolicitudValidacionRRHH,
+    updateEstadoSolicitudValidacionManager,
     getAllRequest,
     cancelRequest
 
@@ -117,10 +118,27 @@ function getRequestsValidaciones(idEstado){
     })
 }
 
-    function updateEstadoSolicitudValidacion(originView,solicitudDTO,comentario){
+    function updateEstadoSolicitudValidacionRRHH(solicitudDTO,comentario){
         return AXIOS({
-            method:'post',
-            url:'/api/permiso/updateEstado/'+originView,
+            method:'put',
+            url:'/api/permiso/updateEstadoRRHH',
+            data:JSON.stringify({
+                idSolicitud:solicitudDTO.idSolicitudPermiso,
+                isValidada:solicitudDTO.isValidada,
+                comentario:comentario
+            }),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: sessionStorage.getItem('token')
+          }
+
+        })
+    }
+    
+    function updateEstadoSolicitudValidacionManager(solicitudDTO,comentario){
+        return AXIOS({
+            method:'put',
+            url:'/api/permiso/updateEstadoManager',
             data:JSON.stringify({
                 idSolicitud:solicitudDTO.idSolicitudPermiso,
                 isValidada:solicitudDTO.isValidada,

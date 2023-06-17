@@ -279,7 +279,7 @@
           </v-row>
         </v-row>
         <v-data-table
-          v-if="this.$route"
+         
           :items="requests"
           :headers="headers"
           :header-props="{ sortIcon: null }"

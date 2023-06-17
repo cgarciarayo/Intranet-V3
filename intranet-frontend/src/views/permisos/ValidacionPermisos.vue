@@ -258,34 +258,6 @@ export default {
           class: "headerTableColor",
         },
       ],
-      headerJust:[
-         {
-          text: this.$t("lCode"),
-          value: "empleado.idCiaEmpleado",
-          align: "left",
-          sortable: true,
-          class: "headerTableColor",
-        },
-        {
-          text: this.$t("lEmployee"),
-          value: "empleado",
-          align: "left",
-          sortable: true,
-          class: "headerTableColor",
-        },
-        {
-          text: this.$t("lNunPermissionPeriod"),
-          value: "periodoPermiso",
-          class: "headerTableColor",
-        },
-        {
-          text: this.$t("lActions"),
-          value: "actions",
-          align: "right",
-          class: "headerTableColor",
-        },
-
-      ]
     };
   },
   methods: {

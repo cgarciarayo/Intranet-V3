@@ -522,6 +522,7 @@ const messages = {
     lVacationTotalDays: 'Días totales',
     lValidado: 'Validado',
     lValidated: 'Validada',
+    lValidateJustification:'Pendientes de justicar',
     lValidationAlert: 'Operación de validación realizada correctamente',
     lQueryAlertOk: 'Operación realizada correctamente',
     lValidation2Review: 'Validaciones a revisar',

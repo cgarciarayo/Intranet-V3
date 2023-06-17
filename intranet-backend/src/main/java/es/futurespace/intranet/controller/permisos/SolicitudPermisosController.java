@@ -28,77 +28,43 @@ public class SolicitudPermisosController {
     private final SolicitudPermisosService solicitudPermisosService;
 
     @Autowired
-    public SolicitudPermisosController(SolicitudPermisosService solicitudPermisosService){
-        this.solicitudPermisosService=solicitudPermisosService;
+    public SolicitudPermisosController(SolicitudPermisosService solicitudPermisosService) {
+        this.solicitudPermisosService = solicitudPermisosService;
     }
 
-    /**
-     * Método para cambiar el estado según si eres admin o RRHH
-     * @param originView
-     * @param respuesta
-     * @return
-     * @throws IntranetException
-     */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> putRespuestaSolicitudPermiso(@PathVariable String originView, @RequestBody RespuestaPermisosDTO respuesta) throws IntranetException {
+
+    @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISORRHH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> putRespuestaSolicitudPermisoRRHH(@RequestBody RespuestaPermisosDTO respuesta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            switch (originView) {
-                case Constants.ADMINISTRACION:
-                    solicitudPermisosService.checkRespondeValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
-                    break;
-                case Constants.MANAGER:
-                    solicitudPermisosService.checkResponseValidationPermisoManager(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
-                    break;
-
-
-            }
+            solicitudPermisosService.checkRespondeValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
-        } catch (IntranetException e) {
+
+    } catch(IntranetException e){
+        log.error(e);
+        throw e;
+
+    }
+
+}
+public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody RespuestaPermisosDTO respuesta){
+        return null;
+}
+    @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> putRespuestaSolicitudPermisoManager(@RequestBody RespuestaPermisosDTO respuesta) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            solicitudPermisosService.checkResponseValidationPermisoManager(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
+            return ResponseEntity.ok().body(Constants.OK_STRING);
+
+        } catch(IntranetException e){
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(e);
+
         }
     }
-    /**
-     * /GET /api/permiso/validacionPermisos/@param originView
-     * Método para obtener los permisos a justificar según si es manager o admin
-     * @param originView String que de información que indica si la petición se hace desde la página del manager o desde la de RRHH
-     * @return
-     * @throws IntranetException
-     */
-    /*@PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudes(@PathVariable String originView) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
-        try {
-            List<SolicitudPermisosDTO> solicitudPermisosValidacion = null;
-            switch (originView) {
-                case Constants.ADMINISTRACION:
-                    solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByAdmin();
-                    break;
-                case Constants.MANAGER:
-                    solicitudPermisosValidacion = solicitudPermisosService.getAllSolicitudesPermisosByManager();
-                    break;
-            }
-            //Compruebo que no sea null
-            if(solicitudPermisosValidacion==null){
-                throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_NOT_FOUND);
-            }
-
-            return ResponseEntity.ok(solicitudPermisosValidacion);
-        }catch (IntranetException e){
-            log.error(e);
-            throw e;
-        }
-
-
-    }*/
     /**
      * POST /permiso/solicitudes
      * Método para crear una solicitud de permiso
@@ -147,7 +113,7 @@ public class SolicitudPermisosController {
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesConsulta() throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesRRHH() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
@@ -183,6 +149,8 @@ public class SolicitudPermisosController {
             throw e;
         }
     }
+
+
 
 
 }
