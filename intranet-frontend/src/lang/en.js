@@ -326,7 +326,7 @@ const messages = {
   lPeriodAllocationIs: 'The allocation period is',
   lPermissionByHours:'Permission by hours',
   lPermissionValidationAccept:'¿Do you agree to Validate the permission request?',
-  lPermissionValidationAccept:'¿Do you agree to reject de permission request?',
+  lPermissionValidationReject:'¿Do you agree to reject de permission request?',
   lPermissionDaysExceeded:'The number of days selected exceed the allowed ones by this type of permission',
   lProject: 'Project',
   lProjects: 'Projects',

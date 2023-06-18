@@ -96,7 +96,7 @@
              :items-per-page="pageOptions.itemsPerPage"
               @page-count="pageOptions.pageCount = $event"
              :page.sync="pageOptions.page"
-
+             :search="searchRequest"
               class="elevation-0 table mt-3 mb-3"
              hide-default-footer
              fixed-header
@@ -215,7 +215,12 @@
             <v-data-table
             :items="requestGeneral"
             :headers="headers"
+            @page-count="pageOptions.pageCount = $event"
+            :options.sync="pageOptions"
+             :header-props="{ sortIcon: null }"
+              :items-per-page="pageOptions.itemsPerPage"
              fixed-header
+             :search="searchRequest"
              class="elevation-0 table mt-3 mb-3"
              hide-default-footer
              :loading-text="$t('lLoading')"
@@ -343,6 +348,11 @@
             :items="requestPendienteJust"
             :headers="headers"
              fixed-header
+             :header-props="{ sortIcon: null }"
+             :items-per-page="pageOptions.itemsPerPage"
+             :disable-sort="true"
+             :search="searchRequest"
+             :options.sync="pageOptions"
              class="elevation-0 table mt-3 mb-3"
              hide-default-footer
              :loading-text="$t('lLoading')"
@@ -457,7 +467,11 @@
              <v-data-table
             :items="requestDisfrutadas"
             :headers="headersDisfrutada"
+             @page-count="pageOptions.pageCount = $event"
+             :disable-sort="true"
              fixed-header
+             :search="searchRequest"
+             :options.sync="pageOptions"
              class="elevation-0 table mt-3 mb-3"
              hide-default-footer
              :loading-text="$t('lLoading')"
@@ -600,41 +614,47 @@ export default {
           align: "left",
           sortable: true,
           class: "headerTableColor",
+         
         },
         {
           text: this.$t("lEmployee"),
           value: "empleado",
           align: "left",
-          sortable: true,
           class: "headerTableColor",
+          filterable:false
         },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("lNunPermissionPeriod"),
           value: "periodoPermiso",
           class: "headerTableColor",
+           filterable:false
         },
         {
           text: this.$t("lState"),
           value: "estado.estado",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("tValidate"),
           value: "validacion",
           class: "headerTableColor",
+           filterable:false
         },
       ],
       headersDisfrutada:[
@@ -644,6 +664,7 @@ export default {
           align: "left",
           sortable: true,
           class: "headerTableColor",
+          
         },
         {
           text: this.$t("lEmployee"),
@@ -651,29 +672,34 @@ export default {
           align: "left",
           sortable: true,
           class: "headerTableColor",
+           filterable:false
         },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("lState"),
           value: "estado.estado",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
+           filterable:false
         },
         {
           text: this.$t("lNunPermissionPeriod"),
           value: "periodoPermiso",
           class: "headerTableColor",
+           filterable:false
         },
       ],
     };

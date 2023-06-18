@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -47,8 +48,8 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     PmSolicitudPermiso findByIdSolicitudPermiso(Integer idSolicitudPermiso);
     @Modifying
     @Transactional
-    @Query(value = "UPDATE PmSolicitudPermiso s SET s.idEstado=:idEstado WHERE s.idSolicitudPermiso=:idSolicitudPermiso")
-    void updateSolicitudPermisoState(@Param("idSolicitudPermiso") Integer idSolicitudPermiso,@Param("idEstado") Integer idEstado);
+    @Query(value = "UPDATE PmSolicitudPermiso s SET s.idEstado=:idEstado, s.motivo =:motivo WHERE s.idSolicitudPermiso=:idSolicitudPermiso")
+    void updateSolicitudPermisoState(@Param("idSolicitudPermiso") Integer idSolicitudPermiso,@Param("idEstado") Integer idEstado,@Param("motivo") String motivo);
 
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 }

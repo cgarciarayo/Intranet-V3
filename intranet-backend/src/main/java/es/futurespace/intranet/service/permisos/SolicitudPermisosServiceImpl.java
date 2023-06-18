@@ -147,11 +147,11 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
         try{
             if(isValidada){
-                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_PENDIENTE_RRHH);
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_PENDIENTE_RRHH,motivo);
                 //Mandar correo??
             }else {
                 //Incluir motivo rechazo
-                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER);
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER,motivo);
                 //Mandar correo
             }
         }catch (Exception e){
@@ -165,6 +165,8 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
         //Obtengo el permiso
         PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+
+        Integer estadoSolicitud=solicitudPermiso.getIdEstado();
         //Se comprueba que existe la solicitud
         if (solicitudPermiso == null) {
             log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
@@ -172,11 +174,19 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
         try{
             if(isValidada){
-                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_JUSTIFICANTE_PENDIENTE);
-                //mail
+                if(ESTADO_JUSTIFICANTE_PENDIENTE.equals(estadoSolicitud)) {
+                    solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA,motivo);
+                    //mail
+                    //Guardar en la IA
+                }else {
+                    solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,motivo);
+                }
+
+                //mail a PLS
+
             }else {
                 //Motivo del rechazo
-                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH);
+                solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH,motivo);
                 //mail
             }
         }catch (Exception e){
