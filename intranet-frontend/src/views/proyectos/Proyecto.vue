@@ -82,10 +82,9 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.idProyecto"
-                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
+                          :label="$t('hProjectCode')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          append-icon="mdi-account-outline"
+                          append-icon="mdi-numeric"
                           :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
@@ -98,8 +97,7 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
+                          :label="$t('hProjectCode')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
