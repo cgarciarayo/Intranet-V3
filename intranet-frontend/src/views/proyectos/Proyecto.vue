@@ -73,6 +73,21 @@
               <v-card flat class="rounded-xl" color="background3">
                 <div class="mx-7 mt-5 mb-3">
                   <v-row>
+                     <!--Cod.Proyecto-->
+                    <v-col
+                        cols="12"
+                        md="1"
+                        v-if="this.$route.params.id !== undefined"
+                    >
+                      <v-text-field
+                          class="text-field-class" outlined
+                          v-model="proyectoDTO.proyecto.idProyecto"
+                          :label="$t('hProjectCode')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-numeric"
+                          :disabled="this.$route.params.id !== undefined"
+                      ></v-text-field>
+                    </v-col>
                     <!--nombre-->
                     <v-col
                         cols="12"
@@ -82,14 +97,13 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
+                          :label="$t('hProjectCode')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="4" v-else>
+                    <v-col cols="12" md="3" v-else>
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -101,6 +115,7 @@
                           :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
+                    
                     <!--cliente-->
                     <v-col
                         cols="12"
