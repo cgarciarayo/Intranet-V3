@@ -1033,7 +1033,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return List<ValidacionesVacacionesDTO> lista de DTOs con el objeto solicitudes de vacaciones según el
      * estado de la solicitud y sus respectivos periodos de vacaciones
      */
-    private List<ValidacionesVacacionesDTO> getValidacionesVacacionesDTOS(List<VcPeriodosVacaciones> periodosVacaciones) {
+    private List<ValidacionesVacacionesDTO> getValidacionesVacacionesDTOS(List<VcPeriodosVacaciones> periodosVacaciones) throws IntranetException {
         List<ValidacionesVacacionesDTO> result = new ArrayList<>();
         List<Integer> idSolicitudes = new ArrayList<>();
         ValidacionesVacacionesDTO validacionesVacacionesDTO = null;
@@ -1826,7 +1826,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
-    private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac) {
+    private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac) throws IntranetException {
         List<String> rtsPorValidar = new ArrayList<>();
         List<PrProyectos> proyectos;
         String nombreCompletoManager;
@@ -1851,10 +1851,14 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             VcSolicitudesVacacionesProyecto vcSolicitudesVacacionesProyecto = solicitudesVacacionesProyectoRepository.findByidSolicitudVacaciones(solVac.getIdSolicitudVacaciones());
 
-            EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi()).get();
-            nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();
-            EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
-            return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, nombreRtRechazar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+            EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
+                nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();
+                EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
+                return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, nombreRtRechazar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+
+        //    }
 
         } else {
             EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
