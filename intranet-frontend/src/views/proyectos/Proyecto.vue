@@ -396,8 +396,8 @@
                     <v-col cols="12" md="3">
                       <v-menu
                           class="px-4 ma-4"
-                          ref="fechaKickOff"
-                          v-model="fechaKickOffDialog"
+                          ref="fechaArranqueProyecto"
+                          v-model="fechaArranqueProyectoDialog"
                           :close-on-content-click="false"
                           :nude-right="40"
                           transition="scale-transition"
@@ -408,7 +408,7 @@
                           <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaKickOff)"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
                               :label="$t('lKickOffDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -420,11 +420,11 @@
                           ></v-text-field>
                         </template>
                         <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaKickOff"
+                            v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
                             :min="proyectoDTO.proyecto.fechaInicio"
                             :max="proyectoDTO.proyecto.fechaFin"
                             locale="es-ES" first-day-of-week="1"
-                            @input="fechaKickOffDialog = false"
+                            @input="fechaArranqueProyectoDialog = false"
                             width="300"
                         ></v-date-picker>
                       </v-menu>
@@ -1302,7 +1302,7 @@ export default {
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
           fechaGarantia: null,
-          fechaKickOff: null,
+          fechaArranqueProyecto: null,
           observaciones: null,
           cliente: {
             nombre: null,
@@ -1334,7 +1334,7 @@ export default {
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
-      fechaKickOffDialog: false,
+      fechaArranqueProyectoDialog: false,
       nombreProyectoPadreCompuesto: null,
 
       //Variables de DATOS DE PROYECTOS HIJOS

@@ -371,7 +371,7 @@ public final class Constants {
     public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";
     public static final String FECHA_FIN_PROYECTOS = "p.fechaFin";
     public static final String FECHA_GARANTIA = "p.fechaGarantia";
-    public static final String FECHA_KICKOFF = "p.fechaKickOff";
+    public static final String FECHA_ARRANQUEPROYECTO = "p.fechaArranqueProyecto";
 
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////

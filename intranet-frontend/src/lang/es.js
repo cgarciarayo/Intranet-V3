@@ -274,7 +274,7 @@ const messages = {
     lNoProjects: 'No existen proyectos para los filtros indicados.',
     lnoOnlynumber: 'No puede contener solo números',
     lKey: 'Clave',
-    lKickOffDate: 'Fecha de Kick Off',
+    lKickOffDate: 'Fecha Arranque Proyecto',
     lLeavingDate: 'Fecha de baja',
     lLimitDateValidateIA: 'Ha pasado la fecha límite para validar este período',
     lOnlySaving: 'Guardando...',
@@ -311,7 +311,7 @@ const messages = {
     lMeetingsClientSuplier: 'Reuniones con cliente/proveedor',
     lMeetingsClientSuplierDescription: 'Horas dedicadas a reuniones con clientes o proveedores antes de la existencia de un proyecto y de un código asociado al mismo.',
     lMessageLongTerm: 'Se tendrán en cuenta los días Future y festivos',
-    lMessageRentabilidad: 'Se están usando los costes medios por puesto vigentes en la fecha de kick-off.',
+    lMessageRentabilidad: 'Se están usando los costes medios por puesto vigentes en la fecha Arranque de Proyecto.',
     lMinLength2: 'Mínimo 2 caracteres',
     lMinLength4: 'Mínimo 4 caracteres',
     lMinLength10: 'Mínimo 10 caracteres',
@@ -1285,7 +1285,7 @@ const messages = {
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
     e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
-    e1929: 'Para el estado pedido, debe introducir la fecha de kick-off y la descripcion del proyecto',
+    e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
 
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
