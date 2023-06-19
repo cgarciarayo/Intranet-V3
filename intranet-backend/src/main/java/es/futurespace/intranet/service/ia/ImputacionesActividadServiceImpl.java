@@ -768,7 +768,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         return COMPLETADA;
     }
-
+    public int dayofWeek(Date date) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        return calendar.get(Calendar.DAY_OF_WEEK);
+    }
 
     /**
      * Enviar correo r ty manager.

@@ -30,8 +30,8 @@ public class PrProyectos {
     @Column(name = "fechaGarantia")
     private java.sql.Date fechaGarantia;
 
-    @Column(name = "fechaKickOff")
-    private java.sql.Date fechaKickOff;
+    @Column(name = "fechaArranqueProyecto")
+    private java.sql.Date fechaArranqueProyecto;
 
     @Column(name = "lugar", length = 30)
     private String lugar;
