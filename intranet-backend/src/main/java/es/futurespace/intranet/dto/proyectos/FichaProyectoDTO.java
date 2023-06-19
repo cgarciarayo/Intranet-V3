@@ -19,7 +19,7 @@ public class FichaProyectoDTO {
 
     private Date fechaGarantia;
 
-    private Date fechaKickOff;
+    private Date fechaArranqueProyecto;
 
     private String lugar;
 
@@ -55,13 +55,13 @@ public class FichaProyectoDTO {
                             Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
                             Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
-                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaKickOff) {
+                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
-        this.fechaKickOff = fechaKickOff;
+        this.fechaArranqueProyecto = fechaArranqueProyecto;
         this.lugar = lugar;
         this.observaciones = observaciones;
         this.idTipoProyecto = idTipoProyecto;

@@ -475,7 +475,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .stream()
                             .mapToDouble(tipo -> {
                                 // obtener el coste/hora del puesto cuando se inició el proyecto
-                                java.sql.Date fecha = proyecto.getFechaKickOff() != null ? proyecto.getFechaKickOff() :                                        proyecto.getFechaInicio();
+                                java.sql.Date fecha = proyecto.getFechaArranqueProyecto() != null ? proyecto.getFechaArranqueProyecto() :
+                                        proyecto.getFechaInicio();
                                 double costehora = puestosService.obtenerCosteHora(tipo.getPuesto().getIdPuesto(), fecha);
                                 // obtener las ejecuciones de un mes y tipo concreto
                                 double horas = entry.getValue()
