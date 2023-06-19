@@ -17,6 +17,7 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
 
     boolean existsByNombre(String nombre);
 
+    CtTipoPermiso getCtTipoPermisoByIdTipoPermiso(Integer idTipoPermiso);
     /**
      * Método que busca si el permiso tiene fecha baja distinta de null, que esta dado de baja
      * @param idPermiso

@@ -11,6 +11,8 @@ public class SolicitudPermisosDTO {
 
     private Integer idSolicitudPermiso;
     private Integer idTipoPermiso;
+
+
     private EmEmpleados empleado;
     private CtTipoPermiso permiso;
     private CtEstadoPermiso estado;

@@ -1,9 +1,14 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -13,8 +18,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import javax.mail.MessagingException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.SOLICITUD_NOT_FOUND;
@@ -33,9 +41,16 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
 
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
+    private final PermisosRepository permisosRepository;
+    private final EmailService emailService;
+    private final EmpleadosRepository empleadosRepository;
     @Autowired
-    public SolicitudPermisosServiceImpl(SolicitudesPermisosRepository solicitudesPermisosRepository){
+    public SolicitudPermisosServiceImpl(SolicitudesPermisosRepository solicitudesPermisosRepository,
+                                        EmailService emailService,EmpleadosRepository empleadosRepository,PermisosRepository permisosRepository){
         this.solicitudesPermisosRepository=solicitudesPermisosRepository;
+        this.emailService=emailService;
+        this.empleadosRepository=empleadosRepository;
+        this.permisosRepository=permisosRepository;
     }
 
 
@@ -76,9 +91,17 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         solicitudPermiso.setFechaSolicitud(solicitud.getFechaSolicitud());
         solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
         solicitudPermiso.setFechaFin(solicitud.getFechaFin());
-        //Le pongo a 1 que es "Pendiente Validación Mánager"
         solicitudPermiso.setIdEstado(ESTADO_PENDIENTE_MANAGER);
-        return solicitudesPermisosRepository.save(solicitudPermiso);
+        solicitudesPermisosRepository.save(solicitudPermiso);
+        Optional<EmEmpleados> empleadoSolicitante=empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+        CtTipoPermiso permiso=permisosRepository.getCtTipoPermisoByIdTipoPermiso(solicitudPermiso.getIdTipoPermiso());
+        EmEmpleados to=empleadoSolicitante.get();
+        EmEmpleados cc=empleadoSolicitante.get().getManager();
+        String tipoPermiso=permiso.getNombre();
+        EmEmpleados empleado=empleadoSolicitante.get();
+        String periodo=solicitud.getFechaInicio()+"-"+solicitud.getFechaFin();
+        notificacionSolicitudPermisos(to,cc,empleado,periodo,tipoPermiso);
+        return solicitudPermiso;
     }catch (IntranetException e){
         log.error(e);
         throw e;
@@ -249,5 +272,14 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
+    }
+
+    public void notificacionSolicitudPermisos(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
+        try {
+            emailService.solicitudPermisos(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }
+
     }
 }

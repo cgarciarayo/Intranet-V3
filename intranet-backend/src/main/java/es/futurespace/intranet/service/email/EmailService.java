@@ -699,7 +699,14 @@ public class EmailService {
         enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes());
     }
 
+    public void solicitudPermisos(String trId, EmEmpleados destinatario,EmEmpleados copia,
+                                  EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        enviarCorreo(to,cc,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
 
+    }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
