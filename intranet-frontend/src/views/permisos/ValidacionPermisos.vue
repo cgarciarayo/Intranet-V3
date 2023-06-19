@@ -152,6 +152,14 @@
           </div>
         </template>
       </v-data-table>
+      <v-col cols="auto" class="custom-pagination">
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="pageOptions.pageCount"
+            :total-visible="5"
+            class="mt-n2"
+          ></v-pagination>
+        </v-col>
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">

@@ -191,6 +191,14 @@
           </div>
         </template>
         </v-data-table>
+        <v-col cols="auto" class="custom-pagination">
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="pageOptions.pageCount"
+            :total-visible="5"
+            class="mt-n2"
+          ></v-pagination>
+        </v-col>
              </v-card>
           </v-tab-item>
           <v-tab-item class="mb-3">
@@ -324,6 +332,14 @@
           </div>
         </template>
         </v-data-table>
+        <v-col cols="auto" class="custom-pagination">
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="pageOptions.pageCount"
+            :total-visible="5"
+            class="mt-n2"
+          ></v-pagination>
+        </v-col>
           </v-tab-item>
           <v-tab-item class="mb-3">
             <v-row class="d-flex flex-row justify-space-between mb-8">
@@ -444,6 +460,14 @@
           </div>
         </template>
         </v-data-table>
+        <v-col cols="auto" class="custom-pagination">
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="pageOptions.pageCount"
+            :total-visible="5"
+            class="mt-n2"
+          ></v-pagination>
+        </v-col>
           </v-tab-item>
           <v-tab-item class="mb-3">
              <v-row class="d-flex flex-row justify-space-between mb-8">
