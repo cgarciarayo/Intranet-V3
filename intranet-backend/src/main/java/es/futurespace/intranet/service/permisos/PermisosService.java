@@ -1,11 +1,8 @@
 package es.futurespace.intranet.service.permisos;
-
-import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
-import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
-import io.swagger.models.auth.In;
+
 
 import java.util.List;
 

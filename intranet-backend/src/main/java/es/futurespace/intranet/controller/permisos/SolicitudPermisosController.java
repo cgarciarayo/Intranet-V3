@@ -1,5 +1,4 @@
 package es.futurespace.intranet.controller.permisos;
-
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
@@ -10,9 +9,9 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -40,16 +39,13 @@ public class SolicitudPermisosController {
         try {
             solicitudPermisosService.checkRespondeValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
-
     } catch(IntranetException e){
         log.error(e);
         throw e;
-
-    }
-
-}
-public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody RespuestaPermisosDTO respuesta){
-        return null;
+    }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(RespuestaPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
 }
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudPermisoManager(@RequestBody RespuestaPermisosDTO respuesta) throws IntranetException{
@@ -58,11 +54,12 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         try {
             solicitudPermisosService.checkResponseValidationPermisoManager(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
-
         } catch(IntranetException e){
             log.error(e);
             throw e;
-
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(RespuestaPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
     /**
@@ -83,9 +80,10 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         }catch (IntranetException e){
             log.error(e);
             throw e;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(PmSolicitudPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
-
     }
     /**
      * GET /permiso/solicitudes
@@ -105,10 +103,10 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         }catch (IntranetException e){
             log.error(e);
             throw e;
-
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
-
     }
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
@@ -121,7 +119,9 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         }catch (IntranetException e){
             log.error(e);
             throw e;
-
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -135,7 +135,9 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         }catch (IntranetException e){
             log.error(e);
             throw e;
-
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
     }
     @GetMapping( value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH)
@@ -147,10 +149,9 @@ public ResponseEntity<String> putRespuestaSolicitudJustificante(@RequestBody Res
         } catch (IntranetException e) {
             log.error(e);
             throw e;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
-
-
-
 }

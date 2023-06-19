@@ -1,50 +1,39 @@
 package es.futurespace.intranet.service.permisos;
-
-import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
-import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
-import es.futurespace.intranet.service.vacaciones.VacacionesService;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import jdk.nashorn.internal.runtime.regexp.joni.exception.InternalException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.SOLICITUD_NOT_FOUND;
 
 @Service
 @Log4j2
 public class PermisosServiceImpl implements PermisosService {
+
+    private final PermisosRepository permisosRepository;
+
+    private final SolicitudesPermisosRepository solicitudesPermisosRepository;
+
     @Autowired
-    private PermisosRepository permisosRepository;
-    @Autowired
-    private SolicitudesPermisosRepository solicitudesPermisosRepository;
-
-    private EmpleadosRepository empleadosRepository;
-
+    public PermisosServiceImpl(PermisosRepository permisosRepository,SolicitudesPermisosRepository solicitudesPermisosRepository){
+        this.permisosRepository=permisosRepository;
+        this.solicitudesPermisosRepository=solicitudesPermisosRepository;
+    }
 
 
-    @Override
+
     public List<TipoPermisoDTO> getAllPermisos() throws IntranetException{
+        try {
             //Obtengo todos los permisos
             List<CtTipoPermiso> permisos=permisosRepository.findAll();
-            //Obtengo todas las solicitudes
             List<TipoPermisoDTO> result=new ArrayList<>();
             for (CtTipoPermiso permiso:permisos){
                 TipoPermisoDTO permisoDTOS;
@@ -53,7 +42,11 @@ public class PermisosServiceImpl implements PermisosService {
                 permisoDTOS=new TipoPermisoDTO(permiso,enUso);
                 result.add(permisoDTOS);
             }
-        return result;
+            return result;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(TipoPermisoDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 
@@ -63,14 +56,22 @@ public class PermisosServiceImpl implements PermisosService {
      * @return permiso que se da de alta
      * @throws IntranetException en caso de que ya exista
      */
-    @Override
     public CtTipoPermiso createPermiso(CtTipoPermiso permiso) throws IntranetException{
-        //Compruebo si existe el permiso
-        if(permisosRepository.existsByNombre(permiso.getNombre())){
-            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
+        try {
+            //Compruebo si existe el permiso
+            if(permisosRepository.existsByNombre(permiso.getNombre())){
+                throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
+            }
+            //Guardamos objeto en la Base de datos
+            return permisosRepository.save(permiso);
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        //Guardamos objeto en la Base de datos
-        return permisosRepository.save(permiso);
+
     }
 
     /**
@@ -79,19 +80,24 @@ public class PermisosServiceImpl implements PermisosService {
      * @return
      * @throws IntranetException
      */
-    @Override
     public CtTipoPermiso updatePermiso(CtTipoPermiso permiso) throws IntranetException{
-        //Obtengo el permiso antiguo por su id
-        CtTipoPermiso oldPermission=permisosRepository.findById(permiso.getIdTipoPermiso())
-                .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
-        //Compruebo que el nombre no es el mismo
-        if (permiso.getNombre().equals(oldPermission.getNombre())&& permisosRepository.existsByNombre(permiso.getNombre())){
-            return permisosRepository.save(permiso);
-        }else {
-            throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
+        try {
+            //Obtengo el permiso antiguo por su id
+            CtTipoPermiso oldPermission=permisosRepository.findById(permiso.getIdTipoPermiso())
+                    .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            //Compruebo que el nombre no es el mismo
+            if (permiso.getNombre().equals(oldPermission.getNombre())&& permisosRepository.existsByNombre(permiso.getNombre())){
+                return permisosRepository.save(permiso);
+            }else {
+                throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
+            }
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        //Actualizamos objeto en la Base de datos
-
     }
 
     /**
@@ -102,10 +108,10 @@ public class PermisosServiceImpl implements PermisosService {
      */
     public CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException{
 
-        //Obtengo el permiso con ese id
+        //Obtengo el permiso con ese identificador
         CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
                 .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
-        //Comprobar si esta en uso en las solicitud de permisos, en caso de no estar la elimino
+        //Comprobar si está en uso en la solicitud de permisos, en caso de no estar la elimino
         if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)) {
            permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
             return new CtTipoPermiso();
@@ -113,21 +119,24 @@ public class PermisosServiceImpl implements PermisosService {
             permiso.setFechaBaja(new Date(System.currentTimeMillis()));
             return permisosRepository.save(permiso);
         }
-
     }
     public CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException{
-        CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
-                .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
-
-        CtTipoPermiso permisoConBajaNoNUll=permisosRepository.getByIdTipoPermisoFechaBajaNotNull(permiso.getIdTipoPermiso());
-        if(permisoConBajaNoNUll ==null){
-            throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_CANCELED);
-        }else {
-            permisoConBajaNoNUll.setFechaBaja(null);
-            return permisosRepository.save(permisoConBajaNoNUll);
+        try {
+            CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
+                    .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            CtTipoPermiso permisoConBajaNoNUll=permisosRepository.getByIdTipoPermisoFechaBajaNotNull(permiso.getIdTipoPermiso());
+            if(permisoConBajaNoNUll ==null){
+                throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_CANCELED);
+            }else {
+                permisoConBajaNoNUll.setFechaBaja(null);
+                return permisosRepository.save(permisoConBajaNoNUll);
+            }
+        }catch (IntranetException e){
+            log.error(e);
+            throw e;
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
-
-
 }
