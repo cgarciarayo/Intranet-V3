@@ -43,6 +43,7 @@ import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
@@ -50,7 +51,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-
+import java.util.Calendar;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
@@ -768,11 +769,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         return COMPLETADA;
     }
-    public int dayofWeek(Date date) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        return calendar.get(Calendar.DAY_OF_WEEK);
-    }
+
 
     /**
      * Enviar correo r ty manager.
@@ -794,12 +791,39 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         log.info("Enviando correos a Mánager y Responsable técnico...");
         log.info("Enviando correo a mánager: " + managerEmpleado.getNombre() + ' ' + managerEmpleado.getPrimerApellido());
 
+       SimpleDateFormat f = new SimpleDateFormat("dd-MM-yyyy");
+        // Obtener el calendario actual
+        Calendar calendar = Calendar.getInstance();
 
+        // Establecer el primer día de la semana como lunes
+        calendar.setFirstDayOfWeek(Calendar.MONDAY);
+
+        // Obtener el número de día de la semana actual
+        int diaSemanaActual = calendar.get(Calendar.DAY_OF_WEEK);
+
+        // Calcular la diferencia de días para llegar al lunes de esta semana
+        int diferenciaDias = diaSemanaActual - Calendar.MONDAY;
+
+
+        // Establecer el lunes de esta semana
+        if (diferenciaDias < 0) {
+            // Si es domingo, ajustar la diferencia para obtener el lunes anterior
+            diferenciaDias = 7 + diferenciaDias;
+        }
+        // Restar la diferencia de días al calendario actual para obtener el lunes de esta semana
+        calendar.add(Calendar.DAY_OF_MONTH, -diferenciaDias);
+        // Obtener el objeto Date correspondiente al lunes de esta semana
+        java.util.Date lunesDeEstaSemana =  calendar.getTime();
+
+        String fechaAcutalString = f.format(lunesDeEstaSemana);
+        String fechaInicoString = f.format(imputacionActividadDTO.getFechaInicio());
         //Recorro los proyectos para realizar el envío de correos
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             try {
                 //Si la imputación se encuentra modificada
+                if(!fechaInicoString.equals(fechaAcutalString)) {
+
                 if (ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
                     if (imputacion.getIdProyecto() == 0 && managerEmpleado != null && !managerAvisado.get()) {
                         managerAvisado.set(true);
@@ -822,6 +846,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionActividadDTO.getFechaFin().toString()
                         );
                     }
+                }
                 }
             } catch (MessagingException e) {
                 log.error(e);
