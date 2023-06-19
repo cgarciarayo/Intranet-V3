@@ -26,7 +26,7 @@ public class ProyectosUtil {
         prProyectos.setIdTipoDesarrollo(fichaProyectoDTO.getIdTipoDesarrollo());
         prProyectos.setIdTipoGestorDocumental(fichaProyectoDTO.getIdTipoGestorDocumental());
         prProyectos.setIdCompania(fichaProyectoDTO.getIdCompania());
-        prProyectos.setFechaArranqueProyecto(fichaProyectoDTO.getFechaArranqueProyecto());
+        prProyectos.setFechaKickOff(fichaProyectoDTO.getFechaKickOff());
 
         return prProyectos;
     }
@@ -53,7 +53,7 @@ public class ProyectosUtil {
         fichaProyectoDTO.setIdTipoGestorDocumental(prProyectos.getIdTipoGestorDocumental());
         fichaProyectoDTO.setIdCompania(prProyectos.getIdCompania());
         fichaProyectoDTO.setNombreCompania(prProyectos.getCompania() != null ? prProyectos.getCompania().getNombre() : null);
-        fichaProyectoDTO.setFechaArranqueProyecto(prProyectos.getFechaArranqueProyecto());
+        fichaProyectoDTO.setFechaKickOff(prProyectos.getFechaKickOff());
 
         return fichaProyectoDTO;
     }

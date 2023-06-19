@@ -59,7 +59,7 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
 
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
             ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
-            Date fecha = proyecto.getProyecto().getFechaArranqueProyecto() != null ? proyecto.getProyecto().getFechaArranqueProyecto() :
+            Date fecha = proyecto.getProyecto().getFechaKickOff() != null ? proyecto.getProyecto().getFechaKickOff() :
                     proyecto.getProyecto().getFechaInicio();
             tipoDto.setCosteHora(puestosService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
         }

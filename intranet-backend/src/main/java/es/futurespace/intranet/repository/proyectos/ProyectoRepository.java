@@ -150,7 +150,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," + "p.idProyectoPadre=:idProyectoPadre," +
             "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," + "p.fechaGarantia=:fechaGarantia," +
             "p.idTipoGestorDocumental=:idTipoGestorDocumental," + "p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT," +
-            "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaArranqueProyecto=:fechaArranqueProyecto" + " WHERE p.idProyecto = :idProyecto")
+            "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaKickOff=:fechaKickOff" + " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
@@ -158,8 +158,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                        @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
                        @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
-
+                                                                                                                                                              @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaKickOff") Date fechaKickOff);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")

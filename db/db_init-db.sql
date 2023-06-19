@@ -2990,7 +2990,7 @@ create table PR_PROYECTOS
     fechaModi              timestamp                           null comment 'Fecha de modificacion',
     idCiaUsuarioModi       int                                 null comment 'idCia del usuario que ha modificado el sector',
     idCompania             int                                 null,
-    fechaArranqueProyecto           date                                null,
+    fechaKickOff           date                                null,
     constraint fk_pr_proyectos_co_compania_idCompania
         foreign key (idCompania) references CO_COMPANIA (idCompania),
     constraint fk_pr_proyectos_ct_estados_proyecto_idEstadoProyecto

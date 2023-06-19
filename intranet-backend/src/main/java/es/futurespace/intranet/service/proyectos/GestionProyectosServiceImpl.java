@@ -84,7 +84,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String FECHA_INICIO = Constants.FECHA_INICIO_PROYECTOS;
     private static final String FECHA_FIN = Constants.FECHA_FIN_PROYECTOS;
     private static final String FECHA_GARANTIA = Constants.FECHA_GARANTIA;
-    private static final String FECHA_ARRANQUEPROYECTO = Constants.FECHA_ARRANQUEPROYECTO;
+    private static final String FECHA_KICKOFF = Constants.FECHA_KICKOFF;
 
     private static final String SEMANAL_IA = "semanalIA";
     private static final String CONSULTA_VACACIONES = "consultaVacaciones";
@@ -210,7 +210,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,
-                    FECHA_ARRANQUEPROYECTO, isTheFirstFilter);
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
@@ -1015,7 +1015,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,
-                    FECHA_ARRANQUEPROYECTO, isTheFirstFilter);
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
