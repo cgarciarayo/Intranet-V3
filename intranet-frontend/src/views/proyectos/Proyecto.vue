@@ -650,7 +650,7 @@
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
                               :label="$t('lDedicationPercentage')"
-                              :rules="[rules.val.required, rules.dedicationPorcentage]"
+                              :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
                           ></v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
@@ -786,7 +786,7 @@
                                   class="text-field-class"
                                   v-model="dedicationPorcentageEdit"
                                   :label="$t('lDedicationPercentage')"
-                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numerico]"
                               ></v-text-field>
                             </v-col>
                             <!-- fecha inicio empleado -->
@@ -1249,9 +1249,15 @@ export default {
 
         dedicationPorcentage: (value) => {
           return (
-              value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
+             value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
           )
         },
+        valorEntero: (value) => {
+          if (/[.,]/.test(value)) {
+            return this.$t('lNumeroEntero');
+            } 
+    
+},
 
         noSpecialCharacters: (value) => {
           value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
