@@ -46,7 +46,10 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.TextStyle;
+import java.time.temporal.WeekFields;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -496,18 +499,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throws IntranetException {
         // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
         // Get calendar set to current date and time
-        Calendar c = Calendar.getInstance();
-        c.setTime(imputacionActividadDTO.getFechaInicio());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesActual = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoActual = new Date(c.getTime().getTime());
 
-        log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
+        LocalDate lunesSemanaImputacion = imputacionActividadDTO.getFechaInicio().toLocalDate();
+        LocalDate domingoSemanaImputacion = imputacionActividadDTO.getFechaFin().toLocalDate();
+
+        // Las siguientes variables se usan para comprobar que los 2 días pertenezcan a la misma semana
+        // Este método permite comprobar que 2 días pertenecen a la misma semana aunque esa semana tenga
+        // justo en medio un cambio de año
+        WeekFields weekFields = WeekFields.of(Locale.forLanguageTag("es-ES"));
+        int semanaFechaInicio = lunesSemanaImputacion.get(weekFields.weekOfWeekBasedYear());
+        int semanaFechaFin = domingoSemanaImputacion.get(weekFields.weekOfWeekBasedYear());
+        int yearFechaInicio = lunesSemanaImputacion.get(weekFields.weekBasedYear());
+        int yearFechaFin = domingoSemanaImputacion.get(weekFields.weekBasedYear());
+
         log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
                 LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
 
-        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+        if (!(lunesSemanaImputacion.getDayOfWeek().equals(DayOfWeek.MONDAY) &&
+                domingoSemanaImputacion.getDayOfWeek().equals(DayOfWeek.SUNDAY) &&
+                semanaFechaInicio == semanaFechaFin &&
+                yearFechaInicio == yearFechaFin)) {
             throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
                     LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
                     LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
