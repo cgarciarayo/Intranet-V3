@@ -78,6 +78,7 @@ const messages = {
     lCostEffectivenessMinimumTarget: 'Rent. Mín. Objetivo',
     lCostEffectivenessInitial: 'Rent. Inicial (Oferta)',
     lCostEffectivenessActual: 'Rent. Actual-Final',
+    lCostEffectivenessDateEnd: 'Rent. Fecha Final',
     lCountry: 'País',
     lCostpHour: 'Coste/Hora',
     lCover: 'Portada',

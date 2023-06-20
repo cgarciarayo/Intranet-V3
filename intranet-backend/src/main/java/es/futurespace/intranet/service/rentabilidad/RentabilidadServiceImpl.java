@@ -133,7 +133,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         if (estadosRentabilidad.getRentabilidadActualFinal() != null) {
             estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal());
         }
-
+        if (estadosRentabilidad.getRentabilidadFechaFin() != null) {
+            estadoRentabilidadDTO.setRentabilidadFechaFin(estadosRentabilidad.getRentabilidadFechaFin());
+        }
         ProyectoRentabilidadDTO rentabilidad = new ProyectoRentabilidadDTO();
         rentabilidad.setEstadoRentabilidad(estadoRentabilidadDTO);
         rentabilidad.setEjecuciones(ejecucionesDTO);
@@ -284,8 +286,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         calcularMargenBruto(idProyecto);
         // calcular % rentabilidad por mes
         calcularRentabilidadMes(idProyecto);
-        // calcular los valores de la rentabilidad
+        // calcular los valores de la rentabilidad para fecha fin + fecha garantia
         calcularRentabilidadTotal(idProyecto);
+        // calcular los valores de la rentabilidad hasta la fecha fin
+        calcularRentabilidadFechaFin(idProyecto);
         // generar DTO
         return generarDTORentabilidad(idProyecto);
     }
@@ -638,5 +642,43 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             estadosRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
         }
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public RtEstadosRentabilidad calcularRentabilidadFechaFin(Integer idProyecto) {
+        // obtener los estados de rentabilidad
+        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+        Date fechaInicio = proyecto.getFechaInicio();
+        Date fechaFin = proyecto.getFechaFin();
+        // obtener ejecuciones de proyecto
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
+
+        double costeTotal = ejecuciones.stream()
+                .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
+                .mapToDouble(RtEjecuciones::getValor)
+                .sum();
+        double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
+
+        double rentabilidadFechaFinal = 100 * (valorOferta - costeTotal) / valorOferta;
+
+        compruebaRentabilidadFechaFinEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadFechaFinal);
+
+        return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
+    }
+
+    private static void compruebaRentabilidadFechaFinEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double costeTotal, double valorOferta, double rentabilidadFechaFinal) {
+        if(rentabilidadFechaFinal < -999.9 || rentabilidadFechaFinal > 999.9){
+            if(rentabilidadFechaFinal < 0){
+                estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(-999.99));
+            }else{
+                estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(999.99));
+            }
+        }else{
+            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
+        }
+    }
+
 
 }
