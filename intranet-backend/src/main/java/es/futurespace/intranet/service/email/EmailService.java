@@ -707,6 +707,14 @@ public class EmailService {
         enviarCorreo(to,cc,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
 
     }
+    public  void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,
+                                                                     EmEmpleados empleado,String periodo,String tipoPermiso,String motivo) throws MessagingException {
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        //enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
+
+    }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);

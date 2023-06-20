@@ -27,6 +27,7 @@ const messages = {
     lValidatorProject: 'IAs Pendientes de Validar',
     lAllocationRejected: 'Imputación rechazada',
     lAllocationCompleted: 'Imputación completada',
+    
     lAlarmType: 'Tipo de Alarma',
     lAccountNumber: 'Nº Cuenta',
     lDaysNumber: 'Nº Días',
@@ -164,6 +165,7 @@ const messages = {
     lEndDate: "Fecha fin",
     lEndPause: "Fin Pausa",
     lEnjoyed: 'Disfrutada',
+    lEnyojedO:'Disfrutado',
     lEnjoyedPending: 'Disfrutada/Pendiente',
     lElementsFounded: 'Elementos encontrados',
     lEstadoIAs: 'Estado IA',
@@ -471,6 +473,7 @@ const messages = {
     lSeeActives2: "Ver solo activos",
     lSeeActiveManagers: "Ver solo activos",
     lSeeAll: 'Ver Todas',
+    lHoursNeed:'Solo necesito algunas horas',
     lSelectOffice: 'Seleccionar Oficina',
     lSelectionInterviews: 'Entrevistas selección',
     lSelectionInterviewsDescription: 'Horas dedicadas a realización de entrevistas de selección de candidatos.',
@@ -803,6 +806,7 @@ const messages = {
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
+    tOKPermissionValidated:'Solicidtud de permiso validada correctamente',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',

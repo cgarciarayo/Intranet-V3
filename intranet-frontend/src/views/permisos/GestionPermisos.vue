@@ -35,15 +35,28 @@
       </v-row>
       <v-row class="pt-0">
         <!--TextField para meter la dirección de los justificantes-->
-        <v-col cols="12" sm="3">
+        <v-col cols="12" sm="4">
           <v-text-field
           clearable
           outlined
+          :disabled="disableURL"
           class="text-field-class ml-3"
-          append-icon="mdi-web"
+          append-icon="mdi-google-drive"
           :label="$t('lUrl')"
           :placeholder="$t('lRequiredPlaceholder')"
         />
+        
+        </v-col>
+        <v-col cols="12" sm="6">
+          <v-btn v-if="disableURL===true" icon >
+                <v-icon @click="disableURL=false">mdi-pencil</v-icon>
+             </v-btn>
+              <v-btn v-if="disableURL===false" color="green" icon>
+                <v-icon >mdi-check-circle-outline</v-icon>
+             </v-btn>
+             <v-btn v-if="disableURL===false"   color="red" icon >
+                <v-icon @click="disableURL=true">mdi-close-circle-outline</v-icon>
+             </v-btn>
         </v-col>
        
       </v-row>
@@ -328,10 +341,10 @@
   </div>
 </template>
 <script>
-import { permisosService } from "@/services/permisos/permisos.service";
-import LoadSpinner from "../../components/LoadSpinner.vue";
-import validations from "@/mixins/validations";
-import DialogAvisos from "@/components/Avisos/Dialog";
+import { permisosService } from "@/services/permisos/permisos.service"
+import LoadSpinner from "../../components/LoadSpinner.vue"
+import validations from "@/mixins/validations"
+import DialogAvisos from "@/components/Avisos/Dialog"
 
 export default {
   components: { LoadSpinner, DialogAvisos },
@@ -345,7 +358,7 @@ export default {
       disableSpecialCondition: true,
       hourCondition: false,
       editPermission: false,
-
+      disableURL:true,
       //Avisos
       stringAviso: "",
       titleAviso: "",
@@ -426,15 +439,15 @@ export default {
       rules: {
         val: validations,
         maxLength2: (value) => {
-          const valueString = String(value);
+          const valueString = String(value)
           return (
             !valueString ||
             (valueString && valueString.length <= 2) ||
             this.$t("lMaxLengthDefault")
-          );
+          )
         },
       },
-    };
+    }
 
   },
   methods: {
@@ -445,22 +458,22 @@ export default {
         this.$t("lActivateItem"),
         true,
         true
-      );
+      )
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-          this.message = this.$t("lActivatingPermission");
-          this.activeSpinner();
+          this.message = this.$t("lActivatingPermission")
+          this.activeSpinner()
           permisosService
             .activatePermission(item.idTipoPermiso)
             .then(() => {
-              this.getPermissions();
+              this.getPermissions()
               this.gestionAvisos(
                 "success",
                 this.$t("tOkAlert"),
                 this.$t("lActivateAlert"),
                 false,
                 false
-              );
+              )
             })
             .catch((error) => {
               this.gestionAvisos(
@@ -469,72 +482,72 @@ export default {
                 this.$t("e" + error.response.headers["errorKey"]),
                 false,
                 false
-              );
+              )
             })
             .finally(() => {
-              this.desactiveSpinner();
-            });
+              this.desactiveSpinner()
+            })
         } else if (result.isDismissed) {
-          this.editedIndex = -1;
+          this.editedIndex = -1
         }
-      });
+      })
     },
   
     activeSpinner() {
-      this.dialogLoadSpinner = true;
+      this.dialogLoadSpinner = true
     },
     desactiveSpinner() {
-      this.dialogLoadSpinner = false;
+      this.dialogLoadSpinner = false
     },
     
     gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon;
-      this.titleAviso = title;
-      this.stringAviso = message;
-      this.isPersistent = persistent;
-      this.buttonYesOrNo = buttons;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : ""
     },
 
     addItem() {
       
-      this.editPermission = false;
-      this.disableSpecialCondition = true;
-      this.hourCondition = false;
-      this.editedItem = Object.assign({}, this.defaultPermission);
-      this.dialog = true;
+      this.editPermission = false
+      this.disableSpecialCondition = true
+      this.hourCondition = false
+      this.editedItem = Object.assign({}, this.defaultPermission)
+      this.dialog = true
     },
     save() {
       if (this.validar()) {
         if (this.editedIndex > -1) {
           //si ya existe
-          this.updatePermission(this.editedItem);
+          this.updatePermission(this.editedItem)
         } else {
-          this.savePermission(this.editedItem);
+          this.savePermission(this.editedItem)
 
         }
-        this.closeDialog();
+        this.closeDialog()
       }
     },
     editItem(item) {
 
      
-
-        this.editedIndex = this.permissions.indexOf(item); //busco el index del item para editar
-        this.editedItem = Object.assign({}, item);
+        //busco el index del item para editar
+        this.editedIndex = this.permissions.indexOf(item) 
+        this.editedItem = Object.assign({}, item)
         if (this.editedItem.condicionEspecial) {
-          this.disableSpecialCondition = false;
+          this.disableSpecialCondition = false
         } else {
-          this.disableSpecialCondition = true;
+          this.disableSpecialCondition = true
         }
         if (this.editedItem.casoPorHoras) {
-          this.hourCondition = true;
+          this.hourCondition = true
         } else {
-          this.hourCondition = false;
+          this.hourCondition = false
         }
-        this.editPermission = true;
+        this.editPermission = true
 
-      this.dialog = true;
+      this.dialog = true
     },
     closeDialog() {
       this.editedIndex = -1
@@ -543,16 +556,16 @@ export default {
     },
 
     getPermissions() {
-      this.message = this.$t("lPerformingSearch");
-      this.activeSpinner();
-      this.permissions = [];
+      this.message = this.$t("lPerformingSearch")
+      this.activeSpinner()
+      this.permissions = []
       permisosService
         .getPermissions()
         .then((response) => {
           if(this.filterActive){
-            this.permissions =  response.data.filter(item=>item.fechaBaja === null);
+            this.permissions =  response.data.filter(item=>item.fechaBaja === null)
           }else{
-              this.permissions = response.data;
+              this.permissions = response.data
           }
           
           
@@ -565,52 +578,52 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
-          this.desactiveSpinner();
-        });
+          this.desactiveSpinner()
+        })
     },
     validar() {
-      return this.$refs.form.validate();
+      return this.$refs.form.validate()
     },
     getArrayNumPages(value) {
       let range = (start, stop, step) =>
         Array.from(
           { length: (stop - start) / step + 1 },
           (_, i) => start + i * step
-        );
-      return range(1, value, 1);
+        )
+      return range(1, value, 1)
     },
     permissionsByHour() {
       this.editedItem.casoPorHoras
         ? ((this.editedItem.dias = "0"), (this.hourCondition = true))
-        : ((this.editedItem.dias = ""), (this.hourCondition = false));
+        : ((this.editedItem.dias = ""), (this.hourCondition = false))
     },
     allowSpecialCondition() {
       this.editedItem.condicionEspecial
         ? (this.disableSpecialCondition = false)
         : ((this.disableSpecialCondition = true),
           (this.editedItem.diasExtra = ""),
-          (this.editedItem.descCondicionEspecial = ""));
+          (this.editedItem.descCondicionEspecial = ""))
     },
     savePermission(editedItem) {
-      this.message = this.$t("lSaving");
-      this.activeSpinner();
-      this.editedItem = editedItem;
+      this.message = this.$t("lSaving")
+      this.activeSpinner()
+      this.editedItem = editedItem
       permisosService
         .addPermission(this.editedItem)
         .then(() => {
-          this.getPermissions();
-          this.editedItem = Object.assign({}, this.defaultPermission);
-          this.editedIndex = -1;
+          this.getPermissions()
+          this.editedItem = Object.assign({}, this.defaultPermission)
+          this.editedIndex = -1
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
             this.$t("lRegisterAlert"),
             false,
             false
-          );
+          )
           this.$refs.form.resetValidation()
         })
         .catch((error) => {
@@ -620,30 +633,29 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
-          this.desactiveSpinner();
-        });
+          this.desactiveSpinner()
+        })
     },
     updatePermission(editedItem) {
-
-      this.message = this.$t("lSaving");
-      this.activeSpinner();
-      this.editedItem = editedItem;
+      this.message = this.$t("lSaving")
+      this.activeSpinner()
+      this.editedItem = editedItem
       permisosService
         .updatePermission(this.editedItem)
         .then(() => {
-          this.getPermissions();
-          this.editedItem = Object.assign({}, this.defaultPermission);
-          this.editedIndex = -1;
+          this.getPermissions()
+          this.editedItem = Object.assign({}, this.defaultPermission)
+          this.editedIndex = -1
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
             this.$t("lRegisterAlert"),
             false,
             false
-          );
+          )
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -652,18 +664,18 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
-          this.desactiveSpinner();
-        });
+          this.desactiveSpinner()
+        })
     },
     
     filterPermissionsByActive(){
-        this.permissions = this.permissions.filter(item=>item.fechaBaja === null);
+        this.permissions = this.permissions.filter(item=>item.fechaBaja === null)
     },
     deleteItem(item) {
-      let question="";
+      let question=""
       if(item.enUso){
         question= this.gestionAvisos(
         "question",
@@ -671,7 +683,7 @@ export default {
         this.$t("lDeactivatePermission"),
         true,
         true
-      );
+      )
       }else{
      question= this.gestionAvisos(
         "question",
@@ -679,7 +691,7 @@ export default {
         this.$t("lDeletePermission"),
         true,
         true
-      );
+      )
       }    
       question
       this.$refs.modalDialog.popUpPromise().then((result) => {
@@ -687,7 +699,7 @@ export default {
           permisosService
             .deletePermission(item.idTipoPermiso)
             .then(() => {
-              this.getPermissions();
+              this.getPermissions()
               if(item.enUso){
                   this.gestionAvisos(
                 "success",
@@ -695,7 +707,7 @@ export default {
                 this.$t("lDeactivateAlert"),
                 false,
                 false
-              );
+              )
               }else{
             this.gestionAvisos( 
                 "success",
@@ -703,9 +715,8 @@ export default {
                 this.$t("lDeleteAlert"),
                 false,
                 false
-              );
-              }
-              
+              )
+              }           
             })
             .catch((error) => {
               this.gestionAvisos(
@@ -714,28 +725,28 @@ export default {
                 this.$t("e" + error.response.headers["errorKey"]),
                 false,
                 false
-              );
-            });
+              )
+            })
         } else if (result.isDismissed) {
-          this.editedIndex = -1;
+          this.editedIndex = -1
         }
-      });
+      })
     },
   },
 
   computed: {
     
     pageTitle() {
-      return this.$route.meta.title;
+      return this.$route.meta.title
     },
     isDark() {
-      return this.$vuetify.theme.dark;
+      return this.$vuetify.theme.dark
     },
   },
   mounted() {
-    this.getPermissions();
+    this.getPermissions()
  
   },
-};
+}
 </script>
 

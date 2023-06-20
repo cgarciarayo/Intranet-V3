@@ -49,27 +49,44 @@
           color="background3"
           class="rounded-xl cabeceraStyle"
         >
+        <!--Nombre del permiso-->
           <v-row class="mt-5 mb-5 ml-0">
             <div>
               <h2>{{ this.newRequest.nombre }}</h2>
             </div>
           </v-row>
+
+          <!--Descripción del permiso-->
           <v-row class="mt-5 mb-5 ml-0">
             <div>
               <strong>{{ this.$t("lDescription") }}: </strong>
               {{ this.newRequest.descripcion }}
             </div>
           </v-row>
-          <v-row class="mt-5 mb-5 ml-0">
-            <div>
+          <!--Número de días del permiso-->
+          <v-row class="mt-5 mb-5 ml-0" v-if="!this.newRequest.casoPorHoras">
+            <v-col cols="12" sm="2">
+              <div>
               <strong>{{ this.$t("lDaysNumber") }} : </strong
               >{{ this.newRequest.dias }}
             </div>
+            </v-col>
+              <v-col cols="12" sm="4">
+            <v-checkbox
+            class="mt-n1 mb-8 ml-2 mr-8"
+            v-model="byHours"
+            hide-details
+            :label="$t('lHoursNeed')"
+            @change="setByHours"
+          ></v-checkbox>
+          </v-col>
           </v-row>
+          <!--Condición especial del permiso-->
           <v-row
             v-if="this.newRequest.condicionEspecial"
             class="mt-5 mb-5 ml-0"
           >
+          <!--Descripción de la condición especial-->
             <div>
               <strong>{{ this.$t("lPermissionCondition") }} :</strong>
               {{ this.newRequest.descCondicionEspecial }}
@@ -79,84 +96,11 @@
             v-if="this.newRequest.condicionEspecial"
             class="mt-5 mb-5 ml-0"
           >
+          <!--Número de días extra-->
             <div>
               <strong>{{ this.$t("lDaysExtra") }} :</strong>
               {{ this.newRequest.diasExtra }}
             </div>
-          </v-row>
-          <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
-            <v-col class="ma-5 mt-0">
-              <v-menu
-                class="px-4 ma-4"
-                v-model="menuHoraInicio"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-                ref="dialogTiempo"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    append-icon="access_time"
-                    :label="$t('lInitialHour')"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :rules="[rules.val.required]"
-                    v-model="newRequest.horaInicio"
-                    class="text-field-class"
-                    readonly
-                    clearable
-                    outlined
-                    v-bind="attrs"
-                    v-on="on"
-                    @click:append="on.click"
-                  >
-                  </v-text-field>
-                </template>
-                <v-time-picker
-                  ampm-in-title
-                  @input="hourControll"
-                  v-model="newRequest.horaInicio"
-                  locale="es-ES"
-                ></v-time-picker>
-              </v-menu>
-            </v-col>
-            <v-col class="ma-5 mt-0">
-              <v-menu
-                ref="dialogTiempo"
-                class="px-4 ma-4"
-                v-model="menuHoraFin"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    outlined
-                    :label="$t('lFinalHour')"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :rules="[rules.val.required]"
-                    class="text-field-class"
-                    append-icon="access_time"
-                    readonly
-                    clearable
-                    v-model="newRequest.horaFin"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click:append="on.click"
-                  >
-                  </v-text-field>
-                </template>
-                <v-time-picker
-                  ampm-in-title
-                  :min="newRequest.horaInicio"
-                  format="ampm"
-                  locale="es-ES"
-                  @input="menuHoraFin = false"
-                  v-model="newRequest.horaFin"
-                ></v-time-picker>
-              </v-menu>
-            </v-col>
           </v-row>
           <v-row class="mt-5 mb-5 ml-0">
             <v-card-subtitle class="ma-4 mt-8">
@@ -208,7 +152,79 @@
               </v-row>
             </v-card-text>
           </v-row>
-          <v-row v-if="this.newRequest.casoPorHoras" class="mt-5 mb-5 ml-0">
+          <v-row v-if="this.newRequest.casoPorHoras || byHours" class="mt-5 mb-5 ml-0">
+            <v-col cols="12"  sm="3"  class="ma-5 mt-0">
+              <v-menu
+                class="px-4 ma-4"
+                v-model="menuHoraInicio"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+                ref="dialogTiempo"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    append-icon="access_time"
+                    :label="$t('lInitialHour')"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :rules="[rules.val.required]"
+                    v-model="newRequest.horaInicio"
+                    class="text-field-class"
+                    readonly
+                    clearable
+                    outlined
+                    v-bind="attrs"
+                    v-on="on"
+                    @click:append="on.click"
+                  >
+                  </v-text-field>
+                </template>
+                <v-time-picker
+                  ampm-in-title
+                  @input="hourControll"
+                  v-model="newRequest.horaInicio"
+                  locale="es-ES"
+                ></v-time-picker>
+              </v-menu>
+            </v-col>
+            <v-col  cols="12"  sm="3" class="ma-5 mt-0">
+              <v-menu
+                ref="dialogTiempo"
+                class="px-4 ma-4"
+                v-model="menuHoraFin"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    outlined
+                    :label="$t('lFinalHour')"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :rules="[rules.val.required]"
+                    class="text-field-class"
+                    append-icon="access_time"
+                    readonly
+                    clearable
+                    v-model="newRequest.horaFin"
+                    v-bind="attrs"
+                    v-on="on"
+                    @click:append="on.click"
+                  >
+                  </v-text-field>
+                </template>
+                <v-time-picker
+                  ampm-in-title
+                  :min="newRequest.horaInicio"
+                  format="ampm"
+                  locale="es-ES"
+                  @input="menuHoraFin = false"
+                  v-model="newRequest.horaFin"
+                ></v-time-picker>
+              </v-menu>
+            </v-col>
           </v-row>
           <v-row class="d-flex justificacion-botonera mr-5">
             <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
@@ -300,7 +316,7 @@
           }"
         >
           <template v-slot:[`item.actions`]="{ item }">
-            <v-row>
+            <v-row class="d-flex justify-center">
               <v-menu v-if="item.justificado" offset-y transition="slide-y-transition">
                 <template v-slot:activator="{ on }">
                   <v-btn
@@ -333,7 +349,7 @@
               </v-menu>
               <v-tooltip bottom>
                 <template #activator="{ on, attrs }">
-                  <v-icon
+                  <v-icon color="yellow"
                     v-bind="attrs"
                     v-on="on"
                     class="mr-2"
@@ -355,7 +371,7 @@
                     v-bind="attrs"
                     v-on="on"
                     class="mr-2"
-                    :disabled="item.estado.estado === 'Aprobada' || item.estado.estado==='Cancelada'"
+                    :disabled="item.estado.estado === 'Aprobada' || item.estado.estado==='Cancelada'|| item.fechaFin<now"
                   >
                     mdi-close-circle-outline
                   </v-icon>
@@ -461,11 +477,12 @@ export default {
       selectedDatesList: [],
       dataSourceCalendar: [],
       globalCalendarItemsList: [],
+      byHours:false,
       fechaInicio: "",
       fechaFin: new Date(new Date().getFullYear(), 11, 31),
       record: false,
       showForm: false,
-      now: false,
+      now: '',
       sumado: "",
       menuHoraInicio: "",
       menuHoraFin: "",
@@ -535,6 +552,7 @@ export default {
         {
           text: this.$t("lActions"),
           value: "actions",
+          align: 'center',
           class: "headerTableColor",
         },
       ],
@@ -572,6 +590,11 @@ export default {
       if (this.newRequest.horaInicio > this.newRequest.horaFin) {
         this.newRequest.horaFin = "";
       }
+    },
+    setByHours(){
+      
+        this.byHours? (this.newRequest.dias=1,this.newRequest.diasExtra=0):
+        (this.getPermissionsTypes())
     },
     clickDay(event) {
       let startDate = new Date(event.startDate);
@@ -628,6 +651,7 @@ export default {
             false,
             false
           );
+        
           this.fechaInicio = new Date(this.now);
         this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.dataSourceCalendar.pop();
@@ -761,8 +785,6 @@ export default {
       let year = fecha.getFullYear();
       let month = null;
       let day = fecha.getDate();
-      let hour = fecha.getHours();
-      let minutes = fecha.getMinutes();
       switch (numMonth) {
         case 0:
           month = "Ene";
@@ -878,7 +900,7 @@ export default {
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
-          console.log(this.requests)
+
         })
         .catch((error) => {
           this.gestionAvisos(
