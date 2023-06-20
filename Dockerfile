@@ -43,6 +43,10 @@ ARG group=future
 ARG uid=1000
 ARG gid=1000
 RUN addgroup -g ${gid} ${group} && adduser -u ${uid} -G ${group} -D ${user}
+# Este paquete es el que permite modificar la zona horaria con la variable de entorno TZ
+RUN apk add --no-cache tzdata
+ENV TZ=Europe/Madrid
+
 WORKDIR /app
 # adding logs folder
 RUN mkdir logs
