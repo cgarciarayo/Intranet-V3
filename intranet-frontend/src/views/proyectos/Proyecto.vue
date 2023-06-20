@@ -82,7 +82,7 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.idProyecto"
-                          :label="$t('hProjectCode')"
+                          :label="$t('hPCode')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-numeric"
                           :disabled="this.$route.params.id !== undefined"
