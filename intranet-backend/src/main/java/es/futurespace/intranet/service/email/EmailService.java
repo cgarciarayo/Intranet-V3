@@ -9,7 +9,9 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.MailConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
@@ -766,25 +768,32 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void emailAvisoRechazoIA(String trId, EmEmpleados emp,PrProyectos proyecto,
-                                    String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
+                                    String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException, IntranetException {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> emailsCCList = new ArrayList<>();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.iaSemanal;
+        int idValidador= SecurityUtils.getCurrentUserUidCia();
+        List<PrValidadores> lista=validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
 
-        String emailCC = "";
         if(proyecto.getIdProyecto()==0){
-            emailCC = emp.getManager().getEmail();
+            emailsCCList.add(emp.getManager().getEmail());
         }else{
             if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
-                emailCC = proyecto.getResponsableTecnico().getEmail();
+                emailsCCList.add(proyecto.getResponsableTecnico().getEmail());
+                for(PrValidadores validadores: lista){
+                    if(validadores.getIdCiaEmpleado().equals(idValidador))
+                        emailsCCList.add(validadores.getEmpleado().getEmail());
+                }
             }
         }
-        //Que el email no este ya en el to y que no se añada varias veces
-        if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
+        for(String emailCC : emailsCCList) {
+            //Que el email no este ya en el to y que no se añada varias veces
+            if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
                 emailsCCList.add(emailCC);
             }
+        }
 
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         enviarCorreo(to, emailsCCList, null, trId,
