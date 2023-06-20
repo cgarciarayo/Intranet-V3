@@ -28,7 +28,7 @@ function retrieveProjects (params, vistaOrigen) {
             unidadesEjecucion: params.unidadesEjecucion.toString(),
             searchByCode: params.searchByCode,
             searchByName: params.searchByName,
-            proyectosPadreSelectedIds:params.proyectosPadreSelectedIds.toString(),
+            proyectosPadreSelectedIds:params.proyectosPadreSelectedIds,
             filterStartDateDesde: params.filterStartDateDesde,
             filterStartDateHasta: params.filterStartDateHasta,
             filterEndDateDesde: params.filterEndDateDesde,
