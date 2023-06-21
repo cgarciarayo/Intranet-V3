@@ -162,6 +162,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         //Obtengo el permiso
         PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
         //Se comprueba que existe la solicitud
+
         if (solicitudPermiso == null) {
             log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
             throw new IntranetException(SOLICITUD_NOT_FOUND);
@@ -194,17 +195,17 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_RRHH_CHECK_PERMISSION, userLoggedIn);
 
-        //Obtengo el permiso
-        PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
 
-        Integer estadoSolicitud=solicitudPermiso.getIdEstado();
-        //Se comprueba que existe la solicitud
-        if (solicitudPermiso == null) {
-            log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
-            throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_NOT_FOUND);
-        }
         try{
-            if(isValidada){
+            //Obtengo el permiso
+            PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+            Integer estadoSolicitud=solicitudPermiso.getIdEstado();
+            //Se comprueba que existe la solicitud
+            if (solicitudPermiso == null) {
+                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
+                throw new IntranetException(SOLICITUD_NOT_FOUND);
+            }
+            if(Boolean.TRUE.equals(isValidada)){
                 if(ESTADO_JUSTIFICANTE_PENDIENTE.equals(estadoSolicitud)) {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA,motivo);
                     //mail
