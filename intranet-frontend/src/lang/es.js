@@ -808,6 +808,7 @@ const messages = {
     hTotal: 'Total',
     hProjectName: 'Nombre del Proyecto',
     hProjectCode: 'Código Proyecto',
+    hPCode:'C. Proyecto',
     hFatherProjectCode: 'C. Padre',
     hApplicant: 'Solicitante',
     hJustification: 'Justificación',

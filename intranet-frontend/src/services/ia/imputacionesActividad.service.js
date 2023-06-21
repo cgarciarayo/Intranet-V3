@@ -469,10 +469,11 @@ function validateIA(ia, estado, comentario) {
 }
 
 function validateAllIAs(imputaciones) {
+  console.log(imputaciones)
   return AXIOS({
     method: 'post',
     url: '/api/ia/validarTodasLasImputaciones',
-    data: imputaciones,
+    data:JSON.stringify(imputaciones),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
