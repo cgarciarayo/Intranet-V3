@@ -12,4 +12,5 @@ public class ProyectoEstadoRentabilidadDTO implements Serializable {
     private Double rentabilidadInicial;
     private Double rentabilidadMinimaObjetivo;
     private Double rentabilidadActualFinal;
+    private Double rentabilidadFechaFin;
 }
