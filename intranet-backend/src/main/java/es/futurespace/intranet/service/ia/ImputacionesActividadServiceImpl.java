@@ -43,14 +43,18 @@ import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.format.TextStyle;
+import java.time.temporal.WeekFields;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-
+import java.util.Calendar;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
@@ -495,18 +499,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throws IntranetException {
         // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
         // Get calendar set to current date and time
-        Calendar c = Calendar.getInstance();
-        c.setTime(imputacionActividadDTO.getFechaInicio());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesActual = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoActual = new Date(c.getTime().getTime());
 
-        log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
+        LocalDate lunesSemanaImputacion = imputacionActividadDTO.getFechaInicio().toLocalDate();
+        LocalDate domingoSemanaImputacion = imputacionActividadDTO.getFechaFin().toLocalDate();
+
+        // Las siguientes variables se usan para comprobar que los 2 días pertenezcan a la misma semana
+        // Este método permite comprobar que 2 días pertenecen a la misma semana aunque esa semana tenga
+        // justo en medio un cambio de año
+        WeekFields weekFields = WeekFields.of(Locale.forLanguageTag("es-ES"));
+        int semanaFechaInicio = lunesSemanaImputacion.get(weekFields.weekOfWeekBasedYear());
+        int semanaFechaFin = domingoSemanaImputacion.get(weekFields.weekOfWeekBasedYear());
+        int yearFechaInicio = lunesSemanaImputacion.get(weekFields.weekBasedYear());
+        int yearFechaFin = domingoSemanaImputacion.get(weekFields.weekBasedYear());
+
         log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
                 LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
 
-        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+        if (!(lunesSemanaImputacion.getDayOfWeek().equals(DayOfWeek.MONDAY) &&
+                domingoSemanaImputacion.getDayOfWeek().equals(DayOfWeek.SUNDAY) &&
+                semanaFechaInicio == semanaFechaFin &&
+                yearFechaInicio == yearFechaFin)) {
             throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
                     LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
                     LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
@@ -790,12 +802,39 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         log.info("Enviando correos a Mánager y Responsable técnico...");
         log.info("Enviando correo a mánager: " + managerEmpleado.getNombre() + ' ' + managerEmpleado.getPrimerApellido());
 
+       SimpleDateFormat f = new SimpleDateFormat("dd-MM-yyyy");
+        // Obtener el calendario actual
+        Calendar calendar = Calendar.getInstance();
 
+        // Establecer el primer día de la semana como lunes
+        calendar.setFirstDayOfWeek(Calendar.MONDAY);
+
+        // Obtener el número de día de la semana actual
+        int diaSemanaActual = calendar.get(Calendar.DAY_OF_WEEK);
+
+        // Calcular la diferencia de días para llegar al lunes de esta semana
+        int diferenciaDias = diaSemanaActual - Calendar.MONDAY;
+
+
+        // Establecer el lunes de esta semana
+        if (diferenciaDias < 0) {
+            // Si es domingo, ajustar la diferencia para obtener el lunes anterior
+            diferenciaDias = 7 + diferenciaDias;
+        }
+        // Restar la diferencia de días al calendario actual para obtener el lunes de esta semana
+        calendar.add(Calendar.DAY_OF_MONTH, -diferenciaDias);
+        // Obtener el objeto Date correspondiente al lunes de esta semana
+        java.util.Date lunesDeEstaSemana =  calendar.getTime();
+
+        String fechaAcutalString = f.format(lunesDeEstaSemana);
+        String fechaInicoString = f.format(imputacionActividadDTO.getFechaInicio());
         //Recorro los proyectos para realizar el envío de correos
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             try {
                 //Si la imputación se encuentra modificada
+                if(!fechaInicoString.equals(fechaAcutalString)) {
+
                 if (ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
                     if (imputacion.getIdProyecto() == 0 && managerEmpleado != null && !managerAvisado.get()) {
                         managerAvisado.set(true);
@@ -818,6 +857,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionActividadDTO.getFechaFin().toString()
                         );
                     }
+                }
                 }
             } catch (MessagingException e) {
                 log.error(e);

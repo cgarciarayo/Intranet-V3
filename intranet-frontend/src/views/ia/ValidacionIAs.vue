@@ -172,7 +172,7 @@
         ></componente-tabla>
       </v-card>
       <v-card-actions v-if="mapProyectos.get([key, 1].toString())">
-        <v-btn color="primary" @click="validateAll(iasItems)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
     <v-dialog v-model="dialogEmployeesIAs"
@@ -891,11 +891,13 @@ export default {
     },
 
     validateAll(imputacionesProyectos) {
+      //Valida todas las imputaciones de un proyecto
       let imputaciones = []
       for (let imputacionesEmpleado in imputacionesProyectos) {
-        for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
+         for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
           imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
         }
+       
       }
       this.validateAllIAs(imputaciones)
       this.getIAs()
@@ -1256,8 +1258,8 @@ export default {
       })
       return imputacionSemanal
     },
+   
     validateAllIAs(imputaciones){
-
       imputacionesActividadService.validateAllIAs(imputaciones)
           .then(()=>{
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)

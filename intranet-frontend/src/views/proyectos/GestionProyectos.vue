@@ -19,7 +19,7 @@
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
-                         :add-function="addItem"
+                         :add-function="this.$route.params.originView==='rrhh'||this.$route.params.originView==='responsableComercial'?addItem:null"
                          :export-function="confirmExport"
                          :search-function="clickSearchButton"
                          :flag-u-e="true"
@@ -120,9 +120,9 @@ export default {
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
         {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: "Fecha Inicio", value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
         {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: "Fecha Garantía", value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
         {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
         {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 , class:['headerTableColor']},
         {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false, class:['headerTableColor']},
@@ -171,7 +171,6 @@ export default {
     },
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
-
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10

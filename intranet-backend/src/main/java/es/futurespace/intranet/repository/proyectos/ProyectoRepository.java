@@ -150,7 +150,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," + "p.idProyectoPadre=:idProyectoPadre," +
             "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," + "p.fechaGarantia=:fechaGarantia," +
             "p.idTipoGestorDocumental=:idTipoGestorDocumental," + "p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT," +
-            "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaKickOff=:fechaKickOff" + " WHERE p.idProyecto = :idProyecto")
+            "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaArranqueProyecto=:fechaArranqueProyecto" + " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
@@ -158,12 +158,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                        @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
                        @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaKickOff") Date fechaKickOff);
+                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
 
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
-    void projectFinished(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
+    void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
 
     @Query(value = "select p " +
@@ -182,7 +182,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      *
      * @return lista con los proyectos activos
      */
-    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6 OR p.idEstadoProyecto=352)")
     List<PrProyectos> getAllActiveProjects();
 
     /**

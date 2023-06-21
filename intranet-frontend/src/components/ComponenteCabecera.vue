@@ -452,7 +452,7 @@
         </v-col>
         <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
-          <!-- Filtro por fecha kick off -->
+          <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
                   ref="menuKickOffDate" :close-on-content-click="false" transition="scale-transition" offset-y
                   min-width="auto">
@@ -1223,7 +1223,7 @@ export default {
           this.filterEndDateDesde = ''
           //Fecha garantia desde
           this.filterWarrantyDateDesde = ''
-          //Fecha Kick Off
+          //Fecha Arranque Proyecto
           this.filterKickOffDate = ''
           //Unidades de Ejecuccion 
           this.unidadesEjecucionSelectedIds = []

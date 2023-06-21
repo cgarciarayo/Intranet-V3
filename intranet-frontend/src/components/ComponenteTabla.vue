@@ -1047,7 +1047,7 @@
           ></tooltip-tabla>-->
            <a v-if="flagOfertas" @click="downloadOffer(item.url)" style="cursor: pointer">
            {{ getLastURLItem(item.url) }}
-           </a>  
+           </a>
           <template v-else>
             <a
               v-if="item.fechaBaja !== null"
@@ -1077,7 +1077,7 @@
           ></tooltip-tabla>
           <a v-if="flagPedidos" @click="downloadOrder(item.uri)" style="cursor: pointer">
            {{ getLastURLItem(item.uri) }}
-          </a> 
+          </a>
           <template v-else>
             <a v-if="item.fechaBaja !== null" style="color: black">
               <tooltip-tabla
@@ -1947,8 +1947,9 @@ export default {
     },
     getValidators(item) {
       switch (item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones) {
-        case 10:
         case 13:
+        return item.solicitudesVacaciones.rtRechazar;
+        case 10:
           return item.solicitudesVacaciones.rtsPorValidar
             .toString()
             .split(",")

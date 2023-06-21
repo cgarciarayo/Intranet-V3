@@ -13,6 +13,7 @@ services:
     volumes:
       #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
+      - /Ofertas:/Ofertas
     secrets:
       - source: ssh_id_rsa
         target: ssh_id_rsa

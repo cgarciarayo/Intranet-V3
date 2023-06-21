@@ -206,7 +206,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
-            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            ////////////////////////////////Filtro por fecha Arranque del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,
@@ -1011,7 +1011,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
-            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            ////////////////////////////////Filtro por fecha Arranque del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,

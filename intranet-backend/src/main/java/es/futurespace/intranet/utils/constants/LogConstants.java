@@ -433,7 +433,8 @@ public class LogConstants {
     public static final String LOG_ERRORGUARDAR = "[{}] Error al guardar un fichero. \t{}";
     public static final String LOG_PROYECTOSAVE4 = "Número de ofertas asociadas al proyecto: {}";
     public static final String LOG_PROYECTOSOFERTAS = "Número de proyectos con ofertas: {}";
-    public static final String LOG_CRON = "[{}] CRON - FechaFin updated";
+    public static final String LOG_CRON = "[{}] CRON - State changed to FINALIZADO";
+    public static final String LOG_CRON_GUARANTEE = "[{}] CRON - State changed to GARANTIA";
     public static final String LOG_CRON2 = "[{}] CRON - setProjectFinalState";
     public static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
             "its validators";

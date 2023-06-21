@@ -12,8 +12,8 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -22,7 +22,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
@@ -48,11 +47,10 @@ public class OfertasServiceImpl implements OfertasService {
     private static final String OFERTAS = Constants.OFERTAS;
 
     private Path ficheroEncontrado;
-    //Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String BARRA = System.getProperty(Constants.BARRA);
-    //private static final String ROOTDIRECTORY ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
-    private static final String ROOTDIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
-    //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
+
+    @Value("${project.files.folder}")
+    private String rootDirectory;
+
     private String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -259,10 +257,12 @@ public class OfertasServiceImpl implements OfertasService {
 
             // Al dar de baja la oferta en BBDD, se elimina también el fichero guardado en la URL de la ruta determinada
             try {
-                String rutaOferta = oferta.getUrl();
-                FileUtils.forceDelete(FileUtils.getFile(rutaOferta));
+                Path file2delete = Paths.get(rootDirectory, oferta.getUrl());
+                Files.deleteIfExists(file2delete);
+
                 log.info(LogConstants.LOG_BORRAR_OFERTA5, userLoggedIn, oferta.getUrl());
-            } catch (IOException e) {
+
+            } catch (Exception e) {
                 log.error(LogConstants.LOG_BORRAR_OFERTA6, e.getMessage());
             }
         }
@@ -302,11 +302,12 @@ public class OfertasServiceImpl implements OfertasService {
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
         String fileName = oferta.getUrl();
-        char firstCharRoot = nombreCliente.charAt(0);
+        String firstCharRoot = nombreCliente.substring(0,1);
+
         // Se obtiene el nombre del documento
         if (!oferta.getUrl().contains(OFERTAS)) {
-            return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA2 + BARRA + fileName;
+            return Paths.get(OFERTAS, firstCharRoot, nombreCliente, projectID + "-" + projectDescription,
+                    Constants.BARRA1, Constants.BARRA2, fileName).toString();
         }
         return "";
     }
@@ -321,24 +322,22 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
         //El fichero se va a guardar en este directorio
-        /*File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
-                multipartFile.getOriginalFilename());*/ // Pruebas en localhost
-        File path = new File(ROOTDIRECTORY + urlOfertaNew);   // Pruebas en DEV/PRE
-        if (!path.exists()) {
+        Path path = Paths.get(rootDirectory, urlOfertaNew);
+
+        if (!Files.exists(path)) {
             log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
-            File path2 = new File(nuevo);
+            Path fileDirectory = Paths.get(rootDirectory, nuevo);
 
-            log.info("PATH: " + path);
-            log.info("PATH2: " + path2);
+            log.info("PATH: {}", path);
+            log.info("PATH2: {}", fileDirectory);
 
-            path2.mkdirs();
+            Files.createDirectories(fileDirectory);
+            Files.createFile(path);
         }
 
-        path.createNewFile();
-
         // Se escribe en ese directorio el contenido del fichero enviado.
-        try(FileOutputStream output = new FileOutputStream(path)){
+        try(FileOutputStream output = new FileOutputStream(path.toFile())){
             output.write(multipartFile.getBytes());
         }
         return multipartFile.getOriginalFilename();
@@ -364,7 +363,7 @@ public class OfertasServiceImpl implements OfertasService {
         }
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(ROOTDIRECTORY + urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(rootDirectory, urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;

@@ -138,7 +138,7 @@ export default {
       currentYear: null,
       search: '',
       selectEstado: "",
-      // Array de estadosfg
+      // Array de estados
       estadosArray: [
       ESTADO_CANCELADA,ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE,ESTADO_PENDIENTE_MANAGER,ESTADO_PENDIENTE_PL,ESTADO_PENDIENTE_RRHH,ESTADO_RECHAZADA_MANAGER,ESTADO_RECHAZADA_PL,ESTADO_RECHAZADA_RRHH, ESTADO_VALIDADA
       ],

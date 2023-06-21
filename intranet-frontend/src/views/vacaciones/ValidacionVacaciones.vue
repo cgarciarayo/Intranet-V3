@@ -1,5 +1,6 @@
 <template>
   <div>
+
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
@@ -45,6 +46,7 @@
                               :loading-data="dialogLoadSpinner"
                               :card-title="tituloRevisionSolicitud"
                               :flag-title="true"
+                              :flag-validacion-vacaciones-manager="true"
                               :message-overlaps="true">
             </componente-tabla>
           </v-col>
@@ -881,6 +883,7 @@ export default {
         elements.push(object)
 
       })
+      console.log(elements)
       return elements
     },
     isDark(){

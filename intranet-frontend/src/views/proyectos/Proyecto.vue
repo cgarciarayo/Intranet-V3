@@ -73,6 +73,21 @@
               <v-card flat class="rounded-xl" color="background3">
                 <div class="mx-7 mt-5 mb-3">
                   <v-row>
+                     <!--Cod.Proyecto-->
+                    <v-col
+                        cols="12"
+                        md="1"
+                        v-if="this.$route.params.id !== undefined"
+                    >
+                      <v-text-field
+                          class="text-field-class" outlined
+                          v-model="proyectoDTO.proyecto.idProyecto"
+                          :label="$t('hPCode')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-numeric"
+                          :disabled="this.$route.params.id !== undefined"
+                      ></v-text-field>
+                    </v-col>
                     <!--nombre-->
                     <v-col
                         cols="12"
@@ -82,14 +97,13 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
+                          :label="$t('hProjectCode')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="4" v-else>
+                    <v-col cols="12" md="3" v-else>
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -101,6 +115,7 @@
                           :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
+                    
                     <!--cliente-->
                     <v-col
                         cols="12"
@@ -396,8 +411,8 @@
                     <v-col cols="12" md="3">
                       <v-menu
                           class="px-4 ma-4"
-                          ref="fechaKickOff"
-                          v-model="fechaKickOffDialog"
+                          ref="fechaArranqueProyecto"
+                          v-model="fechaArranqueProyectoDialog"
                           :close-on-content-click="false"
                           :nude-right="40"
                           transition="scale-transition"
@@ -408,7 +423,7 @@
                           <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaKickOff)"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
                               :label="$t('lKickOffDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -420,11 +435,11 @@
                           ></v-text-field>
                         </template>
                         <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaKickOff"
+                            v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
                             :min="proyectoDTO.proyecto.fechaInicio"
                             :max="proyectoDTO.proyecto.fechaFin"
                             locale="es-ES" first-day-of-week="1"
-                            @input="fechaKickOffDialog = false"
+                            @input="fechaArranqueProyectoDialog = false"
                             width="300"
                         ></v-date-picker>
                       </v-menu>
@@ -452,7 +467,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[maxLength300]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -494,6 +509,7 @@
                         :label="$t('lRoleFilter2')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -511,6 +527,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -633,7 +650,7 @@
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
                               :label="$t('lDedicationPercentage')"
-                              :rules="[rules.val.required, rules.dedicationPorcentage]"
+                              :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
                           ></v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
@@ -769,7 +786,7 @@
                                   class="text-field-class"
                                   v-model="dedicationPorcentageEdit"
                                   :label="$t('lDedicationPercentage')"
-                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numerico]"
                               ></v-text-field>
                             </v-col>
                             <!-- fecha inicio empleado -->
@@ -1202,6 +1219,7 @@ export default {
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
+      creatingProject: false,
       now: null,
       empleadoAdmin: null,
       tabItems: [
@@ -1231,9 +1249,15 @@ export default {
 
         dedicationPorcentage: (value) => {
           return (
-              value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
+             value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
           )
         },
+        valorEntero: (value) => {
+          if (/[.,]/.test(value)) {
+            return this.$t('lNumeroEntero');
+            } 
+    
+},
 
         noSpecialCharacters: (value) => {
           value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
@@ -1299,7 +1323,7 @@ export default {
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
           fechaGarantia: null,
-          fechaKickOff: null,
+          fechaArranqueProyecto: null,
           observaciones: null,
           cliente: {
             nombre: null,
@@ -1331,7 +1355,7 @@ export default {
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
-      fechaKickOffDialog: false,
+      fechaArranqueProyectoDialog: false,
       nombreProyectoPadreCompuesto: null,
 
       //Variables de DATOS DE PROYECTOS HIJOS
@@ -1740,6 +1764,15 @@ export default {
       this.userLoggedInIdCia = user.idCiaEmpleado
       this.getUserRoles()
       this.checkUserRoles()
+      this.checkAdmin()
+    },
+    checkAdmin(){
+      if( this.roles.includes('ROLE_ADMIN') ){
+        this.empleadoAdmin = true
+      }
+      else{
+        this.empleadoAdmin = false
+      }
     },
     getUserRoles() {
       this.userLoggedInRoles.forEach((rol, index) => {
@@ -1838,7 +1871,7 @@ export default {
 
             for(let i=0; i<response.data.length; i++){
                 let estado = response.data[i].idEstadoProyecto
-                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7){
+                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7 || estado == 352){
                   this.estadosProyecto.push( response.data[i] )
                 }
               }
@@ -2584,24 +2617,22 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               this.$router.go(-1)  
             })
-            .catch(() => {
+            .catch((error) => {
               if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
               }
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
               }
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+              else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                     this.$t('tLackOfData3CreateAProject'), false, false)
               }
-              if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 && !this.roles.includes("ROLE_ADMIN")) {
-                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData2CreateAProject'), false, false)
-             }
- 
-       
+							else {
+	              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+	            }
+
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -2629,9 +2660,7 @@ export default {
     saveCreateProyect() {
       if (this.validate()) {
         this.save()
-      } else {
-        this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-      }
+      } 
     },
     validate() {
       return this.$refs.form.validate()
@@ -2648,6 +2677,7 @@ export default {
       if (this.$route.params.id === undefined) {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
+        this.creatingProject = true
         this.disabledTabs = [false, false, true, true, true]
       }
     },
