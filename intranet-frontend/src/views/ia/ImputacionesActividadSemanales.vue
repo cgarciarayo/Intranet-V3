@@ -820,6 +820,7 @@ export default {
             this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
           });
       } else {
+        if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), false, true)
         this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -930,6 +931,7 @@ export default {
                   this.desactivaSpinner()
                 })
               this.goLastWeek()
+            
             } else if (result.isDenied) {
               this.goLastWeek()
               this.rowsBeginning = []
@@ -1007,7 +1009,82 @@ export default {
               this.goCurrentWeek()
             }
           })
+        }
+        else {
+          this.goLastWeek()
+              this.rowsBeginning = []
+              this.rows = []
+              this.message = this.$t('lOnlyLoading')
+              this.activaSpinner()
+              imputacionesActividadService
+                .getIAPorSemana(this.fechaInicio, this.fechaFin, this.user.idCiaEmpleado)
+                .then((resultIA) => {
+                  this.desactivaSpinner()
+                  if (resultIA.data.length === 0) {
+                    this.rows.push(
+                      this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+                    );
+                    this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
+                  } else {
+
+                    resultIA.data.imputacionesProyectos.forEach((ia) => {
+
+                      let proyecto = { ...ia.proyecto };
+                      proyecto.actividad = ia.actividad;
+
+
+                      if (proyecto.idProyecto == 0) {
+                        proyecto.activities = this.proyecto0.activities
+                      } else if (proyecto.idEstadoProyecto == 2) {
+                        proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
+                      } else {
+                        proyecto.activities = ["Desarrollo del Proyecto/Producto"]
+                      }
+                      proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                      proyecto = this.addDefaultDayTime(proyecto, true, true, false);
+
+
+                      proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",");
+                      proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",");
+                      proyecto.dias[0].X.hora = ia.horas[4].toString().replace(".", ",");
+                      proyecto.dias[0].J.hora = ia.horas[3].toString().replace(".", ",");
+                      proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".", ",");
+                      proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",");
+                      proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",");
+
+                      proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
+                      proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+
+                      this.rows.push({ ...proyecto });
+                      this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...proyecto })));
+
+                    });
+                  }
+
+                  //añadido para el error de volver a la IA de la semana actual
+                  if (this.rows.length == 0) {
+                    this.rows.push(
+                      this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+                    );
+                    this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
+                  }
+
+                  this.deleteEnabled = this.rows.length >= 2;
+
+                  this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
+                  this.estadoIA = resultIA.data.estadoImputacion.nombre
+
+                  if (!actual) this.proveIsValidated()
+                })
+                .catch(() => {
+                  this.rows = []
+                  this.rows.push(
+                    this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+                  );
+                  this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
+                });
       }
+    }
     },
     sumaFila(item, rechazada) {
       item.sumaFila = (parseFloat((item.L.hora + "").replace(",", ".")) || 0) + (parseFloat((item.M.hora + "").replace(",", ".")) || 0) + (parseFloat((item.X.hora + "").replace(",", ".")) || 0) + (parseFloat((item.J.hora + "").replace(",", ".")) || 0) + (parseFloat((item.V.hora + "").replace(",", ".")) || 0) + (parseFloat((item.S.hora + "").replace(",", ".")) || 0) + (parseFloat((item.D.hora + "").replace(",", ".")) || 0)
