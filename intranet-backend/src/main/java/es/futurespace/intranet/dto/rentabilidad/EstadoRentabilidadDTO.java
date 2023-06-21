@@ -10,4 +10,5 @@ public class EstadoRentabilidadDTO {
     private Double rentabilidadInicial;
     private Double rentabilidadMinimaObjetivo;
     private Double rentabilidadActualFinal;
+    private Double rentabilidadFechaFin;
 }
