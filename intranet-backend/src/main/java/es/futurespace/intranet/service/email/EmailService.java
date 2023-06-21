@@ -104,23 +104,20 @@ public class EmailService {
 
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
                     idProyectos.add(proyectoAux.getIdProyecto());
-
-                    for(Integer idproyecto: idProyectos) {
-                        validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
-                                idproyecto);
-                        validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
-
-                    }
-                    for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
-
-                        String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
-                        emailValidador.add(emailValid);
-                        String datoProyecto = proyectoAuxValidador.getIdProyecto().toString() + " - " + proyectoAuxValidador.getProyecto().getNombre();
-                        path = urlEntorno + RouterEnum.validacionVacacionesPL;
-                        enviarCorreo(emailValidador, null, null, trId,
-                                new TagSolicitudVacacionesPL(empleado, datoProyecto, periodos.toString(), path));
-                    }
+                    validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
+                            proyectoAux.getIdProyecto());
+                    validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
                 }
+            }
+
+            for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
+                emailValidador.add(emailValid);
+                String datoProyecto = proyectoAuxValidador.getIdProyecto().toString() + " - " + proyectoAuxValidador.getProyecto().getNombre();
+                path = urlEntorno + RouterEnum.validacionVacacionesPL;
+                enviarCorreo(emailValidador, null, null, trId,
+                        new TagSolicitudVacacionesPL(empleado, datoProyecto, periodos.toString(), path));
+                emailValidador.clear();
             }
 
             Map<String, String>    listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
@@ -129,8 +126,8 @@ public class EmailService {
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
                         new TagSolicitudVacacionesPL(empleado, listaMails.get(email), periodos.toString(), path));
-                                }
-                            }
+            }
+        }
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
