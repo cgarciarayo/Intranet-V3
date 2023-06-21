@@ -213,6 +213,7 @@ export default {
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
+              console.log(response.data.content)
               if (this.projectsItems.length === 0) {
                 this.desactivarSpinner()
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
@@ -365,7 +366,6 @@ export default {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
             this.estadosProyecto = response.data
-
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),

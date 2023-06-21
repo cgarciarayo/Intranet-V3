@@ -783,10 +783,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
 
         for (PrProyectos proyecto : listaProyectos) {
-            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
+            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
+                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
+
 
     /**
      * Metodo que compreba si el proyecto introducido por parametros tiene equipo de trabajo. Para tener equipo de trabajo,
@@ -849,6 +851,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return urlUltimaOfertaActiva;
     }
 
+    public List<String> getEstadoOferta(PrProyectos proyecto){
+        List<String> estadoOferta = null;
+        if(checkOfertaActiva(proyecto)) {
+            estadoOferta=ofertasRepository.findEstadoByIdProyecto(proyecto.getIdProyecto());
+        }
+        return estadoOferta;
+    }
     /**
      * Metodo que obtiene la URI del último pedido activo del proyecto introducido por parametros.
      *
