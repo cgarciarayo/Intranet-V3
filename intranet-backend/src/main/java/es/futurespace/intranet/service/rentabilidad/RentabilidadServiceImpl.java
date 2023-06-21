@@ -608,8 +608,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     public RtEstadosRentabilidad calcularRentabilidadTotal(Integer idProyecto) {
         // obtener los estados de rentabilidad
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         // obtener ejecuciones de proyecto
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
+        Date fechaArranque = proyecto.getFechaArranqueProyecto();
+        Date fechaFin = proyecto.getFechaFin();
+        // obtener ejecuciones de proyecto
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
 
         double costeTotal = ejecuciones.stream()
                 .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
@@ -650,10 +655,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        Date fechaInicio = proyecto.getFechaInicio();
+        Date fechaArranque = proyecto.getFechaArranqueProyecto();
         Date fechaFin = proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
 
         double costeTotal = ejecuciones.stream()
                 .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
