@@ -383,7 +383,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             if (estadosRentabilidad.getRentabilidadActualFinal() != null) {
                 estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
             }
-
+            estadoRentabilidadDTO.setRentabilidadFechaFin(estadosRentabilidad.getRentabilidadFechaFin().doubleValue());
             estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial().doubleValue());
             estadoRentabilidadDTO.setIdProyecto(estadosRentabilidad.getIdProyecto());
             estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());

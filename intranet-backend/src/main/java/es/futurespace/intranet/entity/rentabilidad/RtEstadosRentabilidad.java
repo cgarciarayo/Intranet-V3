@@ -40,6 +40,9 @@ public class RtEstadosRentabilidad {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
+    @Column(name = "rentFechFin", scale = 5, precision = 2)
+    private BigDecimal rentabilidadFechaFin;
+
     @OneToOne
     @JoinColumn(name = "idProyecto", nullable = false,
             referencedColumnName = "idProyecto", insertable = false, updatable = false)
