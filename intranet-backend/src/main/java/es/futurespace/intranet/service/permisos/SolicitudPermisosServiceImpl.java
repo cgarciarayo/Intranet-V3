@@ -296,6 +296,23 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             throw new IntranetException(e);
         }
     }
+    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado,Integer year) throws IntranetException{
+        try {
+          List<PmSolicitudPermiso> permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado,year);
+          List<SolicitudPermisosDTO> solicitudPermisosDTOS=new ArrayList<>();
+          for(PmSolicitudPermiso permisos: permisosEmpleado){
+              SolicitudPermisosDTO permiso;
+              permiso=new SolicitudPermisosDTO(permisos);
+              solicitudPermisosDTOS.add(permiso);
+          }
+          return solicitudPermisosDTOS;
+
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
 
     public void notificacionSolicitudPermisos(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
         try {

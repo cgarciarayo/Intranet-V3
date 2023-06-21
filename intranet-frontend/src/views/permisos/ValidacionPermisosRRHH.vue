@@ -19,6 +19,17 @@
       :persistent="isPersistent"
     >
     </dialog-avisos>
+    <empleado-selector
+      ref="employeesSelector"
+      :dialogEmpleadoSelector.sync="selectorEmployee"
+      @cancel="selectorEmployee = false"
+      class="elevation-2"
+      @save="saveEmpleadoSelector"
+      :singleSelection="true"
+    >
+
+
+    </empleado-selector>
 
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
@@ -33,6 +44,41 @@
           append-icon="mdi-text"
           :label="$t('lFilter')"
         ></v-text-field>
+      </v-row>
+      <v-row v-if="this.selectedTab===$t('lEnyojedO')">
+         <v-col cols="12" sm="3">
+        <v-text-field
+        v-model="employeeSearched[0]"
+          outlined
+          class="text-field-class"
+          :label="$t('lEmployees')"
+          type="text"
+          clearable
+          readonly
+          @click="selectorEmployee=true"
+        ></v-text-field>
+         </v-col>
+         <v-col  cols="12" sm="3">
+          <v-autocomplete
+          clearable
+          outlined
+          class="v-selector-class"
+          :items="years"
+          v-model="selectedYear"
+          ></v-autocomplete>
+            
+         </v-col>
+         <v-col cols="12" sm="3">
+        </v-col>
+        <v-col cols="12" sm="3">
+
+          <v-btn class="mr-2" @click="getRequestDisfrutadas()" color="primary">{{
+              this.$t("ttSearch")
+            }}</v-btn>
+        </v-col>
+            
+          
+         
       </v-row>
     </v-card>
     <v-card
@@ -49,16 +95,17 @@
         background-color="background1"
         active-class="active-tab"
         centered
+       
       >
         <v-tabs-slider></v-tabs-slider>
-        <v-tab>{{ $t("tHolidaysValidationPendingRRHH") }}</v-tab>
-        <v-tab>{{ $t("tHolidaysPendingValidation") }}</v-tab>
-        <v-tab>{{ $t("lValidateJustification") }}</v-tab>
-        <v-tab>{{ $t("lEnyojedO") }}</v-tab>
+        <v-tab @change="selectedTab=$t('tHolidaysValidationPendingRRHH')">{{ $t("tHolidaysValidationPendingRRHH") }}</v-tab>
+        <v-tab @change="selectedTab=$t('tHolidaysPendingValidation')">{{ $t("tHolidaysPendingValidation") }}</v-tab>
+        <v-tab @change="selectedTab=$t('lValidateJustification')">{{ $t("lValidateJustification") }}</v-tab>
+        <v-tab @change="selectedTab=$t('lEnyojedO')">{{ $t("lEnyojedO") }}</v-tab>
       </v-tabs>
     </v-card>
 
-    <v-tabs-items v-model="tab">
+    <v-tabs-items class="transparent" v-model="tab">
       <v-tab-item class="mb-3">
         <v-card
           elevation="0"
@@ -198,6 +245,12 @@
         </v-card>
       </v-tab-item>
       <v-tab-item class="mb-3">
+        <v-card
+          elevation="0"
+          class="rounded-xl mt-5 mr-3 ml-3 px-3"
+          tile
+          color="background3"
+        >
         <v-row class="d-flex flex-row justify-space-between mb-8">
           <v-row class="ml-3 mt-3">
             <v-subheader class="pr-0 hide_element1000px">{{
@@ -336,6 +389,7 @@
             </div>
           </template>
         </v-data-table>
+        </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
             v-model="pageOptions.page"
@@ -346,6 +400,12 @@
         </v-col>
       </v-tab-item>
       <v-tab-item class="mb-3">
+        <v-card
+          elevation="0"
+          class="rounded-xl mt-5 mr-3 ml-3 px-3"
+          tile
+          color="background3"
+        >
         <v-row class="d-flex flex-row justify-space-between mb-8">
           <v-row class="ml-3 mt-3">
             <v-subheader class="pr-0 hide_element1000px">{{
@@ -465,6 +525,7 @@
             </div>
           </template>
         </v-data-table>
+        </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
             v-model="pageOptions.page"
@@ -474,8 +535,15 @@
           ></v-pagination>
         </v-col>
       </v-tab-item>
-      <v-tab-item @change="console.log('huihu')" class="mb-3">
-        <v-row class="d-flex flex-row justify-space-between mb-8">
+      <v-tab-item class="mb-3">
+        <v-card
+          elevation="0"
+          class="rounded-xl mt-5 mr-3 ml-3 px-3"
+          tile
+          color="background3"
+          v-if="buscado"
+        >
+        <v-row  class="d-flex flex-row justify-space-between mb-8">
           <v-row class="ml-3 mt-3">
             <v-subheader class="pr-0 hide_element1000px">{{
               this.$t("lRowsPerPage")
@@ -495,6 +563,7 @@
           </v-row>
         </v-row>
         <v-data-table
+          
           :items="requestDisfrutadas"
           :headers="headersDisfrutada"
           @page-count="pageOptions.pageCount = $event"
@@ -593,6 +662,7 @@
             </div>
           </template>
         </v-data-table>
+        </v-card>
       </v-tab-item>
     </v-tabs-items>
   </div>
@@ -600,11 +670,13 @@
 <script>
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import DialogAvisos from "@/components/Avisos/Dialog";
+import empleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 import { permisosService } from "@/services/permisos/permisos.service";
+import EmpleadoSelector from '../../components/Selectores/EmpleadoSelector.vue';
 export default {
   name: "validacionPermisosRRHH",
-  components: { LoadSpinner, DialogAvisos, TooltipGenerico },
+  components: { LoadSpinner, DialogAvisos, TooltipGenerico, empleadoSelector, EmpleadoSelector,},
   data() {
     return {
       tab: null,
@@ -616,7 +688,15 @@ export default {
         totalPages: 0,
         pageCount: 0,
       },
-
+      buscado:false,
+      selectorEmployee:false,
+      selectedTab:'',
+      selectedYear:'',
+      //Selector años
+      years:[],
+      //Busqueda Empleados
+      employeeSearched:[],
+      dialogEmployee:false,
       //Dialogos
       dialogLoadSpinner: false,
       message: null,
@@ -766,6 +846,16 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject;
       this.buttonYesOrNo = false;
     },
+    
+    yearsSelector() {
+      this.now = new Date();
+      this.month = "" + (this.now.getMonth() + 1);
+      this.day = "" + this.now.getDate();
+      this.year = this.now.getFullYear();
+      this.years.push(this.year-1)
+      this.years.push(this.year)
+      this.years.push(this.year+1)
+    },
     getRequestValidationRRHH() {
       this.message = this.$t("lPerformingSearch");
       this.requestRRHH = [];
@@ -790,6 +880,7 @@ export default {
           this.desactiveSpinner();
         });
     },
+
     formateDatePeriodo(date) {
       let fecha = new Date(date);
       let numMonth = fecha.getMonth();
@@ -837,6 +928,11 @@ export default {
       fecha = day + " de " + month + " " + year;
       return fecha;
     },
+    saveEmpleadoSelector(empleado){
+      this.employeeSearched.push(empleado[0].nombre + " " + empleado[0].primerApellido )
+      this.employeeSearched.push(empleado[0].idCiaEmpleado);
+      this.selectorEmployee=false
+    },
     confirmarRechazo(item) {
       this.confirmaOperacionConTextArea(
         "question",
@@ -865,7 +961,6 @@ export default {
                 );
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
-                this.getRequestDisfrutadas();
                 this.getRequestValidationGeneral();
               });
           }
@@ -908,10 +1003,9 @@ export default {
                   false,
                   false
                 );
-                this.getRequestValidationRRHH();
-                this.getRequestPendienteJustificante();
-                this.getRequestDisfrutadas();
-                this.getRequestValidationGeneral();
+                this.getRequestValidationRRHH()
+                this.getRequestPendienteJustificante()
+                this.getRequestValidationGeneral()
               });
           }
         })
@@ -978,14 +1072,15 @@ export default {
         });
     },
     getRequestDisfrutadas() {
+      console.log(this.selectedYear)
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requestDisfrutadas = [];
       permisosService
-        .getRequestsValidaciones(6)
+        .getAllFilteredByNameAndYear(this.employeeSearched[1],this.selectedYear)
         .then((response) => {
           this.requestDisfrutadas = response.data;
-          console.log(this.requestDisfrutadas);
+         
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1015,11 +1110,11 @@ export default {
     },
   },
   created() {
-    this.getUserLoggedIn();
-    this.getRequestValidationRRHH();
-    this.getRequestPendienteJustificante();
-    this.getRequestDisfrutadas();
-    this.getRequestValidationGeneral();
+    this.yearsSelector()
+    this.getUserLoggedIn()
+    this.getRequestValidationRRHH()
+    this.getRequestPendienteJustificante()
+    this.getRequestValidationGeneral()
   },
 };
 </script>

@@ -35,4 +35,5 @@ public interface SolicitudPermisosService {
     void cancelSolicitud(Integer idSolicitud) throws IntranetException;
 
     List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException;
+    List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idEmpleado, Integer year) throws IntranetException;
 }

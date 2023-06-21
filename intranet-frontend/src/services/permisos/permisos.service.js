@@ -12,7 +12,8 @@ export const permisosService={
     updateEstadoSolicitudValidacionRRHH,
     updateEstadoSolicitudValidacionManager,
     getAllRequest,
-    cancelRequest
+    cancelRequest,
+    getAllFilteredByNameAndYear
 
 }
 
@@ -160,6 +161,20 @@ function getRequestsValidaciones(idEstado){
                 Authorization: sessionStorage.getItem('token')
           }
 
+        })
+    }
+    function getAllFilteredByNameAndYear(idEmpleado,year){
+        return AXIOS({
+            method:'get',
+            url:'/api/permiso/solicitudesConsultaFiltro',
+            params:{
+                idEmpleado:idEmpleado,
+                year:year
+            },
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: sessionStorage.getItem('token')
+          }
         })
     }
   
