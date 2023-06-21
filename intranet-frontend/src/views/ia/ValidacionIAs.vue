@@ -894,7 +894,10 @@ export default {
       //Valida todas las imputaciones de un proyecto
       let imputaciones = []
       for (let imputacionesEmpleado in imputacionesProyectos) {
-          imputaciones.push(imputacionesProyectos[imputacionesEmpleado])       
+         for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
+          imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
+        }
+       
       }
       this.validateAllIAs(imputaciones)
       this.getIAs()
@@ -1255,6 +1258,7 @@ export default {
       })
       return imputacionSemanal
     },
+   
     validateAllIAs(imputaciones){
       imputacionesActividadService.validateAllIAs(imputaciones)
           .then(()=>{
