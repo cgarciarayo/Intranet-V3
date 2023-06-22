@@ -1,0 +1,17 @@
+services:
+  intranet-db:
+    image: mysql:5.7.40
+    container_name: mysqlprueba
+    restart: unless-stopped
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: ${BD_PASS}
+      TZ: Europe/Madrid
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d/:ro
+
+volumes:
+  db_data:
+    external: false
