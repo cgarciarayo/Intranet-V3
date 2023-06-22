@@ -20,7 +20,7 @@
     <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
       <v-row id="rentabilidad-estados" class="px-12">
-        <v-col xs="12" sm="6" md="3" class="px-6">
+        <v-col xs="12" sm="6" md="2" class="px-6">
           <v-text-field
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
@@ -31,7 +31,7 @@
               @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
-        <v-col xs="12" sm="6" md="3" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6">
           <v-text-field
               type="number"
               class="boldCell"
@@ -42,7 +42,7 @@
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="12" sm="6" md="3" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6">
           <v-text-field
               type="number"
               class="boldCell"
@@ -55,7 +55,20 @@
               flat
           />
         </v-col>
-        <v-col xs="12" sm="6" md="3" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6">
+          <v-text-field
+              type="number"
+              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
+              v-model="estadosRentabilidadInit.rentabilidadFechaFin"
+              :label="$t('lCostEffectivenessDateEnd')"
+              readonly
+              outlined
+              append-icon="mdi-percent"
+              filled
+              flat
+          />
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
           <v-text-field
               type="number"
               :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
@@ -171,7 +184,8 @@ export default {
         valorOferta: 0,
         rentabilidadInicial: 0,
         rentabilidadMinimaObjetivo: 0,
-        rentabilidadActualFinal: 0
+        rentabilidadActualFinal: 0,
+        rentabilidadFechaFin: 0
       },
 
       tablaEjecuciones: 0,
@@ -189,6 +203,14 @@ export default {
       if (this.estadosRentabilidadInit.rentabilidadActualFinal <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.2))
         return 'dangerColor'
       else if (this.estadosRentabilidadInit.rentabilidadActualFinal <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.1))
+        return 'warnColor'
+      else
+        return 'successColor'
+    },
+    finFinalStatus() {
+      if (this.estadosRentabilidadInit.rentabilidadFechaFin <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.2))
+        return 'dangerColor'
+      else if (this.estadosRentabilidadInit.rentabilidadFechaFin <= this.estadosRentabilidadInit.rentabilidadInicial - (this.estadosRentabilidadInit.rentabilidadInicial * 0.1))
         return 'warnColor'
       else
         return 'successColor'
@@ -529,7 +551,7 @@ export default {
 
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
-
+                console.log(response)
                 // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
                 if(response.data == ""){
                   return Promise.reject(new Error("El proyecto no tiene valor de oferta"));
@@ -537,17 +559,22 @@ export default {
 
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
-
+                console.log(this.ejecuciones,'Ejecuciones')
+                console.log(this.estadoRentabilidad,'Estado')
                 if (this.estadoRentabilidad !== null) {
                   this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
                   this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
                   this.estadoRentabilidad.rentabilidadMinimaObjetivo = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadMinimaObjetivo)
                   this.estadoRentabilidad.rentabilidadActualFinal = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadActualFinal)
+                  this.estadoRentabilidad.rentabilidadFechaFin = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadFechaFin)
+
 
                   this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta
                   this.estadosRentabilidadInit.rentabilidadInicial = this.estadoRentabilidad.rentabilidadInicial
                   this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = this.estadoRentabilidad.rentabilidadMinimaObjetivo
                   this.estadosRentabilidadInit.rentabilidadActualFinal = this.estadoRentabilidad.rentabilidadActualFinal
+                  this.estadosRentabilidadInit.rentabilidadFechaFin = this.estadoRentabilidad.rentabilidadFechaFin
+
 
                   this.progressValue = 90;
 

@@ -66,6 +66,7 @@ const messages = {
   lCostEffectivenessMinimumTarget: 'Minimum Cost Effectiveness Target',
   lCostEffectivenessInitial: 'Initial Cost Effectiveness',
   lCostEffectivenessActual: 'Actual Cost Effectiveness',
+  lCostEffectivenessDateEnd: 'Final Date Cost Effectiveness',
   lCountry: 'Country',
   lCostpHour: 'Cost/Hour',
   lCover: 'Cover',
