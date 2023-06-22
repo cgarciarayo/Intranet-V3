@@ -1,7 +1,7 @@
 services:
   intranet-db:
     image: mysql:5.7.40
-    container_name: mysqlprueba
+    container_name: mysql
     restart: unless-stopped
     ports:
       - 3306:3306
