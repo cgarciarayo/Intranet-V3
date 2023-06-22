@@ -97,7 +97,7 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :label="$t('hProjectCode')"
+                          :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
@@ -2759,7 +2759,6 @@ export default {
 
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
-
 
     if (this.$route.params.id !== undefined) {
       this.getProjectInfo(this.$route.params.id)
