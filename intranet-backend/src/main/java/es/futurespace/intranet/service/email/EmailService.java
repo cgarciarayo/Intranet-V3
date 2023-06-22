@@ -712,6 +712,8 @@ public class EmailService {
         List<String> to=Collections.singletonList(destinatario.getEmail());
         List<String> cc=Collections.singletonList(copia.getEmail());
         String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        System.out.println(to);
+        System.out.println(cc);
         //enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
 
     }

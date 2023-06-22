@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div >
     <!--Spinner-->
     <load-spinner
       :dialogLoadSpinner="dialogLoadSpinner"
@@ -30,8 +30,8 @@
 
 
     </empleado-selector>
-
-    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+<div id="componenteCabecera">
+    <v-card  elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
         <h2 class="font-weight-bold mt-1">{{ this.pageTitle }}</h2>
       </v-row>
@@ -81,6 +81,7 @@
          
       </v-row>
     </v-card>
+</div>
     <v-card
       elevation="0"
       color="background3"
