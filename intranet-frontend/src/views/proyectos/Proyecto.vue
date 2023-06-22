@@ -97,7 +97,7 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :label="$t('hProjectCode')"
+                          :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
@@ -436,7 +436,7 @@
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
-                            :min="proyectoDTO.proyecto.fechaInicio"
+                            :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
                             :max="proyectoDTO.proyecto.fechaFin"
                             locale="es-ES" first-day-of-week="1"
                             @input="fechaArranqueProyectoDialog = false"
@@ -1617,6 +1617,11 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+    nextDay(date) {
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + 1);
+    return nextDate.toISOString().split('T')[0];
+  },
     addPresupuesto(plusBudget, newFinalDate) {
 
       if (newFinalDate !== undefined && plusBudget !== undefined) {
@@ -2759,7 +2764,6 @@ export default {
 
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
-
 
     if (this.$route.params.id !== undefined) {
       this.getProjectInfo(this.$route.params.id)
