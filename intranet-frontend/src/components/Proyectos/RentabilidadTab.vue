@@ -551,9 +551,8 @@ export default {
 
           consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
               .then(response => {
-                console.log(response)
                 // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
-                if(response.data == ""){
+                if(response.data === ""){
                   return Promise.reject(new Error("El proyecto no tiene valor de oferta"));
                 }
 
