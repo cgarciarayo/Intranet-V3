@@ -709,6 +709,7 @@
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
+                                  :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
                               ></v-text-field>
