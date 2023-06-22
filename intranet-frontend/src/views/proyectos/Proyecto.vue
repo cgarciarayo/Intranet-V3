@@ -25,7 +25,7 @@
           <h2>
             {{
               this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
-            }}</h2>
+            }}</h2>350067
         </div>
         <template>
           <v-tabs
@@ -436,7 +436,7 @@
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
-                            :min="proyectoDTO.proyecto.fechaInicio"
+                            :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
                             :max="proyectoDTO.proyecto.fechaFin"
                             locale="es-ES" first-day-of-week="1"
                             @input="fechaArranqueProyectoDialog = false"
@@ -709,6 +709,7 @@
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
+                                  :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
                               ></v-text-field>
@@ -1617,6 +1618,11 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+    nextDay(date) {
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + 1);
+    return nextDate.toISOString().split('T')[0];
+  },
     addPresupuesto(plusBudget, newFinalDate) {
 
       if (newFinalDate !== undefined && plusBudget !== undefined) {
