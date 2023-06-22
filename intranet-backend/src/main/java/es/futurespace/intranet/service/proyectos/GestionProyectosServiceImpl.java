@@ -1,5 +1,4 @@
 package es.futurespace.intranet.service.proyectos;
-
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
@@ -25,10 +24,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
-
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.servlet.http.HttpServletResponse;
@@ -78,7 +75,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         this.consultaProyectosExcelView = consultaProyectosExcelView;
     }
 
-    // Constantes Para las vista del panel de Gestion de Proyectos
+    // Constantes Para las vistas del panel de Gestión de Proyectos
     private static final String WHERE_STRING = Constants.WHERE_STRING;
     private static final String AND_STRING = Constants.AND_STRING;
     private static final String FECHA_INICIO = Constants.FECHA_INICIO_PROYECTOS;
@@ -95,7 +92,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String CONSULTA_IAS= "consultaIAs";
 
     /**
-     * Este método es para obtener una pagina con un DTO que contiene los datos del proyecto y unos flags para indicar si
+     * Este método es para obtener una página con un DTO que contiene los datos del proyecto y unos flags para indicar si
      * tiene ofertas, equipo de trabajo o pedidos
      *
      * @param solicitudListaProyectosDTO dto con todos los parámetros necesarios para la búsqueda
@@ -838,7 +835,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /**
-     * Metodo que obtiene la URL de la última oferta activa del proyecto introducido por parametros.
+     * Método que obtiene la URL de la última oferta activa del proyecto introducido por parámetros.
      *
      * @param proyecto - Proyecto del que obtener la última oferta activa
      * @return url de la última oferta activa
@@ -851,6 +848,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return urlUltimaOfertaActiva;
     }
 
+    /**
+     * Método que obtiene los estados de las ofertas que tiene el proyecto
+     *
+     * @param proyecto proyecto del que se quiere buscar las ofertas
+     * @return  lista de estados de ofertas del proyecto
+     */
     public List<String> getEstadoOferta(PrProyectos proyecto){
         List<String> estadoOferta = null;
         if(checkOfertaActiva(proyecto)) {
@@ -862,7 +865,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * Metodo que obtiene la URI del último pedido activo del proyecto introducido por parametros.
      *
      * @param proyecto - Proyecto del que obtener el último pedido activo
-     * @return uri del último pedido activo
+     * @return url del último pedido activo
      */
     private String getUriUltimoPedidoActivo(PrProyectos proyecto) {
         String uriUltimoPedidoActivo = null;

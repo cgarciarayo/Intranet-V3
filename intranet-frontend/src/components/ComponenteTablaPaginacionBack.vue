@@ -274,7 +274,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <a @click="downloadOffer(item.urlUltimaOferta)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true && item.estadoOferta.includes('ACEPTADA')" class="px-2">mdi-file-word</v-icon></span></a>
+              <a @click="downloadOffer(item.urlUltimaOferta)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="(item.tieneOferta === true) && (item.estadoOferta.includes('ACEPTADA'))" class="px-2">mdi-file-word</v-icon></span></a>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
