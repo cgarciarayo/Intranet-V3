@@ -25,7 +25,7 @@
           <h2>
             {{
               this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
-            }}</h2>
+            }}</h2>350067
         </div>
         <template>
           <v-tabs

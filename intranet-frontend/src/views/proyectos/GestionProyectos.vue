@@ -365,7 +365,6 @@ export default {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
             this.estadosProyecto = response.data
-
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),
