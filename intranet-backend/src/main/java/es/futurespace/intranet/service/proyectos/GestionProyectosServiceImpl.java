@@ -5,10 +5,12 @@ import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -62,17 +64,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final ConsultaProyectosExcelView consultaProyectosExcelView;
 
+    private final EquiposTrabajoRepository equiposTrabajoRepository;
+
     @Autowired
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
                                        OfertasRepository ofertasRepository, PedidoRepository pedidoRepository,
                                        ConsultaProyectosExcelView consultaProyectosExcelView,
-                                       EmpleadosRepository empleadosRepository) {
+                                       EmpleadosRepository empleadosRepository, PrEquiposTrabajo prEquiposTrabajo, EquiposTrabajoRepository equiposTrabajoRepository) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
         this.ofertasRepository = ofertasRepository;
         this.pedidoRepository = pedidoRepository;
         this.empleadosRepository = empleadosRepository;
         this.consultaProyectosExcelView = consultaProyectosExcelView;
+
+        this.equiposTrabajoRepository = equiposTrabajoRepository;
     }
 
     // Constantes Para las vistas del panel de Gestión de Proyectos
@@ -779,17 +785,27 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
         String equipoProyecto;
-        String nombreResponsable;
+        String nombreEquipo="";
         Integer idCiaRt;
-        List<String> empleados = new ArrayList<>();
+        Integer idProyecto;
+        List<EmEmpleados> empleados = new ArrayList<>();
 
         for (PrProyectos proyecto : listaProyectos) {
+            List<Integer> idProyectos= new ArrayList<>();
             idCiaRt = proyecto.getIdCiaRT();
+            idProyecto= proyecto.getIdProyecto();
+            idProyectos.add(idProyecto);
+
+            empleados= equiposTrabajoRepository.getEmployeesByProjectsIds(idProyectos);
+            for (EmEmpleados empleadoAux : empleados){
+                nombreEquipo+= empleadoAux.getNombre()+" "+empleadoAux.getPrimerApellido()+" "+empleadoAux.getSegundoApellido() +"\n";
+            }
+
             EmEmpleados responsable = empleadosRepository.getEmployeeByidCia(idCiaRt);
-            nombreResponsable = "Responsable: "+responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido();
-            empleados.add(nombreResponsable);
+            equipoProyecto = "Responsable: "+"\n"+responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido()
+                                +"\n"+ " Empleados: "+nombreEquipo;
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
-                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto),nombreResponsable));
+                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto),nombreEquipo));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
