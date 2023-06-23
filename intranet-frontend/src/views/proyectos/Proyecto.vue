@@ -83,417 +83,425 @@
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <div class="mx-7 mt-5 mb-3">
-                  <v-row>
-                    <!--Cod.Proyecto-->
-                    <v-col
-                      cols="12"
-                      md="1"
-                      v-if="this.$route.params.id !== undefined"
-                    >
-                      <v-text-field
-                        class="text-field-class"
-                        outlined
-                        v-model="proyectoDTO.proyecto.idProyecto"
-                        :label="$t('hPCode')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-numeric"
-                        :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
-                    </v-col>
-                    <!--nombre-->
-                    <v-col
-                      cols="12"
-                      md="5"
-                      v-if="this.$route.params.id === undefined"
-                    >
-                      <v-text-field
-                        class="text-field-class"
-                        outlined
-                        v-model="proyectoDTO.proyecto.nombre"
-                        :label="$t('lName')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-account-outline"
-                        :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="12" md="3" v-else>
-                      <v-text-field
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.nombre"
-                        :rules="[
-                          rules.val.required,
-                          rules.val.notEmptyText,
-                          rules.noSpecialCharacters,
-                          rules.reservedNames,
-                          rules.maxLength125,
-                        ]"
-                        :label="$t('lName')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-account-outline"
-                        :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
-                    </v-col>
+                  
+                    <v-row>
+                      <!--Cod.Proyecto-->
+                      <v-col
+                        cols="12"
+                        md="1"
+                        v-if="this.$route.params.id !== undefined"
+                      >
+                        <v-text-field
+                          class="text-field-class"
+                          outlined
+                          v-model="proyectoDTO.proyecto.idProyecto"
+                          :label="$t('hPCode')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-numeric"
+                          :disabled="this.$route.params.id !== undefined"
+                        ></v-text-field>
+                      </v-col>
+                      <!--nombre-->
+                      <v-col
+                        cols="12"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
+                      >
+                        <v-text-field
+                          class="text-field-class"
+                          outlined
+                          v-model="proyectoDTO.proyecto.nombre"
+                          :label="$t('lName')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
+                        ></v-text-field>
+                      </v-col>
+                      <v-col cols="12" md="3" v-else>
+                        <v-text-field
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.nombre"
+                          :rules="[
+                            rules.val.required,
+                            rules.val.notEmptyText,
+                            rules.noSpecialCharacters,
+                            rules.reservedNames,
+                            rules.maxLength125,
+                          ]"
+                          :label="$t('lName')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
+                        ></v-text-field>
+                      </v-col>
+                      <!--cliente-->
+                      <v-col
+                        cols="12"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
+                      >
+                        <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="clienteSelected"
+                          :rules="[rules.val.required]"
+                          :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-magnify"
+                          @click="dialogListaClientes = true"
+                          readonly
+                        >
+                        </v-text-field>
+                        <ClientesSelectorWithFrontPagination
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelect="true"
+                          @cancel="dialogListaClientes = false"
+                          @save="saveClienteSelector"
+                          class="elevation-2"
+                        />
+                      </v-col>
+                      <v-col cols="12" md="3" v-else>
+                        <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="clienteSelected"
+                          :rules="[rules.val.required]"
+                          :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-magnify"
+                          @click="dialogListaClientes = true"
+                          readonly
+                        >
+                        </v-text-field>
+                        <ClientesSelectorWithFrontPagination
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelect="true"
+                          @cancel="dialogListaClientes = false"
+                          @save="saveClienteSelector"
+                          class="elevation-2"
+                        />
+                      </v-col>
+                      <!--estado proyecto-->
+                      <v-col cols="12" md="3" v-show="disableEstadoProyecto">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idEstadoProyecto"
+                          :items="estadosProyecto"
+                          :item-text="(item) => item.nombre"
+                          item-value="idEstadoProyecto"
+                          append-icon="mdi-history"
+                          :label="$t('lState')"
+                          :disabled="employeeIsOnlyRT"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                      <!--Lugar-->
+                      <v-col cols="12" md="2">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.lugar"
+                          :items="lugar"
+                          append-icon="mdi-map"
+                          :label="$t('lPlace')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                    </v-row>
+                    <v-row>
+                      <!--Compañia-->
+                      <v-col cols="12" md="3">
+                        <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="changeCompany"
+                          :rules="[rules.val.required]"
+                          :label="$t('lCompany')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-city"
+                          @click="dialogListaCompanias = true"
+                          readonly
+                        >
+                        </v-text-field>
+                        <company-selector
+                          :dialog-lista-companies.sync="dialogListaCompanias"
+                          :company-selected.sync="compania"
+                          :singleSelect="true"
+                          @cancel="dialogListaCompanias = false"
+                          @save="saveCompaniaSelector"
+                          class="elevation-2"
+                        >
+                        </company-selector>
+                      </v-col>
+                      <!--tipo proyecto-->
+                      <v-col cols="12" md="3">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idTipoProyecto"
+                          :items="tiposProyecto"
+                          :item-text="(item) => item.nombre"
+                          item-value="idTipoProyecto"
+                          :label="$t('lProyectType')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                      <!--tipo desarrollo-->
+                      <v-col cols="12" md="3">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idTipoDesarrollo"
+                          :items="tiposDesarrollo"
+                          :item-text="(item) => item.nombre"
+                          item-value="idTipoDesarrollo"
+                          :label="$t('lDevelopmentType')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                      <!--unidad de ejecucion-->
+                      <v-col cols="12" md="3">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idUnidadEjecucion"
+                          :items="unidadesEjecucion"
+                          :item-text="(item) => item.nombre"
+                          item-value="idUnidadEjecucion"
+                          :label="$t('lEU')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                    </v-row>
 
-                    <!--cliente-->
-                    <v-col
-                      cols="12"
-                      md="5"
-                      v-if="this.$route.params.id === undefined"
-                    >
-                      <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="clienteSelected"
-                        :rules="[rules.val.required]"
-                        :label="$t('lClient')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-magnify"
-                        @click="dialogListaClientes = true"
-                        readonly
-                      >
-                      </v-text-field>
-                      <ClientesSelectorWithFrontPagination
-                        :dialogListaClientes.sync="dialogListaClientes"
-                        :clientSelected.sync="cliente"
-                        :singleSelect="true"
-                        @cancel="dialogListaClientes = false"
-                        @save="saveClienteSelector"
-                        class="elevation-2"
-                      />
-                    </v-col>
-                    <v-col cols="12" md="3" v-else>
-                      <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="clienteSelected"
-                        :rules="[rules.val.required]"
-                        :label="$t('lClient')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-magnify"
-                        @click="dialogListaClientes = true"
-                        readonly
-                      >
-                      </v-text-field>
-                      <ClientesSelectorWithFrontPagination
-                        :dialogListaClientes.sync="dialogListaClientes"
-                        :clientSelected.sync="cliente"
-                        :singleSelect="true"
-                        @cancel="dialogListaClientes = false"
-                        @save="saveClienteSelector"
-                        class="elevation-2"
-                      />
-                    </v-col>
-                    <!--estado proyecto-->
-                    <v-col cols="12" md="3" v-show="disableEstadoProyecto">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                        :items="estadosProyecto"
-                        :item-text="(item) => item.nombre"
-                        item-value="idEstadoProyecto"
-                        append-icon="mdi-history"
-                        :label="$t('lState')"
-                        :disabled="employeeIsOnlyRT"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--Lugar-->
-                    <v-col cols="12" md="2">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.lugar"
-                        :items="lugar"
-                        append-icon="mdi-map"
-                        :label="$t('lPlace')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--Compañia-->
-                    <v-col cols="12" md="3">
-                      <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="changeCompany"
-                        :rules="[rules.val.required]"
-                        :label="$t('lCompany')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-city"
-                        @click="dialogListaCompanias = true"
-                        readonly
-                      >
-                      </v-text-field>
-                      <company-selector
-                        :dialog-lista-companies.sync="dialogListaCompanias"
-                        :company-selected.sync="compania"
-                        :singleSelect="true"
-                        @cancel="dialogListaCompanias = false"
-                        @save="saveCompaniaSelector"
-                        class="elevation-2"
-                      >
-                      </company-selector>
-                    </v-col>
-                    <!--tipo proyecto-->
-                    <v-col cols="12" md="3">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idTipoProyecto"
-                        :items="tiposProyecto"
-                        :item-text="(item) => item.nombre"
-                        item-value="idTipoProyecto"
-                        :label="$t('lProyectType')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--tipo desarrollo-->
-                    <v-col cols="12" md="3">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idTipoDesarrollo"
-                        :items="tiposDesarrollo"
-                        :item-text="(item) => item.nombre"
-                        item-value="idTipoDesarrollo"
-                        :label="$t('lDevelopmentType')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--unidad de ejecucion-->
-                    <v-col cols="12" md="3">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idUnidadEjecucion"
-                        :items="unidadesEjecucion"
-                        :item-text="(item) => item.nombre"
-                        item-value="idUnidadEjecucion"
-                        :label="$t('lEU')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--id padre-->
-                    <v-col cols="12" md="3">
-                      <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="nombreProyectoPadreCompuesto"
-                        :label="$t('lDadProyect')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-account-outline"
-                        @click="dialogProyectoSelector = true"
-                        readonly
-                        :rules="[rules.val.required]"
-                      ></v-text-field>
-                      <proyecto-selector
-                        :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                        :proyecto-selected.sync="selectedProyecto"
-                        @cancel="dialogProyectoSelector = false"
-                        @save="saveProyectoSelector"
-                        class="elevation-2"
-                        :singleSelection="true"
-                      />
-                    </v-col>
-                    <!--fecha inicio-->
-                    <v-col cols="12" md="3">
-                      <v-menu
-                        class="px-4 ma-4"
-                        ref="fechaInicio"
-                        v-model="fechaInicioDialog"
-                        :close-on-content-click="false"
-                        transition="scale-transition"
-                        offset-y
-                        min-width="auto"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                            outlined
-                            class="text-field-class"
-                            :value="
-                              setSeparatorToDatePickerDays(
-                                proyectoDTO.proyecto.fechaInicio
-                              )
-                            "
-                            :label="$t('lStartDate')"
-                            persistent-hint
-                            append-icon="mdi-calendar-month-outline"
-                            @click:append="on.click"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :rules="[rules.val.required]"
-                            readonly
-                            v-bind="attrs"
-                            v-on="on"
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                          v-model="proyectoDTO.proyecto.fechaInicio"
-                          :min="empleadoAdmin === null ? now : ''"
-                          :max="proyectoDTO.proyecto.fechaFin"
-                          locale="es-ES"
-                          first-day-of-week="1"
-                          @input="fechaInicioDialog = false"
-                          width="300"
-                        ></v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <!--fecha fin-->
-                    <v-col cols="12" md="3">
-                      <v-menu
-                        class="px-4 ma-4"
-                        ref="fechaFin"
-                        v-model="fechaFinDialog"
-                        :close-on-content-click="false"
-                        transition="scale-transition"
-                        min-width="auto"
-                        offset-y
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                            outlined
-                            class="text-field-class"
-                            :value="
-                              setSeparatorToDatePickerDays(
-                                proyectoDTO.proyecto.fechaFin
-                              )
-                            "
-                            :label="$t('lEndDate')"
-                            persistent-hint
-                            append-icon="mdi-calendar-month-outline"
-                            @click:append="on.click"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            readonly
-                            :rules="[rules.val.required]"
-                            v-bind="attrs"
-                            v-on="on"
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                          v-model="proyectoDTO.proyecto.fechaFin"
-                          locale="es-ES"
-                          :min="
-                            proyectoDTO.proyecto.fechaInicio === null
-                              ? now
-                              : proyectoDTO.proyecto.fechaInicio
+                    <v-row>
+                      <!--id padre-->
+                      <v-col cols="12" md="3">
+                        <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="nombreProyectoPadreCompuesto"
+                          :label="$t('lDadProyect')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-account-outline"
+                          @click="dialogProyectoSelector = true"
+                          readonly
+                          :rules="[rules.val.required]"
+                        ></v-text-field>
+                        <proyecto-selector
+                          :dialog-proyecto-selector.sync="
+                            dialogProyectoSelector
                           "
-                          @input="fechaFinDialog = false"
-                          width="300"
-                          first-day-of-week="1"
-                        ></v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <!--fecha garantia-->
-                    <v-col cols="12" md="3">
-                      <v-menu
-                        class="px-4 ma-4"
-                        ref="fechaGarantia"
-                        v-model="fechaGarantiaDialog"
-                        :close-on-content-click="false"
-                        :nude-right="40"
-                        transition="scale-transition"
-                        offset-y
-                        min-width="auto"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                            outlined
-                            class="text-field-class"
-                            :value="
-                              setSeparatorToDatePickerDays(
-                                proyectoDTO.proyecto.fechaGarantia
-                              )
+                          :proyecto-selected.sync="selectedProyecto"
+                          @cancel="dialogProyectoSelector = false"
+                          @save="saveProyectoSelector"
+                          class="elevation-2"
+                          :singleSelection="true"
+                        />
+                      </v-col>
+                      <!--fecha inicio-->
+                      <v-col cols="12" md="3">
+                        <v-menu
+                          class="px-4 ma-4"
+                          ref="fechaInicio"
+                          v-model="fechaInicioDialog"
+                          :close-on-content-click="false"
+                          transition="scale-transition"
+                          offset-y
+                          min-width="auto"
+                        >
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-text-field
+                              outlined
+                              class="text-field-class"
+                              :value="
+                                setSeparatorToDatePickerDays(
+                                  proyectoDTO.proyecto.fechaInicio
+                                )
+                              "
+                              :label="$t('lStartDate')"
+                              persistent-hint
+                              append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :rules="[rules.val.required]"
+                              readonly
+                              v-bind="attrs"
+                              v-on="on"
+                            ></v-text-field>
+                          </template>
+                          <v-date-picker
+                            v-model="proyectoDTO.proyecto.fechaInicio"
+                            :min="empleadoAdmin === null ? now : ''"
+                            :max="proyectoDTO.proyecto.fechaFin"
+                            locale="es-ES"
+                            first-day-of-week="1"
+                            @input="fechaInicioDialog = false"
+                            width="300"
+                          ></v-date-picker>
+                        </v-menu>
+                      </v-col>
+                      <!--fecha fin-->
+                      <v-col cols="12" md="3">
+                        <v-menu
+                          class="px-4 ma-4"
+                          ref="fechaFin"
+                          v-model="fechaFinDialog"
+                          :close-on-content-click="false"
+                          transition="scale-transition"
+                          min-width="auto"
+                          offset-y
+                        >
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-text-field
+                              outlined
+                              class="text-field-class"
+                              :value="
+                                setSeparatorToDatePickerDays(
+                                  proyectoDTO.proyecto.fechaFin
+                                )
+                              "
+                              :label="$t('lEndDate')"
+                              persistent-hint
+                              append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              readonly
+                              :rules="[rules.val.required]"
+                              v-bind="attrs"
+                              v-on="on"
+                            ></v-text-field>
+                          </template>
+                          <v-date-picker
+                            v-model="proyectoDTO.proyecto.fechaFin"
+                            locale="es-ES"
+                            :min="
+                              proyectoDTO.proyecto.fechaInicio === null
+                                ? now
+                                : proyectoDTO.proyecto.fechaInicio
                             "
-                            :label="$t('lWarrantyDate')"
-                            persistent-hint
-                            append-icon="mdi-calendar-month-outline"
-                            @click:append="on.click"
-                            readonly
-                            v-bind="attrs"
-                            v-on="on"
-                            :rules="
-                              proyectoDTO.proyecto.idEstadoProyecto === 351
-                                ? [rules.val.required]
-                                : []
-                            "
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                          v-model="proyectoDTO.proyecto.fechaGarantia"
-                          locale="es-ES"
-                          :min="proyectoDTO.proyecto.fechaFin"
-                          @input="fechaGarantiaDialog = false"
-                          width="300"
-                          first-day-of-week="1"
-                        ></v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <!--fecha kick off -->
-                    <v-col cols="6" md="">
-                      <v-menu
-                        class="px-4 ma-4"
-                        ref="fechaArranqueProyecto"
-                        v-model="fechaArranqueProyectoDialog"
-                        :close-on-content-click="false"
-                        :nude-right="40"
-                        transition="scale-transition"
-                        offset-y
-                        min-width="auto"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                            outlined
-                            class="text-field-class"
-                            :value="
-                              setSeparatorToDatePickerDays(
-                                proyectoDTO.proyecto.fechaArranqueProyecto
-                              )
-                            "
-                            :label="$t('lKickOffDate')"
-                            persistent-hint
-                            append-icon="mdi-calendar-month-outline"
-                            @click:append="on.click"
-                            readonly
-                            v-bind="attrs"
-                            v-on="on"
-                            :rules="
-                              proyectoDTO.proyecto.idEstadoProyecto === 6
-                                ? [rules.val.required]
-                                : []
-                            "
-                          ></v-text-field>
-                          
-                        </template>
-                        <v-date-picker
-                          v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
-                          :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
-                          :max="proyectoDTO.proyecto.fechaFin"
-                          locale="es-ES"
-                          first-day-of-week="1"
-                          @input="fechaArranqueProyectoDialog = false"
-                          width="300"
-                        ></v-date-picker>
-                      </v-menu>
-                 
-                     
-                    </v-col>
-                   <v-col cols="6" md="1">
-                       <v-tooltip bottom>
-                        <template #activator="{ on, attrs }">
+                            @input="fechaFinDialog = false"
+                            width="300"
+                            first-day-of-week="1"
+                          ></v-date-picker>
+                        </v-menu>
+                      </v-col>
+                      <!--fecha garantia-->
+                      <v-col cols="12" md="3">
+                        <v-menu
+                          class="px-4 ma-4"
+                          ref="fechaGarantia"
+                          v-model="fechaGarantiaDialog"
+                          :close-on-content-click="false"
+                          :nude-right="40"
+                          transition="scale-transition"
+                          offset-y
+                          min-width="auto"
+                        >
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-text-field
+                              outlined
+                              class="text-field-class"
+                              :value="
+                                setSeparatorToDatePickerDays(
+                                  proyectoDTO.proyecto.fechaGarantia
+                                )
+                              "
+                              :label="$t('lWarrantyDate')"
+                              persistent-hint
+                              append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
+                              readonly
+                              v-bind="attrs"
+                              v-on="on"
+                              :rules="
+                                proyectoDTO.proyecto.idEstadoProyecto === 351
+                                  ? [rules.val.required]
+                                  : []
+                              "
+                            ></v-text-field>
+                          </template>
+                          <v-date-picker
+                            v-model="proyectoDTO.proyecto.fechaGarantia"
+                            locale="es-ES"
+                            :min="proyectoDTO.proyecto.fechaFin"
+                            @input="fechaGarantiaDialog = false"
+                            width="300"
+                            first-day-of-week="1"
+                          ></v-date-picker>
+                        </v-menu>
+                      </v-col>
+                    </v-row>
+
+                    <v-row>
+                      <!--fecha kick off -->
+                      <v-col cols="12" md="3">
+                        <v-row>
+                        <v-col cols="12" md="10" >
+                        <v-menu
+                          class="px-4 ma-4"
+                          ref="fechaArranqueProyecto"
+                          v-model="fechaArranqueProyectoDialog"
+                          :close-on-content-click="false"
+                          :nude-right="40"
+                          transition="scale-transition"
+                          offset-y
+                          min-width="auto"
+                        >
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-text-field
+                              outlined
+                              class="text-field-class"
+                              :value="
+                                setSeparatorToDatePickerDays(
+                                  proyectoDTO.proyecto.fechaArranqueProyecto
+                                )
+                              "
+                              :label="$t('lKickOffDate')"
+                              persistent-hint
+                              append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
+                              readonly
+                              v-bind="attrs"
+                              v-on="on"
+                              :rules="
+                                proyectoDTO.proyecto.idEstadoProyecto === 6
+                                  ? [rules.val.required]
+                                  : []
+                              "
+                            ></v-text-field>
+                          </template>
+                          <v-date-picker
+                            v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
+                            :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
+                            :max="proyectoDTO.proyecto.fechaFin"
+                            locale="es-ES"
+                            first-day-of-week="1"
+                            @input="fechaArranqueProyectoDialog = false"
+                            width="300"
+                          ></v-date-picker>
+                        </v-menu>
+                        </v-col>
+                        <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
                           <v-btn
                             icon
                             x-small
-                            
                             @click="confirmarValidate(item)"
                             v-bind="attrs"
                             v-on="on"
@@ -501,44 +509,47 @@
                             <v-icon>mdi-help</v-icon>
                           </v-btn>
                         </template>
-                         <span>{{ $t("tValidate") }}</span>
+                         <span>{{ $t("lKickOffDateInfo") }}</span>
                       </v-tooltip>
 
-                    </v-col>
-                    
-           
-                    <!--documentación-->
-                    <v-col cols="12" md="3">
-                      <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idTipoGestorDocumental"
-                        :items="tiposGestionDocumental"
-                        :item-text="(item) => item.descripcion"
-                        item-value="idTipoGestorDocumental"
-                        :label="$t('lProyectDocumentation')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
-                    <!--observaciones-->
-                    <v-col cols="12" md="6">
-                      <v-textarea
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.observaciones"
-                        :label="$t('lDescription')"
-                        :counter="300"
-                        :rules="
-                          proyectoDTO.proyecto.idEstadoProyecto === 6
-                            ? [rules.val.required, maxLength300]
-                            : []
-                        "
-                        rows="1"
-                      ></v-textarea>
-                    </v-col>
-                  </v-row>
+                        </v-col>
+                        </v-row>
+                      </v-col>
+                      <!--documentación-->
+                      <v-col cols="12" md="3">
+                        <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idTipoGestorDocumental"
+                          :items="tiposGestionDocumental"
+                          :item-text="(item) => item.descripcion"
+                          item-value="idTipoGestorDocumental"
+                          :label="$t('lProyectDocumentation')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+                      </v-col>
+                      <!--observaciones-->
+                      <v-col cols="12" md="6">
+                        <v-textarea
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.observaciones"
+                          :label="$t('lDescription')"
+                          :counter="300"
+                          :rules="
+                            proyectoDTO.proyecto.idEstadoProyecto === 6
+                              ? [rules.val.required, maxLength300]
+                              : []
+                          "
+                          rows="1"
+                        ></v-textarea>
+                      </v-col>
+                    </v-row>
+
+                    <!--      -->
+                 
                 </div>
                 <div v-if="sonProject.length !== 0">
                   <!-- Tabla informativa de proyectos hijos -->

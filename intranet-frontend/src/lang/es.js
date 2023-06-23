@@ -277,6 +277,7 @@ const messages = {
     lnoOnlynumber: 'No puede contener solo números',
     lKey: 'Clave',
     lKickOffDate: 'Fecha Arranque Proyecto',
+    lKickOffDateInfo:'Fecha de comienzo de las actividades de desarrollo del Proyecto',
     lLeavingDate: 'Fecha de baja',
     lLimitDateValidateIA: 'Ha pasado la fecha límite para validar este período',
     lOnlySaving: 'Guardando...',
