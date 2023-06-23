@@ -99,16 +99,31 @@ public class EmailService {
             List<String> emailValidador = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
+            List<String> emailsManager=new ArrayList<>();
 
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
+
+
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
+
                     idProyectos.add(proyectoAux.getIdProyecto());
                     validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
                             proyectoAux.getIdProyecto());
                     validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+                }else {
+                    if(!emailsManager.contains(emp.getManager().getEmail())){
+                        emailsManager.add(emp.getManager().getEmail());
+                    }
+
                 }
             }
+            if(emailsManager!=null){
+                path = urlEntorno + RouterEnum.validacionVacacionesManager;
+                log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+                enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            }
+
 
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
