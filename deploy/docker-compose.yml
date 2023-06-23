@@ -8,7 +8,7 @@ services:
       - 80:8080
     environment:
       SPRING_PROFILE: ${SPRING_PROFILE}
-      IntranetV3File: intranet-backend/src/main/resources/config/application-${SPRING_PROFILE}.properties
+      IntranetV3File: /app/application-${SPRING_PROFILE}.properties
       TZ: Europe/Madrid
     volumes:
       #TODO SOBRE, PROBAR
