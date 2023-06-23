@@ -270,7 +270,9 @@
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
-            <span>{{ $t("ttTeam") }}</span>
+            <tooltip-tabla
+            :tooltipText= "item.nombreResponsable"
+          ></tooltip-tabla>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">

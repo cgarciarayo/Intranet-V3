@@ -27,6 +27,19 @@ public class GestionProyectosDTO {
 
     String uriUltimoPedido;
 
+    String nombreResponsable;
+
+    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido,String nombreResponsable) {
+        this.proyecto = proyecto;
+        this.tieneEquipoTrabajo = equipoTrabajo;
+        this.tieneOferta = tieneOferta;
+        this.tienePedido = tienePedido;
+        this.estadoOferta=estadoOferta;
+        this.urlUltimaOferta = urlUltimaOferta;
+        this.uriUltimoPedido = uriUltimoPedido;
+        this.nombreResponsable=nombreResponsable;
+    }
+
     public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido) {
         this.proyecto = proyecto;
         this.tieneEquipoTrabajo = equipoTrabajo;

@@ -778,10 +778,18 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
+        String equipoProyecto;
+        String nombreResponsable;
+        Integer idCiaRt;
+        List<String> empleados = new ArrayList<>();
 
         for (PrProyectos proyecto : listaProyectos) {
+            idCiaRt = proyecto.getIdCiaRT();
+            EmEmpleados responsable = empleadosRepository.getEmployeeByidCia(idCiaRt);
+            nombreResponsable = "Responsable: "+responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido();
+            empleados.add(nombreResponsable);
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
-                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
+                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto),nombreResponsable));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
