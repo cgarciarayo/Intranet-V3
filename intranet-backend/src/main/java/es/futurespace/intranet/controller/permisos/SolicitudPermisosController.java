@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -166,6 +167,26 @@ public class SolicitudPermisosController {
             log.error(e);
             throw e;
 
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(e);
+        }
+    }
+    @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> altaJustificante(@RequestParam("file")MultipartFile multipartFile) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            if (!multipartFile.isEmpty()) {
+                // Se obtiene la extensión del archivo adjunto a la oferta
+                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx") && !extension.equals("png"))
+                    return ResponseEntity.status(500).body(null);
+            }
+            String nombreFichero=solicitudPermisosService.subidaJustificante(multipartFile);
+            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
+                    nombreFichero), HttpStatus.OK);
         }catch (Exception e){
             log.error(e);
             throw new IntranetException(e);

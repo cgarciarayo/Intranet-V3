@@ -1,5 +1,7 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
+import es.futurespace.intranet.dto.ia.ImputacionDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
@@ -9,6 +11,8 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
+import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -16,9 +20,15 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.mail.MessagingException;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,19 +48,22 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final Integer ESTADO_JUSTIFICANTE_PENDIENTE = 5;
     private static final Integer ESTADO_APROBADA = 6;
     private static final Integer ESTADO_CANCELADA=7;
-
+    private String urlOfertaNew;
 
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     private final PermisosRepository permisosRepository;
     private final EmailService emailService;
     private final EmpleadosRepository empleadosRepository;
+    private final ImputacionesActividadService imputacionesActividadService;
     @Autowired
     public SolicitudPermisosServiceImpl(SolicitudesPermisosRepository solicitudesPermisosRepository,
-                                        EmailService emailService,EmpleadosRepository empleadosRepository,PermisosRepository permisosRepository){
+                                        EmailService emailService,EmpleadosRepository empleadosRepository,
+                                        PermisosRepository permisosRepository,ImputacionesActividadService imputacionesActividadService){
         this.solicitudesPermisosRepository=solicitudesPermisosRepository;
         this.emailService=emailService;
         this.empleadosRepository=empleadosRepository;
         this.permisosRepository=permisosRepository;
+        this.imputacionesActividadService=imputacionesActividadService;
     }
 
 
@@ -209,7 +222,10 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                 if(ESTADO_JUSTIFICANTE_PENDIENTE.equals(estadoSolicitud)) {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA,motivo);
                     //mail
+                    //idCiaEmpleado, fechaInicio,fechaFin,idEstado,List<ImputacionDTO>
+                    //ImputacionDTO: idProyecto, idTipoActividad,idEstado,idImputacionProyecto,List<Float> horas
                     //Guardar en la IA
+                   // imputacionesActividadService.saveIA()
                 }else {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,motivo);
                     //Mandar correo al empleado y cc al manager
@@ -335,5 +351,39 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             log.error(e);
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
+    }
+    public ImputacionActividadDTO imputacionesSolicitudesAprobadas(SolicitudPermisosDTO solicitud){
+        //ImputacionDTO: idProyecto, idTipoActividad,idEstado,idImputacionProyecto,List<Float> horas
+        //idProyecto=0
+        //idTipoActividad=hay que buscar en CT_tipos_actividad
+        List<ImputacionDTO> lista=new ArrayList<>();
+
+
+        java.sql.Date sqlDateInicio=new java.sql.Date(solicitud.getFechaInicio().getTime());
+        java.sql.Date sqlDateFin=new java.sql.Date(solicitud.getFechaFin().getTime());
+
+        //idEstado=1 ->pendiente
+        //idEstado=3->validada
+        ImputacionActividadDTO imputacionSolicitudAprobadas=new ImputacionActividadDTO(solicitud.getIdCiaEmpleado(),
+                sqlDateInicio,sqlDateFin,1,lista);
+        return  imputacionSolicitudAprobadas;
+
+    }
+
+    public String subidaJustificante(MultipartFile multipartFile) throws IOException {
+       File path=new File("https://drive.google.com/drive/folders/1B2t9fp-Fbmkz7pLPA791D16z8FXkkMqx?usp=sharing");
+
+        if (!path.exists()) {
+
+
+            path.mkdirs();
+        }
+
+        path.createNewFile();
+        // Se escribe en ese directorio el contenido del fichero enviado.
+        try(FileOutputStream output = new FileOutputStream(path)){
+            output.write(multipartFile.getBytes());
+        }
+        return multipartFile.getOriginalFilename();
     }
 }

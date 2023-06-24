@@ -13,7 +13,8 @@ export const permisosService={
     updateEstadoSolicitudValidacionManager,
     getAllRequest,
     cancelRequest,
-    getAllFilteredByNameAndYear
+    getAllFilteredByNameAndYear,
+    saveJustificante
 
 }
 
@@ -185,6 +186,20 @@ function getRequestsValidaciones(idEstado){
             params:{
                 idSolicitud:idSolicitud
             },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                Authorization: sessionStorage.getItem('token')
+            }
+        })
+    }
+
+    function saveJustificante(justificante){
+        let formData=new FormData();
+        formData.append("file",justificante)
+        return AXIOS({
+            method: 'post',
+            url: 'api/permiso/subirJustificante',
+            data:formData,
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 Authorization: sessionStorage.getItem('token')

@@ -34,17 +34,6 @@ public class CtTipoPermiso implements Serializable {
     @Column(name="fechaBaja")
     private java.util.Date fechaBaja;
 
-    public CtTipoPermiso(Integer idTipoPermiso, String nombre, Integer dias, String descripcion, Boolean casoPorHoras, Boolean condicionEspecial, String descCondicionEspecial, Integer diasExtra, Date fechaBaja) {
-        this.idTipoPermiso = idTipoPermiso;
-        this.nombre = nombre;
-        this.dias = dias;
-        this.descripcion = descripcion;
-        this.casoPorHoras = casoPorHoras;
-        this.condicionEspecial = condicionEspecial;
-        this.descCondicionEspecial = descCondicionEspecial;
-        this.diasExtra = diasExtra;
-        this.fechaBaja = fechaBaja;
-    }
 
     public CtTipoPermiso() {
     }

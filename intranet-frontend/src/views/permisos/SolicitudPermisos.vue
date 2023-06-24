@@ -341,9 +341,16 @@
                     :disabled="!item.justificantePendiente "
                     v-if="item.justificantePendiente"
                   >
-                    <v-icon dense style="color: #026FC1">
-                      mdi-file-plus
-                    </v-icon>
+                   
+                     <v-file-input
+                     hide-input
+                     v-model="selectedFile"
+                      prepend-icon="mdi-file-plus"
+                      dense style="color: #026FC1"
+                      @change="saveJustificante"
+                     >
+                      
+                     </v-file-input>
                   </v-btn>
                 </template>
               </v-menu>
@@ -357,6 +364,7 @@
                   >
                     mdi-chat-plus-outline
                   </v-icon>
+                 
                 </template>
                 <span
                   >Motivo:
@@ -487,7 +495,7 @@ export default {
       menuHoraInicio: "",
       menuHoraFin: "",
       fechaPrimera: null,
-
+      selectedFile:null,
       disableSelector: false,
       //Condiciones permisos
       hourCondition: false,
@@ -726,36 +734,37 @@ export default {
       if(this.validar()){
       //Ordeno las fechas para obtener el periodo bien
       this.selectedDatesList.sort((a, b) => {
-        const fechaA = new Date(a);
-        const fechaB = new Date(b);
-        return fechaA - fechaB;
+        const fechaA = new Date(a)
+        const fechaB = new Date(b)
+        return fechaA - fechaB
       });
       this.solicitud = {};
       this.solicitud.idTipoPermiso = this.permissions.filter(
         (e) => e.nombre == this.newRequest.nombre
-      )[0].idTipoPermiso;
-      this.solicitud.fechaInicio = this.selectedDatesList[0];
+      )[0].idTipoPermiso
+      this.solicitud.fechaInicio = this.selectedDatesList[0]
       this.solicitud.fechaFin = this.selectedDatesList[
         this.selectedDatesList.length - 1
       ];
-      this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
-      this.solicitud.fechaSolicitud = this.now;
+      this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado
+      this.dateNow()
+      this.solicitud.fechaSolicitud = this.now
       if (this.newRequest.casoPorHoras) {
-        let [horaI, minI] = this.newRequest.horaInicio.split(":");
+        let [horaI, minI] = this.newRequest.horaInicio.split(":")
         this.solicitud.fechaInicio.setHours(horaI);
         this.solicitud.fechaInicio.setMinutes(minI);
-        let [horaF, minF] = this.newRequest.horaFin.split(":");
-        this.solicitud.fechaFin.setHours(horaF);
-        this.solicitud.fechaFin.setMinutes(minF);
+        let [horaF, minF] = this.newRequest.horaFin.split(":")
+        this.solicitud.fechaFin.setHours(horaF)
+        this.solicitud.fechaFin.setMinutes(minF)
       }
-      this.message = this.$t("lSaving");
-      this.activeSpinner();
+      this.message = this.$t("lSaving")
+      this.activeSpinner()
       permisosService
         .createSolicitud(this.solicitud)
         .then(() => {
-          this.getPermissionsTypes();
-          this.getRequests();
-          this.closeFormulario();
+          this.getPermissionsTypes()
+          this.getRequests()
+          this.closeFormulario()
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
@@ -774,56 +783,56 @@ export default {
           );
         })
         .finally(() => {
-          this.desactiveSpinner();
-        });
+          this.desactiveSpinner()
+        })
         }
     },
 
     formateDatePeriodo(date) {
-      let fecha = new Date(date);
-      let numMonth = fecha.getMonth();
-      let year = fecha.getFullYear();
-      let month = null;
-      let day = fecha.getDate();
+      let fecha = new Date(date)
+      let numMonth = fecha.getMonth()
+      let year = fecha.getFullYear()
+      let month = null
+      let day = fecha.getDate()
       switch (numMonth) {
         case 0:
-          month = "Ene";
-          break;
+          month = "Ene"
+          break
         case 1:
-          month = "Feb";
-          break;
+          month = "Feb"
+          break
         case 2:
-          month = "Mar";
-          break;
+          month = "Mar"
+          break
         case 3:
-          month = "Abr";
-          break;
+          month = "Abr"
+          break
         case 4:
-          month = "May";
-          break;
+          month = "May"
+          break
         case 5:
-          month = "Jun";
-          break;
+          month = "Jun"
+          break
         case 6:
-          month = "Jul";
-          break;
+          month = "Jul"
+          break
         case 7:
-          month = "Ago";
-          break;
+          month = "Ago"
+          break
         case 8:
-          month = "Sep";
-          break;
+          month = "Sep"
+          break
         case 9:
-          month = "Oct";
-          break;
+          month = "Oct"
+          break
         case 10:
-          month = "Nov";
-          break;
+          month = "Nov"
+          break
         case 11:
-          month = "Dic";
-          break;
+          month = "Dic"
+          break
       }
-      fecha = day + " de " + month + " " + year;
+      fecha = day + " de " + month + " " + year
 
       return fecha;
     },
@@ -832,40 +841,40 @@ export default {
         Array.from(
           { length: (stop - start) / step + 1 },
           (_, i) => start + i * step
-        );
-      return range(1, value, 1);
+        )
+      return range(1, value, 1)
     },
     closeFormulario() {
-      this.showForm = false;
-      this.newRequest = {};
-      this.disableSelector = false;
+      this.showForm = false
+      this.newRequest = {}
+      this.disableSelector = false
 
-      this.$refs.form.resetValidation();
+      this.$refs.form.resetValidation()
     },
     dateNow() {
-      this.now = new Date();
-      this.month = "" + (this.now.getMonth() + 1);
-      this.day = "" + this.now.getDate();
-      this.year = this.now.getFullYear();
+      this.now = new Date()
+      this.month = "" + (this.now.getMonth() + 1)
+      this.day = "" + this.now.getDate()
+      this.year = this.now.getFullYear()
 
       if (this.month.length < 2) {
-        this.month = "0" + this.month;
+        this.month = "0" + this.month
       }
       if (this.day.length < 2) {
-        this.day = "0" + this.day;
+        this.day = "0" + this.day
       }
-      this.now = [this.year, this.month, this.day].join("-");
-      this.fechaInicio = new Date(this.now);
+      this.now = [this.year, this.month, this.day].join("-")
+      this.fechaInicio = new Date(this.now)
     },
     activeSpinner() {
-      this.dialogLoadSpinner = true;
+      this.dialogLoadSpinner = true
     },
     desactiveSpinner() {
-      this.dialogLoadSpinner = false;
+      this.dialogLoadSpinner = false
     },
     getUserLoggedIn() {
-      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-      this.user = JSON.parse(this.$store.getters.user);
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      this.user = JSON.parse(this.$store.getters.user)
     },
     getPermissionsTypes() {
       this.message = this.$t("lPerformingSearch");
@@ -891,6 +900,12 @@ export default {
         .finally(() => {
           this.desactiveSpinner();
         });
+    },
+    saveJustificante(){
+      console.log(this.selectedFile)
+      permisosService
+        .saveJustificante(this.selectedFile)
+        
     },
     getRequests() {
       this.message = this.$t("lPerformingSearch");
