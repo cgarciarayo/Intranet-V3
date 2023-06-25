@@ -493,6 +493,8 @@ export default {
       now: '',
       sumado: "",
       menuHoraInicio: "",
+      diasOriginales:null,
+      diasOriginalesExtra:null,
       menuHoraFin: "",
       fechaPrimera: null,
       selectedFile:null,
@@ -600,9 +602,14 @@ export default {
       }
     },
     setByHours(){
-      
+      if(this.diasOriginales===null&&this.diasOriginalesExtra===null){
+
+        this.diasOriginales=this.newRequest.dias
+        this.diasOriginalesExtra=this.newRequest.diasExtra
+      }
+      console.log(this.newRequest)
         this.byHours? (this.newRequest.dias=1,this.newRequest.diasExtra=0):
-        (this.getPermissionsTypes())
+        ( this.newRequest.dias=this.diasOriginales,this.diasOriginalesExtra=this.diasOriginalesExtra)
     },
     clickDay(event) {
       let startDate = new Date(event.startDate);
@@ -960,13 +967,13 @@ export default {
           {},
           this.permissions.filter((e) => e.nombre == this.newRequest.nombre)
         )[0];
-
-        this.fechaPrimera = null;
-        this.fechaInicio = new Date(this.now);
-        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
-        this.disableSelector = true;
-        this.showForm = true;
-        this.loadVacationCalendar();
+        this.byHours=false
+        this.fechaPrimera = null
+        this.fechaInicio = new Date(this.now)
+        this.fechaFin = new Date(new Date().getFullYear(), 11, 31)
+        this.disableSelector = true
+        this.showForm = true
+        this.loadVacationCalendar()
       }
     },
 

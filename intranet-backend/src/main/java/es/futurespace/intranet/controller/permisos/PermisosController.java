@@ -7,6 +7,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -75,12 +76,13 @@ public class PermisosController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTipoPermiso> createPermiso(@RequestBody CtTipoPermiso permiso) throws IntranetException {
+    public  ResponseEntity<String>  createPermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
-            return ResponseEntity.ok(permisosService.createPermiso(permiso));
+            permisosService.createPermiso(permiso);
+            return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
             log.error(e);
             throw e;

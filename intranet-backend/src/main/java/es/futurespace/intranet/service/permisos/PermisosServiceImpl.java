@@ -56,14 +56,24 @@ public class PermisosServiceImpl implements PermisosService {
      * @return permiso que se da de alta
      * @throws IntranetException en caso de que ya exista
      */
-    public CtTipoPermiso createPermiso(CtTipoPermiso permiso) throws IntranetException{
+    public void createPermiso(TipoPermisoDTO permiso) throws IntranetException{
         try {
             //Compruebo si existe el permiso
             if(permisosRepository.existsByNombre(permiso.getNombre())){
                 throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
             }
+            CtTipoPermiso permisoNuevo=new CtTipoPermiso();
+            permisoNuevo.setNombre(permiso.getNombre());
+            permisoNuevo.setDescripcion(permiso.getDescripcion());
+            permisoNuevo.setCasoPorHoras(permiso.getCasoPorHoras());
+            permisoNuevo.setDias(permiso.getDias());
+            permisoNuevo.setCondicionEspecial(permiso.getCondicionEspecial());
+            permisoNuevo.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
+            permisoNuevo.setDiasExtra(permiso.getDiasExtra());
+
+
             //Guardamos objeto en la Base de datos
-            return permisosRepository.save(permiso);
+            permisosRepository.save(permisoNuevo);
         }catch (IntranetException e){
             log.error(e);
             throw e;

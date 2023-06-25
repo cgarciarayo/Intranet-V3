@@ -24,7 +24,7 @@ public interface PermisosService {
      * @return el permiso que se da de alta
      * @throws IntranetException
      */
-    CtTipoPermiso createPermiso(CtTipoPermiso permiso) throws IntranetException;
+    void createPermiso(TipoPermisoDTO permiso) throws IntranetException;
 
     /**
      * Método para actualizar permiso

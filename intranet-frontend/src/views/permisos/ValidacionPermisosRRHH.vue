@@ -31,6 +31,7 @@
 
     </empleado-selector>
 <div id="componenteCabecera">
+  <v-form ref="form">
     <v-card  elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
         <h2 class="font-weight-bold mt-1">{{ this.pageTitle }}</h2>
@@ -48,7 +49,7 @@
       <v-row v-if="this.selectedTab===$t('lEnyojedO')">
          <v-col cols="12" sm="3">
         <v-text-field
-        v-model="employeeSearched[0]"
+            v-model="employeeSearched[0]"
           outlined
           class="text-field-class"
           :label="$t('lEmployees')"
@@ -56,6 +57,7 @@
           clearable
           readonly
           @click="selectorEmployee=true"
+          :rules="[rules.val.required]"
         ></v-text-field>
          </v-col>
          <v-col  cols="12" sm="3">
@@ -65,6 +67,7 @@
           class="v-selector-class"
           :items="years"
           v-model="selectedYear"
+          :rules="[rules.val.required]"
           ></v-autocomplete>
             
          </v-col>
@@ -81,6 +84,7 @@
          
       </v-row>
     </v-card>
+  </v-form>
 </div>
     <v-card
       elevation="0"
@@ -670,6 +674,7 @@
 </template>
 <script>
 import LoadSpinner from "../../components/LoadSpinner.vue";
+import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 import empleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
@@ -717,6 +722,9 @@ export default {
       requestGeneral: [],
       requestPendienteJust: [],
       requestDisfrutadas: [],
+       rules: {
+        val: validations,
+      },
       headers: [
         {
           text: this.$t("lCode"),
@@ -810,6 +818,7 @@ export default {
           filterable: false,
         },
       ],
+     
     };
   },
   methods: {
@@ -856,6 +865,9 @@ export default {
       this.years.push(this.year-1)
       this.years.push(this.year)
       this.years.push(this.year+1)
+    },
+    validar() {
+      return this.$refs.form.validate();
     },
     getRequestValidationRRHH() {
       this.message = this.$t("lPerformingSearch");
@@ -930,9 +942,13 @@ export default {
       return fecha;
     },
     saveEmpleadoSelector(empleado){
-      this.employeeSearched.push(empleado[0].nombre + " " + empleado[0].primerApellido )
-      this.employeeSearched.push(empleado[0].idCiaEmpleado);
-      this.selectorEmployee=false
+      this.employeeSearched=[]
+      console.log(empleado)
+       if (empleado[0] !== null && empleado[0] !== undefined) {
+        this.employeeSearched.push(empleado[0].nombre + " " + empleado[0].primerApellido )
+        this.employeeSearched.push(empleado[0].idCiaEmpleado);
+        this.selectorEmployee=false
+       }
     },
     confirmarRechazo(item) {
       this.confirmaOperacionConTextArea(
@@ -1056,7 +1072,6 @@ export default {
         .getRequestsValidaciones(5)
         .then((response) => {
           this.requestPendienteJust = response.data;
-          console.log(this.requestPendienteJust);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1066,22 +1081,34 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
           this.desactiveSpinner();
-        });
+        })
     },
     getRequestDisfrutadas() {
-      console.log(this.selectedYear)
-      this.message = this.$t("lPerformingSearch");
-      this.activeSpinner();
-      this.requestDisfrutadas = [];
+      if(this.validar()){
+          this.message = this.$t("lPerformingSearch")
+      this.activeSpinner()
+      this.requestDisfrutadas = []
       permisosService
         .getAllFilteredByNameAndYear(this.employeeSearched[1],this.selectedYear)
         .then((response) => {
-          this.requestDisfrutadas = response.data;
-         
+          this.requestDisfrutadas = response.data
+           if (this.requestDisfrutadas.length === 0) {
+            this.gestionAvisos(
+              "warning",
+              this.$t("tInfoAlert"),
+              this.$t("lNoPermission"),
+              false,
+              false
+            )
+          }else{
+        this.buscado=true
+          }
+           
+          
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1091,15 +1118,17 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
-          this.desactiveSpinner();
+          this.desactiveSpinner()
         });
+      }
+      
     },
     getUserLoggedIn() {
-      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-      this.user = JSON.parse(this.$store.getters.user);
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      this.user = JSON.parse(this.$store.getters.user)
     },
   },
   computed: {

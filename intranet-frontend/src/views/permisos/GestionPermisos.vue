@@ -393,7 +393,6 @@ export default {
           text: this.$t("lName"),
           value: "nombre",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDaysNumber"),

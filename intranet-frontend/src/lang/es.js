@@ -333,6 +333,7 @@ const messages = {
     lNameManager: 'Nombre Mánager',
     lNoDataProfitability: 'No existen datos de rentabilidad para la consulta realizada',
     lNoHolidays: 'No existen peticiones de vacaciones para los días seleccionados',
+    lNoPermission:'No existen peticiones de permisos para el empleado y año seleccionado',
     lNoHolidaysValidation: 'No existen peticiones de vacaciones para validar',
     lNoIAs: 'No existen imputaciones de actividad para los días seleccionados',
     lNoNegativeValue: 'Valor negativo no permitido',
