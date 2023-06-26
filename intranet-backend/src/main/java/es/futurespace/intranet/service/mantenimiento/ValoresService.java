@@ -4,6 +4,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -24,6 +25,8 @@ public interface ValoresService {
     CtValores findValoresByIdValores(Integer idValores) throws IntranetException;
 
     CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException;
+
+    Date sumar3Dias(Date fecha);
 
 }
 
