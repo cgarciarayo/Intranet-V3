@@ -136,7 +136,11 @@ public class ClientesServiceImpl implements ClientesService {
         }
         try {
             if (empleado.getRoles().stream().filter(
-                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null
+            || empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null
+                    )
+            {
                 log.info(LogConstants.LOG_ADMIN_NOT_PROJECTCLIENTS, userLoggedIn);
                 if (fromActiveProjects) {
                     log.info(LogConstants.LOG_GET_ACTIVE_PROJECTS, userLoggedIn);

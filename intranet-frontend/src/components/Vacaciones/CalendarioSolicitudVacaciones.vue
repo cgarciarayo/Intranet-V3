@@ -55,11 +55,11 @@
           </div>
           <div class="mr-5" v-if="!isDark">
             {{  $t('lWorkingScheduleSpecial') }}
-            <span style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color: rgb(243, 247, 251); border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </div>
           <div class="mr-5" v-if="isDark">
             {{  $t('lWorkingScheduleSpecial') }}
-            <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color: rgb(18, 49, 66); border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </div>
         </v-row>
         <v-row v-if="flagSolicitudVacaciones" class="mr-5">
