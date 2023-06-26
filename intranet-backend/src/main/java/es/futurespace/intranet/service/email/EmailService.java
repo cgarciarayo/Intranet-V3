@@ -99,17 +99,28 @@ public class EmailService {
             List<String> emailValidador = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
+            List<String> emailsManager=new ArrayList<>();
 
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
+
+
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
+
                     idProyectos.add(proyectoAux.getIdProyecto());
                     validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
                             proyectoAux.getIdProyecto());
                     validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
+                }else {
+                    if(!emailsManager.contains(emp.getManager().getEmail())){
+                        emailsManager.add(emp.getManager().getEmail());
+                    }
+
                 }
             }
 
+
+            //Envío de correo a Validadores
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
                 emailValidador.add(emailValid);
@@ -119,13 +130,19 @@ public class EmailService {
                         new TagSolicitudVacacionesPL(empleado, datoProyecto, periodos.toString(), path));
                 emailValidador.clear();
             }
-
+            //Envío de correo a los PLs
             Map<String, String>    listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
             for (String email : listaMails.keySet()) {
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, email);
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
                         new TagSolicitudVacacionesPL(empleado, listaMails.get(email), periodos.toString(), path));
+            }
+            //Envío del correo al mánager, en caso de que el empleado sea PL y no este asignado a ningun otro proyecto
+            if(!emailsManager.isEmpty() && listaMails.isEmpty()){
+                path = urlEntorno + RouterEnum.validacionVacacionesManager;
+                log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+                enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
             }
         }
 
