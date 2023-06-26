@@ -70,7 +70,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
                                        OfertasRepository ofertasRepository, PedidoRepository pedidoRepository,
                                        ConsultaProyectosExcelView consultaProyectosExcelView,
-                                       EmpleadosRepository empleadosRepository, PrEquiposTrabajo prEquiposTrabajo, EquiposTrabajoRepository equiposTrabajoRepository) {
+                                       EmpleadosRepository empleadosRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
         this.ofertasRepository = ofertasRepository;
@@ -796,16 +796,17 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             idProyecto= proyecto.getIdProyecto();
             idProyectos.add(idProyecto);
 
+
             empleados= equiposTrabajoRepository.getEmployeesByProjectsIds(idProyectos);
             for (EmEmpleados empleadoAux : empleados){
-                nombreEquipo+= empleadoAux.getNombre()+" "+empleadoAux.getPrimerApellido()+" "+empleadoAux.getSegundoApellido() +"\n";
+                nombreEquipo+= empleadoAux.getNombre()+" "+empleadoAux.getPrimerApellido()+" "+empleadoAux.getSegundoApellido();
             }
 
             EmEmpleados responsable = empleadosRepository.getEmployeeByidCia(idCiaRt);
-            equipoProyecto = "Responsable: "+"\n"+responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido()
-                                +"\n"+ " Empleados: "+nombreEquipo;
+            equipoProyecto = "Responsable:" +responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido()
+                                 +" - Empleados: "+nombreEquipo;
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
-                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto),nombreEquipo));
+                    checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto),getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto),equipoProyecto));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
