@@ -2133,6 +2133,7 @@ export default {
       this.closeSaveEquipoTrabajo()
     },
     editEmployeeWorkTeam(item) {
+      
       this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
@@ -2575,6 +2576,7 @@ export default {
     },
     save() {
       this.message = this.$t("lSavingProject");
+      
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
 
