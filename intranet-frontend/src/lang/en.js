@@ -238,6 +238,7 @@ const messages = {
   lNoProjects: 'There are not projects for the indicated filters',
   lKey: 'Key',
   lKickOffDate: 'Kick Off Date',
+  lKickOffDateInfo:'Proyect development activities start date',
   lLeavingDate: 'Leaving Date',
   lLimitDateValidateIA: 'Limit date exceeded to validate this period',
   lLoading: 'Loading... Please wait',
