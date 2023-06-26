@@ -5,7 +5,6 @@ export const ofertasService = {
     createOffers,
     updateOffer,
     emptyOffer,
-    uploadOffer,
     downloadOffer,
     activateOffer
 }
@@ -34,24 +33,28 @@ function activateOffer (idOferta) {
       }
     })
   }
-function createOffers (offers) {
+function createOffers (offerDTO,file) {
+    let formData = new FormData()
+    formData.append('ofertaDTO', JSON.stringify(offerDTO))
+    formData.append('file', file)
     return AXIOS({
         method: 'post',
         url: '/api/ofertas/crearOferta',
-        data: offers,
+        data: formData,
         headers: {
-            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
-function updateOffer (offer) {
+function updateOffer (offerDTO,file) {
+    let formData = new FormData()
+    formData.append('ofertaDTO', JSON.stringify(offerDTO))
+    formData.append('file', file)
     return AXIOS({
         method: 'put',
         url: '/api/ofertas/editarOferta',
-        data: offer,
+        data: formData,
         headers: {
-            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
@@ -67,28 +70,12 @@ function emptyOffer () {
     })
 }
 
-function uploadOffer (file) {
-  let formData = new FormData();
-  formData = new FormData();
-  formData.append("file", file);
 
-  return AXIOS({
-      method: 'post',
-      url: '/api/ofertas/altaOferta',
-      data: formData,
-      //params: {file: formData},
-      headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: sessionStorage.getItem('token')
-      }
-  })
-}
-
-function downloadOffer (urlFichero) {
+function downloadOffer (idOferta) {
   return AXIOS({
       method: 'get',
       url: '/api/ofertas/descargarOferta',
-      params: {urlFichero: urlFichero},
+      params: {idOferta: idOferta},
       responseType: 'blob',
       headers: {
         'Content-Type': 'application/json',

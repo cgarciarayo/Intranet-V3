@@ -49,7 +49,7 @@ public enum ErroresEnum {
     INVALID_ID_MANAGER("1110", "Codigo del manager no valido"),
     OUT_OF_TIME_VALIDATION("1111", "Está fuera del periodo de validación"),
     PROJECT_FINISHED_IMPUTATION("1112", "No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía."),
-
+    FILE_READ_ERROR("1113","Error de lectura del fichero"),
     //Modulo Vacaciones (1200 - 1299)
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
     VACATION_DAYS_DATES_MISMATCH("1203", "The difference between requested vacation dates and used vacation days does not match"),
@@ -148,6 +148,7 @@ public enum ErroresEnum {
 
     RESPECT_FLOW_STATE_DIAGRAM("1373", "Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración."),
 
+    OFFER_NOT_FOUND("1374", "Oferta no encontrada en base de datos"),
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),

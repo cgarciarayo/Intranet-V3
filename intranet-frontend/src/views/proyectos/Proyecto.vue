@@ -957,7 +957,8 @@
                               <v-autocomplete
                                   outlined
                                   class="text-field-class"
-                                  v-model="idEstadoOferta"
+                                  v-model="estadoOferta"
+                                  return-object
                                   :items="offersStatus"
                                   :item-text="(item) => item.nombre.toString()"
                                   :label="$t('lState')"
@@ -1013,7 +1014,7 @@
                               color="primary"
                               @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
-                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
+                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
                                                   !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
                                                    this.numeroRevision > 100 || this.numeroVersion > 100"
                           >
@@ -1173,6 +1174,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import * as path from "path";
 
 const PROPUESTA = 3;
 const PEDIDO = 6;
@@ -1433,7 +1435,7 @@ export default {
       setChanges: false,
       numeroVersion: null,
       numeroRevision: null,
-      idEstadoOferta: null,
+      estadoOferta: null,
       urlOffer: null,               // Nombre completo de la oferta subida cuando se adjunta
       uriOrder: null,
       offerFile: null,
@@ -2197,7 +2199,7 @@ export default {
       this.offerSelected = Object.assign({}, [])
       this.numeroVersion = null
       this.numeroRevision = null
-      this.idEstadoOferta = null
+      this.estadoOferta = null
       this.autorOferta = null
     },
     createOffer() {
@@ -2210,47 +2212,27 @@ export default {
         this.offerSelected.autor = this.autorOferta
         this.offerSelected.numeroOferta = 1
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
-        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
-            .then((response) => {
-              this.offerSelected.estadoOferta = response.data
-              empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
-                  .then((response) => {
-                    this.offerSelected.empleadoResponsableComercial = response.data
-                    this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
-
-                    // Se crea la oferta
-                    ofertasService.createOffers(this.offerSelected).then(() => {
-                      //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                      // Se llama al endpoint y guarda el archivo con el nombre de la oferta
-                      ofertasService.uploadOffer(this.offerFile).then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                        this.getProjectInfo()
-                      }).catch((error) => {
-                        this.gestionAvisos('error', this.$t('tErrorAlert'),
-                            this.$t('e' + error.response.headers["errorKey"]), false, false)
-                      })
-
-                    }).catch((error) => {
-                      this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["errorKey"]), false, false)
-                    })
-
-
-                    this.setChanges = false
-                    this.closeOffer()
-
-
-                  })
-                  .catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+	      
+	      let offerDTO = {
+		      'numeroOferta': this.offerSelected.numeroOferta,
+		      'numeroVersion':  this.offerSelected.numeroVersion,
+		      'numeroRevision': this.offerSelected.numeroRevision,
+		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
+		      'idProyecto': this.offerSelected.idProyecto,
+		      'autor': this.offerSelected.autor
+	      }
+	      ofertasService.createOffers(offerDTO,this.offerFile).then(() => {
+		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+		      this.getProjectInfo()
+		      
+	      }).catch((error) => {
+		      this.gestionAvisos('error', this.$t('tErrorAlert'),
+				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+	      })
+	      
+	      this.setChanges = false
+	      this.closeOffer()
       }
     },
     editOffer(item) {
@@ -2258,18 +2240,20 @@ export default {
       this.autorOferta = this.offerSelected.autor
       this.numeroVersion = this.offerSelected.numeroVersion
       this.numeroRevision = this.offerSelected.numeroRevision
-      this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
+      this.estadoOferta = this.offerSelected.estadoOferta
       this.urlOffer = this.offerSelected.url
-      // Nombre del fichero adjunto a la oferta
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[6] : null       // En la maquina dev/pre
-      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
-      this.currentOfferFile = new File([""], nameFile.toString(), {
+	    
+	    let filename = path.normalize(this.urlOffer)
+	    filename = filename.replaceAll('\\','/')
+	    filename = path.basename(filename)
+	    
+      this.currentOfferFile = new File([""], filename, {
         type: 'application/*',
       });
       this.offerDialog = true
     },
-    getOfferFromLocal(url) {
-      ofertasService.downloadOffer(url.toString())
+    getOfferFromLocal(idOferta) {
+      ofertasService.downloadOffer(idOferta)
           .then(async (response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
             let name = response.headers.downloadfilename
@@ -2296,47 +2280,27 @@ export default {
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
-        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
-            .then((response) => {
-              this.offerSelected.estadoOferta = response.data
-              empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
-                  .then((response) => {
-                    this.offerSelected.empleadoResponsableComercial = response.data
-                    this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
-                    this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
-                    // Se actualiza la oferta
-                    ofertasService.updateOffer(this.offerSelected).then(() => {
-                      this.offerDialog = false;
-                      this.getProjectInfo()
-                      this.closeOffer()
-                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                      // Primero se actualiza la oferta y luego el fichero
-                      // Subida del fichero adjunto a la oferta
-
-                      //Hacemos que si el documento de la oferta cambia se actualice
-                      if (this.offerFile != null) {
-                        ofertasService.uploadOffer(this.offerFile).then(() => {
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                        }).catch((error) => {
-                          this.gestionAvisos('error', this.$t('tErrorAlert'),
-                              this.$t('e' + error.response.headers["errorKey"]), false, false)
-                        })
-                      }
-
-                    }).catch((error) => {
-                      this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["errorKey"]), false, false)
-                    })
-                  })
-                  .catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+	      
+	      let offerDTO = {
+		      'idOferta': this.offerSelected.idOferta,
+		      'numeroOferta': this.offerSelected.numeroOferta,
+		      'numeroVersion':  this.offerSelected.numeroVersion,
+		      'numeroRevision': this.offerSelected.numeroRevision,
+		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
+		      'idProyecto': this.offerSelected.idProyecto,
+		      'autor': this.offerSelected.autor
+	      }
+	      ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+		      this.offerDialog = false;
+		      this.getProjectInfo()
+		      this.closeOffer()
+		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+		      
+	      }).catch((error) => {
+		      this.gestionAvisos('error', this.$t('tErrorAlert'),
+				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+	      })
       }
     },
     confirmDeleteOffer(item) {

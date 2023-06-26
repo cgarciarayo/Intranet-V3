@@ -38,8 +38,8 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
     @Transactional
     @Modifying
-    @Query("update PrOfertas oferta set oferta.fechaBaja=:fechaBaja where oferta.idOferta=:idOferta")
-    void actualizarFechaBajaOfertaPorIdOferta(@Param("idOferta") Integer idOferta, @Param("fechaBaja") Date fechaBaja);
+    @Query("update PrOfertas oferta set oferta.fechaBaja=CURRENT_TIMESTAMP where oferta.idOferta=:idOferta")
+    void darDeBajaOfertaPorId(@Param("idOferta") Integer idOferta);
 
     @Transactional
     @Modifying

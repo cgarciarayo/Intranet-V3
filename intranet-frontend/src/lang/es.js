@@ -1233,6 +1233,7 @@ const messages = {
     e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
     e1111: 'El periodo de validación ha finalizado.',
     e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
+    e1113: 'Error al obtener el fichero',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
@@ -1287,6 +1288,7 @@ const messages = {
     e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
+    e1374: 'Oferta no encontrada',
     e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
 
