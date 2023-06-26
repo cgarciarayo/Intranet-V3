@@ -10,6 +10,8 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
+import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -131,4 +133,17 @@ public class ValoresServiceImpl implements ValoresService {
         return valoresRepository.findByClaveAndTipo(clave, tipo)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
     }
+
+/**
+ * Metodo que se añade 3 dias de margen para los cambios automaticos de Estados de Proyecto
+ */
+
+    public Date sumar3Dias(Date fecha){
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(fecha); // Configuramos la fecha que se recibe
+        calendar.add(Calendar.DAY_OF_YEAR, 3);  // numero de días a añadir, o restar en caso de días<0
+        return new Date(calendar.getTimeInMillis()); // Devuelve el objeto Date con los nuevos días añadidos
+
+    }
+
 }
