@@ -585,7 +585,7 @@ export default {
       element.style.color = '#ffffff';
 
       if (intensiveWorkingDay) {
-        element.style.backgroundColor = '#123142'
+         element.parentElement.style.backgroundColor = '#123142'     
       }
 
 
@@ -608,7 +608,7 @@ export default {
         }
         if (dataSourceItem.name === DIA_FESTIVO) {
           element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
-          element.style.color = 'rgb(245, 32, 124)'
+          element.style.color = '#F5207C';
           element.className = 'bold'
           element.parentElement.className = "day disabled"
         }
@@ -624,7 +624,8 @@ export default {
           element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+          //element.parentElement.style.backgroundColor = '#9E9E9E';
+          element.style.backgroundColor = '#9E9E9E';
         }
       }
 
