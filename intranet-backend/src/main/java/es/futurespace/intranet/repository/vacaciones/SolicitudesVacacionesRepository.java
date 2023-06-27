@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -146,5 +147,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     List<VcSolicitudesVacaciones> findSolicitudesWithSameProjects(
             @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
             @Param("idsProyectoRt") List<Integer> idsProyectoRt);
+
+    boolean existsByIdEstadoVacaciones(Integer estado);
 
 }
