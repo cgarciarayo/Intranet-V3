@@ -184,8 +184,6 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(MailConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
 
-
-
         //Agrupar correos PL
         Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
 
@@ -559,6 +557,20 @@ public class EmailService {
         String path = urlEntorno + RouterEnum.calendarios;
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
         enviarCorreo(to, null, null,trId, new TagCronVacacionesNextYearReminder(path));
+    }
+
+    /**
+     * Cron que envía un correo electrónico a RRHH si existen vacaciones pendientes de justificar
+     * por parte de RRHH
+     * @param trId identificador de la operación
+     * @throws MessagingException si el envío de correos falla
+     */
+    public void cronVacacionesValidationRRHHReminder(String trId) throws MessagingException{
+        List<String> to = Collections.singletonList(env.getProperty(MailConstants.ENV_MAIL_RRHH));
+        String urlEntorno = env.getProperty(url);
+        String path = urlEntorno + RouterEnum.validacionVacacionesRRHH;
+        enviarCorreo(to,null,null,trId,new TagCronVacacionesReminderRRHH(path));
+        log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
     }
 
     /**
