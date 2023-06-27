@@ -2254,7 +2254,7 @@ export default {
     },
     getOfferFromLocal(idOferta) {
       ofertasService.downloadOffer(idOferta)
-          .then(async (response) => {
+          .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
             let name = response.headers.downloadfilename
             // Se procesa la respuesta
@@ -2385,19 +2385,14 @@ export default {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
         this.currentOrderFile = []
-
-        pedidosService.createOrder(this.orderSelected).then(() => {
+				let pedidoDTO ={
+					'idProyecto': this.orderSelected.idProyecto,
+				}
+        pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
-
-          pedidosService.uploadOrder(this.orderFile).then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            this.getProjectInfo()
-
-          }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-
+	        
+	        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+	        this.getProjectInfo()
 
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2407,24 +2402,26 @@ export default {
         this.setChanges = false
         this.closeOrder()
         this.ordersDialog = false
-
-
+	      
       }
     },
     editOrder(item) {
+			console.log(item)
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
       // Nombre adjunto al pedido
-      let nameOrderFile = this.uriOrder ? this.uriOrder.split("/")[6] : null     // En las maquinas de dev/pre
-      //let nameOrderFile = this.uriOrder ? this.uriOrder.split("\\")[6] : null  // En la maquina local
-      this.currentOrderFile = new File([""], nameOrderFile.toString(), {
+	    let filename = path.normalize(this.uriOrder)
+	    filename = filename.replaceAll('\\','/')
+	    filename = path.basename(filename)
+
+      this.currentOrderFile = new File([""], filename, {
         type: 'application/*',
       });
       this.ordersDialog = true
     },
-    getOrderFromLocal(uri) {
-      pedidosService.downloadOrder(uri.toString())
-          .then(async (response) => {
+    getOrderFromLocal(idPedido) {
+      pedidosService.downloadOrder(idPedido)
+          .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
             let name = response.headers.downloadfilename
             // Se procesa la respuesta
@@ -2446,17 +2443,15 @@ export default {
     saveOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
-        pedidosService.updateOrder(this.orderSelected).then(() => {
+	      let pedidoDTO ={
+					'idPedido': this.orderSelected.id,
+		      'idProyecto': this.orderSelected.idProyecto
+	      }
+        pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          pedidosService.uploadOrder(this.orderFile).then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)

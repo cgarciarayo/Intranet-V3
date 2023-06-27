@@ -123,9 +123,7 @@ public class OfertasServiceImpl implements OfertasService {
         this.applyAllValidations(nuevaOferta, userLoggedIn);
 
         try {
-
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            nuevaOferta.setFechaAlta(new Date(System.currentTimeMillis()));
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
 
             this.guardadoFicheroOfertas(path,file, userLoggedIn);
@@ -253,14 +251,14 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     /**
-     * Devuelve el path adaptado al entorno de ejecución donde de encuentre la oferta.
+     * Devuelve el path adaptado al entorno de ejecución donde se encuentre la oferta.
      *
      * @param oferta objeto que contiene los datos para generar el path
+     * @param filename nombre del fichero
      * @return Path donde está la oferta o donde se debe guardar
      */
 
     private Path parseUrl(PrOfertas oferta, String filename) {
-        //String createUrl = oferta.getUrl(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
         PrProyectos proyecto = proyectoRepository.getProyectoById(oferta.getIdProyecto());
 
         // Se obtiene el nombre del documento

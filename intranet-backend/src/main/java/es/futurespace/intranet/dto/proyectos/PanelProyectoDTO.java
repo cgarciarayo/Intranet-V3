@@ -47,10 +47,10 @@ public class PanelProyectoDTO {
     private List<Integer> pedidosAEliminar;
 
     @JsonProperty("pedidosEditados")
-    private List<PedidoDTO> pedidosEditados;
+    private List<PedidoPanelProyectoDTO> pedidosEditados;
 
     @JsonProperty("pedidosNuevos")
-    private List<PedidoDTO> pedidosNuevos;
+    private List<PedidoPanelProyectoDTO> pedidosNuevos;
 
     @JsonProperty("estadosRentabilidad")
     private RtEstadosRentabilidad estadosRentabilidad;

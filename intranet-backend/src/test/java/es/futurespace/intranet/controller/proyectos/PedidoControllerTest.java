@@ -84,13 +84,14 @@ public class PedidoControllerTest {
     public void createPedidoTest(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<PrPedidos> result = null;
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
 
         try{
             PrPedidos pedidos = new PrPedidos();
             pedidos.setId(0);
-            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.anyString()))
+            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.any(),Mockito.anyString()))
                     .thenReturn(pedidos);
-            result=pedidoController.createPedido(new PrPedidos());
+            result=pedidoController.createPedido("", multipartFile);
         } catch (Exception e) {
             Assert.fail();
         }
@@ -111,40 +112,16 @@ public class PedidoControllerTest {
     }
 
     @Test
-    public void altaPedidoTest(){
-
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<String> response=null;
-        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
-        String result = "test.pdf";
-        try{
-            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado( Mockito.any(MultipartFile.class)
-            )).thenReturn(result);
-           response=pedidoController.altaPedido(multipartFile);
-        } catch (IOException e){
-            Assert.fail();
-        } catch (IntranetException e){
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assert.assertFalse(response.getBody().isEmpty());
-
-    }
-
-    @Test
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
         Resource resource = Mockito.mock(Resource.class);
         ResponseEntity<InputStreamSource> result=null;
-        String pdfDoc="test.docx";
         try{
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).
+            Mockito.when(pedidosProyectoService.descargaFicheroPedido(Mockito.anyInt(),Mockito.anyString())).
                     thenReturn(resource);
-            result =pedidoController.descargaPedido(pdfDoc);
+            result =pedidoController.descargaPedido(1);
 
-        } catch (IOException e){
-            Assert.fail();
-        }catch (IntranetException e){
+        } catch (IntranetException e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
@@ -168,12 +145,14 @@ public class PedidoControllerTest {
     @Test
     public void updatePedidoTest(){
         MockSecurityTest.mockSecurity();
-        ResponseEntity<PrPedidos> result = null;
+        ResponseEntity<Integer> result = null;
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
+
 
         try{
             PrPedidos prPedidos = new PrPedidos();
-            Mockito.when(pedidosProyectoService.updatePedido(Mockito.any(),Mockito.any())).thenReturn(prPedidos);
-            result=pedidoController.updatePedido(new PrPedidos());
+            Mockito.doNothing().when(pedidosProyectoService).updatePedido(Mockito.any(),Mockito.any(),Mockito.anyString());
+            result=pedidoController.updatePedido("", multipartFile);
         } catch (Exception e){
             Assert.fail();
         }

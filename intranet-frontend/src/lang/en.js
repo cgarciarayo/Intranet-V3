@@ -1157,7 +1157,8 @@ const messages = {
   e1371: 'Father project can not be the same as child project.',
   e1372: 'User not authored to do this action',
   e1373: 'Action not allowed in project live cicle. Contact with administration.',
-  e1374: 'Oferta not found',
+  e1374: 'Offer not found',
+  e1375: 'Order not found',
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',

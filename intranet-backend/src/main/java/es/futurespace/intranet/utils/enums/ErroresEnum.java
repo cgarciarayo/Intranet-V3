@@ -147,8 +147,9 @@ public enum ErroresEnum {
     USER_HAVE_NOT_PERMISSION("1372", "No tienes permiso para realizar esta acción. Solicita esta acción a Administración."),
 
     RESPECT_FLOW_STATE_DIAGRAM("1373", "Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración."),
-
     OFFER_NOT_FOUND("1374", "Oferta no encontrada en base de datos"),
+    ORDER_NOT_FOUND("1375", "Pedido no encontrado en base de datos"),
+
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),

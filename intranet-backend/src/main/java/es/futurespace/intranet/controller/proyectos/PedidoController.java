@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
@@ -22,8 +24,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.ServletContext;
 import javax.validation.constraints.NotNull;
-import java.io.IOException;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
+import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_READ_ERROR;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_SIZE_PROBLEM;
 
 /**
  * Controller para gestionar los Pedidos de un Proyecto
@@ -131,102 +137,69 @@ public class PedidoController {
      */
     @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> createPedido(@RequestBody PrPedidos pedido) throws IntranetException {
+    public ResponseEntity<PrPedidos> createPedido(@RequestParam("pedidoDTO") String pedidoDTO,
+                                                  @RequestParam("file") MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            ObjectMapper mapper = new ObjectMapper();
+            PedidoDTO pedido = mapper.readValue(pedidoDTO, PedidoDTO.class);
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
-            return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
+            return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, file, userLoggedIn), HttpStatus.OK);
+        }catch (IntranetException e){
             throw e;
-        }
-    }
-
-    /**
-     * POST /altaPedido: Guarda un pedido cuando se da de alta un pedido desde el bloque
-     * de Documentacion/Alta pedido de la aplicación.
-     *
-     * @return
-     */
-    @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_GUARDAR_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-            if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
-                // Se obtiene la extensión del archivo adjunto al pedido
-                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
-                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
-                    return ResponseEntity.status(500).body(null);
-            }
-
-            log.info(LogConstants.LOG_CREATE_NEWPEDIDO, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
-            String nombreFichero = pedidosProyectoService.subidaNombreFicheroGuardado(multipartFile);
-            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE,
-                    nombreFichero), HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
 
+
     /**
-     * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     * GET - Se obtiene un fichero a partir del id del pedido
      *
-     * @param urlFichero
-     * @return
-     * @throws IOException
+     * @param idPedido id del pedido a descargar
+     * @return el fichero
+     * @throws IntranetException si ocurre algún error
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_EXPORTAR_PATH)
-    public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IntranetException {
+    public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam Integer idPedido) throws IntranetException {
 
-        Resource resource;
-        try {
-            resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
-        } catch (IOException e) {
-            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR);
-        }
-
-        if (resource == null) {
-            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
-        }
+        Resource resource = pedidosProyectoService.descargaFicheroPedido(idPedido, SecurityUtils.getCurrentUserLogin());
 
         // Se obtiene el tipo de archivo que se va a descargar
-        String mineType;
-        if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
-            mineType = Constants.MINE_TYPE_OFFICE_SHEET;
-        } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
-            mineType = Constants.MINE_TYPEMSWORD;
-        } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
-            mineType = this.servletContext.getMimeType(urlFichero);
+        String filename = resource.getFilename();
+        if (filename==null){
+            throw new IntranetException(FILE_READ_ERROR);
+        }
+        MediaType mediaType;
+        if (filename.endsWith(".xlsx")) {
+            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+            mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_SHEET_OFERTAS);
+        } else if (filename.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
+            mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
+        } else if (filename.endsWith(".pdf")) {                       // Para los ficheros con .pdf
+            mediaType = MediaType.APPLICATION_PDF;
         } else {
             // Formato de archivo incorrecto incorrecto
-            throw new IntranetException(InputStreamSource.class, urlFichero);
+            throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
-        try {
-            MediaType mediaType = MediaType.parseMediaType(mineType);
 
-            // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
-            HttpHeaders headers = new HttpHeaders();
-            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
-            headers.add(Constants.DOWNLOAD_FILE_NAME, resource.getFilename());
-
+        // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
+        headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
+        try{
             return ResponseEntity.ok()
                     .headers(headers)
                     .contentType(mediaType)
                     .contentLength(resource.contentLength())
                     .body(resource);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(e);
+        }catch (Exception e){
+            throw new IntranetException(FILE_SIZE_PROBLEM);
         }
     }
 
@@ -256,15 +229,21 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) throws IntranetException {
+    public ResponseEntity<Integer> updatePedido(@RequestParam("pedidoDTO") String pedidoDTO,
+                                                  @RequestParam("file") MultipartFile file) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getId());
-            PrPedidos pedidoUpdate = pedidosProyectoService.updatePedido(pedido, userLoggedIn);
-            return new ResponseEntity<>(pedidoUpdate, httpStatus);
+            ObjectMapper mapper = new ObjectMapper();
+            PedidoDTO pedido = mapper.readValue(pedidoDTO, PedidoDTO.class);
+            log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getIdPedido());
+            pedidosProyectoService.updatePedido(pedido, file, userLoggedIn);
+            return new ResponseEntity<>(1, httpStatus);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
-            throw new IntranetException(PrPedidos.class, pedido);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

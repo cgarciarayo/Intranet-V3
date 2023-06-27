@@ -1075,7 +1075,7 @@
             :tooltipText="item.uri"
             textMaxLength="25"
           ></tooltip-tabla>
-          <a v-if="flagPedidos" @click="downloadOrder(item.uri)" style="cursor: pointer">
+          <a v-if="flagPedidos" @click="downloadOrder(item.id)" style="cursor: pointer">
            {{ getLastURLItem(item.uri) }}
           </a>
           <template v-else>
@@ -1087,7 +1087,7 @@
               >
               </tooltip-tabla>
             </a>
-            <a v-else @click="downloadOrder(item.uri)">
+            <a v-else @click="downloadOrder(item.id)">
               <tooltip-tabla
                 :tooltipText="item.uri.split(/\\|\//)[6]"
                 textMaxLength="25"
@@ -2045,11 +2045,11 @@ export default {
     confirmarEnvioEmail(item) {
       this.callEmail(item);
     },
-    downloadOffer(nameFileFromUrl) {
-      this.$emit("downloadOfferEvent", nameFileFromUrl);
+    downloadOffer(id) {
+      this.$emit("downloadOfferEvent", id);
     },
-    downloadOrder(nameFileFromUrl) {
-      this.$emit("downloadOrderEvent", nameFileFromUrl);
+    downloadOrder(id) {
+      this.$emit("downloadOrderEvent", id);
     },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable

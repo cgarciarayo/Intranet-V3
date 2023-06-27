@@ -150,8 +150,10 @@ public class OfertasController {
             OfertaDTO ofertaDTO = mapper.readValue(oferta, OfertaDTO.class);
             log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
             return new ResponseEntity<>(ofertasService.altaOferta(ofertaDTO, file, userLoggedIn), HttpStatus.OK);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }

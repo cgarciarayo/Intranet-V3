@@ -32,13 +32,13 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
 
     @Transactional
     @Modifying
-    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja WHERE pedido.id=:idPedido")
-    void deleteOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja);
+    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja, pedido.idCiaUsuarioBaja=:idCiaUsuarioBaja WHERE pedido.id=:idPedido")
+    void deleteOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
     @Transactional
     @Modifying
-    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja = :fechaBaja WHERE pedido.id = :idPedido")
-    void activeOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja);
+    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja = :fechaBaja, pedido.idCiaUsuarioBaja=:idCiaUsuarioBaja WHERE pedido.id = :idPedido")
+    void activeOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
 
 }
