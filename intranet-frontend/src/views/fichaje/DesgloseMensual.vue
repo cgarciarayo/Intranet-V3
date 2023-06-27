@@ -156,7 +156,7 @@ export default {
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
     searchHorasTotales(){
-      
+
       /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
@@ -169,6 +169,7 @@ export default {
 
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', false)
             .then((response) => {
+
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
               if (this.empleadosFichajesMap.length === 0) 
@@ -210,15 +211,14 @@ export default {
      */
     exportHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       if(this.$refs.form.validate()) {
 
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
 
-        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', false)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
@@ -229,6 +229,7 @@ export default {
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
+
               this.dialogLoadSpinner = false
               this.gestionAvisos( 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
