@@ -107,6 +107,11 @@ class VacacionesCron {
                     e.getClass().getSimpleName(), e.getMessage());
         }
     }
+
+    /**
+     * Envía un correo recordatorio de validación de vacaciones a RRHH en caso de que existan solicitudes en estado
+     * PENDIENTE_RRHH o DISFRUTADA_PENDIENTE_RRHH
+     */
     @Scheduled(cron="${mail.vacaciones.pendientes}")
     private void sendReminderRRHHVacationsToValidate(){
         try {
