@@ -726,6 +726,12 @@ public class EmailService {
         System.out.println(cc);
         //enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
     }
+    public void justificantePendiente(String trId, EmEmpleados destinatario,String fechaSolicitud,
+                                     String periodo,String tipoPermiso) throws MessagingException{
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        enviarCorreo(to,null,null,trId,new TagCronJustificantePendiente(tipoPermiso,periodo,fechaSolicitud));
+
+    }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.permisos;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -55,4 +56,6 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
 
     @Query(value="SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND YEAR(s.fechaSolicitud) = :year AND s.idEstado=6")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndYear(@Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("year") Integer year);
+
+
 }

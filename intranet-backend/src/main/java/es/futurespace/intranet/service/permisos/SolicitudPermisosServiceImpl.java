@@ -48,8 +48,11 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final Integer ESTADO_JUSTIFICANTE_PENDIENTE = 5;
     private static final Integer ESTADO_APROBADA = 6;
     private static final Integer ESTADO_CANCELADA=7;
-    private String urlOfertaNew;
 
+
+    private static final String ROOTDIRECTORY ="C:\\Users\\fgarcia\\Escritorio\\a";
+
+    private static final String urlOfertaNew="prueba";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     private final PermisosRepository permisosRepository;
     private final EmailService emailService;
@@ -381,18 +384,34 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
     }
 
+   public List<PmSolicitudPermiso> jusitificantePendiente() throws IntranetException{
+        try {
+             return solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(ESTADO_JUSTIFICANTE_PENDIENTE);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+
     public String subidaJustificante(MultipartFile multipartFile) throws IOException {
-       File path=new File("https://drive.google.com/drive/folders/1B2t9fp-Fbmkz7pLPA791D16z8FXkkMqx?usp=sharing");
+
+        File path = new File(ROOTDIRECTORY);
 
         if (!path.exists()) {
+            log.info(LogConstants.LOG_DIRECTORIO);
+            String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
+            File path2 = new File(nuevo);
 
+            log.info("PATH: " + path);
+            log.info("PATH2: " + path2);
 
-            path.mkdirs();
+            path2.mkdirs();
         }
 
         path.createNewFile();
+
         // Se escribe en ese directorio el contenido del fichero enviado.
-        try(FileOutputStream output = new FileOutputStream(path)){
+        try (FileOutputStream output = new FileOutputStream(path)) {
             output.write(multipartFile.getBytes());
         }
         return multipartFile.getOriginalFilename();

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,4 +40,6 @@ public interface SolicitudPermisosService {
     List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException;
     List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idEmpleado, Integer year) throws IntranetException;
     String subidaJustificante(MultipartFile multipartFile) throws IOException;
+
+    List<PmSolicitudPermiso> jusitificantePendiente()throws  IntranetException;
 }
