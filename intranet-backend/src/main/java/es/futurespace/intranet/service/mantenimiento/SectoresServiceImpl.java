@@ -79,6 +79,10 @@ public class SectoresServiceImpl implements SectoresService {
         try {
 
             String nombre = ctSectores.getNombre();
+            //Se comprueba que no exista uno con el mismo nombre
+            if(sectoresRepository.existsByNombre(ctSectores.getNombre())){
+                throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
+            }
 
             //añadimos el usuario creación al objeto
             ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());

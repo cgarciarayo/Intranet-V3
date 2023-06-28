@@ -40,4 +40,6 @@ public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
     void dischargeSector(@Param("idSector") Integer idSector,
                          @Param("fechaBaja") Date fechaBaja,
                          @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+
+    boolean existsByNombre(String nombre);
 }
