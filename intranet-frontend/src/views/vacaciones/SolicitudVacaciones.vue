@@ -741,6 +741,7 @@ export default {
       vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear(), idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
+            console.log(this.calendarItemsList)
             this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
             this.fechaCaducidad.setHours(0)
 
