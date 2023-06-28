@@ -206,6 +206,8 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--Compañia-->
                     <v-col cols="12" md="3"
                     >
@@ -275,6 +277,8 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--id padre-->
                     <v-col cols="12" md="3">
                       <v-text-field
@@ -408,8 +412,12 @@
                         ></v-date-picker>
                       </v-menu>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--fecha kick off -->
                     <v-col cols="12" md="3">
+                      <v-row>
+                      <v-col cols="12" md="10" >
                       <v-menu
                           class="px-4 ma-4"
                           ref="fechaArranqueProyecto"
@@ -445,6 +453,26 @@
                         ></v-date-picker>
                       </v-menu>
                     </v-col>
+                    <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
+                          <v-btn
+                            icon
+                            x-small
+                            @click="confirmarValidate(item)"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                            <v-icon>mdi-help</v-icon>
+                          </v-btn>
+                        </template>
+                         <span>{{ $t("lKickOffDateInfo") }}</span>
+                      </v-tooltip>
+
+                        </v-col>
+                        </v-row>
+                      </v-col>
+
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
