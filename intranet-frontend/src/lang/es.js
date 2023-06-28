@@ -1222,6 +1222,8 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
     e1014: 'No puede contener carateres especiales',
+    e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
+    e1019: 'Error al guardar el fichero',
 
     // ====== Módulo IAs (1100 - 1199) ======
     e1101: 'Error al seleccionar proyecto',
@@ -1290,6 +1292,7 @@ const messages = {
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
     e1374: 'Oferta no encontrada',
     e1375: 'Pedido no encontrado',
+    e1376: 'Error a ldar de baja la oferta',
     e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
 

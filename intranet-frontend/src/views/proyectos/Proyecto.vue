@@ -912,7 +912,7 @@
                     ref="offerDialog"
                     persistent
                     max-width="1000px"
-                    @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
+                    @click:outside="closeOffer()"
                 >
                   <v-form ref="formOffer">
                     <v-card tile color="background3" class="pa-3">
@@ -1022,7 +1022,7 @@
                           </v-btn>
                           <v-btn
                               :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
+                              @click="closeOffer()"
                           >
                             {{ $t("bCancel") }}
                           </v-btn>
@@ -2196,6 +2196,10 @@ export default {
       })
     },
     closeOffer() {
+	    this.offerDialog=false
+	    this.selectedEmpleado = null
+			this.autorOferta = null
+			this.$refs.formOffer.reset()
       this.offerSelected = Object.assign({}, [])
       this.numeroVersion = null
       this.numeroRevision = null
@@ -2204,8 +2208,6 @@ export default {
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
-        this.currentOfferFile = []
-        this.offerDialog = false
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.url = this.urlOffer
@@ -2224,6 +2226,7 @@ export default {
 	      }
 	      ofertasService.createOffers(offerDTO,this.offerFile).then(() => {
 		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+		      this.closeOffer()
 		      this.getProjectInfo()
 		      
 	      }).catch((error) => {
@@ -2406,7 +2409,6 @@ export default {
       }
     },
     editOrder(item) {
-			console.log(item)
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
       // Nombre adjunto al pedido

@@ -34,6 +34,8 @@ public enum ErroresEnum {
     RESERVED_NAMES("1015", "Cannot have a reserved name"),
     INVALID_FILE_EXTENSION("1016", "Invalid file extension"),
     ID_CIA_EMPLOYEE_NULL("1017", "Id Cia employee null"),
+    FILE_JUST_EXISTS("1018","Ya existe un fichero con este nombre"),
+    FILE_WRITE_ERROR("1019", "Error al guardar el fichero"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
@@ -122,7 +124,7 @@ public enum ErroresEnum {
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
-    PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
+    PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible dar de baja el pedido asociado"),
     PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
     PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", Constants.PROJECT_DELETE_PEDIDO_HEADER +
@@ -149,6 +151,7 @@ public enum ErroresEnum {
     RESPECT_FLOW_STATE_DIAGRAM("1373", "Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración."),
     OFFER_NOT_FOUND("1374", "Oferta no encontrada en base de datos"),
     ORDER_NOT_FOUND("1375", "Pedido no encontrado en base de datos"),
+    OFFER_DISABLE_GENERAL_ERROR("1376", "Error durante el guardado, No ha sido posible dar de baja la oferta asociada"),
 
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),

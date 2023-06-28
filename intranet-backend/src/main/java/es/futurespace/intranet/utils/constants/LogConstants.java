@@ -536,9 +536,10 @@ public class LogConstants {
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
-    public static final String LOG_PEDIDO9 = "[{}] - activarPedido";
-
-
+    public static final String LOG_PEDIDO9 = "[{}] - activarPedido {}";
+    public static final String LOG_NUEVO_FICHERO = "[{}] - Nuevo fichero vacío generado: {}";
+    public static final String LOG_FICHERO_EDITADO = "[{}] - Se ha editado el contenido del fichero: {}";
+    public static final String LOG_FICHERO_ELIMINADO = "[{}] - Se ha eliminado el fichero: {}";
     //////////////////////Rentabilidad service//////////////////////
     public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
     public static final String LOG_INFO_INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";

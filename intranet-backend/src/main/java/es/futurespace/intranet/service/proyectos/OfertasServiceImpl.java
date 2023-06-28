@@ -10,6 +10,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,12 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -42,8 +40,6 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 public class OfertasServiceImpl implements OfertasService {
 
     private static final String OFERTAS = Constants.OFERTAS;
-
-    private Path ficheroEncontrado;
 
     @Value("${project.files.folder}")
     private String rootDirectory;
@@ -114,6 +110,8 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
         Path path = parseUrl(nuevaOferta, file.getOriginalFilename());
+        Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+        ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
         nuevaOferta.setUrl(path.toString());
 
 
@@ -126,7 +124,7 @@ public class OfertasServiceImpl implements OfertasService {
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
 
-            this.guardadoFicheroOfertas(path,file, userLoggedIn);
+            ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
 
             return ofertas;
 
@@ -147,7 +145,13 @@ public class OfertasServiceImpl implements OfertasService {
     public void editarOferta(OfertaDTO oferta, MultipartFile file, String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_EDITAR_OFERTA, oferta.getIdOferta(), userLoggedIn);
 
-        PrOfertas oferta2Update = ofertasRepository.getOne(oferta.getIdOferta());
+        Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(oferta.getIdOferta());
+
+        if(!ofertasOptional.isPresent()){
+            throw new IntranetException(OFFER_NOT_FOUND);
+        }
+
+        PrOfertas oferta2Update = ofertasOptional.get();
 
         oferta2Update.setIdResponsableComercial(oferta.getIdResponsableComercial());
         oferta2Update.setIdEstadoOferta(oferta.getIdEstadoOferta());
@@ -158,8 +162,14 @@ public class OfertasServiceImpl implements OfertasService {
         oferta2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
         Path path = null;
+        Path oldPath = Paths.get(oferta2Update.getUrl());
+        Path pathAbsoluto = null;
         if(file != null){
             path = parseUrl(oferta2Update, file.getOriginalFilename());
+            pathAbsoluto = Paths.get(rootDirectory,path.toString());
+            if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+            }
             oferta2Update.setUrl(path.toString());
         }
 
@@ -169,10 +179,14 @@ public class OfertasServiceImpl implements OfertasService {
             ofertasRepository.editarOferta(oferta2Update.getIdOferta(),
                     oferta2Update.getNumeroVersion(), oferta2Update.getNumeroRevision(),
                     oferta2Update.getUrl(), oferta2Update.getIdEstadoOferta(),
-                    oferta2Update.getIdResponsableComercial(), oferta2Update.getAutor());
+                    oferta2Update.getIdResponsableComercial(), oferta2Update.getAutor(), SecurityUtils.getCurrentUserUidCia());
 
             if (file != null){
-                this.guardadoFicheroOfertas(path,file, userLoggedIn);
+                ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
+                if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                    //Se eliminar el fichero antiguo en caso de que se haya generado un fichero nuevo
+                    ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+                }
             }
 
         } catch (Exception e) {
@@ -203,18 +217,7 @@ public class OfertasServiceImpl implements OfertasService {
                 log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
             } catch (Exception e) {
                 log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
-                throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
-            }
-
-            // Al dar de baja la oferta en BBDD, se elimina también el fichero guardado en la URL de la ruta determinada
-            try {
-                Path file2delete = Paths.get(rootDirectory, oferta.getUrl());
-                Files.deleteIfExists(file2delete);
-
-                log.info(LogConstants.LOG_BORRAR_OFERTA5, userLoggedIn, oferta.getUrl());
-
-            } catch (Exception e) {
-                log.error(LogConstants.LOG_BORRAR_OFERTA6, e.getMessage());
+                throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
             }
         }
 
@@ -268,42 +271,6 @@ public class OfertasServiceImpl implements OfertasService {
 
     }
 
-    /**
-     * Método que guarda en un directorio una oferta y que devuelve el nombre del fichero guardado
-     *
-     * @param newFilePath path en el que se guarda el fichero
-     * @param multipartFile fichero a guardar
-     * @return
-     * @throws IOException
-     */
-
-    private void guardadoFicheroOfertas(Path newFilePath,MultipartFile multipartFile, String userLoggedIn) throws IntranetException {
-        //El fichero se va a guardar en este directorio
-        try{
-            Path path = Paths.get(rootDirectory,newFilePath.toString());
-            Files.createDirectories(path.getParent());
-            Files.createFile(path);
-
-            escribirSobreFichero(path,multipartFile,userLoggedIn);
-
-        }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
-    /**
-     * Método para sobreescribir un fichero existente
-     * @param path ruta del fichero
-     * @param multipartFile fichero con el nuevo contenido que se va a aguardar
-     * @param userLoggedIn usuario que está haciendo la operación
-     */
-    private void escribirSobreFichero(Path path, MultipartFile multipartFile, String userLoggedIn){
-        try(FileOutputStream output = new FileOutputStream(path.toFile())){
-            output.write(multipartFile.getBytes());
-        }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
 
     /**
      * Se descarga la oferta partir de su id

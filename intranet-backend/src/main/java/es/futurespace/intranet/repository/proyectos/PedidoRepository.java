@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -19,7 +20,7 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta, p.fechaBaja) " +
-            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto")
+            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")
@@ -27,13 +28,13 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
 
     @Transactional
     @Modifying
-    @Query("UPDATE PrPedidos o SET o.uri=:uri WHERE o.id=:idPedido")
-    void editOrder(@Param("idPedido") Integer idPedido, @Param("uri") String uri);
+    @Query("UPDATE PrPedidos o SET o.uri=:uri, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.id=:idPedido")
+    void editOrder(@Param("idPedido") Integer idPedido, @Param("uri") String uri, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Transactional
     @Modifying
     @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja, pedido.idCiaUsuarioBaja=:idCiaUsuarioBaja WHERE pedido.id=:idPedido")
-    void deleteOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+    void bajaOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
     @Transactional
     @Modifying

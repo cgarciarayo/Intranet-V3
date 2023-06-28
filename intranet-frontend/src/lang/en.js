@@ -1091,6 +1091,8 @@ const messages = {
   e1006: 'Maximum length exceeded',
   e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
+  e1018: 'A file with this name already exists, please replace it before uploading it',
+  e1019: 'Error saving file',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error selecting project',
@@ -1159,6 +1161,7 @@ const messages = {
   e1373: 'Action not allowed in project live cicle. Contact with administration.',
   e1374: 'Offer not found',
   e1375: 'Order not found',
+  e1376: 'Error when unsubscribing the offer',
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',

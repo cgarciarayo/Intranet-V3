@@ -104,25 +104,8 @@ public class PedidoController {
 
         try {
             log.info(LogConstants.LOG_DELETE_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
-            pedidosProyectoService.deletePedido(idPedido, userLoggedIn);
+            pedidosProyectoService.bajaPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
-    }
-
-    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJALIST_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_DELETE_PEDIDOSLISTA, userLoggedIn, RequestMethod.PUT, idPedidosList);
-            pedidosProyectoService.deletePedidos(idPedidosList, userLoggedIn);
-            return new ResponseEntity<>(idPedidosList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -200,24 +183,6 @@ public class PedidoController {
                     .body(resource);
         }catch (Exception e){
             throw new IntranetException(FILE_SIZE_PROBLEM);
-        }
-    }
-
-    @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREARLIST_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrPedidos>> altaPedidos(@RequestBody List<PrPedidos> pedidosList) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.PUT);
-            return new ResponseEntity<>(pedidosProyectoService.createPedidos(pedidosList, userLoggedIn), httpStatus);
-        } catch (Exception e) {
-            throw new IntranetException(PrPedidos.class, pedidosList);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

@@ -117,7 +117,7 @@ public class OfertasControllerTest{
         try {
             Mockito.when(ofertasService.altaOferta(Mockito.any(), Mockito.any(),Mockito.any()))
                     .thenReturn(ofertas);
-            response = ofertasController.altaOfertas(oferta.toString(), multipartFile);
+            response = ofertasController.altaOfertas("{\"idOferta\":1}", multipartFile);
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -137,7 +137,7 @@ public class OfertasControllerTest{
 
         try {
             Mockito.doNothing().when(ofertasService).editarOferta(Mockito.any(), Mockito.any(), Mockito.any());
-            response = ofertasController.updateOferta(oferta.toString(), multipartFile);
+            response = ofertasController.updateOferta("{\"idOferta\":1}", multipartFile);
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -170,6 +170,7 @@ public class OfertasControllerTest{
         String pdfDoc = "test.docx";
 
         try {
+            Mockito.when(resource.getFilename()).thenReturn("fichero.pdf");
             Mockito.when(ofertasService.descargaFicheroDeOferta(Mockito.anyInt(), Mockito.anyString())).
                     thenReturn(resource);
             response = ofertasController.descargaOferta(1);
