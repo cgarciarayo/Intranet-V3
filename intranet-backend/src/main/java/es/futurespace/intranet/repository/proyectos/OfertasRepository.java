@@ -38,8 +38,8 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
     @Transactional
     @Modifying
-    @Query("update PrOfertas oferta set oferta.fechaBaja=:fechaBaja where oferta.idOferta=:idOferta")
-    void actualizarFechaBajaOfertaPorIdOferta(@Param("idOferta") Integer idOferta, @Param("fechaBaja") Date fechaBaja);
+    @Query("update PrOfertas oferta set oferta.fechaBaja=CURRENT_TIMESTAMP where oferta.idOferta=:idOferta")
+    void darDeBajaOfertaPorId(@Param("idOferta") Integer idOferta);
 
     @Transactional
     @Modifying
@@ -49,9 +49,9 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Transactional
     @Modifying
     @Query("UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
-            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor WHERE o.idOferta=:idOferta")
+            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.idOferta=:idOferta")
     void editarOferta(@Param("idOferta") Integer idOferta, @Param("numeroVersion") Integer numeroVersion, @Param("numeroRevision") Integer numeroRevision,
                       @Param("url") String url, @Param("idEstadoOferta") Integer idEstadoOferta,
-                      @Param("idResponsableComercial") Integer idResponsableComercial, @Param("autor") String autor);
+                      @Param("idResponsableComercial") Integer idResponsableComercial, @Param("autor") String autor, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }

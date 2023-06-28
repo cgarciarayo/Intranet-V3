@@ -1,39 +1,35 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.mail.MessagingException;
-import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 @Service
@@ -41,24 +37,16 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
-    private Path ficheroEncontrado;
 
-    //Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String BARRA = System.getProperty(Constants.BARRA);
-    private static final String PEDIDOS = Constants.OFERTAS;
     @Value("${project.files.folder}")
     private String rootDirectory;
-    private String urlPedidoNew;
-
-    private final ClienteRepository clienteRepository;
 
     private final PedidoRepository pedidoRepository;
 
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
-    public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
-        this.clienteRepository = clienteRepository;
+    public PedidosProyectoServiceImpl(PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
     }
@@ -70,221 +58,123 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return el pedido creado
      */
     @Override
-    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
+    @Transactional(rollbackFor = Exception.class)
+    public PrPedidos createPedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
+        PrPedidos nuevoPedido = new PrPedidos();
+
+        log.debug(LogConstants.LOG_PEDIDO, userLoggedIn);
+
+        nuevoPedido.setIdProyecto(pedido.getIdProyecto());
+
+        Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
+        Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+        ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+        nuevoPedido.setUri(path.toString());
+
+        validateSpecialCharactersFilename(nuevoPedido.getUri(), userLoggedIn);
+        validateReservedFilenames(nuevoPedido.getUri(), userLoggedIn);
+        validateFilenameLength(nuevoPedido.getUri(), userLoggedIn);
+        validateFileExtension(nuevoPedido.getUri(), userLoggedIn);
+
         try {
-            PrPedidos nuevoPedido = null;
-            log.debug(LogConstants.LOG_ORDER, userLoggedIn);
-            if (pedido != null) {
-                validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
-                validateReservedFilenames(pedido.getUri(), userLoggedIn);
-                validateFilenameLength(pedido.getUri(), userLoggedIn);
-                validateFileExtension(pedido.getUri(), userLoggedIn);
+            nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
 
-                if (pedido.getProyecto() != null) {
+            ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
 
-                    //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
-                    ClClientes cliente = clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente());
-                    PrProyectos proyecto = pedido.getProyecto();
-                    proyecto.setCliente(cliente);
-                    pedido.setProyecto(proyecto);
-                } else {
-                    //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
-                    PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
-                    pedido.setProyecto(proyecto);
-                }
-
-                // Se obtiene el directorio donde se almacenara el fichero del pedido
-                String urlPedido = parseUrl(pedido);
-                if (!urlPedido.equals("")) {
-                    pedido.setUri(urlPedido);
-                }
-                urlPedidoNew = pedido.getUri();
-                nuevoPedido = guardarNuevoPedido(pedido);
-            }
-            return nuevoPedido;
+            return pedidoGuardado;
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
-    private PrPedidos guardarNuevoPedido(PrPedidos pedido) throws IntranetException {
-        PrPedidos nuevoPedido;
-        try {
-            nuevoPedido = new PrPedidos();
-            nuevoPedido.setIdProyecto(pedido.getIdProyecto());
-            nuevoPedido.setUri(pedido.getUri());
-            nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            nuevoPedido.setFechaAlta(new Date(System.currentTimeMillis()));
-
-            nuevoPedido = pedidoRepository.save(nuevoPedido);
-        } catch (DataAccessException e) {
-            log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
-            throw new IntranetException(LogConstants.LOG_NOPEDIDO);
-        }
-        return nuevoPedido;
-    }
-
-    /**
-     * Método que guarda en un directorio un pedido y que devuelve el nombre del fichero guardado
-     *
-     * @param multipartFile
-     * @return
-     * @throws IOException
-     */
-    @Override
-    public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
-        //El fichero se va a guardar en este directorio
-        Path path = Paths.get(rootDirectory, urlPedidoNew);
-
-        if (!Files.exists(path)) {
-            log.info(LogConstants.LOG_DIRECTORIO);
-            String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
-            Path fileDirectory = Paths.get(rootDirectory, nuevo);
-
-            log.info("PATH: {}", path);
-            log.info("PATH2: {}", fileDirectory);
-
-            Files.createDirectories(fileDirectory);
-            Files.createFile(path);
-
-        }
-
-        // Se escribe en ese directorio el contenido del fichero enviado.
-        try(FileOutputStream output = new FileOutputStream(path.toFile())){
-            output.write(multipartFile.getBytes());
-        }
-        return multipartFile.getOriginalFilename();
-    }
 
     /**
      * Se descarga el pedido desde el directorio correspondiente.
      *
-     * @param urlFichero
-     * @return Resource
-     * @throws IOException
+     * @param idPedido id del pedido
+     * @param userLoggedIn usuario que se descarga el pedido
+     * @return Resource con el fichero
+     * @exception IntranetException si ocurre algun error
      */
     @Override
-    public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
-        String fileName = null;
+    public Resource descargaFicheroPedido(Integer idPedido,  String userLoggedIn) throws IntranetException{
+        Optional<PrPedidos> pedido = pedidoRepository.findById(idPedido);
 
-        if (urlFichero.contains("\\")) {
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\') + 1);
-        } else if (urlFichero.contains("/")) {
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
+        if(!pedido.isPresent()){
+            throw new IntranetException(ORDER_NOT_FOUND);
         }
 
-        String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(rootDirectory, urlFicheroSinNombre);
+        try{
+            Path uploadDirectory = Paths.get(rootDirectory, pedido.get().getUri());
 
-        // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
-        String finalFileName = fileName;
-        Files.list(uploadDirectory).forEach(file -> {
-            if (finalFileName.contains(file.getFileName().toString())) {
-                ficheroEncontrado = file;
+            if (Files.exists(uploadDirectory)) {
+                return new UrlResource(uploadDirectory.toUri());
+            }else{
+                throw new IntranetException(FILE_NOT_FOUND);
             }
-        });
+        }catch (Exception e){
 
-        if (ficheroEncontrado != null) {
-            return new UrlResource(ficheroEncontrado.toUri());
-        }
-
-        return null;
-    }
-
-
-    /**
-     * Crea múltiples pedidos en base de datos
-     *
-     * @param pedidosList
-     * @param userLoggedIn
-     * @return List<Pedidos>
-     * @throws Exception
-     */
-    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws IntranetException {
-        try {
-            List<PrPedidos> nuevosPedidos = new ArrayList<>();
-            for (PrPedidos pedido : pedidosList) {
-                log.debug(LogConstants.LOG_ORDER, userLoggedIn);
-                if (pedido != null) {
-
-                    validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
-                    validateReservedFilenames(pedido.getUri(), userLoggedIn);
-                    validateFilenameLength(pedido.getUri(), userLoggedIn);
-                    validateFileExtension(pedido.getUri(), userLoggedIn);
-
-                    if (pedido.getProyecto() != null) {
-                        //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
-                        Optional<ClClientes> clienteOptional = Optional.ofNullable(clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente()));
-                        if (clienteOptional.isPresent()) {
-                            ClClientes cliente = clienteOptional.get();
-                            PrProyectos proyecto = pedido.getProyecto();
-                            proyecto.setCliente(cliente);
-                            pedido.setProyecto(proyecto);
-                        }
-
-                    } else {
-                        //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
-                        Optional<PrProyectos> proyectoOptional = Optional.ofNullable(proyectoRepository.findProyectoById(pedido.getIdProyecto()));
-                        if (proyectoOptional.isPresent()) {
-                            PrProyectos proyecto = proyectoOptional.get();
-                            pedido.setProyecto(proyecto);
-                        }
-                    }
-
-                    String urlPedido = parseUrl(pedido);
-                    if (!urlPedido.equals("")) {
-                        pedido.setUri(urlPedido);
-                    }
-
-                    nuevosPedidos.add(guardarNuevoPedido(pedido));
-                }
-            }
-            return nuevosPedidos;
-        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            throw new IntranetException(FILE_READ_ERROR);
         }
     }
+
 
     /**
      * Método para actualizar los pedidos relativos a un proyecto
      *
      * @param pedido       lista de pedidos a actualizar
      * @param userLoggedIn usuario logeado
-     * @throws Exception excepción relativa a los errores que puede dar
+     * @throws IntranetException excepción relativa a los errores que puede dar
      */
     @Override
-    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
-        try {
-            log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
-            //Extraemos los datos recibidos
-            //Guardado del documento del prPedidos
-            if (pedido != null) {
-                log.debug(LogConstants.LOG_PEDIDO4, pedido.getId());
-                validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
-                validateReservedFilenames(pedido.getUri(), userLoggedIn);
-                validateFilenameLength(pedido.getUri(), userLoggedIn);
-                validateFileExtension(pedido.getUri(), userLoggedIn);
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
 
-                //Añado el objeto Cliente al pedido
-                PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
-                ClClientes cliente = clienteRepository.findByIdCliente(proyecto.getIdCliente());
-                proyecto.setCliente(cliente);
-                pedido.setProyecto(proyecto);
+        Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(pedido.getIdPedido());
 
-                String uriPedido = parseUrl(pedido);
-                if (!uriPedido.equals("")) {
-                    pedido.setUri(uriPedido);
-                }
-                urlPedidoNew = pedido.getUri();
-                pedidoRepository.editOrder(pedido.getId(), pedido.getUri());
+        if (!pedidosOptional.isPresent()){
+            throw new IntranetException(ORDER_NOT_FOUND);
+        }
+
+        PrPedidos pedido2Update = pedidosOptional.get();
+
+        Path path = null;
+        Path oldPath = Paths.get(pedido2Update.getUri());
+        Path pathAbsoluto = null;
+        if(file != null){
+            path = parseUrl(pedido2Update,file.getOriginalFilename());
+            pathAbsoluto = Paths.get(rootDirectory,path.toString());
+            if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
             }
-        } catch (IntranetException e) {
+            pedido2Update.setUri(path.toString());
+        }
+
+        validateSpecialCharactersFilename(pedido2Update.getUri(), userLoggedIn);
+        validateReservedFilenames(pedido2Update.getUri(), userLoggedIn);
+        validateFilenameLength(pedido2Update.getUri(), userLoggedIn);
+        validateFileExtension(pedido2Update.getUri(), userLoggedIn);
+
+        try {
+
+            pedidoRepository.editOrder(pedido2Update.getId(), pedido2Update.getUri(), SecurityUtils.getCurrentUserUidCia());
+
+            if (file != null){
+                ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
+                if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                    //Se eliminar el fichero antiguo en caso de que se haya generado un fichero nuevo
+                    ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+                }
+            }
+
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-        return pedido;
     }
 
     /**
@@ -292,16 +182,16 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      *
      * @param idPedido     identificador del pedido a activar
      * @param userLoggedIn usuario logeado
-     * @throws Exception excepción relativa a errores
+     * @throws IntranetException excepción relativa a errores
      */
     @Override
     public void activarPedido(int idPedido, String userLoggedIn) throws IntranetException {
         log.info(LogConstants.LOG_PEDIDO9, userLoggedIn, idPedido);
         try {
-            pedidoRepository.activeOrder(idPedido, null);
+            pedidoRepository.activeOrder(idPedido, null,null);
         } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+            throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
         }
     }
     /**
@@ -309,39 +199,26 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      *
      * @param idPedido     identificador del pedido a eliminar
      * @param userLoggedIn usuario logeado
-     * @throws Exception excepción relativa a errores
+     * @throws IntranetException excepción relativa a errores
      */
     @Override
-    public void deletePedido(int idPedido, String userLoggedIn) throws IntranetException {
+    @Transactional(rollbackFor = Exception.class)
+    public void bajaPedido(Integer idPedido, String userLoggedIn) throws IntranetException {
         log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
+
+        Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(idPedido);
+
+        if (!pedidosOptional.isPresent()){
+            throw new IntranetException(ORDER_NOT_FOUND);
+        }
+
         try {
-            pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
+            pedidoRepository.bajaOrder(idPedido, new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
         } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
         }
-    }
 
-    /**
-     * Método para eliminar múltiples pedidos
-     *
-     * @param idPedidosList
-     * @param userLoggedIn
-     * @throws Exception
-     */
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
-            isolation = Isolation.SERIALIZABLE)
-    @Override
-    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws IntranetException {
-        for (Integer idPedido : idPedidosList) {
-            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
-            try {
-                pedidoRepository.deleteById(idPedido);
-            } catch (NullPointerException e) {
-                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
-            }
-        }
     }
 
     /**
@@ -382,54 +259,23 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     }
 
     /**
-     * Metodo para extraer el contenido de los ficheros
-     */
-    public static byte[] getBytes(InputStream is) throws IOException, OutOfMemoryError {
-        int len;
-        int size = 2 * 1024 * 1024;
-        byte[] buf;
-
-        if (is instanceof ByteArrayInputStream) {
-            size = is.available();
-            buf = new byte[size];
-            is.read(buf, 0, size);
-        } else {
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            buf = new byte[size];
-            while ((len = is.read(buf, 0, size)) != -1)
-                bos.write(buf, 0, len);
-            buf = bos.toByteArray();
-        }
-        return buf;
-    }
-
-    /**
-     * Devuelve el path adaptado al entorno de ejecución donde de encuentre el pedido.
+     * Devuelve el path adaptado al entorno de ejecución donde se encuentre el pedido.
      *
-     * @param pedido archivo del que hay que extraer la URL
-     * @return String con el path absoluto donde se encuentra la pedido.
+     * @param pedido objeto que contiene los datos para generar el path
+     * @param filename nombre del fichero
+     * @return Path donde está la oferta o donde se debe guardar
      */
-    @Override
-    public String parseUrl(PrPedidos pedido) {
-        String projectID = pedido.getProyecto().getIdProyecto().toString();
-        String nombreCliente = pedido.getProyecto().getCliente().getNombre();
-        String projectDescription = pedido.getProyecto().getNombre();
-        String fileName = pedido.getUri();
-        Character firstCharRoot = nombreCliente.charAt(0);
-        if (projectDescription.contains("/")) {
-            Integer index = projectDescription.indexOf('/');
-            String projectDescriptionCut = projectDescription.substring(0, index);
-            return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescriptionCut + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA3 + BARRA + fileName;
-        }
-        // Se obtiene el nombre del documento
-        if (!pedido.getUri().contains(PEDIDOS)) {
-            return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA3 + BARRA + fileName;
-        }
 
-        return "";
+    private Path parseUrl(PrPedidos pedido, String filename) {
+        PrProyectos proyecto = proyectoRepository.getProyectoById(pedido.getIdProyecto());
+
+        // Se obtiene el nombre del documento
+
+        return Paths.get(OFERTAS, proyecto.getCliente().getNombre().substring(0,1), proyecto.getCliente().getNombre(), proyecto.getIdProyecto() + "-" + proyecto.getNombre(),
+                Constants.BARRA1, Constants.BARRA3, filename);
+
     }
+
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 

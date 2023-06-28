@@ -104,7 +104,7 @@ public class DtosTest {
         JavaBeanTester.test(FichaProyectoDTO.class);
         JavaBeanTester.test(GestionProyectosDTO.class);
         JavaBeanTester.test(PanelProyectoDTO.class);
-        JavaBeanTester.test(PedidoDTO.class);
+        JavaBeanTester.test(PedidoPanelProyectoDTO.class);
         JavaBeanTester.test(ProyectosDTO.class);
         JavaBeanTester.test(SolicitudListaProyectosDTO.class);
     }
