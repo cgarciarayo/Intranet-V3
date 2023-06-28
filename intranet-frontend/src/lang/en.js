@@ -1092,6 +1092,8 @@ const messages = {
   e1006: 'Maximum length exceeded',
   e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
+  e1018: 'A file with this name already exists, please replace it before uploading it',
+  e1019: 'Error saving file',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error selecting project',
@@ -1102,6 +1104,8 @@ const messages = {
   e1106: 'Activity field is required',
   e1107: 'The hours entered exceed the number of hours in a day',
   e1111: 'The validation period has finished.',
+  e1112: 'This project is out of end and guarantee date',
+  e1113: 'Error getting the file',
 
   // ====== Módulo Vacaciones (1200 - 1299) ======
   // Errores back de vacaciones
@@ -1151,6 +1155,14 @@ const messages = {
   e1366: 'Project must has a RC',
   e1367: 'Unexpected error when getting list',
   e1368: 'Error when reading filter dates',
+  e1369: 'Error getting pagination data of front end',
+  e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
+  e1371: 'Father project can not be the same as child project.',
+  e1372: 'User not authored to do this action',
+  e1373: 'Action not allowed in project live cicle. Contact with administration.',
+  e1374: 'Offer not found',
+  e1375: 'Order not found',
+  e1376: 'Error when unsubscribing the offer',
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',

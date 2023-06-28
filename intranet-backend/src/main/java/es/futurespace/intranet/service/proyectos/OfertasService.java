@@ -1,12 +1,12 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.OfertaDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -20,30 +20,17 @@ public interface OfertasService {
     List<Long> getOfertasProyectoIdOnly(String userLoggedIn);
 
     // Método que da de baja ofertas en base de datos
-    Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception;
+    Integer bajaOferta(Integer idOferta, String userLoggedIn) throws IntranetException;
 
     //Método para dar de alta ofertas
-    List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
+    PrOfertas altaOferta(OfertaDTO oferta, MultipartFile file, String userLoggedIn) throws Exception;
 
     // Método para activar las ofertas relativos a un proyecto
     void activarOferta(int idOferta, String userLoggedIn) throws IntranetException;
 
     // Método que actualiza ofertas
-    PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
+    void editarOferta(OfertaDTO oferta, MultipartFile file, String userLoggedIn) throws IntranetException;
 
-    // Método que devuelve el path adaptado a la oferta
-    String parseUrl(PrOfertas oferta);
-
-    PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException;
-
-    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException;
-
-    Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException;
-
-    PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException;
-
-    PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException;
-
-    PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException;
+    Resource descargaFicheroDeOferta(Integer idOferta, String userLoggedIn) throws IntranetException;
 
 }

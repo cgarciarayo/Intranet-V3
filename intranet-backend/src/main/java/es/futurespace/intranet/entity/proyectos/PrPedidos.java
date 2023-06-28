@@ -25,7 +25,7 @@ public class PrPedidos {
     @Column(name = "idProyecto", nullable = false)
     private Integer idProyecto;
 
-    @Column(name = "fechaAlta", nullable = false, updatable = false)
+    @Column(name = "fechaAlta", updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false, updatable = false)

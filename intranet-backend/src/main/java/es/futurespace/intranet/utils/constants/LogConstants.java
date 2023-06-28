@@ -470,6 +470,8 @@ public class LogConstants {
     public static final String LOG_BORRAR_OFERTA4 = "Error durante el guardado, No se ha podido borrar la oferta. Error Interno";
     public static final String LOG_BORRAR_OFERTA5 = "\n{} ha eliminado la oferta correctamente: {}";
     public static final String LOG_BORRAR_OFERTA6 = "Excepcion al intentar eliminar la ruta del fichero: {}";
+    public static final String LOG_BORRAR_PEDIDO5 = "\n{} ha eliminado el pedido correctamente: {}";
+    public static final String LOG_BORRAR_PEDIDO6 = "Excepcion al intentar eliminar la ruta del fichero: {}";
     public static final String LOG_DIRECTORIO = "\nSe crea un nuevo directorio";
     public static final String LOG_NUMEROVERSION = "[{}] El campo numeroVersion no puede ser nulo";
     public static final String LOG_NUMEROOFERTA = "[{}] El campo numeroOferta no puede ser nulo";
@@ -528,14 +530,16 @@ public class LogConstants {
     public static final String LOG_ORDER = "REST request to create new order by {}";
     public static final String LOG_NOPEDIDO = "No se ha podido crear el pedido {}: \t{}";
     public static final String LOG_NOPEDIDO2 = "Error durante el guardado, No se ha podido crear el pedido. Error Interno";
+    public static final String LOG_PEDIDO = "[{}] - createPedido";
     public static final String LOG_PEDIDO3 = "[{}] - updatePedido";
     public static final String LOG_PEDIDO4 = "Intento de guardado del pedido:\t{}";
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
-    public static final String LOG_PEDIDO9 = "[{}] - activarPedido";
-
-
+    public static final String LOG_PEDIDO9 = "[{}] - activarPedido {}";
+    public static final String LOG_NUEVO_FICHERO = "[{}] - Nuevo fichero vacío generado: {}";
+    public static final String LOG_FICHERO_EDITADO = "[{}] - Se ha editado el contenido del fichero: {}";
+    public static final String LOG_FICHERO_ELIMINADO = "[{}] - Se ha eliminado el fichero: {}";
     //////////////////////Rentabilidad service//////////////////////
     public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
     public static final String LOG_INFO_INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
