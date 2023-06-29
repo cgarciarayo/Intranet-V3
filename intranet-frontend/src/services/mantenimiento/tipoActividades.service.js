@@ -10,8 +10,7 @@ export const tipoActividadService = {
   updateActivity,
   activateTipoActividad,
   retrieveActivitiesProyectoEstado,
-  retrieveActivitiesPermission,
-  retrieveActivitiesProyecto0
+  retrieveActivitiesPermission
 }
 
 // executes the request to get all activities
@@ -135,7 +134,4 @@ function retrieveActivitiesPermission(){
       Authorization: sessionStorage.getItem('token')
     }
   })
-}
-function retrieveActivitiesProyecto0(){
-
 }
