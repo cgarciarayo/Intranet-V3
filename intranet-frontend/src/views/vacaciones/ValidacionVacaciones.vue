@@ -546,9 +546,7 @@ export default {
             if (result.isConfirmed) {
               this.rechazarSolicitud(result.value)
             }
-            else{
-              console.log()
-            }
+           
           })
     },
     rechazarSolicitud(comentario){
@@ -649,7 +647,6 @@ export default {
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
-      console.log(this.dataSourceCalendar)
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
@@ -719,7 +716,7 @@ export default {
      */
     loadVacationCalendar(){
       this.vistaCalendario = false
-      this.dataSourceCalendar = []
+      this.dataSourceCalendar = []  
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.calendarItemsList.map(calendarItem => {
             return {
@@ -728,10 +725,9 @@ export default {
               name: calendarItem.second,
             }})
           )
-
       this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD))
       this.fechaCaducidad.setHours(0)
-      console.log(this.dataSourceCalendar)
+
       this.vistaCalendario = true
     },
     calculateWorkdaysBetweenDates(startDate, endDate){
@@ -753,7 +749,6 @@ export default {
       vacacionesService.getVacationCalendar(new Date().getFullYear(), -1)
           .then((response) => {
             this.calendarItemsList = response.data
-            console.log(this.calendarItemsList)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -884,7 +879,6 @@ export default {
         elements.push(object)
 
       })
-      console.log(elements)
       return elements
     },
     isDark(){
@@ -897,6 +891,8 @@ export default {
     }
       this.getValidations()
       this.getWorkTeam()
+      this.fetchVacationCalendar()
+       
   },
   created (){
     this.$watch(
