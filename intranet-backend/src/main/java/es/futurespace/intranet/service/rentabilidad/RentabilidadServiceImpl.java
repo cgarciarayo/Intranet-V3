@@ -612,8 +612,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         // obtener ejecuciones de proyecto
-        Date fechaArranque = proyecto.getFechaArranqueProyecto();
-        Date fechaGarantia = proyecto.getFechaGarantia();
+        Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
+        Date fechaGarantia = proyecto.getFechaGarantia() !=null? proyecto.getFechaGarantia():proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaGarantia.getTime()),idProyecto);
 
@@ -656,7 +656,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        Date fechaArranque = proyecto.getFechaArranqueProyecto();
+        Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
         Date fechaFin = proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);

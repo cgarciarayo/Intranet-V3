@@ -2738,7 +2738,7 @@ export default {
     },
     verificarSiTieneRentabilidad(idTipoProyecto,idEstadoProyecto) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 352) {
+      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 351  && idEstadoProyecto !== 352) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [this.$t("tProyectData"),
           this.$t("tResponsible"),
