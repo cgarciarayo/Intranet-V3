@@ -481,6 +481,8 @@ const messages = {
     lSelectionInterviewsDescription: 'Horas dedicadas a realización de entrevistas de selección de candidatos.',
     lSelect: 'Seleccionar',
     lSelectRol: 'Seleccione un Rol',
+    lSelectDays:'Seleccione los días',
+    lSelectHours:'Selecciones las horas',
     lSelectActivity: 'Seleccione un tipo de actividad',
     lSigningDate: 'Fecha Fichaje',
     lSignUp: 'Dando de alta registro...',

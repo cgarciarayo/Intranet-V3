@@ -602,6 +602,7 @@ public class LogConstants {
     public static final String LOG_NOT_PL_ADMIN_ROLE = "[{}] - User has not project leader role or admin role";
     public static final String LOG_ACTUALIZAR_VALIDACION = "[{}] updateValidation";
     public static final String LOG_RRHH_VALIDACION_VACACIONES_ID = "[{}] - RRHH validate holidays request with id {}";
+    public static final String LOG_RRHH_VALIDATION_PERMISSION_ID="[{}] - RRHH validate permission request with id {}";
     public static final String LOG_RRHH_RECHAZADA_VACACIONES_ID = "[{}] - RRHH rejects holidays request with id {}";
     public static final String LOG_RRHH_CHECK_PERMISSION="[{}] - Processing responde from RRHH to a permission validation request";
     public static final String LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID = "[{}] - RRHH validate holidays request in the past with id {}";

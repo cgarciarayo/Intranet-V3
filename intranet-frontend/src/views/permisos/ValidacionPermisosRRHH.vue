@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <!--Spinner-->
     <load-spinner
       :dialogLoadSpinner="dialogLoadSpinner"
@@ -22,70 +22,68 @@
     <empleado-selector
       ref="employeesSelector"
       :dialogEmpleadoSelector.sync="selectorEmployee"
-      @cancel="selectorEmployee = false"
+         :empleadoSelected.sync="employeeSearched"
+      @cancel="selectorEmployee=false"
       class="elevation-2"
       @save="saveEmpleadoSelector"
       :singleSelection="true"
     >
-
-
     </empleado-selector>
-<div id="componenteCabecera">
-  <v-form ref="form">
-    <v-card  elevation="0" color="background3" class="rounded-xl cabeceraStyle">
-      <v-row class="pt-5 ml-3 pb-5">
-        <h2 class="font-weight-bold mt-1">{{ this.pageTitle }}</h2>
-      </v-row>
-      <v-row>
-        <v-text-field
-          v-model="searchRequest"
-          outlined
-          class="text-field-class ml-3"
-          clearable
-          append-icon="mdi-text"
-          :label="$t('lFilter')"
-        ></v-text-field>
-      </v-row>
-      <v-row v-if="this.selectedTab===$t('lEnyojedO')">
-         <v-col cols="12" sm="3">
-        <v-text-field
-            v-model="employeeSearched[0]"
-          outlined
-          class="text-field-class"
-          :label="$t('lEmployees')"
-          type="text"
-          clearable
-          readonly
-          @click="selectorEmployee=true"
-          :rules="[rules.val.required]"
-        ></v-text-field>
-         </v-col>
-         <v-col  cols="12" sm="3">
-          <v-autocomplete
-          clearable
-          outlined
-          class="v-selector-class"
-          :items="years"
-          v-model="selectedYear"
-          :rules="[rules.val.required]"
-          ></v-autocomplete>
-            
-         </v-col>
-         <v-col cols="12" sm="3">
-        </v-col>
-        <v-col cols="12" sm="3">
-
-          <v-btn class="mr-2" @click="getRequestDisfrutadas()" color="primary">{{
-              this.$t("ttSearch")
-            }}</v-btn>
-        </v-col>
-            
-          
-         
-      </v-row>
-    </v-card>
-  </v-form>
-</div>
+    <div id="componenteCabecera">
+      <v-form ref="form">
+        <v-card
+          elevation="0"
+          color="background3"
+          class="rounded-xl cabeceraStyle"
+        >
+          <v-row class="pt-5 ml-3 pb-5">
+            <h2 class="font-weight-bold mt-1">{{ this.pageTitle }}</h2>
+          </v-row>
+          <v-row>
+            <v-text-field
+              v-model="searchRequest"
+              outlined
+              class="text-field-class ml-3"
+              clearable
+              append-icon="mdi-text"
+              :label="$t('lFilter')"
+            ></v-text-field>
+          </v-row>
+          <v-row v-if="this.selectedTab === $t('lEnyojedO')">
+            <v-col cols="12" sm="3">
+              <v-text-field
+                v-model="employeeName"
+                outlined
+                class="text-field-class"
+                :label="$t('lEmployees')"
+                type="text"
+                clearable
+                readonly
+                @click="selectorEmployee = true"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" sm="3">
+              <v-autocomplete
+                clearable
+                outlined
+                class="v-selector-class"
+                :items="years"
+                v-model="selectedYear"
+              ></v-autocomplete>
+            </v-col>
+            <v-col cols="12" sm="3"> </v-col>
+            <v-col cols="12" sm="3">
+              <v-btn
+                class="mr-2"
+                @click="getRequestDisfrutadas()"
+                color="primary"
+                >{{ this.$t("ttSearch") }}</v-btn
+              >
+            </v-col>
+          </v-row>
+        </v-card>
+      </v-form>
+    </div>
     <v-card
       elevation="0"
       color="background3"
@@ -100,13 +98,20 @@
         background-color="background1"
         active-class="active-tab"
         centered
-       
       >
         <v-tabs-slider></v-tabs-slider>
-        <v-tab @change="selectedTab=$t('tHolidaysValidationPendingRRHH')">{{ $t("tHolidaysValidationPendingRRHH") }}</v-tab>
-        <v-tab @change="selectedTab=$t('tHolidaysPendingValidation')">{{ $t("tHolidaysPendingValidation") }}</v-tab>
-        <v-tab @change="selectedTab=$t('lValidateJustification')">{{ $t("lValidateJustification") }}</v-tab>
-        <v-tab @change="selectedTab=$t('lEnyojedO')">{{ $t("lEnyojedO") }}</v-tab>
+        <v-tab @change="selectedTab = $t('tHolidaysValidationPendingRRHH')">{{
+          $t("tHolidaysValidationPendingRRHH")
+        }}</v-tab>
+        <v-tab @change="selectedTab = $t('tHolidaysPendingValidation')">{{
+          $t("tHolidaysPendingValidation")
+        }}</v-tab>
+        <v-tab @change="selectedTab = $t('lValidateJustification')">{{
+          $t("lValidateJustification")
+        }}</v-tab>
+        <v-tab @change="selectedTab = $t('lEnyojedO')">{{
+          $t("lEnyojedO")
+        }}</v-tab>
       </v-tabs>
     </v-card>
 
@@ -256,144 +261,144 @@
           tile
           color="background3"
         >
-        <v-row class="d-flex flex-row justify-space-between mb-8">
-          <v-row class="ml-3 mt-3">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+          <v-row class="d-flex flex-row justify-space-between mb-8">
+            <v-row class="ml-3 mt-3">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
+            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+              <v-subheader class="pr-5 d-md-flex">
+                {{ this.requestGeneral.length }}
+                {{ $t("lElementsFounded") }}</v-subheader
+              >
+            </v-row>
           </v-row>
-          <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-            <v-subheader class="pr-5 d-md-flex">
-              {{ this.requestGeneral.length }}
-              {{ $t("lElementsFounded") }}</v-subheader
-            >
-          </v-row>
-        </v-row>
-        <v-data-table
-          :items="requestGeneral"
-          :headers="headers"
-          @page-count="pageOptions.pageCount = $event"
-          :options.sync="pageOptions"
-          :header-props="{ sortIcon: null }"
-          :items-per-page="pageOptions.itemsPerPage"
-          fixed-header
-          :search="searchRequest"
-          class="elevation-0 table mt-3 mb-3"
-          hide-default-footer
-          :loading-text="$t('lLoading')"
-          :no-data-text="this.$t('tNoDataAvailable')"
-          :class="{
-            headerTablaDark: isDark,
-            headerTablaLight: !isDark,
-            scrollBarHorizontal1_dark: isDark,
-            scrollBarHorizontal1_light: !isDark,
-          }"
-        >
-          <template #[`item.validacion`]="{ item }">
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="green"
-                  @click="confirmarValidate(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-check-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("tValidate") }}</span>
-            </v-tooltip>
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="red"
-                  @click="confirmarRechazo(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-close-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("bReject") }}</span>
-            </v-tooltip>
-          </template>
-
-          <template #[`item.estado.estado`]="{item}">
-            <tooltip-generico
-              :descriptionText="item.estado.estado"
-              :tooltipText="
-                item.estado.estado === 'Pendiente Validación Manager'
-                  ? item.empleado.manager.nombre +
-                    ' ' +
-                    item.empleado.manager.primerApellido +
-                    ' ' +
-                    item.empleado.manager.segundoApellido
-                  : user.nombre +
-                    ' ' +
-                    user.primerApellido +
-                    ' ' +
-                    user.segundoApellido
-              "
-            >
-            </tooltip-generico>
-          </template>
-          <template v-slot:[`item.empleado`]="{ item }">
-            {{
-              item.empleado.nombre +
-                " " +
-                item.empleado.primerApellido +
-                " " +
-                item.empleado.segundoApellido
-            }}
-          </template>
-          <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
-            <span
-              style="font-weight: bold"
-              :class="{
-                codigoEmpleadoDark: isDark,
-                codigoEmpleadoLight: !isDark,
-              }"
-              >{{ item.empleado.idCiaEmpleado }}</span
-            >
-          </template>
-          <template v-slot:[`item.fechaSolicitud`]="{ item }">
-            {{ formateDatePeriodo(item.fechaSolicitud) }}
-          </template>
-          <template #[`item.periodoPermiso`]="{ item }">
-            <div class="justify-center my-4">
-              <v-row>
-                <div style="width: 110px">
-                  <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
-                </div>
-                <div class="mr-2">
-                  <v-icon
-                    class="mx-2"
-                    :class="{
-                      flecha_icon_dark: isDark,
-                      flecha_icon_light: !isDark,
-                    }"
+          <v-data-table
+            :items="requestGeneral"
+            :headers="headers"
+            @page-count="pageOptions.pageCount = $event"
+            :options.sync="pageOptions"
+            :header-props="{ sortIcon: null }"
+            :items-per-page="pageOptions.itemsPerPage"
+            fixed-header
+            :search="searchRequest"
+            class="elevation-0 table mt-3 mb-3"
+            hide-default-footer
+            :loading-text="$t('lLoading')"
+            :no-data-text="this.$t('tNoDataAvailable')"
+            :class="{
+              headerTablaDark: isDark,
+              headerTablaLight: !isDark,
+              scrollBarHorizontal1_dark: isDark,
+              scrollBarHorizontal1_light: !isDark,
+            }"
+          >
+            <template #[`item.validacion`]="{ item }">
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
                     small
+                    color="green"
+                    @click="confirmarValidate(item)"
+                    v-bind="attrs"
+                    v-on="on"
                   >
-                    mdi-arrow-right-box
-                  </v-icon>
-                </div>
-                <div>
-                  <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
-                </div>
-              </v-row>
-            </div>
-          </template>
-        </v-data-table>
+                    <v-icon>mdi-check-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("tValidate") }}</span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    color="red"
+                    @click="confirmarRechazo(item)"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <v-icon>mdi-close-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("bReject") }}</span>
+              </v-tooltip>
+            </template>
+
+            <template #[`item.estado.estado`]="{item}">
+              <tooltip-generico
+                :descriptionText="item.estado.estado"
+                :tooltipText="
+                  item.estado.estado === 'Pendiente Validación Manager'
+                    ? item.empleado.manager.nombre +
+                      ' ' +
+                      item.empleado.manager.primerApellido +
+                      ' ' +
+                      item.empleado.manager.segundoApellido
+                    : user.nombre +
+                      ' ' +
+                      user.primerApellido +
+                      ' ' +
+                      user.segundoApellido
+                "
+              >
+              </tooltip-generico>
+            </template>
+            <template v-slot:[`item.empleado`]="{ item }">
+              {{
+                item.empleado.nombre +
+                  " " +
+                  item.empleado.primerApellido +
+                  " " +
+                  item.empleado.segundoApellido
+              }}
+            </template>
+            <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
+              <span
+                style="font-weight: bold"
+                :class="{
+                  codigoEmpleadoDark: isDark,
+                  codigoEmpleadoLight: !isDark,
+                }"
+                >{{ item.empleado.idCiaEmpleado }}</span
+              >
+            </template>
+            <template v-slot:[`item.fechaSolicitud`]="{ item }">
+              {{ formateDatePeriodo(item.fechaSolicitud) }}
+            </template>
+            <template #[`item.periodoPermiso`]="{ item }">
+              <div class="justify-center my-4">
+                <v-row>
+                  <div style="width: 110px">
+                    <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
+                  </div>
+                  <div class="mr-2">
+                    <v-icon
+                      class="mx-2"
+                      :class="{
+                        flecha_icon_dark: isDark,
+                        flecha_icon_light: !isDark,
+                      }"
+                      small
+                    >
+                      mdi-arrow-right-box
+                    </v-icon>
+                  </div>
+                  <div>
+                    <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
+                  </div>
+                </v-row>
+              </div>
+            </template>
+          </v-data-table>
         </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
@@ -411,125 +416,125 @@
           tile
           color="background3"
         >
-        <v-row class="d-flex flex-row justify-space-between mb-8">
-          <v-row class="ml-3 mt-3">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+          <v-row class="d-flex flex-row justify-space-between mb-8">
+            <v-row class="ml-3 mt-3">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
+            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+              <v-subheader class="pr-5 d-md-flex"
+                >{{ this.requestPendienteJust.length }}
+                {{ $t("lElementsFounded") }}</v-subheader
+              >
+            </v-row>
           </v-row>
-          <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-            <v-subheader class="pr-5 d-md-flex"
-              >{{ this.requestPendienteJust.length }}
-              {{ $t("lElementsFounded") }}</v-subheader
-            >
-          </v-row>
-        </v-row>
-        <v-data-table
-          :items="requestPendienteJust"
-          :headers="headers"
-          fixed-header
-          :header-props="{ sortIcon: null }"
-          :items-per-page="pageOptions.itemsPerPage"
-          :disable-sort="true"
-          :search="searchRequest"
-          :options.sync="pageOptions"
-          class="elevation-0 table mt-3 mb-3"
-          hide-default-footer
-          :loading-text="$t('lLoading')"
-          :no-data-text="this.$t('tNoDataAvailable')"
-          :class="{
-            headerTablaDark: isDark,
-            headerTablaLight: !isDark,
-            scrollBarHorizontal1_dark: isDark,
-            scrollBarHorizontal1_light: !isDark,
-          }"
-        >
-          <template #[`item.validacion`]="{ item }">
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="green"
-                  @click="confirmarValidate(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-check-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("tValidate") }}</span>
-            </v-tooltip>
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="red"
-                  @click="confirmarRechazo(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-close-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("bReject") }}</span>
-            </v-tooltip>
-          </template>
-
-          <template v-slot:[`item.empleado`]="{ item }">
-            {{
-              item.empleado.nombre +
-                " " +
-                item.empleado.primerApellido +
-                " " +
-                item.empleado.segundoApellido
-            }}
-          </template>
-          <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
-            <span
-              style="font-weight: bold"
-              :class="{
-                codigoEmpleadoDark: isDark,
-                codigoEmpleadoLight: !isDark,
-              }"
-              >{{ item.empleado.idCiaEmpleado }}</span
-            >
-          </template>
-          <template v-slot:[`item.fechaSolicitud`]="{ item }">
-            {{ formateDatePeriodo(item.fechaSolicitud) }}
-          </template>
-          <template #[`item.periodoPermiso`]="{ item }">
-            <div class="justify-center my-4">
-              <v-row>
-                <div style="width: 110px">
-                  <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
-                </div>
-                <div class="mr-2">
-                  <v-icon
-                    class="mx-2"
-                    :class="{
-                      flecha_icon_dark: isDark,
-                      flecha_icon_light: !isDark,
-                    }"
+          <v-data-table
+            :items="requestPendienteJust"
+            :headers="headers"
+            fixed-header
+            :header-props="{ sortIcon: null }"
+            :items-per-page="pageOptions.itemsPerPage"
+            :disable-sort="true"
+            :search="searchRequest"
+            :options.sync="pageOptions"
+            class="elevation-0 table mt-3 mb-3"
+            hide-default-footer
+            :loading-text="$t('lLoading')"
+            :no-data-text="this.$t('tNoDataAvailable')"
+            :class="{
+              headerTablaDark: isDark,
+              headerTablaLight: !isDark,
+              scrollBarHorizontal1_dark: isDark,
+              scrollBarHorizontal1_light: !isDark,
+            }"
+          >
+            <template #[`item.validacion`]="{ item }">
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
                     small
+                    color="green"
+                    @click="confirmarValidate(item)"
+                    v-bind="attrs"
+                    v-on="on"
                   >
-                    mdi-arrow-right-box
-                  </v-icon>
-                </div>
-                <div>
-                  <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
-                </div>
-              </v-row>
-            </div>
-          </template>
-        </v-data-table>
+                    <v-icon>mdi-check-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("tValidate") }}</span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    color="red"
+                    @click="confirmarRechazo(item)"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <v-icon>mdi-close-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("bReject") }}</span>
+              </v-tooltip>
+            </template>
+
+            <template v-slot:[`item.empleado`]="{ item }">
+              {{
+                item.empleado.nombre +
+                  " " +
+                  item.empleado.primerApellido +
+                  " " +
+                  item.empleado.segundoApellido
+              }}
+            </template>
+            <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
+              <span
+                style="font-weight: bold"
+                :class="{
+                  codigoEmpleadoDark: isDark,
+                  codigoEmpleadoLight: !isDark,
+                }"
+                >{{ item.empleado.idCiaEmpleado }}</span
+              >
+            </template>
+            <template v-slot:[`item.fechaSolicitud`]="{ item }">
+              {{ formateDatePeriodo(item.fechaSolicitud) }}
+            </template>
+            <template #[`item.periodoPermiso`]="{ item }">
+              <div class="justify-center my-4">
+                <v-row>
+                  <div style="width: 110px">
+                    <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
+                  </div>
+                  <div class="mr-2">
+                    <v-icon
+                      class="mx-2"
+                      :class="{
+                        flecha_icon_dark: isDark,
+                        flecha_icon_light: !isDark,
+                      }"
+                      small
+                    >
+                      mdi-arrow-right-box
+                    </v-icon>
+                  </div>
+                  <div>
+                    <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
+                  </div>
+                </v-row>
+              </div>
+            </template>
+          </v-data-table>
         </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
@@ -548,125 +553,124 @@
           color="background3"
           v-if="buscado"
         >
-        <v-row  class="d-flex flex-row justify-space-between mb-8">
-          <v-row class="ml-3 mt-3">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+          <v-row class="d-flex flex-row justify-space-between mb-8">
+            <v-row class="ml-3 mt-3">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
+            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+              <v-subheader class="pr-5 d-md-flex">
+                {{ this.requestDisfrutadas.length }}
+                {{ $t("lElementsFounded") }}</v-subheader
+              >
+            </v-row>
           </v-row>
-          <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-            <v-subheader class="pr-5 d-md-flex">
-              {{ this.requestDisfrutadas.length }}
-              {{ $t("lElementsFounded") }}</v-subheader
-            >
-          </v-row>
-        </v-row>
-        <v-data-table
-          
-          :items="requestDisfrutadas"
-          :headers="headersDisfrutada"
-          @page-count="pageOptions.pageCount = $event"
-          :disable-sort="true"
-          fixed-header
-          :search="searchRequest"
-          :options.sync="pageOptions"
-          class="elevation-0 table mt-3 mb-3"
-          hide-default-footer
-          :loading-text="$t('lLoading')"
-          :no-data-text="this.$t('tNoDataAvailable')"
-          :class="{
-            headerTablaDark: isDark,
-            headerTablaLight: !isDark,
-            scrollBarHorizontal1_dark: isDark,
-            scrollBarHorizontal1_light: !isDark,
-          }"
-        >
-          <template #[`item.validacion`]="{ item }">
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="green"
-                  @click="confirmarValidate(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-check-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("tValidate") }}</span>
-            </v-tooltip>
-            <v-tooltip bottom>
-              <template #activator="{ on, attrs }">
-                <v-btn
-                  icon
-                  small
-                  color="red"
-                  @click="confirmarRechazo(item)"
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  <v-icon>mdi-close-circle-outline</v-icon>
-                </v-btn>
-              </template>
-              <span>{{ $t("bReject") }}</span>
-            </v-tooltip>
-          </template>
-
-          <template v-slot:[`item.empleado`]="{ item }">
-            {{
-              item.empleado.nombre +
-                " " +
-                item.empleado.primerApellido +
-                " " +
-                item.empleado.segundoApellido
-            }}
-          </template>
-          <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
-            <span
-              style="font-weight: bold"
-              :class="{
-                codigoEmpleadoDark: isDark,
-                codigoEmpleadoLight: !isDark,
-              }"
-              >{{ item.empleado.idCiaEmpleado }}</span
-            >
-          </template>
-          <template v-slot:[`item.fechaSolicitud`]="{ item }">
-            {{ formateDatePeriodo(item.fechaSolicitud) }}
-          </template>
-          <template #[`item.periodoPermiso`]="{ item }">
-            <div class="justify-center my-4">
-              <v-row>
-                <div style="width: 110px">
-                  <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
-                </div>
-                <div class="mr-2">
-                  <v-icon
-                    class="mx-2"
-                    :class="{
-                      flecha_icon_dark: isDark,
-                      flecha_icon_light: !isDark,
-                    }"
+          <v-data-table
+            :items="requestDisfrutadas"
+            :headers="headersDisfrutada"
+            @page-count="pageOptions.pageCount = $event"
+            :disable-sort="true"
+            fixed-header
+            :search="searchRequest"
+            :options.sync="pageOptions"
+            class="elevation-0 table mt-3 mb-3"
+            hide-default-footer
+            :loading-text="$t('lLoading')"
+            :no-data-text="this.$t('tNoDataAvailable')"
+            :class="{
+              headerTablaDark: isDark,
+              headerTablaLight: !isDark,
+              scrollBarHorizontal1_dark: isDark,
+              scrollBarHorizontal1_light: !isDark,
+            }"
+          >
+            <template #[`item.validacion`]="{ item }">
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
                     small
+                    color="green"
+                    @click="confirmarValidate(item)"
+                    v-bind="attrs"
+                    v-on="on"
                   >
-                    mdi-arrow-right-box
-                  </v-icon>
-                </div>
-                <div>
-                  <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
-                </div>
-              </v-row>
-            </div>
-          </template>
-        </v-data-table>
+                    <v-icon>mdi-check-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("tValidate") }}</span>
+              </v-tooltip>
+              <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    color="red"
+                    @click="confirmarRechazo(item)"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <v-icon>mdi-close-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("bReject") }}</span>
+              </v-tooltip>
+            </template>
+
+            <template v-slot:[`item.empleado`]="{ item }">
+              {{
+                item.empleado.nombre +
+                  " " +
+                  item.empleado.primerApellido +
+                  " " +
+                  item.empleado.segundoApellido
+              }}
+            </template>
+            <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
+              <span
+                style="font-weight: bold"
+                :class="{
+                  codigoEmpleadoDark: isDark,
+                  codigoEmpleadoLight: !isDark,
+                }"
+                >{{ item.empleado.idCiaEmpleado }}</span
+              >
+            </template>
+            <template v-slot:[`item.fechaSolicitud`]="{ item }">
+              {{ formateDatePeriodo(item.fechaSolicitud) }}
+            </template>
+            <template #[`item.periodoPermiso`]="{ item }">
+              <div class="justify-center my-4">
+                <v-row>
+                  <div style="width: 110px">
+                    <span>{{ formateDatePeriodo(item.fechaInicio) }}</span>
+                  </div>
+                  <div class="mr-2">
+                    <v-icon
+                      class="mx-2"
+                      :class="{
+                        flecha_icon_dark: isDark,
+                        flecha_icon_light: !isDark,
+                      }"
+                      small
+                    >
+                      mdi-arrow-right-box
+                    </v-icon>
+                  </div>
+                  <div>
+                    <span>{{ formateDatePeriodo(item.fechaFin) }}</span>
+                  </div>
+                </v-row>
+              </div>
+            </template>
+          </v-data-table>
         </v-card>
       </v-tab-item>
     </v-tabs-items>
@@ -679,10 +683,16 @@ import DialogAvisos from "@/components/Avisos/Dialog";
 import empleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 import { permisosService } from "@/services/permisos/permisos.service";
-import EmpleadoSelector from '../../components/Selectores/EmpleadoSelector.vue';
+import EmpleadoSelector from "../../components/Selectores/EmpleadoSelector.vue";
 export default {
   name: "validacionPermisosRRHH",
-  components: { LoadSpinner, DialogAvisos, TooltipGenerico, empleadoSelector, EmpleadoSelector,},
+  components: {
+    LoadSpinner,
+    DialogAvisos,
+    TooltipGenerico,
+    empleadoSelector,
+    EmpleadoSelector,
+  },
   data() {
     return {
       tab: null,
@@ -694,15 +704,17 @@ export default {
         totalPages: 0,
         pageCount: 0,
       },
-      buscado:false,
-      selectorEmployee:false,
-      selectedTab:'',
-      selectedYear:'',
+      buscado: false,
+      selectorEmployee: false,
+      selectedTab: "",
+      selectedYear: "",
       //Selector años
-      years:[],
+      years: [],
       //Busqueda Empleados
-      employeeSearched:[],
-      dialogEmployee:false,
+      employeeSearched: null,
+      selectedIdEmployee:'',
+      employeeName:'',
+      dialogEmployee: false,
       //Dialogos
       dialogLoadSpinner: false,
       message: null,
@@ -722,7 +734,7 @@ export default {
       requestGeneral: [],
       requestPendienteJust: [],
       requestDisfrutadas: [],
-       rules: {
+      rules: {
         val: validations,
       },
       headers: [
@@ -818,7 +830,6 @@ export default {
           filterable: false,
         },
       ],
-     
     };
   },
   methods: {
@@ -856,15 +867,15 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject;
       this.buttonYesOrNo = false;
     },
-    
+
     yearsSelector() {
       this.now = new Date();
       this.month = "" + (this.now.getMonth() + 1);
       this.day = "" + this.now.getDate();
       this.year = this.now.getFullYear();
-      this.years.push(this.year-1)
-      this.years.push(this.year)
-      this.years.push(this.year+1)
+      this.years.push(this.year - 1);
+      this.years.push(this.year);
+      this.years.push(this.year + 1);
     },
     validar() {
       return this.$refs.form.validate();
@@ -941,14 +952,16 @@ export default {
       fecha = day + " de " + month + " " + year;
       return fecha;
     },
-    saveEmpleadoSelector(empleado){
-      this.employeeSearched=[]
-      console.log(empleado)
-       if (empleado[0] !== null && empleado[0] !== undefined) {
-        this.employeeSearched.push(empleado[0].nombre + " " + empleado[0].primerApellido )
-        this.employeeSearched.push(empleado[0].idCiaEmpleado);
-        this.selectorEmployee=false
-       }
+    saveEmpleadoSelector(empleado) {
+      this.selectedIdEmployee=''
+      this.employeeName=''
+      this.employeeSearched ='';
+      console.log(empleado[0]);
+      if (empleado !== null && empleado !== undefined) {
+        this.employeeName=empleado[0].nombre +" "+empleado[0].primerApellido+" "+empleado[0].segundoApellido
+        this.selectedIdEmployee=empleado[0].idCiaEmpleado
+        this.selectorEmployee = false;
+      }
     },
     confirmarRechazo(item) {
       this.confirmaOperacionConTextArea(
@@ -1020,9 +1033,9 @@ export default {
                   false,
                   false
                 );
-                this.getRequestValidationRRHH()
-                this.getRequestPendienteJustificante()
-                this.getRequestValidationGeneral()
+                this.getRequestValidationRRHH();
+                this.getRequestPendienteJustificante();
+                this.getRequestValidationGeneral();
               });
           }
         })
@@ -1081,54 +1094,61 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          )
+          );
         })
         .finally(() => {
           this.desactiveSpinner();
-        })
+        });
     },
     getRequestDisfrutadas() {
-      if(this.validar()){
-          this.message = this.$t("lPerformingSearch")
-      this.activeSpinner()
-      this.requestDisfrutadas = []
-      permisosService
-        .getAllFilteredByNameAndYear(this.employeeSearched[1],this.selectedYear)
-        .then((response) => {
-          this.requestDisfrutadas = response.data
-           if (this.requestDisfrutadas.length === 0) {
+      console.log(this.employeeName)
+      console.log(this.selectedYear)
+      if(this.employeeName===null){
+        this.selectedIdEmployee=''
+      }
+      if(this.selectedYear===null){
+        this.selectedYear=''
+      }
+        this.message = this.$t("lPerformingSearch");
+        this.activeSpinner();
+        this.requestDisfrutadas = [];
+        permisosService
+          .getAllFilteredByNameAndYear(
+            this.selectedIdEmployee,
+            this.selectedYear
+          )
+          .then((response) => {
+            this.requestDisfrutadas = response.data;
+            if (this.requestDisfrutadas.length === 0) {
+              this.gestionAvisos(
+                "warning",
+                this.$t("tInfoAlert"),
+                this.$t("lNoPermission"),
+                false,
+                false
+              );
+            } else {
+              this.buscado = true;
+            }
+          })
+          .catch((error) => {
             this.gestionAvisos(
-              "warning",
-              this.$t("tInfoAlert"),
-              this.$t("lNoPermission"),
+              error,
+              "error",
+              this.$t("tErrorAlert"),
+              this.$t("e" + error.response.headers["errorKey"]),
               false,
               false
-            )
-          }else{
-        this.buscado=true
-          }
-           
-          
-        })
-        .catch((error) => {
-          this.gestionAvisos(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
-          )
-        })
-        .finally(() => {
-          this.desactiveSpinner()
-        });
-      }
+            );
+          })
+          .finally(() => {
+            this.desactiveSpinner();
+          });
       
     },
     getUserLoggedIn() {
-      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      this.user = JSON.parse(this.$store.getters.user)
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      this.user = JSON.parse(this.$store.getters.user);
     },
   },
   computed: {
@@ -1140,11 +1160,11 @@ export default {
     },
   },
   created() {
-    this.yearsSelector()
-    this.getUserLoggedIn()
-    this.getRequestValidationRRHH()
-    this.getRequestPendienteJustificante()
-    this.getRequestValidationGeneral()
+    this.yearsSelector();
+    this.getUserLoggedIn();
+    this.getRequestValidationRRHH();
+    this.getRequestPendienteJustificante();
+    this.getRequestValidationGeneral();
   },
 };
 </script>

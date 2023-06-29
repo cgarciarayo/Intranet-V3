@@ -385,6 +385,7 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_CODIGOPROYECTO = "Codigo Proyecto";
     public static final String PETICIONESVACACIONES_ACTIVIDAD = "Actividad";
     public static final String PETICIONESVACACIONES_VACACIONES = "Vacaciones";
+    public static final String PETICIONESPERMISOS_PERMISOS="Permisos";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPASADO = "Dias de vacaciones pendientes del año pasado";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";

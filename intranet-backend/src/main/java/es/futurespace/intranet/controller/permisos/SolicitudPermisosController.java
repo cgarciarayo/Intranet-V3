@@ -38,7 +38,7 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            solicitudPermisosService.checkRespondeValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
+            solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
     } catch(IntranetException e){
         log.error(e);

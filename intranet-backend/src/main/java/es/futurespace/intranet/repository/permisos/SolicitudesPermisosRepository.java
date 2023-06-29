@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.permisos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
+import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -55,7 +56,14 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 
     @Query(value="SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND YEAR(s.fechaSolicitud) = :year AND s.idEstado=6")
-    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndYear(@Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("year") Integer year);
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndYear(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("year") Integer year);
+
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado= :idCiaEmpleado AND s.idEstado=6")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAprobada(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE YEAR(s.fechaSolicitud) = :year AND s.idEstado=6 ")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByYearAprobado(@Param("year") Integer year);
 
 
 }

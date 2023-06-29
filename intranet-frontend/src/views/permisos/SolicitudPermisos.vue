@@ -102,7 +102,51 @@
               {{ this.newRequest.diasExtra }}
             </div>
           </v-row>
-          <v-row class="mt-5 mb-5 ml-0">
+          <v-row
+            v-if="this.newRequest.casoPorHoras || byHours"
+            class="mt-5 mb-5 ml-0"
+          >
+          
+          </v-row>
+          <v-row class="d-flex justificacion-botonera mr-5">
+            <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
+              this.$t("bRequest")
+            }}</v-btn>
+            <v-btn
+              :class="{
+                btn_selector_light: !isDark,
+                btn_selector_dark: isDark,
+              }"
+              @click="closeFormulario"
+              >{{ $t("bCancel") }}</v-btn
+            >
+          </v-row>
+        </v-card>
+      </v-card>
+    </v-form>
+    <!--Calendario para las fechas-->
+     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle" v-if="showForm">
+      <v-row class="pt-5 ml-3 pb-5">
+        <h2 class="font-weight-bold mt-1 ">
+          {{ this.$t("lSelectDays") }}
+        </h2>
+        <div class="ml-2 mt-n1" v-show="!calendar">
+          <v-btn icon plain @click="showCalendarTrue" large>
+            <v-icon>
+              mdi-menu-down
+            </v-icon>
+          </v-btn>
+        </div>
+        <div class="ml-2 mt-n1" v-show="calendar">
+          <v-btn icon plain @click="showCalendarFalse" large>
+            <v-icon>
+              mdi-menu-up
+            </v-icon>
+          </v-btn>
+        </div>
+      </v-row>
+      <div v-if="calendar">
+        <v-row class="mt-5 mb-5 ml-0">
             <v-card-subtitle class="ma-4 mt-8">
               <v-row class="d-flex flex-row justify-space-between">
                 <div class="mr-5">
@@ -152,11 +196,34 @@
               </v-row>
             </v-card-text>
           </v-row>
-          <v-row
-            v-if="this.newRequest.casoPorHoras || byHours"
+
+      </div>
+     </v-card>
+     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle" v-if="this.newRequest.casoPorHoras || byHours">
+        <v-row class="pt-5 ml-3 pb-5">
+        <h2 class="font-weight-bold mt-1 ">
+          {{ this.$t("lSelectHours") }}
+        </h2>
+        <div class="ml-2 mt-n1" v-show="!timePickers">
+          <v-btn icon plain @click="showTimePickersTrue" large>
+            <v-icon>
+              mdi-menu-down
+            </v-icon>
+          </v-btn>
+        </div>
+        <div class="ml-2 mt-n1" v-show="timePickers">
+          <v-btn icon plain @click="showTimePickersFalse" large>
+            <v-icon>
+              mdi-menu-up
+            </v-icon>
+          </v-btn>
+        </div>
+      </v-row>
+      <div v-if="timePickers">
+        <v-row
             class="mt-5 mb-5 ml-0"
           >
-            <v-col cols="12" sm="3" class="ma-5 mt-0">
+        <v-col cols="12" sm="3" class="ma-5 mt-0">
               <v-menu
                 class="px-4 ma-4"
                 v-model="menuHoraInicio"
@@ -228,24 +295,9 @@
                 ></v-time-picker>
               </v-menu>
             </v-col>
-          </v-row>
-          <v-row class="d-flex justificacion-botonera mr-5">
-            <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
-              this.$t("bRequest")
-            }}</v-btn>
-            <v-btn
-              :class="{
-                btn_selector_light: !isDark,
-                btn_selector_dark: isDark,
-              }"
-              @click="closeFormulario"
-              >{{ $t("bCancel") }}</v-btn
-            >
-          </v-row>
-        </v-card>
-      </v-card>
-    </v-form>
-
+        </v-row>
+            </div>
+     </v-card>
     <!--HISTORIAL DE PERMISOS-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
@@ -490,6 +542,8 @@ export default {
     return {
       user: {},
       idCiaEmpleado: -1,
+      calendar:false,
+      timePickers:false,
       //Calendario
       calendarItemsList: [],
       selectedDatesList: [],
@@ -671,10 +725,10 @@ export default {
           false,
           false
         );
-
-        this.fechaInicio = new Date(this.now);
-        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
-        this.dataSourceCalendar.pop();
+        this.fechaPrimera=null
+        this.fechaInicio = new Date(this.now)
+        this.fechaFin = new Date(new Date().getFullYear(), 11, 31)
+        this.dataSourceCalendar.pop()
       } else {
         this.fechaFin = fecha;
       }
@@ -950,6 +1004,18 @@ export default {
     },
     recordFalse() {
       this.record = false;
+    },
+    showCalendarTrue(){
+        this.calendar=true
+    },
+    showCalendarFalse(){
+      this.calendar=false
+    },
+    showTimePickersFalse(){
+      this.timePickers=false
+    },
+    showTimePickersTrue(){
+      this.timePickers=true
     },
     setShowForm() {
       if (this.newRequest.nombre === null || this.newRequest.nombre === "") {
