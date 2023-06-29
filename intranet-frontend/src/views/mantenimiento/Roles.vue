@@ -43,7 +43,6 @@
                         :roles="rolesEmpleados"
                         :titulo="tituloEditar">
     </componente-dialogo>
-
     <componente-tabla-paginacion-back
         :elements="elements"
         :headers="headers"
@@ -186,6 +185,9 @@ export default {
       this.dialogLoadSpinner = false
     },
     buscarInformacion(userTextFilter) {
+      if (userTextFilter === null){
+        userTextFilter = '';
+      }
       this.userTextFilter = userTextFilter
       this.getRoles()
     },

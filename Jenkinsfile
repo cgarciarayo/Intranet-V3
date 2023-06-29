@@ -149,13 +149,6 @@ pipeline {
                         sh 'echo PATH is equal to $PATH'
                     }
                 }
-                stage('Java') {
-                    steps {
-                        // sh 'find / -name "java"'
-                        sh 'echo JAVA_HOME is ${JAVA_HOME}'
-                        sh 'java -version'
-                    }
-                }
                 stage('Docker'){
                     steps{
                         sh 'docker --version'
@@ -164,24 +157,6 @@ pipeline {
                 stage('Git') {
                     steps {
                         sh 'git --version'
-                    }
-                }
-                stage('Maven') {
-                    steps {
-                        script {
-                            env.MVN_HOME = "${tool 'Maven 3.8.5'}"
-                            env.PATH="${MVN_HOME}/bin:${env.PATH}"
-                            sh 'mvn --version'
-                        }
-                    }
-                }
-                stage('Node') {
-                    steps {
-                        script {
-                            env.NODEJS_HOME = "${tool 'node 11.5.0'}"
-                            env.PATH="${env.NODEJS_HOME}/bin:${env.PATH}"
-                            sh 'npm --version'
-                        }
                     }
                 }
             }
