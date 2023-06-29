@@ -19,7 +19,7 @@
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
-                         :add-function="this.$route.params.originView==='rrhh'||this.$route.params.originView==='responsableComercial'?addItem:null"
+                         :add-function="this.$route.params.originView==='rrhh'||this.$route.params.originView==='responsableComercial'||this.$route.params.originView==='responsableTécnico'?addItem:null"
                          :export-function="confirmExport"
                          :search-function="clickSearchButton"
                          :flag-u-e="true"
@@ -365,7 +365,6 @@ export default {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
             this.estadosProyecto = response.data
-
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),

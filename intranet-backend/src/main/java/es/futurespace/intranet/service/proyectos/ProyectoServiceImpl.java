@@ -22,6 +22,7 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -79,6 +80,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
+    private final ValoresService valoresService;
+
     @Autowired
     public ProyectoServiceImpl(EntityManager entityManager, EquiposTrabajoRepository equiposTrabajoRepository,
                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
@@ -86,7 +89,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                                OfertasRepository ofertasRepository,
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
-                               EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository) {
+                               EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
+                               ValoresService valoresService) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -98,6 +102,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.pedidoRepository = pedidoRepository;
         this.emailService = emailService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
+        this.valoresService = valoresService;
 
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
     }
@@ -949,10 +954,20 @@ public class ProyectoServiceImpl implements ProyectoService {
             List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
 
             for (PrProyectos proyecto : listaProyectos) {
-                if(proyecto.getFechaGarantia() != null && proyecto.getFechaGarantia().before(sqlToday)){
+
+                Date fechaGarantiaMas3 = null;
+                Date fechaFinMas3 = null;
+
+                if(proyecto.getFechaGarantia() !=null) {
+                    fechaGarantiaMas3 = valoresService.sumar3Dias(proyecto.getFechaGarantia());
+                }
+                if(proyecto.getFechaFin() !=null) {
+                    fechaFinMas3 = valoresService.sumar3Dias(proyecto.getFechaFin());
+                }
+                if(proyecto.getFechaGarantia() != null && fechaGarantiaMas3 !=null && proyecto.getIdEstadoProyecto() == GARANTIA.getIdEstadoProyecto() && proyecto.getIdProyecto() !=0 && fechaGarantiaMas3.equals(sqlToday)){
                     proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
                     log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-                }else if (proyecto.getFechaFin() != null && proyecto.getIdEstadoProyecto() != GARANTIA.getIdEstadoProyecto() && proyecto.getFechaFin().before(sqlToday)) {
+                }else if (proyecto.getFechaFin() != null && fechaFinMas3 !=null && proyecto.getIdEstadoProyecto() != GARANTIA.getIdEstadoProyecto() && proyecto.getIdEstadoProyecto() != FINALIZADO.getIdEstadoProyecto() && proyecto.getIdProyecto() !=0 && fechaFinMas3.equals(sqlToday)) {
                     proyectoRepository.projectStateChange(proyecto.getIdProyecto(), GARANTIA.getIdEstadoProyecto());
                     log.info(LogConstants.LOG_CRON_GUARANTEE, Constants.USER_LOGGED);
                 }

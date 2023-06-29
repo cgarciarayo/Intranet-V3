@@ -235,12 +235,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
-        LocalDate fechaInicio = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1);
+        LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
         LocalDate fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
-        long meses = ChronoUnit.MONTHS.between(fechaInicio, fechaFin);
+        long meses = ChronoUnit.MONTHS.between(fechaArranque, fechaFin);
 
         for (int i = 0; i <= meses; i++) {
-            LocalDate mes = fechaInicio.plusMonths(i);
+            LocalDate mes = fechaArranque.plusMonths(i);
 
             for (CtTipoCalculoRentabilidad tipoRentabilidad : tiposRentabilidad) {
                 boolean existe = ejecuciones
@@ -286,10 +286,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         calcularMargenBruto(idProyecto);
         // calcular % rentabilidad por mes
         calcularRentabilidadMes(idProyecto);
-        // calcular los valores de la rentabilidad para fecha fin + fecha garantia
-        calcularRentabilidadTotal(idProyecto);
         // calcular los valores de la rentabilidad hasta la fecha fin
         calcularRentabilidadFechaFin(idProyecto);
+        // calcular los valores de la rentabilidad para fecha fin + fecha garantia
+        calcularRentabilidadTotal(idProyecto);
+
         // generar DTO
         return generarDTORentabilidad(idProyecto);
     }
@@ -611,10 +612,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         // obtener ejecuciones de proyecto
-        Date fechaArranque = proyecto.getFechaArranqueProyecto();
-        Date fechaFin = proyecto.getFechaFin();
+        Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
+        Date fechaGarantia = proyecto.getFechaGarantia() !=null? proyecto.getFechaGarantia():proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaGarantia.getTime()),idProyecto);
 
         double costeTotal = ejecuciones.stream()
                 .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
@@ -655,7 +656,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        Date fechaArranque = proyecto.getFechaArranqueProyecto();
+        Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
         Date fechaFin = proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);

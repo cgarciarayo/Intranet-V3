@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import es.futurespace.intranet.dto.proyectos.OfertaDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
@@ -21,12 +23,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.ServletContext;
 import javax.validation.constraints.NotNull;
-import java.io.IOException;
-import java.nio.file.NoSuchFileException;
-import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
+
 
 @Controller
 @RequestMapping(ApiConstants.OFERTASCONTROLLER_PATH)
@@ -35,12 +37,10 @@ public class OfertasController {
 
     private final OfertasService ofertasService;
 
-    private final ServletContext servletContext;
 
     @Autowired
-    public OfertasController(OfertasService ofertasService, ServletContext servletContext) {
+    public OfertasController(OfertasService ofertasService) {
         this.ofertasService = ofertasService;
-        this.servletContext = servletContext;
     }
 
     /**
@@ -123,8 +123,7 @@ public class OfertasController {
 
         try {
             log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
-            Date fechaActual = new Date(System.currentTimeMillis());
-            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, fechaActual, userLoggedIn);
+            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, userLoggedIn);
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
@@ -140,16 +139,21 @@ public class OfertasController {
      */
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) throws IntranetException {
+    public ResponseEntity<PrOfertas> altaOfertas(@RequestParam("ofertaDTO") String oferta,
+                                                       @RequestParam("file") MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            ObjectMapper mapper = new ObjectMapper();
+            OfertaDTO ofertaDTO = mapper.readValue(oferta, OfertaDTO.class);
             log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
-            return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), HttpStatus.OK);
+            return new ResponseEntity<>(ofertasService.altaOferta(ofertaDTO, file, userLoggedIn), HttpStatus.OK);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -162,15 +166,18 @@ public class OfertasController {
      */
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) throws IntranetException {
+    public ResponseEntity<Integer> updateOferta(@RequestParam("ofertaDTO") String oferta,
+                                                  @RequestParam(value = "file",required = false) MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
-            PrOfertas ofertaUpdate = ofertasService.editarOferta(oferta, userLoggedIn);
-            return new ResponseEntity<>(ofertaUpdate, HttpStatus.OK);
+            ObjectMapper mapper = new ObjectMapper();
+            OfertaDTO ofertaDTO = mapper.readValue(oferta, OfertaDTO.class);
+            log.info(LogConstants.LOG_UPDATE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, ofertaDTO.getIdOferta());
+            ofertasService.editarOferta(ofertaDTO, file, userLoggedIn);
+            return new ResponseEntity<>(1, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(e);
@@ -222,87 +229,50 @@ public class OfertasController {
         }
     }
 
-    /**
-     * POST /altaOferta: Guarda una oferta adjunta cuando se da de alta una oferta desde el bloque
-     * de Documentacion/Alta oferta de la aplicación.
-     *
-     * @return
-     */
-    @PostMapping(value = ApiConstants.OFERTASCONTROLLER_GUARDAR_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
-                // Se obtiene la extensión del archivo adjunto a la oferta
-                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
-                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
-                    return ResponseEntity.status(500).body(null);
-            }
-            log.info(LogConstants.LOG_CREATE_NUEVAOFERTA, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
-            String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
-            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
-                    nombreFichero), HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(e);
-        }
-    }
 
     /**
-     * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
-     *
-     * TODO: LLEVAR LOGICA A LA CAPA DE SERVICIO
-     *
-     * @param urlFichero url del fichero
-     * @return fichero
-     * @throws IOException excepcion
+     * GET - Se obtiene un fichero a partir del id de oferta para descargarlo desde el front
+     * @param idOferta id de la oferta
+     * @return fichero de la oferta
+     * @throws IntranetException si ocurre algún error
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
-    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException, IntranetException {
+    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam Integer idOferta) throws IntranetException {
 
-        Resource resource;
-        try {
-            resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
-        } catch(NoSuchFileException e){
-            log.error(e);
-            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
-        } catch (IOException e) {
-            log.error(e);
-            throw new IntranetException(IntranetException.class, urlFichero);
-        }
-
-        if (resource == null) {
-            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
-        }
+        Resource resource = ofertasService.descargaFicheroDeOferta(idOferta, SecurityUtils.getCurrentUserLogin());
 
         // Se obtiene el tipo de archivo que se va a descargar
-        String mineType;
-        if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
-            mineType = Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
-        } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
-            mineType = Constants.MINE_TYPEMSWORD_OFERTAS;
-        } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
-            mineType = this.servletContext.getMimeType(urlFichero);
+        String filename = resource.getFilename();
+        if (filename==null){
+            throw new IntranetException(FILE_READ_ERROR);
+        }
+        MediaType mediaType;
+        if (filename.endsWith(".xlsx")) {
+            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+            mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_SHEET_OFERTAS);
+        } else if (filename.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
+            mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
+        } else if (filename.endsWith(".pdf")) {                       // Para los ficheros con .pdf
+            mediaType = MediaType.APPLICATION_PDF;
         } else {
             // Formato de archivo incorrecto incorrecto
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
-        MediaType mediaType = MediaType.parseMediaType(mineType);
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
         headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
+        try{
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentType(mediaType)
+                    .contentLength(resource.contentLength())
+                    .body(resource);
+        }catch (Exception e){
+            throw new IntranetException(FILE_SIZE_PROBLEM);
+        }
 
-        return ResponseEntity.ok()
-                .headers(headers)
-                .contentType(mediaType)
-                .contentLength(resource.contentLength())
-                .body(resource);
     }
 }

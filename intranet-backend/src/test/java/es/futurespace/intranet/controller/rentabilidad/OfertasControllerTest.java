@@ -94,7 +94,7 @@ public class OfertasControllerTest{
         ResponseEntity<Integer> response = null;
         Integer ofertaDadaDeBaja = 1;
         try {
-            Mockito.when(ofertasService.bajaOferta(Mockito.anyInt(), Mockito.any(), Mockito.any()))
+            Mockito.when(ofertasService.bajaOferta(Mockito.anyInt(), Mockito.any()))
                     .thenReturn(ofertaDadaDeBaja);
             response = ofertasController.setBajaOferta(1);
 
@@ -109,14 +109,15 @@ public class OfertasControllerTest{
     @Test
     public void testAltaOfertas() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<PrOfertas>> response = null;
-        List<PrOfertas> ofertas = new ArrayList<>();
+        ResponseEntity<PrOfertas> response = null;
+        PrOfertas ofertas = new PrOfertas();
         PrOfertas oferta = new PrOfertas();
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
 
         try {
-            Mockito.when(ofertasService.altaOferta(Mockito.any(), Mockito.any()))
+            Mockito.when(ofertasService.altaOferta(Mockito.any(), Mockito.any(),Mockito.any()))
                     .thenReturn(ofertas);
-            response = ofertasController.altaOfertas(oferta);
+            response = ofertasController.altaOfertas("{\"idOferta\":1}", multipartFile);
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -129,13 +130,14 @@ public class OfertasControllerTest{
     @Test
     public void testUpdateOferta() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<PrOfertas> response = null;
+        ResponseEntity<Integer> response = null;
         PrOfertas oferta = new PrOfertas();
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
+
 
         try {
-            Mockito.when(ofertasService.editarOferta(Mockito.any(), Mockito.any()))
-                    .thenReturn(oferta);
-            response = ofertasController.updateOferta(oferta);
+            Mockito.doNothing().when(ofertasService).editarOferta(Mockito.any(), Mockito.any(), Mockito.any());
+            response = ofertasController.updateOferta("{\"idOferta\":1}", multipartFile);
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -159,26 +161,6 @@ public class OfertasControllerTest{
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
-    @Test
-    public void testAltaOferta() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<String> response = null;
-        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
-        String result = "test.pdf";
-
-        try {
-            Mockito.when(ofertasService.subidaNombreFicheroGuardado(
-                    Mockito.any(MultipartFile.class)
-                    )).thenReturn(result);
-            response = ofertasController.altaOferta(
-                    multipartFile);
-
-        } catch (Exception e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
 
     @Test
     public void testDescargaOferta(){
@@ -188,9 +170,10 @@ public class OfertasControllerTest{
         String pdfDoc = "test.docx";
 
         try {
-            Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString())).
+            Mockito.when(resource.getFilename()).thenReturn("fichero.pdf");
+            Mockito.when(ofertasService.descargaFicheroDeOferta(Mockito.anyInt(), Mockito.anyString())).
                     thenReturn(resource);
-            response = ofertasController.descargaOferta(pdfDoc);
+            response = ofertasController.descargaOferta(1);
         } catch (Exception e) {
             Assert.fail();
         }

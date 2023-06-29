@@ -30,7 +30,7 @@ COPY --from=build intranet-backend/target /target
 #
 # Package stage
 #
-FROM openjdk:8-jre-alpine
+FROM eclipse-temurin:8u372-b07-jre-alpine
 # declare variables with default values (build-args will replace it)
 ARG ARG_GIT_COMMIT=0
 ARG ARG_GIT_BRANCH=master

@@ -61,7 +61,7 @@ public class PrOfertas {
     @Column(name = "importe", precision = 12, scale = 3)
     private BigDecimal importe;
 
-    @Column(name = "fechaAlta", nullable = false)
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)

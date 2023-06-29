@@ -25,6 +25,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
+
 @Service
 @EnableScheduling
 @Log4j2
@@ -106,6 +108,23 @@ class VacacionesCron {
         }
     }
 
+    /**
+     * Envía un correo recordatorio de validación de vacaciones a RRHH en caso de que existan solicitudes en estado
+     * PENDIENTE_RRHH o DISFRUTADA_PENDIENTE_RRHH
+     */
+    @Scheduled(cron="${mail.vacaciones.pendientes}")
+    private void sendReminderRRHHVacationsToValidate(){
+        try {
+            if(solicitudesVacacionesRepository.existsByIdEstadoVacaciones(PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
+            solicitudesVacacionesRepository.existsByIdEstadoVacaciones(DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones())){
+                emailService.cronVacacionesValidationRRHHReminder(Constants.USER_LOGGED);
+            }
+        }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
+        }
+
+}
     /**
      * Envia un correo el 24 de noviembre recordando a RRHH que tengan ya establecidas los dias de vacaciones y su
      * caducidad para el año siguiente. Ya que estos valores seran establecidos en todos los empleados el dia 1 de diciembre

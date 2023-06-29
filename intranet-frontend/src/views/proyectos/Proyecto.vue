@@ -25,7 +25,7 @@
           <h2>
             {{
               this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
-            }}</h2>
+            }}</h2>350067
         </div>
         <template>
           <v-tabs
@@ -97,7 +97,8 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :label="$t('hProjectCode')"
+                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                          :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
@@ -205,6 +206,8 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--Compañia-->
                     <v-col cols="12" md="3"
                     >
@@ -274,6 +277,8 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--id padre-->
                     <v-col cols="12" md="3">
                       <v-text-field
@@ -407,8 +412,12 @@
                         ></v-date-picker>
                       </v-menu>
                     </v-col>
+                  </v-row>
+                  <v-row>
                     <!--fecha kick off -->
                     <v-col cols="12" md="3">
+                      <v-row>
+                      <v-col cols="12" md="10" >
                       <v-menu
                           class="px-4 ma-4"
                           ref="fechaArranqueProyecto"
@@ -436,7 +445,7 @@
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
-                            :min="proyectoDTO.proyecto.fechaInicio"
+                            :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
                             :max="proyectoDTO.proyecto.fechaFin"
                             locale="es-ES" first-day-of-week="1"
                             @input="fechaArranqueProyectoDialog = false"
@@ -444,6 +453,26 @@
                         ></v-date-picker>
                       </v-menu>
                     </v-col>
+                    <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
+                          <v-btn
+                            icon
+                            x-small
+                            @click="confirmarValidate(item)"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                            <v-icon>mdi-help</v-icon>
+                          </v-btn>
+                        </template>
+                         <span>{{ $t("lKickOffDateInfo") }}</span>
+                      </v-tooltip>
+
+                        </v-col>
+                        </v-row>
+                      </v-col>
+
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
@@ -709,6 +738,7 @@
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
+                                  :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
                               ></v-text-field>
@@ -911,7 +941,7 @@
                     ref="offerDialog"
                     persistent
                     max-width="1000px"
-                    @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
+                    @click:outside="closeOffer()"
                 >
                   <v-form ref="formOffer">
                     <v-card tile color="background3" class="pa-3">
@@ -956,7 +986,8 @@
                               <v-autocomplete
                                   outlined
                                   class="text-field-class"
-                                  v-model="idEstadoOferta"
+                                  v-model="estadoOferta"
+                                  return-object
                                   :items="offersStatus"
                                   :item-text="(item) => item.nombre.toString()"
                                   :label="$t('lState')"
@@ -1012,7 +1043,7 @@
                               color="primary"
                               @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
-                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
+                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
                                                   !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
                                                    this.numeroRevision > 100 || this.numeroVersion > 100"
                           >
@@ -1020,7 +1051,7 @@
                           </v-btn>
                           <v-btn
                               :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
+                              @click="closeOffer()"
                           >
                             {{ $t("bCancel") }}
                           </v-btn>
@@ -1172,6 +1203,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import * as path from "path";
 
 const PROPUESTA = 3;
 const PEDIDO = 6;
@@ -1432,7 +1464,7 @@ export default {
       setChanges: false,
       numeroVersion: null,
       numeroRevision: null,
-      idEstadoOferta: null,
+      estadoOferta: null,
       urlOffer: null,               // Nombre completo de la oferta subida cuando se adjunta
       uriOrder: null,
       offerFile: null,
@@ -1617,6 +1649,11 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+    nextDay(date) {
+    const nextDate = new Date(date);
+    nextDate.setDate(nextDate.getDate() + 1);
+    return nextDate.toISOString().split('T')[0];
+  },
     addPresupuesto(plusBudget, newFinalDate) {
 
       if (newFinalDate !== undefined && plusBudget !== undefined) {
@@ -1848,7 +1885,7 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto)
+            this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto,response.data.proyecto.idEstadoProyecto)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas
@@ -2188,63 +2225,46 @@ export default {
       })
     },
     closeOffer() {
+	    this.offerDialog=false
+	    this.selectedEmpleado = null
+			this.autorOferta = null
+			this.$refs.formOffer.reset()
       this.offerSelected = Object.assign({}, [])
       this.numeroVersion = null
       this.numeroRevision = null
-      this.idEstadoOferta = null
+      this.estadoOferta = null
       this.autorOferta = null
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
-        this.currentOfferFile = []
-        this.offerDialog = false
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
         this.offerSelected.numeroOferta = 1
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
-        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
-            .then((response) => {
-              this.offerSelected.estadoOferta = response.data
-              empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
-                  .then((response) => {
-                    this.offerSelected.empleadoResponsableComercial = response.data
-                    this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
-
-                    // Se crea la oferta
-                    ofertasService.createOffers(this.offerSelected).then(() => {
-                      //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                      // Se llama al endpoint y guarda el archivo con el nombre de la oferta
-                      ofertasService.uploadOffer(this.offerFile).then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                        this.getProjectInfo()
-                      }).catch((error) => {
-                        this.gestionAvisos('error', this.$t('tErrorAlert'),
-                            this.$t('e' + error.response.headers["errorKey"]), false, false)
-                      })
-
-                    }).catch((error) => {
-                      this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["errorKey"]), false, false)
-                    })
-
-
-                    this.setChanges = false
-                    this.closeOffer()
-
-
-                  })
-                  .catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+	      
+	      let offerDTO = {
+		      'numeroOferta': this.offerSelected.numeroOferta,
+		      'numeroVersion':  this.offerSelected.numeroVersion,
+		      'numeroRevision': this.offerSelected.numeroRevision,
+		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
+		      'idProyecto': this.offerSelected.idProyecto,
+		      'autor': this.offerSelected.autor
+	      }
+	      ofertasService.createOffers(offerDTO,this.offerFile).then(() => {
+		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+		      this.closeOffer()
+		      this.getProjectInfo()
+		      
+	      }).catch((error) => {
+		      this.gestionAvisos('error', this.$t('tErrorAlert'),
+				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+	      })
+	      
+	      this.setChanges = false
+	      this.closeOffer()
       }
     },
     editOffer(item) {
@@ -2252,19 +2272,21 @@ export default {
       this.autorOferta = this.offerSelected.autor
       this.numeroVersion = this.offerSelected.numeroVersion
       this.numeroRevision = this.offerSelected.numeroRevision
-      this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
+      this.estadoOferta = this.offerSelected.estadoOferta
       this.urlOffer = this.offerSelected.url
-      // Nombre del fichero adjunto a la oferta
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[6] : null       // En la maquina dev/pre
-      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
-      this.currentOfferFile = new File([""], nameFile.toString(), {
+	    
+	    let filename = path.normalize(this.urlOffer)
+	    filename = filename.replaceAll('\\','/')
+	    filename = path.basename(filename)
+	    
+      this.currentOfferFile = new File([""], filename, {
         type: 'application/*',
       });
       this.offerDialog = true
     },
-    getOfferFromLocal(url) {
-      ofertasService.downloadOffer(url.toString())
-          .then(async (response) => {
+    getOfferFromLocal(idOferta) {
+      ofertasService.downloadOffer(idOferta)
+          .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
             let name = response.headers.downloadfilename
             // Se procesa la respuesta
@@ -2290,47 +2312,27 @@ export default {
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
-        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
-            .then((response) => {
-              this.offerSelected.estadoOferta = response.data
-              empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
-                  .then((response) => {
-                    this.offerSelected.empleadoResponsableComercial = response.data
-                    this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
-                    this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
-                    // Se actualiza la oferta
-                    ofertasService.updateOffer(this.offerSelected).then(() => {
-                      this.offerDialog = false;
-                      this.getProjectInfo()
-                      this.closeOffer()
-                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                      // Primero se actualiza la oferta y luego el fichero
-                      // Subida del fichero adjunto a la oferta
-
-                      //Hacemos que si el documento de la oferta cambia se actualice
-                      if (this.offerFile != null) {
-                        ofertasService.uploadOffer(this.offerFile).then(() => {
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                        }).catch((error) => {
-                          this.gestionAvisos('error', this.$t('tErrorAlert'),
-                              this.$t('e' + error.response.headers["errorKey"]), false, false)
-                        })
-                      }
-
-                    }).catch((error) => {
-                      this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["errorKey"]), false, false)
-                    })
-                  })
-                  .catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+	      
+	      let offerDTO = {
+		      'idOferta': this.offerSelected.idOferta,
+		      'numeroOferta': this.offerSelected.numeroOferta,
+		      'numeroVersion':  this.offerSelected.numeroVersion,
+		      'numeroRevision': this.offerSelected.numeroRevision,
+		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
+		      'idProyecto': this.offerSelected.idProyecto,
+		      'autor': this.offerSelected.autor
+	      }
+	      ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+		      this.offerDialog = false;
+		      this.getProjectInfo()
+		      this.closeOffer()
+		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+		      
+	      }).catch((error) => {
+		      this.gestionAvisos('error', this.$t('tErrorAlert'),
+				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+	      })
       }
     },
     confirmDeleteOffer(item) {
@@ -2415,19 +2417,14 @@ export default {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
         this.currentOrderFile = []
-
-        pedidosService.createOrder(this.orderSelected).then(() => {
+				let pedidoDTO ={
+					'idProyecto': this.orderSelected.idProyecto,
+				}
+        pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
-
-          pedidosService.uploadOrder(this.orderFile).then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            this.getProjectInfo()
-
-          }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-
+	        
+	        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+	        this.getProjectInfo()
 
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2437,24 +2434,25 @@ export default {
         this.setChanges = false
         this.closeOrder()
         this.ordersDialog = false
-
-
+	      
       }
     },
     editOrder(item) {
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
       // Nombre adjunto al pedido
-      let nameOrderFile = this.uriOrder ? this.uriOrder.split("/")[6] : null     // En las maquinas de dev/pre
-      //let nameOrderFile = this.uriOrder ? this.uriOrder.split("\\")[6] : null  // En la maquina local
-      this.currentOrderFile = new File([""], nameOrderFile.toString(), {
+	    let filename = path.normalize(this.uriOrder)
+	    filename = filename.replaceAll('\\','/')
+	    filename = path.basename(filename)
+
+      this.currentOrderFile = new File([""], filename, {
         type: 'application/*',
       });
       this.ordersDialog = true
     },
-    getOrderFromLocal(uri) {
-      pedidosService.downloadOrder(uri.toString())
-          .then(async (response) => {
+    getOrderFromLocal(idPedido) {
+      pedidosService.downloadOrder(idPedido)
+          .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
             let name = response.headers.downloadfilename
             // Se procesa la respuesta
@@ -2476,17 +2474,15 @@ export default {
     saveOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
-        pedidosService.updateOrder(this.orderSelected).then(() => {
+	      let pedidoDTO ={
+					'idPedido': this.orderSelected.id,
+		      'idProyecto': this.orderSelected.idProyecto
+	      }
+        pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          pedidosService.uploadOrder(this.orderFile).then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2701,10 +2697,9 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-    verificarSiTieneRentabilidad(idTipoProyecto) {
-
+    verificarSiTieneRentabilidad(idTipoProyecto,idEstadoProyecto) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 1) {
+      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 351  && idEstadoProyecto !== 352) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [this.$t("tProyectData"),
           this.$t("tResponsible"),
@@ -2714,7 +2709,8 @@ export default {
         this.tabItems.splice(3, 1)
         this.showRent = false
         //Proyectos con rentabilidad Tipo proyecto = cliente
-      } else {
+    
+      } else{
         this.showRent = true
       }
     },
@@ -2759,7 +2755,6 @@ export default {
 
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
-
 
     if (this.$route.params.id !== undefined) {
       this.getProjectInfo(this.$route.params.id)
