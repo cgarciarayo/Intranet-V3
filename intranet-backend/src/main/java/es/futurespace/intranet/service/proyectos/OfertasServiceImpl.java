@@ -1,36 +1,31 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.dto.proyectos.OfertaDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,26 +41,16 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final String OFERTAS = Constants.OFERTAS;
 
-    private Path ficheroEncontrado;
-
     @Value("${project.files.folder}")
     private String rootDirectory;
 
-    private String urlOfertaNew;
-
-    private final ClienteRepository clienteRepository;
-
     private final OfertasRepository ofertasRepository;
-
-    private final Environment env;
 
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
-    public OfertasServiceImpl(ClienteRepository clienteRepository, OfertasRepository ofertasRepository, Environment env, ProyectoRepository proyectoRepository) {
-        this.clienteRepository = clienteRepository;
+    public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository) {
         this.ofertasRepository = ofertasRepository;
-        this.env = env;
         this.proyectoRepository = proyectoRepository;
     }
 
@@ -111,163 +96,131 @@ public class OfertasServiceImpl implements OfertasService {
      * @return - Devuelve la lista de PrOfertas
      */
     @Override
-    public List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
+    @Transactional(rollbackFor = Exception.class)
+    public PrOfertas altaOferta(OfertaDTO oferta, MultipartFile file, String userLoggedIn) throws IntranetException {
+
+        PrOfertas nuevaOferta = new PrOfertas();
+        nuevaOferta.setIdProyecto(oferta.getIdProyecto());
+        nuevaOferta.setIdResponsableComercial(oferta.getIdResponsableComercial());
+        nuevaOferta.setIdEstadoOferta(oferta.getIdEstadoOferta());
+        nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
+        nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
+        nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
+        nuevaOferta.setAutor(oferta.getAutor());
+        nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+        Path path = parseUrl(nuevaOferta, file.getOriginalFilename());
+        Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+        ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+        nuevaOferta.setUrl(path.toString());
+
+
+        log.debug(LogConstants.LOG_CREAEROFERTA, oferta.getIdOferta(), userLoggedIn);
+        log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
+
+        this.applyAllValidations(nuevaOferta, userLoggedIn);
+
         try {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            String uri = Constants.URI_OFERTA;
-            responseHeaders.setLocation(new URI(uri));
-            responseHeaders.add(Constants.HEADER_OFERTA, Constants.HEADER_OFERTA2);
-            List<PrOfertas> resultado = new ArrayList<>();
+            nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
 
-            log.debug(LogConstants.LOG_CREAEROFERTA, oferta.getIdOferta(), userLoggedIn);
+            ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
 
-            if (oferta != null) {
-                log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
+            return ofertas;
 
-                oferta = validateNOferta(oferta, userLoggedIn);
-                oferta = validateNVersion(oferta, userLoggedIn);
-                oferta = validateNRevision(oferta, userLoggedIn);
-                oferta = validateidResponsableComercial(oferta, userLoggedIn);
-                validateSpecialCharactersFilename(oferta, userLoggedIn);
-                validateReservedFilenames(oferta, userLoggedIn);
-                validateFilenameLength(oferta, userLoggedIn);
-                validateFileExtension(oferta, userLoggedIn);
-
-                //Añado el objeto Cliente a la oferta
-                ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
-                PrProyectos proyecto = oferta.getProyecto();
-                proyecto.setCliente(cliente);
-                oferta.setProyecto(proyecto);
-
-                String urlOferta = parseUrl(oferta);
-                if (!urlOferta.equals("")) {
-                    oferta.setUrl(urlOferta);
-                }
-                urlOfertaNew = oferta.getUrl();
-                try {
-                    PrOfertas nuevaOferta = new PrOfertas();
-                    nuevaOferta.setIdProyecto(oferta.getIdProyecto());
-                    nuevaOferta.setIdResponsableComercial(oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado());
-                    nuevaOferta.setIdEstadoOferta(oferta.getEstadoOferta().getIdEstadoOferta());
-                    nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
-                    nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
-                    nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
-                    nuevaOferta.setUrl(oferta.getUrl());
-                    nuevaOferta.setAutor(oferta.getAutor());
-                    nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    nuevaOferta.setFechaAlta(new Date(System.currentTimeMillis()));
-
-                    ofertasRepository.save(nuevaOferta);
-                    resultado.add(nuevaOferta);
-                } catch (DataAccessException e) {
-                    log.error(LogConstants.LOG_NOOFERTA, oferta.getIdOferta(), e.getMessage());
-                    throw new IntranetException(LogConstants. LOG_ERROR_OFERTA);
-                }
-            }
-            return resultado;
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+        } catch (DataAccessException e) {
+            log.error(LogConstants.LOG_NOOFERTA, oferta.getIdOferta(), e.getMessage());
+            throw new IntranetException(LogConstants. LOG_ERROR_OFERTA);
         }
+
     }
 
     /**
      * Edita la oferta en base de datos
      *
      * @param oferta - Oferta a editar
-     * @return - Devuelve la oferta editada
      */
     @Override
-    public PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
+    @Transactional(rollbackFor = Exception.class)
+    public void editarOferta(OfertaDTO oferta, MultipartFile file, String userLoggedIn) throws IntranetException {
+        log.debug(LogConstants.LOG_EDITAR_OFERTA, oferta.getIdOferta(), userLoggedIn);
+
+        Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(oferta.getIdOferta());
+
+        if(!ofertasOptional.isPresent()){
+            throw new IntranetException(OFFER_NOT_FOUND);
+        }
+
+        PrOfertas oferta2Update = ofertasOptional.get();
+
+        oferta2Update.setIdResponsableComercial(oferta.getIdResponsableComercial());
+        oferta2Update.setIdEstadoOferta(oferta.getIdEstadoOferta());
+        oferta2Update.setNumeroOferta(oferta.getNumeroOferta());
+        oferta2Update.setNumeroVersion(oferta.getNumeroVersion());
+        oferta2Update.setNumeroRevision(oferta.getNumeroRevision());
+        oferta2Update.setAutor(oferta.getAutor());
+        oferta2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+        Path path = null;
+        Path oldPath = Paths.get(oferta2Update.getUrl());
+        Path pathAbsoluto = null;
+        if(file != null){
+            path = parseUrl(oferta2Update, file.getOriginalFilename());
+            pathAbsoluto = Paths.get(rootDirectory,path.toString());
+            if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+            }
+            oferta2Update.setUrl(path.toString());
+        }
+
+        this.applyAllValidations(oferta2Update, userLoggedIn);
+
         try {
-            log.debug(LogConstants.LOG_EDITAR_OFERTA, oferta.getIdOferta(), userLoggedIn);
+            ofertasRepository.editarOferta(oferta2Update.getIdOferta(),
+                    oferta2Update.getNumeroVersion(), oferta2Update.getNumeroRevision(),
+                    oferta2Update.getUrl(), oferta2Update.getIdEstadoOferta(),
+                    oferta2Update.getIdResponsableComercial(), oferta2Update.getAutor(), SecurityUtils.getCurrentUserUidCia());
 
-            if (oferta != null) {
-                oferta = validateNOferta(oferta, userLoggedIn);
-                oferta = validateNVersion(oferta, userLoggedIn);
-                oferta = validateNRevision(oferta, userLoggedIn);
-                oferta = validateidResponsableComercial(oferta, userLoggedIn);
-                validateSpecialCharactersFilename(oferta, userLoggedIn);
-                validateReservedFilenames(oferta, userLoggedIn);
-                validateFilenameLength(oferta, userLoggedIn);
-                validateFileExtension(oferta, userLoggedIn);
-
-                try {
-                    //Añado el objeto proyecto a la oferta
-                    PrProyectos proyecto = proyectoRepository.findProyectoById(oferta.getIdProyecto());
-                    oferta.setProyecto(proyecto);
-
-                    //Añado el objeto cliente a la oferta
-                    ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
-                    proyecto.setCliente(cliente);
-
-                    String urlOferta = parseUrl(oferta);
-                    if (!urlOferta.equals("")) {
-                        oferta.setUrl(urlOferta);
-                    }
-                    urlOfertaNew = oferta.getUrl();
-                    Integer idEstadoOferta = oferta.getIdEstadoOferta();
-                    Integer idResponsableComercial = oferta.getIdResponsableComercial();
-
-                    ofertasRepository.editarOferta(oferta.getIdOferta(), oferta.getNumeroVersion(), oferta.getNumeroRevision(), oferta.getUrl(),
-                            idEstadoOferta, idResponsableComercial, oferta.getAutor());
-                    urlOfertaNew = oferta.getUrl();
-                } catch (Exception e) {
-                    log.error(LogConstants.LOG_ERROR_EDITAR, oferta.getIdOferta(), e.getMessage());
-                    e.printStackTrace();
-                    throw new IntranetException(LogConstants.LOG_ERROR_OFERTA);
+            if (file != null){
+                ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
+                if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
+                    //Se eliminar el fichero antiguo en caso de que se haya generado un fichero nuevo
+                    ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
                 }
             }
-            return oferta;
+
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
-    public Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception {
-        List<PrOfertas> ofertaList = new ArrayList<>();
-        HttpHeaders responseHeaders = new HttpHeaders();
-        String uri = Constants.OFERTA;
-        responseHeaders.setLocation(new URI(uri));
-        responseHeaders.add(Constants.BORRAR_OFERTA, Constants.BORRAR_OFERTA2);
-
+    public Integer bajaOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
         if (idOferta != null) {
             // Recuperamos una oferta
-            PrOfertas oferta = ofertasRepository.getOne(idOferta);
-            if (oferta == null) {
-                log.error(LogConstants.LOG_DARBAJA_OFERTA,
-                        userLoggedIn, idOferta, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
+            Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(idOferta);
+
+            if(!ofertasOptional.isPresent()){
+                throw new IntranetException(OFFER_NOT_FOUND);
             }
+
+            PrOfertas oferta = ofertasOptional.get();
             log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
 
             try {
                 log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
-                ofertasRepository.actualizarFechaBajaOfertaPorIdOferta(idOferta, fechaBaja);
+                ofertasRepository.darDeBajaOfertaPorId(idOferta);
                 log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
-                ofertaList.add(oferta);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
-                throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
-            }
-
-            // Al dar de baja la oferta en BBDD, se elimina también el fichero guardado en la URL de la ruta determinada
-            try {
-                Path file2delete = Paths.get(rootDirectory, oferta.getUrl());
-                Files.deleteIfExists(file2delete);
-
-                log.info(LogConstants.LOG_BORRAR_OFERTA5, userLoggedIn, oferta.getUrl());
-
-            } catch (Exception e) {
-                log.error(LogConstants.LOG_BORRAR_OFERTA6, e.getMessage());
+                throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
             }
         }
 
-        //Eliminamos la oferta de la bbdd
         return idOferta;
     }
 
@@ -289,108 +242,74 @@ public class OfertasServiceImpl implements OfertasService {
         }
     }
 
+    private void applyAllValidations(PrOfertas oferta, String userLoggedIn) throws IntranetException{
+        validateNOferta(oferta, userLoggedIn);
+        validateNVersion(oferta, userLoggedIn);
+        validateNRevision(oferta, userLoggedIn);
+        validateIdResponsableComercial(oferta, userLoggedIn);
+        validateSpecialCharactersFilename(oferta, userLoggedIn);
+        validateReservedFilenames(oferta, userLoggedIn);
+        validateFilenameLength(oferta, userLoggedIn);
+        validateFileExtension(oferta, userLoggedIn);
+    }
+
     /**
-     * Devuelve el path adaptado al entorno de ejecución donde de encuentre la oferta.
+     * Devuelve el path adaptado al entorno de ejecución donde se encuentre la oferta.
      *
-     * @param oferta archivo del que hay que extraer la URL
-     * @return String con el path absoluto donde se encuentra la oferta.
+     * @param oferta objeto que contiene los datos para generar el path
+     * @param filename nombre del fichero
+     * @return Path donde está la oferta o donde se debe guardar
      */
-    @Override
-    public String parseUrl(PrOfertas oferta) {
-        //String createUrl = oferta.getUrl(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
-        String projectID = oferta.getProyecto().getIdProyecto().toString();
-        String nombreCliente = oferta.getProyecto().getCliente().getNombre();
-        String projectDescription = oferta.getProyecto().getNombre();
-        String fileName = oferta.getUrl();
-        String firstCharRoot = nombreCliente.substring(0,1);
+
+    private Path parseUrl(PrOfertas oferta, String filename) {
+        PrProyectos proyecto = proyectoRepository.getProyectoById(oferta.getIdProyecto());
 
         // Se obtiene el nombre del documento
-        if (!oferta.getUrl().contains(OFERTAS)) {
-            return Paths.get(OFERTAS, firstCharRoot, nombreCliente, projectID + "-" + projectDescription,
-                    Constants.BARRA1, Constants.BARRA2, fileName).toString();
-        }
-        return "";
+
+        return Paths.get(OFERTAS, proyecto.getCliente().getNombre().substring(0,1), proyecto.getCliente().getNombre(), proyecto.getIdProyecto() + "-" + proyecto.getNombre(),
+                Constants.BARRA1, Constants.BARRA2, filename);
+
     }
 
-    /**
-     * Método que guarda en un directorio una oferta y que devuelve el nombre del fichero guardado
-     *
-     * @param multipartFile
-     * @return
-     * @throws IOException
-     */
-    @Override
-    public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
-        //El fichero se va a guardar en este directorio
-        Path path = Paths.get(rootDirectory, urlOfertaNew);
-
-        if (!Files.exists(path)) {
-            log.info(LogConstants.LOG_DIRECTORIO);
-            String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
-            Path fileDirectory = Paths.get(rootDirectory, nuevo);
-
-            log.info("PATH: {}", path);
-            log.info("PATH2: {}", fileDirectory);
-
-            Files.createDirectories(fileDirectory);
-            Files.createFile(path);
-        }
-
-        // Se escribe en ese directorio el contenido del fichero enviado.
-        try(FileOutputStream output = new FileOutputStream(path.toFile())){
-            output.write(multipartFile.getBytes());
-        }
-        return multipartFile.getOriginalFilename();
-    }
 
     /**
-     * Se descarga la oferta desde el directorio correspondiente.
+     * Se descarga la oferta partir de su id
      *
-     * @param urlFichero
-     * @param urlFichero
-     * @return
-     * @throws IOException
+     * @param idOferta el id de la oferta
+     * @return el fichero
+     * @throws IntranetException si ocurre algún error o si no se encuentra la oferta
      */
     @Override
-    public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
-        //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
-        String fileName = null;
+    public Resource descargaFicheroDeOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
+        Optional<PrOfertas> oferta = ofertasRepository.findById(idOferta);
 
-        if (urlFichero.contains("\\")) {
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\') + 1);
-        } else if (urlFichero.contains("/")) {
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
+        if(!oferta.isPresent()){
+            throw new IntranetException(OFFER_NOT_FOUND);
         }
 
-        String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(rootDirectory, urlFicheroSinNombre);
+        try{
+            Path uploadDirectory = Paths.get(rootDirectory, oferta.get().getUrl());
 
-        // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
-        String finalFileName = fileName;
-        Files.list(uploadDirectory).forEach(file -> {
-            if (finalFileName.contains(file.getFileName().toString())) {
-                ficheroEncontrado = file;
-                return;
+            if (Files.exists(uploadDirectory)) {
+                return new UrlResource(uploadDirectory.toUri());
+            }else{
+                throw new IntranetException(FILE_NOT_FOUND);
             }
-        });
+        }catch (Exception e){
 
-        if (ficheroEncontrado != null) {
-            UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
-            return prueba;
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(FILE_READ_ERROR);
         }
-        return null;
+
     }
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
-    @Override
-    public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+    public void validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroVersion() == null) {
                 log.error(LogConstants.LOG_NUMEROVERSION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
-            } else {
-                return oferta;
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -398,14 +317,11 @@ public class OfertasServiceImpl implements OfertasService {
         }
     }
 
-    @Override
-    public PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+    public void validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroOferta() == null) {
                 log.error(LogConstants.LOG_NUMEROOFERTA, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
-            } else {
-                return oferta;
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -413,14 +329,11 @@ public class OfertasServiceImpl implements OfertasService {
         }
     }
 
-    @Override
-    public PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+    public void validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroRevision() == null) {
                 log.error(LogConstants.LOG_NUMEROREVISION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
-            } else {
-                return oferta;
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -428,14 +341,11 @@ public class OfertasServiceImpl implements OfertasService {
         }
     }
 
-    @Override
-    public PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+    public void validateIdResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getIdResponsableComercial() == null) {
                 log.error(LogConstants.LOG_IDRESPONSABLECOMERCIAL, userLoggedIn);
                 throw new IntranetException(ErroresEnum.ID_RESPONSABLE_COMERCIAL_NOT_NULL);
-            } else {
-                return oferta;
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

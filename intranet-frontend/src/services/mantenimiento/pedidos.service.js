@@ -3,7 +3,6 @@ import { AXIOS } from '@/plugins/axios'
 export const pedidosService = {
     deleteOrder,
     createOrder,
-    uploadOrder,
     updateOrder,
     downloadOrder,
     emptyOrder,
@@ -34,38 +33,26 @@ function activateOrder (idPedido) {
       }
     })
   }
-function createOrder (pedido) {
+function createOrder (pedidoDTO, file) {
+    let formData = new FormData()
+    formData.append('pedidoDTO', JSON.stringify(pedidoDTO))
+    formData.append('file', file)
+
     return AXIOS({
         method: 'post',
         url: '/api/pedido/crearPedido',
-        data: pedido,
+        data: formData,
         headers: {
-            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
-function uploadOrder (file) {
-  let formData = new FormData();
-  formData = new FormData();
-  formData.append("file", file);
 
-  return AXIOS({
-      method: 'post',
-      url: '/api/pedido/altaPedido',
-      data: formData,
-      //params: {file: formData},
-      headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: sessionStorage.getItem('token')
-      }
-  })
-}
-function downloadOrder (urlFichero) {
+function downloadOrder (idPedido) {
   return AXIOS({
       method: 'get',
       url: '/api/pedido/descargarPedido',
-      params: {urlFichero: urlFichero},
+      params: {idPedido: idPedido},
       responseType: 'blob',
       headers: {
         'Content-Type': 'application/json',
@@ -73,13 +60,15 @@ function downloadOrder (urlFichero) {
       }
   })
 }
-function updateOrder (order) {
+function updateOrder (pedidoDTO, file) {
+    let formData = new FormData()
+    formData.append('pedidoDTO', JSON.stringify(pedidoDTO))
+    formData.append('file', file)
     return AXIOS({
         method: 'put',
         url: '/api/pedido/editarPedido',
-        data: order,
+        data: formData,
         headers: {
-            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
