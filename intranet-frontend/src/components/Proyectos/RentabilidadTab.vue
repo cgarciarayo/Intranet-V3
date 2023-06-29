@@ -56,7 +56,7 @@
           />
         </v-col>
         <v-col xs="16" sm="8" md="2" class="px-6">
-          <v-text-field
+          <v-text-field v-if="showRentFechaFin"
               type="number"
               :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
               v-model="estadosRentabilidadInit.rentabilidadFechaFin"
@@ -140,6 +140,7 @@ import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilida
 import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
+import {proyectoService} from '@/services/proyectos/proyecto.service'
 
 
 export default {
@@ -168,6 +169,7 @@ export default {
       tiposRentabilidad: [],
       estadoRentabilidad: {},
       ejecuciones: null,
+      showRentFechaFin:false,
 
       headersEjecucion: [],
       itemsEjecucion: [{showTooltip: false}],
@@ -499,6 +501,7 @@ export default {
             }
             totalSum = totalSum/nMonths
             this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum)
+
           }else{
             for (let prop in item) {
               if (prop !== 'name' && prop !== 'idRow' && prop !== 'total') {
@@ -536,10 +539,30 @@ export default {
           })
 
     },
+    getProjectInfo() {
+      proyectoService.retrieveProjectInfo(this.proyecto.proyecto.idProyecto)
+          .then((response) => {
+            this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+    rentabilidadFechaFin(idEstadoProyecto){
+      if (idEstadoProyecto==351) {
+        this.showRentFechaFin = true
+        //Proyectos con rentabilidad Tipo proyecto = cliente
+    
+      } else{
+        this.ShowRentFechaFin = false
+      }
+    }
   },
   mounted() {
     //this.loading = true;
     this.activarSpinner()
+    this.getProjectInfo()
     this.message = this.$t('lRentabilityProgress')
     this.progressValue = 10;
 
@@ -558,8 +581,7 @@ export default {
 
                 this.ejecuciones = response.data.ejecuciones
                 this.estadoRentabilidad = response.data.estadoRentabilidad
-                console.log(this.ejecuciones,'Ejecuciones')
-                console.log(this.estadoRentabilidad,'Estado')
+                
                 if (this.estadoRentabilidad !== null) {
                   this.estadoRentabilidad.valorOferta = this.numberToString(this.roundDecimals(response.data.estadoRentabilidad.valorOferta))
                   this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(response.data.estadoRentabilidad.rentabilidadInicial)
@@ -584,7 +606,6 @@ export default {
                   this.progressValue = 100;
 
                 }
-
                 this.desactivarSpinner()
                 this.updateTotals()
 
@@ -611,6 +632,7 @@ export default {
         .then((response) => {
           this.puestos = response.data
         })
+    
   }
 }
 </script>
