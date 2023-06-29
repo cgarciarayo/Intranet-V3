@@ -10,7 +10,7 @@ public class TipoPermisoDTO {
 
     private Integer idTipoPermiso;
     private String nombre;
-
+    private Integer idActividad;
     private Integer dias;
     private String descripcion;
     private Boolean casoPorHoras;
@@ -32,6 +32,7 @@ public class TipoPermisoDTO {
         this.descCondicionEspecial=tipoPermiso.getDescCondicionEspecial();
         this.diasExtra=tipoPermiso.getDiasExtra();
         this.fechaBaja=tipoPermiso.getFechaBaja();
+        this.idActividad=tipoPermiso.getIdActividad();
         this.enUso=enUso;
     }
 

@@ -29,7 +29,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.Date;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -366,24 +368,33 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
     }
+    /*
     public ImputacionActividadDTO imputacionesSolicitudesAprobadas(SolicitudPermisosDTO solicitud){
         //ImputacionDTO: idProyecto, idTipoActividad,idEstado,idImputacionProyecto,List<Float> horas
         //idProyecto=0
         //idTipoActividad=hay que buscar en CT_tipos_actividad
-        List<ImputacionDTO> lista=new ArrayList<>();
-
-
-        java.sql.Date sqlDateInicio=new java.sql.Date(solicitud.getFechaInicio().getTime());
-        java.sql.Date sqlDateFin=new java.sql.Date(solicitud.getFechaFin().getTime());
+        List<ImputacionDTO> listaImputaciones=new ArrayList<>();
+        //Obtener los días que hay entre fechaIncio y fechaFin
+       LocalDate fechaInicio=((Date) solicitud.getFechaInicio()).toLocalDate();
+       LocalDate fechaFin=((Date) solicitud.getFechaFin()).toLocalDate();
+       List<LocalDate> fechasIntermedias=new ArrayList<>();
+       //Cálculo de la cantidad de días entra la fecha de inicio y la fecha de fin
+       long cantidadDias= ChronoUnit.DAYS.between(fechaInicio,fechaFin);
+       for(int i=0;i<cantidadDias;i++){
+           LocalDate fechaIntermedia=fechaInicio.plusDays(i);
+           fechasIntermedias.add(fechaIntermedia);
+       }
+        for(int j=0;j<fechasIntermedias.size();j++){
+            ImputacionDTO imputacion=new ImputacionDTO(0,solicitud.getPermiso().getIdActividad(),3,)
+        }
 
         //idEstado=1 ->pendiente
         //idEstado=3->validada
-        ImputacionActividadDTO imputacionSolicitudAprobadas=new ImputacionActividadDTO(solicitud.getIdCiaEmpleado(),
-                sqlDateInicio,sqlDateFin,1,lista);
-        return  imputacionSolicitudAprobadas;
+        return new ImputacionActividadDTO(solicitud.getIdCiaEmpleado(),
+                sqlDateInicio,sqlDateFin,3,lista);
 
     }
-
+*/
    public List<PmSolicitudPermiso> jusitificantePendiente() throws IntranetException{
         try {
              return solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(ESTADO_JUSTIFICANTE_PENDIENTE);

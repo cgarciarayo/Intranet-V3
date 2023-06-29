@@ -70,6 +70,7 @@ public class PermisosServiceImpl implements PermisosService {
             permisoNuevo.setCondicionEspecial(permiso.getCondicionEspecial());
             permisoNuevo.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
             permisoNuevo.setDiasExtra(permiso.getDiasExtra());
+            permisoNuevo.setIdActividad(permiso.getIdActividad());
 
 
             //Guardamos objeto en la Base de datos

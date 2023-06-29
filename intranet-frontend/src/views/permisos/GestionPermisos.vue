@@ -263,8 +263,22 @@
             </v-col>
           </v-row>
           <v-row>
+            <!--Actividad-->
+            <v-col cols="12" sm="6">
+              <v-autocomplete
+              outlined
+              class="v-selector-class"
+              append-icon="mdi-text"
+              :label="$t('lActivityToAplicate')"
+              :items="activities.map((e)=>e.nombre)"
+               :rules="[rules.val.required]"
+               v-model="editedItem.idActividad"
+              >
+
+              </v-autocomplete>
+            </v-col>
             <!--Descripcion-->
-            <v-col cols="12" sm="12">
+            <v-col cols="12" sm="6">
               <v-textarea
                 v-model="editedItem.descripcion"
                 outlined
@@ -345,6 +359,7 @@ import { permisosService } from "@/services/permisos/permisos.service"
 import LoadSpinner from "../../components/LoadSpinner.vue"
 import validations from "@/mixins/validations"
 import DialogAvisos from "@/components/Avisos/Dialog"
+import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 
 export default {
   components: { LoadSpinner, DialogAvisos },
@@ -374,7 +389,7 @@ export default {
         totalPages: 0,
         pageCount: 0,
       },
-
+      activities:[],
       //Edit
       editedIndex: -1,
       editedItem: {},
@@ -553,6 +568,13 @@ export default {
       this.$refs.form.resetValidation()
       this.dialog = false
     },
+    getActivities(){
+      tipoActividadService.retrieveActivitiesPermission()
+      .then((response)=>{
+        this.activities=response.data
+      })
+
+    },
 
     getPermissions() {
       this.message = this.$t("lPerformingSearch")
@@ -607,9 +629,16 @@ export default {
           (this.editedItem.descCondicionEspecial = ""))
     },
     savePermission(editedItem) {
+      
       this.message = this.$t("lSaving")
       this.activeSpinner()
       this.editedItem = editedItem
+      
+      this.editedItem.idActividad=this.activities.filter(
+        (e)=>e.nombre===editedItem.idActividad
+        )[0].idTipoActividad
+
+        console.log(this.editedItem)
       permisosService
         .addPermission(this.editedItem)
         .then(() => {
@@ -743,6 +772,7 @@ export default {
     },
   },
   mounted() {
+    this.getActivities()
     this.getPermissions()
  
   },

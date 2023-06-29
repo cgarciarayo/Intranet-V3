@@ -7,6 +7,8 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -152,4 +154,13 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin) {
         return tiposActividadRepository.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
     }
+
+    public List<CtTiposActividad> getAllTipoPermisoActivity() throws IntranetException{
+        try {
+           return tiposActividadRepository.getAllTipoPermisoActivity();
+        }catch (Exception e){
+            throw new IntranetException(CtTiposActividad.class, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 }

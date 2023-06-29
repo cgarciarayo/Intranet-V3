@@ -980,6 +980,8 @@ public class ApiConstants {
      */
     public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH = PATH + "tiposActividad/activos/rangoFechas";
 
+    public static final String TIPOSACTIVIDADCONTROLLER_PERMISOS=PATH + "actividadesPermisos";
+
     /////////////////////////////TIPO GESTOR DOCUMENTACION CONTROLLER///////////////////////////////
     /**
      * The constant TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH.

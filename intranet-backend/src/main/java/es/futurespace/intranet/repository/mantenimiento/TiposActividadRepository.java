@@ -31,4 +31,7 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
                                                                 @Param("fechaFin") Date fechaFin);
 
     boolean existsByNombre(String nombre);
+
+    @Query(value = "SELECT a FROM CtTiposActividad a WHERE  a.nombre LIKE '%Permiso%' ")
+    List<CtTiposActividad> getAllTipoPermisoActivity();
 }

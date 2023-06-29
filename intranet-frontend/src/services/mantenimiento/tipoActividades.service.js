@@ -9,7 +9,9 @@ export const tipoActividadService = {
   deleteActivity,
   updateActivity,
   activateTipoActividad,
-  retrieveActivitiesProyectoEstado
+  retrieveActivitiesProyectoEstado,
+  retrieveActivitiesPermission,
+  retrieveActivitiesProyecto0
 }
 
 // executes the request to get all activities
@@ -122,4 +124,18 @@ function updateActivity (activity) {
       Authorization: sessionStorage.getItem('token')
     }
   })
+}
+
+function retrieveActivitiesPermission(){
+  return AXIOS({
+    methor:'get',
+    url:'api/actividadesPermisos',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function retrieveActivitiesProyecto0(){
+
 }
