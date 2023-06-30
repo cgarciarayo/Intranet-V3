@@ -1443,6 +1443,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
                 }
                 return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+            case RT:
             case VALIDADOR:
                 if(idProyectos.isEmpty()){
                     idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
