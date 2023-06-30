@@ -175,15 +175,6 @@ pipeline {
                         }
                     }
                 }
-                stage('Node') {
-                    steps {
-                        script {
-                            env.NODEJS_HOME = "${tool 'node 11.5.0'}"
-                            env.PATH="${env.NODEJS_HOME}/bin:${env.PATH}"
-                            sh 'npm --version'
-                        }
-                    }
-                }
             }
         }
         stage('Download source code'){

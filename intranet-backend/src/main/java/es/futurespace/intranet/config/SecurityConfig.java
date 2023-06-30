@@ -170,7 +170,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             @Override
             public <O> O postProcess(O object) {
                 ProviderManager providerManager = (ProviderManager) object;
-                Collections.swap(providerManager.getProviders(), 0, 1);
+                if (providerManager.getProviders().size()>1){
+                    Collections.swap(providerManager.getProviders(), 0, 1);
+                }
+
                 return object;
             }
         });
