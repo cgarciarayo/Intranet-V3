@@ -276,13 +276,13 @@
             <v-list-item>
               <v-list-item-content>
                 <v-list-item-title>
-                    <span>Responsable técnico:</span>
+                    <span><strong>Responsable técnico:</strong></span>
                 </v-list-item-title>
               </v-list-item-content>
             </v-list-item>
           </v-list>
 
-          <v-divider></v-divider>
+    
 
           <v-list dense>
             <v-list-item>
@@ -291,18 +291,19 @@
               </v-list-item-content>
             </v-list-item>
           </v-list>
-        
+          <v-divider></v-divider>
+
           <v-list>
             <v-list-item>
               <v-list-item-content>
                 <v-list-item-title>
-                    <span>Empleados:</span>
+                    <span><strong>Empleados:</strong></span>
                 </v-list-item-title>
               </v-list-item-content>
             </v-list-item>
           </v-list>
 
-          <v-divider></v-divider>
+          
 
           <v-list dense>
             <v-list-item v-for="empleado in item.empleados" :key="empleado.id">
