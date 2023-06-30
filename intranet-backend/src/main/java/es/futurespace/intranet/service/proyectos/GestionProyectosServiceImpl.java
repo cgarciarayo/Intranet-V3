@@ -256,7 +256,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 proyecto.setCliente(cliente);
                 proyecto.setUnidadEjecucion(null);
                 proyecto.setResponsableComercial(null);
-                proyecto.setResponsableTecnico(null);
+                EmEmpleados empleadoRt = new EmEmpleados();
+                empleadoRt.setIdEmpleado(proyecto.getResponsableTecnico().getIdEmpleado());
+                empleadoRt.setNombre(proyecto.getResponsableTecnico().getNombre());
+                empleadoRt.setPrimerApellido(proyecto.getResponsableTecnico().getPrimerApellido());
+                empleadoRt.setSegundoApellido(proyecto.getResponsableTecnico().getSegundoApellido());
+                proyecto.setResponsableTecnico(empleadoRt);
                 proyecto.setTipoProyecto(null);
                 proyecto.setTipoDesarrollo(null);
                 proyecto.setTipoGestorDocumental(null);
@@ -784,37 +789,20 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
-        String equipoProyecto;
-        String nombreEquipo = "";
-        Integer idCiaRt;
         Integer idProyecto;
         List<EmEmpleados> empleados = new ArrayList<>();
 
         for (PrProyectos proyecto : listaProyectos) {
             List<Integer> idProyectos = new ArrayList<>();
-            idCiaRt = proyecto.getIdCiaRT();
             idProyecto = proyecto.getIdProyecto();
             idProyectos.add(idProyecto);
 
 
             empleados = equiposTrabajoRepository.getEmployeesByProjectsIds(idProyectos);
-            int contadorEmpleados = 0;
-            for (EmEmpleados empleadoAux : empleados) {
-                nombreEquipo += empleadoAux.getNombre() + " " + empleadoAux.getPrimerApellido() + " " + empleadoAux.getSegundoApellido();
 
-                if (contadorEmpleados < empleados.size() - 1) {
-                    nombreEquipo += ", ";
-                }
-                contadorEmpleados++;
-            }
-
-
-                EmEmpleados responsable = empleadosRepository.getEmployeeByidCia(idCiaRt);
-                equipoProyecto = "Responsable: " + responsable.getNombre() + " " + responsable.getPrimerApellido() + " " + responsable.getSegundoApellido()
-                        + " - Empleados: " + nombreEquipo;
                 listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
-                        checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto), equipoProyecto));
-            nombreEquipo = "";
+                        checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto), empleados));
+
             }
 
             return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());

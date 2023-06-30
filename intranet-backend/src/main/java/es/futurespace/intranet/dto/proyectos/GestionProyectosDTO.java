@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.proyectos;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -27,9 +28,9 @@ public class GestionProyectosDTO {
 
     String uriUltimoPedido;
 
-    String nombreResponsable;
+    List<EmEmpleados> empleados;
 
-    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido,String nombreResponsable) {
+    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido,List<EmEmpleados> empleados) {
         this.proyecto = proyecto;
         this.tieneEquipoTrabajo = equipoTrabajo;
         this.tieneOferta = tieneOferta;
@@ -37,7 +38,7 @@ public class GestionProyectosDTO {
         this.estadoOferta=estadoOferta;
         this.urlUltimaOferta = urlUltimaOferta;
         this.uriUltimoPedido = uriUltimoPedido;
-        this.nombreResponsable=nombreResponsable;
+        this.empleados = empleados;
     }
 
     public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido) {

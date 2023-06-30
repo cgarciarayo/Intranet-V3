@@ -264,16 +264,55 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+
           <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
-            <tooltip-tabla
-            :tooltipText= "item.nombreResponsable"
-          ></tooltip-tabla>
+
+           <v-list>
+            <v-list-item>
+              <v-list-item-content>
+                <v-list-item-title>
+                    <span>Responsable técnico:</span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+
+          <v-divider></v-divider>
+
+          <v-list dense>
+            <v-list-item>
+              <v-list-item-content>
+                <span>{{item.proyecto.responsableTecnico.nombre +" "+item.proyecto.responsableTecnico.primerApellido+" "+item.proyecto.responsableTecnico.segundoApellido}}</span>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        
+          <v-list>
+            <v-list-item>
+              <v-list-item-content>
+                <v-list-item-title>
+                    <span>Empleados:</span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+
+          <v-divider></v-divider>
+
+          <v-list dense>
+            <v-list-item v-for="empleado in item.empleados" :key="empleado.id">
+            <v-list-item-content>
+              <span>{{ empleado.nombre +" "+empleado.primerApellido+" "+empleado.segundoApellido }}</span>
+            </v-list-item-content>
+          </v-list-item>
+          </v-list>
           </v-tooltip>
+
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <a @click="downloadOffer(item.urlUltimaOferta)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="(item.tieneOferta === true) && (item.estadoOferta.includes('ACEPTADA'))" class="px-2">mdi-file-word</v-icon></span></a>
