@@ -33,7 +33,7 @@ public class SmtpMailSender implements MailSender {
     private static final String CID_LINK = java.util.UUID.randomUUID().toString();
     private static final String CID_TW = java.util.UUID.randomUUID().toString();
     private static final String CID_IG = java.util.UUID.randomUUID().toString();
- //   private static final String CID_BODY=java.util.UUID.randomUUID().toString();
+    private static final String CID_BLOG=java.util.UUID.randomUUID().toString();
 
 
     @Value("${spring.profiles.active}")
@@ -80,7 +80,7 @@ public class SmtpMailSender implements MailSender {
         body = body.replace("cid-twitter:",Constants.MONTAREMAIL_CID + CID_TW);
         body = body.replace("cid-linkedin:",Constants.MONTAREMAIL_CID + CID_LINK);
         body = body.replace("cid-instagram:",Constants.MONTAREMAIL_CID + CID_IG);
-     //   body = body.replace("cid-blog:",Constants.MONTAREMAIL_CID + CID_BODY);
+        body = body.replace("cid-blog:",Constants.MONTAREMAIL_CID + CID_BLOG);
 
 
         helper = new MimeMessageHelper(message, true); // true indicates
@@ -106,7 +106,7 @@ public class SmtpMailSender implements MailSender {
             helper.addInline(CID_TW, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Twitter.png")));
             helper.addInline(CID_LINK, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Linkedin.png")));
             helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
-          //  helper.addInline(CID_BODY, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Blog.png")));
+          //  helper.addInline(CID_BLOG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Blog.png")));
             if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {
@@ -128,6 +128,7 @@ public class SmtpMailSender implements MailSender {
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
             log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
+            log.error(me.getCause());
             throw me;
         } catch (Exception e) {
             log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
