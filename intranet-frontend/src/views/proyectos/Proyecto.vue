@@ -496,7 +496,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -538,7 +538,7 @@
                         :label="$t('lRoleFilter2')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
-                        :disabled="empleadoAdmin != true && creatingProject == false"
+                        :disabled="empleadoAdmin != true && creatingProject == false && this.isRT"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -556,7 +556,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
-                        :disabled="empleadoAdmin != true && creatingProject == false"
+                        :disabled="empleadoAdmin != true && creatingProject == false && this.isRT"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -1633,6 +1633,9 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       employeeIsOnlyRT: false,
+      employeeIsRT : false,
+      employeeIsRC : false,
+      employeeIsAdmin : false, 
     }
   },
   watch: {
@@ -1825,6 +1828,20 @@ export default {
             !this.roles.includes("ROLE_DIRECTOR");
       } else {
         this.employeeIsOnlyRT = false
+      }
+    },
+    isRT(){
+      if (this.roles !== undefined) {
+        this.employeeIsRT = this.roles.includes("ROLE_JEFE_PROYECTO")
+      } else {
+        this.employeeIsRT = false
+      }
+    },
+    isRC(){
+      if (this.roles !== undefined) {
+        this.employeeIsRC = this.roles.includes("ROLE_RESP_COMERCIAL")
+      } else {
+        this.employeeIsRC = false
       }
     },
     checkUserRoles() {
