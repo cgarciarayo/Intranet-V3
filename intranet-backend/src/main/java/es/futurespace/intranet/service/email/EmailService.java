@@ -726,10 +726,11 @@ public class EmailService {
         System.out.println(cc);
         //enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
     }
-    public void justificantePendiente(String trId, EmEmpleados destinatario,String fechaSolicitud,
+    public void justificantePendiente(String trId, EmEmpleados destinatario,EmEmpleados copia,String fechaSolicitud,
                                      String periodo,String tipoPermiso) throws MessagingException{
         List<String> to=Collections.singletonList(destinatario.getEmail());
-        enviarCorreo(to,null,null,trId,new TagCronJustificantePendiente(tipoPermiso,periodo,fechaSolicitud));
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        enviarCorreo(to,cc,null,trId,new TagCronJustificantePendiente(tipoPermiso,periodo,fechaSolicitud));
 
     }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {

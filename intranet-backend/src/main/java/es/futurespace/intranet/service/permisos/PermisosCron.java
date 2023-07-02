@@ -38,10 +38,11 @@ public class PermisosCron {
 
             for(PmSolicitudPermiso solicitud: solicitudesJustPendiente){
                 EmEmpleados destinatario=solicitud.getEmpleado();
+                EmEmpleados manager=solicitud.getEmpleado().getManager();
                 String fechaSolicitud=formateDate(solicitud.getFechaSolicitud());
                 String periodo=formateDate(solicitud.getFechaInicio()) + " - "+formateDate(solicitud.getFechaFin());
                 String tipoPermiso=solicitud.getPermiso().getNombre();
-                emailService.justificantePendiente(Constants.USER_LOGGED,destinatario,fechaSolicitud,periodo,tipoPermiso);
+                emailService.justificantePendiente(Constants.USER_LOGGED,destinatario,manager,fechaSolicitud,periodo,tipoPermiso);
 
             }
         }catch (Exception e){

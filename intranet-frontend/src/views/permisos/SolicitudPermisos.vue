@@ -419,7 +419,7 @@
                     v-bind="attrs"
                     v-on="on"
                     class="mr-2"
-                    :disabled="item.motivo === null"
+                    :disabled="item.motivo === null||item.motivo===''"
                   >
                     mdi-chat-plus-outline
                   </v-icon>

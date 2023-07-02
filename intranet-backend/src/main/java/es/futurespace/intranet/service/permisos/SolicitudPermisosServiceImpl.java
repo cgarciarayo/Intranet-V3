@@ -57,7 +57,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
 
-    private static final String ROOTDIRECTORY ="C:\\Users\\fgarcia\\Escritorio\\a";
+    private static final String ROOTDIRECTORY ="C:\\Users\\fgarcia\\Desktop\\a";
 
     private static final String urlOfertaNew="prueba";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
@@ -391,8 +391,15 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
     }
 
-    public ImputacionActividadDTO imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException{
+    public void getPlsEmpleado(PmSolicitudPermiso solicitud){
 
+
+    }
+    public void notificacionPls(){
+
+    }
+
+    public void imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
@@ -418,10 +425,8 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-   return null;
-
-
     }
+
 
     public void guardarIaImputaciones(PmSolicitudPermiso solicitudPermisos,Date fechaInicio,Date fechaFin,
                                       int idCiaEmpleado,EmEmpleados empleado,IaPeriodoImputaciones iaPeriodoImputaciones) throws IntranetException{
@@ -446,22 +451,23 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             iaImputacionesProyectos.setFechaModi(null);
             iaImputacionesProyectos.setIdCiaUsuarioModi(null);
             imputacionesProyectosRepository.save(iaImputacionesProyectos);
-
             Integer idImputacionProyecto=imputacionesProyectosRepository.getIdImputacionProyecto(
                     idPeriodoImputacion,0,idActividad,3);
-
             BigDecimal jornadaEmpleado=empleado.getHorasSemanales();
             if(jornadaEmpleado==null){
                 jornadaEmpleado=new BigDecimal(40);
             }
             int jornada=jornadaEmpleado.intValue();
             float horasImputadas=jornada/5f;
-
+            Boolean casoPorHoras=solicitudPermisos.getPermiso().getCasoPorHoras();
+            long diffTime=fechaFin.getTime()-fechaInicio.getTime();
+            long minutosTotales=diffTime/60000;
+            long horas=minutosTotales/60;
+            long minutos=minutosTotales%60;
+            float horasYminFloat=horas+(minutos/60.0f);
             LocalDate fIni=LocalDate.parse(fechaInicio.toString());
             LocalDate fFin=LocalDate.parse(fechaFin.toString());
-
             long diffDays = DAYS.between(fIni, fFin);
-
             IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
             iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
             iaImputacionesHoras.setHorasImputadas(horasImputadas);
@@ -469,14 +475,16 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
             iaImputacionesHoras.setFechaModi(null);
             iaImputacionesHoras.setIdCiaUsuarioModi(null);
-
             LocalDate date = LocalDate.parse(fechaInicio.toString());
-
             //Relleno de las IAs
             for(int i=0;i<=diffDays;i++){
                 if(i==0){
-                    iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                    imputacionesHorasRepository.save(iaImputacionesHoras);
+                    if(casoPorHoras){
+                        iaImputacionesHoras.setHorasImputadas(horasYminFloat);
+                    }else {
+                        iaImputacionesHoras.setFechaImputacion(fechaInicio);
+                        imputacionesHorasRepository.save(iaImputacionesHoras);
+                    }
                 }else {
                     IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
                     iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
@@ -516,22 +524,16 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
     }
 
     public String subidaJustificante(MultipartFile multipartFile) throws IOException {
-
         File path = new File(ROOTDIRECTORY);
-
         if (!path.exists()) {
             log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
-
             log.info("PATH: " + path);
             log.info("PATH2: " + path2);
-
             path2.mkdirs();
         }
-
         path.createNewFile();
-
         // Se escribe en ese directorio el contenido del fichero enviado.
         try (FileOutputStream output = new FileOutputStream(path)) {
             output.write(multipartFile.getBytes());

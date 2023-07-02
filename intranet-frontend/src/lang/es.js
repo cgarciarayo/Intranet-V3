@@ -810,7 +810,7 @@ const messages = {
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
-    tOKPermissionValidated:'Solicidtud de permiso validada correctamente',
+    tOKPermissionValidated:'Solicitud de permiso validada correctamente',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',

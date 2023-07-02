@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.permisos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -64,6 +65,5 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
 
     @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE YEAR(s.fechaSolicitud) = :year AND s.idEstado=6 ")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByYearAprobado(@Param("year") Integer year);
-
 
 }
