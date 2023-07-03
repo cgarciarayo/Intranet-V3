@@ -143,7 +143,7 @@ public enum ErroresEnum {
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367", "Unexpected error when getting list"),
     ERROR_PARSING_DATES_OF_FILTERS("1368", "Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369", "Error getting pagination data from frontend"),
-    OFFER_VALUE_IS_NULL("1370", "El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
+    OFFER_VALUE_IS_NULL("1370", "El estado del proyecto no puede ser acuerdo si el documento de oferta se encuentra vacío."),
     FATHER_PROJECT_NULL("1371", "El proyecto padre no puede ser el mismo proyecto hijo."),
 
     USER_HAVE_NOT_PERMISSION("1372", "No tienes permiso para realizar esta acción. Solicita esta acción a Administración."),
@@ -403,7 +403,7 @@ public enum ErroresEnum {
 
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
-    OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el valor de pedido y/o oferta es nulo."),
+    OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
 
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),

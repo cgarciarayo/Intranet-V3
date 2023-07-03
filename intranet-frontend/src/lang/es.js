@@ -1287,14 +1287,14 @@ const messages = {
     e1367: 'Error inesperado al obtener la lista',
     e1368: 'Error al leer las fechas de los filtros',
     e1369: 'Error obteniendo los datos de paginación del front end',
-    e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
+    e1370: 'El estado del proyecto no puede ser acuerdo si el documento de oferta se encuentra vacío',
     e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
     e1372: 'No tienes permiso para realizar esta acción',
     e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
     e1374: 'Oferta no encontrada',
     e1375: 'Pedido no encontrado',
     e1376: 'Error a ldar de baja la oferta',
-    e1928: 'El estado del proyecto no puede ser pedido si el valor de oferta y el valor de pedido son nulos.',
+    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío.',
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
 
 
