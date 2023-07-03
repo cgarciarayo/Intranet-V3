@@ -289,7 +289,7 @@ const routes = [
             //     meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
             // },
             {
-                path: '/intranet/gestionProyectos/proyecto/:id',
+                path: '/intranet/gestionProyectos/proyecto/:originView/:id',
                 name: 'proyecto',
                 props: (route) => ({
                     ...route.params
