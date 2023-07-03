@@ -111,7 +111,6 @@ public class AlarmaPeriodicaManager {
                 .getTimeInMillis() + tiempoDormido;
         Calendar aux = Calendar.getInstance(); // Calendar used to give information to the log
         aux.setTimeInMillis(proximoEnvio);
-
         log.info(LogConstants.LOG_ALARMA_ENVIO,
                 alarma.getAsunto(), Boolean.TRUE.equals(alarma.getEstado()) ? Constants.CONFIRMACION : Constants.NEGACION, aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
                 aux.get(Calendar.YEAR), aux.get(Calendar.HOUR), aux.get(Calendar.MINUTE));
