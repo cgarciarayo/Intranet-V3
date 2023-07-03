@@ -496,7 +496,7 @@
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required, maxLength300]:[]"
+                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -538,7 +538,7 @@
                         :label="$t('lRoleFilter2')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
-                        :disabled="empleadoAdmin != true && creatingProject == false"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -556,7 +556,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
-                        :disabled="empleadoAdmin != true && creatingProject == false"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -1633,6 +1633,7 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       employeeIsOnlyRT: false,
+      employeeIsAdmin : false, 
     }
   },
   watch: {
@@ -2029,59 +2030,57 @@ export default {
           })
     },
     selectRT() {
-      
-      let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
-          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-          
-      if (indexRT !== -1) {
-        this.proyectoDTO.validadores.splice(indexRT, 1)
-      }
-      if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
-        
-        indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-            empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+        let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
             
         if (indexRT !== -1) {
-          this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
+          this.proyectoDTO.validadores.splice(indexRT, 1)
         }
-
-      }
-      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-      if (this.proyectoDTO.empleadosEquipo === null) {
-        this.proyectoDTO.empleadosEquipo = []
-      }
-      if (this.proyectoDTO.proyecto.idCiaRT !== undefined && this.proyectoDTO.proyecto.idCiaRT !== null) {
-        let date = new Date()
-        let day = date.getDate()
-        let month = date.getMonth() + 1
-        let year = date.getFullYear()
-        let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-        if (indexRT === -1) {
+        if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
           
-          for (const empleado of this.responsablesTecnicos) {
-            if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
-              let empleadoEncontrado = {
-                idCiaEmpleado: empleado.idCiaEmpleado,
-                nombre: empleado.nombre,
-                primerApellido: empleado.primerApellido,
-                segundoApellido: empleado.segundoApellido,
-                oficina: null,
-                puesto: null,
-                dedicacion: 0,
-                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                fechaFin: null
+          indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+              empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+              
+          if (indexRT !== -1) {
+            this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
+          }
+
+        }
+        this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+        if (this.proyectoDTO.empleadosEquipo === null) {
+          this.proyectoDTO.empleadosEquipo = []
+        }
+        if (this.proyectoDTO.proyecto.idCiaRT !== undefined && this.proyectoDTO.proyecto.idCiaRT !== null) {
+          let date = new Date()
+          let day = date.getDate()
+          let month = date.getMonth() + 1
+          let year = date.getFullYear()
+          let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+          if (indexRT === -1) {
+            
+            for (const empleado of this.responsablesTecnicos) {
+              if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
+                let empleadoEncontrado = {
+                  idCiaEmpleado: empleado.idCiaEmpleado,
+                  nombre: empleado.nombre,
+                  primerApellido: empleado.primerApellido,
+                  segundoApellido: empleado.segundoApellido,
+                  oficina: null,
+                  puesto: null,
+                  dedicacion: 0,
+                  fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                  fechaFin: null
+                }
+                
+                this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+                
+                this.workTeamSelected = this.proyectoDTO.empleadosEquipo
               }
-              
-              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
-              
-              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             }
           }
         }
-      }
-     
-      this.getAllValidators()
+        this.getAllValidators()
     },
     /*RESPONSABLES*/
     saveVal(val) {
