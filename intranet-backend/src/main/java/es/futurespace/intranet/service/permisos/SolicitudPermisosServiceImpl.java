@@ -28,10 +28,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import javax.mail.MessagingException;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -57,9 +58,10 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
 
-    private static final String ROOTDIRECTORY ="C:\\Users\\fgarcia\\Desktop\\a";
+    private static final String BARRA = System.getProperty(Constants.BARRA);
+    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
 
-    private static final String urlOfertaNew="prueba";
+    private static final String directorioJustificantes="prueba";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     private final PermisosRepository permisosRepository;
     private final EmailService emailService;
@@ -420,13 +422,11 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             iaPeriodoImputaciones.setFechaModi(null);
             guardarIaImputaciones(solicitud,fechaInicio,fechaFin,idCiaEmpleado,empleado,
                     iaPeriodoImputaciones);
-
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
-
 
     public void guardarIaImputaciones(PmSolicitudPermiso solicitudPermisos,Date fechaInicio,Date fechaFin,
                                       int idCiaEmpleado,EmEmpleados empleado,IaPeriodoImputaciones iaPeriodoImputaciones) throws IntranetException{
@@ -457,14 +457,15 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             if(jornadaEmpleado==null){
                 jornadaEmpleado=new BigDecimal(40);
             }
+            //TODO: comprobar horas de la solicitud
             int jornada=jornadaEmpleado.intValue();
-            float horasImputadas=jornada/5f;
-            Boolean casoPorHoras=solicitudPermisos.getPermiso().getCasoPorHoras();
-            long diffTime=fechaFin.getTime()-fechaInicio.getTime();
-            long minutosTotales=diffTime/60000;
-            long horas=minutosTotales/60;
-            long minutos=minutosTotales%60;
-            float horasYminFloat=horas+(minutos/60.0f);
+            float horasImputadas = jornada/5f;
+            Boolean casoPorHoras = solicitudPermisos.getPermiso().getCasoPorHoras();
+            long diffTime = fechaFin.getTime()-fechaInicio.getTime();
+            long minutosTotales = diffTime/60000;
+            long horas = minutosTotales/60;
+            long minutos = minutosTotales%60;
+            float horasYminFloat = horas+(minutos/60.0f);
             LocalDate fIni=LocalDate.parse(fechaInicio.toString());
             LocalDate fFin=LocalDate.parse(fechaFin.toString());
             long diffDays = DAYS.between(fIni, fFin);
@@ -477,7 +478,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             iaImputacionesHoras.setIdCiaUsuarioModi(null);
             LocalDate date = LocalDate.parse(fechaInicio.toString());
             //Relleno de las IAs
-            for(int i=0;i<=diffDays;i++){
+            for(int i=0; i <= diffDays; i++){
                 if(i==0){
                     if(casoPorHoras){
                         iaImputacionesHoras.setHorasImputadas(horasYminFloat);
@@ -507,7 +508,6 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID,userLoggedIn,
                     solicitudPermisos.getIdSolicitudPermiso());
             //MAIL
-
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -523,21 +523,42 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
     }
 
-    public String subidaJustificante(MultipartFile multipartFile) throws IOException {
-        File path = new File(ROOTDIRECTORY);
-        if (!path.exists()) {
+    public String subidaJustificante(MultipartFile multipartFile, String usuario) throws IOException {
+        /*
+        String path = ROOT_DIRECTORY + directorioJustificantes;
+        File file = new File(path);
+        if (!file.exists()) {
             log.info(LogConstants.LOG_DIRECTORIO);
-            String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
+            String nuevo = directorioJustificantes.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
             log.info("PATH: " + path);
             log.info("PATH2: " + path2);
             path2.mkdirs();
         }
-        path.createNewFile();
+        file.createNewFile();
         // Se escribe en ese directorio el contenido del fichero enviado.
         try (FileOutputStream output = new FileOutputStream(path)) {
             output.write(multipartFile.getBytes());
         }
-        return multipartFile.getOriginalFilename();
+        return multipartFile.getOriginalFilename();*/
+
+        Path directorio= Paths.get(ROOT_DIRECTORY + directorioJustificantes + BARRA + usuario);
+        if(!Files.exists(directorio)){
+            Files.createDirectory(directorio);
+        }
+
+        try {
+            String extension=multipartFile.getContentType();
+            String fileName = usuario+extension;
+            File file=new File(directorio + BARRA + fileName);
+            try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
+                fileOutputStream.write(multipartFile.getBytes());
+            }
+        }catch (Exception e){
+            log.error(e);
+        }
+
+
+        return null;
     }
 }

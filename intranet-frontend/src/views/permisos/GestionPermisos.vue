@@ -34,33 +34,6 @@
          </v-col>
       </v-row>
       <v-row class="pt-0">
-        <!--TextField para meter la dirección de los justificantes-->
-        <v-col cols="12" sm="4">
-          <v-text-field
-          clearable
-          outlined
-          :disabled="disableURL"
-          class="text-field-class ml-3"
-          append-icon="mdi-google-drive"
-          :label="$t('lUrl')"
-          :placeholder="$t('lRequiredPlaceholder')"
-        />
-        
-        </v-col>
-        <v-col cols="12" sm="6">
-          <v-btn v-if="disableURL===true" icon >
-                <v-icon @click="disableURL=false">mdi-pencil</v-icon>
-             </v-btn>
-              <v-btn v-if="disableURL===false" color="green" icon>
-                <v-icon >mdi-check-circle-outline</v-icon>
-             </v-btn>
-             <v-btn v-if="disableURL===false"   color="red" icon >
-                <v-icon @click="disableURL=true">mdi-close-circle-outline</v-icon>
-             </v-btn>
-        </v-col>
-       
-      </v-row>
-      <v-row class="pt-0">
          <!--Filtro de permisos activos-->
         <v-col cols="12" sm="3">
           <v-checkbox
@@ -229,37 +202,15 @@
               >
               </v-text-field>
             </v-col>
-            <!--Check permiso por horas-->
-            <v-col cols="12" sm="3" class="text-right">
-              <div class="d-flex justify-end">
-                <v-checkbox
-                :disabled="editPermission"
-                  @change="permissionsByHour"
-                  v-model="editedItem.casoPorHoras"
-                  class="my-0"
-                  :label="$t('lPermissionHours')"
-                >
-                </v-checkbox>
-              </div>
-            </v-col>
-            <!--Numero de dias-->
-            <v-col cols="12" sm="3">
-              <v-text-field
-                v-model.trim="editedItem.dias"
-                :disabled="hourCondition||editPermission"
+            <!--Descripcion-->
+            <v-col cols="12" sm="6">
+              <v-textarea
+                v-model="editedItem.descripcion"
                 outlined
                 class="text-field-class"
-                type="number"
-                append-icon="mdi-calendar-month"
-                min="0"
-                max="99"
-                :label="$t('lDaysNumber')"
-                :rules="[
-                  rules.val.required,
-                  rules.val.numeric,
-                  rules.maxLength2,
-                ]"
-              ></v-text-field>
+                :label="$t('lDescription')"
+                rows="1"
+              ></v-textarea>
             </v-col>
           </v-row>
           <v-row>
@@ -277,15 +228,35 @@
 
               </v-autocomplete>
             </v-col>
-            <!--Descripcion-->
-            <v-col cols="12" sm="6">
-              <v-textarea
-                v-model="editedItem.descripcion"
+            <!--Check permiso por horas-->
+            <v-col cols="12" sm="3">
+                <v-checkbox
+                :disabled="editPermission"
+                  @change="permissionsByHour"
+                  v-model="editedItem.casoPorHoras"
+                  class="my-0"
+                  :label="$t('lPermissionHours')"
+                >
+                </v-checkbox>
+            </v-col>
+             <!--Numero de dias-->
+            <v-col cols="12" sm="3">
+              <v-text-field
+                v-model.trim="editedItem.dias"
+                :disabled="hourCondition||editPermission"
                 outlined
                 class="text-field-class"
-                :label="$t('lDescription')"
-                rows="1"
-              ></v-textarea>
+                type="number"
+                append-icon="mdi-calendar-month"
+                min="0"
+                max="99"
+                :label="$t('lDaysNumber')"
+                :rules="[
+                  rules.val.required,
+                  rules.val.numeric,
+                  rules.maxLength2,
+                ]"
+              ></v-text-field>
             </v-col>
           </v-row>
           <div v-if="!editedItem.casoPorHoras">
@@ -320,11 +291,8 @@
                 :label="$t('lDaysExtra')"
               ></v-text-field>
             </v-col>
-          </v-row>
-
-          <v-row>
             <!--Descripción dias especiales-->
-            <v-col cols="12">
+            <v-col cols="12"  sm="6">
               <v-textarea
                 v-model="editedItem.descCondicionEspecial"
                 :disabled="disableSpecialCondition"
@@ -335,6 +303,7 @@
               ></v-textarea>
             </v-col>
           </v-row>
+
           </div>
           <v-row class="justificacion-botonera mr-1">
             <v-btn class="mr-5 ml-3" color="primary" @click="save">
@@ -373,7 +342,6 @@ export default {
       disableSpecialCondition: true,
       hourCondition: false,
       editPermission: false,
-      disableURL:true,
       //Avisos
       stringAviso: "",
       titleAviso: "",

@@ -42,7 +42,6 @@
         </v-row>
 
         <!--FORMULARIOS-->
-
         <v-card
           v-if="showForm"
           elevation="0"
@@ -58,11 +57,14 @@
 
           <!--Descripción del permiso-->
           <v-row class="mt-5 mb-5 ml-0">
-            <div>
-              <strong>{{ this.$t("lDescription") }}: </strong>
+            <v-col  cols="12" sm="6" >
+              <div>
+             <strong>{{ this.$t("lDescription") }}: </strong>
               {{ this.newRequest.descripcion }}
             </div>
-          </v-row>
+            </v-col>
+            
+          </v-row> 
           <!--Número de días del permiso-->
           <v-row class="mt-5 mb-5 ml-0" v-if="!this.newRequest.casoPorHoras">
             <v-col cols="12" sm="2">
@@ -73,7 +75,7 @@
             </v-col>
             <v-col cols="12" sm="4">
               <v-checkbox
-                class="mt-n1 mb-8 ml-2 mr-8"
+                 class="my-0"
                 v-model="byHours"
                 hide-details
                 :label="$t('lHoursNeed')"
@@ -86,21 +88,25 @@
             v-if="this.newRequest.condicionEspecial"
             class="mt-5 mb-5 ml-0"
           >
-            <!--Descripción de la condición especial-->
+             <!--Descripción de la condición especial-->
+          <v-col cols="12" sm="6">
             <div>
               <strong>{{ this.$t("lPermissionCondition") }} :</strong>
               {{ this.newRequest.descCondicionEspecial }}
             </div>
+            </v-col>
           </v-row>
           <v-row
             v-if="this.newRequest.condicionEspecial"
             class="mt-5 mb-5 ml-0"
           >
             <!--Número de días extra-->
+            <v-col cols="12" sm="6">
             <div>
               <strong>{{ this.$t("lDaysExtra") }} :</strong>
               {{ this.newRequest.diasExtra }}
             </div>
+            </v-col>
           </v-row>
           <v-row
             v-if="this.newRequest.casoPorHoras || byHours"
@@ -108,28 +114,14 @@
           >
           
           </v-row>
-          <v-row class="d-flex justificacion-botonera mr-5">
-            <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
-              this.$t("bRequest")
-            }}</v-btn>
-            <v-btn
-              :class="{
-                btn_selector_light: !isDark,
-                btn_selector_dark: isDark,
-              }"
-              @click="closeFormulario"
-              >{{ $t("bCancel") }}</v-btn
-            >
-          </v-row>
-        </v-card>
-      </v-card>
-    </v-form>
-    <!--Calendario para las fechas-->
-     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle" v-if="showForm">
-      <v-row class="pt-5 ml-3 pb-5">
-        <h2 class="font-weight-bold mt-1 ">
+     
+      <!--Calendario para las fechas-->
+     <v-card elevation="0" color="background3" class="rounded-xl" v-if="showForm">
+         <v-divider></v-divider>
+      <v-row   class="mt-5 mb-5 ml-0">
+        <h3 class="font-weight-bold mt-1 ">
           {{ this.$t("lSelectDays") }}
-        </h2>
+        </h3>
         <div class="ml-2 mt-n1" v-show="!calendar">
           <v-btn icon plain @click="showCalendarTrue" large>
             <v-icon>
@@ -199,11 +191,14 @@
 
       </div>
      </v-card>
-     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle" v-if="this.newRequest.casoPorHoras || byHours">
-        <v-row class="pt-5 ml-3 pb-5">
-        <h2 class="font-weight-bold mt-1 ">
+
+     <!--Selección de rango de fechas-->
+     <v-card elevation="0" color="background3" class="rounded-xl" v-if="this.newRequest.casoPorHoras || byHours">
+            <v-divider></v-divider>
+          <v-row   class="mt-5 mb-5 ml-0">
+        <h3 class="font-weight-bold mt-1 ">
           {{ this.$t("lSelectHours") }}
-        </h2>
+        </h3>
         <div class="ml-2 mt-n1" v-show="!timePickers">
           <v-btn icon plain @click="showTimePickersTrue" large>
             <v-icon>
@@ -298,6 +293,26 @@
         </v-row>
             </div>
      </v-card>
+
+          <v-row class="d-flex justificacion-botonera mr-5">
+            <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
+              this.$t("bRequest")
+            }}</v-btn>
+            <v-btn
+              :class="{
+                btn_selector_light: !isDark,
+                btn_selector_dark: isDark,
+              }"
+              @click="closeFormulario"
+              >{{ $t("bCancel") }}</v-btn
+            >
+          </v-row>
+        </v-card>
+        
+      </v-card>
+    </v-form>
+   
+     
     <!--HISTORIAL DE PERMISOS-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
@@ -910,7 +925,7 @@ export default {
       this.showForm = false;
       this.newRequest = {};
       this.disableSelector = false;
-
+      this.calendar=false;
       this.$refs.form.resetValidation();
     },
     dateNow() {
