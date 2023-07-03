@@ -90,6 +90,7 @@ public class AlarmaPeriodicaManager {
         Calendar hoy = Calendar.getInstance();// We obtain todays Calendar
         long proximoEnvio = Calendar.getInstance()
                 .getTimeInMillis() + tiempoDormido; // When will the thread wake up
+
         int tzInicio = hoy.getTimeZone()
                 .getOffset(alarma.getFechaInicio().getTime());// GMT of the day the thread have in its cofiguration
         int tzHoy = hoy.getTimeZone().getOffset(hoy.getTimeInMillis()); // GMT of the day the thread was created

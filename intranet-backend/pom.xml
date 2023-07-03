@@ -223,7 +223,8 @@
                     <include>**/ISO_9001 SN_RGB.png</include>
                     <include>**/ISO_IEC_27001_RGB.png</include>
                     <include>**/SGS-ISO-14001.png</include>
-                    <include>**/Instagram.png</include>
+                  <!-- <include>**/Instagram.png</include>-->
+                    <include>**/Blog.png</include>
                     <include>**/Linkedin.png</include>
                     <include>**/Twitter.png</include>
                     <include>**/Youtube.png</include>

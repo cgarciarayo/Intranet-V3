@@ -79,7 +79,7 @@ public class SmtpMailSender implements MailSender {
         body = body.replace("cid-youtube:",Constants.MONTAREMAIL_CID + CID_YT);
         body = body.replace("cid-twitter:",Constants.MONTAREMAIL_CID + CID_TW);
         body = body.replace("cid-linkedin:",Constants.MONTAREMAIL_CID + CID_LINK);
-        body = body.replace("cid-instagram:",Constants.MONTAREMAIL_CID + CID_IG);
+       // body = body.replace("cid-instagram:",Constants.MONTAREMAIL_CID + CID_IG);
         body = body.replace("cid-blog:",Constants.MONTAREMAIL_CID + CID_BLOG);
 
 
@@ -105,8 +105,8 @@ public class SmtpMailSender implements MailSender {
             helper.addInline(CID_YT, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Youtube.png")));
             helper.addInline(CID_TW, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Twitter.png")));
             helper.addInline(CID_LINK, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Linkedin.png")));
-            helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
-          //  helper.addInline(CID_BLOG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Blog.png")));
+          //helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
+            helper.addInline(CID_BLOG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Blog.png")));
             if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {
