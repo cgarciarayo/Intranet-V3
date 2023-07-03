@@ -114,7 +114,7 @@ public class AlarmaPeriodicaManager {
         log.info(LogConstants.LOG_ALARMA_ENVIO,
                 alarma.getAsunto(), Boolean.TRUE.equals(alarma.getEstado()) ? Constants.CONFIRMACION : Constants.NEGACION, aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
                 aux.get(Calendar.YEAR), aux.get(Calendar.HOUR), aux.get(Calendar.MINUTE));
-        log.info(LogConstants.LOG_ALARMA_ESTADO, alarma.getNombre(), alarma.getEstado());
+        log.info(LogConstants.LOG_ALARMA_ESTADO, alarma.getAsunto(), alarma.getNombre(), alarma.getEstado());
 
         // Finally we put the thread to sleep
         try {
