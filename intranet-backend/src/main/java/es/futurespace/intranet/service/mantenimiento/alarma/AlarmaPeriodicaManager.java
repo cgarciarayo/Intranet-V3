@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
 import es.futurespace.intranet.service.email.EmailService;
@@ -18,7 +19,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import javax.annotation.PostConstruct;
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
@@ -62,27 +62,27 @@ public class AlarmaPeriodicaManager {
     }
 
     /**
-     * Metodo que cada vez que se crea una instancia de esta clase rearranca todos los hilos
+     * Método que cada vez que se crea una instancia de esta clase rearranca todos los hilos
      */
     @PostConstruct
     public void init(){
 
         List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findByEstado(true);
         if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
-            log.info("Iniciando hilos: %d", alarmasListEncendidas.size());
+            log.info("Iniciando hilos: {}", alarmasListEncendidas.size());
             for (AlAlarmas alarma : alarmasListEncendidas){
                 arrancarHiloAlarma(alarma);
-                log.info("Iniciando hilo de alarma %s - %s con asunto: %s",
+                log.info("Iniciando hilo de alarma {} - {} con asunto: {}",
                         alarma.getIdAlarma().toString(), alarma.getNombre(), alarma.getAsunto());
             }
         }
     }
 
     /**
-     * Metodo que ajusta cuanto tiempo estara dormido en funcion de si hemos cambiado de hora
-     * por paso de estaciones cuando se despiete
+     * Metodo que ajusta cuanto tiempo estará dormido en función de si hemos cambiado de hora
+     * por paso de estaciones cuando se despierte
      *
-     * @param tiempoDormido El tiempo que estara dormido que hay que ajustar
+     * @param tiempoDormido El tiempo que estará dormido que hay que ajustar
      * @param alarma        La alarma que gestionara este Thread
      */
     private void await(long tiempoDormido, AlAlarmas alarma) {
@@ -90,6 +90,7 @@ public class AlarmaPeriodicaManager {
         Calendar hoy = Calendar.getInstance();// We obtain todays Calendar
         long proximoEnvio = Calendar.getInstance()
                 .getTimeInMillis() + tiempoDormido; // When will the thread wake up
+        long pruebasProximoEnvio=Calendar.getInstance().getTimeInMillis();//9
         int tzInicio = hoy.getTimeZone()
                 .getOffset(alarma.getFechaInicio().getTime());// GMT of the day the thread have in its cofiguration
         int tzHoy = hoy.getTimeZone().getOffset(hoy.getTimeInMillis()); // GMT of the day the thread was created
@@ -110,7 +111,12 @@ public class AlarmaPeriodicaManager {
         proximoEnvio = Calendar.getInstance()
                 .getTimeInMillis() + tiempoDormido;
         Calendar aux = Calendar.getInstance(); // Calendar used to give information to the log
-        aux.setTimeInMillis(proximoEnvio);
+        if(alarma.getIdAlarma().equals(26)){
+            aux.setTimeInMillis(pruebasProximoEnvio+120000);
+        }else {
+            aux.setTimeInMillis(proximoEnvio);
+        }
+
         log.info(LogConstants.LOG_ALARMA_ENVIO,
                 alarma.getAsunto(), Boolean.TRUE.equals(alarma.getEstado()) ? Constants.CONFIRMACION : Constants.NEGACION, aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
                 aux.get(Calendar.YEAR), aux.get(Calendar.HOUR), aux.get(Calendar.MINUTE));
@@ -118,7 +124,12 @@ public class AlarmaPeriodicaManager {
 
         // Finally we put the thread to sleep
         try {
-            sleep(tiempoDormido); // Good Night :)
+            if(alarma.getTipoAlarma().equals(26)){
+                sleep(120000);
+            }else {
+                sleep(tiempoDormido); // Good Night :)
+            }
+
         } catch (InterruptedException e) {
             log.error(LogConstants.LOG_ERROR_INTERRUMP, e);
             Thread.currentThread().interrupt();
@@ -149,6 +160,7 @@ public class AlarmaPeriodicaManager {
                 while (alarma.getFechaBaja() == null) {
                     await(tiempoDormido, alarma); // We put to sleep the thread
                     arrancarHiloAlarmaDetalle(alarma, periodoEnMilis);
+                    log.info("Tiempo dormido: {}",tiempoDormido);
                 }// End of the outer while, we repeat until alarm is discharged or terminated
             }
         }.start();
@@ -214,6 +226,9 @@ public class AlarmaPeriodicaManager {
                 break;
             case 350: //Alarma Notificacion Recordatorio rellenar avance
                 sendNotificacionRellenarGradoAvance(alarma, resultList);
+                break;
+            case 26:
+                sendAvisoProyectoSinOfertaNiPedido(alarma,resultList);
                 break;
             default: // Alarmas de rellenar IA y las de por defecto
                 enviarAlarmaPorDefecto(alarma, resultList);
@@ -363,6 +378,16 @@ public class AlarmaPeriodicaManager {
         }// End of for loop thogh items in row
     }
 
+    private void sendAvisoProyectoSinOfertaNiPedido(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException{
+        HashMap<String, String> map = new HashMap<>();
+        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
+        for(Object[] row: resultList){
+            EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[1]);
+
+
+        }
+
+    }
     private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList)
             throws MessagingException {
 
