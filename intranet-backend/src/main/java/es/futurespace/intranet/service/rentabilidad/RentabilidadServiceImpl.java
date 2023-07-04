@@ -660,7 +660,17 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
         Date fechaFin = proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
+        Calendar fechaInicioCalendar = Calendar.getInstance();
+        fechaInicioCalendar.setTime(fechaArranque);
+        fechaInicioCalendar.set(Calendar.DAY_OF_MONTH, 1);
+        Date fechaInicioQuery = fechaInicioCalendar.getTime();
+
+        Calendar fechaFinCalendar = Calendar.getInstance();
+        fechaFinCalendar.setTime(fechaFin);
+        fechaFinCalendar.set(Calendar.DAY_OF_MONTH, 1);
+        Date fechaFinQuery = fechaFinCalendar.getTime();
+
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicioQuery.getTime()), new java.sql.Date(fechaFinQuery.getTime()),idProyecto);
 
         double sumRentabilidad = ejecuciones.stream()
                 .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(),11))

@@ -781,6 +781,8 @@ const messages = {
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
     tErroroverexertiondays: 'Error al guardar sobreesfuerzo',
+    tWarningNoOffer: 'El proyecto debe tener un valor de oferta inicial',
+    tWarningNoMoreOffer: 'Por favor, introduce un valor de oferta',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',
@@ -874,6 +876,8 @@ const messages = {
     bSearch: 'Buscar',
     bValidate: 'Validar',
     bYes: 'Sí',
+    bMoreBudget: '+ Presupuesto',
+    bSaveBudget: 'Añadir presupuesto',
     //menu
     menu: {
         signingMenu: {
