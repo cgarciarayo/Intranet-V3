@@ -623,6 +623,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .sum();
         double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
 
+        //Esta rentabilidad es recalculada en el front
         double rentabilidadActualFinal = 100 * (valorOferta - costeTotal) / valorOferta;
 
         compruebaRentabilidadActualEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadActualFinal);
@@ -661,20 +662,26 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         // obtener ejecuciones de proyecto
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
 
-        double costeTotal = ejecuciones.stream()
-                .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
+        double sumRentabilidad = ejecuciones.stream()
+                .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(),11))
                 .mapToDouble(RtEjecuciones::getValor)
                 .sum();
-        double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
 
-        double rentabilidadFechaFinal = 100 * (valorOferta - costeTotal) / valorOferta;
+        double meses= ejecuciones.stream()
+                .filter(x->Objects.equals(x.getIdTipoCalculoRentabilidad(),11))
+                .filter(x->x.getValor()!=0)
+                .count();
 
-        compruebaRentabilidadFechaFinEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadFechaFinal);
+
+
+        double rentabilidadFechaFinal = sumRentabilidad/meses;
+
+        compruebaRentabilidadFechaFinEstaDentroDeRango(estadosRentabilidad, sumRentabilidad, meses, rentabilidadFechaFinal);
 
         return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
     }
 
-    private static void compruebaRentabilidadFechaFinEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double costeTotal, double valorOferta, double rentabilidadFechaFinal) {
+    private static void compruebaRentabilidadFechaFinEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double sumRentabilidad, double meses, double rentabilidadFechaFinal) {
         if(rentabilidadFechaFinal < -999.9 || rentabilidadFechaFinal > 999.9){
             if(rentabilidadFechaFinal < 0){
                 estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(-999.99));
@@ -682,7 +689,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(999.99));
             }
         }else{
-            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
+            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(sumRentabilidad/meses));
         }
     }
 
