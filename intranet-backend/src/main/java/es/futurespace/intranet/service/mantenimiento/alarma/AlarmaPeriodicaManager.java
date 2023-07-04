@@ -124,7 +124,7 @@ public class AlarmaPeriodicaManager {
 
         // Finally we put the thread to sleep
         try {
-            if(alarma.getTipoAlarma().equals(26)){
+            if(alarma.getIdAlarma().equals(26)){
                 sleep(120000);
             }else {
                 sleep(tiempoDormido); // Good Night :)
@@ -169,11 +169,11 @@ public class AlarmaPeriodicaManager {
     private void arrancarHiloAlarmaDetalle(AlAlarmas alarma, long periodoEnMilis) {
         while (Boolean.TRUE.equals(alarma.getEstado())) {
             String consultaStr = alarma.getConsulta();
-            log.info(LogConstants.LOG_EJEC_QUERY, consultaStr);
+            log.info(LogConstants.LOG_EJEC_QUERY,alarma.getNombre(),consultaStr);
 
             Query query = entityManager.createNativeQuery(consultaStr); //Execution of the query
             List<Object[]> resultList = convertToObjectArray(query.getResultList()); //Retrieving the results and converting them to List<Object[]>
-            log.info(LogConstants.LOG_INFO_RES_QUERY, new Gson().toJson(resultList));
+            log.info(LogConstants.LOG_INFO_RES_QUERY,alarma.getNombre(), new Gson().toJson(resultList));
             log.info(LogConstants.LOG_INFO_MAIL);
             for (Object[] result : resultList)
                 log.info(result[alarma.getColumnasEmail()]); // Loggin the information
@@ -382,7 +382,7 @@ public class AlarmaPeriodicaManager {
         HashMap<String, String> map = new HashMap<>();
         SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         for(Object[] row: resultList){
-            EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[1]);
+            EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[0]);
 
 
         }
