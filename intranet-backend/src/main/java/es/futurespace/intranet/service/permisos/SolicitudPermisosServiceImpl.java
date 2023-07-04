@@ -36,6 +36,7 @@ import java.nio.file.Paths;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
 
@@ -122,7 +123,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         PmSolicitudPermiso solicitudPermiso = new PmSolicitudPermiso();
         solicitudPermiso.setIdCiaEmpleado(solicitud.getIdCiaEmpleado());
         solicitudPermiso.setIdTipoPermiso(solicitud.getIdTipoPermiso());
-        solicitudPermiso.setFechaSolicitud(solicitud.getFechaSolicitud());
+        solicitudPermiso.setFechaSolicitud(new java.util.Date());
         solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
         solicitudPermiso.setFechaFin(solicitud.getFechaFin());
         solicitudPermiso.setIdEstado(ESTADO_PENDIENTE_MANAGER);
@@ -457,18 +458,9 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             if(jornadaEmpleado==null){
                 jornadaEmpleado=new BigDecimal(40);
             }
-            //TODO: comprobar horas de la solicitud
             int jornada=jornadaEmpleado.intValue();
             float horasImputadas = jornada/5f;
-            Boolean casoPorHoras = solicitudPermisos.getPermiso().getCasoPorHoras();
-            long diffTime = fechaFin.getTime()-fechaInicio.getTime();
-            long minutosTotales = diffTime/60000;
-            long horas = minutosTotales/60;
-            long minutos = minutosTotales%60;
-            float horasYminFloat = horas+(minutos/60.0f);
-            LocalDate fIni=LocalDate.parse(fechaInicio.toString());
-            LocalDate fFin=LocalDate.parse(fechaFin.toString());
-            long diffDays = DAYS.between(fIni, fFin);
+
             IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
             iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
             iaImputacionesHoras.setHorasImputadas(horasImputadas);
@@ -476,35 +468,15 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
             iaImputacionesHoras.setFechaModi(null);
             iaImputacionesHoras.setIdCiaUsuarioModi(null);
-            LocalDate date = LocalDate.parse(fechaInicio.toString());
-            //Relleno de las IAs
-            for(int i=0; i <= diffDays; i++){
-                if(i==0){
-                    if(casoPorHoras){
-                        iaImputacionesHoras.setHorasImputadas(horasYminFloat);
-                    }else {
-                        iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                        imputacionesHorasRepository.save(iaImputacionesHoras);
-                    }
-                }else {
-                    IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
-                    iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                    iaImputacionesHoras2.setHorasImputadas(horasImputadas);
-                    iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
-                    iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                    iaImputacionesHoras2.setFechaModi(null);
-                    iaImputacionesHoras2.setIdCiaUsuarioModi(null);
-                    //Añado 1 dia
-                    LocalDate localdateFechaImputacion = date.plusDays(i);
-                    //Convierto a Date sql para guardarlo
-                    Date fechaImputacion = Date.valueOf(localdateFechaImputacion);
-                    iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
-                    int idImputacion = iaImputacionesHoras.getIdImputacion();
-                    idImputacion = idImputacion + i;
-                    iaImputacionesHoras2.setIdImputacion(idImputacion);
-                    imputacionesHorasRepository.save(iaImputacionesHoras2);
-                }
+            Calendar calendar=Calendar.getInstance();
+            calendar.setTime(fechaInicio);
+            if(calendar.get(Calendar.HOUR) != 0){
+                //Relleno de las IAs
+                guardarImputacionIaCasoPorHoras(fechaInicio,fechaFin,iaImputacionesHoras);
+            }else {
+                guardarImputacionesIaCasoPorDias(fechaInicio,fechaFin,iaImputacionesHoras,horasImputadas);
             }
+
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID,userLoggedIn,
                     solicitudPermisos.getIdSolicitudPermiso());
             //MAIL
@@ -513,7 +485,27 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             throw e;
         }
     }
-
+   public void guardarImputacionIaCasoPorHoras(Date fechaInicio,Date fechaFin,
+                                               IaImputacionesHoras iaImputacionesHoras){
+       long diffTime = fechaFin.getTime()-fechaInicio.getTime();
+       long minutosTotales = diffTime/60000;
+       long horas = minutosTotales/60;
+       long minutos = minutosTotales%60;
+       float horasYminFloat = horas+(minutos/60.0f);
+       iaImputacionesHoras.setFechaImputacion(fechaInicio);
+       iaImputacionesHoras.setHorasImputadas(horasYminFloat);
+       imputacionesHorasRepository.save(iaImputacionesHoras);
+   }
+   public void guardarImputacionesIaCasoPorDias(Date fechaInicio,Date fechaFin,IaImputacionesHoras iaImputacionesHoras,float horasImputadas) {
+       LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+       LocalDate fFin = LocalDate.parse(fechaFin.toString());
+       long diffDays = DAYS.between(fIni, fFin);
+       for (int i = 0; i < diffDays; i++) {
+               iaImputacionesHoras.setHorasImputadas(horasImputadas);
+               iaImputacionesHoras.setFechaImputacion(fechaInicio);
+               imputacionesHorasRepository.save(iaImputacionesHoras);
+       }
+   }
    public List<PmSolicitudPermiso> jusitificantePendiente() throws IntranetException{
         try {
              return solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(ESTADO_JUSTIFICANTE_PENDIENTE);

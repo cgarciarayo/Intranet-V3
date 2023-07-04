@@ -578,9 +578,7 @@ export default {
       fechaPrimera: null,
       selectedFile: null,
       disableSelector: false,
-      //Condiciones permisos
-      hourCondition: false,
-      specialCondition: false,
+
       //Spinner
       message: null,
       dialogLoadSpinner: false,
@@ -825,8 +823,7 @@ export default {
         ];
         this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
         this.dateNow();
-        this.solicitud.fechaSolicitud = this.now;
-        if (this.newRequest.casoPorHoras) {
+        if (this.newRequest.casoPorHoras||this.byHours) {
           let [horaI, minI] = this.newRequest.horaInicio.split(":");
           this.solicitud.fechaInicio.setHours(horaI);
           this.solicitud.fechaInicio.setMinutes(minI);

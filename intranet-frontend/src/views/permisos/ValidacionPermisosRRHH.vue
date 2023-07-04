@@ -66,6 +66,7 @@
               <v-autocomplete
                 clearable
                 outlined
+                :label="$t('lYear')"
                 class="v-selector-class"
                 :items="years"
                 v-model="selectedYear"
