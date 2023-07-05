@@ -381,12 +381,29 @@ public class AlarmaPeriodicaManager {
     private void sendAvisoProyectoSinOfertaNiPedido(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException{
         HashMap<String, String> map = new HashMap<>();
         SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
+        String mensaje = alarma.getPlantilla();
+        List<String> nombreProyectos=new ArrayList<>();
+        String nombreEmpleado=null;
+        Integer columnaMail = alarma.getColumnasEmail();
+        List<String> mails=new ArrayList<>();
         for(Object[] row: resultList){
             EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[1]);
-            String nombreEmpleado=empleado.getNombre() + " " +empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+            nombreEmpleado=empleado.getNombre() + " " +empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
             String nombreProyecto=row[5].toString();
-
+            nombreProyectos.add(nombreProyecto);
+            mails.add(row[alarma.getColumnasEmail()].toString());
         }
+        mensaje.replace(Constants.EMPLEADO,nombreEmpleado);
+        mensaje.replace(Constants.PROYECTOS,nombreProyectos.toString());
+        try{
+            emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(),mails,alarma.getAsunto(),mensaje);
+        } catch (MessagingException messagingException) {
+            log.error(messagingException);
+            throw new IntranetException(messagingException.getMessage());
+
+        }catch (Exception e) {
+        e.printStackTrace();
+    }
 
     }
     private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList)
