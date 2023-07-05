@@ -689,7 +689,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(999.99));
             }
         }else{
-            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(sumRentabilidad/meses));
+            if(Double.isNaN(rentabilidadFechaFinal)){
+                rentabilidadFechaFinal = 0;
+            }
+            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(rentabilidadFechaFinal));
+            //estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(sumRentabilidad/meses));
         }
     }
 
