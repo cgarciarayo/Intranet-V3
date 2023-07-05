@@ -859,6 +859,7 @@ export default {
         suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].L.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
 
@@ -873,6 +874,7 @@ export default {
         suma += parseFloat(item.dias[0].M.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].M.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -886,6 +888,7 @@ export default {
         suma += parseFloat(item.dias[0].X.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].X.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -899,6 +902,7 @@ export default {
         suma += parseFloat(item.dias[0].J.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].J.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -912,6 +916,7 @@ export default {
         suma += parseFloat(item.dias[0].V.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].V.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -925,6 +930,7 @@ export default {
         suma += parseFloat(item.dias[0].S.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].S.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -938,6 +944,7 @@ export default {
         suma += parseFloat(item.dias[0].D.hora.toString().replace(",", ".")) || 0
         if(suma >24){
           item.dias[0].D.hora = 0
+          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
