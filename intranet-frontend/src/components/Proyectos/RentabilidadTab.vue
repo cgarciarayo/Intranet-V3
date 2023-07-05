@@ -83,17 +83,17 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="userRoles.includes('ROLE_ADMIN') || userRoles.includes('ROLE_RESP_COMERCIAL')">
+      <v-row v-if="showMoreBudget">
         <v-btn
               left
               class="mr-3"
               color="primary"
-              @click="showMoreBudget=!showMoreBudget"
+              @click="showMoreBudgetOptions=!showMoreBudgetOptions"
           >
             {{ $t('bMoreBudget') }}
           </v-btn>
       </v-row>
-      <v-row v-if="showMoreBudget">
+      <v-row v-if="showMoreBudgetOptions">
         <v-col xs="16" sm="8" md="2" class="px-6">
           <v-text-field
             class="boldCell"
@@ -104,7 +104,7 @@
             
           />
         </v-col>
-        <v-col cols="12" md="3">
+        <v-col xs="16" sm="8" md="2" class="px-6">
           <v-menu
             class="px-4 ma-4"
             ref="fechaGarantia"
@@ -139,14 +139,14 @@
               ></v-date-picker>
           </v-menu>
         </v-col>
-        <v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
           <v-btn
               left
               class="mr-3"
               color="primary"
               @click="saveMoreBudget()"
           >
-            {{ $t('bSaveBudget') }}
+            {{ $t('bAccept') }}
           </v-btn>
         </v-col>
       </v-row>
@@ -251,6 +251,7 @@ export default {
       dialogLoadSpinner: false,
 
       showMoreBudget: false,
+      showMoreBudgetOptions: false,
       moreBudget:{
         presupuesto: null,
         fechaFin: null,
@@ -673,6 +674,12 @@ export default {
       console.log(this.user.roles)
       console.log("proyecto:")
       console.log(this.proyecto)
+      if(this.$route.params.originView==='rrhh' || this.$route.params.originView==='responsableComercial'){
+        this.showMoreBudget = true
+      }
+      else {
+        this.showMoreBudget = false
+      }
       this.user.roles.forEach(element => {
         this.userRoles.push(element.nombre)
       });
