@@ -99,7 +99,7 @@
             class="boldCell"
             v-model="moreBudget.presupuesto"
             outlined
-            :label="$t('lOferta')"
+            :label="$t('lBudget')"
             append-icon="mdi-currency-eur"
             
           />
@@ -120,7 +120,7 @@
                 outlined
                 class="text-field-class"
                 :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
-                :label="$t('lWarrantyDate')"
+                :label="$t('lEndDate')"
                 persistent-hint
                 append-icon="mdi-calendar-month-outline"
                 @click:append="on.click"
@@ -133,6 +133,7 @@
                 v-model="moreBudget.fechaFin"
                 locale="es-ES"
                 @input="moreBudget.fechaFinDialog = false"
+                :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
                 width="300"
                 first-day-of-week="1"
               ></v-date-picker>
@@ -208,6 +209,7 @@ import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
+import dateFormatting from "../../mixins/dateFormatting";
 
 
 export default {
@@ -216,7 +218,7 @@ export default {
     LoadSpinner,
     dialogAvisos
   },
-  mixins: [numberHandlers],
+  mixins: [numberHandlers, dateFormatting],
   props: {
     proyecto: Object
   },
@@ -638,8 +640,19 @@ export default {
       if(typeof this.estadoRentabilidad.valorOferta != 'undefined'){
         
         if(this.moreBudget.presupuesto != null){
+          //Se guarda el presupuesto
           this.estadoRentabilidad.valorOferta = parseInt(this.estadoRentabilidad.valorOferta) + parseInt(this.moreBudget.presupuesto)
           this.estadoRentabilidad.valorOferta = this.estadoRentabilidad.valorOferta.toString()
+          this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
+          this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
+
+          //Se guarda la fecha inicio
+          if(this.moreBudget.fechaFin !=null){
+            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
+          }
+
+
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
         }
         else{
           this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoMoreOffer"), false, false)
@@ -658,6 +671,8 @@ export default {
       console.log("getLoggedInRoles")
       this.user = JSON.parse(this.$store.getters.user)
       console.log(this.user.roles)
+      console.log("proyecto:")
+      console.log(this.proyecto)
       this.user.roles.forEach(element => {
         this.userRoles.push(element.nombre)
       });

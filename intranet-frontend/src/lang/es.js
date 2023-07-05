@@ -523,8 +523,10 @@ const messages = {
     lWithoutProfitability: 'Va a realizar un cambio en el puesto que no afectará a los cálculos en rentabilidad. ¿Está seguro?',
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleSpecial: 'Jornada Especial',
+    lBudget: 'Presupuesto',
+    lBudgetOk: 'El presupuesto se ha modificado correctamente',
     // ====== COST EFFICENTS LEYENDS ===
-    lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
+    lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial - %Rentabilidad Inicial Oferta*10% ',
     lGoToPage: 'Ir a la página',
     lMediumRent: 'Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
     lLowRent: 'Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20% ',
