@@ -586,6 +586,9 @@ export default {
       })
       if (isNotNull && !(this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24)) {
+            if(this.sumaColumnaL(this.rows)>24){
+
+            }
         //En caso de que este validada la IA no permito enviarla
         if (this.idEstadoImputacion === 3) {
           this.$emit("save-button", true)
@@ -852,8 +855,11 @@ export default {
       items.forEach(item => {
         if (item.dias[0].L.hora === null) {
           item.dias[0].L.hora = 0
-        }
+        }      
         suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].L.hora = 0
+        }
       })
 
       return (+suma.toFixed(2)).toString().replace(".", ",")
@@ -865,6 +871,9 @@ export default {
           item.dias[0].M.hora = 0
         }
         suma += parseFloat(item.dias[0].M.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].M.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -875,6 +884,9 @@ export default {
           item.dias[0].X.hora = 0
         }
         suma += parseFloat(item.dias[0].X.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].X.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -885,6 +897,9 @@ export default {
           item.dias[0].J.hora = 0
         }
         suma += parseFloat(item.dias[0].J.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].J.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -895,6 +910,9 @@ export default {
           item.dias[0].V.hora = 0
         }
         suma += parseFloat(item.dias[0].V.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].V.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -905,6 +923,9 @@ export default {
           item.dias[0].S.hora = 0
         }
         suma += parseFloat(item.dias[0].S.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].S.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -915,6 +936,9 @@ export default {
           item.dias[0].D.hora = 0
         }
         suma += parseFloat(item.dias[0].D.hora.toString().replace(",", ".")) || 0
+        if(suma >24){
+          item.dias[0].D.hora = 0
+        }
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
@@ -925,6 +949,7 @@ export default {
           item.dias[0].sumaFila = 0
         }
         suma += parseFloat(item.dias[0].sumaFila.toString().replace(",", ".")) || 0
+     
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
