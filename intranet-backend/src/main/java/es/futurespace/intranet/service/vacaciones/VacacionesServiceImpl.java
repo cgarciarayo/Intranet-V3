@@ -1851,15 +1851,18 @@ public class VacacionesServiceImpl implements VacacionesService {
         if (solVac.getIdEstadoVacaciones().equals(13)) {
 
             VcSolicitudesVacacionesProyecto vcSolicitudesVacacionesProyecto = solicitudesVacacionesProyectoRepository.findByidSolicitudVacaciones(solVac.getIdSolicitudVacaciones());
-
-            EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+            if(vcSolicitudesVacacionesProyecto != null) {
+                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
                 nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();
                 EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
                 return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, nombreRtRechazar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
-
-        //    }
+            }
+            else{
+                EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
+                return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+            }
 
         } else {
             EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);

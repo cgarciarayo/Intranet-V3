@@ -29,10 +29,10 @@ public class RtEstadosRentabilidad {
     private BigDecimal rentabilidadActualFinal;
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     private Date fechaModi;
@@ -40,7 +40,7 @@ public class RtEstadosRentabilidad {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "rentFechFin", scale = 5, precision = 2)
+    @Column(name = "rentFechaFin", scale = 5, precision = 2)
     private BigDecimal rentabilidadFechaFin;
 
     @OneToOne
