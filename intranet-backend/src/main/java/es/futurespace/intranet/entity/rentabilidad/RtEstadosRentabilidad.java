@@ -40,7 +40,7 @@ public class RtEstadosRentabilidad {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "rentFechFin", scale = 5, precision = 2)
+    @Column(name = "rentFechaFin", scale = 5, precision = 2)
     private BigDecimal rentabilidadFechaFin;
 
     @OneToOne
