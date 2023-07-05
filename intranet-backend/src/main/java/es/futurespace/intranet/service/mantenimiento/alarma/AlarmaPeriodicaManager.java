@@ -382,8 +382,9 @@ public class AlarmaPeriodicaManager {
         HashMap<String, String> map = new HashMap<>();
         SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         for(Object[] row: resultList){
-            EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[0]);
-
+            EmEmpleados empleado=empleadoService.findEmpleadoByIdCia((Integer) row[1]);
+            String nombreEmpleado=empleado.getNombre() + " " +empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+            String nombreProyecto=row[5].toString();
 
         }
 
