@@ -647,9 +647,19 @@ export default {
           this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
           this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
 
-          //Se guarda la fecha inicio
+          //Se guarda la fecha inicio y la fecha de garantía
           if(this.moreBudget.fechaFin !=null){
+            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+            const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
+
+            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
+
             this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
+
+            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
+            const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
+
+            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
           }
 
 
@@ -663,17 +673,10 @@ export default {
         this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoOffer"), false, false)
       }
 
-      console.log(this.estadoRentabilidad)
-      console.log(this.ejecuciones)
-      //this.saveEjecuciones()
       },
 
       getLoggedInRoles(){
-      console.log("getLoggedInRoles")
       this.user = JSON.parse(this.$store.getters.user)
-      console.log(this.user.roles)
-      console.log("proyecto:")
-      console.log(this.proyecto)
       if(this.$route.params.originView==='rrhh' || this.$route.params.originView==='responsableComercial'){
         this.showMoreBudget = true
       }
@@ -683,7 +686,6 @@ export default {
       this.user.roles.forEach(element => {
         this.userRoles.push(element.nombre)
       });
-      console.log(this.userRoles)
     },
     
   },
