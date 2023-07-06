@@ -160,7 +160,7 @@ export default {
       this.editedIndex = this.projectsItems.indexOf(item)
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
-      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
+      this.$router.push('/intranet/gestionProyectos/proyecto/' + this.$route.params.originView +'/'+ idProyectoEdit);
 
     },
 

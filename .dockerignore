@@ -1,5 +1,7 @@
 .dockerignore
 .idea
+Dockerfile
+Jenkinsfile
 frontend/node_modules
 frontend/node
 **/target
