@@ -265,7 +265,7 @@ public class AlarmaPeriodicaManager {
      * Esta alarma tiene como funcion avisar a todos los empleados sobre cuales de sus proyectos no tienen
      * oferta o pedido
      *
-     * @param alarma     La alarma que maneja esta peticion
+     * @param alarma     La alarma que maneja esta petición
      * @param resultList El resultado de la query
      */
     private void sendNoContieneOfertaPedido(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException, IntranetException {
