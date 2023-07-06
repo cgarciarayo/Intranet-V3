@@ -800,10 +800,8 @@ export default {
     },
     activitiesDisabled(item) {
       let disabled = false
-
       let actividadesSeleccionadasP0 = []
       let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0
-
       imputacionesProyecto0.forEach((i) => {
         actividadesSeleccionadasP0.push(i.actividad == null ? null : i.actividad.idTipoActividad)
       })
@@ -814,7 +812,6 @@ export default {
           }
         }
       })
-
       return disabled
     },
     sumaFila(item) {
@@ -1038,23 +1035,21 @@ export default {
     },
     addDefaultDayTime(item, horasDefault, actual) {
       
-      if(item.idProyecto !=0){
-        tipoActividadService.retrieveActivitiesProyecto(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
-      }
-      if(item.idProyecto ==0){
+      if (item.idProyecto == 0) {
         tipoActividadService.retrieveActivitiesProyecto0(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
-      }
-      if(item.idProyecto !=0 & item.idEstadoProyecto == 2){
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
+      } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
+      } else {
+        tipoActividadService.retrieveActivitiesProyecto(true)
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
       }
       
       let diaSemanal = []

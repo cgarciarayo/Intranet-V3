@@ -662,23 +662,21 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, rechazada) {
-      if(item.idProyecto == 0){
+      if (item.idProyecto == 0) {
         tipoActividadService.retrieveActivitiesProyecto0(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
-      }
-      else if(item.idEstadoProyecto == 2){
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
+      } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
-      }
-      else{
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
+      } else {
         tipoActividadService.retrieveActivitiesProyecto(true)
-             .then((resultActivities) => {
-              item.activities = resultActivities.data
-             })
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
       }
       let diaSemanal = []
       let dias = {
@@ -923,7 +921,7 @@ export default {
                 if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
                 }
-                else if(proyecto.idEstadoProyecto==2){
+                else if(proyecto.idEstadoProyecto==3){
                   proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
                 }
                 else{
@@ -975,10 +973,10 @@ export default {
                     let proyecto = {...ia.proyecto}
                     proyecto.actividad = ia.actividad
 
-                    if(proyecto.idProyecto==0){
+                if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
                 }
-                else if(proyecto.idEstadoProyecto==2){
+                else if(proyecto.idEstadoProyecto==3){
                   proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
                 }
                 else{
