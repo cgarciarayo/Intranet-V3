@@ -113,7 +113,6 @@ public class EmpleadosController {
 
         try {
             log.info("[{}] - Getting all employees to set information into employee selector", userLoggedIn);
-
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
             return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
