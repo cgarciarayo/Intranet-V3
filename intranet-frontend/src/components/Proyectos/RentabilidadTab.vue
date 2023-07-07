@@ -25,6 +25,7 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
+              :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
@@ -80,6 +81,73 @@
               filled
               flat
           />
+        </v-col>
+      </v-row>
+      <v-row v-if="showMoreBudget">
+        <v-btn
+              left
+              class="mr-3"
+              color="primary"
+              @click="showMoreBudgetOptions=!showMoreBudgetOptions"
+          >
+            {{ $t('bMoreBudget') }}
+          </v-btn>
+      </v-row>
+      <v-row v-if="showMoreBudgetOptions">
+        <v-col xs="16" sm="8" md="2" class="px-6">
+          <v-text-field
+            class="boldCell"
+            v-model="moreBudget.presupuesto"
+            outlined
+            :label="$t('lBudget')"
+            append-icon="mdi-currency-eur"
+            
+          />
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
+          <v-menu
+            class="px-4 ma-4"
+            ref="fechaGarantia"
+            v-model="moreBudget.fechaFinDialog"
+            :close-on-content-click="false"
+            :nude-right="40"
+            transition="scale-transition"
+            offset-y
+            min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
+                :label="$t('lEndDate')"
+                persistent-hint
+                append-icon="mdi-calendar-month-outline"
+                @click:append="on.click"
+                readonly
+                v-bind="attrs"
+                v-on="on"
+              ></v-text-field>
+            </template>
+              <v-date-picker
+                v-model="moreBudget.fechaFin"
+                locale="es-ES"
+                @input="moreBudget.fechaFinDialog = false"
+                :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
+                width="300"
+                first-day-of-week="1"
+              ></v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
+          <v-btn
+              left
+              class="mr-3"
+              color="primary"
+              @click="saveMoreBudget()"
+          >
+            {{ $t('bAccept') }}
+          </v-btn>
         </v-col>
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
@@ -141,6 +209,7 @@ import numberHandlers from "@/mixins/numberHandlers";
 import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
+import dateFormatting from "../../mixins/dateFormatting";
 
 
 export default {
@@ -149,7 +218,7 @@ export default {
     LoadSpinner,
     dialogAvisos
   },
-  mixins: [numberHandlers],
+  mixins: [numberHandlers, dateFormatting],
   props: {
     proyecto: Object
   },
@@ -181,6 +250,15 @@ export default {
       message: '',
       dialogLoadSpinner: false,
 
+      showMoreBudget: false,
+      showMoreBudgetOptions: false,
+      moreBudget:{
+        presupuesto: null,
+        fechaFin: null,
+        fechaFinDialog: null
+      },
+      user: null,
+      userRoles: [],
 
       estadosRentabilidadInit: {
         valorOferta: 0,
@@ -557,12 +635,65 @@ export default {
       } else{
         this.ShowRentFechaFin = false
       }
-    }
+    },
+    saveMoreBudget(){
+
+      if(typeof this.estadoRentabilidad.valorOferta != 'undefined'){
+        
+        if(this.moreBudget.presupuesto != null){
+          //Se guarda el presupuesto
+          this.estadoRentabilidad.valorOferta = parseInt(this.estadoRentabilidad.valorOferta) + parseInt(this.moreBudget.presupuesto)
+          this.estadoRentabilidad.valorOferta = this.estadoRentabilidad.valorOferta.toString()
+          this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
+          this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
+
+          //Se guarda la fecha inicio y la fecha de garantía
+          if(this.moreBudget.fechaFin !=null){
+            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+            const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
+
+            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
+
+            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
+
+            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
+            const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
+
+            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
+          }
+
+
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
+        }
+        else{
+          this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoMoreOffer"), false, false)
+        }
+      }
+      else{
+        this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoOffer"), false, false)
+      }
+
+      },
+
+      getLoggedInRoles(){
+      this.user = JSON.parse(this.$store.getters.user)
+      if(this.$route.params.originView==='rrhh' || this.$route.params.originView==='responsableComercial'){
+        this.showMoreBudget = true
+      }
+      else {
+        this.showMoreBudget = false
+      }
+      this.user.roles.forEach(element => {
+        this.userRoles.push(element.nombre)
+      });
+    },
+    
   },
   mounted() {
     //this.loading = true;
     this.activarSpinner()
     this.getProjectInfo()
+    this.getLoggedInRoles()
     this.message = this.$t('lRentabilityProgress')
     this.progressValue = 10;
 
