@@ -13,7 +13,7 @@ services:
     volumes:
       #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
-      - documents_data:/Ofertas
+      - /data/documentos/Ofertas:/Ofertas
     secrets:
       - source: ssh_id_rsa
         target: ssh_id_rsa
@@ -34,6 +34,4 @@ services:
       
 volumes:
   db_data:
-    external: false
-  documents_data:
     external: false

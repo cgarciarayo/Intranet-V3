@@ -523,8 +523,10 @@ const messages = {
     lWithoutProfitability: 'Va a realizar un cambio en el puesto que no afectará a los cálculos en rentabilidad. ¿Está seguro?',
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleSpecial: 'Jornada Especial',
+    lBudget: 'Presupuesto',
+    lBudgetOk: 'El presupuesto se ha modificado correctamente',
     // ====== COST EFFICENTS LEYENDS ===
-    lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
+    lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial - %Rentabilidad Inicial Oferta*10% ',
     lGoToPage: 'Ir a la página',
     lMediumRent: 'Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
     lLowRent: 'Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20% ',
@@ -781,6 +783,8 @@ const messages = {
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     tOkoverexertiondays: 'Sobreesfuerzo guardado correctamente',
     tErroroverexertiondays: 'Error al guardar sobreesfuerzo',
+    tWarningNoOffer: 'El proyecto debe tener un valor de oferta inicial',
+    tWarningNoMoreOffer: 'Por favor, introduce un valor de oferta',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',
@@ -874,6 +878,8 @@ const messages = {
     bSearch: 'Buscar',
     bValidate: 'Validar',
     bYes: 'Sí',
+    bMoreBudget: '+ Presupuesto',
+    bSaveBudget: 'Añadir presupuesto',
     //menu
     menu: {
         signingMenu: {
