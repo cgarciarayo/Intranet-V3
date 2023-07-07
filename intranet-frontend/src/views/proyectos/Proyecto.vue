@@ -1026,6 +1026,7 @@
                             </v-col>
                           </v-row>
                           <empleado-selector
+                              ref="employeesSelector"
                               :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
                               :empleadoSelected.sync="selectedEmpleado"
                               :singleSelection="true"
@@ -2215,7 +2216,6 @@ export default {
       ofertasService.emptyOffer().then((response) => {
         this.offerSelected = response.data
         this.offerSelected.idOferta = -1
-
         this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.proyecto = this.proyectoDTO.proyecto
       }).catch((error) => {
@@ -2230,12 +2230,15 @@ export default {
 			this.$refs.formOffer.reset()
       this.offerSelected = Object.assign({}, [])
       this.numeroVersion = null
+      this.desactivarSpinner()
       this.numeroRevision = null
       this.estadoOferta = null
       this.autorOferta = null
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
+        this.message = this.$t("lOnlySaving")
+        this.activarSpinner()
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.url = this.urlOffer
@@ -2260,10 +2263,11 @@ export default {
 	      }).catch((error) => {
 		      this.gestionAvisos('error', this.$t('tErrorAlert'),
 				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.desactivarSpinner()
 	      })
 	      
 	      this.setChanges = false
-	      this.closeOffer()
+
       }
     },
     editOffer(item) {
@@ -2322,9 +2326,21 @@ export default {
 		      'idProyecto': this.offerSelected.idProyecto,
 		      'autor': this.offerSelected.autor
 	      }
-	      ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+         this.gestionAvisos(
+        "question",
+        this.$t("tEditOffert"),
+        this.$t("lEditOffert"),
+        true,
+        true
+      )
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if(result.isConfirmed){
+          this.message = this.$t("lOnlySaving")
+          this.activarSpinner()
+          ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
 		      this.offerDialog = false;
 		      this.getProjectInfo()
+          this.desactivarSpinner()
 		      this.closeOffer()
 		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
 		      
@@ -2332,6 +2348,9 @@ export default {
 		      this.gestionAvisos('error', this.$t('tErrorAlert'),
 				      this.$t('e' + error.response.headers["errorKey"]), false, false)
 	      })
+        }
+      })
+	     
       }
     },
     confirmDeleteOffer(item) {
@@ -2414,6 +2433,8 @@ export default {
     },
     createOrder() {
       if (this.$refs.formOrder.validate()) {
+        this.message = this.$t("lOnlySaving")
+        this.activarSpinner()
         this.orderSelected.uri = this.uriOrder
         this.currentOrderFile = []
 				let pedidoDTO ={
@@ -2424,15 +2445,16 @@ export default {
 	        
 	        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 	        this.getProjectInfo()
-
+          this.closeOrder()
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
+               this.desactivarSpinner()
         })
 
         this.setChanges = false
         this.closeOrder()
-        this.ordersDialog = false
+    
 	      
       }
     },
@@ -2477,7 +2499,16 @@ export default {
 					'idPedido': this.orderSelected.id,
 		      'idProyecto': this.orderSelected.idProyecto
 	      }
-        pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
+         this.gestionAvisos(
+        "question",
+        this.$t("tEditOrder"),
+        this.$t("lEditOffert"),
+        true,
+        true
+      )
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if(result.isConfirmed){
+           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
@@ -2486,6 +2517,9 @@ export default {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
+        }
+      })
+       
       }
 
     },

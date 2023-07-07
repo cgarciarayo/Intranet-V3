@@ -316,7 +316,7 @@ export default {
 
       let params = {
         pageOptions: optionsAux,
-        userTextFilter: this.search.toString(),
+        userTextFilter: this.search,
         filterActive: this.filterActive,
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
@@ -330,7 +330,7 @@ export default {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             } else {
-
+              console.log(response.data.content)
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
@@ -360,7 +360,7 @@ export default {
 
       let params = {
         pageOptions: optionsAux,
-        userTextFilter: this.search.toString(),
+        userTextFilter: this.search,
         filterActive: this.filterActive,
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
@@ -369,8 +369,8 @@ export default {
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
             if (response.data.content.length !== 0) {
-
               this.$refs.componenteTablaSelecable.selectedObject = response.data.content
+             
 
             } else {
               if (this.dialogEmpleadoSelector) {
