@@ -39,6 +39,8 @@ public class FichaProyectoDTO {
 
     private Integer idCiaRT;
 
+    private Integer idCiaSegundoRT;
+
     private Integer idCiaRC;
 
     private Integer idEstadoProyecto;
@@ -54,7 +56,7 @@ public class FichaProyectoDTO {
     public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin,
                             Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
-                            Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
+                            Integer idCiaRT, Integer idCiaSegundoRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
                             Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
@@ -71,6 +73,7 @@ public class FichaProyectoDTO {
         this.nombreCliente = nombreCliente;
         this.idUnidadEjecucion = idUnidadEjecucion;
         this.idCiaRT = idCiaRT;
+        this.idCiaSegundoRT = idCiaSegundoRT;
         this.idCiaRC = idCiaRC;
         this.idEstadoProyecto = idEstadoProyecto;
         this.idTipoDesarrollo = idTipoDesarrollo;
