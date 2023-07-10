@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.permisos;
 
-import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -23,25 +22,34 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import javax.mail.MessagingException;
+import javax.validation.constraints.Null;
+
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Date;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.SOLICITUD_NOT_FOUND;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
@@ -62,7 +70,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final String BARRA = System.getProperty(Constants.BARRA);
     private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
 
-    private static final String directorioJustificantes="prueba";
+    private static final String directorioJustificantes="Justificantes";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     private final PermisosRepository permisosRepository;
     private final EmailService emailService;
@@ -334,6 +342,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             throw new IntranetException(e);
         }
     }
+
     public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado,Integer year) throws IntranetException{
 
         try {
@@ -514,49 +523,127 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
     }
-
-    public String subidaJustificante(MultipartFile multipartFile, String usuario) throws IOException {
-        /*
-        String path = ROOT_DIRECTORY + directorioJustificantes;
-        File file = new File(path);
-        if (!file.exists()) {
-            log.info(LogConstants.LOG_DIRECTORIO);
-            String nuevo = directorioJustificantes.replaceAll(multipartFile.getOriginalFilename(), "");
-            File path2 = new File(nuevo);
-            log.info("PATH: " + path);
-            log.info("PATH2: " + path2);
-            path2.mkdirs();
-        }
-        file.createNewFile();
-        // Se escribe en ese directorio el contenido del fichero enviado.
-        try (FileOutputStream output = new FileOutputStream(path)) {
-            output.write(multipartFile.getBytes());
-        }
-        return multipartFile.getOriginalFilename();*/
-
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String subidaJustificante(MultipartFile multipartFile, String usuario,Integer idSolicitud) throws IOException,IntranetException{
+        PmSolicitudPermiso solicitud=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
         Path directorio= Paths.get(ROOT_DIRECTORY + directorioJustificantes + BARRA + usuario);
-        if(!Files.exists(directorio)){
-            Files.createDirectory(directorio);
-        }
 
+        if(!Files.exists(directorio)){
+            Files.createDirectories(directorio);
+        }
         try {
-            String extension=multipartFile.getContentType();
-            String fileName = usuario+extension;
+            String today=formateDate(new java.util.Date());
+            String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+            String fileName = usuario+today+"."+extension;
             File file=new File(directorio + BARRA + fileName);
+            validateSpecialCharactersFilename(fileName,usuario);
+            validateReservedFilenames(fileName,usuario);
+            validateFilenameLength(fileName,usuario);
+            validateFileExtension(fileName,usuario);
+            solicitud.setJustificante(file.toString());
+            solicitudesPermisosRepository.save(solicitud);
             try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
                 fileOutputStream.write(multipartFile.getBytes());
             }
+
         }catch (Exception e){
             log.error(e);
+            throw e;
         }
-
 
         return null;
     }
-
-    public void altaJustificante(MultipartFile file,String userLoggedIn,Integer idSolicitud)throws IntranetException{
-      PmSolicitudPermiso solicitud=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-      //Path path=parseURL
+    public Resource descargaJustificante(Integer idSolicitud, String usserLoggedId) throws IntranetException{
+        PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+        if((solicitudPermiso.getJustificante() == null)){
+            throw new IntranetException(PERMISSION_NOT_FOUND);
+        }
+        try {
+            Path uploadDirectory=Paths.get(solicitudPermiso.getJustificante());
+            if(Files.exists(uploadDirectory)){
+                return new UrlResource(uploadDirectory.toUri());
+            }else {
+                throw  new IntranetException(FILE_NOT_FOUND);
+            }
+        }catch (Exception e){
+        throw new IntranetException(e);
+        }
 
     }
+    public String formateDate(java.util.Date fecha){
+
+        DateFormat formatoFecha = new SimpleDateFormat("dd-MM-yyyy");
+        return formatoFecha.format(fecha);
+
+    }
+    private void validateSpecialCharactersFilename(String justificante, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
+        if (justificante.contains("\\")) {
+            justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
+        } else if (justificante.contains("/")) {
+            justificante = justificante.substring(justificante.lastIndexOf('/') + 1);
+        }
+
+        final Pattern PATTERN = Pattern.compile(REGEX);
+        final Matcher MATCHER = PATTERN.matcher(justificante);
+
+        if (!MATCHER.find()) {
+            log.error(LogConstants.LOG_CARACTER,
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(SPECIAL_CHARACTERS);
+        }
+    }
+    private void validateReservedFilenames(String justificante, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+
+
+        if (justificante.contains("\\")) {
+            justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
+        } else if (justificante.contains("/")) {
+            justificante = justificante.substring(justificante.lastIndexOf('/') + 1);
+        }
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(justificante);
+
+        if (MATCHER.find()) {
+            log.error(LogConstants.LOG_RESERVADO,
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(RESERVED_NAMES);
+        }
+    }
+    private void validateFilenameLength(String justificante, String userLoggedIn) throws IntranetException {
+
+
+        if (justificante.contains("\\")) {
+            justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
+        } else if (justificante.contains("/")) {
+            justificante = justificante.substring(justificante.lastIndexOf('/') + 1);
+        }
+
+        if (justificante != null && justificante.length() > 100) {
+            log.error(LogConstants.LOG_CARACTER2,
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
+        }
+    }
+    private void validateFileExtension(String justificante, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF|PNG){1}$";
+        if (justificante.contains("\\")) {
+            justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
+        } else if (justificante.contains("/")) {
+            justificante = justificante.substring(justificante.lastIndexOf('/') + 1);
+        }
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(justificante);
+
+        if (!MATCHER.find()) {
+            log.error(LogConstants.LOG_EXTENSION,
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
+
 }

@@ -54,5 +54,5 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
     void deleteCtTipoPermisoByIdTipoPermiso(@Param("idPermiso") Integer idPermiso);
 
 
-    PmS
+
 }

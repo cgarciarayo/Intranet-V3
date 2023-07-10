@@ -526,6 +526,7 @@ public class ApiConstants {
 
     public static final String PERMISOSCONTROLLER_SOLICITUDFILTRO=PERMISOSCONTROLLER_PATH+"/solicitudesConsultaFiltro";
     public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE=PERMISOSCONTROLLER_PATH+"/subirJustificante";
+    public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE=PERMISOSCONTROLLER_PATH+"/descargaJustificante";
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**

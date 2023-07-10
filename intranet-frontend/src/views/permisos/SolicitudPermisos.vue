@@ -57,14 +57,13 @@
 
           <!--Descripción del permiso-->
           <v-row class="mt-5 mb-5 ml-0">
-            <v-col  cols="12" sm="6" >
+            <v-col cols="12" sm="6">
               <div>
-             <strong>{{ this.$t("lDescription") }}: </strong>
-              {{ this.newRequest.descripcion }}
-            </div>
+                <strong>{{ this.$t("lDescription") }}: </strong>
+                {{ this.newRequest.descripcion }}
+              </div>
             </v-col>
-            
-          </v-row> 
+          </v-row>
           <!--Número de días del permiso-->
           <v-row class="mt-5 mb-5 ml-0" v-if="!this.newRequest.casoPorHoras">
             <v-col cols="12" sm="2">
@@ -75,7 +74,7 @@
             </v-col>
             <v-col cols="12" sm="4">
               <v-checkbox
-                 class="my-0"
+                class="my-0"
                 v-model="byHours"
                 hide-details
                 :label="$t('lHoursNeed')"
@@ -88,12 +87,12 @@
             v-if="this.newRequest.condicionEspecial"
             class="mt-5 mb-5 ml-0"
           >
-             <!--Descripción de la condición especial-->
-          <v-col cols="12" sm="6">
-            <div>
-              <strong>{{ this.$t("lPermissionCondition") }} :</strong>
-              {{ this.newRequest.descCondicionEspecial }}
-            </div>
+            <!--Descripción de la condición especial-->
+            <v-col cols="12" sm="6">
+              <div>
+                <strong>{{ this.$t("lPermissionCondition") }} :</strong>
+                {{ this.newRequest.descCondicionEspecial }}
+              </div>
             </v-col>
           </v-row>
           <v-row
@@ -102,197 +101,203 @@
           >
             <!--Número de días extra-->
             <v-col cols="12" sm="6">
-            <div>
-              <strong>{{ this.$t("lDaysExtra") }} :</strong>
-              {{ this.newRequest.diasExtra }}
-            </div>
+              <div>
+                <strong>{{ this.$t("lDaysExtra") }} :</strong>
+                {{ this.newRequest.diasExtra }}
+              </div>
             </v-col>
           </v-row>
           <v-row
             v-if="this.newRequest.casoPorHoras || byHours"
             class="mt-5 mb-5 ml-0"
           >
-          
           </v-row>
-     
-      <!--Calendario para las fechas-->
-     <v-card elevation="0" color="background3" class="rounded-xl" v-if="showForm">
-         <v-divider></v-divider>
-      <v-row   class="mt-5 mb-5 ml-0">
-        <h3 class="font-weight-bold mt-1 ">
-          {{ this.$t("lSelectDays") }}
-        </h3>
-        <div class="ml-2 mt-n1" v-show="!calendar">
-          <v-btn icon plain @click="showCalendarTrue" large>
-            <v-icon>
-              mdi-menu-down
-            </v-icon>
-          </v-btn>
-        </div>
-        <div class="ml-2 mt-n1" v-show="calendar">
-          <v-btn icon plain @click="showCalendarFalse" large>
-            <v-icon>
-              mdi-menu-up
-            </v-icon>
-          </v-btn>
-        </div>
-      </v-row>
-      <div v-if="calendar">
-        <v-row class="mt-5 mb-5 ml-0">
-            <v-card-subtitle class="ma-4 mt-8">
-              <v-row class="d-flex flex-row justify-space-between">
-                <div class="mr-5">
-                  {{ $t("lDayFuture") }}
-                  <span
-                    style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"
-                  ></span>
-                </div>
-                <div class="mr-5">
-                  {{ $t("lDayFestive") }}
-                  <span
-                    style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"
-                  ></span>
-                </div>
 
-                <div class="mr-5" v-if="!isDark">
-                  {{ $t("lWorkingScheduleSpecial") }}
-                  <span
-                    style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"
-                  ></span>
-                </div>
-                <div class="mr-5" v-if="isDark">
-                  {{ $t("lWorkingScheduleSpecial") }}
-                  <span
-                    style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"
-                  ></span>
-                </div>
+          <!--Calendario para las fechas-->
+          <v-card
+            elevation="0"
+            color="background3"
+            class="rounded-xl"
+            v-if="showForm"
+          >
+            <v-divider></v-divider>
+            <v-row class="mt-5 mb-5 ml-0">
+              <h3 class="font-weight-bold mt-1 ">
+                {{ this.$t("lSelectDays") }}
+              </h3>
+              <div class="ml-2 mt-n1" v-show="!calendar">
+                <v-btn icon plain @click="showCalendarTrue" large>
+                  <v-icon>
+                    mdi-menu-down
+                  </v-icon>
+                </v-btn>
+              </div>
+              <div class="ml-2 mt-n1" v-show="calendar">
+                <v-btn icon plain @click="showCalendarFalse" large>
+                  <v-icon>
+                    mdi-menu-up
+                  </v-icon>
+                </v-btn>
+              </div>
+            </v-row>
+            <div v-if="calendar">
+              <v-row class="mt-5 mb-5 ml-0">
+                <v-card-subtitle class="ma-4 mt-8">
+                  <v-row class="d-flex flex-row justify-space-between">
+                    <div class="mr-5">
+                      {{ $t("lDayFuture") }}
+                      <span
+                        style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+                    <div class="mr-5">
+                      {{ $t("lDayFestive") }}
+                      <span
+                        style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+
+                    <div class="mr-5" v-if="!isDark">
+                      {{ $t("lWorkingScheduleSpecial") }}
+                      <span
+                        style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+                    <div class="mr-5" v-if="isDark">
+                      {{ $t("lWorkingScheduleSpecial") }}
+                      <span
+                        style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+                  </v-row>
+                </v-card-subtitle>
+                <v-card-text>
+                  <v-row>
+                    <v-col class="ma-5 mt-0">
+                      <Calendar
+                        class="mt-3"
+                        :data-source="dataSourceCalendar"
+                        :language="$i18n.locale"
+                        :min-date="fechaInicio"
+                        :max-date="fechaFin"
+                        :disabled-week-days="[0, 6]"
+                        render-style="custom"
+                        :custom-day-renderer="themeRendererFuntion"
+                        @select-range="clickDay"
+                        :enable-range-selection="true"
+                      >
+                      </Calendar>
+                    </v-col>
+                  </v-row>
+                </v-card-text>
               </v-row>
-            </v-card-subtitle>
-            <v-card-text>
-              <v-row>
-                <v-col class="ma-5 mt-0">
-                  <Calendar
-                    class="mt-3"
-                    :data-source="dataSourceCalendar"
-                    :language="$i18n.locale"
-                    :min-date="fechaInicio"
-                    :max-date="fechaFin"
-                    :disabled-week-days="[0, 6]"
-                    render-style="custom"
-                    :custom-day-renderer="themeRendererFuntion"
-                    @select-range="clickDay"
-                    :enable-range-selection="true"
+            </div>
+          </v-card>
+
+          <!--Selección de rango de fechas-->
+          <v-card
+            elevation="0"
+            color="background3"
+            class="rounded-xl"
+            v-if="this.newRequest.casoPorHoras || byHours"
+          >
+            <v-divider></v-divider>
+            <v-row class="mt-5 mb-5 ml-0">
+              <h3 class="font-weight-bold mt-1 ">
+                {{ this.$t("lSelectHours") }}
+              </h3>
+              <div class="ml-2 mt-n1" v-show="!timePickers">
+                <v-btn icon plain @click="showTimePickersTrue" large>
+                  <v-icon>
+                    mdi-menu-down
+                  </v-icon>
+                </v-btn>
+              </div>
+              <div class="ml-2 mt-n1" v-show="timePickers">
+                <v-btn icon plain @click="showTimePickersFalse" large>
+                  <v-icon>
+                    mdi-menu-up
+                  </v-icon>
+                </v-btn>
+              </div>
+            </v-row>
+            <div v-if="timePickers">
+              <v-row class="mt-5 mb-5 ml-0">
+                <v-col cols="12" sm="3" class="ma-5 mt-0">
+                  <v-menu
+                    class="px-4 ma-4"
+                    v-model="menuHoraInicio"
+                    :close-on-content-click="false"
+                    transition="scale-transition"
+                    offset-y
+                    min-width="auto"
+                    ref="dialogTiempo"
                   >
-                  </Calendar>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                        append-icon="access_time"
+                        :label="$t('lInitialHour')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.val.required]"
+                        v-model="newRequest.horaInicio"
+                        class="text-field-class"
+                        readonly
+                        clearable
+                        outlined
+                        v-bind="attrs"
+                        v-on="on"
+                        @click:append="on.click"
+                      >
+                      </v-text-field>
+                    </template>
+                    <v-time-picker
+                      ampm-in-title
+                      @input="hourControll"
+                      v-model="newRequest.horaInicio"
+                      locale="es-ES"
+                    ></v-time-picker>
+                  </v-menu>
+                </v-col>
+                <v-col cols="12" sm="3" class="ma-5 mt-0">
+                  <v-menu
+                    ref="dialogTiempo"
+                    class="px-4 ma-4"
+                    v-model="menuHoraFin"
+                    :close-on-content-click="false"
+                    transition="scale-transition"
+                    offset-y
+                    min-width="auto"
+                  >
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                        outlined
+                        :label="$t('lFinalHour')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.val.required]"
+                        class="text-field-class"
+                        append-icon="access_time"
+                        readonly
+                        clearable
+                        v-model="newRequest.horaFin"
+                        v-bind="attrs"
+                        v-on="on"
+                        @click:append="on.click"
+                      >
+                      </v-text-field>
+                    </template>
+                    <v-time-picker
+                      ampm-in-title
+                      :min="newRequest.horaInicio"
+                      format="ampm"
+                      locale="es-ES"
+                      @input="menuHoraFin = false"
+                      v-model="newRequest.horaFin"
+                    ></v-time-picker>
+                  </v-menu>
                 </v-col>
               </v-row>
-            </v-card-text>
-          </v-row>
-
-      </div>
-     </v-card>
-
-     <!--Selección de rango de fechas-->
-     <v-card elevation="0" color="background3" class="rounded-xl" v-if="this.newRequest.casoPorHoras || byHours">
-            <v-divider></v-divider>
-          <v-row   class="mt-5 mb-5 ml-0">
-        <h3 class="font-weight-bold mt-1 ">
-          {{ this.$t("lSelectHours") }}
-        </h3>
-        <div class="ml-2 mt-n1" v-show="!timePickers">
-          <v-btn icon plain @click="showTimePickersTrue" large>
-            <v-icon>
-              mdi-menu-down
-            </v-icon>
-          </v-btn>
-        </div>
-        <div class="ml-2 mt-n1" v-show="timePickers">
-          <v-btn icon plain @click="showTimePickersFalse" large>
-            <v-icon>
-              mdi-menu-up
-            </v-icon>
-          </v-btn>
-        </div>
-      </v-row>
-      <div v-if="timePickers">
-        <v-row
-            class="mt-5 mb-5 ml-0"
-          >
-        <v-col cols="12" sm="3" class="ma-5 mt-0">
-              <v-menu
-                class="px-4 ma-4"
-                v-model="menuHoraInicio"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-                ref="dialogTiempo"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    append-icon="access_time"
-                    :label="$t('lInitialHour')"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :rules="[rules.val.required]"
-                    v-model="newRequest.horaInicio"
-                    class="text-field-class"
-                    readonly
-                    clearable
-                    outlined
-                    v-bind="attrs"
-                    v-on="on"
-                    @click:append="on.click"
-                  >
-                  </v-text-field>
-                </template>
-                <v-time-picker
-                  ampm-in-title
-                  @input="hourControll"
-                  v-model="newRequest.horaInicio"
-                  locale="es-ES"
-                ></v-time-picker>
-              </v-menu>
-            </v-col>
-            <v-col cols="12" sm="3" class="ma-5 mt-0">
-              <v-menu
-                ref="dialogTiempo"
-                class="px-4 ma-4"
-                v-model="menuHoraFin"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    outlined
-                    :label="$t('lFinalHour')"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :rules="[rules.val.required]"
-                    class="text-field-class"
-                    append-icon="access_time"
-                    readonly
-                    clearable
-                    v-model="newRequest.horaFin"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click:append="on.click"
-                  >
-                  </v-text-field>
-                </template>
-                <v-time-picker
-                  ampm-in-title
-                  :min="newRequest.horaInicio"
-                  format="ampm"
-                  locale="es-ES"
-                  @input="menuHoraFin = false"
-                  v-model="newRequest.horaFin"
-                ></v-time-picker>
-              </v-menu>
-            </v-col>
-        </v-row>
             </div>
-     </v-card>
+          </v-card>
 
           <v-row class="d-flex justificacion-botonera mr-5">
             <v-btn class="mr-2" @click="sendRequest()" color="primary">{{
@@ -308,11 +313,9 @@
             >
           </v-row>
         </v-card>
-        
       </v-card>
     </v-form>
-   
-     
+
     <!--HISTORIAL DE PERMISOS-->
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="pt-5 ml-3 pb-5">
@@ -396,6 +399,7 @@
                     v-on="on"
                     :disabled="!item.justificado"
                     v-if="item.justificado"
+                    @click="downloadJustificante(item.idSolicitudPermiso)"
                   >
                     <v-icon dense style="color: #026FC1">
                       mdi-file-download
@@ -404,7 +408,7 @@
                 </template>
               </v-menu>
               <v-menu
-                v-if="item.justificantePendiente"
+                v-if="!item.justificado"
                 offset-y
                 transition="slide-y-transition"
               >
@@ -413,15 +417,16 @@
                     icon
                     v-on="on"
                     :disabled="!item.justificantePendiente"
-                    v-if="item.justificantePendiente"
+                   
                   >
                     <v-file-input
+                     v-if="item.justificantePendiente"
                       hide-input
                       v-model="selectedFile"
                       prepend-icon="mdi-file-plus"
                       dense
                       style="color: #026FC1"
-                      @change="saveJustificante"
+                      @change="saveJustificante(item.idSolicitudPermiso)"
                     >
                     </v-file-input>
                   </v-btn>
@@ -434,7 +439,7 @@
                     v-bind="attrs"
                     v-on="on"
                     class="mr-2"
-                    :disabled="item.motivo === null||item.motivo===''"
+                    :disabled="item.motivo === null || item.motivo === ''"
                   >
                     mdi-chat-plus-outline
                   </v-icon>
@@ -557,8 +562,8 @@ export default {
     return {
       user: {},
       idCiaEmpleado: -1,
-      calendar:false,
-      timePickers:false,
+      calendar: false,
+      timePickers: false,
       //Calendario
       calendarItemsList: [],
       selectedDatesList: [],
@@ -738,10 +743,10 @@ export default {
           false,
           false
         );
-        this.fechaPrimera=null
-        this.fechaInicio = new Date(this.now)
-        this.fechaFin = new Date(new Date().getFullYear(), 11, 31)
-        this.dataSourceCalendar.pop()
+        this.fechaPrimera = null;
+        this.fechaInicio = new Date(this.now);
+        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
+        this.dataSourceCalendar.pop();
       } else {
         this.fechaFin = fecha;
       }
@@ -823,7 +828,7 @@ export default {
         ];
         this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
         this.dateNow();
-        if (this.newRequest.casoPorHoras||this.byHours) {
+        if (this.newRequest.casoPorHoras || this.byHours) {
           let [horaI, minI] = this.newRequest.horaInicio.split(":");
           this.solicitud.fechaInicio.setHours(horaI);
           this.solicitud.fechaInicio.setMinutes(minI);
@@ -849,7 +854,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(
-              "error",
+              error,
               this.$t("tErrorAlert"),
               this.$t("lNoPermissionDaysSelected"),
               false,
@@ -922,8 +927,34 @@ export default {
       this.showForm = false;
       this.newRequest = {};
       this.disableSelector = false;
-      this.calendar=false;
+      this.calendar = false;
       this.$refs.form.resetValidation();
+    },
+    downloadJustificante(idSolicitudPermiso){
+      permisosService.downloadJustificante(idSolicitudPermiso)
+      .then((response)=>{
+        
+       let blob = new Blob([response.data], {type: 'application/*'})
+       console.log(blob)
+            let name = response.headers.downloadfilename
+            // Se procesa la respuesta
+            const url = window.URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', name)
+            document.body.appendChild(link)
+            link.click()
+            document.parentNode.removeChild(link)
+
+
+      })
+      .catch((error) => {
+           
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            
+          })
+
     },
     dateNow() {
       this.now = new Date();
@@ -975,9 +1006,29 @@ export default {
           this.desactiveSpinner();
         });
     },
-    saveJustificante() {
-      console.log(this.selectedFile);
-      permisosService.saveJustificante(this.selectedFile);
+    saveJustificante(idSolicitudPermiso) {
+
+      permisosService
+        .saveJustificante(this.selectedFile, idSolicitudPermiso)
+        .then(() => {
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lRegisterRequestAlert"),
+            false,
+            false
+          );
+          this.getRequests();
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
     getRequests() {
       this.message = this.$t("lPerformingSearch");
@@ -987,6 +1038,7 @@ export default {
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
+          console.log(this.requests)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1017,17 +1069,17 @@ export default {
     recordFalse() {
       this.record = false;
     },
-    showCalendarTrue(){
-        this.calendar=true
+    showCalendarTrue() {
+      this.calendar = true;
     },
-    showCalendarFalse(){
-      this.calendar=false
+    showCalendarFalse() {
+      this.calendar = false;
     },
-    showTimePickersFalse(){
-      this.timePickers=false
+    showTimePickersFalse() {
+      this.timePickers = false;
     },
-    showTimePickersTrue(){
-      this.timePickers=true
+    showTimePickersTrue() {
+      this.timePickers = true;
     },
     setShowForm() {
       if (this.newRequest.nombre === null || this.newRequest.nombre === "") {

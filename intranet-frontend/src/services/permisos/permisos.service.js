@@ -14,7 +14,8 @@ export const permisosService={
     getAllRequest,
     cancelRequest,
     getAllFilteredByNameAndYear,
-    saveJustificante
+    saveJustificante,
+    downloadJustificante
 
 }
 
@@ -193,16 +194,28 @@ function getRequestsValidaciones(idEstado){
         })
     }
 
-    function saveJustificante(justificante){
+    function saveJustificante(justificante,idSolicitud){
         let formData=new FormData();
         formData.append("file",justificante)
         return AXIOS({
             method: 'post',
             url: 'api/permiso/subirJustificante',
+            params:{
+                idSolicitud:idSolicitud
+            },
             data:formData,
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 Authorization: sessionStorage.getItem('token')
+            }
+        })
+    }
+    function downloadJustificante(idSolicitud){
+        return AXIOS({
+            method:'get',
+            url:'api/permiso/descargaJustificante',
+            params:{
+                idSolicitud:idSolicitud
             }
         })
     }

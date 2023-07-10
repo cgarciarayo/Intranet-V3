@@ -9,8 +9,12 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamSource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +22,16 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.print.attribute.standard.Media;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
@@ -176,7 +187,7 @@ public class SolicitudPermisosController {
     }
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> altaJustificante(@RequestParam("file")MultipartFile multipartFile,String nombreJustificante,String idSolicitud) throws IntranetException{
+    public ResponseEntity<String> altaJustificante(@RequestParam("file")MultipartFile multipartFile,@RequestParam("idSolicitud") Integer idSolicitud) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
@@ -184,15 +195,56 @@ public class SolicitudPermisosController {
                 // Se obtiene la extensión del archivo adjunto del justificante
                 String extension = multipartFile.getOriginalFilename().split("\\.")[1];
                 //TODO: mirar el formato
-                if (!extension.equals("pdf") && !extension.equals("png"))
+                if (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx"))
                     return ResponseEntity.status(500).body(null);
             }
-            String nombreFichero=solicitudPermisosService.subidaJustificante(multipartFile,userLoggedIn);
+
+            solicitudPermisosService.subidaJustificante(multipartFile, userLoggedIn, idSolicitud);
+
             return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
-                    nombreFichero), HttpStatus.OK);
+                    multipartFile.getOriginalFilename()), HttpStatus.OK);
+        }catch (IntranetException e){
+                log.error(e);
+                throw e;
         }catch (Exception e){
-            log.error(e);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
+
+    @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE)
+    public ResponseEntity<InputStreamSource> descargaJustificante(@RequestParam Integer idSolicitud) throws IntranetException{
+    Resource resource= solicitudPermisosService.descargaJustificante(idSolicitud,SecurityUtils.getCurrentUserLogin());
+
+    String filename=resource.getFilename();
+    if(filename==null){
+        throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
+    }
+    MediaType mediaType;
+    if(filename.endsWith(".docx")){
+        mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
+    }else if(filename.endsWith(".pdf")){
+        mediaType=MediaType.APPLICATION_PDF;
+
+    }else if(filename.endsWith(".png")){
+        mediaType=MediaType.IMAGE_PNG;
+    }else {
+        throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
+    }
+        // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que está retornando, nombre, etc...
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
+        headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
+
+        try {
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(mediaType)
+                .contentLength(resource.contentLength())
+                .body(resource);
+
+    }catch (Exception e){
+        throw new IntranetException(ErroresEnum.FILE_SIZE_PROBLEM);
+    }
+}
 }

@@ -1122,6 +1122,7 @@ const messages = {
   e1006: 'Maximum length exceeded',
   e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
+  e1016:'Invalida extension',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error selecting project',
