@@ -553,4 +553,10 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
         return null;
     }
+
+    public void altaJustificante(MultipartFile file,String userLoggedIn,Integer idSolicitud)throws IntranetException{
+      PmSolicitudPermiso solicitud=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+      //Path path=parseURL
+
+    }
 }

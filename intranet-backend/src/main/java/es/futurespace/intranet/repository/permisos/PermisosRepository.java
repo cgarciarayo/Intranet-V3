@@ -52,4 +52,7 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso,Integer>
     @Modifying
     @Query(value="DELETE FROM CtTipoPermiso p WHERE p.idTipoPermiso = :idPermiso")
     void deleteCtTipoPermisoByIdTipoPermiso(@Param("idPermiso") Integer idPermiso);
+
+
+    PmS
 }
