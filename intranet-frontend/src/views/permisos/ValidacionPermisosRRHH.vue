@@ -983,13 +983,6 @@ export default {
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, result.value)
               .then(() => {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("lRejectAlert"),
-                  this.$t("lRegisterAlert"),
-                  false,
-                  false
-                );
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
@@ -1027,13 +1020,7 @@ export default {
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, "")
               .then(() => {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOKPermissionValidated"),
-                  this.$t("lRegisterAlert"),
-                  false,
-                  false
-                );
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();

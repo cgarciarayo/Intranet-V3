@@ -151,7 +151,16 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
         String tipoPermiso = permiso.getNombre();
         EmEmpleados empleado = to;
-        String periodo = solicitud.getFechaInicio() + "-" + solicitud.getFechaFin();
+        Calendar calendar=Calendar.getInstance();
+        calendar.setTime(solicitud.getFechaInicio());
+        String periodo;
+        if(calendar.get(Calendar.HOUR) != 0){
+
+            periodo = "["+formateDateConHoras(solicitud.getFechaInicio()) + "  -  " + formateDateConHoras(solicitud.getFechaFin())+"]";
+        }else {
+            periodo = "["+formateDate(solicitud.getFechaInicio()) + "  -  " + formateDate(solicitud.getFechaFin())+"]";
+        }
+
         notificacionSolicitudPermisos(to, cc, empleado, periodo, tipoPermiso);
         return solicitudPermiso;
     }catch (IntranetException e){
@@ -573,9 +582,13 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
     }
     public String formateDate(java.util.Date fecha){
 
-        DateFormat formatoFecha = new SimpleDateFormat("dd-MM-yyyy");
+        DateFormat formatoFecha = new SimpleDateFormat("dd/MM/yyyy");
         return formatoFecha.format(fecha);
 
+    }
+    public String formateDateConHoras(java.util.Date fecha){
+        DateFormat formatoFecha=new SimpleDateFormat("hh:mm dd/MM/yyy");
+        return formatoFecha.format(fecha);
     }
     private void validateSpecialCharactersFilename(String justificante, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";

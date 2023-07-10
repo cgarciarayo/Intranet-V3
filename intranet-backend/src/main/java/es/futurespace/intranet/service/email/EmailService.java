@@ -714,7 +714,7 @@ public class EmailService {
         String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
         System.out.println(to);
         System.out.println(cc);
-        //enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
+        enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
 
     }
     public void cancelacionSolicitudPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,
