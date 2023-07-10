@@ -44,7 +44,7 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details
+          <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox(filterActive)" class="ml-3" hide-details
                       :label="$t('lSeeActive')"></v-checkbox>
         </v-row>
 
@@ -279,7 +279,6 @@ export default {
     retrieveEmpleados: function (pageOptions) {
       this.elements = []
       this.loadingData = true
-
       if (pageOptions !== undefined) {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
@@ -313,7 +312,9 @@ export default {
         }
       }
 
-
+     if(this.filterActive===null){
+      this.filterActive=false
+     }
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search,
@@ -321,8 +322,6 @@ export default {
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
       }
-
-
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
             if (response.data.content.length === 0) {
@@ -330,7 +329,6 @@ export default {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             } else {
-              console.log(response.data.content)
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
@@ -415,7 +413,7 @@ export default {
 
       }
     },
-    toggleFilterCheckbox() {
+    toggleFilterCheckbox(filterActive) {
       this.retrieveEmpleados(this.optionsTable)
     },
     reset() {

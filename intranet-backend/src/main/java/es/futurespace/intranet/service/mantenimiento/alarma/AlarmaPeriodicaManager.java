@@ -110,7 +110,7 @@ public class AlarmaPeriodicaManager {
         proximoEnvio = Calendar.getInstance()
                 .getTimeInMillis() + tiempoDormido;
         Calendar aux = Calendar.getInstance(); // Calendar used to give information to the log
-        aux.setTimeInMillis(proximoEnvio);
+
 
 
         log.info(LogConstants.LOG_ALARMA_ENVIO,
@@ -121,6 +121,8 @@ public class AlarmaPeriodicaManager {
         // Finally we put the thread to sleep
         try {
             sleep(tiempoDormido); // Good Night :)
+
+
         } catch (InterruptedException e) {
             log.error(LogConstants.LOG_ERROR_INTERRUMP, e);
             Thread.currentThread().interrupt();

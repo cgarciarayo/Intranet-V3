@@ -1016,6 +1016,7 @@
                                   outlined
                                   readonly
                                   :label="$t('lAuthor')"
+                                  clearable
                                   append-icon="mdi-magnify"
                                   @click="dialogEmpleadoSelector = true"
                                   @click:clear="
@@ -1957,6 +1958,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
+ 
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
@@ -2211,6 +2213,7 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta() {
+
       this.setChanges = true
       this.offerDialog = true
       ofertasService.emptyOffer().then((response) => {
@@ -2243,6 +2246,7 @@ export default {
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
+
         this.offerSelected.numeroOferta = 1
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
 	      
@@ -2340,7 +2344,7 @@ export default {
           ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
 		      this.offerDialog = false;
 		      this.getProjectInfo()
-          this.desactivarSpinner()
+
 		      this.closeOffer()
 		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
 		      
@@ -2348,6 +2352,7 @@ export default {
 		      this.gestionAvisos('error', this.$t('tErrorAlert'),
 				      this.$t('e' + error.response.headers["errorKey"]), false, false)
 	      })
+          this.desactivarSpinner()
         }
       })
 	     
@@ -2366,6 +2371,8 @@ export default {
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
+                  this.message = this.$t("lOnlySaving")
+                  this.activarSpinner()
                   ofertasService.deleteOffers(idToDelete)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -2374,6 +2381,7 @@ export default {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
+                    this.desactivarSpinner()
                 }
               })
         }
@@ -2429,6 +2437,7 @@ export default {
     },
     closeOrder() {
       this.orderSelected = Object.assign({}, [])
+      this.ordersDialog = false
       this.uriOrder = null
     },
     createOrder() {
@@ -2442,18 +2451,18 @@ export default {
 				}
         pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
-	        
 	        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 	        this.getProjectInfo()
           this.closeOrder()
+          
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
-               this.desactivarSpinner()
         })
 
         this.setChanges = false
-        this.closeOrder()
+        this.desactivarSpinner()
+    
     
 	      
       }
