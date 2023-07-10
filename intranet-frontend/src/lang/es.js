@@ -112,7 +112,7 @@ const messages = {
     lDeleteDocument: '¿Desea eliminar este documento?',
     lDeactivateItem: 'El documento antiguo se va a conservar en el servidor, pero no se podrá subir ficheros con el mismo nombre. ¿Desea dar de baja el registro?',
     lActivateItem: '¿Desea activar de nuevo este elemento?',
-    lEditOffert:'Al editar la oferta se eliminar el documento antiguo. ¿Desea editar la oferta?',
+    lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
     lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',

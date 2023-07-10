@@ -963,7 +963,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     @Override
     public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException {
-
         Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
@@ -1008,7 +1007,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALES)) {
             emEmpleados = this.getResponsablesComerciales(userTextFilter, page, activos);
 
-            //Selector de responsables tecnicos
+            //Selector de responsables técnicos
         } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS)) {
             emEmpleados = this.getResponsablesTecnicos(userTextFilter, page, activos);
 
