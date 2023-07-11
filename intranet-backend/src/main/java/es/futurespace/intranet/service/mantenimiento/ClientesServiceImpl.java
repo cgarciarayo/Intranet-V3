@@ -212,7 +212,7 @@ public class ClientesServiceImpl implements ClientesService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CLIENT,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn,cliente.getNombre());
             ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {

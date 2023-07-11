@@ -63,7 +63,7 @@ public class FichajesController {
             log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
             return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(SecurityUtils.getCurrentUser().getUid(), tipoFichaje), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -139,7 +139,7 @@ public class FichajesController {
             Date lastFichaje = fichajeOnlineService.getLastConnectionDateByType(SecurityUtils.getCurrentUser().getUid(), 0, connectionType);
             return new ResponseEntity<>(lastFichaje, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -164,7 +164,7 @@ public class FichajesController {
             List<Date> tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
             return new ResponseEntity<>(tiemposPausa, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -195,7 +195,7 @@ public class FichajesController {
                     listaIds, userLogged), HttpStatus.OK);
 
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -222,7 +222,7 @@ public class FichajesController {
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin,
                     userLogged), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -253,7 +253,7 @@ public class FichajesController {
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -281,7 +281,7 @@ public class FichajesController {
             return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin,
                     listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

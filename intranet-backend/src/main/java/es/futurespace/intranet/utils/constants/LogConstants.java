@@ -294,7 +294,7 @@ public class LogConstants {
     public static final String LOG_NOMBRE_COMPANIA_NOTNULL = "[{}] El campo nombre de la compañia no puede ser null. Lanzando {}";
     public static final String LOG_COMPANIA_EXIST = "[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}";
     public static final String LOG_INFO_UPDATE_COMPANY = "[{}] - updated company ";
-    public static final String LOG_INFO_CREATE_COMPANY = "[{}] - created compania with nombreCompania:{}";
+    public static final String LOG_INFO_CREATE_COMPANY = "[{}] - created compania with nombreCompania: {}";
 
     //CompromisosServiceImpl
     public static final String LOG_COMPROMISOS_SIZE = "[{}] allCompromisos.size = {}";

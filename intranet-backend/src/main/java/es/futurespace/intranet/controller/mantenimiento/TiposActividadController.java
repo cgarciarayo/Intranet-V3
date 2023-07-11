@@ -217,7 +217,7 @@ public class TiposActividadController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(),
                     tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

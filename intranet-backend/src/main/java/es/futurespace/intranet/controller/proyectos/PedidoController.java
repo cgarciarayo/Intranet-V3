@@ -107,7 +107,7 @@ public class PedidoController {
             pedidosProyectoService.bajaPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -232,7 +232,7 @@ public class PedidoController {
             pedidosProyectoService.activarPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

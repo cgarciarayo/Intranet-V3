@@ -148,7 +148,7 @@ public class SectoresController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(),
                     ctSectores.getIdSector().toString())).body(retrievedSectores);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -173,7 +173,7 @@ public class SectoresController {
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtSectores.class.getName(), ctSectores.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

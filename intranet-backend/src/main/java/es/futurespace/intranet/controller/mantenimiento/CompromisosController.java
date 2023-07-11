@@ -57,7 +57,7 @@ public class CompromisosController {
             CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtCompromisos.class.getName(), retrievedCompromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -91,7 +91,7 @@ public class CompromisosController {
             }
             return new ResponseEntity<>(compromisosPage, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -119,7 +119,7 @@ public class CompromisosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
                     compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -145,7 +145,7 @@ public class CompromisosController {
             CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
             return new ResponseEntity<>(compromiso, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -173,7 +173,7 @@ public class CompromisosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtCompromisos.class.getName(),
                     compromiso.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -192,7 +192,7 @@ public class CompromisosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
                     compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

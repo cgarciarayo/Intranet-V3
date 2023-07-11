@@ -153,7 +153,7 @@ public class UnidadesEjecucionController {
             }
             return new ResponseEntity<>(unidadesEjecucionDTOList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -183,7 +183,7 @@ public class UnidadesEjecucionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(),
                     unidadEjecucion.toString())).build();
         } catch (IntranetException e) {
-            log.debug(e);
+            log.error(e);
             throw e;
         }
     }

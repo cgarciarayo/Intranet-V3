@@ -98,7 +98,7 @@ public class ClientesController {
             Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -139,7 +139,7 @@ public class ClientesController {
             ClClientes clienteCreated = clientesService.createCliente(cliente);
             return new ResponseEntity<>(clienteCreated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -168,7 +168,7 @@ public class ClientesController {
             ClClientes clienteUpdated = clientesService.updateCliente(cliente);
             return new ResponseEntity<>(clienteUpdated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

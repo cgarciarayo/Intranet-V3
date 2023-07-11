@@ -155,7 +155,7 @@ public class ProbabilidadesVentaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(),
                     ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

@@ -109,7 +109,7 @@ public class VacacionesController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES)).body(result);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -163,7 +163,7 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -207,7 +207,7 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

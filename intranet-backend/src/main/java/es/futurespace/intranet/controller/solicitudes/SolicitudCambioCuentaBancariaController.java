@@ -68,7 +68,7 @@ public class SolicitudCambioCuentaBancariaController {
 
             return encriptadaFront;
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

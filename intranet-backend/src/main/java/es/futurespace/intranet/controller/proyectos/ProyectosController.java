@@ -64,7 +64,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -79,7 +79,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEquipoDeTrabajoProyecto(idProyecto), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -101,7 +101,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -125,7 +125,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_UPDATE_PROYECTO, idProyecto, userLoggedIn, RequestMethod.PUT);
             return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -151,7 +151,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_UPDATE_PROYECTOS, proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
             return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

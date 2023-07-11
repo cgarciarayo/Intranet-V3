@@ -123,7 +123,7 @@ public class GestionTarjetasController {
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
             return new ResponseEntity<>(temporaryEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -149,7 +149,7 @@ public class GestionTarjetasController {
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
             return new ResponseEntity<>(externalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -177,7 +177,7 @@ public class GestionTarjetasController {
             AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
             return new ResponseEntity<>(updateExternalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -205,7 +205,7 @@ public class GestionTarjetasController {
             AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
             return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -234,7 +234,7 @@ public class GestionTarjetasController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(),
                     tarjeta.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);

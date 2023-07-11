@@ -255,6 +255,7 @@ public class AlarmaPeriodicaManager {
                     log.error(Constants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                 } catch (Exception e) {
+                    log.error(e);
                     e.printStackTrace();
                 }
             } else {
@@ -440,7 +441,7 @@ public class AlarmaPeriodicaManager {
     }
 
     /**
-     * Este alarma se encarga de enviar el primer aviso de validacion al manager
+     * Esta alarma se encarga de enviar el primer aviso de validacion al manager
      *
      * @param alarma     La alarma que se maneja
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
@@ -462,6 +463,7 @@ public class AlarmaPeriodicaManager {
                     log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                 } catch (Exception e) {
+                    log.error(e);
                     e.printStackTrace();
                 }
 
@@ -509,6 +511,7 @@ public class AlarmaPeriodicaManager {
                         log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                         log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                     } catch (Exception e) {
+                        log.error(e);
                         e.printStackTrace();
                     }
                 }
@@ -619,6 +622,7 @@ public class AlarmaPeriodicaManager {
         } catch (MessagingException messagingException) {
             log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
         } catch (Exception e) {
+            log.error(e);
             e.printStackTrace();
         }
     }
@@ -641,6 +645,7 @@ public class AlarmaPeriodicaManager {
                 log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                 log.error(Constants.ERROR_IN_MAIL, entry.getKey());
             } catch (Exception e) {
+                log.error(e);
                 e.printStackTrace();
             }
         }// End of loop creating the template and sending emails

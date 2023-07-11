@@ -57,7 +57,7 @@ public class DomiciliosEmpleadoController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
+        log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
 
         DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
         return new ResponseEntity<>(domicilio, HttpStatus.OK);
@@ -73,7 +73,7 @@ public class DomiciliosEmpleadoController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-        log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
+        log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
         return new ResponseEntity<>(domicilio, HttpStatus.OK);
     }
 
@@ -83,7 +83,7 @@ public class DomiciliosEmpleadoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Void> newAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -93,7 +93,7 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -104,7 +104,7 @@ public class DomiciliosEmpleadoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Void> updateAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -116,7 +116,7 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

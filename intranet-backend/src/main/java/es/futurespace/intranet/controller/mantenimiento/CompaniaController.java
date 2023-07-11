@@ -157,7 +157,7 @@ public class CompaniaController {
                             companiaUpdated.getIdCompania().toString()))
                     .body(companiaUpdated);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -189,7 +189,7 @@ public class CompaniaController {
                             companiaCreated.getIdCompania().toString()))
                     .body(companiaCreated);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -207,7 +207,7 @@ public class CompaniaController {
             CoCompania compania = companiaService.bajaCompania(id, userLogin);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CoCompania.class.getName(), compania.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -224,7 +224,7 @@ public class CompaniaController {
             CoCompania coCompania = companiaService.activarCompania(compania, userLogin);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CoCompania.class.getName(), compania.getIdCompania().toString())).body(coCompania);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

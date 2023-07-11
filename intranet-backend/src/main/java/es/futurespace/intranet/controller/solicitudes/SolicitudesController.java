@@ -48,7 +48,7 @@ public class SolicitudesController {
             List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar();
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -80,7 +80,7 @@ public class SolicitudesController {
             }
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -106,7 +106,7 @@ public class SolicitudesController {
             solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

@@ -18,7 +18,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
-
 import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -35,6 +34,8 @@ public class CompaniaServiceImpl implements CompaniaService {
     public CompaniaServiceImpl(CompaniaRepository companiaRepository) {
         this.companiaRepository = companiaRepository;
     }
+
+
 
     /**
      * Método que devuelve una lista de los cientes con paginación y
@@ -95,7 +96,7 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         // Realiza la operación de guardado
         try {
-            // Valida los campos de compañia
+            //Se validan los campos de la compañía
             validateCompania(compania);
             compania = companiaRepository.save(compania);
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_COMPANY,
@@ -147,7 +148,8 @@ public class CompaniaServiceImpl implements CompaniaService {
                     compania.getIdCiaUsuarioModi());
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_COMPANY,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.PUT
+                    );
 
             return compania;
         } catch (Exception e) {

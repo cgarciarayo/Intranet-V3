@@ -61,7 +61,7 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -103,7 +103,7 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -202,7 +202,7 @@ public class OfertasController {
             ofertasService.activarOferta(idOferta, userLoggedIn);
             return new ResponseEntity<>(idOferta, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
