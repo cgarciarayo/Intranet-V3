@@ -2263,6 +2263,7 @@ export default {
 		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 		      this.closeOffer()
 		      this.getProjectInfo()
+           this.setChanges = false
 		      
 	      }).catch((error) => {
 		      this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2270,11 +2271,12 @@ export default {
               this.desactivarSpinner()
 	      })
 	      
-	      this.setChanges = false
+	     
 
       }
     },
     editOffer(item) {
+      this.setChanges = false
       this.offerSelected = Object.assign({}, item)
       this.autorOferta = this.offerSelected.autor
       this.numeroVersion = this.offerSelected.numeroVersion
@@ -2511,7 +2513,7 @@ export default {
          this.gestionAvisos(
         "question",
         this.$t("tEditOrder"),
-        this.$t("lEditOffert"),
+        this.$t("lEditOrder"),
         true,
         true
       )
