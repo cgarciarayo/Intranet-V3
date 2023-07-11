@@ -32,7 +32,7 @@ public class PrPedidos {
     private Integer idCiaUsuarioAlta;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioAlta",
+    @JoinColumn(name = "idCiaUsuarioModi",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoAlta;
 
@@ -61,12 +61,12 @@ public class PrPedidos {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
         this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
     }
-    public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta, EmEmpleados empAlta, Date fechaBaja) {
+    public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioModi, EmEmpleados empAlta, Date fechaBaja) {
         this.id = id;
         this.uri = uri;
         this.idProyecto = idProyecto;
         this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
         this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
         this.fechaBaja = fechaBaja;
     }
