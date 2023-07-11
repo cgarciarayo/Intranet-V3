@@ -95,7 +95,7 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         // Realiza la operación de guardado
         try {
-            // Valida los campos de compañia
+            //Se validan los campos de la compañía
             validateCompania(compania);
             compania = companiaRepository.save(compania);
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_COMPANY,

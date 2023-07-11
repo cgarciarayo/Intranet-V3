@@ -48,7 +48,7 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
     @Transactional
     @Modifying
-    @Query("UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
+    @Query(value = "UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
             "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.idOferta=:idOferta")
     void editarOferta(@Param("idOferta") Integer idOferta, @Param("numeroVersion") Integer numeroVersion, @Param("numeroRevision") Integer numeroRevision,
                       @Param("url") String url, @Param("idEstadoOferta") Integer idEstadoOferta,
