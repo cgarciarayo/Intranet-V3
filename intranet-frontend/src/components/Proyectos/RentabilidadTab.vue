@@ -84,6 +84,7 @@
         </v-col>
       </v-row>
       <v-row v-if="showMoreBudget">
+        <v-col xs="16" sm="8" md="2" class="px-6">
         <v-btn
               left
               class="mr-3"
@@ -92,6 +93,7 @@
           >
             {{ $t('bMoreBudget') }}
           </v-btn>
+        </v-col>
       </v-row>
       <v-row v-if="showMoreBudgetOptions">
         <v-col xs="16" sm="8" md="2" class="px-6">
