@@ -78,6 +78,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         try {
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
 
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
