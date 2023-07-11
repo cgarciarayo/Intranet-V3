@@ -37,7 +37,7 @@
                 v-model="search"
                 @input="updateFilter"
                 append-icon="mdi-magnify"
-                :label="$t('lFilter')"
+                :label="$t('lFilterCiaCode')"
                 single-line
                 hide-details
             ></v-text-field>

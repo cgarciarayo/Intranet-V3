@@ -642,10 +642,11 @@ export default {
         
         if(this.moreBudget.presupuesto != null){
           //Se guarda el presupuesto
-          this.estadoRentabilidad.valorOferta = parseInt(this.estadoRentabilidad.valorOferta) + parseInt(this.moreBudget.presupuesto)
-          this.estadoRentabilidad.valorOferta = this.estadoRentabilidad.valorOferta.toString()
-          this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
-          this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
+          console.log(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)))
+          console.log(parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
+          this.estadoRentabilidad.valorOferta = this.numberToString(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
+          this.estadosRentabilidadInit.valorOferta = this.numberToString(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
+          
 
           //Se guarda la fecha inicio y la fecha de garantía
           if(this.moreBudget.fechaFin !=null){
