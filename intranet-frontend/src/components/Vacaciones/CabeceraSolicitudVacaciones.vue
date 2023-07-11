@@ -69,7 +69,35 @@
             </v-row>
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
-              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesSobreesfuerzo}}</span>
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente}}</span>
+            </v-card-text>
+            </v-row>
+            <v-row class="justify-center mt-4">
+              <v-progress-circular
+                  v-show="infoVacaciones.vacacionesPresente<0"
+                  justify="center"
+                  :size="30"
+                  color="primary"
+                  indeterminate
+              >
+              </v-progress-circular>
+            </v-row>
+          </v-card>
+        </v-col>
+
+        <v-col  v-if=" infoVacaciones.vacacionesSobreesfuerzo>=0" cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(208, 211, 212); min-width: 280px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(151, 154, 154); color: white">
+                <v-icon>
+                  mdi-account-clock
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingOverexertionDays')}}</h3>
+            </v-row>
+            <v-row>
+            <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesSobreesfuerzo}}</span>
             </v-card-text>
             </v-row>
             <v-row class="justify-center mt-4">

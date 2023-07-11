@@ -113,7 +113,8 @@ const messages = {
     lDeactivateItem: '¿Desea dar de baja el registro?',
     lActivateItem: '¿Desea activar de nuevo este elemento?',
     lActivatingItem: 'Activando registro..',
-    lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
+    
+    loyeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
@@ -377,6 +378,7 @@ const messages = {
     lPending: 'Pendiente',
     lPendingDays: 'Días pendientes',
     lPendingOverexertionDays: 'Días de sobreesfuerzo',
+    lPendingOverexertionDaysShort:'Días sobreesfuerzo',
     lPlace: 'Lugar',
     lPosition: 'Puesto',
     lPostalCode: 'Código Postal',
