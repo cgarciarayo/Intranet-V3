@@ -91,14 +91,24 @@ public class PermisosServiceImpl implements PermisosService {
      * @return
      * @throws IntranetException
      */
-    public CtTipoPermiso updatePermiso(CtTipoPermiso permiso) throws IntranetException{
+    public CtTipoPermiso updatePermiso(TipoPermisoDTO permiso) throws IntranetException{
         try {
             //Obtengo el permiso antiguo por su id
             CtTipoPermiso oldPermission=permisosRepository.findById(permiso.getIdTipoPermiso())
                     .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            CtTipoPermiso permisoActualizado=new CtTipoPermiso();
+            permisoActualizado.setNombre(permiso.getNombre());
+            permisoActualizado.setDescripcion(permiso.getDescripcion());
+            permisoActualizado.setDias(permiso.getDias());
+            permisoActualizado.setCasoPorHoras(permiso.getCasoPorHoras());
+            permisoActualizado.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
+            permisoActualizado.setDiasExtra(permiso.getDiasExtra());
+            permisoActualizado.setCondicionEspecial(permiso.getCondicionEspecial());
+            permisoActualizado.setIdTipoPermiso(permiso.getIdTipoPermiso());
+            permisoActualizado.setIdActividad(permiso.getIdActividad());
             //Compruebo que el nombre no es el mismo
             if (permiso.getNombre().equals(oldPermission.getNombre())&& permisosRepository.existsByNombre(permiso.getNombre())){
-                return permisosRepository.save(permiso);
+                return permisosRepository.save(permisoActualizado);
             }else {
                 throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }

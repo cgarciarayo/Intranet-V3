@@ -101,7 +101,7 @@ public class PermisosController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTipoPermiso> updatePermiso(@RequestBody CtTipoPermiso permiso) throws IntranetException {
+    public ResponseEntity<CtTipoPermiso> updatePermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);

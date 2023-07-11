@@ -354,7 +354,7 @@
           </v-row>
           <v-row class="mr-0 d-flex flex-row justify-end mt-3">
             <v-subheader class="pr-5 d-md-flex"
-              >{{ permissions.length }}
+              >{{ requests.length }}
               {{ $t("lElementsFounded") }}</v-subheader
             >
             <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
@@ -460,6 +460,8 @@
                     :disabled="
                       item.estado.estado === 'Aprobada' ||
                         item.estado.estado === 'Cancelada' ||
+                        item.estado.estado ==='Rechazada RRHH'||
+                        item.estado.estado === 'Rechazada Manager'||
                         item.fechaFin < now
                     "
                   >
@@ -618,27 +620,39 @@ export default {
         val: validations,
       },
       headers: [
+         {
+          text: "ID Permiso",
+          value: "idSolicitudPermiso",
+          align: "left",
+          sortable: true,
+          align: "left",
+          class: "headerTableColor",
+        },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
+          align: "left",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
+          align: "left",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lNunPermissionPeriod"),
           value: "periodoPermiso",
+          align: "left",
           class: "headerTableColor",
         },
         {
           text: this.$t("lState"),
           value: "estado.estado",
           class: "headerTableColor",
+          align: "left",
           cellClass: "text-truncate truncate-config",
         },
         {
@@ -788,7 +802,7 @@ export default {
               this.gestionAvisos(
                 "success",
                 this.$t("tOkAlert"),
-                this.$t("lRegisterAlert"),
+                this.$t("tPermissionCancelOk"),
                 false,
                 false
               );
@@ -933,9 +947,7 @@ export default {
     downloadJustificante(idSolicitudPermiso){
       permisosService.downloadJustificante(idSolicitudPermiso)
       .then((response)=>{
-        
        let blob = new Blob([response.data], {type: 'application/*'})
-       console.log(blob)
             let name = response.headers.downloadfilename
             // Se procesa la respuesta
             const url = window.URL.createObjectURL(blob)
@@ -945,14 +957,10 @@ export default {
             document.body.appendChild(link)
             link.click()
             document.parentNode.removeChild(link)
-
-
       })
-      .catch((error) => {
-           
+      .catch((error) => {        
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            
+                this.$t('e' + error.response.headers["errorKey"]), false, false)     
           })
 
     },
@@ -1007,14 +1015,13 @@ export default {
         });
     },
     saveJustificante(idSolicitudPermiso) {
-
       permisosService
         .saveJustificante(this.selectedFile, idSolicitudPermiso)
         .then(() => {
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lRegisterRequestAlert"),
+            this.$t("lRegisterJustificationAlert"),
             false,
             false
           );

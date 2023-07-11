@@ -221,6 +221,7 @@
               class="v-selector-class"
               append-icon="mdi-text"
               :label="$t('lActivityToAplicate')"
+              :disabled="editPermission"
               :items="activities.map((e)=>e.nombre)"
                :rules="[rules.val.required]"
                v-model="editedItem.idActividad"
@@ -251,7 +252,8 @@
                 min="0"
                 max="99"
                 :label="$t('lDaysNumber')"
-                :rules="[
+                :rules="
+                editPermission?[]:[
                   rules.val.required,
                   rules.val.numeric,
                   rules.maxLength2,
@@ -376,6 +378,7 @@ export default {
           text: this.$t("lName"),
           value: "nombre",
           class: "headerTableColor",
+          align: "left",
         },
         {
           text: this.$t("lDaysNumber"),
@@ -383,6 +386,7 @@ export default {
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable:false,
+           align: "left",
         },
 
         {
@@ -390,6 +394,7 @@ export default {
           value: "descripcion",
           class: "headerTableColor",
           filterable:false,
+            align: "left",
         },
         {
           text: this.$t("lPermissionCondition"),
@@ -397,6 +402,7 @@ export default {
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable:false,
+            align: "left",
         },
         {
           text: this.$t("lDaysExtra"),
@@ -404,12 +410,14 @@ export default {
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable:false,
+           align: "left",
         },
         {
           text: this.$t("lDescriptionSpecialCondition"),
           value: "descCondicionEspecial",
           class: "headerTableColor",
           filterable:false,
+            align: "left",
         },
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
@@ -513,10 +521,15 @@ export default {
     },
     editItem(item) {
 
-     
+        console.log(this.activities)
         //busco el index del item para editar
         this.editedIndex = this.permissions.indexOf(item) 
         this.editedItem = Object.assign({}, item)
+        this.editedItem.idActividad=this.activities.filter(
+        (e)=>e.idTipoActividad===item.idActividad
+        )[0].nombre
+
+        console.log(this.editedItem)
         if (this.editedItem.condicionEspecial) {
           this.disableSpecialCondition = false
         } else {
@@ -636,6 +649,10 @@ export default {
         })
     },
     updatePermission(editedItem) {
+      console.log(editedItem)
+      this.editedItem.idActividad=this.activities.filter(
+        (e)=>e.nombre===editedItem.idActividad
+        )[0].idTipoActividad
       this.message = this.$t("lSaving")
       this.activeSpinner()
       this.editedItem = editedItem

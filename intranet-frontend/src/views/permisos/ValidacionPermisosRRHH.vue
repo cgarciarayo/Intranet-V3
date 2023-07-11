@@ -457,6 +457,23 @@
             }"
           >
             <template #[`item.validacion`]="{ item }">
+         
+              <v-menu
+                offset-y
+                transition="slide-y-transition"
+              >
+                <template v-slot:activator="{ on }">
+                  <v-btn
+                    icon
+                    v-on="on" 
+                    @click="downloadJustificante(item.idSolicitudPermiso)"
+                  >
+                    <v-icon dense style="color: #026FC1">
+                      mdi-file-download
+                    </v-icon>
+                  </v-btn>
+                </template>
+              </v-menu>
               <v-tooltip bottom>
                 <template #activator="{ on, attrs }">
                   <v-btn
@@ -593,6 +610,7 @@
             }"
           >
             <template #[`item.validacion`]="{ item }">
+            
               <v-tooltip bottom>
                 <template #activator="{ on, attrs }">
                   <v-btn
@@ -739,6 +757,13 @@ export default {
         val: validations,
       },
       headers: [
+         {
+          text: "ID Permiso",
+          value: "idSolicitudPermiso",
+          align: "left",
+          sortable: true,
+          class: "headerTableColor",
+        },
         {
           text: this.$t("lCode"),
           value: "empleado.idCiaEmpleado",
@@ -783,8 +808,10 @@ export default {
         {
           text: this.$t("tValidate"),
           value: "validacion",
+           align: "center",
           class: "headerTableColor",
           filterable: false,
+        
         },
       ],
       headersDisfrutada: [
@@ -840,33 +867,27 @@ export default {
     desactiveSpinner() {
       this.dialogLoadSpinner = false;
     },
-    gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon;
-      this.titleAviso = title;
-      this.stringAviso = message;
-      this.isPersistent = persistent;
-      this.buttonYesOrNo = buttons;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+     gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      this.buttonAccpetOrReject = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp() : ''
     },
-    confirmaOperacionConTextArea(
-      icon,
-      title,
-      message,
-      label,
-      textAreaValidation,
-      textArea,
-      persistent,
-      buttonAcceptOrReject
-    ) {
-      this.icon = icon;
-      this.titleAviso = title;
-      this.stringAviso = message;
-      this.labelTextArea = label;
-      this.flagTextArea = textArea;
-      this.textAreaValidation = textAreaValidation;
-      this.isPersistent = persistent;
-      this.buttonAccpetOrReject = buttonAcceptOrReject;
-      this.buttonYesOrNo = false;
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation, textArea, persistent, buttonAcceptOrReject) {
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
     },
 
     yearsSelector() {
@@ -889,7 +910,6 @@ export default {
         .getRequestsValidaciones(3)
         .then((response) => {
           this.requestRRHH = response.data;
-          console.log(this.requestRRHH);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -957,7 +977,6 @@ export default {
       this.selectedIdEmployee=''
       this.employeeName=''
       this.employeeSearched ='';
-      console.log(empleado[0]);
       if (empleado !== null && empleado !== undefined) {
         this.employeeName=empleado[0].nombre +" "+empleado[0].primerApellido+" "+empleado[0].segundoApellido
         this.selectedIdEmployee=empleado[0].idCiaEmpleado
@@ -986,6 +1005,7 @@ export default {
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidationRejectAlert'), false, false)
               });
           }
         })
@@ -1004,13 +1024,12 @@ export default {
         });
     },
     confirmarValidate(item) {
-      console.log(item);
       this.gestionAvisos(
         "question",
         this.$t("tPermissionAccept"),
         this.$t("lPermissionValidationAccept"),
         true,
-        true
+        true,
       );
       this.$refs.modalDialog
         .popUpPromise()
@@ -1020,7 +1039,7 @@ export default {
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, "")
               .then(() => {
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidacionAcceptAlert'), false, false)
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
@@ -1049,7 +1068,6 @@ export default {
         .getAllRequest()
         .then((response) => {
           this.requestGeneral = response.data;
-          console.log(this.requestPendienteJust);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1065,12 +1083,35 @@ export default {
           this.desactiveSpinner();
         });
     },
+    downloadJustificante(idSolicitudPermiso){
+      permisosService.downloadJustificante(idSolicitudPermiso)
+      .then((response)=>{
+        
+       let blob = new Blob([response.data], {type: 'application/*'})
+            let name = response.headers.downloadfilename
+            // Se procesa la respuesta
+            const url = window.URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', name)
+            document.body.appendChild(link)
+            link.click()
+            document.parentNode.removeChild(link)
+
+
+      })
+      .catch((error) => {         
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+
+    },
     getRequestPendienteJustificante() {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requestPendienteJust = [];
       permisosService
-        .getRequestsValidaciones(5)
+        .getRequestsValidaciones(8)
         .then((response) => {
           this.requestPendienteJust = response.data;
         })
@@ -1089,8 +1130,6 @@ export default {
         });
     },
     getRequestDisfrutadas() {
-      console.log(this.employeeName)
-      console.log(this.selectedYear)
       if(this.employeeName===null){
         this.selectedIdEmployee=''
       }

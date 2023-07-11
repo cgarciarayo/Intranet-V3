@@ -32,6 +32,7 @@ function addPermission(permission){
 }
 
 function updatePermission(permission){
+    console.log(permission)
     return AXIOS({
         method:'put',
         url:'/api/permiso',
@@ -213,10 +214,16 @@ function getRequestsValidaciones(idEstado){
     function downloadJustificante(idSolicitud){
         return AXIOS({
             method:'get',
+            responseType: 'blob',
             url:'api/permiso/descargaJustificante',
             params:{
                 idSolicitud:idSolicitud
-            }
+            },
+            headers: {
+                'Content-Type': 'application/json',
+                 Authorization: sessionStorage.getItem('token')
+              }
+        
         })
     }
     

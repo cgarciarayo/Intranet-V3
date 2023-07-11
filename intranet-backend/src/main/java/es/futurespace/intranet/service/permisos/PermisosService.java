@@ -32,7 +32,7 @@ public interface PermisosService {
      * @return
      * @throws IntranetException
      */
-    CtTipoPermiso updatePermiso(CtTipoPermiso permiso) throws  IntranetException;
+    CtTipoPermiso updatePermiso(TipoPermisoDTO permiso) throws  IntranetException;
 
     /**
      * Método que da de baja un puesto en caso de estar en uso o elimina en caso de no estar en uso
