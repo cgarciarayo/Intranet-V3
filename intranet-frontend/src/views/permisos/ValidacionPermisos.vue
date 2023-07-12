@@ -393,7 +393,6 @@ export default {
       return fecha
     },
     confirmarRechazo(item) {
-      console.log(item)
       this.confirmaOperacionConTextArea(
         "question",
         this.$t("tPermissionReject"),
@@ -408,6 +407,8 @@ export default {
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
+            this.message = this.$t("lPerformingSearch");
+              this.activeSpinner();
             item.isValidada = false
             permisosService
               .updateEstadoSolicitudValidacionManager(
@@ -453,6 +454,8 @@ export default {
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
+            this.message = this.$t("lPerformingSearch");
+              this.activeSpinner();
             item.isValidada = true
             permisosService
               .updateEstadoSolicitudValidacionManager(

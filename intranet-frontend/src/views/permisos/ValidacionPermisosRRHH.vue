@@ -1002,6 +1002,8 @@ export default {
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, result.value)
               .then(() => {
+                this.message = this.$t("lPerformingSearch");
+                this.activeSpinner();
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
@@ -1024,6 +1026,7 @@ export default {
         });
     },
     confirmarValidate(item) {
+      
       this.gestionAvisos(
         "question",
         this.$t("tPermissionAccept"),
@@ -1035,6 +1038,8 @@ export default {
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
+             this.message = this.$t("lPerformingSearch");
+              this.activeSpinner();
             item.isValidada = true;
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, "")
