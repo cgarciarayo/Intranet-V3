@@ -644,8 +644,7 @@ export default {
         
         if(this.moreBudget.presupuesto != null){
           //Se guarda el presupuesto
-          console.log(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)))
-          console.log(parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
+  
           this.estadoRentabilidad.valorOferta = this.numberToString(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
           this.estadosRentabilidadInit.valorOferta = this.numberToString(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
           

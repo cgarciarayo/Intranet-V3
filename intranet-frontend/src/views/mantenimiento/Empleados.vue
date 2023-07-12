@@ -239,7 +239,6 @@ export default {
     getUEs () {
       unidadesEjecucionService.getAllUnidadesEjecucion(originView)
           .then((response) => {
-            console.log(response.data)
             this.units = response.data
           })
     },

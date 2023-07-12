@@ -688,7 +688,6 @@ export default {
           .then((response) => {
             try {
               this.vacationRequestsList = response.data
-              console.log(response.data)
               this.calculateDays()
               this.isVacationRequestListLoaded = true
             } catch (e) {
