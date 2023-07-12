@@ -21,6 +21,7 @@ import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -188,7 +189,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             // Realiza la operación de guardado si el empleado no existe previamente
             if (!empleadoExiste) {
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado, Constants.CREATE, userLoggedIn);
+                validateEmployee(empleado, EmpleadoConstants.CREATE, userLoggedIn);
 
                 // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
@@ -286,7 +287,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
                 }
-                log.info(Constants.EMPLEADOS_INFO);
+                log.info(EmpleadoConstants.EMPLEADOS_INFO);
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
@@ -313,7 +314,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             if (empleadoExiste) {
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado, Constants.UPDATE, userLoggedIn);
+                validateEmployee(empleado, EmpleadoConstants.UPDATE, userLoggedIn);
 
                 // Comprueba que el manager existe
                 validateExistingManager(empleado.getIdCiaManager());
@@ -403,7 +404,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 }
 
 
-                log.info(Constants.EMPLEADOS_INFO);
+                log.info(EmpleadoConstants.EMPLEADOS_INFO);
             }
             return empleado;
         } catch (Exception e) {
@@ -1005,19 +1006,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             emEmpleados = this.getEmpleadosPorRC(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
             //Selector de responsables comerciales
-        } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALES)) {
+        } else if (originView.equals(EmpleadoConstants.SELECTOR_RESPONSABLES_COMERCIALES)) {
             emEmpleados = this.getResponsablesComerciales(userTextFilter, page, activos);
 
             //Selector de responsables tecnicos
-        } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS)) {
+        } else if (originView.equals(EmpleadoConstants.SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS)) {
             emEmpleados = this.getResponsablesTecnicos(userTextFilter, page, activos);
 
             //Selector de managers
-        } else if (originView.equals(Constants.SELECTOR_MANAGERS)) {
+        } else if (originView.equals(EmpleadoConstants.SELECTOR_MANAGERS)) {
             emEmpleados = this.getManagers(userTextFilter, page, activos);
 
             //Obtener los empleados que pueden ser asignados al manager seleccionado
-        } else if (originView.equals(Constants.EMPLEADOS_MANAGER) && idCiaEmpleado != null) {
+        } else if (originView.equals(EmpleadoConstants.EMPLEADOS_MANAGER) && idCiaEmpleado != null) {
 
             List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
             final int start = (int) page.getOffset();

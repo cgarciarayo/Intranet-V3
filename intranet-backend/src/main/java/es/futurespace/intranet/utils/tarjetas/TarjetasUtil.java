@@ -3,6 +3,7 @@ package es.futurespace.intranet.utils.tarjetas;
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.TarjetasConstants;
 
 import java.text.SimpleDateFormat;
 
@@ -25,10 +26,10 @@ public class TarjetasUtil {
         acTarjetasDTOGenerada.setTarjeta(tarjeta.getTarjeta());
         acTarjetasDTOGenerada.setIdCiaEmpleado(tarjeta.getIdCiaEmpleado());
         acTarjetasDTOGenerada.setIdUsuario(tarjeta.getIdUsuario());
-        if (tarjeta.getTipoTarjeta().equals(Constants.ONE_STRING)) {
-            acTarjetasDTOGenerada.setTipoTarjeta(Constants.PERMANENT);
+        if (tarjeta.getTipoTarjeta().equals(TarjetasConstants.ONE_STRING)) {
+            acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.PERMANENT);
         } else {
-            acTarjetasDTOGenerada.setTipoTarjeta(Constants.TEMPORAL);
+            acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.TEMPORAL);
         }
         acTarjetasDTOGenerada.setDescripcion(tarjeta.getDescripcion());
         acTarjetasDTOGenerada.setAccesoCPD(tarjeta.getAccesoCPD());

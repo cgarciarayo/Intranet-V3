@@ -3,6 +3,7 @@ package es.futurespace.intranet.utils;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.PathConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.IOUtils;
 
@@ -81,96 +82,96 @@ public class PathCreator {
 //    Se modifica el nombre de los ficheros, porque ahora si que permiten caracteres especiales
 //    propios del castellano
     private static final String[] subDirectoriesPrincipal = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_10,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_10,
 //                    "20 Confecci_n de la Oferta",
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_20,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_20,
 //                    "30 Definici_n de Producto",
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_30,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_30,
 //                    "40 Dise_o de Alto Nivel",
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_40,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_40,
 //                    "50 Dise_o Detallado y Realizaci_n",
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_50,
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_70,
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_80,
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_90,
-                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_FUERA
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_50,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_70,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_80,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_90,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_FUERA
             };
 
     private static final String[] subDirectory1 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY1_10,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY1_10,
 //                    "11 An_lisis de Viabilidad"
-                    Constants.PATHCREATOR_SUB_DIRECTORY1_11
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY1_11
             };
 
     private static final String[] subDirectory2 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY2_20,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY2_20,
 //                    "21 Propuesta T_cnica-Oferta",
-                    Constants.PATHCREATOR_SUB_DIRECTORY2_21,
-                    Constants.PATHCREATOR_SUB_DIRECTORY2_22,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY2_21,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY2_22,
 //                    "23 Plan de Calidad-Planificaci_n detallada",
-                    Constants.PATHCREATOR_SUB_DIRECTORY2_23,
-                    Constants.PATHCREATOR_SUB_DIRECTORY2_24,
-                    Constants.PATHCREATOR_SUB_DIRECTORY2_25};
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY2_23,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY2_24,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY2_25};
 
     private static final String[] subDirectory3 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY3_30,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY3_30,
 //                    "31 Especificaci_n de Requisitos del Producto (Proyecto de Desarrollo)",
-                    Constants.PATHCREATOR_SUB_DIRECTORY3_31,
-                    Constants.PATHCREATOR_SUB_DIRECTORY3_32,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY3_31,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY3_32,
 //                    "34 Documentaci_n del Estudio (Proyecto de Estudio)",
-                    Constants.PATHCREATOR_SUB_DIRECTORY3_34,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY3_34,
 //                    "35 Documentaci_n de Consultoria",
-                    Constants.PATHCREATOR_SUB_DIRECTORY3_35,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY3_35,
 //                    "36 Documentos de An_lisis"
-                    Constants.PATHCREATOR_SUB_DIRECTORY3_36
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY3_36
             };
 
     private static final String[] subDirectory4 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY4_40,
-                    Constants.PATHCREATOR_SUB_DIRECTORY4_41,
-                    Constants.PATHCREATOR_SUB_DIRECTORY4_43,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY4_40,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY4_41,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY4_43,
 //                    "45 Especifiaci_n de los Componentes",
-                    Constants.PATHCREATOR_SUB_DIRECTORY4_45,
-                    Constants.PATHCREATOR_SUB_DIRECTORY4_47,
-                    Constants.PATHCREATOR_SUB_DIRECTORY4_49
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY4_45,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY4_47,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY4_49
             };
 
     private static final String[] subDirectory5 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY5_50,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY5_50,
 //                    "51 Dise_o Detallado de Componentes",
-                    Constants.PATHCREATOR_SUB_DIRECTORY5_51,
-                    Constants.PATHCREATOR_SUB_DIRECTORY5_52,
-                    Constants.PATHCREATOR_SUB_DIRECTORY5_53,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY5_51,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY5_52,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY5_53,
 //                    "54 Especificaci_n de Casos de Prueba",
-                    Constants.PATHCREATOR_SUB_DIRECTORY5_54,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY5_54,
 //                    "55 Dise_o Detallado de Componentes(continuaci_n)"
-                    Constants.PATHCREATOR_SUB_DIRECTORY5_55
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY5_55
             };
 
     private static final String[] subDirectory7 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY7_70,
-                    Constants.PATHCREATOR_SUB_DIRECTORY7_71,
-                    Constants.PATHCREATOR_SUB_DIRECTORY7_72};
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY7_70,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY7_71,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY7_72};
 
     private static final String[] subDirectory8 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY8_80,
-                    Constants.PATHCREATOR_SUB_DIRECTORY8_82,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY8_80,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY8_82,
 //                    "83 Documento de Instalaci_n",
-                    Constants.PATHCREATOR_SUB_DIRECTORY8_83,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY8_83,
 //                    "84 Documento de Operaci_n y Mantenimiento",
-                    Constants.PATHCREATOR_SUB_DIRECTORY8_84,
-                    Constants.PATHCREATOR_SUB_DIRECTORY8_85
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY8_84,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY8_85
             };
 
     private static final String[] subDirectory9 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY9_90,
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY9_90,
 //                    "91 Hist_rico del Proyecto"
-                    Constants.PATHCREATOR_SUB_DIRECTORY9_91
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY9_91
             };
 
     private static final String[] subDirectory10 = new String[]
-            {Constants.PATHCREATOR_SUB_DIRECTORY10_95,
-                    Constants.PATHCREATOR_SUB_DIRECTORY10_96};
+            {PathConstants.PATHCREATOR_SUB_DIRECTORY10_95,
+                    PathConstants.PATHCREATOR_SUB_DIRECTORY10_96};
 
 
     //Crea el directorio a partir del string dado comprobando si existe o no
@@ -286,11 +287,11 @@ public class PathCreator {
             }
         } catch (FileNotFoundException fnfe) {
             log.error(LogConstants.LOG_ERROR_SUBIR_OFERTA_NOT_FOUND, fnfe.getMessage());
-            throw new SecurityException(Constants.ERROR_PATHCREATOR_FICHERO);
+            throw new SecurityException(PathConstants.ERROR_PATHCREATOR_FICHERO);
         } catch (IOException ioe) {
             log.error(LogConstants.LOG_ERROR_SUBIR_OFERTA_IO_PIPE, ioe.getMessage());
         } catch (SecurityException se) {
-            String msg = se.getMessage() + Constants.ERROR_PATHCREATOR_ESCRITURA;
+            String msg = se.getMessage() + PathConstants.ERROR_PATHCREATOR_ESCRITURA;
             log.error(msg);
             throw new SecurityException(msg);
         }

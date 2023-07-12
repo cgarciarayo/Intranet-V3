@@ -2,6 +2,7 @@ package es.futurespace.intranet.utils.enums;
 
 
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.ErrorConstants;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back
@@ -119,15 +120,15 @@ public enum ErroresEnum {
     PROJECT_RC_IS_DISCHARGED("1346", "Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
-    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
     PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible dar de baja el pedido asociado"),
-    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
-    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),

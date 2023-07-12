@@ -9,6 +9,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.VacationConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,11 +51,11 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
         char estado = (char) mapa.get(Constants.ESTADO);
 
-        Sheet sheet = workbook.createSheet(Constants.PETICIONESVACACIONES_PETICIONES + getEstado(estado));
+        Sheet sheet = workbook.createSheet(VacationConstants.PETICIONESVACACIONES_PETICIONES + getEstado(estado));
         Date fechaInicio = (Date) mapa.get(Constants.ESTADO_FECHA);
         Date fechaFin = (Date) mapa.get(Constants.ESTADO_FECHA2);
 
-        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get(Constants.PETICIONESVACACIONES_VALORES);
+        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get(VacationConstants.PETICIONESVACACIONES_VALORES);
 
         List<EmEmpleados> empleados = new ArrayList<>();
         if (mapa.containsKey(Constants.EMPLEADOS)) {
@@ -91,14 +92,14 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
     private void setExcelHeader(Sheet excelSheet, Date fechaInicio, Date fechaFin) {
         int totalDias = 0;
         Row excelHeader = excelSheet.createRow(0);
-        excelHeader.createCell(0).setCellValue(Constants.PETICIONESVACACIONES_CODIGOEMPLEADO);
-        excelHeader.createCell(1).setCellValue(Constants.PETICIONESVACACIONES_NOMBRE);
-        excelHeader.createCell(2).setCellValue(Constants.PETICIONESVACACIONES_APELLIDOS);
-        excelHeader.createCell(3).setCellValue(Constants.PETICIONESVACACIONES_MANAGER);
-        excelHeader.createCell(4).setCellValue(Constants.PETICIONESVACACIONES_CODIGOPROYECTO);
-        excelHeader.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_ACTIVIDAD);
+        excelHeader.createCell(0).setCellValue(VacationConstants.PETICIONESVACACIONES_CODIGOEMPLEADO);
+        excelHeader.createCell(1).setCellValue(VacationConstants.PETICIONESVACACIONES_NOMBRE);
+        excelHeader.createCell(2).setCellValue(VacationConstants.PETICIONESVACACIONES_APELLIDOS);
+        excelHeader.createCell(3).setCellValue(VacationConstants.PETICIONESVACACIONES_MANAGER);
+        excelHeader.createCell(4).setCellValue(VacationConstants.PETICIONESVACACIONES_CODIGOPROYECTO);
+        excelHeader.createCell(5).setCellValue(VacationConstants.PETICIONESVACACIONES_ACTIVIDAD);
 
-        excelHeader.createCell(6).setCellValue(Constants.TOTAL);
+        excelHeader.createCell(6).setCellValue(VacationConstants.TOTAL);
         LocalDate fInicioLocalD = fechaInicio.toLocalDate();
         LocalDate fFinLocalD = fechaFin.toLocalDate();
         int numCelda = 7;
@@ -107,7 +108,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             excelHeader.createCell(numCelda).setCellValue(dia.toString());
             numCelda++;
         }
-        excelHeader.createCell(numCelda).setCellValue(Constants.TOTAL);
+        excelHeader.createCell(numCelda).setCellValue(VacationConstants.TOTAL);
         arrayTotalColumnas = new float[totalDias + 7];
     }
 
@@ -159,7 +160,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                 // excelRow.createCell(3).setCellValue(empleado.getKey().getEmpleadoResponsable().getNombre() + " " + empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
 
                 excelRow.createCell(4).setCellValue(proyecto0.getIdProyecto()); /* Codigo Proyecto */
-                excelRow.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_VACACIONES); /* Actividad */
+                excelRow.createCell(5).setCellValue(VacationConstants.PETICIONESVACACIONES_VACACIONES); /* Actividad */
 
                 int cont = 0;
                 List<String> arrayAux = new ArrayList<>();
@@ -239,13 +240,13 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         hojaExcel.createRow(fila);
         fila++;
         Row header = hojaExcel.createRow(fila);
-        header.createCell(0).setCellValue(Constants.PETICIONESVACACIONES_CODIGOEMPLEADO);
-        header.createCell(1).setCellValue(Constants.PETICIONESVACACIONES_NOMBRE);
-        header.createCell(2).setCellValue(Constants.PETICIONESVACACIONES_APELLIDOS);
-        header.createCell(3).setCellValue(Constants.PETICIONESVACACIONES_MANAGER);
-        header.createCell(4).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESPASADO);
-        header.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESPRESENTE);
-        header.createCell(6).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESFUTURO);
+        header.createCell(0).setCellValue(VacationConstants.PETICIONESVACACIONES_CODIGOEMPLEADO);
+        header.createCell(1).setCellValue(VacationConstants.PETICIONESVACACIONES_NOMBRE);
+        header.createCell(2).setCellValue(VacationConstants.PETICIONESVACACIONES_APELLIDOS);
+        header.createCell(3).setCellValue(VacationConstants.PETICIONESVACACIONES_MANAGER);
+        header.createCell(4).setCellValue(VacationConstants.PETICIONESVACACIONES_DIASPENDIENTESPASADO);
+        header.createCell(5).setCellValue(VacationConstants.PETICIONESVACACIONES_DIASPENDIENTESPRESENTE);
+        header.createCell(6).setCellValue(VacationConstants.PETICIONESVACACIONES_DIASPENDIENTESFUTURO);
         fila++;
         for (EmEmpleados empleado : empleados) {
             Row excelRow = hojaExcel.createRow(fila);
@@ -264,7 +265,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
     private void pintarExcelVacio(Sheet hojaExcel) {
         Row filaH = hojaExcel.createRow(0);
-        filaH.createCell(0).setCellValue(Constants.CREAREXCELVACIO);
+        filaH.createCell(0).setCellValue(VacationConstants.CREAREXCELVACIO);
         log.debug(LogConstants.LOG_PETICIONESVACACIONESVACIO);
     }
 }

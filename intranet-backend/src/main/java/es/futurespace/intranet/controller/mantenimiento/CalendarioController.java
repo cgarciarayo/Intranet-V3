@@ -10,6 +10,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.CalendarConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -63,7 +64,7 @@ public class CalendarioController {
 
             List<CaCalendarios> result = calendarioService.getCalendarByIdOfficeAndYear(idOficina, periodo);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
+                    .headers(HeaderUtil.createAlert(CalendarConstants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
@@ -93,7 +94,7 @@ public class CalendarioController {
 
             List<CaTiposJornadas> result = calendarioService.getWorkdayTypesByIdOfficeAndYear(idOficina, periodoAplicacion);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
+                    .headers(HeaderUtil.createAlert(CalendarConstants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
@@ -122,7 +123,7 @@ public class CalendarioController {
 
             CaCalendariosVacaciones result = calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
+                    .headers(HeaderUtil.createAlert(CalendarConstants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);

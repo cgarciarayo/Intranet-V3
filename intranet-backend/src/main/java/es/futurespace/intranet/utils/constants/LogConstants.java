@@ -20,8 +20,6 @@ public class LogConstants {
     // Formato para peticiones ([usuario] método ruta respuesta
     public static final String LOG_REQUEST = "[{}] {} {} {} - {}ms";
 
-    // Formato error.log para los error logs
-    public static final String ERROR_LOG = "[{}] - {}";
     // Formato error.log para los errores de conexión con la raspberry
     public static final String ERROR_LOG_RASPBERRY_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
 
@@ -154,12 +152,8 @@ public class LogConstants {
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
 
     //IaPeriodoImputacionesServiceImpl
-    public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
-
-    public static final String LOG_NOT_MANAGER_ROLE = "[{}] - User has not manager role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
-    public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";
@@ -168,7 +162,6 @@ public class LogConstants {
     public static final String LOG_ERROR_IA_VALIDACION = "[{}] La petición se encuentra dentro del periodo de validación.";
     public static final String LOG_ERROR_NOT_EXIST = "[{}] No existe.";
     public static final String LOG_ERROR_NOT_FESTIVE = "[{}] No es día festivo o future.";
-    public static final String LOG_INFO_COONTADOR_IMP = "[{}] Número de imputaciones que pasan a pendiente de validación: {} ";
     public static final String LOG_INFO_ACT_REGISTROS = "[{}] Número de registros actualizados: {} ";
 
     //ImputacionActividadServiceImp
@@ -197,9 +190,6 @@ public class LogConstants {
     public static final String LOG_INFO_MAIL2 = "[{}] Enviado correctamente mail recordatorio rellenar IA a: {}";
     public static final String LOG_INFO_MAIL_CONTADOR = "[{}] numero de mails enviados: {}";
 
-    //AlarmaServiceImp
-    public static final String LOG_ALARMA_SEARCH_HILOS = "[{}] Buscando hilos por la alarma {} ...";
-
     //CalendarioServiceImp
     public static final String LOG_VACATION_ID_YEAR = "[{}] Getting vacation data of the office with id {} for the year {}";
     public static final String LOG_SAVE_WORKDAY = "[{}] Saving workday type: {}";
@@ -211,8 +201,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_VACATION = "[{}] Updating vacation data. Old: {}, New: {}";
     public static final String LOG_VACATION_SUCCESS = "[{}] Vacation data updated successfully";
     public static final String LOG_NO_VACATION = "[{}] No vacation data to update from {}";
-    public static final String LOG_SAVE_CALENDAR = "[{}] Saving/Updating {} calendar events: {}";
-    public static final String LOG_UPDATE_CALENDAR = "[{}] Updating calendar. Old:{}, New:{}";
     public static final String LOG_DELETE_CALENDAR = "[{}] Deleting calendar event: {}";
     public static final String LOG_CALENDAR_EMPLOYEE = "[{}] Getting calendars of the employee with id {} for the dates {}";
     public static final String LOG_WORKDAYS = "[{}] Getting workdays between {} and {}";
@@ -220,9 +208,6 @@ public class LogConstants {
     public static final String LOG_FUTURE_DAYS = "[{}] Getting Future days of the office with id {} between {} and {}";
     public static final String LOG_FUTURE_DAYS2 = "[{}] Obtained {} Future days between {} and {}";
     public static final String LOG_FESTIVE_DAY = "[{}] Obtained {} Festive or future days between {} and {}";
-    public static final String LOG_CALENDAR_NULL = "[{}] Calendar item is null or has non nullable params null. Throwing {}";
-    public static final String LOG_WORKDAY_NOT_EXIST = "[{}] Workday type of the calendar item do not exist. workday type: {}. Throwing {}";
-    public static final String LOG_DAY_NOT_EXIST = "[{}] Day type of the calendar item do not exist. day type: {}. Throwing {}";
     public static final String LOG_VACATION_DAYS = "[{}] Number of vacation days must be an integer between [0-99] current is {}. Throwing {}";
     public static final String LOG_NOT_UPDATE_VACATION = "[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}";
     public static final String LOG_NOT_SET_EXPIRATION = "[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}";
@@ -239,7 +224,6 @@ public class LogConstants {
     public static final String LOG_DATE_NOT_AFTER = "[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
 
     //EmpleadosServiceImp
-    public static final String LOG_EJECUACION_SIZE = "[{}] unidadEjecucionActiveList.size = {}";
     public static final String LOG_VACATION_DAYS_IDCIA = "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_NOT_FOUND_IDCIA = "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_EMPLOYEE_ID_NULL = "[{}] employee id is null. Throwing {}";
@@ -250,7 +234,6 @@ public class LogConstants {
     public static final String LOG_NAME_NULL = "[{}] name is null. Throwing {}";
     public static final String LOG_SURNAME_NULL = "[{}] surname is null. Throwing {}";
     public static final String LOG_EMAIL_NULL = "[{}] email is null. Throwing {}";
-    public static final String LOG_EMAIL_EXIST = "[{}] email already exists. Throwing {}";
     public static final String LOG_ID_POSITION_NULL = "[{}] position id is null. Throwing {}";
     public static final String LOG_ID_OFFICE_NULL = "[{}] office id is null. Throwing {}";
     public static final String LOG_ID_MANAGER_NULL = "[{}] manager id is null. Throwing {}";
@@ -265,9 +248,6 @@ public class LogConstants {
     public static final String LOG_ERROR_GET_LIST2 = "[{}] Error getting list of employees with position id:{}";
     public static final String LOG_ERROR_GET_LIST3 = "[{}] Error getting list of employees with role id: [{}]";
     public static final String LOG_INFO_CREATE_EMPLOYEE = "[{}] Employee created";
-    public static final String LOG_ERROR_EMPLOYEE_NOT_FOUND = "[{}] employee not found. Send ID:{}";
-    public static final String LOG_ERROR_COMPANY_EXIST = "[{}] employee company id:{} already exists";
-    public static final String LOG_ERROR_COMPANY_ID_FREE = "[{}] the company id: {} is free";
 
     //ClientesServiceImpl
     public static final String LOG_ADMIN_NOT_PROJECTCLIENTS = "[{}] - Employee has admin role and can see all projects and clients";
@@ -396,7 +376,6 @@ public class LogConstants {
     public static final String LOG_VALIDATEEQUIPOSTRABAJO5 = "[{}] - The RT does not appear in the workteam of the project {}";
     public static final String LOG_VALIDATEIDCIAEMPLEADO = "[{}] idCiaEmpleado is null. Throwing {}";
     public static final String LOG_VALIDATEIDCIAEMPLEADO2 = "[{}] idCiaEmpleado is not valid. Throwing {}";
-    public static final String LOG_GETGETSTIONPROYECTOS = "[{}] - Pageable object is null, can not get projects list if null";
     public static final String LOG_QUERYSTRING = "[{}] - Employee has admin role and can see all projects";
     public static final String LOG_QUERYSTRING2 = "[{}] - Employee has RC role, he can see projects where he is RC";
     public static final String LOG_QUERYSTRING3 = "[{}] - Employee has RT role, he can see projects where he is RT";
@@ -423,14 +402,6 @@ public class LogConstants {
     public static final String LOG_PARENTPROJECTACTIVEUSER = "[{}] - Getting parent projects from active projects for this user";
     public static final String LOG_PARENTPROJECTALLUSER = "[{}] - Getting parent projects from all projects for this user";
     public static final String LOG_EXPORTPROJECTEXCEL = "[{}] - Export project excel";
-    public static final String LOG_CONEXION = "[{}] - conexion";
-    public static final String LOG_ERRORUSU = "Error al obtener el usuario logado: \t{}";
-    public static final String LOG_GUARDARFICHERO = "[{}] Tratamos de guardar el fichero";
-    public static final String LOG_INTENTARGUARDAR = "[{}] Intentando guardar el fichero:\t{}";
-    public static final String LOG_FICHEROCORRECTO = "[{}] Fichero creado correctamente";
-    public static final String LOG_SFTP = "Conexión a SFTP correcta";
-    public static final String LOG_SATISFACTORIA = "Satisfactoria";
-    public static final String LOG_ERRORGUARDAR = "[{}] Error al guardar un fichero. \t{}";
     public static final String LOG_PROYECTOSAVE4 = "Número de ofertas asociadas al proyecto: {}";
     public static final String LOG_PROYECTOSOFERTAS = "Número de proyectos con ofertas: {}";
     public static final String LOG_CRON = "[{}] CRON - State changed to FINALIZADO";
@@ -460,19 +431,11 @@ public class LogConstants {
     public static final String LOG_CREAEROFERTA = "REST request to create Oferta: {} by {}";
     public static final String LOG_ERROR_OFERTA = "Error durante el guardado, No se ha podido crear la oferta. Error Interno";
     public static final String LOG_EDITAR_OFERTA = "REST request to edit Offer: {} by {}";
-    public static final String LOG_ERROR_EDITAR = "Error al editar la oferta : {}: \t{}";
     public static final String LOG_RESET_USUOFERTA = "REST request to ususcribe Oferta with id: {}";
-    public static final String LOG_DARBAJA_OFERTA = "[{}] Intentando dar de baja una Oferta con id[{}] no existente. Lanzando {}";
     public static final String LOG_ID_FECHA_OFERTA = "\n\tId Oferta: {}\n\tFechaBaja: {}";
     public static final String LOG_BORRAR_OFERTA = "\n{} va a borrar la oferta {}";
     public static final String LOG_BORRAR_OFERTA2 = "\n{} Oferta {} borrada correctamente";
     public static final String LOG_BORRAR_OFERTA3 = "No se ha podido borrar la oferta {}: \n\t{}";
-    public static final String LOG_BORRAR_OFERTA4 = "Error durante el guardado, No se ha podido borrar la oferta. Error Interno";
-    public static final String LOG_BORRAR_OFERTA5 = "\n{} ha eliminado la oferta correctamente: {}";
-    public static final String LOG_BORRAR_OFERTA6 = "Excepcion al intentar eliminar la ruta del fichero: {}";
-    public static final String LOG_BORRAR_PEDIDO5 = "\n{} ha eliminado el pedido correctamente: {}";
-    public static final String LOG_BORRAR_PEDIDO6 = "Excepcion al intentar eliminar la ruta del fichero: {}";
-    public static final String LOG_DIRECTORIO = "\nSe crea un nuevo directorio";
     public static final String LOG_NUMEROVERSION = "[{}] El campo numeroVersion no puede ser nulo";
     public static final String LOG_NUMEROOFERTA = "[{}] El campo numeroOferta no puede ser nulo";
     public static final String LOG_NUMEROREVISION = "[{}] El campo numeroRevision no puede ser nulo";
@@ -482,13 +445,11 @@ public class LogConstants {
     public static final String LOG_CARACTER2 = "[{}] El nombre del archivo no puede exceder 100 caracteres. Lanzando {}";
     public static final String LOG_EXTENSION = "[{}] Extensión de archivo inválida. Lanzando {}";
     public static final String LOG_PROYECTO_CODE = "[{}] - Getting proyecto with code {}";
-    public static final String LOG_PROYECTO_CREADO = "[{}] createProyecto";
     public static final String LOG_VALIDAR_LIST = "[{}] - Validators list can not be null for new project";
     public static final String LOG_UPDATEPROYECTO = "[{}] updateProyecto";
     public static final String LOG_PROYECTOS_CREADOS = "[{}] Crea Proyectos";
     public static final String LOG_VALIDAR_LIST2 = "[{}] - Validators list can not be null for project with code {}";
     public static final String LOG_VALIDAR_PROYECTO = "[{}] - Project state can not be agreement if offer value is null {}";
-    public static final String LOG_VALIDAR_PROYECTO2 = "[{}] - Project state can not move back if the user logged is not an admin {}";
     public static final String LOG_VALIDAR_PROYECTO3 = "[{}] - Project state can not move without respecting the flow project states diagram {}";
     public static final String LOG_VALIDAR_LIST_EMPLOYEE = "[{}] - Getting list of employees that can be validators";
     public static final String LOG_LIST_PROYECTOS = "[{}] - Getting list of projects ids where idCiaRT is: {}";
@@ -522,17 +483,11 @@ public class LogConstants {
     public static final String LOG_VALID_FECHAINICIO = "[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_FECHAGARANTIA = "[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_NOMBRE = "[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}";
-    public static final String LOG_DEP_CIRCULAR = "[{}] El campo idProyectoPadre provoca una dependencia circular. Lanzando {}";
     public static final String LOG_VALID_OBSERVACIONES = "[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}";
-    public static final String LOG_VALID_NOMBRE2 = "[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}";
     public static final String LOG_VALID_NOMBRE3 = "[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}";
     public static final String LOG_VALID_PROYECTOSHIJOS = "[{}] se están obteniendo los proyectos hijos del proyecto ({})";
-    public static final String LOG_ORDER = "REST request to create new order by {}";
-    public static final String LOG_NOPEDIDO = "No se ha podido crear el pedido {}: \t{}";
-    public static final String LOG_NOPEDIDO2 = "Error durante el guardado, No se ha podido crear el pedido. Error Interno";
     public static final String LOG_PEDIDO = "[{}] - createPedido";
     public static final String LOG_PEDIDO3 = "[{}] - updatePedido";
-    public static final String LOG_PEDIDO4 = "Intento de guardado del pedido:\t{}";
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
@@ -540,17 +495,6 @@ public class LogConstants {
     public static final String LOG_NUEVO_FICHERO = "[{}] - Nuevo fichero vacío generado: {}";
     public static final String LOG_FICHERO_EDITADO = "[{}] - Se ha editado el contenido del fichero: {}";
     public static final String LOG_FICHERO_ELIMINADO = "[{}] - Se ha eliminado el fichero: {}";
-    //////////////////////Rentabilidad service//////////////////////
-    public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
-    public static final String LOG_INFO_INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
-    public static final String LOG_INFO_INGRESOSGASTOSPARCIALES = "[ingresosMenosGastos]" + "Gastos parciales del hijo: [{}] son: [{}]";
-    public static final String LOG_INFO_RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";
-    public static final String LOG_INFO_OFERTAPADREHIJO = "[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]";
-    public static final String LOG_INFO_HIJOIGUALPADRE = "[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]";
-    public static final String LOG_INFO_INGRESOSMENOSGASTOSHIJO = "[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]";
-    public static final String LOG_ERROR_RENTABILIDADPADRE2 = "[rentabilidadPadre] Rentabilidad del padre: [{}]";
-    public static final String LOG_INFO_RENTABILIDADFIN = "Fin Calculo Rentabilidad Final: [{}]";
-    public static final String LOG_INFO_DELETEEJECUTION = "[{}] - deleteEjectuion";
 
     //////////////////////VacacionesCron service//////////////////////
     public static final String LOG_CRON_RESET_VACACIONES = "[{}] CRON - ResetPastVacationDaysCounter";
@@ -602,7 +546,6 @@ public class LogConstants {
     public static final String LOG_MANAGER_VALIDACION_VACACIONES_ID = "[{}] - Manager validates holidays request with id {}";
     public static final String LOG_NULL_SOLICITUD_RECHAZADA = "[{}] - Description for request {} is null when reject request";
     public static final String LOG_MANAGER_SOLICITUD_RECHAZADA_ID = "[{}] - Manager rejects holidays request with id {}";
-    public static final String LOG_NOT_PL_ADMIN_ROLE = "[{}] - User has not project leader role or admin role";
     public static final String LOG_ACTUALIZAR_VALIDACION = "[{}] updateValidation";
     public static final String LOG_RRHH_VALIDACION_VACACIONES_ID = "[{}] - RRHH validate holidays request with id {}";
     public static final String LOG_RRHH_RECHAZADA_VACACIONES_ID = "[{}] - RRHH rejects holidays request with id {}";
@@ -682,7 +625,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_WORKDAYTYPES = "[{}] {} - Updating workday types hours";
     public static final String LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS = "[{}] {} - Updating vacation days and expiration date";
     public static final String LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS = "[{}] {} - Updating vacation days and workday hours";
-    public static final String LOG_UPDATE_CALENDARDAYS = "[{}] {} - Updating calendar days";
     public static final String LOG_DELETE_CALENDAREVENTS = "[{}] {} - Deleting calendar events";
     public static final String LOG_GET_CALENDARBYEMPLOYEEANDDATE = "[{}] {} - Get calendars by employee and dates";
     public static final String LOG_GET_FESTIVESBYEMPLOYEEANDDATE = "[{}] {} - Get festive days between dates by employee and dates";
@@ -718,8 +660,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_DOMICILIO = "UPDATE - domicilio. Lanzando {}";
 
     //////////////////////Empleados controller//////////////////////
-    public static final String LOG_ERROR_ACCESOSINPRIVILEGIO = "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
-    public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
 
     public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
     public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
@@ -784,9 +724,7 @@ public class LogConstants {
     public static final String LOG_GET_PEDIDO = "[{}] {} -  get getPedido";
     public static final String LOG_GET_ALLPEDIDO = "[{}] {} -  getAll getPedido";
     public static final String LOG_DELETE_PEDIDOID = "[{}] {} -  Dar de baja pedidos con id: [{}]";
-    public static final String LOG_DELETE_PEDIDOSLISTA = "[{}] {} -  Dar de baja pedidos de la lista: [{}]";
     public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
-    public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
     public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
     public static final String LOG_ACTIVAR_PEDIDOID = "[{}] {} -  Activar pedido con id: [{}]";
     public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
@@ -797,7 +735,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_PROYECTOS = "[{}] {} -  update Projects - {} ";
     public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Create Project - {} ";
     public static final String LOG_GET_ALLPROYECTOSACTIVOS = "[{}] -  Getting all active projects";
-    public static final String LOG_GET_ALLPROYECTOSTOSETINFO = "[{}] - Getting all projects to set information into project selector";
     public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Get employees that can be validators";
     public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Get son`s project";
     public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Get project ids where idCiaRT is: {}";
@@ -816,21 +753,11 @@ public class LogConstants {
     public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: [{}]";
     public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: [{}]";
     public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
-    public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
 
     //////////////////////Rentabilidad controller//////////////////////
     public static final String LOG_GET_EXCELRENTABILIDADQUERY = "[{}] {} - Get rent projects excel request query";
     public static final String LOG_GET_EXCELRENTABILIDADQUERYQUALITY = "[{}] {} - Get rent projects excel request query Quality";
-    public static final String LOG_GET_EJECUCIONES = "[{}] {} - Get ejecuciones";
-    public static final String LOG_DELETE_FECHADEEJECUCION = "[{}] {} : {} - delete execution date:{}";
-    public static final String LOG_CREATE_EJECUCION = "[{}] {} - Post ejecuciones";
-    public static final String LOG_GET_COSTEPUESTO = "[{}] {} - Get Coste Puestos";
-    public static final String LOG_UPDATE_ESTADOSRENTABILIDAD = "[{}] {} - Put estados rentabilidad";
     public static final String LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL = "[{}] {} - Get rent mensual incomes distribution excel request query";
-    public static final String LOG_GET_INTEGRARIASRENTABILIDAD = "[{}] {} - integrarIAsRentabilidad";
-    public static final String LOG_GET_INTEGRARIASRENTABILIDADCRON = "[{}] {} - integrarIAsRentabilidadCron";
-    public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRE = "[{}] {} - actualizarRentabilidadProyectosPadre";
-    public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON = "[{}] {} - actualizarRentabilidadProyectosPadreCron";
 
     //////////////////////SolicitudCambioCuentaBancaria controller//////////////////////
     public static final String LOG_GET_CUENTABANCARIA = "[{}] {} - showCuentaBancaria";
@@ -844,7 +771,6 @@ public class LogConstants {
     public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Get vacation calendar";
     public static final String LOG_ERROR_SOLICITUDVACACIONES = "[{}] {} : {} -  Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}";
     public static final String LOG_GET_VACACIONESREQUEST = "[{}] {} -  Get vacation Requests";
-    public static final String LOG_CREATE_VACACIONESREQUEST = "[{}] {} -  Create vacation requests";
     public static final String LOG_CANCEL_VACACIONESREQUESTID = "[{}] {} - Canceling vacation request with id: {}";
     public static final String LOG_GET_PLVACATIONSPENDINGOFVALIDATION = "[{}] {} - Get PL vacations pending of validation";
     public static final String LOG_GET_TEAMWORKVACATIONS = "[{}] {} - Get team work vacations";
@@ -880,48 +806,11 @@ public class LogConstants {
 
 
     ////////////////////Rentabilidad/////////////////////////
-    public static final String LOG_START_DATE_NULL = "[{}] - Start date for project {} is null";
-    public static final String LOG_END_DATE_NULL = "[{}] - End date for project {} is null";
     public static final String LOG_OFFER_VALUE = "[{}] - Offer value for project {} is null";
-    public static final String LOG_DELETED_COST = "[{}] - Deleted total cost data for project {}, month {} and new value {}";
-    public static final String LOG_UPDATED_COST = "[{}] - Updated total cost data for project {}, month {} and new value {}";
-    public static final String LOG_NEW_COST = "[{}] - New total cost data saved for project {}, month {} and value {}";
-    public static final String LOG_DUPLICATED_COST = "[{}] - There is duplicated total cost register in one month for the project {}, it must be revised";
     public static final String LOG_EMPLOYEE_BAJA = "[{}] - Terminating the employee";
     public static final String LOG_EMPLOYEE_ADMIN = "[{}] - Employee has admin role and can see all execution data";
     public static final String LOG_EMPLOYEE_RT = "[{}] - Employee is RT of the project and can see all execution data";
     public static final String LOG_EMPLOYEE_DIRECTOR = "[{}] - Employee is director of execution unit of the project and can see all execution data";
-    public static final String LOG_PRIMER_VIERNES = "[{}] - primerViernesMes";
-    public static final String LOG_CALCULAR_RENTABILIDAD = "[{}] - Calcular rentabilidad actual-final para el proyecto {}";
-    public static final String LOG_COSTES_HORAS = "[{}] - Proyecto {}, costes de horas otros total = {} €";
-    public static final String LOG_COSTES_HORAS_PL = "[{}] - Proyecto {}, costes de project leader total = {} €";
-    public static final String LOG_COSTES_HORAS_DESIGNER = "[{}] - Proyecto {}, costes de designer total = {} €";
-    public static final String LOG_COSTES_HORAS_DEVELOPER = "[{}] - Proyecto {}, costes de developer total = {} €";
-    public static final String LOG_COSTES_HORAS_BECARIOS = "[{}] - Proyecto {}, costes de becarios total = {} €";
-    public static final String LOG_COSTES_HORAS_ANALISTAS = "[{}] - Proyecto {}, costes de analistas de inteligencia total = {} €";
-    public static final String LOG_COSTES_HORAS_ANALISTAS_JUNIOR = "[{}] - Proyecto {}, costes de analistas junior de inteligencia total = {} €";
-    public static final String LOG_COSTES_HORAS_ANALISTAS_DATOS = "[{}] - Proyecto {}, costes de analistas de datos total = {} €";
-    public static final String LOG_COSTES_HORAS_ANALISTAS_DATOS_JUNIOR = "[{}] - Proyecto {}, costes de analistas junior de datos total = {} €";
-    public static final String LOG_DISTRIBUCION_INGRESOS = "[{}] - Proyecto {}, distribución de ingresos total = {} €";
-    public static final String LOG_DISTRIBUCION_INGRESOS_CERO = "[{}] - Distribución de ingresos es igual a 0 en el proyecto {}, no se puede calcular " + "la rentabilidad actual-final";
-    public static final String LOG_RENTABILIDAD_PROYECTO = "[{}] - Proyecto {}, rentabilidad Actual-Final = {} %";
-    public static final String LOG_RENTABILIDAD_NO_GUARDAR = "[{}] - Rentabilidad es igual a {} en el proyecto {}, no se puede guardar";
-    public static final String LOG_RENTABILIDAD_CORRECTA = "[{}] - Rentabilidad actual-final calculada correctamente para el proyecto {}";
-    public static final String LOG_VOLCADO = "[{}] - [CRON] RENTABILIDAD - Inicio del volcado de IAs en Rentabilidad";
-    public static final String LOG_REINICIAR_CAMPOS = "[{}] - [CRON] RENTABILIDAD - Hoy es primer viernes de mes, se procede a reiniciar campos de horas de la tabla ejecución";
-    public static final String LOG_HORAS_TABLA = "[{}] - [CRON] RENTABILIDAD - Horas de la tabla de ejecución del proyecto {} para el mes de {} reiniciadas";
-    public static final String LOG_ERROR_VOLCADO = "[{}] - [CRON] RENTABILIDAD - Error durante el volcado de IAs en rentabilidad {}";
-    public static final String LOG_INICIO_CRON = "[{}] HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD";
-    public static final String LOG_INICIO_RANGO = "[{}] Fecha Inicio Rango: {}, Fecha Fin Rango: {}";
-    public static final String LOG_CRON_FIN = "[{}] - [CRON VOLCADO DE DATOS IAS] FIN OBTENCION IAS";
-    public static final String LOG_CRON_ANALIZAR = "[{}] - [CRON VOLCADO DE DATOS IAS] NUMERO IAS A ANALIZAR: [{}]";
-    public static final String LOG_ERROR_IAS = "[{}] Error al obtener las IA's a analizar [{}]";
-    public static final String LOG_NUMERO_IA = "[{}] IA numero: [{}] idCiaEmpleado: [{}] idProyecto: [{}] Fecha Imputacion: [{}]";
-    public static final String LOG_ERROR_INSERTAR_IA = "[{}] Error al insertar la IA [{}]";
-    public static final String LOG_ERROR_DEBUG_UPDATE = "[{}] Error al hacer update de la IA [{}]";
-    public static final String LOG_ERROR_DATOS_IA = "[{}] Error al obtener los datos de la IA [{}]";
-    public static final String LOG_ERROR_CRON = "[{}] Error en cron Integración IA's con Rentabilidad {}";
-    public static final String LOG_CRON_FIN2 = "[{}] HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD";
     public static final String LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY = "[{}] - Employee is not allowed to see rentability state for project {}";
     public static final String LOG_EMPLOYEE_EDIT_OFFER = "[{}] - Employee is not allowed to edit offer state for project {}";
     public static final String LOG_INICIAL_RENTABILITY = "[{}] - Inicial rentability value for project {} is null";
@@ -935,8 +824,6 @@ public class LogConstants {
     public static final String LOG_CURRENT_RENTABILITY = "[{}] - Current/final rentability = {} for project {}";
     public static final String LOG_EMPLOYEE_OFFER_STATE = "[{}] - Employee has admin role and can update offer state";
     public static final String LOG_EMPLOYEE_RC_OFFER_STATE = "[{}] - Employee is RC of the project and can update offer state";
-    public static final String LOG_TO_UPDATE = "[{}] - getProyectosHijosToUpdateProyectoPadre";
-    public static final String LOG_MENOS_RENTABILIDAD_PADRE = "[{}] {} - rentabilidadPadre";
     public static final String LOG_READING_POST_ERROR = "[{}] {} - feedreader reading posts error";
     public static final String LOG_EXTRACTING_ERROR = "[{}] {} - feedreader images extracting error";
     public static final String LOG_GETTING_ERROR = "[{}] {} - feedreader getting posts error";
@@ -955,13 +842,7 @@ public class LogConstants {
 
     /////// ImputacionesActividadServiceImpl ////////
     public static final String LOG_LUNES_IMPUTADO = "Lunes imputado: ";
-    public static final String LOG_LUNES_SEMANA = "Lunes semana: ";
-    public static final String LOG_LUNES_ACTUAL = "Lunes actual: ";
-    public static final String LOG_LUNES_ANTERIOR = "Lunes anterior: ";
     public static final String LOG_DOMINGO_IMPUTADO = " Domingo imputado: ";
-    public static final String LOG_DOMINGO_SEMANA = " Domingo semana: ";
-    public static final String LOG_DOMINGO_ACTUAL = " Domingo actual: ";
-    public static final String LOG_DOMINGO_ANTERIOR = " Domingo anterior: ";
     public static final String LOG_ERROR_VALIDAR_FECHAS = "- Error al validar fechas ";
     public static final String LOG_FECHA_INICIO = " fechaInicio: ";
     public static final String LOG_FECHA_FIN = " fechaFin: ";

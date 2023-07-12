@@ -14,6 +14,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.CalendarConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -284,7 +285,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                 tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                        Constants.NOMBRE_JORNADA_NORMAL);
+                        CalendarConstants.NOMBRE_JORNADA_NORMAL);
 
                 calendarioAux.setTipoJornada(tipoJornadaAux);
                 calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
@@ -309,7 +310,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                 tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                        Constants.NOMBRE_JORNADA_NORMAL);
+                        CalendarConstants.NOMBRE_JORNADA_NORMAL);
                 calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
 
             }
@@ -397,7 +398,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                         tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                                 calendarioItem.getTipoJornada().getIdOficina(),
                                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                                Constants.NOMBRE_JORNADA_NORMAL);
+                                CalendarConstants.NOMBRE_JORNADA_NORMAL);
 
                         calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                         calendarioOld.setTipoJornada(tipoJornadaAux);
@@ -420,7 +421,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                             calendarioItem.getTipoJornada().getIdOficina(),
                             calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                            Constants.NOMBRE_JORNADA_NORMAL);
+                            CalendarConstants.NOMBRE_JORNADA_NORMAL);
 
                     calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                     calendarioOld.setTipoJornada(tipoJornadaAux);
@@ -574,7 +575,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     fechaCalendario = calendarioList.get(i).getFechaCalendario().toLocalDate();
 
                     isFutureDay = fechaPuntero.isEqual(fechaCalendario)
-                            && Constants.ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
+                            && CalendarConstants.ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
                 }
                 if (isFutureDay) {
                     resultDays.add(java.sql.Date.valueOf(fechaPuntero));
@@ -722,9 +723,9 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
         }
-        if (!Constants.NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
-                && !Constants.NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
-                && !Constants.NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())) {
+        if (!CalendarConstants.NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
+                && !CalendarConstants.NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
+                && !CalendarConstants.NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())) {
             log.error(LogConstants.LOG_WORKDAY_INVALID, userLoggedIn,
                     tipoJornada.getNombre(),
                     IntranetInvalidParamException.class.getSimpleName());
@@ -775,7 +776,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
-        if (!Constants.ID_OFICINA_MADRID.equals(idOficina) && !Constants.ID_OFICINA_CUENCA.equals(idOficina)) {
+        if (!CalendarConstants.ID_OFICINA_MADRID.equals(idOficina) && !CalendarConstants.ID_OFICINA_CUENCA.equals(idOficina)) {
             log.error(LogConstants.LOG_OFFICE_ID_NOT_FOUND, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);

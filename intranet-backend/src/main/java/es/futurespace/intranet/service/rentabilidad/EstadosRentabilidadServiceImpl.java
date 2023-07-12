@@ -21,6 +21,7 @@ import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.RentabilidadConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,9 +68,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private static final String FECHA_INICIO = Constants.ESTADO_FECHA;
     private static final String FECHA_FIN = Constants.ESTADO_FECHA2;
     private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
-    private static final String CONTENT_DISPOSITION = Constants.CONTENT_DISPOSITION2;
+    private static final String CONTENT_DISPOSITION = RentabilidadConstants.CONTENT_DISPOSITION2;
     private static final String RT_NAMES = Constants.RT_NAMES;
-    private static final String PRO_NAMES = Constants.PRO_NAMES;
+    private static final String PRO_NAMES = RentabilidadConstants.PRO_NAMES;
 
     @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,

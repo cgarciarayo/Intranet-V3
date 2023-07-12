@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.constants.CommunicationConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -60,7 +61,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         if (vistaOrigen.equals(Constants.DOCUMENTS)) {
             return documentosRepository.findAll();
-        } else if (vistaOrigen.equals(Constants.HOME)) {
+        } else if (vistaOrigen.equals(CommunicationConstants.HOME)) {
             return documentosRepository.getAllDocumentsHome(usuarioAutenticado.getIdOficina());
         } else {
             // TODO: Comprobar si este error es correcto o hay que crear una adicional
@@ -85,7 +86,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             documento.setIdCiaUsuarioAlta(userUidCia);
             documento = documentosRepository.save(documento);
 
-            log.info(Constants.DOCUMENTO_CREADO);
+            log.info(CommunicationConstants.DOCUMENTO_CREADO);
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -118,7 +119,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 String url = documento.getUrl();
                 documentosRepository.updateDocument(idDocumento, nombre, idOficina, url, fechaPublicacion, userUidCia);
 
-                log.info(Constants.DOCUMENTO_UPDATE);
+                log.info(CommunicationConstants.DOCUMENTO_UPDATE);
             }
             return documento;
         } catch (Exception e) {
@@ -141,7 +142,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             if (idDocumento == null) {
-                log.error(Constants.DOCUMENTO_ID_NULL);
+                log.error(CommunicationConstants.DOCUMENTO_ID_NULL);
                 throw new IntranetException(ErroresEnum.DOCUMENT_ID_NULL);
             } else {
                 documentToDelete = getDocumentToUpdateOrDelete(idDocumento);
@@ -152,7 +153,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 }
             }
 
-            log.info(Constants.DOCUMENTO_DELETE);
+            log.info(CommunicationConstants.DOCUMENTO_DELETE);
             return documentToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -186,60 +187,60 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             switch (tipoDocumento) {
-                case Constants.TIPO_CHEQUE:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CHEQUE).get(0);
-                case Constants.TIPO_SOLICITUD:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUD).get(0);
-                case Constants.TIPO_CONCILIACION:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CONCILIACION).get(0);
-                case Constants.TIPO_CALENDARIO:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CALENDARIO).get(0);
-                case Constants.TIPO_COMUNICACION:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.COMUNICACION).get(0);
-                case Constants.TIPO_PERMISOS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PERMISOS).get(0);
-                case Constants.TIPO_TRAETE:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.TRAETE).get(0);
-                case Constants.TIPO_GIT:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.GIT).get(0);
-                case Constants.TIPO_JENKINS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.JENKINS).get(0);
-                case Constants.TIPO_MANTIS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.MANTIS).get(0);
-                case Constants.TIPO_NEXUS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.NEXUS).get(0);
-                case Constants.TIPO_SONAR:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SONAR).get(0);
-                case Constants.TIPO_WEKAN:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.WEKAN).get(0);
-                case Constants.TIPO_CORPORATE:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CORPORATE).get(0);
-                case Constants.TIPO_ASESORIA:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ASESORIA).get(0);
-                case Constants.TIPO_RECURSOS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RECURSOS).get(0);
-                case Constants.TIPO_SMAX:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SMAX).get(0);
-                case Constants.TIPO_RGPD:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RGPD).get(0);
-                case Constants.TIPO_ISO:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.ISO).get(0);
-                case Constants.TIPO_LOGOTIPOS:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.LOGOTIPOS).get(0);
-                case Constants.TIPO_IDENTIDAD:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.IDENTIDAD).get(0);
-                case Constants.TIPO_OTROSR:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.OTROSR).get(0);
-                case Constants.TIPO_PLANTILLASP:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PLANTILLASP).get(0);
-                case Constants.TIPO_FUTUREBITES:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.FUTUREBITES).get(0);
-                case Constants.TIPO_CURSOSO:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CURSOSO).get(0);
-                case Constants.TIPO_SOLICITUDFORMACION:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUDFORMACION).get(0);
-                case Constants.TIPO_RRHHBLOG:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.RRHHBLOG).get(0);
+                case CommunicationConstants.TIPO_CHEQUE:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.CHEQUE).get(0);
+                case CommunicationConstants.TIPO_SOLICITUD:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.SOLICITUD).get(0);
+                case CommunicationConstants.TIPO_CONCILIACION:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.CONCILIACION).get(0);
+                case CommunicationConstants.TIPO_CALENDARIO:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.CALENDARIO).get(0);
+                case CommunicationConstants.TIPO_COMUNICACION:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.COMUNICACION).get(0);
+                case CommunicationConstants.TIPO_PERMISOS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.PERMISOS).get(0);
+                case CommunicationConstants.TIPO_TRAETE:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.TRAETE).get(0);
+                case CommunicationConstants.TIPO_GIT:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.GIT).get(0);
+                case CommunicationConstants.TIPO_JENKINS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.JENKINS).get(0);
+                case CommunicationConstants.TIPO_MANTIS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.MANTIS).get(0);
+                case CommunicationConstants.TIPO_NEXUS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.NEXUS).get(0);
+                case CommunicationConstants.TIPO_SONAR:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.SONAR).get(0);
+                case CommunicationConstants.TIPO_WEKAN:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.WEKAN).get(0);
+                case CommunicationConstants.TIPO_CORPORATE:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.CORPORATE).get(0);
+                case CommunicationConstants.TIPO_ASESORIA:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.ASESORIA).get(0);
+                case CommunicationConstants.TIPO_RECURSOS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.RECURSOS).get(0);
+                case CommunicationConstants.TIPO_SMAX:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.SMAX).get(0);
+                case CommunicationConstants.TIPO_RGPD:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.RGPD).get(0);
+                case CommunicationConstants.TIPO_ISO:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.ISO).get(0);
+                case CommunicationConstants.TIPO_LOGOTIPOS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.LOGOTIPOS).get(0);
+                case CommunicationConstants.TIPO_IDENTIDAD:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.IDENTIDAD).get(0);
+                case CommunicationConstants.TIPO_OTROSR:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.OTROSR).get(0);
+                case CommunicationConstants.TIPO_PLANTILLASP:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.PLANTILLASP).get(0);
+                case CommunicationConstants.TIPO_FUTUREBITES:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.FUTUREBITES).get(0);
+                case CommunicationConstants.TIPO_CURSOSO:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.CURSOSO).get(0);
+                case CommunicationConstants.TIPO_SOLICITUDFORMACION:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.SOLICITUDFORMACION).get(0);
+                case CommunicationConstants.TIPO_RRHHBLOG:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CommunicationConstants.RRHHBLOG).get(0);
                 default:
                     return null;
             }
@@ -262,9 +263,9 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List<CmVideos> listVideos = new ArrayList<>();
 
         try {
-            if (vistaOrigen.equals(Constants.VIDEOS)) {
+            if (vistaOrigen.equals(CommunicationConstants.VIDEOS)) {
                 listVideos = videosRepository.findAll();
-            } else if (vistaOrigen.equals(Constants.HOME)) {
+            } else if (vistaOrigen.equals(CommunicationConstants.HOME)) {
                 listVideos = videosRepository.obtenerVideosHome(idTipoVideo);
             }
         } catch (Exception e) {
@@ -290,7 +291,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             validateVideo(video, userLoggedIn);
             video.setIdCiaUsuarioAlta(userUidCia);
             video = videosRepository.save(video);
-            log.info(Constants.VIDEO_CREATED);
+            log.info(CommunicationConstants.VIDEO_CREATED);
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -323,7 +324,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
                 videosRepository.actualizarVideo(idVideo, nombre, descripcion, url, fechaPublicacion, idTipoVideo, userUidCia);
 
-                log.info(Constants.VIDEO_UPDATED);
+                log.info(CommunicationConstants.VIDEO_UPDATED);
             }
             return video;
         } catch (Exception e) {
@@ -355,7 +356,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     throw new IntranetException(ErroresEnum.VIDEO_NOT_FOUND);
                 }
             }
-            log.info(Constants.VIDEO_ELIMINATED);
+            log.info(CommunicationConstants.VIDEO_ELIMINATED);
             return videoToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

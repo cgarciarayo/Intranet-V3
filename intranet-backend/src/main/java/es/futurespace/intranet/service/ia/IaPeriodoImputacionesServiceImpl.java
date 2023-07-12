@@ -18,6 +18,7 @@ import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepositor
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
@@ -206,7 +207,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
 
         switch (vistaOrigen) {
-            case Constants.MANAGER_VIEW:
+            case IasConstants.MANAGER_VIEW:
                 //Empleados de los que se es manager
                 idEmpleados = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
 
@@ -218,7 +219,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, Arrays.asList(0));
                 break;
-            case Constants.VALIDADOR_VIEW:
+            case IasConstants.VALIDADOR_VIEW:
                 //Empleados de los que se es
                 idEmpleados = empleadosRepository.getIdCiaEmpleadosListByIdCiaValidador(SecurityUtils.getCurrentUser().getUid());
 
@@ -229,7 +230,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
                 break;
-            case Constants.RT_VIEW:
+            case IasConstants.RT_VIEW:
                 //Empleados de los que se es RT
                 idEmpleados = empleadosRepository.getIdCiaEmpleadosListByIdCiaRT(SecurityUtils.getCurrentUser().getUid());
 
@@ -365,16 +366,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idPeriodosImputacionesManagerFreeDays = new ArrayList<>();
         int validDay;
 
-        if (nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.RT_VIEW)) {
+        if (nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
         }
 
-        if (nombreRoles.contains((Constants.ROLE_VALIDADOR)) && vistaOrigen.equals(Constants.VALIDADOR_VIEW)) {
+        if (nombreRoles.contains((IasConstants.ROLE_VALIDADOR)) && vistaOrigen.equals(IasConstants.VALIDADOR_VIEW)) {
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
         }
 
-        if ((nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.RT_VIEW)) ||
-                (nombreRoles.contains((Constants.ROLE_VALIDADOR)) && vistaOrigen.equals(Constants.VALIDADOR_VIEW))) {
+        if ((nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) ||
+                (nombreRoles.contains((IasConstants.ROLE_VALIDADOR)) && vistaOrigen.equals(IasConstants.VALIDADOR_VIEW))) {
             //      Definir constantes para los estados de las imputaciones
             List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
             List<Integer> idImputacionesProyectosPLValidador = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
@@ -382,7 +383,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.MANAGER_VIEW))) {
+        if (nombreRoles.contains(IasConstants.ROLE_MANAGER) && (vistaOrigen.equals(IasConstants.MANAGER_VIEW))) {
 
             Date nowDate = new Date(System.currentTimeMillis());
 
@@ -542,7 +543,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         //Consulta a los periodos de vacaciones del último mes
         List<VcPeriodosVacaciones> periodosVacaciones =
-                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, Constants.SOLICITUD_VACACIONES_VALIDADA);
+                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, IasConstants.SOLICITUD_VACACIONES_VALIDADA);
 
         if (!periodosVacaciones.isEmpty()) {
             validateFechaInicioByLastHolidaysOrFreeDays(periodosVacaciones, fechaInicio, fechaFin, contadorDias);
@@ -620,7 +621,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_MANAGER) && vistaOrigen.equals(Constants.MANAGER_VIEW)) {
+        if (nombreRoles.contains(IasConstants.ROLE_MANAGER) && vistaOrigen.equals(IasConstants.MANAGER_VIEW)) {
 
             //Obtengo los empleados de los que se es Manager
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
@@ -717,9 +718,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
                 } else {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
-                    iaPeriodoImputacionesRepository.actualizarEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
+                    iaPeriodoImputacionesRepository.actualizarEstadoImputacion(IasConstants.RECHAZADA, idPeriodoImputacion);
                   // Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                    // log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
                 }

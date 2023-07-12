@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -58,7 +59,7 @@ public class IasCron {
 
         managers.forEach(item -> {
             try {
-                emailService.emailInicioPeriodoValidacionManager(Constants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailInicioPeriodoValidacionManager(IasConstants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
@@ -91,7 +92,7 @@ public class IasCron {
 
         managers.forEach(item -> {
             try {
-                emailService.emailFinalPeriodoValidacionManager(Constants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailFinalPeriodoValidacionManager(IasConstants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
@@ -125,7 +126,7 @@ public class IasCron {
 
         responsablesTecnicos.forEach(item -> {
             try {
-                emailService.emailInicioPeriodoValidacionRT(Constants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailInicioPeriodoValidacionRT(IasConstants.CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
@@ -157,7 +158,7 @@ public class IasCron {
 
         managers.forEach(item -> {
             try {
-                emailService.emailFinalPeriodoValidacionRT(Constants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
+                emailService.emailFinalPeriodoValidacionRT(IasConstants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
@@ -174,7 +175,7 @@ public class IasCron {
         List<EmEmpleados> empleados = empleadosRepository.findAll();
         empleados.forEach(item -> {
             try {
-                emailService.cronRecordatorioRellenarIA(Constants.CRON_AVISO_IMPUTACION, item);
+                emailService.cronRecordatorioRellenarIA(IasConstants.CRON_AVISO_IMPUTACION, item);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
