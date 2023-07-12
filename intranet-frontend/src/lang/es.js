@@ -114,7 +114,7 @@ const messages = {
     lActivateItem: '¿Desea activar de nuevo este elemento?',
     lActivatingItem: 'Activando registro..',
     
-    loyeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
+    lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
