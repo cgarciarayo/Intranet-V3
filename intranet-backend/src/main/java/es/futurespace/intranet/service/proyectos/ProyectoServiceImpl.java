@@ -746,16 +746,26 @@ public class ProyectoServiceImpl implements ProyectoService {
         PrProyectos proyectoAux;
 
         if (idProyecto == null) {
-            // Check project not exist already
+            if (nombre == null) {
+                log.error(LogConstants.LOG_NOMBRE_NULL,
+                        SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+                throw new IntranetException(NAME_NULL);
+            } else {
+
+                // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
                     log.error(LogConstants.LOG_NOMBRE_PROYECTO,
                             SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
-
+            }
         }
-
+        if (proyectosDTO.getProyecto().getIdCliente() == null) {
+            log.error(LogConstants.LOG_IDCLIENTE_NULL,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(CLIENT_NULL);
+        }
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
             log.error(LogConstants.LOG_FATHER_PROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
@@ -780,6 +790,37 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(INVALID_END_DATE);
             }
         }
+        if (proyectosDTO.getProyecto().getIdEstadoProyecto() == null) {
+            log.error(LogConstants.LOG_STATEPROYECTO_NULL,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ESTADOS_PROYECTO_NOT_FOUND);
+        }
+        if (proyectosDTO.getProyecto().getLugar() == null) {
+            log.error(LogConstants.LOG_PLACE_NULL,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(PLACE_NULL);
+        }
+        if (proyectosDTO.getProyecto().getIdTipoProyecto() == null) {
+            log.error(LogConstants.LOG_VALID_IDPROJECT,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(INVALID_ID_PROJECT_TYPE);
+        }
+        if (proyectosDTO.getProyecto().getIdTipoDesarrollo() == null) {
+            log.error(LogConstants.LOG_IDDEVELOP,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ID_TIPO_DESARROLLO_NULL);
+        }
+        if (proyectosDTO.getProyecto().getIdUnidadEjecucion() == null) {
+            log.error(LogConstants.LOG_VALID_EJECUTION,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(INVALID_EXECUTION_UNIT);
+        }
+        if (proyectosDTO.getProyecto().getIdTipoGestorDocumental() == null) {
+            log.error(LogConstants.LOG_VALID_DOCUMENTATION,
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(DOCUMENTAL_GESTOR_TYPE_NULL);
+        }
+
         if ((fechaInicio != null && idProyecto == null && fechaFin != null) && fechaInicio.after(fechaFin)) {
             log.error(LogConstants.LOG_VALID_FECHAINICIO,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
