@@ -469,7 +469,6 @@ function validateIA(ia, estado, comentario) {
 }
 
 function validateAllIAs(imputaciones) {
-  console.log(imputaciones)
   return AXIOS({
     method: 'post',
     url: '/api/ia/validarTodasLasImputaciones',
