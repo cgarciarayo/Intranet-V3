@@ -424,7 +424,7 @@ public class LogConstants {
     public static final String LOG_PARENTPROJECTALLUSER = "[{}] - Getting parent projects from all projects for this user";
     public static final String LOG_EXPORTPROJECTEXCEL = "[{}] - Export project excel";
     public static final String LOG_CONEXION = "[{}] - conexion";
-    public static final String LOG_ERRORUSU = "Error al obtener el usuario logado: \t{}";
+    public static final String LOG_ERRORUSU = "Error al obtener el usuario loggeado: \t{}";
     public static final String LOG_GUARDARFICHERO = "[{}] Tratamos de guardar el fichero";
     public static final String LOG_INTENTARGUARDAR = "[{}] Intentando guardar el fichero:\t{}";
     public static final String LOG_FICHEROCORRECTO = "[{}] Fichero creado correctamente";
