@@ -7,6 +7,8 @@ import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
 
@@ -19,18 +21,19 @@ import java.util.List;
 @NoArgsConstructor
 public class SolicitudesVacacionesDTO {
 
+    @NotNull
     private Integer idSolicitudVacaciones;
-
+    @NotNull
     private Integer idEstadoVacaciones;
 
     private CtEstadosVacaciones estadoVacaciones;
-
+    @NotNull
     private Integer idCiaEmpleado;
 
     private EmpleadosDTO empleado;
     private List<String> rtsPorValidar;
     private String rtRechazar;
-
+    @NotBlank
     private String descripcion;
 
     private Integer diasPasadoConsumidos;

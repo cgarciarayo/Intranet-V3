@@ -3,30 +3,32 @@ package es.futurespace.intranet.dto.solicitudes;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.sql.Date;
 
 @Data
 @NoArgsConstructor
 public class DomicilioDTO {
 
+    @NotNull
     private Integer idDomicilio;
-
+    @NotNull
     private Integer idCiaEmpleado;
-
+    @NotBlank
     private String direccion;
-
+    @NotBlank
     private String codigoPostal;
 
     private Date fechaInicio;
 
     private Date fechaFin;
-
+    @NotNull
     private Integer idPais;
-
     private Integer idProvincia;
-
+    @NotNull
     private Integer idTipoDomicilio;
-
+    @NotBlank
     private String localidad;
 
     public DomicilioDTO(Integer idDomicilio, Integer idCiaEmpleado, String direccion, String codigoPostal,

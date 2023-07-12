@@ -98,7 +98,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
         List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers);
-        DistribucionRentabilidadDTO project = null;
+        DistribucionRentabilidadDTO project;
         for (RtEjecuciones element : projects) {
             project = new DistribucionRentabilidadDTO();
 
