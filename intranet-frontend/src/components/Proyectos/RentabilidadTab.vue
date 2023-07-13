@@ -144,7 +144,7 @@
               left
               class="mr-3"
               color="primary"
-              @click="saveMoreBudget()"
+              @click="checkBudget()"
           >
             {{ $t('bAccept') }}
           </v-btn>
@@ -637,33 +637,49 @@ export default {
       }
     },
     saveMoreBudget(){
+      //Se guarda el presupuesto
+      this.estadoRentabilidad.valorOferta = parseInt(this.estadoRentabilidad.valorOferta) + parseInt(this.moreBudget.presupuesto)
+      this.estadoRentabilidad.valorOferta = this.estadoRentabilidad.valorOferta.toString()
+      this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
+      this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
+
+      //Se guarda la fecha inicio y la fecha de garantía
+      if(this.moreBudget.fechaFin !=null){
+
+        const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+        const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
+
+        const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
+
+        this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
+
+        const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
+        const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
+
+        this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
+        }
+
+
+      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
+    },
+    checkBudget(){
 
       if(typeof this.estadoRentabilidad.valorOferta != 'undefined'){
         
         if(this.moreBudget.presupuesto != null){
-          //Se guarda el presupuesto
-          this.estadoRentabilidad.valorOferta = parseInt(this.estadoRentabilidad.valorOferta) + parseInt(this.moreBudget.presupuesto)
-          this.estadoRentabilidad.valorOferta = this.estadoRentabilidad.valorOferta.toString()
-          this.estadosRentabilidadInit.valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta) + parseInt(this.moreBudget.presupuesto)
-          this.estadosRentabilidadInit.valorOferta = this.numberToString(this.estadosRentabilidadInit.valorOferta)
-
-          //Se guarda la fecha inicio y la fecha de garantía
-          if(this.moreBudget.fechaFin !=null){
-            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
-            const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
-
-            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
-
-            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
-
-            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
-            const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
-
-            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
+          // Si la nueva fecha fin es anterior a la fecha fin anterior, se lanza un warning
+          if(this.moreBudget.fechaFin != null && new Date(this.moreBudget.fechaFin) < new Date(this.proyecto.proyecto.fechaFin)){
+            this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningWarrantyDate") + this.moreBudget.fechaFin + this.$t("tWarningWarrantyDate2"), false, true)
+            this.$refs.modalDialog.popUpPromise().then((result) => {
+              if(result.isConfirmed){
+                this.saveMoreBudget()
+              }
+            })
+          }
+          else{
+            this.saveMoreBudget()
           }
 
-
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
         }
         else{
           this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoMoreOffer"), false, false)
