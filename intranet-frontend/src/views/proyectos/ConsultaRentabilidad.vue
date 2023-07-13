@@ -208,6 +208,15 @@ export default {
           width: '7%',
           class: "headerTableColor"
         },
+        {
+          text: this.$t('lCostEffectivenessDateEnd'),
+          value: 'rentabilidadFechaFin',
+          align: 'left',
+          sortable: false,
+          filterable: true,
+          width: '7%',
+          class: "headerTableColor"
+        },
         //{ text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
@@ -314,7 +323,7 @@ export default {
       this.getDatosFromCabecera()
       consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
-       
+       console.log(response)
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
             this.itemsProyectoSinRentabilidad = response.data.second
