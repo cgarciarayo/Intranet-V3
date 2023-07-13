@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
@@ -56,11 +57,16 @@ public class DomiciliosEmpleadoController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
 
-        log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            return new ResponseEntity<>(domicilio, HttpStatus.OK);
+        }catch (Exception e){
+            log.error(e.getMessage());
+            throw e;
+        }
 
-        DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
-        return new ResponseEntity<>(domicilio, HttpStatus.OK);
     }
 
     /**
@@ -71,10 +77,15 @@ public class DomiciliosEmpleadoController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
+            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            return new ResponseEntity<>(domicilio, HttpStatus.OK);
+        }catch (Exception e){
+            log.error(e.getMessage());
+            throw e;
+        }
 
-        DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-        log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
-        return new ResponseEntity<>(domicilio, HttpStatus.OK);
     }
 
     /**
@@ -90,10 +101,11 @@ public class DomiciliosEmpleadoController {
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+            log.info(LogConstants.LOG_CREATE_DOMICILIO,userLogin,RequestMethod.POST);
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -110,13 +122,12 @@ public class DomiciliosEmpleadoController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_DOMICILIO, DomiciliosEmpleadoController.class.getSimpleName());
-
+            log.info(LogConstants.LOG_UPDATE_DOMICILIO,userLogin,RequestMethod.PUT, DomiciliosEmpleadoController.class.getSimpleName());
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }

@@ -12,6 +12,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -66,7 +67,7 @@ public class CalendarioController {
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -96,7 +97,7 @@ public class CalendarioController {
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -125,7 +126,7 @@ public class CalendarioController {
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -152,7 +153,7 @@ public class CalendarioController {
             List<CaTiposJornadas> resultList = calendarioService.saveOrUpdateWorkdayTypes(tiposJornadasList);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -180,7 +181,7 @@ public class CalendarioController {
             CaCalendariosVacaciones result = calendarioService.saveOrUpdateVacationData(datosVacaciones);
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -207,7 +208,7 @@ public class CalendarioController {
             result.setDatosVacaciones(datosVacacionesActualizados);
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -224,8 +225,18 @@ public class CalendarioController {
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            log.info(LogConstants.LOG_UPDATE_CALENDARDAYS,userLogin,RequestMethod.PUT);
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
+        }catch (IntranetException e){
+            log.error(e.getMessage());
+            throw e;
+        }
+
     }
 
     /**
@@ -250,7 +261,7 @@ public class CalendarioController {
             List<CaCalendarios> resultList = calendarioService.deleteCalendar(calendariosList);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -279,7 +290,7 @@ public class CalendarioController {
             List<CaCalendarios> result = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e){
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -307,7 +318,7 @@ public class CalendarioController {
             Integer result = calendarioService.findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina);
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }

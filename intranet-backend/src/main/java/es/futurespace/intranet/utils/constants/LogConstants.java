@@ -627,13 +627,14 @@ public class LogConstants {
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
 
-    public static final String LOG_ACFICHAJES_TYPE = "[{}] - new AcFichajes register of type: {}";
-    public static final String LOG_QUERY_LAST_CHECK = "[{}] - query last check out";
-    public static final String LOG_CHECK_DATABASE_TS = "[{}] - check database current timestamp";
-    public static final String LOG_CHECK_LAST_PAUSE = "[{}] -  Check last pause";
-    public static final String LOG_CHECK_PAUSA_EMPLEADOS_JORNADA = "[{}] -  Consulta los tiempos de pausa del empleado en la jornada";
-    public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS = "[{}] {} Consulta de los fichajes de empleado {}";
-    public static final String LOG_CONSULTA_FICHAJE_ERRONEO = "[{}] {} Consulta de los fichajes erroneos";
+    public static final String LOG_ACFICHAJES_TYPE = "[{}] {} - new AcFichajes register of type: {}";
+    public static final String LOG_QUERY_LAST_CHECK = "[{}] {} - query last check out";
+    public static final String LOG_CHECK_DATABASE_TS = "[{}] {} - check database current timestamp";
+    public static final String LOG_CHECK_CONNECTION_TS = "[{}] {} - check connection current timestamp";
+    public static final String LOG_CHECK_LAST_PAUSE = "[{}] {} -  Check last pause";
+    public static final String LOG_CHECK_PAUSA_EMPLEADOS_JORNADA = "[{}] {} -  Consulta los tiempos de pausa del empleado en la jornada";
+    public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS = "[{}] {} Consulta de los fichajes de los empleados {}";
+    public static final String LOG_CONSULTA_FICHAJE_ERRONEO = "[{}] {} Consulta de los fichajes erróneos";
     public static final String LOG_EXCEL_FICHAJE_EMPLEADOS = "[{}] {} Excel con los fichajes de los empleados {}";
 
 
@@ -646,8 +647,9 @@ public class LogConstants {
     public static final String LOG_GET_ALLACTIVEEXTERNALUSERSCARDS = "[{}] {} - get all active external users cards.";
     public static final String LOG_CREATE_TEMPORARYEMPLOYEECARD = "[{}] {} - create TemporaryEmployeeCard ";
 
-    public static final String LOG_DELETE_TARJETAID = "[{}] {} - baja tarjeta id[{}]";
-
+    public static final String LOG_DELETE_TARJETAID = "[{}] {} - baja tarjeta de usuario con id:{}";
+    //////////////////////IaImputacionesHoras controller//////////////////////////
+    public static final String LOG_GET_MWIA="[{}] {} - get modelview on date range: {}/{}. For Employee with id:{}";
     //////////////////////IaImputacionesActividad controller//////////////////////
 
     public static final String LOG_GET_WEEKLYIAONRANGE = "[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ";
@@ -672,6 +674,8 @@ public class LogConstants {
 
     public static final String LOG_DELETE_DOCUMENT_ID = "[{}] {} : {} - delete document id:{}";
     public static final String LOG_NEW_VIDEO = "[{}] {} : {}  - new video: {}";
+
+    public static final String LOG_GET_VIDEOS="[{}] {} : {} - getting videos";
     public static final String LOG_UPDATE_VIDEO_ID = "[{}] {} : {}  - update video with id:{}";
     public static final String LOG_DELETE_VIDEO_ID = "[{}] {} : {}  - delete video id:{}";
 
@@ -687,55 +691,71 @@ public class LogConstants {
     public static final String LOG_GET_CALENDARBYEMPLOYEEANDDATE = "[{}] {} - Get calendars by employee and dates";
     public static final String LOG_GET_FESTIVESBYEMPLOYEEANDDATE = "[{}] {} - Get festive days between dates by employee and dates";
     //////////////////////Clientes controller//////////////////////
-    public static final String LOG_GET_ALLCLIENTS = "[{}] - Getting all clients list";
+    public static final String LOG_GET_ALLCLIENTS = "[{}] {} - Getting all clients list";
     public static final String LOG_CREATE_CLIENT = "[{}] {} - create Cliente";
     public static final String LOG_UPDATE_CLIENT = "[{}] {} - update Cliente";
 
     //////////////////////Compania controller//////////////////////
+    public static final String LOG_GET_COMPANIA="[{}] {} - get Companias";
     public static final String LOG_UPDATE_COMPANIA = "[{}] {} - update Compania";
-    public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania";
-    public static final String LOG_DELETE_COMPANIAID = "[{}] {} - baja compania id[{}]";
+    public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania con id:{}";
+    public static final String LOG_DELETE_COMPANIAID = "[{}] {} - baja Compania con id:{}";
+    public static final String LOG_ACTIVAR_COMPANIA = "[{}] {} - activar Compania con id:{}";
 
     //////////////////////Compromisos controller//////////////////////
     public static final String LOG_CREATE_COMPROMISO = "[{}] {} - create compromiso";
     public static final String LOG_GET_CTCOMPROMISOS = "[{}] {} - GET CtCompromisos";
     public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
-    public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
-    public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
-    public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso id[{}]";
+    public static final String LOG_GET_COMPROMISOS = "[{}] {} - get compromiso con id:{}";
+    public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso con id:{}";
+    public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso con id:{}";
 
-    public static final String LOG_ACTIVAR_COMPANIA = "[{}] {} - activar compania id[{}]";
+
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
-    public static final String LOG_UPDATE_CTCONTACTO = "[{}] {} - update ctContactos";
-    public static final String LOG_GET_CTCONTACTOS = "[{}] {} - get CtContactos [{}]";
-    public static final String LOG_DELETE_CONTACTOSID = "[{}] {} - baja Contactos id[{}]";
+    public static final String LOG_UPDATE_CTCONTACTO = "[{}] {} - update ctContactos con id:{}";
+    public static final String LOG_GET_CTCONTACTOS = "[{}] {} - get CtContactos con id:{}";
+    public static final String LOG_GET_CTCONTACTOS_TEXTFILTER="[{}] {} - get CtContacto con textfiler:{}";
+    public static final String LOG_DELETE_CONTACTOSID = "[{}] {} - baja CtContactos con id:{}";
 
     //////////////////////DomiciliosEmpleado controller//////////////////////
-    public static final String LOG_GET_DOMICILIOHABITUAL = "[{}] GET - domicilio habitual de empleado con id=[{}]. Lanzando {}";
-    public static final String LOG_GET_DOMICILIOPROVISIONAL = "[{}] GET - domicilio provisional de empleado con id=[{}]. Lanzando {}";
-    public static final String LOG_UPDATE_DOMICILIO = "UPDATE - domicilio. Lanzando {}";
+    public static final String LOG_GET_DOMICILIOHABITUAL = "[{}] {} - domicilio habitual de empleado con id:{}. Lanzando:{}";
+    public static final String LOG_GET_DOMICILIOPROVISIONAL = "[{}] {} - domicilio provisional de empleado con id:{}. Lanzando:{}";
+    public static final String LOG_UPDATE_DOMICILIO = "[{}] {} - domicilio. Lanzando {}";
+
+    public static final String LOG_CREATE_DOMICILIO = "[{}] {} - domicilio nuevo";
 
     //////////////////////Empleados controller//////////////////////
+
+    //Login//
+    public static final String LOG_EMPLEADOCONECTADO = "[{}] {} - get employee conected";
     public static final String LOG_ERROR_ACCESOSINPRIVILEGIO = "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
     public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
-
+    public static final String LOG_GET_ALLEMPLOYEESELECTOR = "[{}] {} - Getting all employees to set information into employee selector";
     public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
+
+    public static final String LOG_UNSUBSCRIBE_EMPLOYEE="[{}] {} - delete/unsubscribe employee with id:{}";
     public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID = "[{}] {} - get all employees with position id:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHROLID = "[{}] {} - get all employees with rol id:{}";
     public static final String LOG_GET_ALLMANAGERS = "[{}] {} - get all managers";
     public static final String LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER = "[{}] {} - get count empleados assigned to managers with idCia={}";
-    public static final String LOG_GET_EMPLOYEESBYRT = "[{}] {} -  get employees that manager with idCia's={}";
-    public static final String LOG_EXPORT_EMPLOYEESTOEXCEL = "[{}] {} -  export employees to excel. Managers list: {}";
 
+    public static final String LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR = "[{}] {} - get dias a pagar by empleado dado de baja con id:{}";
+    public static final String LOG_GET_EMPLOYEESBYRT = "[{}] {} -  get employees that RT with idCia's={}";
+    public static final String LOG_EXPORT_EMPLOYEESTOEXCEL = "[{}] {} -  export employees to excel. Managers list: {}";
+    public static final String LOG_GET_RTS_BYEMPLOYEE = "[{}] {} - get RTs from employee with id:{}";
+    public static final String LOG_GET_RCS_BYEMPLOYEE = "[{}] {} - get RCs from employee with id:{}";
+    public static final String LOG_GET_EMPLOYEESBYMANAGER="[{}] {} - get employees that Manager with idCia's={}";
+
+    //////////////////////EstadosOferta controller//////////////////////
+
+    public static final String LOG_CREATE_ESTADOOFERTA = "[{}] {} - create new CtEstadosOferta";
     public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  activar estadoOferta";
 
+    public static final String LOG_BAJA_ESTADOOFERTA = "[{}] {} - baja de CTEstadosOferta con id:{}";
     public static final String LOG_DEBUG_RESTREQUESTOFERTACONTROLLER = "[{}] {}  REST request to update ctEstadosOferta : {}";
-
-
-    //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
     public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar estadoProyecto";

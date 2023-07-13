@@ -48,11 +48,12 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_CREATE_ESTADOOFERTA,userLoggedIn,RequestMethod.POST);
             CtEstadosOferta retrievedES = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtEstadosOferta.class.getName(),
                     retrievedES.getIdEstadoOferta().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -93,7 +94,7 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT,estadoOferta.getIdEstadoOferta());
             CtEstadosOferta retrievedES = estadosOfertaService.updateEstadoOferta(estadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
                     estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
@@ -150,11 +151,12 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_BAJA_ESTADOOFERTA,userLoggedIn,RequestMethod.PUT,idEstadoOferta);
             CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtEstadosOferta.class.getName(),
                     ctEstadosOferta.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }

@@ -28,13 +28,16 @@ public class FeedReaderController {
     private static final String FEED_RSS_PUBLIC = "rss.public";
     private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 
-    @Inject
+
     private FeedReaderService feedReaderService;
 
-    @Inject
     private Environment env;
 
-
+    @Inject
+    public FeedReaderController(FeedReaderService feedReaderService,Environment env){
+        this.feedReaderService=feedReaderService;
+        this.env=env;
+    }
     @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable,

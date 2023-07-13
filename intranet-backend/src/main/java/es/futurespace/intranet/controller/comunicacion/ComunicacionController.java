@@ -35,10 +35,10 @@ public class ComunicacionController {
      * Método para obtener la lista de documentos según la vista desde la que se realiza la petición
      *
      * @param vistaOrigen vista desde la que se realiza la petición
-     * @return vista "home": devuelve todos los documentos comunes entre oficinas
-     * y los que son solo de la oficina del empleado logado.
-     * vista "cmDocumenos": devuelve todos los documentos subidos a Comunicación/Documentos
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @return Vista "home": devuelve todos los documentos comunes entre oficinas
+     * y los que son solo de la oficina del empleado loggeado.
+     * Vista "cmDocumentos": devuelve todos los documentos subidos a Comunicación/Documentos
+     * @throws IntranetException salta una excepción cuando el usuario no está loggeado
      *                           o su sesión ha caducado.
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
@@ -73,7 +73,7 @@ public class ComunicacionController {
                             result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -82,7 +82,7 @@ public class ComunicacionController {
      * Método para actualizar los datos de un documento
      *
      * @param documento objeto que contiene los datos para actualizar un documento
-     * @return devuelve el resultado de la opereación
+     * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
@@ -105,7 +105,7 @@ public class ComunicacionController {
                             result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -132,7 +132,7 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmDocumentos.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -153,8 +153,8 @@ public class ComunicacionController {
      * Método para obtener la lista de vídeos según la vista desde la petición
      *
      * @param vistaOrigen vista desde la que se hace la petición
-     * @return vista "home": devuelve una lista con los últimos 3 vídeos publicados.
-     * vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
+     * @return Vista "home": devuelve una lista con los últimos 3 vídeos publicados.
+     * Vista "cmVideos": devuelve una lista con todos los vídeos subidos a Comunicación/Vídeos
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
@@ -173,7 +173,7 @@ public class ComunicacionController {
      * Método para dar de alta un video en Comunicación/Vídeos
      *
      * @param video objeto con los datos para dar de alta un video
-     * @return devuelve el resultado de la operqación
+     * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
@@ -194,18 +194,18 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CmVideos.class.getName(),
                             result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * Metodo para actualizar los datos de un vídeo
+     * Método para actualizar los datos de un vídeo
      *
      * @param video id del vídeo que se va actualizar
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                           o su sesión a caducado
+     *                           o su sesión ha caducado
      */
     @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARVIDEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -224,13 +224,13 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CmVideos.class.getName(),
                             result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * Metódo para borrar un vídeo
+     * Método para borrar un vídeo
      *
      * @param idVideo id del vídeo que se va a borrar
      * @return devuelve el resultado de la operación
@@ -245,27 +245,32 @@ public class ComunicacionController {
 
         try {
             log.info(LOG_DELETE_VIDEO_ID, userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
-
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmVideos.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
+    /**
+     * Método para obtener los tipos de videos
+     * @return Devuelve una lista de todos los tipos de permisos
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                            o su sesión ha caducado.
+     */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH)
     public ResponseEntity<List<CtTiposVideo>> getTiposVideo() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         try {
+            log.info(LOG_GET_VIDEOS,userLoggedIn,getClass().getSimpleName(),RequestMethod.GET);
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
             return new ResponseEntity<>(tiposVideo, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }

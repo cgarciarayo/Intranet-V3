@@ -42,7 +42,7 @@ public class FichajesController {
      * PUT  /fichajeOnline/fichaje{tipoFichaje} crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
      * se obtiene con el SecurityUtils.getCurrentUserLogin() de Java, no hace falta obtener el usuario por parámetro.
      *
-     * @param tipoFichaje indica si el fichaje es de conexión, pausa o desconexión. En Constants.java estan definidos
+     * @param tipoFichaje Indica si el fichaje es de conexión, pausa o desconexión. En Constants.java están definidos
      *                    los 3 valores posibles (son strings): CONNECT_CHECK_OUT, PAUSE_CHECK_OUT y
      *                    DISCONNECT_CHECK_OUT.
      * @return ResponseEntity with status 200 (Ok) si el proceso se completa correctamente,
@@ -60,16 +60,16 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
+            log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn,RequestMethod.PUT, tipoFichaje);
             return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(SecurityUtils.getCurrentUser().getUid(), tipoFichaje), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * GET  /fichajesOnline/estadoConexion: Comprueba la conexion actual del empleado
+     * GET  /fichajesOnline/estadoConexion: Comprueba la conexión actual del empleado
      *
      * @return ResponseEntity with status 200 (OK)
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
@@ -81,7 +81,7 @@ public class FichajesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
+        log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn,RequestMethod.GET);
         AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), 0);
         return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
     }
@@ -100,7 +100,7 @@ public class FichajesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
+        log.info(LogConstants.LOG_CHECK_DATABASE_TS,userLoggedIn,RequestMethod.GET);
         Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
         return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
     }
@@ -112,12 +112,13 @@ public class FichajesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
+        log.info(LogConstants.LOG_CHECK_CONNECTION_TS,userLoggedIn,RequestMethod.GET);
         Long tiempoConexion = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
         return new ResponseEntity<>(tiempoConexion, HttpStatus.OK);
     }
 
     /**
-     * GET  /fichajesOnline/ultimoFichajePorTipo : obtiene la fecha y hora del último registro de fichaje del empleado
+     * GET  /fichajesOnline/ultimoFichajePorTipo: obtiene la fecha y hora del último registro de fichaje del empleado
      * de un determinado tipo
      *
      * @param connectionType id del tipo de fichaje
@@ -135,11 +136,11 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
+            log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn,RequestMethod.GET);
             Date lastFichaje = fichajeOnlineService.getLastConnectionDateByType(SecurityUtils.getCurrentUser().getUid(), 0, connectionType);
             return new ResponseEntity<>(lastFichaje, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -160,16 +161,16 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, RequestMethod.GET);
+            log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA,userLoggedIn,RequestMethod.GET);
             List<Date> tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
             return new ResponseEntity<>(tiemposPausa, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
-    /***** FUNCIONES CONSULTA DE FICHAJES *****/
+    /* FUNCIONES CONSULTA DE FICHAJES */
 
     /**
      * GET /fichajes/ids/
@@ -177,8 +178,8 @@ public class FichajesController {
      * RETURNS: Método que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
      *
      * @param listaIds    String con los ids de empleados de los que queremos saber el fichaje, separados por comas.
-     * @param fechaInicio Fecha de inicio para la busqueda
-     * @param fechaFin    Fecha de fin para la busqueda
+     * @param fechaInicio Fecha de inicio para la búsqueda
+     * @param fechaFin    Fecha de fin para la búsqueda
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH,
@@ -195,7 +196,7 @@ public class FichajesController {
                     listaIds, userLogged), HttpStatus.OK);
 
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -205,8 +206,8 @@ public class FichajesController {
      * PARAMS:fechas de inicio y fin de los fichajes
      * RETURNS: Método que devuelve una lista cuyo valor es la lista de fichajes
      *
-     * @param fechaInicio Fecha de inicio para la busqueda
-     * @param fechaFin    Fecha de fin para la busqueda
+     * @param fechaInicio Fecha de inicio para la búsqueda
+     * @param fechaFin    Fecha de fin para la búsqueda
      * @return Response con un error o con la lista de los fichajes por usuario
      */
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERERRONEOS_PATH,
@@ -222,19 +223,19 @@ public class FichajesController {
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin,
                     userLogged), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
      * POST /fichajes/exportarInforme/
-     * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
+     * Método que devuelve el ModelAndView del Excel de los fichajes por empleados
      *
      * @param listaIds    lista con los ids de los empleados que se desean exportar, estará vacía si se desean exportar todos los empleados
-     * @param fechaInicio Fecha de inicio para la busqueda
-     * @param fechaFin    Fecha de fin para la busqueda
-     * @param response    El response entity
+     * @param fechaInicio Fecha de inicio para la búsqueda
+     * @param fechaFin    Fecha de fin para la búsqueda
+     * @param response    Él response entity
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
@@ -248,12 +249,12 @@ public class FichajesController {
 
         try {
             List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
-            log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, SecurityUtils.getCurrentUserLogin(),
+            log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, userLogged,
                     fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -277,22 +278,22 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
-            log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET);
+            log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET,listaIds);
             return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin,
                     listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
+     * Método que devuelve el ModelAndView del Excel de los fichajes por empleados
      *
      * @param listaIds    listado de ids Empleado de los que se quiere hacer la consulta
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin    fecha de fin de la consulta
-     * @param response    El response entity
+     * @param response    Él response entity
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")

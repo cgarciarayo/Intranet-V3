@@ -7,6 +7,7 @@ import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,7 @@ public class IaImputacionesHorasController {
     }
 
     /**
-     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un empleado
+     * Método que devuelve el ModelAndView del Excel de las consultas de imputaciones por un empleado
      *
      * @param idCiaEmpleado     id del empleado logueado que quiere hacer la consulta
      * @param fechaInicio       fecha de inicio de la consulta
@@ -69,9 +70,11 @@ public class IaImputacionesHorasController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
+            log.info(LogConstants.LOG_GET_MWIA,userLogged,RequestMethod.POST,fechaInicio.toLocalDate(),fechaFin.toLocalDate()
+                    ,idCiaEmpleado);
             return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }

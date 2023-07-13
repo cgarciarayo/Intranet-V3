@@ -57,16 +57,17 @@ public class ClientesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
+            log.info(LogConstants.LOG_GET_ALLCLIENTS,userLogin,RequestMethod.GET);
             Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
             return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * GET : obtiene una lista con todos los clientes
+     * GET: obtiene una lista con todos los clientes
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
@@ -76,9 +77,14 @@ public class ClientesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
+            return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
+        }catch (IntranetException e){
+            log.error(e.getMessage());
+            throw e;
+        }
 
-        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
-        return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
     }
 
     /**
@@ -94,17 +100,17 @@ public class ClientesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
+            log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
 
     /**
-     * GET : obtiene una lista con todos los clientes
+     * GET: obtiene una lista con todos los clientes
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
@@ -135,11 +141,10 @@ public class ClientesController {
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
             cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
             ClClientes clienteCreated = clientesService.createCliente(cliente);
             return new ResponseEntity<>(clienteCreated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
@@ -168,7 +173,7 @@ public class ClientesController {
             ClClientes clienteUpdated = clientesService.updateCliente(cliente);
             return new ResponseEntity<>(clienteUpdated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(e.getMessage());
             throw e;
         }
     }
