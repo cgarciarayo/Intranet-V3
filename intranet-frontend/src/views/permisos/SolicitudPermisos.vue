@@ -54,25 +54,27 @@
               <h2>{{ this.newRequest.nombre }}</h2>
             </div>
           </v-row>
-
-          <!--Descripción del permiso-->
+            <v-divider></v-divider>
+          
           <v-row class="mt-5 mb-5 ml-0">
+            <!--Descripción del permiso-->
             <v-col cols="12" sm="6">
               <div>
                 <strong>{{ this.$t("lDescription") }}: </strong>
                 {{ this.newRequest.descripcion }}
               </div>
             </v-col>
-          </v-row>
-          <!--Número de días del permiso-->
-          <v-row class="mt-5 mb-5 ml-0" v-if="!this.newRequest.casoPorHoras">
-            <v-col cols="12" sm="2">
+               <!--Número de días del permiso-->  
+             <v-col v-if="!this.newRequest.casoPorHoras" cols="12" sm="6">
+              <v-row>
+                <v-col cols="12" sm="3">
               <div>
                 <strong>{{ this.$t("lDaysNumber") }} : </strong
                 >{{ this.newRequest.dias }}
-              </div>
-            </v-col>
-            <v-col cols="12" sm="4">
+              </div>  
+                </v-col>       
+                <v-col  cols="12" sm="9">
+              <div>
               <v-checkbox
                 class="my-0"
                 v-model="byHours"
@@ -80,8 +82,13 @@
                 :label="$t('lHoursNeed')"
                 @change="setByHours"
               ></v-checkbox>
+              </div>
+                </v-col>
+              </v-row>
             </v-col>
+
           </v-row>
+          
           <!--Condición especial del permiso-->
           <v-row
             v-if="this.newRequest.condicionEspecial"
@@ -94,19 +101,15 @@
                 {{ this.newRequest.descCondicionEspecial }}
               </div>
             </v-col>
-          </v-row>
-          <v-row
-            v-if="this.newRequest.condicionEspecial"
-            class="mt-5 mb-5 ml-0"
-          >
             <!--Número de días extra-->
-            <v-col cols="12" sm="6">
+            <v-col v-if="this.newRequest.condicionEspecial" cols="12" sm="6">
               <div>
                 <strong>{{ this.$t("lDaysExtra") }} :</strong>
                 {{ this.newRequest.diasExtra }}
               </div>
             </v-col>
           </v-row>
+          
           <v-row
             v-if="this.newRequest.casoPorHoras || byHours"
             class="mt-5 mb-5 ml-0"

@@ -130,7 +130,7 @@
                 this.$t("lRowsPerPage")
               }}</v-subheader>
               <v-select
-                v-model="pageOptions.itemsPerPage"
+                v-model="pageOptions1.itemsPerPage"
                 :items="itemsPerPageList"
                 class="px-3 mx-3 mt-2 py-0 "
                 style="max-width: 90px"
@@ -145,14 +145,15 @@
           </v-row>
 
           <v-data-table
+          :search="searchRequest"
             :items="requestRRHH"
             :headers="headers"
-            :disable-sort="false"
-            :options.sync="pageOptions"
-            :items-per-page="pageOptions.itemsPerPage"
-            @page-count="pageOptions.pageCount = $event"
-            :page.sync="pageOptions.page"
-            :search="searchRequest"
+            :disable-sort="true"
+            :header-props="{ sortIcon: null }"
+            :options.sync="pageOptions1"
+            :items-per-page="pageOptions1.itemsPerPage"
+            @page-count="pageOptions1.pageCount = $event"
+            :page.sync="pageOptions1.page"
             class="elevation-0 table mt-3 mb-3"
             hide-default-footer
             fixed-header
@@ -245,15 +246,16 @@
               </div>
             </template>
           </v-data-table>
-          <v-col cols="auto" class="custom-pagination">
+          
+        </v-card>
+        <v-col cols="auto" class="custom-pagination">
             <v-pagination
-              v-model="pageOptions.page"
-              :length="pageOptions.pageCount"
+              v-model="pageOptions1.page"
+              :length="pageOptions1.pageCount"
               :total-visible="5"
               class="mt-n2"
             ></v-pagination>
           </v-col>
-        </v-card>
       </v-tab-item>
       <v-tab-item class="mb-3">
         <v-card
@@ -268,7 +270,7 @@
                 this.$t("lRowsPerPage")
               }}</v-subheader>
               <v-select
-                v-model="pageOptions.itemsPerPage"
+                v-model="pageOptions2.itemsPerPage"
                 :items="itemsPerPageList"
                 class="px-3 mx-3 mt-2 py-0 "
                 style="max-width: 90px"
@@ -284,11 +286,12 @@
           <v-data-table
             :items="requestGeneral"
             :headers="headers"
-            @page-count="pageOptions.pageCount = $event"
-            :options.sync="pageOptions"
+            @page-count="pageOptions2.pageCount = $event"
+            :options.sync="pageOptions2"
             :header-props="{ sortIcon: null }"
-            :items-per-page="pageOptions.itemsPerPage"
+            :items-per-page="pageOptions2.itemsPerPage"
             fixed-header
+            :disable-sort="true"
             :search="searchRequest"
             class="elevation-0 table mt-3 mb-3"
             hide-default-footer
@@ -403,8 +406,8 @@
         </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
-            v-model="pageOptions.page"
-            :length="pageOptions.pageCount"
+            v-model="pageOptions2.page"
+            :length="pageOptions2.pageCount"
             :total-visible="5"
             class="mt-n2"
           ></v-pagination>
@@ -423,7 +426,7 @@
                 this.$t("lRowsPerPage")
               }}</v-subheader>
               <v-select
-                v-model="pageOptions.itemsPerPage"
+                v-model="pageOptions3.itemsPerPage"
                 :items="itemsPerPageList"
                 class="px-3 mx-3 mt-2 py-0 "
                 style="max-width: 90px"
@@ -441,10 +444,10 @@
             :headers="headers"
             fixed-header
             :header-props="{ sortIcon: null }"
-            :items-per-page="pageOptions.itemsPerPage"
+            :items-per-page="pageOptions3.itemsPerPage"
             :disable-sort="true"
             :search="searchRequest"
-            :options.sync="pageOptions"
+            :options.sync="pageOptions3"
             class="elevation-0 table mt-3 mb-3"
             hide-default-footer
             :loading-text="$t('lLoading')"
@@ -556,8 +559,8 @@
         </v-card>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
-            v-model="pageOptions.page"
-            :length="pageOptions.pageCount"
+            v-model="pageOptions3.page"
+            :length="pageOptions3.pageCount"
             :total-visible="5"
             class="mt-n2"
           ></v-pagination>
@@ -577,7 +580,7 @@
                 this.$t("lRowsPerPage")
               }}</v-subheader>
               <v-select
-                v-model="pageOptions.itemsPerPage"
+                v-model="pageOptions4.itemsPerPage"
                 :items="itemsPerPageList"
                 class="px-3 mx-3 mt-2 py-0 "
                 style="max-width: 90px"
@@ -593,11 +596,11 @@
           <v-data-table
             :items="requestDisfrutadas"
             :headers="headersDisfrutada"
-            @page-count="pageOptions.pageCount = $event"
+            @page-count="pageOptions4.pageCount = $event"
             :disable-sort="true"
             fixed-header
             :search="searchRequest"
-            :options.sync="pageOptions"
+            :options.sync="pageOptions4"
             class="elevation-0 table mt-3 mb-3"
             hide-default-footer
             :loading-text="$t('lLoading')"
@@ -641,6 +644,25 @@
                 </template>
                 <span>{{ $t("bReject") }}</span>
               </v-tooltip>
+            </template>
+             <template #[`item.justificante`]="{ item }">
+         
+              <v-menu
+                offset-y
+                transition="slide-y-transition"
+              >
+                <template v-slot:activator="{ on }">
+                  <v-btn
+                    icon
+                    v-on="on" 
+                    @click="downloadJustificante(item.idSolicitudPermiso)"
+                  >
+                    <v-icon dense style="color: #026FC1">
+                      mdi-file-download
+                    </v-icon>
+                  </v-btn>
+                </template>
+              </v-menu>
             </template>
 
             <template v-slot:[`item.empleado`]="{ item }">
@@ -717,7 +739,25 @@ export default {
       tab: null,
       //Cabeceras Tabla
       itemsPerPageList: [5, 10, 15, 20],
-      pageOptions: {
+      pageOptions1: {
+        page: 1,
+        itemsPerPage: 5,
+        totalPages: 0,
+        pageCount: 0,
+      },
+      pageOptions2: {
+        page: 1,
+        itemsPerPage: 5,
+        totalPages: 0,
+        pageCount: 0,
+      },
+      pageOptions3: {
+        page: 1,
+        itemsPerPage: 5,
+        totalPages: 0,
+        pageCount: 0,
+      },
+      pageOptions4: {
         page: 1,
         itemsPerPage: 5,
         totalPages: 0,
@@ -761,35 +801,33 @@ export default {
           text: "ID Permiso",
           value: "idSolicitudPermiso",
           align: "left",
-          sortable: true,
+          filterable: false,
           class: "headerTableColor",
         },
         {
           text: this.$t("lCode"),
           value: "empleado.idCiaEmpleado",
           align: "left",
-          sortable: true,
           class: "headerTableColor",
+
         },
         {
           text: this.$t("lEmployee"),
           value: "empleado",
           align: "left",
           class: "headerTableColor",
-          filterable: false,
+
         },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
           filterable: false,
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
           filterable: false,
         },
         {
@@ -802,7 +840,6 @@ export default {
           text: this.$t("lState"),
           value: "estado.estado",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
           filterable: false,
         },
         {
@@ -819,43 +856,52 @@ export default {
           text: this.$t("lCode"),
           value: "empleado.idCiaEmpleado",
           align: "left",
-          sortable: true,
+          sortable: false,
           class: "headerTableColor",
         },
         {
           text: this.$t("lEmployee"),
           value: "empleado",
           align: "left",
-          sortable: true,
+          sortable: false,
           class: "headerTableColor",
-          filterable: false,
+
         },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
+          align: "left",
           filterable: false,
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
+          align: "left",
           filterable: false,
         },
         {
           text: this.$t("lState"),
           value: "estado.estado",
           class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
+          align: "left",
           filterable: false,
         },
         {
           text: this.$t("lNunPermissionPeriod"),
           value: "periodoPermiso",
           class: "headerTableColor",
+          align: "left",
           filterable: false,
+        },
+        {
+          text: this.$t("lProof"),
+          value: "justificante",
+           align: "center",
+          class: "headerTableColor",
+          filterable: false,
+        
         },
       ],
     };
@@ -999,11 +1045,11 @@ export default {
         .then((result) => {
           if (result.isConfirmed) {
             item.isValidada = false;
+            this.message = this.$t("lPerformingSearch");
+            this.activeSpinner();
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, result.value)
               .then(() => {
-                this.message = this.$t("lPerformingSearch");
-                this.activeSpinner();
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
@@ -1038,9 +1084,9 @@ export default {
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
-             this.message = this.$t("lPerformingSearch");
-              this.activeSpinner();
             item.isValidada = true;
+            this.message = this.$t("lPerformingSearch");
+              this.activeSpinner();
             permisosService
               .updateEstadoSolicitudValidacionRRHH(item, "")
               .then(() => {

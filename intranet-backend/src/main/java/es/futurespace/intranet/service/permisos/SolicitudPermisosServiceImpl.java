@@ -152,22 +152,22 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
         EmEmpleados to = null;
         if (empleadoSolicitante.isPresent()) {
-            to = empleadoSolicitante.get();
+            to = empleadoSolicitante.get().getManager();
         }
         EmEmpleados cc = null;
         if (empleadoSolicitante.isPresent()) {
-            cc = empleadoSolicitante.get().getManager();
+            cc = empleadoSolicitante.get();
         }
         String tipoPermiso = permiso.getNombre();
-        EmEmpleados empleado = to;
+        EmEmpleados empleado = cc;
         Calendar calendar=Calendar.getInstance();
         calendar.setTime(solicitud.getFechaInicio());
         String periodo;
         if(calendar.get(Calendar.HOUR) != 0){
 
-            periodo = "["+formateDateConHoras(solicitud.getFechaInicio()) + "  -  " + formateDateConHoras(solicitud.getFechaFin())+"]";
+            periodo = formateDateConHoras(solicitud.getFechaInicio()) + "  , " + formateDateConHoras(solicitud.getFechaFin());
         }else {
-            periodo = "["+formateDate(solicitud.getFechaInicio()) + "  -  " + formateDate(solicitud.getFechaFin())+"]";
+            periodo =formateDate(solicitud.getFechaInicio()) + "  ,  " + formateDate(solicitud.getFechaFin());
         }
 
         notificacionSolicitudPermisos(to, cc, empleado, periodo, tipoPermiso);
@@ -277,7 +277,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                     notificacionPls(to,cc,empleado,tipoPermiso,periodo);
                 }else {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,null);
-
+                    solicitudPermiso.setJustificante(null);
                     String estado=estadosRepository.findById(ESTADO_JUSTIFICANTE_PENDIENTE).get().getEstado();
                     //Mandar correo al empleado y cc al manager
                     EmEmpleados cc=solicitudPermiso.getEmpleado();
@@ -343,7 +343,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                 EmEmpleados cc = empleado;
                 EmEmpleados to=empleado.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-                String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
+                String periodo=formateDate(solicitudPermiso.getFechaInicio())+" , "+formateDate(solicitudPermiso.getFechaFin());
 
                 notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
             }
@@ -603,6 +603,8 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         try {
             String fechaInicio=formateDate(solicitud.getFechaInicio());
             String fechaFin=formateDate(solicitud.getFechaFin());
+           fechaFin=fechaFin.replace("/","-");
+            fechaInicio=fechaInicio.replace("/","-");
             String extension = multipartFile.getOriginalFilename().split("\\.")[1];
             String fileName = usuario+fechaInicio+"_"+fechaFin+"."+extension;
             File file=new File(directorio + BARRA + fileName);
@@ -627,8 +629,8 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
     @Override
     public Resource descargaJustificante(Integer idSolicitud, String userLoggedIn) throws IntranetException{
         PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-        if((solicitudPermiso.getJustificante() == null)){
-            throw new IntranetException(PERMISSION_NOT_FOUND);
+        if((solicitudPermiso.getJustificante() == null|| solicitudPermiso.getJustificante().isEmpty())){
+            throw new IntranetException(FILE_NOT_FOUND);
         }
         try {
             Path uploadDirectory=Paths.get(solicitudPermiso.getJustificante());
@@ -645,7 +647,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
     }
     public String formateDate(java.util.Date fecha){
 
-        DateFormat formatoFecha = new SimpleDateFormat("dd-MM-yyyy");
+        DateFormat formatoFecha = new SimpleDateFormat("dd/MM/yyyy");
         return formatoFecha.format(fecha);
 
     }
