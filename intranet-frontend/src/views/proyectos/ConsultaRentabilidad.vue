@@ -323,7 +323,6 @@ export default {
       this.getDatosFromCabecera()
       consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
-       console.log(response)
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
             this.itemsProyectoSinRentabilidad = response.data.second
