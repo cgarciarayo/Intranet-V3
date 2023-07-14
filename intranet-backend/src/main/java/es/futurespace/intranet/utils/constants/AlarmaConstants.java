@@ -18,5 +18,6 @@ public class AlarmaConstants {
     public static final String CONFIRMACION = "si";
     public static final String NEGACION = "no";
     public static final String SEND_MASS = "sendMass";
+    public static final int PERIODICIDAD_ALARMA_MIN= 0;
 
 }

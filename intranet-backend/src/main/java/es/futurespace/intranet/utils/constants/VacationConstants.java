@@ -31,4 +31,14 @@ public class VacationConstants {
     public static final String NOMBRE_DIA_CADUCIDAD = "Caducidad";
     public static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
     public static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
+    public static final int ID_ESTADOVACACIONES_16= 16;
+    public static final int ID_ESTADOVACACIONES_10= 10;
+    public static final int ID_ESTADOVACACIONES_11= 11;
+    public static final int ID_ESTADOVACACIONES_12= 12;
+    public static final int ID_ESTADOVACACIONES_19= 19;
+    public static final int ID_ESTADOVACACIONES_18= 18;
+    public static final int ID_ESTADOVACACIONES_17= 17;
+    public static final int ID_ESTADOVACACIONES_14= 14;
+    public static final int ID_ESTADOVACACIONES_15= 15;
+    public static final int ID_ESTADOVACACIONES_13= 13;
 }

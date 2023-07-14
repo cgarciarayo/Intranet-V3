@@ -2,7 +2,7 @@ package es.futurespace.intranet.utils.constants;
 
 public class TarjetasConstants {
 
-    private TarjetasConstats(){}
+    private TarjetasConstants(){}
 
     public static final String TEMPORAL = "Temporal";
     public static final String PERMANENT = "Permanente";
@@ -16,4 +16,5 @@ public class TarjetasConstants {
     public static final String OBJETO_OBTENIDO4 = "idEmpleado";
     public static final String OBJETO_OBTENIDO5 = "puerta";
     public static final String CIFRADO_INSTANCE = "MD5";
+    public static final int TIPO_TARJETA_0 = 0;
 }

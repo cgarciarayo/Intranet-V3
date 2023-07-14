@@ -60,6 +60,7 @@ public final class Constants {
     public static final String CONTROL_PROCEDENCIA2 = "CPD";
     public static final String CONTROL_PROCEDENCIA3 = "Almacen";
     public static final String FALLO_PROCEDENCIA5 = "<br>";
+    public static final int ID_OFICINA_0 = 0;
 
     //Estados
     public static final String ESTADO = "estado";

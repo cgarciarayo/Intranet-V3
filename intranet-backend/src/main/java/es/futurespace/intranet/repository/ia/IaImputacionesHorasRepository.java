@@ -2,6 +2,8 @@ package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.utils.constants.IasConstants;
+import es.futurespace.intranet.utils.constants.ProyectsConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,10 +19,10 @@ import java.util.List;
 public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacionesHoras, Integer> {
 
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
-            "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 3 " +
-            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 2 " +
-            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = 1) " +
-            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = 21")
+            "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_1 + " " +
+            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_2 + " " +
+            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_3 + " " +
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectsConstants.TIPO_ACTIVIDAD_21 +" ")
     List<IaImputacionesHoras> obtenerHorasImputadasRentabilidad(@Param("idProyecto") Integer idProyecto);
 
     /**

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.utils.constants.ProyectsConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,12 +22,12 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
 
     @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivos();
-    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad not in (21) order by tipoActividad.nombre asc ")
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad not in ("+ ProyectsConstants.TIPO_ACTIVIDAD21 +") order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosSinDesarrollo();
-    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad=21 order by tipoActividad.nombre asc ")
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad="+ProyectsConstants.TIPO_ACTIVIDAD21+" order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectos();
 
-    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad=20 or tipoActividad.idTipoActividad=21 order by tipoActividad.nombre asc ")
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad="+ProyectsConstants.TIPO_ACTIVIDAD20+" or tipoActividad.idTipoActividad="+ProyectsConstants.TIPO_ACTIVIDAD21+" order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectosEstadoPropuesta();
 
     // Obtiene una lista de tipos de actividad activos para un rango de fechas

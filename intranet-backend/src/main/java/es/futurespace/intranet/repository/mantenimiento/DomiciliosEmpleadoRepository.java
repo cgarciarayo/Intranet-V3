@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
+import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,13 +16,13 @@ public interface DomiciliosEmpleadoRepository extends JpaRepository<EmDomicilios
     /**
      * OBTIENE EL DOMICIMILIO HABITUAL DE IUN EMPLEADO
      **/
-    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 1 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = "+ EmpleadoConstants.ID_TIPO_DOMICILIO1 +" AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
     EmDomiciliosEmpleado getHabitualAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * OBTIENE EL DOMICILIO PROVISIONAL DE UN EMPLEADO
      **/
-    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 2 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = "+EmpleadoConstants.ID_TIPO_DOMICILIO2+" AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
     EmDomiciliosEmpleado getProvisionalAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 }

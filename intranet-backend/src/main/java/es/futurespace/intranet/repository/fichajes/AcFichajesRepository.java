@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.utils.constants.FichajesConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -48,7 +49,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
             "AND horaFichaje > (SELECT ac.horaFichaje FROM AC_FICHAJES ac WHERE ac.idCiaEmpleado = :idCiaEmpleado AND " +
-            "(ac.tipoFichaje = 1 OR ac.tipoFichaje=3) ORDER BY horaFichaje DESC LIMIT 1) ORDER BY horaFichaje LIMIT 1",
+            "(ac.tipoFichaje = :" + FichajesConstants.FICHAJE_1 + " OR ac.tipoFichaje=:" + FichajesConstants.FICHAJE_2 + ") ORDER BY horaFichaje DESC LIMIT 1) ORDER BY horaFichaje LIMIT 1",
             nativeQuery = true)
     AcFichajes obtenerPrimerFichajeDePeriodo(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
@@ -62,7 +63,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
     List<AcFichajes> obtenerFichajeHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje = 0 ORDER BY at.idFichaje ASC")
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje =" + FichajesConstants.FICHAJE_0 + " ORDER BY at.idFichaje ASC")
     List<AcFichajes> obtenerPrimerFichajeConexionHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
@@ -87,7 +88,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      *
      * @return el objeto AcFichajes del ultimo registro
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia !=" + FichajesConstants.PROCEDENCIA_0 + " ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoFichaje();
 
 }

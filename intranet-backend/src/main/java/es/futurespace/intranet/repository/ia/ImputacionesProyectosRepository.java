@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -258,7 +259,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return lista con los registros obtenidos.
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = 4 ORDER BY ia.idImputacionProyecto DESC")
+            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = " + IasConstants.ESTADO_IA_4 + " ORDER BY ia.idImputacionProyecto DESC")
     List<IaImputacionesProyectos> getRejectedIAs(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
@@ -348,7 +349,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (1,2,5)")
+            "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (" + IasConstants.ESTADO_IA_1 + "," + IasConstants.ESTADO_IA_2 + "," + IasConstants.ESTADO_IA_5 + ")")
     List<Integer> getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
                                                                     @Param("idProyectos") List<Integer> idProyectos);
 

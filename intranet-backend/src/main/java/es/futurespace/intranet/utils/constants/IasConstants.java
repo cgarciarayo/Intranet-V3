@@ -36,4 +36,11 @@ public class IasConstants {
     public static final String EVENTO_IA3 = "IA Modificado";
     public static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
     public static final Integer ESTADO_IA_MODIFICADA = 5;
+    public static final int ESTADO_IA_1 = 1;
+    public static final int ESTADO_IA_2 = 2;
+    public static final int ESTADO_IA_3 = 3;
+    public static final int ESTADO_IA_4 = 4;
+    public static final int ESTADO_IA_5 = 5;
+
+
 }

@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -238,7 +239,7 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      */
     @Query(value = "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
             "ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.periodoImputacion.idEstadoImputacion IN (5)" +
+            "AND ia.imputacionProyecto.periodoImputacion.idEstadoImputacion IN (" + IasConstants.ESTADO_IA_5 + ")" +
             "AND ia.imputacionProyecto.idProyecto IN (:idProyectos)" +
             "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
     List<Integer> getIdPeriodoImputacionesModificadas(@Param("fechaFin") Date fechaFin,

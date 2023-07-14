@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.utils.constants.VacationConstants;
 import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -41,10 +42,10 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                       @Param("fechaInicio") java.sql.Date fechaInicio,
                                                                       @Param("fechaFin") java.sql.Date fechaFin);
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idCiaEmpleado <>:idCiaEmpleado AND sv.idSolicitudVacaciones " +
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = "+ VacationConstants.ID_ESTADOVACACIONES_10 +" AND sv.idCiaEmpleado <>:idCiaEmpleado AND sv.idSolicitudVacaciones " +
             "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE( " +
             " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado) AND " +
-            "vp.idEstadoVacaciones = 10)" +
+            "vp.idEstadoVacaciones = "+ VacationConstants.ID_ESTADOVACACIONES_10 +")" +
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
             " :idCiaEmpleado AND pv.fechaFin IS NULL))")
     List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -71,7 +72,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * @return la lista de solicitudes encontrada
      */
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(10, 11, 12, 16, 18, 19) " +
+            "WHERE sv.estadoVacaciones.idEstadoVacaciones IN("+VacationConstants.ID_ESTADOVACACIONES_10+","+VacationConstants.ID_ESTADOVACACIONES_11+","+VacationConstants.ID_ESTADOVACACIONES_12+","+VacationConstants.ID_ESTADOVACACIONES_16+","+VacationConstants.ID_ESTADOVACACIONES_18+","+VacationConstants.ID_ESTADOVACACIONES_19+") " +
             "AND sv.idSolicitudVacaciones " +
             "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE " +
             " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado)" +
@@ -86,7 +87,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * @param idCiaManager el idCia del empleado en cuestíón (con rol de manager)
      * @return una lista con las solicitudes pendientes de validar por este empelado
      */
-    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones = 11 AND " +
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones = "+VacationConstants.ID_ESTADOVACACIONES_11+" AND " +
             "vc.empleado.idCiaManager = :idCiaManager")
     List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorManagerByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
@@ -98,7 +99,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * @return una lista con las solicitudes pendientes de validar por este empelado
      */
     @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE " +
-            "vc.idCiaEmpleado IN (:idCiaEmpleados) AND vc.idEstadoVacaciones NOT IN (17, 15, 14, 13)")
+            "vc.idCiaEmpleado IN (:idCiaEmpleados) AND vc.idEstadoVacaciones NOT IN ("+VacationConstants.ID_ESTADOVACACIONES_17+","+VacationConstants.ID_ESTADOVACACIONES_15+","+VacationConstants.ID_ESTADOVACACIONES_14+","+VacationConstants.ID_ESTADOVACACIONES_13+")")
     List<VcSolicitudesVacaciones> findSolicitudesVacacionesByManager(@Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
     /**
@@ -143,7 +144,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "SELECT DISTINCT vsp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto as vsp WHERE vsp.idProyecto " +
             "IN (SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE " +
             "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones) AND vsp.idProyecto IN (:idsProyectoRt)) " +
-            "AND vsv.idEstadoVacaciones NOT IN (13,14,15,17,18,19)")
+            "AND vsv.idEstadoVacaciones NOT IN ("+VacationConstants.ID_ESTADOVACACIONES_17+","+VacationConstants.ID_ESTADOVACACIONES_15+","+VacationConstants.ID_ESTADOVACACIONES_14+","+VacationConstants.ID_ESTADOVACACIONES_13+","+VacationConstants.ID_ESTADOVACACIONES_18+","+VacationConstants.ID_ESTADOVACACIONES_19+")")
     List<VcSolicitudesVacaciones> findSolicitudesWithSameProjects(
             @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
             @Param("idsProyectoRt") List<Integer> idsProyectoRt);

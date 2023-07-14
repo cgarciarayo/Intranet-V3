@@ -39,4 +39,10 @@ public class FichajesConstants {
     public static final String FICHAJES_LITERAL = "fichajes";
     public static final String FECHA_INPUT = "fechas";
     public static final String PATRON_FECHA = "LLL-yyyy";
+    public static final int FICHAJE_1 = 1;
+    public static final int FICHAJE_2 = 3;
+    public static final int FICHAJE_0 = 3;
+    public static final int PROCEDENCIA_0 = 0;
+
+}
 }

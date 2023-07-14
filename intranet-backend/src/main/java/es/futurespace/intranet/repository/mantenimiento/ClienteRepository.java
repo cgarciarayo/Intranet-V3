@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import es.futurespace.intranet.utils.constants.ProyectsConstants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -81,7 +82,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     //Devuelve una lista con todos los clientes de los proyectos que hay activos en objetos ClienteLimitedDTO
     @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
             "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +
-            "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
+            "WHERE (p.idEstadoProyecto="+ ProyectsConstants.ID_PROYECTO_3 +" OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_4+" OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_6+"))")
     List<ClienteLimitedDTO> getAllClientesLimitedFromActiveProjects();
 
     //Devuelve una lista con todos los clientes de todos los proyectos en objetos ClienteLimitedDTO
@@ -100,7 +101,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
             "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +
             "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
             "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
-            "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+            "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_4+" OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_6+")" +
             "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
             " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
     List<ClienteLimitedDTO> getAllClientsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
