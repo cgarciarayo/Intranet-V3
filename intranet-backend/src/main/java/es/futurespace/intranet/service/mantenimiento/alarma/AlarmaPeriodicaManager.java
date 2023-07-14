@@ -13,6 +13,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.AlarmaConstants;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import org.apache.logging.log4j.LogManager;
@@ -246,7 +247,7 @@ public class AlarmaPeriodicaManager {
                 //TODO: Vigilar que al cambiar las consultas, tambien salgan en este orden
                 String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 String nombreProyecto = row[6] + "-" + row[5];
-                mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 mensaje = mensaje.replace(AlarmaConstants.PROYECTO, nombreProyecto);
                 mensaje = mensaje.replace(AlarmaConstants.DIAS, dias);
                 try {
@@ -286,7 +287,7 @@ public class AlarmaPeriodicaManager {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {// If the email doesnt exist in the map, we create a new entry, and put the project in the template
-                    cabecera = plantillaAEnviar.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {// If the email does exist we just put another project in its template
                     cabecera = map.get(row[0].toString());
                 }
@@ -326,7 +327,7 @@ public class AlarmaPeriodicaManager {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {
-                    cabecera = plantillaAEnviar.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     cabecera = cabecera.replace(AlarmaConstants.PERIODO, sFechaTotal);
                 } else {
                     cabecera = map.get(row[0].toString());
@@ -394,7 +395,7 @@ public class AlarmaPeriodicaManager {
                 //Obtención del nombre del proyecto
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {
-                    cabecera = plantillaAEnviar.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {
                     cabecera = map.get(row[0].toString());
                 }
@@ -429,7 +430,7 @@ public class AlarmaPeriodicaManager {
         String cabecera;
         String mensaje = alarma.getPlantilla();
         if (!map.containsKey(row[0].toString()))
-            cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+            cabecera = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
         else
             cabecera = map.get(row[0].toString());
         cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
@@ -454,7 +455,7 @@ public class AlarmaPeriodicaManager {
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[1] + " " + row[2] + " " + row[3];
-                mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 mensaje = mensaje.replace(AlarmaConstants.PERIODO, sFechaFinal);
                 try {
                     emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
@@ -501,7 +502,7 @@ public class AlarmaPeriodicaManager {
                     String sFechaInicio = dateFormater.format(fechaInicio);
                     LocalDate fechaFinal = LocalDate.parse(row[6].toString());
                     String sFechaFinal = dateFormater.format(fechaFinal);
-                    mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                    mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     mensaje = mensaje.replace(AlarmaConstants.PERIODO, sFechaInicio + " al " + sFechaFinal);
                     try {
                         emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
@@ -548,7 +549,7 @@ public class AlarmaPeriodicaManager {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {
-                    cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     cabecera = cabecera.replace(AlarmaConstants.DIAS, dias);
                 } else {
                     cabecera = map.get(row[0].toString());
@@ -580,7 +581,7 @@ public class AlarmaPeriodicaManager {
                 nombreEmpleado = row[1] + " " + row[2] + " " + row[3];
                 nombreProyecto = row[5] + " - " + row[4];
                 if (!map.containsKey(row[0])) {
-                    mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                    mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {
                     mensaje = map.get(row[0]);
                 }

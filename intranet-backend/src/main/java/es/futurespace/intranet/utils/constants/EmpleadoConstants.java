@@ -5,6 +5,7 @@ public class EmpleadoConstants {
     private EmpleadoConstants(){}
 
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
+    public static final String EMPLEADO = "&lt;EMPLEADO&gt;";
     public static final String CREATE = "create";
     public static final String UPDATE = "update";
     public static final String EMPLEADOS_INFO = "Employee updated";
@@ -29,4 +30,5 @@ public class EmpleadoConstants {
     public static final int ROL_7=7;
     public static final int ROL_5=5;
     public static final int ROL_6=6;
+    public static final String ROLE_JEFE_PROYECTO= "ROLE_JEFE_PROYECTO";
 }

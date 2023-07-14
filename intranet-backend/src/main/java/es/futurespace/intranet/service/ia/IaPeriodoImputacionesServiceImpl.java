@@ -18,6 +18,7 @@ import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepositor
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
@@ -366,7 +367,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idPeriodosImputacionesManagerFreeDays = new ArrayList<>();
         int validDay;
 
-        if (nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
+        if (nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
         }
 
@@ -374,7 +375,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
         }
 
-        if ((nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) ||
+        if ((nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) ||
                 (nombreRoles.contains((IasConstants.ROLE_VALIDADOR)) && vistaOrigen.equals(IasConstants.VALIDADOR_VIEW))) {
             //      Definir constantes para los estados de las imputaciones
             List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
@@ -760,13 +761,13 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             boolean todosOK = true;
             List<Integer> estados = imputacionesProyectosRepository.getEstadosImputacionesByIdPeriodo(idPeriodo);
             for (Integer id : estados) {
-                if (!Objects.equals(id, Constants.VALIDADA)) {
+                if (!Objects.equals(id, IasConstants.VALIDADA)) {
                     todosOK = false;
                     break;
                 }
             }
             if (todosOK) {
-                periodoImputacionesRepository.validatePeriodoById(idPeriodo, Constants.VALIDADA);
+                periodoImputacionesRepository.validatePeriodoById(idPeriodo, IasConstants.VALIDADA);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

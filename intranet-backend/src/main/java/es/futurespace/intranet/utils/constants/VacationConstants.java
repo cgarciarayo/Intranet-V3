@@ -20,6 +20,7 @@ public class VacationConstants {
     public static final String PETICIONESVACACIONES_VALORES = "valores";
 
     ///////////////////VacacionesServiceImpl/////////////////////////
+    public static final String DATE_FORMAT_DDMMYYYY = "dd/MM/yyyy";
     public static final String PROYECTOS_VACACIONES = "proyectos";
     public static final String MAIL_OPTION_SAVE = "save";
     public static final String MAIL_OPTION_CANCEL = "cancel";
