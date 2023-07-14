@@ -16,6 +16,9 @@ public interface AcFichajesExternosRepository extends JpaRepository<AcFichajesEx
      *
      * @return el objeto AcFichajesExternos del ultimo registro
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES_EXTERNOS ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    /*@Query(value = "SELECT * FROM AC_FICHAJES_EXTERNOS ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajesExternos obtenerUltimoFichaje();*/
+
+    @Query("SELECT a FROM AcFichajesExternos a ORDER BY a.horaFichaje DESC")
     AcFichajesExternos obtenerUltimoFichaje();
 }
