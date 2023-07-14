@@ -716,7 +716,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             Integer numeroRegistros;
             if (idImputacionProyecto != null) {
                 if (estado) {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.VALIDADA, null);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario);
