@@ -45,4 +45,4 @@ public class FichajesConstants {
     public static final int PROCEDENCIA_0 = 0;
 
 }
-}
+

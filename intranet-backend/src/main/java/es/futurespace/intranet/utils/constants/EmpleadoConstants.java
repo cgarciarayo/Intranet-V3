@@ -26,7 +26,6 @@ public class EmpleadoConstants {
     public static final int TIPO_PUESTO17=17;
     public static final int TIPO_PUESTO20=20;
     public static final int TIPO_PUESTO21=21;
-    public static final int TIPO_PUESTO9=9;
     public static final int ROL_7=7;
     public static final int ROL_5=5;
     public static final int ROL_6=6;
