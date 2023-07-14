@@ -1,11 +1,9 @@
 package es.futurespace.intranet.dto.proyectos;
 
-import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.*;
 import java.sql.Date;
 
 @Data
@@ -14,11 +12,9 @@ import java.sql.Date;
 public class FichaProyectoDTO {
 
 
-    @NotNull
+
     private Integer idProyecto;
 
-    @NotBlank(message = LogConstants.LOG_NOMBRE_NOVACIO)
-    @Size(max = 125,message = LogConstants.LOG_VALID_NOMBRE)
     private String nombre;
 
     private Date fechaInicio;
@@ -29,37 +25,34 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
-    @NotBlank(message = LogConstants.LOG_PLACE_NULL)
+
     private String lugar;
 
-    @Size(max=300,message = LogConstants.LOG_VALID_OBSERVACIONES)
     private String observaciones;
-    @NotNull(message = LogConstants.LOG_VALID_IDPROJECT)
+
     private Integer idTipoProyecto;
 
     private Integer idProyectoPadre;
 
     private String nombreProyectoPadre;
 
-    @NotNull(message = LogConstants.LOG_IDCLIENTE_NULL)
+
     private Integer idCliente;
 
     private String nombreCliente;
-    @NotNull(message = LogConstants.LOG_VALID_EJECUTION)
+
     private Integer idUnidadEjecucion;
 
-    @NotNull
+
     private Integer idCiaRT;
 
-    @NotNull
+
     private Integer idCiaRC;
 
-    @NotNull(message=LogConstants.LOG_STATEPROYECTO_NULL)
+
     private Integer idEstadoProyecto;
-    @NotNull(message = LogConstants.LOG_IDDEVELOP)
     private Integer idTipoDesarrollo;
 
-    @NotNull(message = LogConstants.LOG_VALID_DOCUMENTATION)
     private Integer idTipoGestorDocumental;
 
     private Integer idCompania;
