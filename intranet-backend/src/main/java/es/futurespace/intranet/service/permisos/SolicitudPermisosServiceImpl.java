@@ -25,7 +25,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
@@ -68,11 +67,10 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final Integer ESTADO_CANCELADA=7;
     private static final Integer ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE=8;
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
-    private final Environment env;
     private static final String BARRA = System.getProperty(Constants.BARRA);
     private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
 
-    private static final String directorioJustificantes="Justificantes";
+    private static final String DIRECTORIO_JUSTIFIANTES="Justificantes";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
     private final PermisosRepository permisosRepository;
     private final EmailService emailService;
@@ -91,8 +89,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                                         EmailService emailService,EmpleadosRepository empleadosRepository,
                                         PermisosRepository permisosRepository,PeriodoImputacionesRepository periodoImputacionesRepository,
                                         IaImputacionesHorasRepository imputacionesHorasRepository,
-                                        ImputacionesProyectosRepository imputacionesProyectosRepository,EmpleadosService empleadosService,
-                                        Environment env,EquiposTrabajoService equiposTrabajoService,EstadosRepository estadosRepository){
+                                        ImputacionesProyectosRepository imputacionesProyectosRepository,EmpleadosService empleadosService,EquiposTrabajoService equiposTrabajoService,EstadosRepository estadosRepository){
         this.solicitudesPermisosRepository=solicitudesPermisosRepository;
         this.emailService=emailService;
         this.empleadosRepository=empleadosRepository;
@@ -101,7 +98,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         this.imputacionesProyectosRepository=imputacionesProyectosRepository;
         this.imputacionesHorasRepository=imputacionesHorasRepository;
         this.empleadosService=empleadosService;
-        this.env=env;
         this.equiposTrabajoService=equiposTrabajoService;
         this.estadosRepository=estadosRepository;
     }
@@ -218,7 +214,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
 
         if (solicitudPermiso == null) {
             log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
-            throw new IntranetException(SOLICITUD_NOT_FOUND);
+            throw new IntranetException(PERMISSION_REQUEST_NOT_FOUND);
         }
             String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
             String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
@@ -227,9 +223,8 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                 //Mandar correo??
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 String estado=solicitudPermiso.getEstado().getEstado();
-                EmEmpleados cc=empleado;
                 //To es RRHH
-                notificacionCambioEstado(null,cc,empleado,periodo,tipoPermiso,estado);
+                notificacionCambioEstado(null, empleado,empleado,periodo,tipoPermiso,estado);
             }else {
                 //Incluir motivo rechazo
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER,motivo);
@@ -277,7 +272,6 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                     notificacionPls(to,cc,empleado,tipoPermiso,periodo);
                 }else {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,null);
-                    solicitudPermiso.setJustificante(null);
                     String estado=estadosRepository.findById(ESTADO_JUSTIFICANTE_PENDIENTE).get().getEstado();
                     //Mandar correo al empleado y cc al manager
                     EmEmpleados cc=solicitudPermiso.getEmpleado();
@@ -291,7 +285,9 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
                 String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())){
                         solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_JUSTIFICANTE_PENDIENTE,motivo);
-                    notificacionRechazoPermiso(to,cc, to,periodo,tipoPermiso,motivo);
+                        solicitudesPermisosRepository.updateJustificanteNull(idSolicitud);
+                        eliminacionJustificante(userLoggedIn,idSolicitud);
+                        notificacionRechazoPermiso(to,cc, to,periodo,tipoPermiso,motivo);
                 }else{
                     //Motivo del rechazo
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH,motivo);
@@ -595,7 +591,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
     @Transactional(rollbackFor = Exception.class)
     public String subidaJustificante(MultipartFile multipartFile, String usuario,Integer idSolicitud) throws IOException,IntranetException{
         PmSolicitudPermiso solicitud=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-        Path directorio= Paths.get(ROOT_DIRECTORY + directorioJustificantes + BARRA + usuario);
+        Path directorio= Paths.get(ROOT_DIRECTORY + DIRECTORIO_JUSTIFIANTES + BARRA + usuario);
 
         if(!Files.exists(directorio)){
             Files.createDirectories(directorio);
@@ -625,6 +621,16 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
 
         return null;
+    }
+    public void eliminacionJustificante(String usuario,Integer idSolicitud) throws IOException,IntranetException{
+        PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+       try {
+           Path uploadDirectory=Paths.get(solicitudPermiso.getJustificante());
+           Files.delete(uploadDirectory);
+        }catch (Exception e){
+            log.error(e);
+            throw e;
+        }
     }
     @Override
     public Resource descargaJustificante(Integer idSolicitud, String userLoggedIn) throws IntranetException{
@@ -656,7 +662,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         return formatoFecha.format(fecha);
     }
     private void validateSpecialCharactersFilename(String justificante, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
+        final String REGEX = "^[\\w-]+\\.[\\w-]+$";
         if (justificante.contains("\\")) {
             justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
         } else if (justificante.contains("/")) {
@@ -707,7 +713,7 @@ public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws
         }
     }
     private void validateFileExtension(String justificante, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF|PNG){1}$";
+        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF|PNG)$";
         if (justificante.contains("\\")) {
             justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
         } else if (justificante.contains("/")) {

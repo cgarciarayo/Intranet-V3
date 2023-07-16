@@ -505,7 +505,9 @@ public class ApiConstants {
     /**
      * The constant PERMISOSCONTROLLER_BORRARPERMISOID_PATH
      */
-    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/{id}";
+    public static final String PERMISOSCONTROLLER_BAJAPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/darBajaPermission/{id}";
+
+    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/deletePermission/{id}";
 
     /**
      * The constant PERMISOSCONTROLLER_NOMBRE_PATH

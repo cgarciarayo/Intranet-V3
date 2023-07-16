@@ -54,8 +54,8 @@
               <h2>{{ this.newRequest.nombre }}</h2>
             </div>
           </v-row>
-            <v-divider></v-divider>
-          
+          <v-divider></v-divider>
+
           <v-row class="mt-5 mb-5 ml-0">
             <!--Descripción del permiso-->
             <v-col cols="12" sm="6">
@@ -64,31 +64,30 @@
                 {{ this.newRequest.descripcion }}
               </div>
             </v-col>
-               <!--Número de días del permiso-->  
-             <v-col v-if="!this.newRequest.casoPorHoras" cols="12" sm="6">
+            <!--Número de días del permiso-->
+            <v-col v-if="!this.newRequest.casoPorHoras" cols="12" sm="6">
               <v-row>
                 <v-col cols="12" sm="3">
-              <div>
-                <strong>{{ this.$t("lDaysNumber") }} : </strong
-                >{{ this.newRequest.dias }}
-              </div>  
-                </v-col>       
-                <v-col  cols="12" sm="9">
-              <div>
-              <v-checkbox
-                class="my-0"
-                v-model="byHours"
-                hide-details
-                :label="$t('lHoursNeed')"
-                @change="setByHours"
-              ></v-checkbox>
-              </div>
+                  <div>
+                    <strong>{{ this.$t("lDaysNumber") }} : </strong
+                    >{{ this.newRequest.dias }}
+                  </div>
+                </v-col>
+                <v-col cols="12" sm="9">
+                  <div>
+                    <v-checkbox
+                      class="my-0"
+                      v-model="byHours"
+                      hide-details
+                      :label="$t('lHoursNeed')"
+                      @change="setByHours"
+                    ></v-checkbox>
+                  </div>
                 </v-col>
               </v-row>
             </v-col>
-
           </v-row>
-          
+
           <!--Condición especial del permiso-->
           <v-row
             v-if="this.newRequest.condicionEspecial"
@@ -109,7 +108,7 @@
               </div>
             </v-col>
           </v-row>
-          
+
           <v-row
             v-if="this.newRequest.casoPorHoras || byHours"
             class="mt-5 mb-5 ml-0"
@@ -357,8 +356,7 @@
           </v-row>
           <v-row class="mr-0 d-flex flex-row justify-end mt-3">
             <v-subheader class="pr-5 d-md-flex"
-              >{{ requests.length }}
-              {{ $t("lElementsFounded") }}</v-subheader
+              >{{ requests.length }} {{ $t("lElementsFounded") }}</v-subheader
             >
             <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
             <v-select
@@ -416,14 +414,9 @@
                 transition="slide-y-transition"
               >
                 <template v-slot:activator="{ on }">
-                  <v-btn
-                    icon
-                    v-on="on"
-                    :disabled="!item.justificantePendiente"
-                   
-                  >
+                  <v-btn icon v-on="on" :disabled="!item.justificantePendiente">
                     <v-file-input
-                     v-if="item.justificantePendiente"
+                      v-if="item.justificantePendiente"
                       hide-input
                       v-model="selectedFile"
                       prepend-icon="mdi-file-plus"
@@ -463,8 +456,8 @@
                     :disabled="
                       item.estado.estado === 'Aprobada' ||
                         item.estado.estado === 'Cancelada' ||
-                        item.estado.estado ==='Rechazada RRHH'||
-                        item.estado.estado === 'Rechazada Manager'||
+                        item.estado.estado === 'Rechazada RRHH' ||
+                        item.estado.estado === 'Rechazada Manager' ||
                         item.fechaFin < now
                     "
                   >
@@ -548,6 +541,7 @@ import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import { permisosService } from "@/services/permisos/permisos.service";
+import { solicitudPermisosService} from "@/services/permisos/solicitudesPermisos.service"
 import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 /* Constantes de calendario */
 
@@ -623,14 +617,6 @@ export default {
         val: validations,
       },
       headers: [
-         {
-          text: "ID Permiso",
-          value: "idSolicitudPermiso",
-          align: "left",
-          sortable: true,
-          align: "left",
-          class: "headerTableColor",
-        },
         {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
@@ -798,7 +784,7 @@ export default {
       this.activeSpinner();
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-          permisosService
+          solicitudPermisosService
             .cancelRequest(permiso.idSolicitudPermiso)
             .then(() => {
               this.getRequests();
@@ -855,7 +841,7 @@ export default {
         }
         this.message = this.$t("lSaving");
         this.activeSpinner();
-        permisosService
+        solicitudPermisosService
           .createSolicitud(this.solicitud)
           .then(() => {
             this.getPermissionsTypes();
@@ -947,25 +933,30 @@ export default {
       this.calendar = false;
       this.$refs.form.resetValidation();
     },
-    downloadJustificante(idSolicitudPermiso){
-      permisosService.downloadJustificante(idSolicitudPermiso)
-      .then((response)=>{
-       let blob = new Blob([response.data], {type: 'application/*'})
-            let name = response.headers.downloadfilename
-            // Se procesa la respuesta
-            const url = window.URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', name)
-            document.body.appendChild(link)
-            link.click()
-            document.parentNode.removeChild(link)
-      })
-      .catch((error) => {        
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)     
-          })
-
+    downloadJustificante(idSolicitudPermiso) {
+      solicitudPermisosService
+        .downloadJustificante(idSolicitudPermiso)
+        .then((response) => {
+          let blob = new Blob([response.data], { type: "application/*" });
+          let name = response.headers.downloadfilename;
+          // Se procesa la respuesta
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute("download", name);
+          document.body.appendChild(link);
+          link.click();
+          document.parentNode.removeChild(link);
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
     dateNow() {
       this.now = new Date();
@@ -1018,7 +1009,7 @@ export default {
         });
     },
     saveJustificante(idSolicitudPermiso) {
-      permisosService
+      solicitudPermisosService
         .saveJustificante(this.selectedFile, idSolicitudPermiso)
         .then(() => {
           this.gestionAvisos(
@@ -1044,11 +1035,11 @@ export default {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requests = [];
-      permisosService
+      solicitudPermisosService
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
-          console.log(this.requests)
+          console.log(this.requests);
         })
         .catch((error) => {
           this.gestionAvisos(

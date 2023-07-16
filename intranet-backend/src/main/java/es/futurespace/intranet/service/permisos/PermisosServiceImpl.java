@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -127,25 +128,32 @@ public class PermisosServiceImpl implements PermisosService {
      * @return
      * @throws IntranetException
      */
-    public CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException{
+    public void bajaPermiso(Integer idPermiso) throws IntranetException{
         try {
     //Obtengo el permiso con ese identificador
     CtTipoPermiso permiso=permisosRepository.findById(idPermiso)
             .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
     //Comprobar si está en uso en la solicitud de permisos, en caso de no estar la elimino
-    if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)) {
-        permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
-        return new CtTipoPermiso();
-    }else {
         permiso.setFechaBaja(new Date(System.currentTimeMillis()));
-        return permisosRepository.save(permiso);
-    }
+        permisosRepository.save(permiso);
         }catch (Exception e){
     log.error(e);
     throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
-
 }
-
+    }
+    public void deletePermiso(Integer idPermiso) throws IntranetException{
+        try {
+            //Obtengo el permiso con ese identificador
+            permisosRepository.findById(idPermiso)
+                    .orElseThrow(()->new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            //Compruebo que existe alguna solicitud utilizando ese tipo de permiso
+            if(!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)) {
+                permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
+            }
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
     public CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException{
         try {

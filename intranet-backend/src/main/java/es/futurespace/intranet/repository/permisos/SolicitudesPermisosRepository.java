@@ -62,6 +62,10 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado= :idCiaEmpleado AND s.idEstado=6")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAprobada(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE  PmSolicitudPermiso s SET s.justificante=null  WHERE s.idSolicitudPermiso=:idSolicitudPermiso")
+    void updateJustificanteNull(@Param("idSolicitudPermiso") Integer idSolicitudPermiso);
 
     @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE YEAR(s.fechaSolicitud) = :year AND s.idEstado=6 ")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByYearAprobado(@Param("year") Integer year);

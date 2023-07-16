@@ -40,7 +40,7 @@ public interface PermisosService {
      * @return el puesto dado de baja o eliminado
      * @throws IntranetException
      */
-    CtTipoPermiso bajaPermiso(Integer idPermiso) throws IntranetException;
+    void bajaPermiso(Integer idPermiso) throws IntranetException;
 
     /**
      * Método para activar de nuevo el permiso

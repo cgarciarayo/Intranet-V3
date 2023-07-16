@@ -192,8 +192,8 @@
   </div>
 </template>
 <script>
-import { permisosService } from "@/services/permisos/permisos.service"
 import LoadSpinner from "../../components/LoadSpinner.vue"
+import { solicitudPermisosService} from "@/services/permisos/solicitudesPermisos.service"
 import DialogAvisos from "@/components/Avisos/Dialog"
 export default {
   name: "validacionPermisos",
@@ -308,7 +308,7 @@ export default {
       this.activeSpinner()
       this.requests = []
 
-      permisosService
+      solicitudPermisosService
         .getRequestsValidaciones(1)
         .then((response) => {
           this.requests = response.data
@@ -410,7 +410,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
               this.activeSpinner();
             item.isValidada = false
-            permisosService
+            solicitudPermisosService
               .updateEstadoSolicitudValidacionManager(
                 item,
                 result.value
@@ -457,7 +457,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
               this.activeSpinner();
             item.isValidada = true
-            permisosService
+            solicitudPermisosService
               .updateEstadoSolicitudValidacionManager(
                 item,
                 ""
