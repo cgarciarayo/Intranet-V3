@@ -13,6 +13,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.TarjetasConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
@@ -50,7 +51,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.Constants.ACCESS_CONTROL;
+import static es.futurespace.intranet.utils.constants.TarjetasConstants.ACCESS_CONTROL;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
@@ -108,7 +109,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
-            uri = env.getProperty(ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
+            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
             ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
             log.info(LogConstants.LOG_INFO_STATUS_CODE, procedencia,
@@ -155,7 +156,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             JSONArray arrayTarjetasJson;
             try {
                 jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
-                arrayTarjetasJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
+                arrayTarjetasJson = (JSONArray) jsonObject.get(TarjetasConstants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
                 log.error(LogConstants.LOG_ERROR_JSON);
                 throw e;
@@ -167,8 +168,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             TarjetasControlAccesoDTO tarjetasControlAcceso;
 
             for (Object tarjetaObject : arrayTarjetasJson) {
-                idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get(Constants.OBJETO_OBTENIDO2).toString());
-                tarjeta = (String) ((JSONObject) tarjetaObject).get(Constants.OBJETO_OBTENIDO3);
+                idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get(TarjetasConstants.OBJETO_OBTENIDO2).toString());
+                tarjeta = (String) ((JSONObject) tarjetaObject).get(TarjetasConstants.OBJETO_OBTENIDO3);
 
                 tarjetasControlAcceso = new TarjetasControlAccesoDTO();
 
@@ -187,7 +188,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String getMd5(String input) {
         try {
             // Static getInstance method is called with hashing MD5
-            MessageDigest md = MessageDigest.getInstance(Constants.CIFRADO_INSTANCE);
+            MessageDigest md = MessageDigest.getInstance(TarjetasConstants.CIFRADO_INSTANCE);
 
             // digest() method is called to calculate message digest
             //  of an input digest() return array of byte
@@ -218,7 +219,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
             text += ":" + new Date().getTime();
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
-            Key aeskey = new SecretKeySpec(Constants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
+            Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
             //Se establece el algoritmo para el cifrado
             Cipher cipher = Cipher.getInstance(Constants.CIFRADO_BYTES);
             //Se cifra el texto
@@ -243,10 +244,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         List<AcTarjetas> tarjetasEmpleados = gestionTarjetasRepository.obtenerTarjetasEmpleadosActivos();
 
         for (int i = 0; i < tarjetasEmpleados.size(); i++) {
-            if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(Constants.ONE_STRING)) {
-                tarjetasEmpleados.get(i).setTipoTarjeta(Constants.PERMANENT);
+            if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(TarjetasConstants.ONE_STRING)) {
+                tarjetasEmpleados.get(i).setTipoTarjeta(TarjetasConstants.PERMANENT);
             } else {
-                tarjetasEmpleados.get(i).setTipoTarjeta(Constants.TEMPORAL);
+                tarjetasEmpleados.get(i).setTipoTarjeta(TarjetasConstants.TEMPORAL);
             }
         }
 
@@ -300,10 +301,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             //Validaciones
             validateExternalUserCard(acTarjetas);
 
-            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
+            if (acTarjetas.getTipoTarjeta().equals(TarjetasConstants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -415,10 +416,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             validateExternalUserCard(acTarjetas);
-            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
+            if (acTarjetas.getTipoTarjeta().equals(TarjetasConstants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de baja
@@ -466,10 +467,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             //Validaciones
             validateTemporaryEmployeeCard(acTarjetas);
-            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
+            if (acTarjetas.getTipoTarjeta().equals(TarjetasConstants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
+                acTarjetas.setTipoTarjeta(TarjetasConstants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -683,7 +684,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/vincularTarjeta";
+            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/vincularTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
@@ -727,7 +728,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/modificarTarjeta";
+            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
@@ -770,7 +771,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/eliminarTarjetas";
+            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
@@ -819,7 +820,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             listaTarjetas = new ArrayList<>();
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/logAccesoNoDelete";
+            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/logAccesoNoDelete";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
@@ -862,7 +863,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             JSONArray arrayLogsJson;
             try {
                 jsonObject = (JSONObject) jsonParser.parse(logJson);
-                arrayLogsJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
+                arrayLogsJson = (JSONArray) jsonObject.get(TarjetasConstants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
                 log.error(LogConstants.LOG_ERROR_JSON2);
                 throw e;
@@ -875,15 +876,15 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 fichajesControlAccesoDTO = new FichajesControlAccesoDTO();
 
                 fichajesControlAccesoDTO.setIdUsuario(
-                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO4).toString()));
+                        Integer.parseInt(((JSONObject) logObject).get(TarjetasConstants.OBJETO_OBTENIDO4).toString()));
                 fichajesControlAccesoDTO.setTarjetaControlAcceso(
-                        (String) ((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO3));
+                        (String) ((JSONObject) logObject).get(TarjetasConstants.OBJETO_OBTENIDO3));
                 fichajesControlAccesoDTO.setTarjetaControlAcceso(
                         fichajesControlAccesoDTO.getTarjetaControlAcceso().replaceAll("[" + '\u0002' + '\u0003' + "]", ""));
                 fichajesControlAccesoDTO.setPuerta(
-                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO5).toString()));
+                        Integer.parseInt(((JSONObject) logObject).get(TarjetasConstants.OBJETO_OBTENIDO5).toString()));
                 fichajesControlAccesoDTO.setFichajeValido(
-                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO4).toString()) != -1);
+                        Integer.parseInt(((JSONObject) logObject).get(TarjetasConstants.OBJETO_OBTENIDO4).toString()) != -1);
 
                 dateAux = new Date();
                 //Como la raspberry almacena el timestamp como los segundos que pasaron desde la fecha de referencia
