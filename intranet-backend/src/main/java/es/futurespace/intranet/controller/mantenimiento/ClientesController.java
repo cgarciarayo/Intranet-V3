@@ -61,7 +61,7 @@ public class ClientesController {
             Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
             return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -81,7 +81,7 @@ public class ClientesController {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
         }catch (IntranetException e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -104,7 +104,7 @@ public class ClientesController {
             Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -144,7 +144,7 @@ public class ClientesController {
             ClClientes clienteCreated = clientesService.createCliente(cliente);
             return new ResponseEntity<>(clienteCreated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -173,7 +173,7 @@ public class ClientesController {
             ClClientes clienteUpdated = clientesService.updateCliente(cliente);
             return new ResponseEntity<>(clienteUpdated, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

@@ -74,7 +74,7 @@ public class IaImputacionesHorasController {
                     ,idCiaEmpleado);
             return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

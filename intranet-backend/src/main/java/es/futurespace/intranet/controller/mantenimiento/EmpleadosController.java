@@ -69,7 +69,7 @@ public class EmpleadosController {
                             HttpStatus.OK))
                     .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -120,7 +120,7 @@ public class EmpleadosController {
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
             return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -144,7 +144,7 @@ public class EmpleadosController {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
             return new ResponseEntity<>(empleado, HttpStatus.OK);
         }catch (IntranetException e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -172,7 +172,7 @@ public class EmpleadosController {
 
             return ResponseEntity.ok().body(result);
         }catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -199,7 +199,7 @@ public class EmpleadosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(),
                     StringUtils.EMPTY)).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -229,7 +229,7 @@ public class EmpleadosController {
                     .headers(HeaderUtil.createEntityUpdateAlert(EmEmpleados.class.getName(), result.getIdCiaEmpleado().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -259,7 +259,7 @@ public class EmpleadosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert
                     (EmEmpleados.class.getName(), result.getIdCiaEmpleado().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -286,7 +286,7 @@ public class EmpleadosController {
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
             return new ResponseEntity<>(empleados, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -313,7 +313,7 @@ public class EmpleadosController {
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuestoTamSdm();
             return new ResponseEntity<>(empleados, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -339,7 +339,7 @@ public class EmpleadosController {
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
             return new ResponseEntity<>(empleados, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -370,7 +370,7 @@ public class EmpleadosController {
             List<EmpleadosDTO> managers = empleadosService.getAllManager(managersActive);
             return new ResponseEntity<>(managers, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -398,7 +398,7 @@ public class EmpleadosController {
             List<Integer> haveManagerRoleList = empleadosService.getCountEmployeesAssigned2Managers(idCiaManagers);
             return new ResponseEntity<>(haveManagerRoleList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -423,7 +423,7 @@ public class EmpleadosController {
             List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
             return new ResponseEntity<>(empleadosList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -446,7 +446,7 @@ public class EmpleadosController {
             List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
             return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -474,7 +474,7 @@ public class EmpleadosController {
             modelAndView.setStatus(HttpStatus.OK);
             return modelAndView;
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -497,7 +497,7 @@ public class EmpleadosController {
             log.info(LogConstants.LOG_GET_RTS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
             return ResponseEntity.ok().body(empleadosService.getRts());
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -518,7 +518,7 @@ public class EmpleadosController {
             log.info(LogConstants.LOG_GET_RCS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
             return ResponseEntity.ok().body(empleadosService.getRcs());
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -539,7 +539,7 @@ public class EmpleadosController {
             log.info(LogConstants.LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR,userLoggedIn,RequestMethod.GET,idEmpleado);
             return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado));
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

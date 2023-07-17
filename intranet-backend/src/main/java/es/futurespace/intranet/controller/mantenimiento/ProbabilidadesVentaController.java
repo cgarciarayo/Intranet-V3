@@ -34,7 +34,7 @@ public class ProbabilidadesVentaController {
 
     /**
      * POST  /probabilidadesVenta :Crear una nueva probabilidad de ventas
-     * Devuelve UNAUTHORIZED si no hay un usuario logeado <br>
+     * Devuelve UNAUTHORIZED si no hay un usuario loggeado <br>
      * Devuelve BAD_REQUEST si la probabilidad de ventas que intenta crear tiene la probabilidad null
      *
      * @param ctProbabilidadesVenta probabilidad de ventas a crear
@@ -54,7 +54,7 @@ public class ProbabilidadesVentaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtProbabilidadesVenta.class.getName(),
                             result.getIdProbabilidadesVenta().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -96,13 +96,12 @@ public class ProbabilidadesVentaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT);
-
+            log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT,ctProbabilidadesVenta.getIdProbabilidadesVenta());
             CtProbabilidadesVenta result = probabilidadesVentaService.updateProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtProbabilidadesVenta.class.getName(),
                             result.getIdProbabilidadesVenta().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -128,7 +127,7 @@ public class ProbabilidadesVentaController {
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaService.getProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
             return new ResponseEntity<>(ctProbabilidadesVenta, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -150,22 +149,22 @@ public class ProbabilidadesVentaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT,ctProbabilidadesVenta.getIdProbabilidadesVenta());
             CtProbabilidadesVenta retrievedProbabilidadesVenta = probabilidadesVentaService.activarProbabilidadesVenta(ctProbabilidadesVenta, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(),
                     ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
-     * PUT  /probabilidadesVenta/:id : actualizar la fecha de baja <br>
-     * Devuelve NOT_FOUND si el proyecto que se intento dar de baja no existe <br>
+     * PUT  /probabilidadesVenta/:id : actualizar la fecha de baja
+     * Devuelve NOT_FOUND si el proyecto que se intentó dar de baja no existe
      *
      * @param idProbabilidadesVenta id del probabilidad de ventas a dar de baja
-     * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pretinente
+     * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pertinente
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
@@ -176,13 +175,13 @@ public class ProbabilidadesVentaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT,idProbabilidadesVenta);
 
             CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtProbabilidadesVenta.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

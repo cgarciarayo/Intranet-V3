@@ -62,11 +62,14 @@ public class PedidoController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET);
-
-        PrPedidos prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
-        return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        try {
+            log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET,idPedido);
+            PrPedidos prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
+            return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        }catch (Exception e){
+         log.error(e.getMessage());
+         throw e;
+        }
     }
 
     /**
@@ -82,11 +85,14 @@ public class PedidoController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET);
-
-        List<PrPedidos> prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
-        return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        try {
+            log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET,idProyecto);
+            List<PrPedidos> prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
+            return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        }catch (Exception e){
+            log.error(e.getMessage());
+            throw e;
+        }
     }
 
     /**
@@ -103,7 +109,7 @@ public class PedidoController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_DELETE_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
+            log.info(LogConstants.LOG_BAJA_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
             pedidosProyectoService.bajaPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
         } catch (IntranetException e) {

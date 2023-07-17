@@ -151,7 +151,7 @@ public class ImputacionesActividadController {
             Boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
             return new ResponseEntity<>(saveIA, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -176,7 +176,7 @@ public class ImputacionesActividadController {
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
             return new ResponseEntity<>(saveIALargoPlazo, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

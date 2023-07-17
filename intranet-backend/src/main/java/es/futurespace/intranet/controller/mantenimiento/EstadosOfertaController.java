@@ -53,7 +53,7 @@ public class EstadosOfertaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtEstadosOferta.class.getName(),
                     retrievedES.getIdEstadoOferta().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -99,7 +99,7 @@ public class EstadosOfertaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
                     estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -156,7 +156,7 @@ public class EstadosOfertaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtEstadosOferta.class.getName(),
                     ctEstadosOferta.toString())).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -174,7 +174,7 @@ public class EstadosOfertaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
                     estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

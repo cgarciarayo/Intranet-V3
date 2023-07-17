@@ -63,7 +63,7 @@ public class DomiciliosEmpleadoController {
 
             return new ResponseEntity<>(domicilio, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -82,7 +82,7 @@ public class DomiciliosEmpleadoController {
             log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -105,7 +105,7 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -127,7 +127,7 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

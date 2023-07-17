@@ -63,7 +63,7 @@ public class ContactoController {
             return ResponseEntity.ok().body(retrievedContactos);
 
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -90,7 +90,7 @@ public class ContactoController {
             CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
             return ResponseEntity.ok().body(retrievedContactos);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -116,7 +116,7 @@ public class ContactoController {
             contactos = contactosService.getContactos(pageable, userTextFilter);
             return ResponseEntity.ok().body(contactos);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -142,7 +142,7 @@ public class ContactoController {
             CtContactos ctContactos = contactosService.getContacto(id);
             return new ResponseEntity<>(ctContactos, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -170,7 +170,7 @@ public class ContactoController {
             contactosService.deleteContacto(idContacto, idCliente);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), StringUtils.EMPTY)).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

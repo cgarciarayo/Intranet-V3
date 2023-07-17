@@ -9,6 +9,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -73,7 +74,7 @@ public class ComunicacionController {
                             result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -105,7 +106,7 @@ public class ComunicacionController {
                             result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -132,7 +133,7 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmDocumentos.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -194,7 +195,7 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CmVideos.class.getName(),
                             result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -224,7 +225,7 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CmVideos.class.getName(),
                             result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -249,7 +250,7 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmVideos.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -270,7 +271,7 @@ public class ComunicacionController {
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
             return new ResponseEntity<>(tiposVideo, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

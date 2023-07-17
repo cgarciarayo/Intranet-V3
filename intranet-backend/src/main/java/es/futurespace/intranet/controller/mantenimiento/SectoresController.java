@@ -33,9 +33,9 @@ public class SectoresController {
     }
 
     /**
-     * GET /sectores : método que devuelve todos los sectores
+     * GET /sectores: método que devuelve todos los sectores
      *
-     * @param filterActive parametro booleano que define si se devuelven t0dos
+     * @param filterActive parámetro booleano que define si se devuelven t0dos
      *                     los sectores o solo los activos
      * @return la lista de todos los sectores
      * @throws IntranetException si el usuario loggeado es null
@@ -54,7 +54,7 @@ public class SectoresController {
      *
      * @param idSector id del sector a devolver
      * @return el ResponseEntity con status 200 (OK) y con el cuerpo del sector
-     * o status 400 (Bad Request) su el sector no es valido
+     * o status 400 (Bad Request) su el sector no es válido
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el usuario loggeado es null
      */
@@ -66,21 +66,22 @@ public class SectoresController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_GET_SECTOR,userLoggedIn,RequestMethod.GET,idSector);
             CtSectores sector = sectoresService.getSector(idSector, userLoggedIn);
             return new ResponseEntity<>(sector, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
 
     /**
-     * POST /ctSectores : metodo que crea un nuevo sector
+     * POST /ctSectores : método que crea un nuevo sector
      *
      * @param ctSectores el sector a crear
-     * @return el ResponseEntity con statuys 201 (Created) y el cuerpo del sector creado
-     * o status 400 (Bad Request) su el sector no es valido
+     * @return el ResponseEntity con status 201 (Created) y el cuerpo del sector creado
+     * o status 400 (Bad Request) su el sector no es válido
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el usuario loggeado es null
      */
@@ -100,7 +101,7 @@ public class SectoresController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtSectores.class.getName(),
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -112,7 +113,7 @@ public class SectoresController {
      * @return el ResponseEntity con status 200 (OK) y el cuerpo del sector actualizado
      * o status 400 (Bad Request) su el sector no es valido
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
-     * @throws IntranetException si el susuario loggeado es null
+     * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
@@ -130,7 +131,7 @@ public class SectoresController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(),
                     ctSectores.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -142,24 +143,24 @@ public class SectoresController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT,ctSectores.getIdSector());
 
             CtSectores retrievedSectores = sectoresService.activarSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(),
                     ctSectores.getIdSector().toString())).body(retrievedSectores);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
     /**
-     * DELETE /sectores/:id : metodo que da de baja el sector con "id" sin eliminarlo de la bbdd
+     * DELETE /sectores/:id: método que da de baja el sector con "id" sin eliminarlo de la BBDD
      *
      * @param idSector id del sector que se va a dar de baja
      * @return el ResponseEntity con status 200 (OK)
-     * o status 400 (Bad Request) si el sector no es valido
+     * o status 400 (Bad Request) si el sector no es válido
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
-     * @throws IntranetException si el susuario loggeado es null
+     * @throws IntranetException si el usuario loggeado es null
      */
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -173,7 +174,7 @@ public class SectoresController {
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtSectores.class.getName(), ctSectores.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

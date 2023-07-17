@@ -69,10 +69,10 @@ public class CompaniaController {
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
             return ResponseEntity.ok().headers(headers).body(compania);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CompaniaDTO.class, pageable);
         }
     }
@@ -105,10 +105,10 @@ public class CompaniaController {
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(companiaDTOs, Constants.ENTITY_NAME_COMPANIA);
             return ResponseEntity.ok().headers(headers).body(companiaDTOs);
         } catch (IntranetException e) {
-            log.info(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.info(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CompaniaDTO.class, pageable);
         }
     }
@@ -130,7 +130,7 @@ public class CompaniaController {
             CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
             return ResponseEntity.ok().body(companiaDefDTO);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -159,7 +159,7 @@ public class CompaniaController {
                             companiaUpdated.getIdCompania().toString()))
                     .body(companiaUpdated);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -191,7 +191,7 @@ public class CompaniaController {
                             companiaCreated.getIdCompania().toString()))
                     .body(companiaCreated);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -209,7 +209,7 @@ public class CompaniaController {
             CoCompania compania = companiaService.bajaCompania(id, userLogin);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CoCompania.class.getName(), compania.toString())).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -226,7 +226,7 @@ public class CompaniaController {
             CoCompania coCompania = companiaService.activarCompania(compania, userLogin);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CoCompania.class.getName(), compania.getIdCompania().toString())).body(coCompania);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

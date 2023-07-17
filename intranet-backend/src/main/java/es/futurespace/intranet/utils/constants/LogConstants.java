@@ -351,8 +351,6 @@ public class LogConstants {
     public static final String LOG_ERROR_CREATE_CLAVE = "[{}] error al crear clave de encriptación ";
     public static final String LOG_INFO_ENCRYPT_CUENTABAN_FRONT = "[{}] encriptarCuentaBancariaFront ";
 
-    // porbabilidadVentaServiceImpl
-    public static final String LOG_ACTIVAR_PROBABILIDAD_VENTA = "[{}] {} -  activar de probabilidad de venta";
 
     //RolesServiceImpl
     public static final String LOG_VALID_IDROL = "[{}] Validando idRol [{}]";
@@ -371,7 +369,6 @@ public class LogConstants {
     public static final String LOG_INFO_DELETE_SECTOR = "[{}] - deleted sector with idSector:{}";
     public static final String LOG_INFO_UPDATE_SECTOR = "[{}] - updated sector with idSector:{}";
     public static final String LOG_UPDATE_ID_SECTOR = "[{}] Actualizando sectores con id[{}]";
-    public static final String LOG_ACTIVAR_SECTOR = "[{}] CtSectores con id[{}] dada de activar. idCiaUsuarioALta=[{}], fAlta=[{}]";
 
     public static final String LOG_INFO_CREATE_SECTOR = "[{}] - created sector with nombre:{}";
 
@@ -751,59 +748,98 @@ public class LogConstants {
 
     //////////////////////EstadosOferta controller//////////////////////
 
-    public static final String LOG_CREATE_ESTADOOFERTA = "[{}] {} - create new CtEstadosOferta";
+    public static final String LOG_CREATE_ESTADOOFERTA = "[{}] {} - crear nuevo CtEstadosOferta";
     public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  activar estadoOferta";
-
     public static final String LOG_BAJA_ESTADOOFERTA = "[{}] {} - baja de CTEstadosOferta con id:{}";
-    public static final String LOG_DEBUG_RESTREQUESTOFERTACONTROLLER = "[{}] {}  REST request to update ctEstadosOferta : {}";
-    public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
+    public static final String LOG_DEBUG_RESTREQUESTOFERTACONTROLLER = "[{}] {}   request to update ctEstadosOferta : {}";
+    //////////////////////EstadosProyecto controller//////////////////////
 
-    public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar estadoProyecto";
+    public static final String LOG_CREATE_ESTADOPROYECTO = "[{}] {} - crear nuevo CtEstadosProyecto";
+    public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  actualizar ctEstadosProyecto:{}";
+    public static final String LOG_INFO_ACTUALIZARESTADOPROYECTO="[{}] {}  actualizar ctEstadosProyecto con id:{}";
+    public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar CtEstadosProyecto con id:{}";
+    public static final String LOG_BAJA_ESTADOPROYECTO = "[{}] {} -  baja de CtEstadosProyecto con id:{}";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
-    public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
-    public static final String LOG_GET_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  get probabilidadesVenta";
-    public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  update probabilidadesVenta";
-    public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  delete probabilidadesVenta";
+    public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  crear CtProbabilidadesVenta";
+    public static final String LOG_GET_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  get CtProbabilidadesVenta";
+    public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  actualizar CtProbabilidadesVenta con id:{}";
+    public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  eliminar CtProbabilidadesVenta con id:{}";
 
+    public static final String LOG_ACTIVAR_PROBABILIDAD_VENTA = "[{}] {} -  activar CtProbabilidadesVenta con id:{}";
+    //////////////////////Puestos controller/////////////////////
+    public static final String LOG_CREAR_PUESTO = "[{}] {} -  crear CtPuestos";
+    public static final String LOG_UPDATE_PUESTO = "[{}] {} -  actualizar CtPuestos con id:{}";
+    public static final String LOG_ACTIVATE_PUESTO = "[{}] {} -  activar CtPuestos con id:{}";
+    public static final String LOG_BAJA_PUESTO = "[{}] {} -  baja CtPuestos con id:{}";
     //////////////////////Roles controller//////////////////////
-    public static final String LOG_ASSIGN_ROLETOSEVERALEMPLEADOS = "[{}] {} -  assign a role to several Empleados";
-    public static final String LOG_ASSIGN_ROLETOEMPLEADOS = "[{}] {} -  assign roles to an Empleado";
-    public static final String LOG_DELETE_ROLEFROMEMPLEADOS = "[{}] {} -  delete roles from an Empleado";
+    public static final String LOG_GET_ALL_EMPLEADO_WITH_ROLE = "[{}] {} -  obtener todos los empleado con rol id:{}";
+    public static final String LOG_GET_ALL_ROLES_FROM_EMPLEADO = "[{}] {} -  obtener todos los roles del empleado con id:{}";
+    public static final String LOG_GET_ALL_WITH_NO_ROL="[{}] {} -  obtener todos los empleados que no tienen el rol con id:{}";
+    public static final String LOG_ASSIGN_ROLETOSEVERALEMPLEADOS = "[{}] {} -  asignar rol con id:{} a los empleados con ids:{}";
+    public static final String LOG_ASSIGN_ROLETOEMPLEADOS = "[{}] {} -  asignar al empleado con id:{} los roles con ids:{}";
+    public static final String LOG_DELETE_ROLEFROMEMPLEADOS = "[{}] {} -  eliminar roles con ids:{} del empleado con id:{}";
 
     //////////////////////Sectores controller//////////////////////
-    public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
-    public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
-    public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
+    public static final String LOG_GET_SECTOR = "[{}] {} - obtener CtSectores con id: {}";
+    public static final String LOG_CREATE_SECTOR = "[{}] {} -  crear CtSectores sector con nombre:{}";
+    public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  actualizar CtSectores con idSector:{}";
+    public static final String LOG_ACTIVAR_SECTOR = "[{}] {} - activar CtSectores con idSector:{}";
+    public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  eliminar CtSectores con idSector:{}";
+
+    //////////////////////TipoCliente controller//////////////////////
+    public static final String LOG_CREATE_TIPOCLIENTE = "[{}] {} -  crear CtTiposCliente con nombre:{}";
+    public static final String LOG_UPDATE_TIPOCLIENTE = "[{}] {} -  actualizar CtTiposCliente con id:{}";
+    public static final String LOG_ACTIVATE_TIPOCLIENTE = "[{}] {} -  activar CtTiposCliente con id:{}";
+    public static final String LOG_BAJA_TIPOCLIENTE = "[{}] {} -  baja CtTiposCliente con id:{}";
+    //////////////////////TipoDesarrollo controller//////////////////////
+    public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  crear CtTiposDesarrollo con nombre:{}";
+    public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  actualizar CtTiposDesarrollo con id:{}";
+    public static final String LOG_ACTIVATE_TIPODESARROLLO = "[{}] {} -  activar CtTiposDesarrollo con id:{}";
+    public static final String LOG_BAJA_TIPODESARROLLO = "[{}] {} -  baja CtTiposDesarrollo con id:{}";
 
     //////////////////////TipoGestorDocumentacion controller//////////////////////
-    public static final String LOG_GET_ALLTIPOGESTORDOCUMENTACION = "[{}] {} -  getAll tipoGestorDocumentacion";
+    public static final String LOG_GET_ALLTIPOGESTORDOCUMENTACION = "[{}] {} -  obtener todos los tipoGestorDocumentacion";
+//////////////////////TipoRentabilidad controller//////////////////////
+
+    public static final String LOG_GET_ALLTIPORENTABILIDAD = "[{}] {} -  obtener todos los CtTipoCalculoRentabilidad";
 
     //////////////////////TiposActividadController controller//////////////////////
 
-    public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create ctTiposActividad";
-    public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  update ctTiposActividad";
-    public static final String LOG_DELETE_TIPOACTIVIDADID = "[{}] {} -  baja tipoActividad id[{}]";
-    public static final String LOG_GET_ALLTIPOACTIVIDAD = "[{}] {} -  all tipoActividad";
-    public static final String LOG_GET_TIPOACTIVIDAD = "[{}] {} -  tipoActividad [{}]";
-    public static final String LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE = "[{}] {} -  get all active activity types on date range: {} - {}";
+    public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create CtTiposActividad con nombre:{}";
+    public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  actualizar CtTiposActividad con id:{}";
+    public static final String LOG_ACTIVATE_CTTIPOACTIVIDAD = "[{}] {} -  activar CtTiposActividad con id:{}";
+    public static final String LOG_DELETE_TIPOACTIVIDADID = "[{}] {} -  baja CtTiposActividad con id:{}";
+    public static final String LOG_GET_ALLTIPOACTIVIDAD = "[{}] {} -  all CtTiposActividad";
+    public static final String LOG_GET_TIPOACTIVIDAD = "[{}] {} -  obtener CtTiposActividad con id:{}";
+    public static final String LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE = "[{}] {} -obtener todos los tipos de actividad en el rango de fechas: {} - {}";
 
+    //////////////////////TiposProyecto controller//////////////////////
+    public static final String LOG_CREATE_TIPOPROYECTO = "[{}] {} - crear CtTiposProyecto con nombre:{}";
+    public static final String LOG_UPDATE_TIPOPROYECTO = "[{}] {} - actualizar CtTiposProyecto con id:{}";
+    public static final String LOG_BAJA_TIPOPROYECTO = "[{}] {} - baja CtTiposProyecto con id:{}";
     //////////////////////UbicacionesController controller//////////////////////
-    public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  getAll Ubicaciones";
+    public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  obtener todos CtProvincias";
 
     //////////////////////UnidadesEjecucion controller//////////////////////
-    public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  GET unidadEjecucion";
-    public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  baja unidadEjecucion id[{}]";
-    public static final String LOG_ALTA_UNIDADEJECUCION = "[{}] {} - alta unidad ejecucion id[{}]";
+    public static final String LOG_CREATE_UNIDADESEJECUCION = "[{}] {} -  crear CtUnidadesEjecucion con nombre:{}";
+    public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  obtener CtUnidadesEjecucion con el filtro a :{}";
+    public static final String LOG_UPDATE_UNIDADEJECUCIONID = "[{}] {} -  actualizar CtUnidadesEjecucion con id:{}";
+    public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  eliminación CtUnidadesEjecucion con id:{}";
+    public static final String LOG_ACTIVATE_UNIDADEJECUCION = "[{}] {} - activar unidad ejecución con id:{}";
+
+    //////////////////////ValoresController controller//////////////////////
+    public static final String LOG_CREATE_VALORES = "[{}] {} -  crear CtValores con clave:{}";
+    public static final String LOG_UPDATE_VALORES = "[{}] {} -  actualizar CtValores con id:{}";
 
     //////////////////////OficinasController controller//////////////////////
     public static final String LOG_GETALL_OFICINAS = "[{}] {} -  get all offices from {}";
 
     //////////////////PedidoController controller//////////////////////
 
-    public static final String LOG_GET_PEDIDO = "[{}] {} -  get getPedido";
-    public static final String LOG_GET_ALLPEDIDO = "[{}] {} -  getAll getPedido";
-    public static final String LOG_DELETE_PEDIDOID = "[{}] {} -  Dar de baja pedidos con id: [{}]";
+    public static final String LOG_GET_PEDIDO = "[{}] {} -  obtener PrPedidos con id:{}";
+    public static final String LOG_GET_ALLPEDIDO = "[{}] {} - obtener PrPedidos asociados al proyecto con id:{}";
+    public static final String LOG_BAJA_PEDIDOID = "[{}] {} -  Dar de baja pedidos con id:{}";
     public static final String LOG_DELETE_PEDIDOSLISTA = "[{}] {} -  Dar de baja pedidos de la lista: [{}]";
     public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
     public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";

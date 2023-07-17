@@ -71,7 +71,7 @@ public class GestionTarjetasController {
             List<TarjetasControlAccesoDTO> tarjetasRaspberrys = gestionTarjetasService.getAllCardsFromRaspberrys();
             return new ResponseEntity<>(tarjetasRaspberrys, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(TarjetasControlAccesoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -97,7 +97,7 @@ public class GestionTarjetasController {
             List<AcTarjetasDTO> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
             return new ResponseEntity<>(acTarjetas, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(AcTarjetasDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -123,7 +123,7 @@ public class GestionTarjetasController {
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
             return new ResponseEntity<>(temporaryEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -149,7 +149,7 @@ public class GestionTarjetasController {
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
             return new ResponseEntity<>(externalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -177,7 +177,7 @@ public class GestionTarjetasController {
             AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
             return new ResponseEntity<>(updateExternalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -205,7 +205,7 @@ public class GestionTarjetasController {
             AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
             return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -234,7 +234,7 @@ public class GestionTarjetasController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(),
                     tarjeta.toString())).build();
         } catch (IntranetException e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -262,10 +262,10 @@ public class GestionTarjetasController {
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
         } catch (IntranetException e) {
-            log.info(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(Void.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
