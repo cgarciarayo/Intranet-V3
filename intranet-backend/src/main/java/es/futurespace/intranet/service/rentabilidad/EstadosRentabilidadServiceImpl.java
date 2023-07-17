@@ -336,7 +336,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setRentabilidadMinimaObjetivo(element.getRentabilidadMinimaObjetivo() != null ? element.getRentabilidadMinimaObjetivo().floatValue() : 0);
             project.setRentabilidadInicial(element.getRentabilidadInicial() != null ? element.getRentabilidadInicial().floatValue() : 0);
             project.setRentabilidadActualFinal(element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0);
-
+            project.setRentabilidadFechaFin(element.getRentabilidadFechaFin() != null ? element.getRentabilidadFechaFin().floatValue() : 0);
             project.setEstado(element.getProyecto().getEstadoProyecto().getNombre());
             project.setRentabilidad(this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal()));
 

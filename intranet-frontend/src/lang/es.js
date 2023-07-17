@@ -115,6 +115,7 @@ const messages = {
     lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
     lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
+    
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
@@ -379,6 +380,7 @@ const messages = {
     lPending: 'Pendiente',
     lPendingDays: 'Días pendientes',
     lPendingOverexertionDays: 'Días de sobreesfuerzo',
+    lPendingOverexertionDaysShort:'Días sobreesfuerzo',
     lPlace: 'Lugar',
     lPosition: 'Puesto',
     lPostalCode: 'Código Postal',

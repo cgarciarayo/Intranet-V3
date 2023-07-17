@@ -507,7 +507,6 @@ export default {
         this.imputacionActividad.idEstado = 5
       }
 
-      console.log(this.imputacionActividad)
       imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista)
           .then(result => {
             this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)

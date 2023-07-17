@@ -97,7 +97,6 @@ export default {
       vacacionesService.getValidateByManager()
           .then((response) => {
             this.validacionManager = response.data
-            console.log(this.validacionManager)
             if (this.validacionManager.length === 0) {
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'), false, false)
             }
@@ -111,10 +110,7 @@ export default {
 
             }
 
-            console.log("empleados:")
-            console.log(this.empleados)
-            console.log("validacionesVacacionesDTOList:")
-            console.log(this.validacionesVacacionesDTOList)
+      
 
           })
           .catch((error) => {
