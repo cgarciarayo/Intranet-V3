@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.solicitudes;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,11 +12,12 @@ import java.sql.Date;
 @NoArgsConstructor
 public class DomicilioDTO {
 
-    @NotNull
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idDomicilio;
-    @NotNull
+    @NotNull(message = LogConstants.LOG_VALIDATEIDCIAEMPLEADO)
     private Integer idCiaEmpleado;
     @NotBlank
+
     private String direccion;
     @NotBlank
     private String codigoPostal;

@@ -829,7 +829,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         if (horasSemanales == null) {
-            log.error(LogConstants.LOG_HOURS_PER_WEER_NULL, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            log.error(LogConstants.LOG_HOURS_PER_WEEK_NULL, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.HOURS_PER_WEEK_NULL);
         }
 

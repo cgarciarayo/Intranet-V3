@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.ia;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,13 +11,13 @@ import java.util.List;
 @NoArgsConstructor
 public class ImputacionDTO {
 
-    @NotNull
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idProyecto;
-    @NotNull
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idTipoActividad;
-    @NotNull
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idEstado;
-    @NotNull
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idImputacionProyecto;
 
     private List<Float> horas;

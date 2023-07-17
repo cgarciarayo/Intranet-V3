@@ -1,6 +1,7 @@
 package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,13 +12,11 @@ import javax.validation.constraints.NotNull;
 @NoArgsConstructor
 public class VacacionesEmpleadoDTO {
 
-    @NotNull
+    @NotNull(message = LogConstants.LOG_VALIDATEIDCIAEMPLEADO)
     private Integer idCiaEmpleado;
 
-    @NotBlank
     private String nombre;
 
-    @NotBlank
     private String primerApellido;
 
     private String segundoApellido;

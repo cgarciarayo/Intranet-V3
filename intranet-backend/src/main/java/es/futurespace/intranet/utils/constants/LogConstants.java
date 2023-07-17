@@ -244,7 +244,7 @@ public class LogConstants {
     public static final String LOG_NOT_FOUND_IDCIA = "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_EMPLOYEE_ID_NULL = "[{}] employee id is null. Throwing {}";
     public static final String LOG_EMPLOYEE_NOT_MANAGER = "[{}] Employee can't be his own manager. Throwing {}";
-    public static final String LOG_HOURS_PER_WEER_NULL = "[{}] hours per week is null. Throwing {}";
+    public static final String LOG_HOURS_PER_WEEK_NULL = "[{}] hours per week is null. Throwing {}";
     public static final String LOG_JOIN_DATE_NULL = "[{}] joining date is null. Throwing {}";
     public static final String LOG_LEAVED_BEFORE_JOIND = "[{}] company leaving date is before company joining date. Throwing {}";
     public static final String LOG_NAME_NULL = "[{}] name is null. Throwing {}";

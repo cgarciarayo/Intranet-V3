@@ -12,21 +12,21 @@ public class EmpleadoEquipoDTO {
 
     @NotNull
     private Integer idCiaEmpleado;
-    @NotBlank
+
     private String nombre;
-    @NotBlank
+
     private String primerApellido;
-    @NotBlank
+
     private String segundoApellido;
 
     private CtOficinas oficina;
 
     private CtPuestos puesto;
 
-    @NotBlank
+    @NotNull
     private String fechaInicio;
 
-    @NotBlank
+    @NotNull
     private String fechaFin;
 
     @NotNull

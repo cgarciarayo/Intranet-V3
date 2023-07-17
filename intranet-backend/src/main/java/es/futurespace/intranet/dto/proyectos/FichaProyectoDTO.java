@@ -17,6 +17,7 @@ public class FichaProyectoDTO {
     @NotNull
     private Integer idProyecto;
 
+    @NotNull
     @NotBlank(message = LogConstants.LOG_NOMBRE_NOVACIO)
     @Size(max = 125,message = LogConstants.LOG_VALID_NOMBRE)
     private String nombre;
@@ -29,6 +30,7 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
+    @NotNull
     @NotBlank(message = LogConstants.LOG_PLACE_NULL)
     private String lugar;
 
