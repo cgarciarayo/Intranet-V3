@@ -259,7 +259,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return lista con los registros obtenidos.
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = " + IasConstants.ESTADO_IA_4 + " ORDER BY ia.idImputacionProyecto DESC")
+            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = " + IasConstants.RECHAZA + " ORDER BY ia.idImputacionProyecto DESC")
     List<IaImputacionesProyectos> getRejectedIAs(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
@@ -349,7 +349,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (" + IasConstants.ESTADO_IA_1 + "," + IasConstants.ESTADO_IA_2 + "," + IasConstants.ESTADO_IA_5 + ")")
+            "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (" + IasConstants.PENDIENTE + "," + IasConstants.COMPLETA + "," + IasConstants.MODIFICA + ")")
     List<Integer> getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
                                                                     @Param("idProyectos") List<Integer> idProyectos);
 

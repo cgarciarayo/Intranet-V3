@@ -125,7 +125,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<Integer> getIdCiaEmpleadosListByIdCiaRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Query("SELECT e.idCiaEmpleado FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in ("+ EmpleadoConstants.TIPO_PUESTO5 +","+EmpleadoConstants.TIPO_PUESTO6+","+EmpleadoConstants.TIPO_PUESTO8+","+EmpleadoConstants.TIPO_PUESTO9+","+EmpleadoConstants.TIPO_PUESTO12+","+EmpleadoConstants.TIPO_PUESTO13+","+EmpleadoConstants.TIPO_PUESTO14+","+EmpleadoConstants.TIPO_PUESTO15+","+EmpleadoConstants.TIPO_PUESTO16+","+EmpleadoConstants.TIPO_PUESTO17+","+EmpleadoConstants.TIPO_PUESTO20+","+EmpleadoConstants.TIPO_PUESTO21+") or "+EmpleadoConstants.TIPO_PUESTO9+" in (SELECT r.idRol FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in ("+ EmpleadoConstants.BECARIO +","+EmpleadoConstants.DESIGNER+","+EmpleadoConstants.RRHH+","+EmpleadoConstants.DIRECTOR+","+EmpleadoConstants.PM+","+EmpleadoConstants.PL+","+EmpleadoConstants.SPECIALIST+","+EmpleadoConstants.TAM+","+EmpleadoConstants.ANALISTA_INTELIGENCIA+","+EmpleadoConstants.VICEPRESIDENTE+","+EmpleadoConstants.PRESIDENTE+","+EmpleadoConstants.SDM+") or "+EmpleadoConstants.DIRECTOR+" in (SELECT r.idRol FROM " +
             "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) ORDER BY e.idCiaEmpleado ")
     List<Integer> getIdCiaEmpleadosListByIdCiaValidador(@Param("idCiaValidador") Integer idCiaValidador);
 
@@ -164,62 +164,62 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      */
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_7+")) AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.RESP_COMERCIAL+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getResponsablesComercialesActivosAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_7+")) AND " +
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.RESP_COMERCIAL+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getResponsablesComercialesAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_7+"))")
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.RESP_COMERCIAL+"))")
     Page<EmEmpleados> getResponsablesComercialesActivos(Pageable pageable);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_7+"))")
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.RESP_COMERCIAL+"))")
     Page<EmEmpleados> getResponsablesComerciales(Pageable pageable);
 
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_5+")) AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.JEFE_PROYECTO+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getResponsablesTecnicosActivosAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_5+")) AND " +
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.JEFE_PROYECTO+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getResponsablesTecnicosAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_5+"))")
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.JEFE_PROYECTO+"))")
     Page<EmEmpleados> getResponsablesTecnicosActivos(Pageable pageable);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_5+"))")
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.JEFE_PROYECTO+"))")
     Page<EmEmpleados> getResponsablesTecnicos(Pageable pageable);
 
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+")) AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getManagersActivosAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+")) AND " +
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+")) AND " +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
     Page<EmEmpleados> getManagersAndNombreAndIdCiaEmpleadoAndApellidos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e "
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+"))")
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))")
     Page<EmEmpleados> getManagersActivos(Pageable pageable);
 
     @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+"))")
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))")
     Page<EmEmpleados> getManagers(Pageable pageable);
 
 
@@ -340,7 +340,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // de la consulta, se presupone que son registros incorrectos que quedaron alli durante las pruebas de depuración
     @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE ((idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
             " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+"))) " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
             "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) OR (idCiaEmpleado IN (SELECT DISTINCT " +
             "idCiaManager FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia " +
             ">= current_date())) AND (fechaBajaCia IS NOT NULL AND fechaBajaCia < current_date()))) AND " +
@@ -354,7 +354,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // durante las pruebas de depuración
     @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
             " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_6+"))) " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
             "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND " +
             "IF(ISNULL(e.idCiaManager) ,TRUE,e.idCiaEmpleado <> e.idCiaManager) ORDER BY e.idCiaEmpleado ASC;"
             , nativeQuery = true)
@@ -374,23 +374,23 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Integer countEmployeesAssigned2Manager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
-            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.TIPO_PUESTO20+" AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.PRESIDENTE+" AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
-            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.TIPO_PUESTO20+" ORDER BY e.idCiaEmpleado ASC")
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.PRESIDENTE+" ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
-            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.TIPO_PUESTO20+" AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.PRESIDENTE+" AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) AND " +
             "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(@Param("idCiaManager")Integer idCiaManager,
                                                                                           @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
-            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.TIPO_PUESTO20+" AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> "+EmpleadoConstants.PRESIDENTE+" AND " +
             "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(@Param("idCiaManager") Integer idCiaManager,
                                                                                    @Param("userTextFilter") String userTextFilter);
@@ -403,7 +403,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
     @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            " FROM EmEmpleados e WHERE e.idPuesto ="+EmpleadoConstants.TIPO_PUESTO15+" or e.idPuesto = "+EmpleadoConstants.TIPO_PUESTO21+" ORDER BY e.idCiaEmpleado")
+            " FROM EmEmpleados e WHERE e.idPuesto ="+EmpleadoConstants.TAM+" or e.idPuesto = "+EmpleadoConstants.SDM+" ORDER BY e.idCiaEmpleado")
     List<EmEmpleados> findEmpleadoByIdPuestoTamSdm();
 
     ///////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -541,7 +541,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @return una lista con los empleados, que según los criterios actuales, pueden ser validadores de un proyecto
      */
     @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in ("+ EmpleadoConstants.TIPO_PUESTO5 +","+EmpleadoConstants.TIPO_PUESTO6+","+EmpleadoConstants.TIPO_PUESTO8+","+EmpleadoConstants.TIPO_PUESTO9+","+EmpleadoConstants.TIPO_PUESTO12+","+EmpleadoConstants.TIPO_PUESTO13+","+EmpleadoConstants.TIPO_PUESTO14+","+EmpleadoConstants.TIPO_PUESTO15+","+EmpleadoConstants.TIPO_PUESTO16+","+EmpleadoConstants.TIPO_PUESTO17+","+EmpleadoConstants.TIPO_PUESTO20+","+EmpleadoConstants.TIPO_PUESTO21+") or "+EmpleadoConstants.TIPO_PUESTO9+" in (SELECT r.idRol FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in ("+ EmpleadoConstants.BECARIO +","+EmpleadoConstants.DESIGNER+","+EmpleadoConstants.RRHH+","+EmpleadoConstants.DIRECTOR+","+EmpleadoConstants.PM+","+EmpleadoConstants.PL+","+EmpleadoConstants.SPECIALIST+","+EmpleadoConstants.TAM+","+EmpleadoConstants.ANALISTA_INTELIGENCIA+","+EmpleadoConstants.VICEPRESIDENTE+","+EmpleadoConstants.PRESIDENTE+","+EmpleadoConstants.SDM+") or "+EmpleadoConstants.DIRECTOR+" in (SELECT r.idRol FROM " +
             "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
             ">= current_date) ORDER BY e.idCiaEmpleado ")
     List<EmEmpleados> findEmpleadosCanBeValidators();

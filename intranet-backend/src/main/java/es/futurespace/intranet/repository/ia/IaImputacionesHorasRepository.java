@@ -19,10 +19,10 @@ import java.util.List;
 public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacionesHoras, Integer> {
 
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
-            "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_1 + " " +
-            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_2 + " " +
-            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_3 + ") " +
-            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectsConstants.TIPO_ACTIVIDAD_21 +" ")
+            "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.PENDIENTE + " " +
+            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.COMPLETA + " " +
+            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.VALIDA + ") " +
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectsConstants.DESARROLLO_PRODUCTO +" ")
     List<IaImputacionesHoras> obtenerHorasImputadasRentabilidad(@Param("idProyecto") Integer idProyecto);
 
     /**
