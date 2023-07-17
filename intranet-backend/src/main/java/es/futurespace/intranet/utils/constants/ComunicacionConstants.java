@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.constants;
 
-public class CommunicationConstants {
+public class ComunicacionConstants {
 
-    private CommunicationConstants(){}
+    private ComunicacionConstants(){}
 
     public static final String DOCUMENTO_CREADO = "Document Created";
     public static final String DOCUMENTO_UPDATE = "Document updated";

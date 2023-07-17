@@ -3,7 +3,7 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.utils.constants.IasConstants;
-import es.futurespace.intranet.utils.constants.ProyectsConstants;
+import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -22,7 +22,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
             "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.PENDIENTE + " " +
             "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.COMPLETA + " " +
             "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.VALIDA + ") " +
-            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectsConstants.DESARROLLO_PRODUCTO +" ")
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectosConstants.DESARROLLO_PRODUCTO +" ")
     List<IaImputacionesHoras> obtenerHorasImputadasRentabilidad(@Param("idProyecto") Integer idProyecto);
 
     /**

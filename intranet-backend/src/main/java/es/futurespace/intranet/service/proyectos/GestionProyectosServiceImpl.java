@@ -16,7 +16,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.constants.ProyectsConstants;
+import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
@@ -82,12 +82,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     // Constantes Para las vistas del panel de Gestión de Proyectos
-    private static final String WHERE_STRING = ProyectsConstants.WHERE_STRING;
-    private static final String AND_STRING = ProyectsConstants.AND_STRING;
-    private static final String FECHA_INICIO = ProyectsConstants.FECHA_INICIO_PROYECTOS;
-    private static final String FECHA_FIN = ProyectsConstants.FECHA_FIN_PROYECTOS;
-    private static final String FECHA_GARANTIA = ProyectsConstants.FECHA_GARANTIA;
-    private static final String FECHA_KICKOFF = ProyectsConstants.FECHA_KICKOFF;
+    private static final String WHERE_STRING = ProyectosConstants.WHERE_STRING;
+    private static final String AND_STRING = ProyectosConstants.AND_STRING;
+    private static final String FECHA_INICIO = ProyectosConstants.FECHA_INICIO_PROYECTOS;
+    private static final String FECHA_FIN = ProyectosConstants.FECHA_FIN_PROYECTOS;
+    private static final String FECHA_GARANTIA = ProyectosConstants.FECHA_GARANTIA;
+    private static final String FECHA_KICKOFF = ProyectosConstants.FECHA_KICKOFF;
 
     private static final String SEMANAL_IA = "semanalIA";
     private static final String CONSULTA_VACACIONES = "consultaVacaciones";

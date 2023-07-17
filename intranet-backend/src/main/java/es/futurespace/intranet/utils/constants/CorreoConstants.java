@@ -3,9 +3,9 @@ package es.futurespace.intranet.utils.constants;
 /**
  * Contiene las constantes utilizadas para mandar correos
  */
-public class MailConstants {
+public class CorreoConstants {
 
-    private MailConstants() {}
+    private CorreoConstants() {}
 
     //EmailService
     public static final String ENV_MAIL_RRHH = "mail.rrhh";

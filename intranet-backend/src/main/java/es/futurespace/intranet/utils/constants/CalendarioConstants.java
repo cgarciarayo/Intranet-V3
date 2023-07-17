@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.constants;
 
-public class CalendarConstants {
+public class CalendarioConstants {
 
-    private CalendarConstants(){}
+    private CalendarioConstants(){}
 
     public static final Integer ID_OFICINA_MADRID = 1;
     public static final Integer ID_OFICINA_CUENCA = 2;

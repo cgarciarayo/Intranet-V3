@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.constants;
 
-public class VacationConstants {
+public class VacacionesConstants {
 
-    private VacationConstants() {}
+    private VacacionesConstants() {}
 
     public static final String CREAREXCELVACIO = "No existen peticiones de vacaciones para la consulta seleccionada";
     public static final String TOTAL = "Total";

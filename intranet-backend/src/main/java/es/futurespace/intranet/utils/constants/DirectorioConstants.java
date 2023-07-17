@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.constants;
 
-public class PathConstants {
+public class DirectorioConstants {
 
-    private PathConstants(){}
+    private DirectorioConstants(){}
 
     ////////////////////PathCreator/////////////////////////
     public static final String ERROR_PATHCREATOR_FICHERO = "No se ha podido escribir el fichero";

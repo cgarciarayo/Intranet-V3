@@ -2,7 +2,7 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.utils.constants.EmpleadoConstants;
-import es.futurespace.intranet.utils.constants.ProyectsConstants;
+import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -555,7 +555,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     //Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
     @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
             "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +
-            "(p.idEstadoProyecto="+ ProyectsConstants.ID_PROYECTO_3 +" OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_4+" OR p.idEstadoProyecto="+ProyectsConstants.ID_PROYECTO_6+"))")
+            "(p.idEstadoProyecto="+ ProyectosConstants.ID_PROYECTO_3 +" OR p.idEstadoProyecto="+ ProyectosConstants.ID_PROYECTO_4+" OR p.idEstadoProyecto="+ ProyectosConstants.ID_PROYECTO_6+"))")
     List<EmEmpleados> getAllRcsFromActiveProjects();
 
 

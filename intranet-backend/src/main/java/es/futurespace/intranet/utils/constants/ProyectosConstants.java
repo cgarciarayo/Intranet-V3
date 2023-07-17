@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.constants;
 
-public class ProyectsConstants {
+public class ProyectosConstants {
 
-    private ProyectsConstants(){}
+    private ProyectosConstants(){}
 
     public static final String WHERE_STRING = " WHERE";
     public static final String AND_STRING = " AND";
