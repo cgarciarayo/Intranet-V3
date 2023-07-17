@@ -308,6 +308,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
             Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
+            Integer idCiaCurrentSegundoRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaSegundoRT();
 
             this.validateResponsableComercial(proyecto);
             if (proyectosDTO.getValidadores() != null) {
@@ -340,7 +341,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
                         proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
                         proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
-                        proyecto.getIdCiaRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+                        proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
