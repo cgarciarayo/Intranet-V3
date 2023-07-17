@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.utils.constants.RentabilidadConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -34,7 +35,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     <T> List<T> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto, Class<T> type);
 
     @Modifying
-    @Query(value = "DELETE FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND re.mes < :fecha AND re.idTipoCalculoRentabilidad != 1 AND re.idTipoCalculoRentabilidad != 8")
+    @Query(value = "DELETE FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND re.mes < :fecha AND re.idTipoCalculoRentabilidad != " + RentabilidadConstants.CALCULO_RENTABILIDAD_1 + " AND re.idTipoCalculoRentabilidad != " + RentabilidadConstants.CALCULO_RENTABILIDAD_8 +" ")
     void deleteAllBeforeDate(@Param("idProyecto") Integer idProyecto, @Param("fecha") Date fecha);
 
     /**
