@@ -1,8 +1,11 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.ToString;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
@@ -10,10 +13,15 @@ import java.util.Objects;
 @Data
 @ToString
 public class ProyectoEjecucionDTO implements Serializable {
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idEjecucion;
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idTipoCalculoRentabilidad;
+
     private String descripcion;
+
     private double valor;
+
     private boolean editable;
 
     private Date mes;

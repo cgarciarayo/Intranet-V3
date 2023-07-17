@@ -5,7 +5,6 @@ import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
@@ -790,7 +789,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
         Integer idProyecto;
-        List<EmEmpleados> empleados = new ArrayList<>();
+        List<EmEmpleados> empleados;
 
         for (PrProyectos proyecto : listaProyectos) {
             List<Integer> idProyectos = new ArrayList<>();

@@ -4,9 +4,12 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
 
@@ -19,18 +22,20 @@ import java.util.List;
 @NoArgsConstructor
 public class SolicitudesVacacionesDTO {
 
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idSolicitudVacaciones;
-
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idEstadoVacaciones;
 
     private CtEstadosVacaciones estadoVacaciones;
-
+    @NotNull(message = LogConstants.LOG_VALIDATEIDCIAEMPLEADO)
     private Integer idCiaEmpleado;
 
     private EmpleadosDTO empleado;
     private List<String> rtsPorValidar;
     private String rtRechazar;
-
+    @NotBlank
+    @NotNull
     private String descripcion;
 
     private Integer diasPasadoConsumidos;

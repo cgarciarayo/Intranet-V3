@@ -1,8 +1,10 @@
 package es.futurespace.intranet.dto.ia;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import org.springframework.data.util.Pair;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
