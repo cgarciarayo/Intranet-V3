@@ -1,9 +1,13 @@
 package es.futurespace.intranet.dto.proyectos;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import java.sql.Date;
 
 @Data
