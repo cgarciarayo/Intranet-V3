@@ -21,7 +21,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE " +
             "(ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_1 + " " +
             "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_2 + " " +
-            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_3 + " " +
+            "OR ih.imputacionProyecto.estadoImputacion.idEstadoImputacion = " + IasConstants.ESTADO_IA_3 + ") " +
             "AND ih.imputacionProyecto.idProyecto = :idProyecto AND ih.imputacionProyecto.idTipoActividad = "+ ProyectsConstants.TIPO_ACTIVIDAD_21 +" ")
     List<IaImputacionesHoras> obtenerHorasImputadasRentabilidad(@Param("idProyecto") Integer idProyecto);
 
