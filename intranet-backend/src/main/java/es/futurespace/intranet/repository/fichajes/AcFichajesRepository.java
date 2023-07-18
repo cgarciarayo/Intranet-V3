@@ -39,7 +39,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);*/
     @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia = :idProcedencia " +
             "AND a.acTipoFichaje = :idTipoFichaje ORDER BY a.idFichaje DESC")
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);
+    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
      * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones
@@ -97,6 +97,6 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia != 0 ORDER BY a.horaFichaje DESC")
-    AcFichajes obtenerUltimoFichaje(Pageable primerElemento);
+    List <AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
 
 }

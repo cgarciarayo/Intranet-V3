@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.List;
 
 @Repository
 @Transactional
@@ -20,5 +21,5 @@ public interface AcFichajesExternosRepository extends JpaRepository<AcFichajesEx
     /*@Query(value = "SELECT * FROM AC_FICHAJES_EXTERNOS ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajesExternos obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajesExternos a ORDER BY a.horaFichaje DESC")
-    AcFichajesExternos obtenerUltimoFichaje(Pageable primerElemento);
+    List <AcFichajesExternos> obtenerUltimoFichaje(Pageable primerElemento);
 }

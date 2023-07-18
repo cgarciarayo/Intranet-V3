@@ -34,5 +34,5 @@ public interface AcFichajesErroneosRepository extends JpaRepository<AcFichajesEr
     /*@Query(value = "SELECT * FROM AC_FICHAJES_ERRONEOS ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajesErroneos obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajesErroneos a ORDER BY a.horaFichaje DESC")
-    AcFichajesErroneos obtenerUltimoFichaje(Pageable primerElemento);
+    List <AcFichajesErroneos> obtenerUltimoFichaje(Pageable primerElemento);
 }

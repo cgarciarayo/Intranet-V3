@@ -9,6 +9,8 @@ import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -63,7 +65,9 @@ public class PuestosServiceImpl implements PuestosService {
      */
     public double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio) {
         Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        Double costeHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo);
+        Pageable primerElemento = PageRequest.of(0,1);
+        List <Double> costesHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo, primerElemento);
+        Double costeHora = costesHora.get(0);
 
         if(costeHora == null) {
             Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);

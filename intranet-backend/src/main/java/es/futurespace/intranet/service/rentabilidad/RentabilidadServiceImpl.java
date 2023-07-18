@@ -24,6 +24,8 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -345,12 +347,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<IaImputacionesHoras> imputaciones = iaImputacionesHorasRepository.obtenerHorasImputadasRentabilidad(idProyecto);
         // por cada imputación
         List<ImputacionHorasDTO> imputacionesHoras = new ArrayList<>();
+        Pageable primerElemento = PageRequest.of(0, 1);
         for (IaImputacionesHoras imputacion : imputaciones) {
             // obtener empleado que ha realizado la imputación
             Integer idCiaEmpleado = imputacion.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado();
             // obtener puesto del empleado cuando realizó la imputación
             Integer idCategoriaActual = empleadosRepository.findTipoCategoria(idCiaEmpleado);
-            Integer idCategoria = empleadosRepository.findTipoCategoriaHistorico(idCiaEmpleado, idCategoriaActual, imputacion.getFechaImputacion());
+            List <Integer> idsCategoria = empleadosRepository.findTipoCategoriaHistorico(idCiaEmpleado, idCategoriaActual, imputacion.getFechaImputacion(), primerElemento);
+            Integer idCategoria = idsCategoria.get(0);
             idCategoria = idCategoria != null ? idCategoria : idCategoriaActual;
             // buscar el tipo de cálculo de rentabilidad
             CtTipoCalculoRentabilidad tipoRentabilidad = tipoCalculoRentabilidadRepository.findByPuesto(idCategoria)

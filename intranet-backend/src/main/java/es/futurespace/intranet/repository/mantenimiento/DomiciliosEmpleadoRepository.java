@@ -15,13 +15,17 @@ public interface DomiciliosEmpleadoRepository extends JpaRepository<EmDomicilios
     /**
      * OBTIENE EL DOMICIMILIO HABITUAL DE IUN EMPLEADO
      **/
-    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 1 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    /*@Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 1 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    EmDomiciliosEmpleado getHabitualAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+    @Query("SELECT e FROM EmDomiciliosEmpleado e WHERE e.idTipoDomicilio = 1 AND e.idCiaEmpleado = :idCiaEmpleado")
     EmDomiciliosEmpleado getHabitualAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * OBTIENE EL DOMICILIO PROVISIONAL DE UN EMPLEADO
      **/
-    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 2 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    /*@Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 2 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    EmDomiciliosEmpleado getProvisionalAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+    @Query("SELECT e FROM EmDomiciliosEmpleado e WHERE e.idTipoDomicilio = 2 AND e.idCiaEmpleado = :idCiaEmpleado")
     EmDomiciliosEmpleado getProvisionalAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 }
