@@ -1918,8 +1918,6 @@ export default {
             this.nombreProyectoPadreCompuesto = ('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
             this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
-            console.log("proyectoDTO:")
-            console.log(this.proyectoDTO)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2139,7 +2137,6 @@ export default {
       rolesService.retrieveRolesExcept(8)
           .then((response) => {
             this.allWorkTeam = response.data
-            console.log(this.allWorkTeam)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2787,18 +2784,7 @@ export default {
         this.showRent = true
       }
     },
-    prueba(){
-      console.log("hola")
-      console.log(this.proyectoDTO.empleadosEquipo)
-      console.log("allWorkTeam")
-      console.log(this.allWorkTeam)
-      console.log("workTeamSelected")
-      console.log(this.workTeamSelected)
-      console.log("workTeam")
-      console.log(this.workTeam)
-      console.log("proyectoDTO.empleadosEquipo")
-      console.log(this.proyectoDTO.empleadosEquipo)
-    },
+  
   },
   computed: {
 
@@ -2862,11 +2848,7 @@ export default {
     this.getUserLoggedInRolesAndIdCia()
     this.getAllWorkTeam()
     this.isOnlyRT()
-    console.log("allWorkTeam and WorkTeam:")
-    console.log(this.allWorkTeam)
-    console.log(this.WorkTeam)
-    console.log("creating project:")
-    console.log(this.creatingProject)
+
   }
 }
 </script>
