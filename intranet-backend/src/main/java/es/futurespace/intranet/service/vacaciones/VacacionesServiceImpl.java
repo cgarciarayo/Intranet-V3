@@ -585,7 +585,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
         /**
-         * Método para obtener los dias de vacaciones solicitados de otros empleados de los equipos de trabajo
+         * Método para obtener los días de vacaciones solicitados de otros empleados de los equipos de trabajo
          *
          * @return lista con los empleados y sus vacaciones que forman parte del equipo de trabajo del PL/validador
          */
@@ -1068,7 +1068,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
-        log.info(LogConstants.LOG_ACTUALIZAR_VALIDACION, userLoggedIn);
+        log.info(LogConstants.LOG_ACTUALIZAR_VALIDACION, userLoggedIn,validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
         try {
             //Solicitud Validada por RRHH
 
@@ -1662,7 +1662,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /**
      * Método encargado de validar los dias solicitados con los parámetros de entrada. En caso de no cumplir con alguna
-     * validación se lanzara la exception correspondiente. Las fechas solicitadas son validas si:
+     * validación se lanzará la exception correspondiente. Las fechas solicitadas son validadas si:
      * - Todas las fechas deben ser como mucho 10 dias laborales anteriores a la fecha actual
      * - Todas las fechas deben ser solo jornada
      * -
@@ -1714,11 +1714,11 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Comprueba que las fechas de los dias solicitados no se solapan con las fechas de otros dias solicitados
+     * Comprueba que las fechas de los dáas solicitados no se solapan con las fechas de otros dias solicitados
      *
      * @param solicitudesVacacionesList Lista de las solicitudes de vacaciones del usuario
-     * @param fechaInicioSolicitud      Fecha de inicio de los dias de vacaciones de la solicitud a validar
-     * @param fechaFinSolicitud         Fecha de fin de los dias de vacaciones de la solicitud a validar
+     * @param fechaInicioSolicitud      Fecha de inicio de los días de vacaciones de la solicitud a validar
+     * @param fechaFinSolicitud         Fecha de fin de los días de vacaciones de la solicitud a validar
      * @return Devuelve TRUE si la validacion es correcta; FALSE en caso contrario
      */
     private boolean isDatesAlreadyRequested(List<VcPeriodosVacaciones> solicitudesVacacionesList,
