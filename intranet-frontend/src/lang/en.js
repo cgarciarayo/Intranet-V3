@@ -503,6 +503,7 @@ const messages = {
   tCuenca: 'Cuenca',
   tCurrentAddress: 'Current Address',
   tDaysConsumed: 'Days consumed',
+  tDaysEnyoyed:'Days enyoyed',
   tDeactivateItem: 'Deactivate record',
   tDeleteImputation: '',
   tDeleteItem: 'Cancel record', 

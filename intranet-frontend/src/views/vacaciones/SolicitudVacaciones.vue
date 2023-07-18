@@ -723,7 +723,7 @@ export default {
               diasVacacionesSobreEsfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal,
               diasVacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan,
             }
-
+          
             if (this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasSobreesfuerzo > this.diasVacacionesTotal ||
                 this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo < 0
                 || this.diasVacacionesTotal < 0) {
@@ -843,11 +843,11 @@ export default {
       return {
         vacacionesPasado: this.diasVacacionesPasado,
         vacacionesPresente: this.diasVacacionesPresente,
-        vacacionesSobreesfuerzo: this.diasVacacionesSobreEsfuerzo,
+        vacacionesSobreesfuerzo:-1,
         vacacionesTotal: this.diasVacacionesTotal,
         vacacionesPasadoTotal: this.diasVacacionesPasadoTotal,
         vacacionesPresenteTotal: this.diasVacacionesPresenteTotal,
-        vacacionesSobreesfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal,
+        vacacionesSobreesfuerzoTotal:-1,
         vacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan,
       }
     },
