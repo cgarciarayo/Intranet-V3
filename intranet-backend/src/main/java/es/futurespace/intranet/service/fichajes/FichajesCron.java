@@ -6,7 +6,6 @@ import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
@@ -14,7 +13,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.FichajesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
@@ -39,6 +38,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.FichajesConstants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Controller
@@ -307,7 +307,7 @@ public class FichajesCron {
 
     @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
-         log.info(LogConstants.LOG_CRON_CHECK_LOG,USER_LOGGED);
+         log.info(LogConstants.LOG_CRON_CHECK_LOG);
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
         AcFichajes lastFichajeOficina;
@@ -347,7 +347,7 @@ public class FichajesCron {
                     e.getMessage());
         }
 
-        log.info(LogConstants.LOG_CRON_FINISH,USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_FINISH);
     }
 
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) throws MessagingException {
@@ -401,11 +401,11 @@ public class FichajesCron {
             cutOfSign.setAcTipoFichaje(tipoFichajeForcedDisconnect);
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
-                log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                log.info(FichajesConstants.CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
 
             } else {
-                log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                log.info(FichajesConstants.CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
             acFichajesRepository.save(cutOfSign);
         }
@@ -417,10 +417,10 @@ public class FichajesCron {
                         ((float) differenceOfCronChecksInSeconds / 3600))) {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
-                log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                log.info(FichajesConstants.OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                 emailService.cronFichajesOvertime(USER_LOGGED, empleado, notificationThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
-                log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                log.info(FichajesConstants.OVERTIME_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
         } else {
             //Si no es la primera notificación se comprueba si toca enviarla
@@ -436,10 +436,10 @@ public class FichajesCron {
                         (differenceBetweenCheckAndCurrentTimestamp <
                                 notificationThreshold + (n * notificationPeriod) + ((float) differenceOfCronChecksInSeconds / 3600))) {
                     if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
-                        log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                        log.info(FichajesConstants.OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                         emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                     } else {
-                        log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                        log.info(FichajesConstants.OVERTIME_NOTIFICATION_OFFICE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                     }
                 }
                 if ((notificationThreshold + (n * notificationPeriod)) > cutOfConnectionThreshold) {

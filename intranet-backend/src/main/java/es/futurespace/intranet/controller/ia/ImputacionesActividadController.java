@@ -387,7 +387,7 @@ public class ImputacionesActividadController {
             log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
             Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQuery(originView,
                     idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList);
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_IMPUTACIONES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(IasConstants.ENTITY_NAME_IMPUTACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;

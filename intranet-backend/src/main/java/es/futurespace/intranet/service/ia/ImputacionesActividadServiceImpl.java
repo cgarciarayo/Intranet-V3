@@ -28,6 +28,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
@@ -54,6 +55,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.Calendar;
 import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.IasConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
 /**
@@ -729,9 +731,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         CtEstadosImputaciones estadosImputaciones = new CtEstadosImputaciones();
         if (horasSemana < horasSemanalesEmpleado.doubleValue()) {
-            estadosImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            estadosImputaciones.setIdEstadoImputacion(IasConstants.IA_PENDIENTE);
             estadosImputaciones.setNombre(PENDIENTE_STR);
-            periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            periodoImputaciones.setIdEstadoImputacion(IasConstants.IA_PENDIENTE);
             periodoImputaciones.setEstadoImputacion(estadosImputaciones);
 
         } else {

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.EmDatosSesion;
+import es.futurespace.intranet.utils.constants.SesionConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -51,7 +52,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
      * @param fechaDesbloqueo Fecha de desbloqueo
      * @param idCiaEmpleado Id del empleado
      */
-    @Query(value = "UPDATE EmDatosSesion e SET e.fechaDesbloqueo = :fechaDesbloqueo, e.habilitada = 0  WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = "UPDATE EmDatosSesion e SET e.fechaDesbloqueo = :fechaDesbloqueo, e.habilitada = " + SesionConstants.HABILITADA_0 + " WHERE e.idCiaEmpleado = :idCiaEmpleado")
     @Modifying
     void actualizarFechaDesbloqueo(@Param("fechaDesbloqueo") Date fechaDesbloqueo, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 

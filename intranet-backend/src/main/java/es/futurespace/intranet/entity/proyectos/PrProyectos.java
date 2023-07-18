@@ -87,6 +87,9 @@ public class PrProyectos {
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados responsableTecnico;
 
+    @Column(name = "idCiaSegundoRT")
+    private Integer idCiaSegundoRT;
+
     @Column(name = "idCiaRC")
     private Integer idCiaRC;
 

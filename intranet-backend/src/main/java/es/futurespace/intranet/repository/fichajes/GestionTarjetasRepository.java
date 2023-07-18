@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.utils.constants.TarjetasConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -60,7 +61,7 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
      *
      * @return lista de tarjetas
      */
-    @Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = 0",
+    @Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = " + TarjetasConstants.TIPO_TARJETA_0 + " ",
             nativeQuery = true)
     List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();
 
