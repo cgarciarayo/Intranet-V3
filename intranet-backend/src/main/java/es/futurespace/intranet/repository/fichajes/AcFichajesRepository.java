@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,8 +24,8 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);*/
-    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia = :idProcedencia ORDER BY a.idFichaje DESC")
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
+    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia ORDER BY a.idFichaje DESC")
+    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, Pageable primerElemento);
     /**
      * Query para obtener el último fichaje de una determinada procedencia y tipo
      *
@@ -38,7 +39,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);*/
     @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia = :idProcedencia " +
             "AND a.acTipoFichaje = :idTipoFichaje ORDER BY a.idFichaje DESC")
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
+    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
      * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones
@@ -96,6 +97,6 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia != 0 ORDER BY a.horaFichaje DESC")
-    AcFichajes obtenerUltimoFichaje();
+    AcFichajes obtenerUltimoFichaje(Pageable primerElemento);
 
 }
