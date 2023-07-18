@@ -82,8 +82,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     // Constantes Para las vistas del panel de Gestión de Proyectos
-    private static final String WHERE_STRING = ProyectosConstants.WHERE_STRING;
-    private static final String AND_STRING = ProyectosConstants.AND_STRING;
+    private static final String WHERE_STRING = " WHERE";
+    private static final String AND_STRING = " AND";
     private static final String FECHA_INICIO = ProyectosConstants.FECHA_INICIO_PROYECTOS;
     private static final String FECHA_FIN = ProyectosConstants.FECHA_FIN_PROYECTOS;
     private static final String FECHA_GARANTIA = ProyectosConstants.FECHA_GARANTIA;
