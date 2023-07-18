@@ -88,13 +88,13 @@ public class RentabilidadController {
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
-     * Metodo que devuelve el ModelAndView del Excel de las consultas de rentabilidad
+     * Método que devuelve el ModelAndView del Excel de las consultas de rentabilidad
      *
      * @param originView    vista origen
      * @param fechaInicio   fecha donde comineza la búsqueda
@@ -130,7 +130,7 @@ public class RentabilidadController {
             return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
                     idsRT, idsRC, idsCliente, response);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -155,7 +155,7 @@ public class RentabilidadController {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -165,14 +165,32 @@ public class RentabilidadController {
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyecto(@PathVariable Integer idProyecto) throws IntranetException {
-        return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
+            return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto,
                                                                                   @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
-        return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_UPDATE_RENTABILIDAD_PROYECTO ,userLoggedIn,RequestMethod.PUT,idProyecto);
+            return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH,
@@ -181,6 +199,7 @@ public class RentabilidadController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
         Date fecha = proyecto.getProyecto().getFechaArranqueProyecto() != null ? proyecto.getProyecto().getFechaArranqueProyecto() :
@@ -248,7 +267,7 @@ public class RentabilidadController {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

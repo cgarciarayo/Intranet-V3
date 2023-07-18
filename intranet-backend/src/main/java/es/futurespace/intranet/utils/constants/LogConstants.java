@@ -39,10 +39,10 @@ public class LogConstants {
     public static final String LOG_MAIL_VACATION_REJECTED = "[{}] Preparing to send rejected holidays email [{}]";
     public static final String LOG_MAIL_BANK_ACCOUNT_CHANGED = "[{}] Preparing to send bank account changed email [{}]";
     public static final String LOG_MAIL_PROJECT_ALARM = "[{}] Preparing to send project alarm [{}]";
-    public static final String LOG_MAIL_CRON_SIGNINGS = "[{}] Preparing to send cron notice[{}]";
+    public static final String LOG_MAIL_CRON_SIGNINGS = "[{}] Preparing to send cron notice [{}]";
     public static final String LOG_MAIL_CRON_HOLIDAYS = "[{}] Preparing to send cron holidays notice[{}]";
-    public static final String LOG_MAIL_CARD_NOTIFICATION = "[{}] Preparing to send card notice[{}]";
-    public static final String LOG_MAIL_ASSIGMENT_NOTIFICATION = "[{}] Preparing to send assigment notice[{}]";
+    public static final String LOG_MAIL_CARD_NOTIFICATION = "[{}] Preparing to send card notice to [{}]";
+    public static final String LOG_MAIL_ASSIGMENT_NOTIFICATION = "[{}] Preparing to send assigment notice to [{},{}]";
     public static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     public static final String LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD = "[{}] Preparing to send overexertion days email [{}]";
     public static final String LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER = "[{}] Preparing to send activity allocation reminder email [{}]";
@@ -75,7 +75,7 @@ public class LogConstants {
     //EmDatosServiceImpl
     public static final String LOG_ERROR_INICIO_FALLIDO = "*****  [{}]Numero de inicios de sesion fallidos: {}  *****";
     public static final String LOG_ERROR_BLOQUEO_CUENTA = "***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
-            "por superar el numero de inicios de sesion permitidos *****";
+            "por superar el numero de inicios de sesión permitidos *****";
     public static final String LOG_ERROR_CONTADOR_FALLOS = "***** [{}] El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}";
     public static final String LOG_ERROR_USER_NOT_EXIST = "[{}] El usuario {} no existe en la base de datos: {}";
     public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
@@ -154,12 +154,10 @@ public class LogConstants {
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
 
     //IaPeriodoImputacionesServiceImpl
-    public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
 
-    public static final String LOG_NOT_MANAGER_ROLE = "[{}] - User has not manager role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
-    public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
+
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";
@@ -168,7 +166,6 @@ public class LogConstants {
     public static final String LOG_ERROR_IA_VALIDACION = "[{}] La petición se encuentra dentro del periodo de validación.";
     public static final String LOG_ERROR_NOT_EXIST = "[{}] No existe.";
     public static final String LOG_ERROR_NOT_FESTIVE = "[{}] No es día festivo o future.";
-    public static final String LOG_INFO_COONTADOR_IMP = "[{}] Número de imputaciones que pasan a pendiente de validación: {} ";
     public static final String LOG_INFO_ACT_REGISTROS = "[{}] Número de registros actualizados: {} ";
 
     //ImputacionActividadServiceImp
@@ -384,15 +381,23 @@ public class LogConstants {
 
     //ProyectosService
     public static final String PROJECTCODE_NOT_EXIST = "[{}] - Project with code {} does not exist.";
-    public static final String LOG_SAVE_EMPLEADOSEQUIPOTRABAJO = "[{}] - Saving list of employees assigned as workteam in project {}";
-    public static final String LOG_UPDATE_EQUIPOTRABAJO = "[{}] - Updating list of employees assigned as workteam in project {}";
-    public static final String LOG_VALIDATEEQUIPOSTRABAJO = "[{}] - Validation of workteam for project {} has been started";
-    public static final String LOG_VALIDATEEQUIPOSTRABAJO2 = "[{}] any date is null. Throwing {}";
+
+    //EquiposTrabajoService
+    public static final String LOG_SAVE_EMPLEADOSEQUIPOTRABAJO = "[{}] - Guardando lista de empleado asignados al proyecto con id: {}";
+    public static final String LOG_UPDATE_EQUIPOTRABAJO = "[{}] - Actualizando lista de empleados asignado al equipo de trabajo del proyecto con id: {}";
+    public static final String LOG_FIND_PROYECTS_BYID = "[{}] - Búsqueda de los equipos de trabajo de los proyectos con id: {}";
+
+    public static final String LOG_CREATING_WORKTEAM = "[{}] - Creando equipo de trabajo para el proyecto con id: {}";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO = "[{}] - Validacion del  equipo de trabajo para el proyecto con id: {} ha comenzado";
+    public static final String LOG_VALIDATELISTAEMPLEADOS = "[{}] - Validacion de la lista de empleados del equipo de trabajo del proyecto con id:{} ha comenzado";
+    public static final String LOG_VALIDATEIDCIAEMPLEADO = "[{}] - Validacion de empleado con id: {} ha comenzado";
+    public static final String LOG_VALIDATEPROYECTO = "[{}] - Validacion del proyecto con id: {} ha comenzado";
+    public static final String LOG_ERROR_VALIDATEEQUIPOSTRABAJO2 = "[{}] any date is null. Throwing {}";
     public static final String LOG_VALIDATEEQUIPOSTRABAJO3 = "[{}] - Employee with code {} has been discharged an can not be validator for project {}";
     public static final String LOG_VALIDATEEQUIPOSTRABAJO4 = "[{}] - Validation of workteam for project {} has not been passed correctly";
     public static final String LOG_VALIDATEEQUIPOSTRABAJO5 = "[{}] - The RT does not appear in the workteam of the project {}";
-    public static final String LOG_VALIDATEIDCIAEMPLEADO = "[{}] idCiaEmpleado is null. Throwing {}";
-    public static final String LOG_VALIDATEIDCIAEMPLEADO2 = "[{}] idCiaEmpleado is not valid. Throwing {}";
+    public static final String LOG_ERROR_VALIDATEIDCIAEMPLEADO = "[{}] idCiaEmpleado is null. Throwing {}";
+    public static final String LOG_ERROR_VALIDATEIDCIAEMPLEADO2 = "[{}] idCiaEmpleado is not valid. Throwing {}";
     public static final String LOG_GETGETSTIONPROYECTOS = "[{}] - Pageable object is null, can not get projects list if null";
     public static final String LOG_QUERYSTRING = "[{}] - Employee has admin role and can see all projects";
     public static final String LOG_QUERYSTRING2 = "[{}] - Employee has RC role, he can see projects where he is RC";
@@ -833,85 +838,86 @@ public class LogConstants {
     public static final String LOG_UPDATE_VALORES = "[{}] {} -  actualizar CtValores con id:{}";
 
     //////////////////////OficinasController controller//////////////////////
-    public static final String LOG_GETALL_OFICINAS = "[{}] {} -  get all offices from {}";
+    public static final String LOG_GETALL_OFICINAS = "[{}] {} -  obtener las oficinas de: {}";
 
     //////////////////PedidoController controller//////////////////////
 
-    public static final String LOG_GET_PEDIDO = "[{}] {} -  obtener PrPedidos con id:{}";
-    public static final String LOG_GET_ALLPEDIDO = "[{}] {} - obtener PrPedidos asociados al proyecto con id:{}";
-    public static final String LOG_BAJA_PEDIDOID = "[{}] {} -  Dar de baja pedidos con id:{}";
-    public static final String LOG_DELETE_PEDIDOSLISTA = "[{}] {} -  Dar de baja pedidos de la lista: [{}]";
+    public static final String LOG_GET_PEDIDO = "[{}] {} -  obtener PrPedidos con id: {}";
+    public static final String LOG_GET_ALLPEDIDO = "[{}] {} - obtener PrPedidos asociados al proyecto con id: {}";
+    public static final String LOG_BAJA_PEDIDOID = "[{}] {} -  Dar de baja pedido con id: {}";
     public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
-    public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
-    public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
-    public static final String LOG_ACTIVAR_PEDIDOID = "[{}] {} -  Activar pedido con id: [{}]";
+    public static final String LOG_DOWNLOAD_PEDIDO = "[{}] {} -  Descargar pedido con id: {}";
+    public static final String LOG_DEBUG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: [{}]";
+    public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: {}";
+    public static final String LOG_ACTIVAR_PEDIDOID = "[{}] {} -  Activar pedido con id: {}";
     public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
 
     //////////////////////ProyectosController controller//////////////////////
-    public static final String LOG_GET_PROYECTO = "[{}] {} -  Get project";
-    public static final String LOG_UPDATE_PROYECTO = "[{}] {} -  update Project - {} ";
-    public static final String LOG_UPDATE_PROYECTOS = "[{}] {} -  update Projects - {} ";
-    public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Create Project - {} ";
+    public static final String LOG_GET_PROYECTO = "[{}] {} -  Obtener proyecto con id: {}";
+    public static final String LOG_UPDATE_PROYECTO = "[{}] {} -  actualizar proyecto con id: {} ";
+    public static final String LOG_DEBUG_UPDATE_PROYECTO = "[{}] {} -  actualizar proyecto: [{}] ";
+    public static final String LOG_UPDATE_PROYECTOS = "[{}] {} -  actualizar {} proyectos";
+    public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Crear proyecto con nombre: {} ";
+    public static final String LOG_GET_PARENT_PROYECTS_OF_PARENTS = "[{}] {} - Obtener lista de proyecto padre de proyectos con filtro = {}";
     public static final String LOG_GET_ALLPROYECTOSACTIVOS = "[{}] -  Getting all active projects";
-    public static final String LOG_GET_ALLPROYECTOSTOSETINFO = "[{}] - Getting all projects to set information into project selector";
-    public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Get employees that can be validators";
-    public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Get son`s project";
-    public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Get project ids where idCiaRT is: {}";
+
+    public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Obtener empleado que pueden ser validadores";
+    public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Obtener los proyectos hijos del proyecto con id: {}";
+
+    public static final String LOG_GET_CONSULTAS_EXCEL = "[{}] {} - Obtener el excel del proyecto desde la vista: {}";
+    public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Obtener ids de proyecto donde el RT tiene id:{}";
     public static final String LOG_GET_PROYECTOBYIDSUE = "[{}] - Controller trying to get projects by idsUE: {}";
-    public static final String LOG_GET_PROYECTOBYIDCIART = "[{}] - Controller trying to get projects by idCiaRT: {}";
-    public static final String LOG_GET_PROYECTOBYIDCIARC = "[{}] - Controller trying to get projects by idCiaRC: {}";
-    public static final String LOG_GET_PROYECTOBYIDCIAVALIDADOR = "[{}] - Controller trying to get projects by idCiaValidador: {}";
-    public static final String LOG_GET_PROYECTOBYIDCIAMANAGER = "[{}] - Controller trying to get projects by idCiaManager: {}";
+    public static final String LOG_GET_PROYECTOBYIDCIART = "[{}] -Obtener lista de proyectos asociado al RT con id: {}";
+    public static final String LOG_GET_PROYECTOBYIDCIARC = "[{}] - Obtener lista de proyecto asociado al RC con id: {}";
+    public static final String LOG_GET_PROYECTOBYIDCIAVALIDADOR = "[{}] - Obtener lista de proyecto asociado al Validador con id: {}";
+    public static final String LOG_GET_PROYECTOBYIDCIAMANAGER = "[{}] -  Obtener lista de proyecto asociado al Mánager con id: {}";
+    public static final String LOG_GET_EMPLEADOs_BYPROYECT = "[{}] -  Obtener lista de empleados asociados a los proyectos con ids: {}";
 
     //////////////////////Ofertas controller//////////////////////
-    public static final String LOG_GET_OFERTASPROYECTO = "[{}] {} - ofertas del proyecto [{}]";
+    public static final String LOG_GET_OFERTASPROYECTO = "[{}] {} - ofertas del proyecto con id: {}";
     public static final String LOG_GET_PROYECTOSCONOFERTA = "[{}] {} - proyectos con ofertas";
-    public static final String LOG_GET_OFERTASBYIDPROYECTO = "[{}] {} - getOfertasByIdProyecto del proyecto: [{}]";
-    public static final String LOG_DELETE_OFERTASBYID = "[{}] {} - Dar de baja ofertas con id: [{}]";
-    public static final String LOG_CREATE_OFERTAS = "[{}] {} - Dar de alta ofertas: [{}]";
-    public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: [{}]";
-    public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: [{}]";
+    public static final String LOG_GET_OFERTASBYIDPROYECTO = "[{}] {} - obtener ofertas del proyecto con id: {}";
+    public static final String LOG_DELETE_OFERTASBYID = "[{}] {} - Dar de baja ofertas con id: {}";
+    public static final String LOG_DEBUG_CREATE_OFERTAS = "[{}] {} - Dar de alta ofertas: [{}]";
+    public static final String LOG_CREATE_OFERTAS = "[{}] {} - Dar de alta oferta: {}";
+    public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: {}";
+    public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: {}";
     public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
+    public static final String LOG_DESCARGAR_OFERTA = "[{}] {} - Descargar Oferta con id: {}";
     public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
 
     //////////////////////Rentabilidad controller//////////////////////
-    public static final String LOG_GET_EXCELRENTABILIDADQUERY = "[{}] {} - Get rent projects excel request query";
-    public static final String LOG_GET_EXCELRENTABILIDADQUERYQUALITY = "[{}] {} - Get rent projects excel request query Quality";
-    public static final String LOG_GET_EJECUCIONES = "[{}] {} - Get ejecuciones";
-    public static final String LOG_DELETE_FECHADEEJECUCION = "[{}] {} : {} - delete execution date:{}";
-    public static final String LOG_CREATE_EJECUCION = "[{}] {} - Post ejecuciones";
-    public static final String LOG_GET_COSTEPUESTO = "[{}] {} - Get Coste Puestos";
-    public static final String LOG_UPDATE_ESTADOSRENTABILIDAD = "[{}] {} - Put estados rentabilidad";
-    public static final String LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL = "[{}] {} - Get rent mensual incomes distribution excel request query";
-    public static final String LOG_GET_INTEGRARIASRENTABILIDAD = "[{}] {} - integrarIAsRentabilidad";
-    public static final String LOG_GET_INTEGRARIASRENTABILIDADCRON = "[{}] {} - integrarIAsRentabilidadCron";
-    public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRE = "[{}] {} - actualizarRentabilidadProyectosPadre";
-    public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON = "[{}] {} - actualizarRentabilidadProyectosPadreCron";
+    public static final String LOG_GET_EXCELRENTABILIDADQUERY = "[{}] {} - Obtener el excel de la consulta de rentabilidad";
+    public static final String LOG_GET_EXCELRENTABILIDADQUERYQUALITY = "[{}] {} - Obtener el excel de la consulta de calidad del proyecto";
+    public static final String LOG_GET_RENTABILIDAD_PROYECTO = "[{}] {} - Obtener la rentabilidad del proyecto con id: {}";
+    public static final String LOG_UPDATE_RENTABILIDAD_PROYECTO = "[{}] {} - Actualizar la rentabilidad del proyecto con id: {}";
+    public static final String LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL = "[{}] {} - Obtener MW de consulta de Rentabilidad";
 
     //////////////////////SolicitudCambioCuentaBancaria controller//////////////////////
-    public static final String LOG_GET_CUENTABANCARIA = "[{}] {} - showCuentaBancaria";
-    public static final String LOG_UPDATE_CUENTABANCARIA = "[{}] {} - updateCuentaBancaria";
+    public static final String LOG_GET_CUENTABANCARIA = "[{}] {} - obtener cuenta bancaria del empleado con id: {}";
+    public static final String LOG_UPDATE_CUENTABANCARIA = "[{}] {} - actualizar cuenta bancaria";
 
     //////////////////////Solicitudes controller//////////////////////
-    public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Get overexertion request for validation";
-    public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Set overexertion request validation";
+    public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Obtener solicitudes de sobreesfuerzo";
+    public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Actualizar el estado de la solicitud con id:{}";
 
     //////////////////////Vacaciones controller//////////////////////
-    public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Get vacation calendar";
+    public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Obtener calendario de vacaciones del año: {} y del empleado con id:{}";
     public static final String LOG_ERROR_SOLICITUDVACACIONES = "[{}] {} : {} -  Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}";
-    public static final String LOG_GET_VACACIONESREQUEST = "[{}] {} -  Get vacation Requests";
-    public static final String LOG_CREATE_VACACIONESREQUEST = "[{}] {} -  Create vacation requests";
-    public static final String LOG_CANCEL_VACACIONESREQUESTID = "[{}] {} - Canceling vacation request with id: {}";
-    public static final String LOG_GET_PLVACATIONSPENDINGOFVALIDATION = "[{}] {} - Get PL vacations pending of validation";
-    public static final String LOG_GET_TEAMWORKVACATIONS = "[{}] {} - Get team work vacations";
-    public static final String LOG_GET_OVERLAPS = "[{}] {} - Get overlaps";
-    public static final String LOG_GET_VACATIONVALIDATION = "[{}] {} - Get vacation validation";
-    public static final String LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION = "[{}] {} - Get manager vacations pending of validation";
-    public static final String LOG_PUT_PLRESPONSETOVALIDATION = "[{}] {} - Put PL response to validation";
-    public static final String LOG_PUT_MANAGERRESPONSETOVALIDATION = "[{}] {} - Put manager response to validation";
-    public static final String LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID = "[{}] {} - vacation request with vacation status id:{}";
-    public static final String LOG_UPDATE_VALIDATIONVACATION = "[{}] {} - update Validation Vacation - {}";
-    public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Get vacation request query";
+    public static final String LOG_GET_VACACIONESREQUEST = "[{}] {} - Obtener solicitudes de vacaciones del empleado con id: {}";
+    public static final String LOG_CREATE_VACACIONESREQUEST = "[{}] {} - Crear solicitud de vacaciones del empleado con id: {}";
+    public static final String LOG_CANCEL_VACACIONESREQUESTID = "[{}] {} - Cancelar solicitud de vacaciones con id: {}";
+    public static final String LOG_GET_PLVACATIONSPENDINGOFVALIDATION = "[{}] {} - Obtenter solicitudes pendientes de validar al PL con id: {}";
+    public static final String LOG_GET_TEAMWORKVACATIONS = "[{}] {} - Obtener las vacaciones del equipo de trabajo";
+    public static final String LOG_GET_OVERLAPS = "[{}] {} - Obtener los solapes entre la solicitud a valida con id: {} y el resto de solicitudes";
+    public static final String LOG_GET_VACATIONVALIDATION = "[{}] {} - Obtener las vacaciones a validar";
+    public static final String LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION = "[{}] {} - Obtener las vacaciones a validar por el mánager con id: {}";
+    public static final String LOG_PUT_PLRESPONSETOVALIDATION = "[{}] {} -  Actualizar respuesta del PL a la solicitud con id: {}";
+    public static final String LOG_PUT_MANAGERRESPONSETOVALIDATION = "[{}] {} - Actualizar respuesta de RRHH a la solicitud con id: {}";
+    public static final String LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID = "[{}] {} - Obtener solicitud de vacaciones según el estado con id: {}";
+    public static final String LOG_UPDATE_VALIDATIONVACATION = "[{}] {} - Actualizar respuesta de RRHH a la solicitud con id: {}";
+    public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Obtener todas las solicitudes de los empleado consultado desde: {}";
+    public static final String LOG_GET_VACATIONVALIDADAS = "[{}] {} - Obtener todas las solicitudes validadas del empleado con id: {}";
     public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
 
     ////////////////////Mail/////////////////////////

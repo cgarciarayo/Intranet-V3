@@ -48,7 +48,7 @@ public class ProyectosController {
     }
 
     /**
-     * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
+     * Método que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
      * un DTO inicializado
      *
      * @param idProyecto id del proyecto del que se quiere obtener la información
@@ -61,10 +61,10 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -76,15 +76,15 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
             return new ResponseEntity<>(proyectoService.getEquipoDeTrabajoProyecto(idProyecto), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
     /**
-     * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
+     * Método que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
      * un DTO inicializado
      *
      * @param idProyecto id del proyecto del que se quiere obtener la información
@@ -98,10 +98,10 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -122,10 +122,11 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_PROYECTO, idProyecto, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_PROYECTO, userLoggedIn, RequestMethod.PUT,idProyecto);
+            log.debug(LogConstants.LOG_DEBUG_UPDATE_PROYECTO,userLoggedIn,RequestMethod.PUT,proyectosDTO);
             return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -148,17 +149,17 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_PROYECTOS, proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_PROYECTOS, userLoggedIn, RequestMethod.PUT,proyectosDTOList.size());
             return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
-     * POST /proyecto :
-     * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * POST /proyecto:
+     * Método que se utiliza para guardar la información del panel de alta de proyectos de la intranet
      *
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
@@ -168,12 +169,21 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
-        return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_CREATE_PROYECTO,userLoggedIn,RequestMethod.POST,proyectosDTO.getProyecto().getNombre());
+            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     /**
      * POST /proyecto/creaproyectos
-     * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * Método que se utiliza para guardar la información del panel de alta de proyectos de la intranet
      *
      * @param proyectosDTOList contiene la información del proyecto indicada en el formulario
      * @return responseEntity
@@ -187,17 +197,17 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST,proyectosDTOList.size());
             return new ResponseEntity<>(proyectoService.createProyectosDTO(proyectosDTOList), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
      * Método para obtener una lista de proyectos con la que rellenar una página de la tabla de front. La lista está
-     * contenida en un Page con los datos de la pagina y ordenación
+     * contenida en un Page con los datos de la página y ordenación
      *
      * @param pageable                   un objeto pageable, si la solicitud tiene los parámetros "page", "size" y "sort", los recoge
      *                                   para generar un objeto pageable
@@ -225,9 +235,10 @@ public class ProyectosController {
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, PrProyectos.class.getName()); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(GestionProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -249,11 +260,12 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
+            log.info(LogConstants.LOG_GET_PARENT_PROYECTS_OF_PARENTS,userLogged,RequestMethod.GET,fromActiveProjects);
             List<PrProyectos> proyectosList = gestionProyectosService.getParentProjectsOfProjectsByCurrentUser(
                     fromActiveProjects);
             return new ResponseEntity<>(proyectosList, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -304,7 +316,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -320,10 +332,10 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET,idProyecto);
             return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -338,11 +350,12 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_GET_CONSULTAS_EXCEL,userLoggedIn,RequestMethod.POST,vistaOrigen);
             ModelAndView modelAndView = gestionProyectosService.getProyectosExcelView(solicitudListaProyectosDTO, response, vistaOrigen);
             modelAndView.setStatus(HttpStatus.OK);
             return modelAndView;
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -364,7 +377,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -386,7 +399,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdsUE(idsUE), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -408,7 +421,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRT(idCiaRT), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -430,7 +443,7 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -453,7 +466,7 @@ public class ProyectosController {
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdValidador(idCiaValidador);
             return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -477,7 +490,7 @@ public class ProyectosController {
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdManager(idCiaManager);
             return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -496,10 +509,11 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
+            log.info(LogConstants.LOG_GET_EMPLEADOs_BYPROYECT,userLogged,RequestMethod.GET,projectsIds);
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             return new ResponseEntity<>(empleadosIds, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

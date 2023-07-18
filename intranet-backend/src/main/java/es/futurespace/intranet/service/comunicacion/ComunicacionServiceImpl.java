@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -169,6 +170,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      */
     private CmDocumentos getDocumentToUpdateOrDelete(Integer idDocumento) throws IntranetException {
         Optional<CmDocumentos> documentAux;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
         CmDocumentos documentToDelete = null;
         try {
             documentAux = documentosRepository.findById(idDocumento);
@@ -176,7 +178,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 documentToDelete = documentAux.get();
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_DOCUMENT_NOT_FOUND, idDocumento, e);
+            log.error(LogConstants.LOG_DOCUMENT_NOT_FOUND,idDocumento, e);
             throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
         }
         return documentToDelete;

@@ -67,7 +67,7 @@ public class PedidoController {
             PrPedidos prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(prPedidos, HttpStatus.OK);
         }catch (Exception e){
-         log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
          throw e;
         }
     }
@@ -90,7 +90,7 @@ public class PedidoController {
             List<PrPedidos> prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
             return new ResponseEntity<>(prPedidos, HttpStatus.OK);
         }catch (Exception e){
-            log.error(e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -113,7 +113,7 @@ public class PedidoController {
             pedidosProyectoService.bajaPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -136,6 +136,7 @@ public class PedidoController {
             ObjectMapper mapper = new ObjectMapper();
             PedidoDTO pedido = mapper.readValue(pedidoDTO, PedidoDTO.class);
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
+            log.debug(LogConstants.LOG_DEBUG_CREATE_NEWPEDIDO,userLoggedIn, RequestMethod.POST,pedido);
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, file, userLoggedIn), HttpStatus.OK);
         }catch (IntranetException e){
             throw e;
@@ -155,6 +156,9 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_EXPORTAR_PATH)
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam Integer idPedido) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         Resource resource = pedidosProyectoService.descargaFicheroPedido(idPedido, SecurityUtils.getCurrentUserLogin());
 
@@ -182,12 +186,14 @@ public class PedidoController {
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
         headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
         try{
+            log.info(LogConstants.LOG_DOWNLOAD_PEDIDO,userLoggedIn,RequestMethod.GET,idPedido);
             return ResponseEntity.ok()
                     .headers(headers)
                     .contentType(mediaType)
                     .contentLength(resource.contentLength())
                     .body(resource);
         }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(FILE_SIZE_PROBLEM);
         }
     }
@@ -211,6 +217,7 @@ public class PedidoController {
             pedidosProyectoService.updatePedido(pedido, file, userLoggedIn);
             return new ResponseEntity<>(1, httpStatus);
         } catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -238,7 +245,7 @@ public class PedidoController {
             pedidosProyectoService.activarPedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -261,6 +268,7 @@ public class PedidoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOrder, httpStatus);
         } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(PrPedidos.class, null);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);

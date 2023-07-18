@@ -9,7 +9,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
@@ -19,8 +22,11 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+
 
 @Service
+@Log4j2
 public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasService {
 
     /* Constantes de clase */
@@ -47,8 +53,8 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
      **/
 
     @Override
-    public List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) {
-
+    public List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<ImputacionesEmpleadoDTO> listIAsEmployee = new ArrayList<>();
         try {
             List<IaImputacionesHoras> ias = imputacionesHorasRepository.obtenerImputacionesEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
@@ -70,6 +76,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
             return listIAsEmployee;
 
         } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 

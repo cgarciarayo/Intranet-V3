@@ -48,7 +48,7 @@ public class SolicitudesController {
             List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar();
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -80,7 +80,7 @@ public class SolicitudesController {
             }
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -101,12 +101,11 @@ public class SolicitudesController {
                 motivoRechazo = StringUtils.EMPTY;
             }
 
-            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.PUT);
-
+            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.PUT,solicitudSobreesfuerzo.getIdSolicitudSE());
             solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -133,6 +132,7 @@ public class SolicitudesController {
             solicitudesService.saveSolicitudSobreesfuerzo(solicitudSobreesfuerzo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(EmDiasSobreesfuerzo.class, solicitudSobreesfuerzo);
         }
     }

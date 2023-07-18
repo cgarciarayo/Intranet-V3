@@ -61,7 +61,7 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -103,7 +103,7 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -126,7 +126,7 @@ public class OfertasController {
             Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, userLoggedIn);
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -148,7 +148,7 @@ public class OfertasController {
         try {
             ObjectMapper mapper = new ObjectMapper();
             OfertaDTO ofertaDTO = mapper.readValue(oferta, OfertaDTO.class);
-            log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
+            log.debug(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
             return new ResponseEntity<>(ofertasService.altaOferta(ofertaDTO, file, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e){
             throw e;
@@ -179,7 +179,7 @@ public class OfertasController {
             ofertasService.editarOferta(ofertaDTO, file, userLoggedIn);
             return new ResponseEntity<>(1, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -202,7 +202,7 @@ public class OfertasController {
             ofertasService.activarOferta(idOferta, userLoggedIn);
             return new ResponseEntity<>(idOferta, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -224,7 +224,7 @@ public class OfertasController {
             log.info(LogConstants.LOG_OBTENER_OFERTASVACIAS, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(new PrOfertas(), HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -238,6 +238,9 @@ public class OfertasController {
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
     public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam Integer idOferta) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         Resource resource = ofertasService.descargaFicheroDeOferta(idOferta, SecurityUtils.getCurrentUserLogin());
 
@@ -260,17 +263,19 @@ public class OfertasController {
         }
 
 
-        // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
+        // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
         headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
         try{
+            log.error(LogConstants.LOG_DESCARGAR_OFERTA,userLoggedIn,RequestMethod.GET,idOferta);
             return ResponseEntity.ok()
                     .headers(headers)
                     .contentType(mediaType)
                     .contentLength(resource.contentLength())
                     .body(resource);
         }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(FILE_SIZE_PROBLEM);
         }
 
