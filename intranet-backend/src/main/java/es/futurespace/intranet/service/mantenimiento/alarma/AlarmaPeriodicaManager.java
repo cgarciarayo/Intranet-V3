@@ -125,7 +125,7 @@ public class AlarmaPeriodicaManager {
             sleep(tiempoDormido); // Good Night :)
 
         } catch (InterruptedException e) {
-            log.error(LogConstants.LOG_ERROR_INTERRUMP, e);
+            log.error(LogConstants.LOG_ERROR_INTERRUMP, e.getMessage());
             Thread.currentThread().interrupt();
         }
     }
@@ -346,7 +346,7 @@ public class AlarmaPeriodicaManager {
     }
 
     /**
-     * Esta alarma tiene como funcion enviar el ultimo aviso de validacion al jefe de proyecto
+     * Esta alarma tiene como función enviar el último aviso de validacion al jefe de proyecto
      *
      * @param alarma     La alarma
      * @param resultList La query devuelta por la base de datos tras hacer la consulta

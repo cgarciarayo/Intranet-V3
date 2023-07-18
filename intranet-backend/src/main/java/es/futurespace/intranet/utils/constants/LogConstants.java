@@ -177,7 +177,7 @@ public class LogConstants {
 
     //AlarmaPeriodicaManager
     public static final String LOG_ALARMA_ESTADO = "[{}] Estado de la alarma {}: {}";
-    public static final String LOG_ALARMA_ENVIO = "[{}] \t\tEl proximo envio de \"{}\" se realizara el {}/{}/{} a las {}:{}";
+    public static final String LOG_ALARMA_ENVIO = "[{}] \t\tEl próximo envío de \"{}\" se realizara el {}/{}/{} a las {}:{}";
     public static final String LOG_ERROR_INTERRUMP = "[{}] Interrumpido!";
     public static final String LOG_ALARMA_ACTIVE = "[{}] Activando alarma [{}]";
     public static final String LOG_EJEC_QUERY = "[{}] Query que se ejecutará: [{}]";
