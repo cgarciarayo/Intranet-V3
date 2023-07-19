@@ -574,7 +574,6 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
                         :disabled="empleadoAdmin != true || creatingProject == true || this.$route.params.originView === 'responsableTécnico'"
-                        @click="prueba"
                         >
                     </v-autocomplete>
                   </v-col>
