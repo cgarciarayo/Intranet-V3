@@ -1,23 +1,29 @@
 package es.futurespace.intranet.dto.proyectos;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 @Data
 public class OfertaDTO {
 
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idOferta;
-
+    @NotNull(message = LogConstants.LOG_NUMEROOFERTA)
     private Integer numeroOferta;
-
+    @NotNull(message = LogConstants.LOG_NUMEROVERSION)
     private Integer numeroVersion;
-
+    @NotNull(message = LogConstants.LOG_NUMEROREVISION)
     private Integer numeroRevision;
-
+    @NotNull
     private Integer idEstadoOferta;
-
+    @NotNull
     private Integer idResponsableComercial;
-
+    @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idProyecto;
-
+    @NotBlank
+    @NotNull
     private String autor;
 }

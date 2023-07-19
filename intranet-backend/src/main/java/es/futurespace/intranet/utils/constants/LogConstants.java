@@ -244,7 +244,7 @@ public class LogConstants {
     public static final String LOG_NOT_FOUND_IDCIA = "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_EMPLOYEE_ID_NULL = "[{}] employee id is null. Throwing {}";
     public static final String LOG_EMPLOYEE_NOT_MANAGER = "[{}] Employee can't be his own manager. Throwing {}";
-    public static final String LOG_HOURS_PER_WEER_NULL = "[{}] hours per week is null. Throwing {}";
+    public static final String LOG_HOURS_PER_WEEK_NULL = "[{}] hours per week is null. Throwing {}";
     public static final String LOG_JOIN_DATE_NULL = "[{}] joining date is null. Throwing {}";
     public static final String LOG_LEAVED_BEFORE_JOIND = "[{}] company leaving date is before company joining date. Throwing {}";
     public static final String LOG_NAME_NULL = "[{}] name is null. Throwing {}";
@@ -522,6 +522,7 @@ public class LogConstants {
     public static final String LOG_VALID_FECHAINICIO = "[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_FECHAGARANTIA = "[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}";
     public static final String LOG_VALID_NOMBRE = "[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}";
+    public static final String LOG_NOMBRE_NOVACIO= "[{}] El campo nombre del proyecto no puede estar vacío. Lanzando {}";
     public static final String LOG_DEP_CIRCULAR = "[{}] El campo idProyectoPadre provoca una dependencia circular. Lanzando {}";
     public static final String LOG_VALID_OBSERVACIONES = "[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}";
     public static final String LOG_VALID_NOMBRE2 = "[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}";

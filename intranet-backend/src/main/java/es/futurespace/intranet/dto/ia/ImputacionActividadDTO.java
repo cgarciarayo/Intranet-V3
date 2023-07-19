@@ -3,6 +3,7 @@ package es.futurespace.intranet.dto.ia;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
 
@@ -10,12 +11,13 @@ import java.util.List;
 @NoArgsConstructor
 public class ImputacionActividadDTO {
 
+    @NotNull
     private Integer idCiaEmpleado;
 
     private Date fechaInicio;
 
     private Date fechaFin;
-
+    @NotNull
     private Integer idEstado;
 
     private List<ImputacionDTO> imputaciones;

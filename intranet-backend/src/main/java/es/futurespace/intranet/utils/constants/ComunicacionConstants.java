@@ -1,0 +1,71 @@
+package es.futurespace.intranet.utils.constants;
+
+public class ComunicacionConstants {
+
+    private ComunicacionConstants(){}
+
+    public static final String DOCUMENTO_CREADO = "Document Created";
+    public static final String DOCUMENTO_UPDATE = "Document updated";
+    public static final String DOCUMENTO_ID_NULL = "ID Document is null";
+    public static final String NULL = " NULL,";
+    public static final String DOCUMENTO_DELETE = "Document deleted";
+    public static final String TIPO_CHEQUE = "Cheque";
+    public static final String TIPO_SOLICITUD = "Solicitud";
+    public static final String TIPO_CONCILIACION = "Conciliación";
+    public static final String TIPO_CALENDARIO = "Calendario";
+    public static final String TIPO_COMUNICACION = "Comunicación";
+    public static final String TIPO_PERMISOS = "Permisos";
+    public static final String TIPO_TRAETE = "Traete";
+    public static final String TIPO_GIT = "Git";
+    public static final String TIPO_JENKINS = "Jenkins";
+    public static final String TIPO_MANTIS = "Mantis";
+    public static final String TIPO_NEXUS = "Nexus";
+    public static final String TIPO_SONAR = "Sonar";
+    public static final String TIPO_WEKAN = "Wekan";
+    public static final String TIPO_CORPORATE = "Corporate";
+    public static final String TIPO_ASESORIA = "Asesoria";
+    public static final String TIPO_RECURSOS = "Recursos";
+    public static final String TIPO_SMAX = "SMAX";
+    public static final String TIPO_RGPD = "RGPD";
+    public static final String TIPO_ISO = "ISO";
+    public static final String TIPO_LOGOTIPOS = "Logotipos";
+    public static final String TIPO_IDENTIDAD = "Identidad";
+    public static final String TIPO_OTROSR = "OtrosR";
+    public static final String TIPO_PLANTILLASP = "PlantillasP";
+    public static final String TIPO_FUTUREBITES = "FutureB";
+    public static final String TIPO_CURSOSO = "CursosO";
+    public static final String TIPO_SOLICITUDFORMACION = "SolicitudF";
+    public static final String TIPO_RRHHBLOG = "RRHHBlog";
+    public static final String VIDEO_CREATED = "Video created";
+    public static final String VIDEO_UPDATED = "Video updated";
+    public static final String VIDEO_ELIMINATED = "Video eliminated";
+    public static final String CHEQUE = "%Cheque%";
+    public static final String SOLICITUD = "%Solicitud%";
+    public static final String CONCILIACION = "%Conciliación%";
+    public static final String CORPORATE = "%Corporate%";
+    public static final String ASESORIA = "%Asesoria%";
+    public static final String RECURSOS = "%Recursos%";
+    public static final String CALENDARIO = "%Calendario%";
+    public static final String GIT = "%Git%";
+    public static final String MANTIS = "%Mantis%";
+    public static final String NEXUS = "%Nexus%";
+    public static final String JENKINS = "%Jenkins%";
+    public static final String SONAR = "%Sonar%";
+    public static final String WEKAN = "%Wekan%";
+    public static final String SMAX = "%SMAX%";
+    public static final String RGPD = "%RGPD%";
+    public static final String ISO = "%Normas ISO%";
+    public static final String IDENTIDAD = "%Identidad%";
+    public static final String LOGOTIPOS = "%Logotipos%";
+    public static final String PLANTILLASP = "%Presentaciones%";
+    public static final String FUTUREBITES = "%Future Bites%";
+    public static final String TRAETE = "%Traete%";
+    public static final String OTROSR = "%Otros Recursos%";
+    public static final String CURSOSO = "%Cursos Online%";
+    public static final String SOLICITUDFORMACION = "%Solicitud Formacion%";
+    public static final String RRHHBLOG = "%Blog RRHH%";
+    public static final String COMUNICACION = "%Comunicación%";
+    public static final String PERMISOS = "%Permisos%";
+    public static final String VIDEOS = "cmVideos";
+    public static final String HOME = "home";
+}

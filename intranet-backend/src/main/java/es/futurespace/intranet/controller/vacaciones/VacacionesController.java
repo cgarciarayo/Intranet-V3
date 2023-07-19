@@ -13,10 +13,7 @@ import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
-import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,10 +101,10 @@ public class VacacionesController {
                 }
             }
             if (datosVacaciones != null) {
-                result.add(Pair.of(datosVacaciones.getFechaCaducidad(), Constants.NOMBRE_DIA_CADUCIDAD));
+                result.add(Pair.of(datosVacaciones.getFechaCaducidad(), VacacionesConstants.NOMBRE_DIA_CADUCIDAD));
             }
 
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES)).body(result);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -160,7 +157,7 @@ public class VacacionesController {
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
             log.info(e);
@@ -204,7 +201,7 @@ public class VacacionesController {
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriodsEstado(userUidCia, idEstadoVacaciones);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
             log.info(e);
@@ -268,7 +265,7 @@ public class VacacionesController {
             VcSolicitudesVacaciones deletedVacationRequest = vacacionesService
                     .cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(Constants.ENTITY_NAME_SOLICITUDES,
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES,
                     String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones()))).body(null);
         } catch (IntranetException e) {
             log.error(e);
@@ -303,7 +300,7 @@ public class VacacionesController {
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService
                     .getSolicitudesVacacionesPendienteValidarPL(userUidCia);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES))
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
             log.error(e);
@@ -334,7 +331,7 @@ public class VacacionesController {
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesTeamWork();
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES))
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
             log.error(e);
@@ -420,7 +417,7 @@ public class VacacionesController {
 
             List<ValidacionesVacacionesDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager();
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES)).body(result);
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
@@ -449,7 +446,7 @@ public class VacacionesController {
 
             List<ValidacionesVacacionesDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH();
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES)).body(result);
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
@@ -688,7 +685,7 @@ public class VacacionesController {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET);
             List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado);
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
@@ -716,7 +713,7 @@ public class VacacionesController {
         log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET);
         List<ValidacionesVacacionesDTO> result = vacacionesService.getVacacionesValidadasEmpleado();
 
-        return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES)).body(result);
+        return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
     }
 
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -729,7 +726,7 @@ public class VacacionesController {
         try {
             log.info(LogConstants.LOG_GET_PASTVACATIONSDAYSQUERYADMIN, userLogin, RequestMethod.GET);
             List<VacacionesPasadasDTO> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_VALIDACIONES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;

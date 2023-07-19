@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.oficinas;
 
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -12,7 +13,7 @@ import java.util.List;
 @Transactional
 public interface OficinasRepository extends JpaRepository<CtOficinas, Integer> {
 
-    @Query(value = "SELECT o FROM CtOficinas o WHERE o.idOficina NOT IN (0)")
+    @Query(value = "SELECT o FROM CtOficinas o WHERE o.idOficina NOT IN (" + Constants.ID_OFICINA_0 + ")")
     List<CtOficinas> getEmployeesOffices();
 
 }

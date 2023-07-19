@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,7 +24,7 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
     @Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
             "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
             " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
-            "WHERE(em.idCiaEmpleado = :idCiaEmpleado AND sv.idEstadoVacaciones = 16)", nativeQuery = true)
+            "WHERE(em.idCiaEmpleado = :idCiaEmpleado AND sv.idEstadoVacaciones = " + VacacionesConstants.VALIDADA +")", nativeQuery = true)
     List<VcPeriodosVacaciones> findByIdCiaEmpleadoValidadas(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT pa from VcPeriodosVacaciones pa WHERE " +
@@ -42,18 +43,18 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                                                                     @Param("idEstado") Integer idEstado);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones sv " +
-            "WHERE sv.idEstadoVacaciones IN (10,11,12,19) " +
+            "WHERE sv.idEstadoVacaciones IN ("+ VacacionesConstants.PENDIENTE_PL+","+ VacacionesConstants.PENDIENTE_MANAGER+","+ VacacionesConstants.PENDIENTE_RRHH+","+ VacacionesConstants.DISFRUTADA_PENDIENTE_RRHH+") " +
             "AND vc.fechaInicio <= :fechaLimite")
     List<VcPeriodosVacaciones> findPendingVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones sv " +
-            "WHERE sv.idEstadoVacaciones IN (10,11,12) " +
+            "WHERE sv.idEstadoVacaciones IN ("+ VacacionesConstants.PENDIENTE_PL+","+ VacacionesConstants.PENDIENTE_MANAGER+","+ VacacionesConstants.PENDIENTE_RRHH+") " +
             "AND vc.idCiaEmpleado = :idCiaEmpleado")
     List<VcPeriodosVacaciones> findPendingVacationRequestOfEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones as vc JOIN VcSolicitudesVacaciones as sv " +
             "ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
-            "WHERE sv.idEstadoVacaciones = 16 " +
+            "WHERE sv.idEstadoVacaciones = "+ VacacionesConstants.VALIDADA+" " +
             "AND vc.fechaFin < :fechaLimite")
     List<VcPeriodosVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
 
@@ -74,11 +75,11 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                                                          @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
-            "  sv.idEstadoVacaciones IN (10,11)", nativeQuery = true)
+            "  sv.idEstadoVacaciones IN ("+ VacacionesConstants.PENDIENTE_PL+","+ VacacionesConstants.PENDIENTE_MANAGER+")", nativeQuery = true)
     List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();
 
     @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
-            "  sv.idEstadoVacaciones IN (12,19)", nativeQuery = true)
+            "  sv.idEstadoVacaciones IN ("+ VacacionesConstants.PENDIENTE_RRHH+","+ VacacionesConstants.DISFRUTADA_PENDIENTE_RRHH+")", nativeQuery = true)
     List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarRRHH();
 
     @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
@@ -99,7 +100,7 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "WHERE pv.idSolicitudVacaciones = :idSolicitudVacaciones " +
             "AND pv.idSolicitudVacaciones IN( " +
             "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
-            "WHERE pvp.idEstadoVacaciones = 10)")
+            "WHERE pvp.idEstadoVacaciones = "+ VacacionesConstants.PENDIENTE_PL+")")
     List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     /**

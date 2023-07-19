@@ -525,7 +525,7 @@
                   <!--Responsable Comercial-->
                   <v-col
                       cols="12"
-                      md="6"
+                      md="4"
                   >
                     <v-autocomplete
                         outlined
@@ -542,8 +542,8 @@
                     >
                     </v-autocomplete>
                   </v-col>
-                  <!--Responsable Técnico-->
-                  <v-col cols="12" md="6">
+                  <!--Jefe de proyecto-->
+                  <v-col cols="12" md="4">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -552,12 +552,30 @@
                         :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                         item-value="idCiaEmpleado"
                         clearable
-                        :label="$t('lRoleFilter1')"
+                        :label="$t('lRoleJefeProyecto')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
                         :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                     >
+                    </v-autocomplete>
+                  </v-col>
+                  <!--Responsable técnico-->
+                  <v-col cols="12" md="4">
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class"
+                        v-model="proyectoDTO.proyecto.idCiaSegundoRT"
+                        :items="proyectoDTO.empleadosEquipo"
+                        :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
+                        item-value="idCiaEmpleado"
+                        clearable
+                        :label="$t('lRoleFilter1')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        @change="selectRT2"
+                        :disabled="empleadoAdmin != true || creatingProject == true || this.$route.params.originView === 'responsableTécnico'"
+                        @click="prueba"
+                        >
                     </v-autocomplete>
                   </v-col>
                 </v-row>
@@ -1364,6 +1382,7 @@ export default {
           },
           idCiaRC: null,
           idCiaRT: null,
+          idCiaSegundoRT: null,
           proyectoPadre: {
             nombre: null
           },
@@ -1409,6 +1428,7 @@ export default {
       validatorsSelected: [],
       validatorSearch: "",
       lastRTidCiaBeforeChange: null,
+      RTDisabled: true,
 
       //Variables de EQUIPO DE TRABAJO
       workTeamDialog: false,
@@ -2084,6 +2104,12 @@ export default {
           }
         }
         this.getAllValidators()
+        if(this.creatingProject == true){
+          this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT
+        }
+    },
+    selectRT2(){
+
     },
     /*RESPONSABLES*/
     saveVal(val) {
@@ -2758,6 +2784,7 @@ export default {
         this.showRent = true
       }
     },
+  
   },
   computed: {
 
@@ -2821,6 +2848,7 @@ export default {
     this.getUserLoggedInRolesAndIdCia()
     this.getAllWorkTeam()
     this.isOnlyRT()
+
   }
 }
 </script>

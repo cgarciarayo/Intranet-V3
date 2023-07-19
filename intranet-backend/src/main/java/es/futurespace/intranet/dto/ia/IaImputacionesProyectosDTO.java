@@ -6,11 +6,13 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
 public class IaImputacionesProyectosDTO {
 
+    @NotNull
     private Integer idImputacionProyecto;
 
     private PrProyectos proyecto;
