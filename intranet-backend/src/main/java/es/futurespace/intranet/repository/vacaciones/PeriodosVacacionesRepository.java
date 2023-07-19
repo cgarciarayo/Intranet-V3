@@ -14,16 +14,24 @@ import java.util.List;
 @Transactional
 public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVacaciones, Integer> {
 
-    @Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
+    /*@Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
             "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
             " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
+    List<VcPeriodosVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+    @Query("SELECT em FROM" +
+            " VcPeriodosVacaciones em INNER JOIN VcSolicitudesVacaciones sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
+            "WHERE(em.idCiaEmpleado = :idCiaEmpleado)")
     List<VcPeriodosVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
+    /*@Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
             "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
             " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado AND sv.idEstadoVacaciones = 16)", nativeQuery = true)
+    List<VcPeriodosVacaciones> findByIdCiaEmpleadoValidadas(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+    @Query("SELECT em FROM" +
+            " VcPeriodosVacaciones em INNER JOIN VcSolicitudesVacaciones sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
+            "WHERE(em.idCiaEmpleado = :idCiaEmpleado AND sv.idEstadoVacaciones = 16)")
     List<VcPeriodosVacaciones> findByIdCiaEmpleadoValidadas(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT pa from VcPeriodosVacaciones pa WHERE " +
@@ -66,23 +74,38 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
     List<VcPeriodosVacaciones> findByIdSolicitudVacacionesEntityList(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
 
-    @Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta, " +
+    /*@Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta, " +
             "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
             " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado and sv.idEstadoVacaciones = :idEstadoVacaciones)", nativeQuery = true)
     List<VcPeriodosVacaciones> findByIdCiaEmpleadoEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                         @Param("idEstadoVacaciones") Integer idEstadoVacaciones);*/
+    @Query("SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta, " +
+            "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
+            " VcPeriodosVacaciones em INNER JOIN VcSolicitudesVacaciones sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
+            "WHERE(em.idCiaEmpleado = :idCiaEmpleado and sv.idEstadoVacaciones = :idEstadoVacaciones)")
+    List<VcPeriodosVacaciones> findByIdCiaEmpleadoEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                          @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
-    @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+    /*@Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
             "  sv.idEstadoVacaciones IN (10,11)", nativeQuery = true)
+    List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();*/
+    @Query("SELECT vc, sv from VcPeriodosVacaciones vc INNER JOIN VcSolicitudesVacaciones sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+            "  sv.idEstadoVacaciones IN (10,11)")
     List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();
 
-    @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+    /*@Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
             "  sv.idEstadoVacaciones IN (12,19)", nativeQuery = true)
+    List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarRRHH();*/
+    @Query("SELECT vc, sv from VcPeriodosVacaciones vc INNER JOIN VcSolicitudesVacaciones sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+            "  sv.idEstadoVacaciones IN (12,19)")
     List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarRRHH();
 
-    @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+    /*@Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
             "  sv.idEstadoVacaciones = :idEstadoVacaciones", nativeQuery = true)
+    List<VcPeriodosVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);*/
+    @Query("SELECT vc, sv from VcPeriodosVacaciones vc INNER JOIN VcSolicitudesVacaciones sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+            "  sv.idEstadoVacaciones = :idEstadoVacaciones")
     List<VcPeriodosVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query(value = "SELECT pv FROM VcPeriodosVacaciones pv " +
