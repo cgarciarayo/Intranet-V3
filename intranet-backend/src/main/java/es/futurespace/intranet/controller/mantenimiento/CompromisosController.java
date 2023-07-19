@@ -39,7 +39,7 @@ public class CompromisosController {
      * POST  /compromiso
      * Metodo que crea un nuevo compromiso
      *
-     * @param compromiso Parametro con toda la informacion necesaria para crear el compromiso
+     * @param compromiso Parámetro con toda la información necesaria para crear el compromiso
      * @return ResponseEntity con status 201 (Created) y body del nuevo compromiso
      * ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
@@ -53,11 +53,10 @@ public class CompromisosController {
 
         try {
             log.info(LogConstants.LOG_CREATE_COMPROMISO, userLoggedIn, RequestMethod.POST);
-
             CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtCompromisos.class.getName(), retrievedCompromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -82,7 +81,6 @@ public class CompromisosController {
 
         try {
             log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLoggedIn, RequestMethod.GET);
-
             Page<CtCompromisos> compromisosPage;
             if (filtroActivo) {
                 compromisosPage = compromisosService.getCompromisosActivos(userTextFilter, pageable);
@@ -91,7 +89,7 @@ public class CompromisosController {
             }
             return new ResponseEntity<>(compromisosPage, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -119,7 +117,7 @@ public class CompromisosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
                     compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -145,7 +143,7 @@ public class CompromisosController {
             CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
             return new ResponseEntity<>(compromiso, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -173,7 +171,7 @@ public class CompromisosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtCompromisos.class.getName(),
                     compromiso.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -186,13 +184,13 @@ public class CompromisosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT,compromiso.getIdCompromiso());
 
             CtCompromisos retrievedCompromiso = compromisosService.activarCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
                     compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

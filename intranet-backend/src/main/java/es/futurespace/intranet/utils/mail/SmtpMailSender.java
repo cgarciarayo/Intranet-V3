@@ -2,6 +2,7 @@ package es.futurespace.intranet.utils.mail;
 
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.CorreoConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,7 @@ public class SmtpMailSender implements MailSender {
     private static final String CID_LINK = java.util.UUID.randomUUID().toString();
     private static final String CID_TW = java.util.UUID.randomUUID().toString();
     private static final String CID_IG = java.util.UUID.randomUUID().toString();
-
+    private static final String CID_BLOG=java.util.UUID.randomUUID().toString();
 
 
     @Value("${spring.profiles.active}")
@@ -68,18 +69,20 @@ public class SmtpMailSender implements MailSender {
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper;
 
-        body = body.replace(Constants.MONTAREMAIL_CID, Constants.MONTAREMAIL_CID  + CID_LOGO_FUTURE);
-        body = body.replace("cid-cuerpo:",Constants.MONTAREMAIL_CID + CID_CUERPO);
-        body = body.replace("cid-csq:",Constants.MONTAREMAIL_CID + CID_CSQ);
-        body = body.replace("cid-ens:",Constants.MONTAREMAIL_CID + CID_ENS);
-        body = body.replace("cid-applus:",Constants.MONTAREMAIL_CID + CID_SELLO_APPLUS);
-        body = body.replace("cid-pyme:",Constants.MONTAREMAIL_CID + CID_SELLO_PYME);
-        body = body.replace("cid-iec:",Constants.MONTAREMAIL_CID + CID_ISO_IEC);
-        body = body.replace("cid-sgs:",Constants.MONTAREMAIL_CID + CID_SGS_ISO);
-        body = body.replace("cid-youtube:",Constants.MONTAREMAIL_CID + CID_YT);
-        body = body.replace("cid-twitter:",Constants.MONTAREMAIL_CID + CID_TW);
-        body = body.replace("cid-linkedin:",Constants.MONTAREMAIL_CID + CID_LINK);
-        body = body.replace("cid-instagram:",Constants.MONTAREMAIL_CID + CID_IG);
+        body = body.replace(CorreoConstants.MONTAREMAIL_CID, CorreoConstants.MONTAREMAIL_CID  + CID_LOGO_FUTURE);
+        body = body.replace("cid-cuerpo:", CorreoConstants.MONTAREMAIL_CID + CID_CUERPO);
+        body = body.replace("cid-csq:", CorreoConstants.MONTAREMAIL_CID + CID_CSQ);
+        body = body.replace("cid-ens:", CorreoConstants.MONTAREMAIL_CID + CID_ENS);
+        body = body.replace("cid-applus:", CorreoConstants.MONTAREMAIL_CID + CID_SELLO_APPLUS);
+        body = body.replace("cid-pyme:", CorreoConstants.MONTAREMAIL_CID + CID_SELLO_PYME);
+        body = body.replace("cid-iec:", CorreoConstants.MONTAREMAIL_CID + CID_ISO_IEC);
+        body = body.replace("cid-sgs:", CorreoConstants.MONTAREMAIL_CID + CID_SGS_ISO);
+        body = body.replace("cid-youtube:", CorreoConstants.MONTAREMAIL_CID + CID_YT);
+        body = body.replace("cid-twitter:", CorreoConstants.MONTAREMAIL_CID + CID_TW);
+        body = body.replace("cid-linkedin:", CorreoConstants.MONTAREMAIL_CID + CID_LINK);
+       // body = body.replace("cid-instagram:",MailConstants.MONTAREMAIL_CID + CID_IG);
+        body = body.replace("cid-blog:", CorreoConstants.MONTAREMAIL_CID + CID_BLOG);
+
 
         helper = new MimeMessageHelper(message, true); // true indicates
 
@@ -103,16 +106,17 @@ public class SmtpMailSender implements MailSender {
             helper.addInline(CID_YT, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Youtube.png")));
             helper.addInline(CID_TW, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Twitter.png")));
             helper.addInline(CID_LINK, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Linkedin.png")));
-            helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
-            if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
-                helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
+          //helper.addInline(CID_IG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Instagram.png")));
+            helper.addInline(CID_BLOG, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Blog.png")));
+            if (to.contains(env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
+                helper.setFrom(env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA));
             } else {
-                helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));//Mail de la intranet
+                helper.setFrom(env.getProperty(CorreoConstants.HELPER_MAILSENDER));//Mail de la intranet
             }
 
 
         } else {
-            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
+            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -125,6 +129,7 @@ public class SmtpMailSender implements MailSender {
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
             log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
+            log.error(me.getCause());
             throw me;
         } catch (Exception e) {
             log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
@@ -197,10 +202,10 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true); // true indicates html
-            helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));
+            helper.setFrom(env.getProperty(CorreoConstants.HELPER_MAILSENDER));
 
         } else {
-            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
+            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -219,9 +224,9 @@ public class SmtpMailSender implements MailSender {
             // multipart message
             helper.setSubject(subject);
             helper.setText(body, true); // true indicates html
-            helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));
+            helper.setFrom(env.getProperty(CorreoConstants.HELPER_MAILSENDER));
         } else {
-            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
+            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -240,10 +245,10 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true);
-            helper.setFrom(env.getProperty((Constants.HELPER_MAILSENDER)));
+            helper.setFrom(env.getProperty((CorreoConstants.HELPER_MAILSENDER)));
 
         } else {
-            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
+            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -259,9 +264,9 @@ public class SmtpMailSender implements MailSender {
         String subjectPrefix = "";
 
         if (Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)) {
-            subjectPrefix = Constants.SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
+            subjectPrefix = CorreoConstants.SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
         } else if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)) {
-            subjectPrefix = Constants.SPRING_PROFILE_DES + " " + subject;
+            subjectPrefix = CorreoConstants.SPRING_PROFILE_DES + " " + subject;
         } else if (Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
             subjectPrefix = subject;
         }

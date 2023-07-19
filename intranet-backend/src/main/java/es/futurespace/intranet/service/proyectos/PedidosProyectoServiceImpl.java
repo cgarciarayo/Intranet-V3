@@ -78,6 +78,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         try {
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
 
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
@@ -132,7 +133,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
-        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
+        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn,pedido.getIdPedido());
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(pedido.getIdPedido());
 
@@ -230,7 +231,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
-            log.info(LogConstants.LOG_PEDIDO7, userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO7, userLoggedIn,id);
             PrPedidos prPedidos = pedidoRepository.getOne(id);
             return prPedidos;
         } catch (Exception e) {
@@ -250,7 +251,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn) {
         try {
-            log.info(LogConstants.LOG_PEDIDO8, userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO8, userLoggedIn,idProyecto);
             return pedidoRepository.findActiveByIdPro(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

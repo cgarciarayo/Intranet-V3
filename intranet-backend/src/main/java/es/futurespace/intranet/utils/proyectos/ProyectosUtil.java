@@ -21,6 +21,7 @@ public class ProyectosUtil {
         prProyectos.setIdCliente(fichaProyectoDTO.getIdCliente());
         prProyectos.setIdUnidadEjecucion(fichaProyectoDTO.getIdUnidadEjecucion());
         prProyectos.setIdCiaRT(fichaProyectoDTO.getIdCiaRT());
+        prProyectos.setIdCiaSegundoRT(fichaProyectoDTO.getIdCiaSegundoRT());
         prProyectos.setIdCiaRC(fichaProyectoDTO.getIdCiaRC());
         prProyectos.setIdEstadoProyecto(fichaProyectoDTO.getIdEstadoProyecto());
         prProyectos.setIdTipoDesarrollo(fichaProyectoDTO.getIdTipoDesarrollo());
@@ -47,6 +48,7 @@ public class ProyectosUtil {
         fichaProyectoDTO.setNombreCliente(prProyectos.getCliente() != null ? prProyectos.getCliente().getNombre() : null);
         fichaProyectoDTO.setIdUnidadEjecucion(prProyectos.getIdUnidadEjecucion());
         fichaProyectoDTO.setIdCiaRT(prProyectos.getIdCiaRT());
+        fichaProyectoDTO.setIdCiaSegundoRT(prProyectos.getIdCiaSegundoRT());
         fichaProyectoDTO.setIdCiaRC(prProyectos.getIdCiaRC());
         fichaProyectoDTO.setIdEstadoProyecto(prProyectos.getIdEstadoProyecto());
         fichaProyectoDTO.setIdTipoDesarrollo(prProyectos.getIdTipoDesarrollo());

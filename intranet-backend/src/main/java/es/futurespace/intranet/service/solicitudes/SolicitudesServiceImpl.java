@@ -88,9 +88,9 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByAdmin(Pageable pageable,
                                                                            String textFilter
     ) throws IntranetException {
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (pageable == null) {
-            log.error(LogConstants.LOG_PAGEABLE_NULL);
+            log.error(LogConstants.LOG_PAGEABLE_NULL,userLoggedIn);
             throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
@@ -111,8 +111,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException {
-
+    public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException, MessagingException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmDiasSobreesfuerzo sobreesfuerzo =
                 solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
         if (sobreesfuerzo == null)
@@ -140,7 +140,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()), motivoRechazo);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 

@@ -51,13 +51,13 @@ public class TiposActividadController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST,ctTiposActividad.getNombre());
 
             CtTiposActividad retrievedCtTiposActividad = tiposActividadService.createTipoActividad(ctTiposActividad);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtTiposActividad.class.getName(),
                             retrievedCtTiposActividad.getIdTipoActividad().toString())).body(retrievedCtTiposActividad);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -67,7 +67,7 @@ public class TiposActividadController {
      *
      * @param ctTiposActividad el objeto CtTiposActvidada modificar
      * @return el ResponseEntity con estado 200 (OK) y con el cuerpo del tipo de actividad a modificar, o con estado
-     * 400 (Bad Request) si el tipoActividad no es valido, o con estado 500 (Internal Server Error) si el CtTiposActividad no
+     * 400 (Bad Request) si el tipoActividad no es válido, o con estado 500 (Internal Server Error) si el CtTiposActividad no
      * puede ser actualizado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
@@ -79,13 +79,13 @@ public class TiposActividadController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
+            log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST,ctTiposActividad.getIdTipoActividad());
 
             CtTiposActividad result = tiposActividadService.updateTipoActividad(ctTiposActividad);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(),
                             ctTiposActividad.getIdTipoActividad().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -111,13 +111,13 @@ public class TiposActividadController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtTiposActividad.class.getName(),
                     result.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
-     * GET  /tipoActividad : devuelve todos los tipoActividad.
+     * GET  /tipoActividad: devuelve todos los tipoActividad.
      *
      * @return el ResponseEntity con estado 200 (OK) si es correcta
      */
@@ -129,7 +129,7 @@ public class TiposActividadController {
     }
 
     /**
-     * GET  /tipoActividad : devuelve los tipoActividad Proyecto 0.
+     * GET  /tipoActividad: devuelve los tipoActividad Proyecto 0.
      *
      * @return el ResponseEntity con estado 200 (OK) si es correcta
      */
@@ -198,7 +198,7 @@ public class TiposActividadController {
             CtTiposActividad ctTiposActividad = tiposActividadService.getTipoActividad(idTipoActividad);
             return new ResponseEntity<>(ctTiposActividad, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -211,13 +211,12 @@ public class TiposActividadController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
-
+            log.info(LogConstants.LOG_ACTIVATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT,tipoActividad.getIdTipoActividad());
             CtTiposActividad retrievedTipoActividad = tiposActividadService.activarTipoActividad(tipoActividad);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(),
                     tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -225,13 +224,15 @@ public class TiposActividadController {
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllActiveActivityTypesOnDateRange(@RequestParam Date fechaInicio,
                                                                                        @RequestParam Date fechaFin) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE, userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
-
-        List<CtTiposActividad> tiposActividad = tiposActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
-        return new ResponseEntity<>(tiposActividad, HttpStatus.OK);
+        try {
+            log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE, userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
+            List<CtTiposActividad> tiposActividad = tiposActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
+            return new ResponseEntity<>(tiposActividad, HttpStatus.OK);
+        }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

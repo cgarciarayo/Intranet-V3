@@ -28,6 +28,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
@@ -46,8 +47,6 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
 import java.time.format.TextStyle;
 import java.time.temporal.WeekFields;
 import java.util.*;
@@ -56,6 +55,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.Calendar;
 import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.IasConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
 /**
@@ -391,7 +391,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 iaImputacionesProyectosDTO.setIdImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
                 iaImputacionesProyectosDTO.setActividad(imputacionProyecto.getTipoActividad());
                 iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
-                iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIdNoRecursive(imputacionProyecto.getIdProyecto()));
+                iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIDProyecto(imputacionProyecto.getIdProyecto()));
                 iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
                 iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
             }
@@ -731,9 +731,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         CtEstadosImputaciones estadosImputaciones = new CtEstadosImputaciones();
         if (horasSemana < horasSemanalesEmpleado.doubleValue()) {
-            estadosImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            estadosImputaciones.setIdEstadoImputacion(IasConstants.IA_PENDIENTE);
             estadosImputaciones.setNombre(PENDIENTE_STR);
-            periodoImputaciones.setIdEstadoImputacion(IA_PENDIENTE);
+            periodoImputaciones.setIdEstadoImputacion(IasConstants.IA_PENDIENTE);
             periodoImputaciones.setEstadoImputacion(estadosImputaciones);
 
         } else {
@@ -2125,7 +2125,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * Exportacion excel de los estado de las validaciones de RT y managers
+     * Exportación excel de los estados de las validaciones de RT y managers
      **/
     @Override
     public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,

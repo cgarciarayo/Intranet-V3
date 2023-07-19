@@ -15,6 +15,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.FichajesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
@@ -100,7 +101,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
             acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
         } else {
-            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED);
+            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED,userLoggedIn,connectionType);
             throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
         acFichajes.setAcTipoFichaje(acTipoFichaje);
@@ -221,7 +222,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp() {
-        log.info(LogConstants.LOG_ERROR_UNRECOGNIZED);
+        log.info(LogConstants.LOG_GETTIN_BBDD_TS);
         return acFichajesRepository.obtenerFechaActualServidor();
     }
 
@@ -362,7 +363,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 result.add(Pair.of(key, acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(fechaInicio, fechaFin, id)));
             }
         } else {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
 
             for (EmEmpleados e : empleadosList) {
                 log.info(LogConstants.LOG_FICHAJES_ID, userLogin, e.getIdCiaEmpleado());
@@ -401,7 +402,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajesHorasTotalesDTO> result = new ArrayList<>();
         List<AcFichajesHorasTotales> acFichajesHorasTotalesList;
 
-        List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList);
+        List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList);
         for (EmEmpleados e : empleadosList) {
 
             Integer idCiaEmpleado = e.getIdCiaEmpleado();
@@ -446,7 +447,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private List<Pair<String, Integer>> calculateTiempoMes(Date fechaInicio, Date fechaFin, List<AcFichajesHorasTotales> fichajesHorasList) {
         List<Pair<String, Integer>> result = new ArrayList<>();
-        SimpleDateFormat format = new SimpleDateFormat(Constants.PATRON_FECHA);
+        SimpleDateFormat format = new SimpleDateFormat(FichajesConstants.PATRON_FECHA);
         Calendar cal = Calendar.getInstance();
         cal.setTime(fechaInicio);
         cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
@@ -472,7 +473,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<Integer> auxIdList = new ArrayList<>();
 
         if (idList.isEmpty()) {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
             for (EmEmpleados e : empleadosList) {
                 auxIdList.add(e.getIdCiaEmpleado());
             }
@@ -516,39 +517,38 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         listaFechas.add(fechaInicio);
         listaFechas.add(fechaFin);
         if (fichajesPorEmpleado.isEmpty()) {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
 
             mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, empleadosList);
         } else {
             mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, fichajesPorEmpleado);
         }
-        mapaAuxiliar.put(Constants.FECHA_INPUT, listaFechas);
+        mapaAuxiliar.put(FichajesConstants.FECHA_INPUT, listaFechas);
         response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
 
     private void validateList(List<Integer> idList) throws IntranetException {
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (idList != null && ValidationUtils.hasRepeatedElements(idList)) {
-            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS,userLoggedIn,IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
 
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
-
         if (fechaFin == null || fechaInicio == null) {
-            log.error(LogConstants.LOG_DATE_NOT_NULL,
+            log.error(LogConstants.LOG_DATE_NOT_NULL,SecurityUtils.getCurrentUserLogin(),
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
         if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error(LogConstants.LOG_START_DATE, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE, SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
         if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error(LogConstants.LOG_START_DATE2, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
 

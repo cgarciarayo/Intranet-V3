@@ -31,6 +31,7 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
@@ -76,14 +77,14 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String VALIDADOR = Constants.VALIDADOR;
     private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
     private static final String ESTADO = Constants.ESTADO;
-    private static final String PROYECTOS = Constants.PROYECTOS_VACACIONES;
+    private static final String PROYECTOS = VacacionesConstants.PROYECTOS_VACACIONES;
     // Opciones del gestor de envio de correos de vacaciones
-    private static final String MAIL_OPTION_SAVE = Constants.MAIL_OPTION_SAVE;
-    private static final String MAIL_OPTION_CANCEL = Constants.MAIL_OPTION_CANCEL;
-    private static final String MAIL_OPTION_VALIDATED = Constants.MAIL_OPTION_VALIDATED;
-    private static final String MAIL_OPTION_REJECTED = Constants.MAIL_OPTION_REJECTED;
-    private static final String MAIL_DATE_FORMAT = Constants.DATE_FORMAT_DDMMYYYY;
-    private static final String HOLIDAYS = Constants.PETICIONESVACACIONES_VACACIONES;
+    private static final String MAIL_OPTION_SAVE = VacacionesConstants.MAIL_OPTION_SAVE;
+    private static final String MAIL_OPTION_CANCEL = VacacionesConstants.MAIL_OPTION_CANCEL;
+    private static final String MAIL_OPTION_VALIDATED = VacacionesConstants.MAIL_OPTION_VALIDATED;
+    private static final String MAIL_OPTION_REJECTED = VacacionesConstants.MAIL_OPTION_REJECTED;
+    private static final String MAIL_DATE_FORMAT = VacacionesConstants.DATE_FORMAT_DDMMYYYY;
+    private static final String HOLIDAYS = VacacionesConstants.PETICIONESVACACIONES_VACACIONES;
 
     /* Constantes de respuesta al completar la validación*/
     private static final Integer RESPONSE_VALIDATION_COMPLETED_BY_ALL_PL_AND_MANAGER = 1;
@@ -315,7 +316,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     idSolicitudVacaciones,
                     CANCELADA.getIdEstadoVacaciones(),
                     userUidCia,
-                    userUidCia != 0 ? CANCELADA.getDescripcion() : Constants.CANCELADA_POR_FS);
+                    userUidCia != 0 ? CANCELADA.getDescripcion() : VacacionesConstants.CANCELADA_POR_FS);
 
 
             /*Comprobación inicial a tabla ias horas, posteriormente a ias proyecto y finalmente a ias periodo*/
@@ -377,7 +378,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);
             }
-            solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudVacaciones, DISFRUTADA.getIdEstadoVacaciones(), 0, Constants.DISFRUTADA);
+            solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudVacaciones, DISFRUTADA.getIdEstadoVacaciones(), 0, VacacionesConstants.DISFRUTADA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -584,7 +585,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
         /**
-         * Método para obtener los dias de vacaciones solicitados de otros empleados de los equipos de trabajo
+         * Método para obtener los días de vacaciones solicitados de otros empleados de los equipos de trabajo
          *
          * @return lista con los empleados y sus vacaciones que forman parte del equipo de trabajo del PL/validador
          */
@@ -965,7 +966,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 // Enviamos correo
                 vacationPeriodMailSender(createSolicitudVacacionesDTO(solicitudVacaciones), MAIL_OPTION_VALIDATED, SecurityUtils.getCurrentUserUidCia(), false);
             } else {
-                if (StringUtils.isBlank(comentario) || comentario.equals(Constants.COMENTARIO_NULL)) {
+                if (StringUtils.isBlank(comentario) || comentario.equals(VacacionesConstants.COMENTARIO_NULL)) {
                     log.info(LogConstants.LOG_NULL_SOLICITUD_RECHAZADA, userLoggedIn,
                             idSolicitud);
                     throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
@@ -1067,7 +1068,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
-        log.info(LogConstants.LOG_ACTUALIZAR_VALIDACION, userLoggedIn);
+        log.info(LogConstants.LOG_ACTUALIZAR_VALIDACION, userLoggedIn,validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
         try {
             //Solicitud Validada por RRHH
 
@@ -1320,7 +1321,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private Integer rechazarSolicitudVacaciones(Integer idSolicitud, String comentario, boolean isManager ,List<Integer> idProyectos, VcSolicitudesVacaciones solicitudVacaciones) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (StringUtils.isBlank(comentario) || comentario.equals(Constants.COMENTARIO_NULL)) {
+        if (StringUtils.isBlank(comentario) || comentario.equals(VacacionesConstants.COMENTARIO_NULL)) {
             log.info(LogConstants.LOG_NULL_SOLICITUD_RECHAZADA, userLoggedIn,
                     idSolicitud);
             throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
@@ -1443,6 +1444,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
                 }
                 return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+            case RT:
             case VALIDADOR:
                 if(idProyectos.isEmpty()){
                     idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
@@ -1660,7 +1662,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /**
      * Método encargado de validar los dias solicitados con los parámetros de entrada. En caso de no cumplir con alguna
-     * validación se lanzara la exception correspondiente. Las fechas solicitadas son validas si:
+     * validación se lanzará la exception correspondiente. Las fechas solicitadas son validadas si:
      * - Todas las fechas deben ser como mucho 10 dias laborales anteriores a la fecha actual
      * - Todas las fechas deben ser solo jornada
      * -
@@ -1712,11 +1714,11 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Comprueba que las fechas de los dias solicitados no se solapan con las fechas de otros dias solicitados
+     * Comprueba que las fechas de los dáas solicitados no se solapan con las fechas de otros dias solicitados
      *
      * @param solicitudesVacacionesList Lista de las solicitudes de vacaciones del usuario
-     * @param fechaInicioSolicitud      Fecha de inicio de los dias de vacaciones de la solicitud a validar
-     * @param fechaFinSolicitud         Fecha de fin de los dias de vacaciones de la solicitud a validar
+     * @param fechaInicioSolicitud      Fecha de inicio de los días de vacaciones de la solicitud a validar
+     * @param fechaFinSolicitud         Fecha de fin de los días de vacaciones de la solicitud a validar
      * @return Devuelve TRUE si la validacion es correcta; FALSE en caso contrario
      */
     private boolean isDatesAlreadyRequested(List<VcPeriodosVacaciones> solicitudesVacacionesList,
@@ -1850,15 +1852,18 @@ public class VacacionesServiceImpl implements VacacionesService {
         if (solVac.getIdEstadoVacaciones().equals(13)) {
 
             VcSolicitudesVacacionesProyecto vcSolicitudesVacacionesProyecto = solicitudesVacacionesProyectoRepository.findByidSolicitudVacaciones(solVac.getIdSolicitudVacaciones());
-
-            EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+            if(vcSolicitudesVacacionesProyecto != null) {
+                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
                 nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();
                 EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
                 return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, nombreRtRechazar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
-
-        //    }
+            }
+            else{
+                EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
+                return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, rtsPorValidar, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+            }
 
         } else {
             EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);

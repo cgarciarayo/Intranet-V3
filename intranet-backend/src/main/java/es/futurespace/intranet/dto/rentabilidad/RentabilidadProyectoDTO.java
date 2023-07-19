@@ -29,6 +29,8 @@ public class RentabilidadProyectoDTO {
 
     private Float rentabilidadActualFinal;
 
+    private Float rentabilidadFechaFin;
+
     private String rentabilidad;
 
     private String estado;

@@ -13,11 +13,6 @@ public final class AuthoritiesConstants {
     public static final String RRHH_ADMIN = "ADMIN";
 
     /**
-     * The constant IQA.
-     */
-    public static final String IQA = "ADMINIQA";
-
-    /**
      * The constant USER.
      */
     public static final String USER = "USER";

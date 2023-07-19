@@ -3,7 +3,11 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class TiposProyectoController {
 
     private final TiposProyectoService tiposProyectoService;
@@ -33,7 +38,16 @@ public class TiposProyectoController {
     @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
-        return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_CREATE_TIPOPROYECTO,userLoggedIn,RequestMethod.POST,tiposProyecto.getNombre());
+            return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     /**
@@ -63,7 +77,16 @@ public class TiposProyectoController {
     @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
-        return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_UPDATE_TIPOPROYECTO,userLoggedIn,RequestMethod.PUT,tiposProyecto.getIdTipoProyecto());
+            return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     /**
@@ -90,6 +113,14 @@ public class TiposProyectoController {
     @DeleteMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> bajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
-        return ResponseEntity.ok(tiposProyectoService.bajaTipoProyectos(idTipoProyecto));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            log.info(LogConstants.LOG_BAJA_TIPOPROYECTO,userLoggedIn,RequestMethod.DELETE,idTipoProyecto);
+            return ResponseEntity.ok(tiposProyectoService.bajaTipoProyectos(idTipoProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

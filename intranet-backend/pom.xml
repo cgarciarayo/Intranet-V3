@@ -208,6 +208,12 @@
             <version>1.16.12</version>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>7.0.5.Final</version>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -223,7 +229,8 @@
                     <include>**/ISO_9001 SN_RGB.png</include>
                     <include>**/ISO_IEC_27001_RGB.png</include>
                     <include>**/SGS-ISO-14001.png</include>
-                    <include>**/Instagram.png</include>
+                  <!-- <include>**/Instagram.png</include>-->
+                    <include>**/Blog.png</include>
                     <include>**/Linkedin.png</include>
                     <include>**/Twitter.png</include>
                     <include>**/Youtube.png</include>

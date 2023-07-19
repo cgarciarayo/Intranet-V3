@@ -72,7 +72,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     /**
      * Método para obtener los datos de ejecución de un proyecto
      *
-     * @param idProyecto el id del proyecto del que se quieren los datos
+     * @param idProyecto El id del proyecto del que se quieren los datos
      * @return un DTO con las ejecuciones divididas en Maps para cada tipo de dato y el map en formato <String,Double>
      * Con la fecha y el valor
      */
@@ -98,7 +98,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
         List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers);
-        DistribucionRentabilidadDTO project = null;
+        DistribucionRentabilidadDTO project;
         for (RtEjecuciones element : projects) {
             project = new DistribucionRentabilidadDTO();
 

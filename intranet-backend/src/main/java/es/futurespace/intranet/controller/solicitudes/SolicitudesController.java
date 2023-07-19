@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.mail.MessagingException;
 import java.util.List;
 
 
@@ -48,7 +49,7 @@ public class SolicitudesController {
             List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar();
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -80,7 +81,7 @@ public class SolicitudesController {
             }
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -101,13 +102,14 @@ public class SolicitudesController {
                 motivoRechazo = StringUtils.EMPTY;
             }
 
-            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.PUT);
-
+            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.PUT,solicitudSobreesfuerzo.getIdSolicitudSE());
             solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -133,6 +135,7 @@ public class SolicitudesController {
             solicitudesService.saveSolicitudSobreesfuerzo(solicitudSobreesfuerzo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(EmDiasSobreesfuerzo.class, solicitudSobreesfuerzo);
         }
     }

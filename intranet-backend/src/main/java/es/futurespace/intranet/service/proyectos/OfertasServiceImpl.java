@@ -117,7 +117,6 @@ public class OfertasServiceImpl implements OfertasService {
 
         log.debug(LogConstants.LOG_CREAEROFERTA, oferta.getIdOferta(), userLoggedIn);
         log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
-
         this.applyAllValidations(nuevaOferta, userLoggedIn);
 
         try {
@@ -190,7 +189,7 @@ public class OfertasServiceImpl implements OfertasService {
             }
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_EDITAR, oferta.getIdOferta(),e.getMessage());
             throw e;
         }
     }
@@ -199,29 +198,35 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public Integer bajaOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
-        // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
-        if (idOferta != null) {
-            // Recuperamos una oferta
-            Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(idOferta);
+        try {
+            // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
+            if (idOferta != null) {
+                // Recuperamos una oferta
+                Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(idOferta);
 
-            if(!ofertasOptional.isPresent()){
-                throw new IntranetException(OFFER_NOT_FOUND);
+                if(!ofertasOptional.isPresent()){
+                    throw new IntranetException(OFFER_NOT_FOUND);
+                }
+
+                PrOfertas oferta = ofertasOptional.get();
+                log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
+
+                try {
+                    log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
+                    ofertasRepository.darDeBajaOfertaPorId(idOferta);
+                    log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
+                } catch (Exception e) {
+                    log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
+                    throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
+                }
             }
 
-            PrOfertas oferta = ofertasOptional.get();
-            log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
-
-            try {
-                log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
-                ofertasRepository.darDeBajaOfertaPorId(idOferta);
-                log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
-            } catch (Exception e) {
-                log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
-                throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
-            }
+            return idOferta;
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_DARBAJA_OFERTA, userLoggedIn, idOferta,e.getMessage());
+            throw e;
         }
 
-        return idOferta;
     }
 
     /**
@@ -243,14 +248,22 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void applyAllValidations(PrOfertas oferta, String userLoggedIn) throws IntranetException{
-        validateNOferta(oferta, userLoggedIn);
-        validateNVersion(oferta, userLoggedIn);
-        validateNRevision(oferta, userLoggedIn);
-        validateIdResponsableComercial(oferta, userLoggedIn);
-        validateSpecialCharactersFilename(oferta, userLoggedIn);
-        validateReservedFilenames(oferta, userLoggedIn);
-        validateFilenameLength(oferta, userLoggedIn);
-        validateFileExtension(oferta, userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_VALIDATIONS,userLoggedIn,oferta.getIdOferta());
+            validateNOferta(oferta, userLoggedIn);
+            validateNVersion(oferta, userLoggedIn);
+            validateNRevision(oferta, userLoggedIn);
+            validateIdResponsableComercial(oferta, userLoggedIn);
+            validateSpecialCharactersFilename(oferta, userLoggedIn);
+            validateReservedFilenames(oferta, userLoggedIn);
+            validateFilenameLength(oferta, userLoggedIn);
+            validateFileExtension(oferta, userLoggedIn);
+        }catch (IntranetException e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+        }
+
     }
 
     /**
@@ -296,7 +309,6 @@ public class OfertasServiceImpl implements OfertasService {
                 throw new IntranetException(FILE_NOT_FOUND);
             }
         }catch (Exception e){
-
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(FILE_READ_ERROR);
         }
@@ -308,7 +320,7 @@ public class OfertasServiceImpl implements OfertasService {
     public void validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroVersion() == null) {
-                log.error(LogConstants.LOG_NUMEROVERSION, userLoggedIn);
+                log.error(LogConstants.LOG_ERROR_NUMEROVERSION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
             }
         } catch (IntranetException e) {
@@ -320,7 +332,7 @@ public class OfertasServiceImpl implements OfertasService {
     public void validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroOferta() == null) {
-                log.error(LogConstants.LOG_NUMEROOFERTA, userLoggedIn);
+                log.error(LogConstants.LOG_ERROR_NUMEROOFERTA, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
             }
         } catch (IntranetException e) {
@@ -332,7 +344,7 @@ public class OfertasServiceImpl implements OfertasService {
     public void validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroRevision() == null) {
-                log.error(LogConstants.LOG_NUMEROREVISION, userLoggedIn);
+                log.error(LogConstants.LOG_ERROR_NUMEROVERSION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
             }
         } catch (IntranetException e) {
@@ -344,7 +356,7 @@ public class OfertasServiceImpl implements OfertasService {
     public void validateIdResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getIdResponsableComercial() == null) {
-                log.error(LogConstants.LOG_IDRESPONSABLECOMERCIAL, userLoggedIn);
+                log.error(LogConstants.LOG_ERROR_IDRESPONSABLECOMERCIAL, userLoggedIn);
                 throw new IntranetException(ErroresEnum.ID_RESPONSABLE_COMERCIAL_NOT_NULL);
             }
         } catch (IntranetException e) {

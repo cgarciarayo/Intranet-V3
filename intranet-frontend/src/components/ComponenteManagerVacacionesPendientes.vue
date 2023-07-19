@@ -154,14 +154,11 @@ export default {
         let empleadosObj = []
 
         for(let i = 0; i < employee.length; i++){
-            console.log("hola")
-            console.log(employee)
-            console.log(employee[i].idCiaEmpleado)
+           
             empleadosObj.push( {idCiaEmpleado: employee[i].idCiaEmpleado,
                                 nombreCompleto: employee[i].nombre + ' ' + employee[i].primerApellido + ' ' + employee[i].segundoApellido
             } )
         }
-        console.log(empleadosObj)
       return empleadosObj
     },
 
@@ -225,21 +222,14 @@ export default {
         },
     rejectSolicitud(item, comment) {
         this.dialogLoadSpinner = true
-        console.log("dialogLoadSpiner:", this.dialogLoadSpinner)
         vacacionesService.responseValidationRequestFormManager(
             item.solicitudesVacaciones.idSolicitudVacaciones, false, comment)
             .then(() => {
                 this.dialogLoadSpinner = true
-                console.log("dialogLoadSpiner después del then:", this.dialogLoadSpinner)
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                console.log("dialogLoadSpiner después de gestionAvisos:", this.dialogLoadSpinner)
                 this.getValidations()
-                console.log("dialogLoadSpiner después de getValidations:", this.dialogLoadSpinner)
                 this.$emit("getValidations")
-                console.log("dialogLoadSpiner FALSE")
-                console.log("dialogLoadSpiner:", this.dialogLoadSpinner)
                 this.dialogLoadSpinner = false
-                console.log("dialogLoadSpiner:", this.dialogLoadSpinner)
             }).catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)

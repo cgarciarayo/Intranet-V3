@@ -20,13 +20,12 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -39,9 +38,9 @@ import java.util.stream.Collectors;
  * Servicio de rentabilidad.
  */
 @Service
+@Log4j2
 public class RentabilidadServiceImpl implements RentabilidadService {
 
-    private static final Logger log = LoggerFactory.getLogger(RentabilidadServiceImpl.class);
 
     private final EstadosRentabilidadService estadosRentabilidadService;
 
@@ -147,86 +146,100 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     public ProyectoRentabilidadDTO actualizarRentabilidad(Integer idProyecto, ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         // obtener el usuario logeado para la trazabilidad
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
-        // obtener ejecuciones guardadas en BBDD
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            // obtener ejecuciones guardadas en BBDD
+            List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
 
-        if(!ejecuciones.isEmpty()){
-            // actualizar ejecuciones
-            List<RtEjecuciones> ejecucionesActualizadas = rentabilidad.getEjecuciones()
-                    .values()
-                    .stream()
-                    .map(proyectoEjecucionDTOS -> proyectoEjecucionDTOS
-                            .stream()
-                            .filter(ProyectoEjecucionDTO::isEditable)
-                            .map(ej -> {
-                                Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
-                                        .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
-                                        .findFirst();
+            if(!ejecuciones.isEmpty()){
+                // actualizar ejecuciones
+                List<RtEjecuciones> ejecucionesActualizadas = rentabilidad.getEjecuciones()
+                        .values()
+                        .stream()
+                        .map(proyectoEjecucionDTOS -> proyectoEjecucionDTOS
+                                .stream()
+                                .filter(ProyectoEjecucionDTO::isEditable)
+                                .map(ej -> {
+                                    Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
+                                            .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
+                                            .findFirst();
 
-                                RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
-                                if (!rtEjecucionesOpt.isPresent()) {
-                                    ejecucion.setIdProyecto(idProyecto);
-                                    ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
-                                    ejecucion.setMes(new java.sql.Date(ej.getMes().getTime()));
-                                    ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
-                                    ejecucion.setEditable(false);
-                                } else {
-                                    ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
-                                }
+                                    RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
+                                    if (!rtEjecucionesOpt.isPresent()) {
+                                        ejecucion.setIdProyecto(idProyecto);
+                                        ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
+                                        ejecucion.setMes(new java.sql.Date(ej.getMes().getTime()));
+                                        ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
+                                        ejecucion.setEditable(false);
+                                    } else {
+                                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                    }
 
-                                DecimalFormat df = new DecimalFormat("0.00");
-                                ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
-                                return ejecucion;
-                            })
-                            .collect(Collectors.toList())
-                    )
-                    .flatMap(Collection::stream)
-                    .collect(Collectors.toList());
-            // guardar ejecuciones en BBDD
-            ejecucionesRepository.saveAll(ejecucionesActualizadas);
+                                    DecimalFormat df = new DecimalFormat("0.00");
+                                    ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                                    return ejecucion;
+                                })
+                                .collect(Collectors.toList())
+                        )
+                        .flatMap(Collection::stream)
+                        .collect(Collectors.toList());
+                // guardar ejecuciones en BBDD
+                ejecucionesRepository.saveAll(ejecucionesActualizadas);
+            }
+
+
+            // actualizar estados de rentabilidad
+            RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+            if(estadosRentabilidad != null){
+                if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getValorOferta(), estadosRentabilidad.getValorOferta().doubleValue())) {
+                    estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()));
+                }
+                if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial(), estadosRentabilidad.getRentabilidadInicial().doubleValue())) {
+                    estadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial()));
+                }
+                if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue())) {
+                    estadosRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo()));
+                }
+                // guardar estados de rentabilidad en BBDD
+                rtEstadosRentabilidadRepository.save(estadosRentabilidad);
+            }else{
+                RtEstadosRentabilidad estadosRentabilidadNuevo = this.creaEstadoRentabilidad(rentabilidad.getEstadoRentabilidad(), idProyecto);
+                rtEstadosRentabilidadRepository.save(estadosRentabilidadNuevo);
+            }
+
+            return generarDTORentabilidad(idProyecto);
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE,userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+
         }
 
-
-        // actualizar estados de rentabilidad
-        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
-
-        if(estadosRentabilidad != null){
-            if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getValorOferta(), estadosRentabilidad.getValorOferta().doubleValue())) {
-                estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()));
-            }
-            if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial(), estadosRentabilidad.getRentabilidadInicial().doubleValue())) {
-                estadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial()));
-            }
-            if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue())) {
-                estadosRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo()));
-            }
-            // guardar estados de rentabilidad en BBDD
-            rtEstadosRentabilidadRepository.save(estadosRentabilidad);
-        }else{
-            RtEstadosRentabilidad estadosRentabilidadNuevo = this.creaEstadoRentabilidad(rentabilidad.getEstadoRentabilidad(), idProyecto);
-            rtEstadosRentabilidadRepository.save(estadosRentabilidadNuevo);
-        }
-
-        return generarDTORentabilidad(idProyecto);
     }
 
     private RtEstadosRentabilidad creaEstadoRentabilidad(ProyectoEstadoRentabilidadDTO proyectoEstadoRentabilidadDTO, Integer idProyecto) throws IntranetException {
         RtEstadosRentabilidad rtEstadosRentabilidad = new RtEstadosRentabilidad();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
+        try {
+            rtEstadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getRentabilidadInicial()));
+            rtEstadosRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getRentabilidadMinimaObjetivo()));
+            rtEstadosRentabilidad.setValorOferta(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getValorOferta()));
+            rtEstadosRentabilidad.setIdProyecto(idProyecto);
+            rtEstadosRentabilidad.setFechaAlta(new java.sql.Date(System.currentTimeMillis()));
+            rtEstadosRentabilidad.setIdCiaUsuarioAlta(loggedUserIdCia);
 
-        rtEstadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getRentabilidadInicial()));
-        rtEstadosRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getRentabilidadMinimaObjetivo()));
-        rtEstadosRentabilidad.setValorOferta(BigDecimal.valueOf(proyectoEstadoRentabilidadDTO.getValorOferta()));
-        rtEstadosRentabilidad.setIdProyecto(idProyecto);
-        rtEstadosRentabilidad.setFechaAlta(new java.sql.Date(System.currentTimeMillis()));
-        rtEstadosRentabilidad.setIdCiaUsuarioAlta(loggedUserIdCia);
+            return rtEstadosRentabilidad;
+        }catch (Exception  e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE,userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
 
-        return rtEstadosRentabilidad;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public List<RtEjecuciones> generarEjecucionesVacias(Integer idProyecto) throws IntranetException {
-        // obtener el usuario logeado para la trazabilidad
+        // obtener el usuario loggeado para la trazabilidad
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
         // obtener información del proyecto
         PrProyectos proyecto = proyectoRepository.findById(idProyecto)
@@ -297,43 +310,51 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<RtEjecuciones> calcularDistribucionIngresos(Integer idProyecto) throws IntranetException {
-        // obtener el usuario logeado para la trazabilidad
+        // obtener el usuario loggeado para la trazabilidad
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
-        // obtener estados de rentabilidad y ejecuciones
-        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
-        // obtener el valor de la oferta
-        double oferta = estadosRentabilidad.getValorOferta() != null ? estadosRentabilidad.getValorOferta().doubleValue() : 0;
-        // obtener tanto el grado de avance como la distribución de ingresos si ya se había guardado una
-        List<RtEjecuciones> gradoAvance = ejecuciones.stream().filter(ej -> ej.getIdTipoCalculoRentabilidad() == 1).collect(Collectors.toList());
-        List<RtEjecuciones> distribucionIngresos = ejecuciones.stream().filter(ej -> ej.getIdTipoCalculoRentabilidad() == 2).collect(Collectors.toList());
-        // TODO: Comprobar que la suma del grado de avance sea del 100%
-        // por cada grado de avance, calcular una distribución de ingresos (grados de avance a cero también)
-        List<RtEjecuciones> distribucionIngresosActualizada = gradoAvance
-                .stream()
-                .map(gradoAvanceMes -> {
-                    Optional<RtEjecuciones> distribucionIngresosMesOpt = distribucionIngresos
-                            .stream()
-                            .filter(di -> Objects.equals(di.getMes(), gradoAvanceMes.getMes()))
-                            .findFirst();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            // obtener estados de rentabilidad y ejecuciones
+            RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+            List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
+            // obtener el valor de la oferta
+            double oferta = estadosRentabilidad.getValorOferta() != null ? estadosRentabilidad.getValorOferta().doubleValue() : 0;
+            // obtener tanto el grado de avance como la distribución de ingresos si ya se había guardado una
+            List<RtEjecuciones> gradoAvance = ejecuciones.stream().filter(ej -> ej.getIdTipoCalculoRentabilidad() == 1).collect(Collectors.toList());
+            List<RtEjecuciones> distribucionIngresos = ejecuciones.stream().filter(ej -> ej.getIdTipoCalculoRentabilidad() == 2).collect(Collectors.toList());
+            // TODO: Comprobar que la suma del grado de avance sea del 100%
+            // por cada grado de avance, calcular una distribución de ingresos (grados de avance a cero también)
+            List<RtEjecuciones> distribucionIngresosActualizada = gradoAvance
+                    .stream()
+                    .map(gradoAvanceMes -> {
+                        log.info(LogConstants.LOG_CALCULAR_RENTABILIDAD,userLoggedIn,idProyecto);
+                        Optional<RtEjecuciones> distribucionIngresosMesOpt = distribucionIngresos
+                                .stream()
+                                .filter(di -> Objects.equals(di.getMes(), gradoAvanceMes.getMes()))
+                                .findFirst();
 
-                    RtEjecuciones distribucionIngresosMes = distribucionIngresosMesOpt.orElseGet(RtEjecuciones::new);
-                    if (!distribucionIngresosMesOpt.isPresent()) {
-                        distribucionIngresosMes.setIdProyecto(gradoAvanceMes.getIdProyecto());
-                        distribucionIngresosMes.setIdTipoCalculoRentabilidad(2);
-                        distribucionIngresosMes.setMes(gradoAvanceMes.getMes());
-                        distribucionIngresosMes.setIdCiaUsuarioAlta(loggedUserIdCia);
-                        distribucionIngresosMes.setEditable(false);
-                    } else {
-                        distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
-                    }
+                        RtEjecuciones distribucionIngresosMes = distribucionIngresosMesOpt.orElseGet(RtEjecuciones::new);
+                        if (!distribucionIngresosMesOpt.isPresent()) {
+                            distribucionIngresosMes.setIdProyecto(gradoAvanceMes.getIdProyecto());
+                            distribucionIngresosMes.setIdTipoCalculoRentabilidad(2);
+                            distribucionIngresosMes.setMes(gradoAvanceMes.getMes());
+                            distribucionIngresosMes.setIdCiaUsuarioAlta(loggedUserIdCia);
+                            distribucionIngresosMes.setEditable(false);
+                        } else {
+                            distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
+                        }
 
-                    distribucionIngresosMes.setValor((gradoAvanceMes.getValor() / 100.0) * oferta);
-                    return distribucionIngresosMes;
-                })
-                .collect(Collectors.toList());
-        // guardar distribucion de ingresos en BBDD
-        return ejecucionesRepository.saveAll(distribucionIngresosActualizada);
+                        distribucionIngresosMes.setValor((gradoAvanceMes.getValor() / 100.0) * oferta);
+                        return distribucionIngresosMes;
+                    })
+                    .collect(Collectors.toList());
+            // guardar distribucion de ingresos en BBDD
+            return ejecucionesRepository.saveAll(distribucionIngresosActualizada);
+        }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE,userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -623,6 +644,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 .sum();
         double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
 
+        //Esta rentabilidad es recalculada en el front
         double rentabilidadActualFinal = 100 * (valorOferta - costeTotal) / valorOferta;
 
         compruebaRentabilidadActualEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadActualFinal);
@@ -659,22 +681,38 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         Date fechaArranque = proyecto.getFechaArranqueProyecto() != null? proyecto.getFechaArranqueProyecto():proyecto.getFechaInicio();
         Date fechaFin = proyecto.getFechaFin();
         // obtener ejecuciones de proyecto
-        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaArranque.getTime()), new java.sql.Date(fechaFin.getTime()),idProyecto);
+        Calendar fechaInicioCalendar = Calendar.getInstance();
+        fechaInicioCalendar.setTime(fechaArranque);
+        fechaInicioCalendar.set(Calendar.DAY_OF_MONTH, 1);
+        Date fechaInicioQuery = fechaInicioCalendar.getTime();
 
-        double costeTotal = ejecuciones.stream()
-                .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(), 9))
+        Calendar fechaFinCalendar = Calendar.getInstance();
+        fechaFinCalendar.setTime(fechaFin);
+        fechaFinCalendar.set(Calendar.DAY_OF_MONTH, 1);
+        Date fechaFinQuery = fechaFinCalendar.getTime();
+
+        List<RtEjecuciones> ejecuciones = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicioQuery.getTime()), new java.sql.Date(fechaFinQuery.getTime()),idProyecto);
+
+        double sumRentabilidad = ejecuciones.stream()
+                .filter(x -> Objects.equals(x.getIdTipoCalculoRentabilidad(),11))
                 .mapToDouble(RtEjecuciones::getValor)
                 .sum();
-        double valorOferta = estadosRentabilidad.getValorOferta().doubleValue();
 
-        double rentabilidadFechaFinal = 100 * (valorOferta - costeTotal) / valorOferta;
+        double meses= ejecuciones.stream()
+                .filter(x->Objects.equals(x.getIdTipoCalculoRentabilidad(),11))
+                .filter(x->x.getValor()!=0)
+                .count();
 
-        compruebaRentabilidadFechaFinEstaDentroDeRango(estadosRentabilidad, costeTotal, valorOferta, rentabilidadFechaFinal);
+
+
+        double rentabilidadFechaFinal = sumRentabilidad/meses;
+
+        compruebaRentabilidadFechaFinEstaDentroDeRango(estadosRentabilidad, sumRentabilidad, meses, rentabilidadFechaFinal);
 
         return rtEstadosRentabilidadRepository.save(estadosRentabilidad);
     }
 
-    private static void compruebaRentabilidadFechaFinEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double costeTotal, double valorOferta, double rentabilidadFechaFinal) {
+    private static void compruebaRentabilidadFechaFinEstaDentroDeRango(RtEstadosRentabilidad estadosRentabilidad, double sumRentabilidad, double meses, double rentabilidadFechaFinal) {
         if(rentabilidadFechaFinal < -999.9 || rentabilidadFechaFinal > 999.9){
             if(rentabilidadFechaFinal < 0){
                 estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(-999.99));
@@ -682,7 +720,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(999.99));
             }
         }else{
-            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(100 * (valorOferta - costeTotal) / valorOferta));
+            if(Double.isNaN(rentabilidadFechaFinal)){
+                rentabilidadFechaFinal = 0;
+            }
+            estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(rentabilidadFechaFinal));
+            //estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(sumRentabilidad/meses));
         }
     }
 

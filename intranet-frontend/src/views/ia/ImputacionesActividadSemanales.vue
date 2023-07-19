@@ -771,7 +771,7 @@ export default {
 
                 if (proyecto.idProyecto == 0) {
                   proyecto.activities = this.proyecto0.activities
-                } else if (proyecto.idEstadoProyecto == 2) {
+                } else if (proyecto.idEstadoProyecto == 3) {
                   proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
                 } else {
                   proyecto.activities = ["Desarrollo del Proyecto/Producto"]
@@ -875,7 +875,7 @@ export default {
 
                           if (proyecto.idProyecto == 0) {
                             proyecto.activities = this.proyecto0.activities
-                          } else if (proyecto.idEstadoProyecto == 2) {
+                          } else if (proyecto.idEstadoProyecto == 3) {
                             proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
                           } else {
                             proyecto.activities = ["Desarrollo del Proyecto/Producto"]
@@ -957,7 +957,7 @@ export default {
 
                       if (proyecto.idProyecto == 0) {
                         proyecto.activities = this.proyecto0.activities
-                      } else if (proyecto.idEstadoProyecto == 2) {
+                      } else if (proyecto.idEstadoProyecto == 3) {
                         proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
                       } else {
                         proyecto.activities = ["Desarrollo del Proyecto/Producto"]
@@ -1035,7 +1035,7 @@ export default {
 
                       if (proyecto.idProyecto == 0) {
                         proyecto.activities = this.proyecto0.activities
-                      } else if (proyecto.idEstadoProyecto == 2) {
+                      } else if (proyecto.idEstadoProyecto == 3) {
                         proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
                       } else {
                         proyecto.activities = ["Desarrollo del Proyecto/Producto"]
@@ -1125,13 +1125,12 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
-
       if (item.idProyecto == 0) {
         tipoActividadService.retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
             item.activities = resultActivities.data
           })
-      } else if (item.idEstadoProyecto == 2) {
+      } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
           .then((resultActivities) => {
             item.activities = resultActivities.data
@@ -1721,15 +1720,15 @@ export default {
 
               let proyecto = { ...ia.proyecto }
 
-
-
               if (proyecto.idProyecto == 0) {
                 proyecto.activities = this.proyecto0.activities
-              } else if (proyecto.idEstadoProyecto == 2) {
-                proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
+              } else if (proyecto.idEstadoProyecto == 3) {
+              
+                proyecto.activities = ["Actividad Comercial/Preventa","Desarrollo del Proyecto/Producto"]
               } else {
                 proyecto.activities = ["Desarrollo del Proyecto/Producto"]
               }
+              
               proyecto = this.addDefaultDayTime(proyecto, true, true, false)
               this.resetDiasFestivos()
               proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -1789,8 +1788,8 @@ export default {
 
               if (proyecto.idProyecto == 0) {
                 proyecto.activities = this.proyecto0.activities
-              } else if (proyecto.idEstadoProyecto == 2) {
-                proyecto.activities = ["Desarrollo del Proyecto/Producto", "Actividad Comercial/Preventa"]
+              } else if (proyecto.idEstadoProyecto == 3) {
+                proyecto.activities = ["Actividad Comercial/Preventa","Desarrollo del Proyecto/Producto"]
               } else {
                 proyecto.activities = ["Desarrollo del Proyecto/Producto"]
               }
@@ -1848,6 +1847,7 @@ export default {
     cargarInformacionNecesariaParaLasIAs() {
       //Información proyecto 0
       let today = new Date()
+      
       proyectoService.retrieveProjectInfo(0)
         .then((result) => {
           this.proyecto0 = result.data.proyecto

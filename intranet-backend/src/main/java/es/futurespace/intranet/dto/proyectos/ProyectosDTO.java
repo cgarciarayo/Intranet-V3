@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import lombok.Data;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hibernate.validator.constraints.UniqueElements;
 
 import java.util.List;
 
@@ -20,8 +21,9 @@ public class ProyectosDTO {
 
     private FichaProyectoDTO proyecto;
 
+    @UniqueElements
     private List<EmEmpleados> validadores;
-
+    @UniqueElements
     private List<EmEmpleados> equiposTrabajo;
 
     private List<EmpleadoEquipoDTO> empleadosEquipo;

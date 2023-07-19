@@ -101,7 +101,7 @@ public class ImputacionesActividadController {
 
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
+            log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
         }
         log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
@@ -151,7 +151,7 @@ public class ImputacionesActividadController {
             Boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
             return new ResponseEntity<>(saveIA, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -176,7 +176,7 @@ public class ImputacionesActividadController {
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
             return new ResponseEntity<>(saveIALargoPlazo, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -245,7 +245,7 @@ public class ImputacionesActividadController {
                     getEstadosImputacionesEmpleados(fechaInicio, fechaFin, estado, idEmpleadosPorManager);
             return new ResponseEntity<>(consultaEstado, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -284,7 +284,7 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, estado, idEmpleadosPorRt);
             return new ResponseEntity<>(consultaEstado, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -348,7 +348,7 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, idEstado, idsCiaEmpleados);
             return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, idsCiaEmpleados, nombreEmpleados, estado, response);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -387,7 +387,7 @@ public class ImputacionesActividadController {
             log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
             Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQuery(originView,
                     idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList);
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_IMPUTACIONES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(IasConstants.ENTITY_NAME_IMPUTACIONES)).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
@@ -433,7 +433,7 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getConsultaExcel(originView, idEmpleadosList,
                     fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList, managerAndRTNames, response, userLoggedIn);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -465,7 +465,7 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList,
                     idRTList, response, userLogged);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
@@ -500,7 +500,7 @@ public class ImputacionesActividadController {
             List<IAsPasadasDTO> ias = iaPeriodoImputacionesService.getData(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

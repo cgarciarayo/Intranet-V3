@@ -67,7 +67,7 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(), userTextFilter);
+            Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable, userTextFilter);
             return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
         } catch (Exception e) {
@@ -212,7 +212,7 @@ public class ClientesServiceImpl implements ClientesService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CLIENT,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn,cliente.getNombre());
             ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {

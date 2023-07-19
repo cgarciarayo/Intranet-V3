@@ -10,8 +10,8 @@
         </div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-n3">
-        <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
-          <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
+        <v-col cols="2"  class="mx-2" style=" min-width: 325px !important;">
+          <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 325px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(8, 161, 180, 0.5); color: white">
                 <v-icon>
@@ -56,9 +56,36 @@
             </v-row>
           </v-card>
         </v-col>
+        <v-col  v-if=" infoVacaciones.vacacionesSobreesfuerzo>=0" cols="2"  class="mx-2" style="min-width: 325px !important;">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(21, 125, 212); min-width: 325px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(10, 40, 64); color: white">
+                <v-icon>
+                  mdi-calendar
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingOverexertionDays')}}</h3>
+            </v-row>
+            <v-row>
+            <v-card-text  v-show="infoVacaciones.vacacionesSobreesfuerzo>=0" >
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesSobreesfuerzo}}</span>
+            </v-card-text>
+            </v-row>
+            <v-row class="justify-center mt-4">
+              <v-progress-circular
+                  v-show="infoVacaciones.vacacionesSobreesfuerzo<0"
+                  justify="center"
+                  :size="30"
+                  color="primary"
+                  indeterminate
+              >
+              </v-progress-circular>
+            </v-row>
+          </v-card>
+        </v-col>
 
-        <v-col cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
-          <v-card height="130px" class="mt-2" style="background-color: rgb(81, 180, 78, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
+        <v-col cols="2"  class="mx-2" style="min-width: 325px !important;">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(81, 180, 78, 0.6); min-width: 325px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(5, 148, 79, 0.5); color: white">
                 <v-icon>
@@ -69,7 +96,7 @@
             </v-row>
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
-              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesSobreesfuerzo}}</span>
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente}}</span>
             </v-card-text>
             </v-row>
             <v-row class="justify-center mt-4">
@@ -85,15 +112,15 @@
           </v-card>
         </v-col>
 
-        <v-col cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
-          <v-card height="130px" class="mt-2" style="background-color: rgb(250, 231, 67, 0.8); min-width: 280px !important;" rounded="xl" elevation="0">
+        <v-col cols="2"  class="mx-2" style="min-width: 325px !important;">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(250, 231, 67, 0.8); min-width: 325px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: #EDD81B; color: white">
                 <v-icon>
                   mdi-check
                 </v-icon>
               </v-btn>
-              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('tDaysConsumed') }}</h3>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('tDaysEnjoyed') }}</h3>
               </v-row>
               <v-row>
               <v-tooltip content-class="custom-tooltip" top :max-width="300">
@@ -125,8 +152,8 @@
           </v-card>
         </v-col>
 
-        <v-col cols="12" md="6" lg="3" class="px-2 " style="min-width: 280px !important;">
-          <v-card height="130px" class="mt-2" style="background-color: rgb(247, 101, 101, 0.8); min-width: 280px !important;" rounded="xl" elevation="0">
+        <v-col cols="2"  class="mx-2" style="min-width: 325px !important;">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(247, 101, 101, 0.8); min-width: 325px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: red; color: white">
                 <v-icon>

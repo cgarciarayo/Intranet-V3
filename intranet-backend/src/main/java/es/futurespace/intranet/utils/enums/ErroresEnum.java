@@ -2,6 +2,7 @@ package es.futurespace.intranet.utils.enums;
 
 
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.ErrorConstants;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back
@@ -119,15 +120,15 @@ public enum ErroresEnum {
     PROJECT_RC_IS_DISCHARGED("1346", "Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
-    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
     PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible dar de baja el pedido asociado"),
-    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
-    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", Constants.PROJECT_DELETE_PEDIDO_HEADER +
+    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),
@@ -143,7 +144,7 @@ public enum ErroresEnum {
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367", "Unexpected error when getting list"),
     ERROR_PARSING_DATES_OF_FILTERS("1368", "Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369", "Error getting pagination data from frontend"),
-    OFFER_VALUE_IS_NULL("1370", "El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
+    OFFER_VALUE_IS_NULL("1370", "El estado del proyecto no puede ser acuerdo si el documento de oferta se encuentra vacío."),
     FATHER_PROJECT_NULL("1371", "El proyecto padre no puede ser el mismo proyecto hijo."),
 
     USER_HAVE_NOT_PERMISSION("1372", "No tienes permiso para realizar esta acción. Solicita esta acción a Administración."),
@@ -403,7 +404,7 @@ public enum ErroresEnum {
 
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
-    OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el valor de pedido y/o oferta es nulo."),
+    OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
 
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),

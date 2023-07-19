@@ -51,7 +51,7 @@ public class UbicacionesController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(UbicacionesDTO.class.getName())).body(ubicaciones);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

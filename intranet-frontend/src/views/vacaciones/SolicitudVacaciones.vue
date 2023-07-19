@@ -723,7 +723,7 @@ export default {
               diasVacacionesSobreEsfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal,
               diasVacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan,
             }
-
+          
             if (this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasSobreesfuerzo > this.diasVacacionesTotal ||
                 this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo < 0
                 || this.diasVacacionesTotal < 0) {
