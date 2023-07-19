@@ -33,13 +33,12 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_I
 
 
 /**
- * Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto)
+ * Clase que implementa los métodos de la interfaz EquiposTrabajo (métodos relacionados con los equipos de trabajo de un proyecto)
  */
 @Service
 @Log4j2
 public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
-    private static final String PROJECT_NOT_EXIST = LogConstants.PROJECTCODE_NOT_EXIST;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -137,6 +136,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             for (Integer idProyecto : idsProyectos) {
                 validateProyecto(idProyecto, userLogged);
             }
+            log.info(LogConstants.LOG_FIND_PROYECTS_BYID,userLogged,idsProyectos);
             return equiposTrabajoRepository.findById(idsProyectos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -159,21 +159,27 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+        try {
+            log.info(LogConstants.LOG_CREATING_WORKTEAM, SecurityUtils.getCurrentUserLogin(),proyecto.getIdProyecto());
+            PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
+            equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            equipoTrabajo.setEmpleado(empleado);
+            equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
+            equipoTrabajo.setProyecto(proyecto);
+            equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
+            equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
+            equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
+            equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
 
-        PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
-        equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        equipoTrabajo.setEmpleado(empleado);
-        equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
-        equipoTrabajo.setProyecto(proyecto);
-        equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
-        equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
-        equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
-        equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
+            equiposTrabajoRepository.save(equipoTrabajo);
 
-        equiposTrabajoRepository.save(equipoTrabajo);
+            emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
 
-        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
+        }catch (IntranetException e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 
 
@@ -214,7 +220,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
 
         if (proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null) {
-            log.error(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO2,
+            log.error(LogConstants.LOG_ERROR_VALIDATEEQUIPOSTRABAJO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
@@ -235,7 +241,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                                        String userLogged) throws IntranetException {
 
         Date currentDate = Date.valueOf(LocalDate.now());
-
+        log.info(LogConstants.LOG_VALIDATELISTAEMPLEADOS, userLogged, proyecto.getIdProyecto());
         // Validar empleados
         boolean encontrado = false;
         for (EmpleadoEquipoDTO empleado : empleadosList) {
@@ -266,21 +272,24 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
     private void validateIdCiaEmpleado(Integer idCiaEmpleado, String userLogged) throws IntranetException {
+        log.info(LogConstants.LOG_VALIDATEIDCIAEMPLEADO,userLogged,idCiaEmpleado);
         if (idCiaEmpleado == null) {
-            log.error(LogConstants.LOG_VALIDATEIDCIAEMPLEADO,
+            log.error(LogConstants.LOG_ERROR_VALIDATEIDCIAEMPLEADO,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
         if (!empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isPresent()) {
-            log.error(LogConstants.LOG_VALIDATEIDCIAEMPLEADO2,
+            log.error(LogConstants.LOG_ERROR_VALIDATEIDCIAEMPLEADO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);
         }
     }
 
     private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
+        log.error(LogConstants.LOG_ERROR_VALIDATEIDCIAEMPLEADO2,
+                userLogged, idProyecto);
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
-            log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
+            log.info(LogConstants.PROJECTCODE_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(INVALID_ID_PROJECT);
         }
     }

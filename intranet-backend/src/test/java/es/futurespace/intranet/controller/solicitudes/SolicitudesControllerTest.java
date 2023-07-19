@@ -93,7 +93,7 @@ public class SolicitudesControllerTest {
             response = solicitudesController.setSolicitudSobreesfuerzoValidacion(new EmDiasSobreesfuerzo(),
                     StringUtils.EMPTY);
             Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-        } catch (IntranetException e) {
+        } catch (Exception e) {
             Assert.fail();
         }
 

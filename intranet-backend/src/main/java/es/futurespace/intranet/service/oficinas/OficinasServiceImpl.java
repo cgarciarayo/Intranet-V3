@@ -33,7 +33,7 @@ public class OficinasServiceImpl implements OficinasService {
                 listOficinas = oficinasRepository.getEmployeesOffices();
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_OFICINA_GETALL, e);
+            log.error(LogConstants.LOG_OFICINA_GETALL, e.getMessage(),vistaOrigen);
             throw e;
         }
         return listOficinas;

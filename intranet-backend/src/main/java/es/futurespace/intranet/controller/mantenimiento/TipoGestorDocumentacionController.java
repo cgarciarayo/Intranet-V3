@@ -33,25 +33,24 @@ public class TipoGestorDocumentacionController {
     }
 
     /**
-     * GET  /tipoGestorDocumentacion : Devuelve todos los tipos de gestores de documentacion.
+     * GET /tipoGestorDocumentacion : Devuelve todos los tipos de gestores de documentación.
      *
-     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de gestores de documentacion,
-     * - ResponseEntity con status 400 (Bad Request) si tipoGestorDocumentacion no es valido,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de gestores de documentación,
+     * - ResponseEntity con status 400 (Bad Request) si tipoGestorDocumentacion no es válido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está loggeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
     @GetMapping(value = ApiConstants.TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() throws IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
         try {
-            String userLogin = SecurityUtils.getCurrentUserLogin();
-            ValidationUtils.comprobarLoginUsuario(userLogin);
-
             log.info(LogConstants.LOG_GET_ALLTIPOGESTORDOCUMENTACION, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
             List<CtTiposGestorDocumentacion> tiposGestorDocumentacionList = tipoGestorDocumentacionService.getAllTipoGestorDocumentacion();
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.TIPOGESTORDOCUMENTACION_ENTITY_NAME))
                     .body(tiposGestorDocumentacionList);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

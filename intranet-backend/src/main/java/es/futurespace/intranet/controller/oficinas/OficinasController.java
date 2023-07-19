@@ -34,13 +34,15 @@ public class OficinasController {
     @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERTODAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
             throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
-
-        List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
-        return new ResponseEntity<>(oficinas, HttpStatus.OK);
+        try {
+            log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
+            List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
+            return new ResponseEntity<>(oficinas, HttpStatus.OK);
+        }catch (Exception e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

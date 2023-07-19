@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface IaImputacionesHorasService {
 
-    List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion);
+    List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) throws IntranetException;
 
     ModelAndView getIAConsultaEmpleadoExcel(Integer idCiaEmpleado,
                                             Date fechaInicio,

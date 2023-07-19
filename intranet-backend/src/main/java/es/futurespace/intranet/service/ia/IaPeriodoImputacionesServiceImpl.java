@@ -153,7 +153,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     imputacionesProyectoDTO.setIdEstadoImputacion(ia.getIdEstadoImputacion());
                 }
 
-                //Objeto EmpleadoDTO que generare a raíz de un empleado, para insertarlo en ImputacionPryectosDTO
+                //Objeto EmpleadoDTO que generar a raíz de un empleado, para insertarlo en ImputacionPryectosDTO
                 EmpleadosIaDTO empleadosIaDTO = new EmpleadosIaDTO();
                 empleadosIaDTO.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                 empleadosIaDTO.setNombre(empleado.getNombre());
@@ -408,10 +408,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 } else {
                     if (validDay > 5 || validDay < 2) {
                         //Fuera de periodo de validación
-                        log.error(LogConstants.LOG_ERROR_IA_PERIOD_END);
+                        log.error(LogConstants.LOG_ERROR_IA_PERIOD_END,userLoggedIn);
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     } else {
-                        log.error(LogConstants.LOG_ERROR_IA_VALIDACION);
+                        log.error(LogConstants.LOG_ERROR_IA_VALIDACION,userLoggedIn);
                     }
                 }
             } catch (Exception e) {
@@ -481,11 +481,11 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * @param fechaFin
      * @return
      */
-    private AtomicInteger verifyIfLastPeriodThereWasFreeDays(Date fechaInicio, Date fechaFin) {
+    private AtomicInteger verifyIfLastPeriodThereWasFreeDays(Date fechaInicio, Date fechaFin) throws IntranetException {
 
         AtomicInteger contador = new AtomicInteger();
         List<CaCalendarios> calendariosList = new ArrayList<>();
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
             calendariosList = calendarioService.getCalendarsByEmployeeAndDates(SecurityUtils.getCurrentUser().getUid(), fechaInicio, fechaFin);
@@ -496,10 +496,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                         if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FESTIVO)) {
                             contador.getAndIncrement();
                         } else {
-                            log.error(LogConstants.LOG_ERROR_NOT_FESTIVE);
+                            log.error(LogConstants.LOG_ERROR_NOT_FESTIVE,userLoggedIn);
                         }
                     } else {
-                        log.error(LogConstants.LOG_ERROR_NOT_EXIST);
+                        log.error(LogConstants.LOG_ERROR_NOT_EXIST,userLoggedIn);
                     }
                 });
             } else {
@@ -507,6 +507,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             }
 
         } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new RuntimeException(e);
         }
 
@@ -725,7 +726,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                   // Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                    // log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
                 }
-               log.info(LogConstants.LOG_INFO_ACT_REGISTROS, numeroRegistros);
+               log.info(LogConstants.LOG_INFO_ACT_REGISTROS,userLoggedIn, numeroRegistros);
             }
 
 //           Hemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,

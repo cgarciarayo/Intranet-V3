@@ -47,8 +47,6 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.Period;
 import java.time.format.TextStyle;
 import java.time.temporal.WeekFields;
 import java.util.*;
@@ -2127,7 +2125,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * Exportacion excel de los estado de las validaciones de RT y managers
+     * Exportación excel de los estados de las validaciones de RT y managers
      **/
     @Override
     public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,

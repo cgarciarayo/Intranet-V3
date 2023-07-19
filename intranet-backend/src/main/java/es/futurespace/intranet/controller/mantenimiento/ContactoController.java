@@ -63,7 +63,7 @@ public class ContactoController {
             return ResponseEntity.ok().body(retrievedContactos);
 
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -86,19 +86,18 @@ public class ContactoController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogin, RequestMethod.POST);
-
+            log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogin, RequestMethod.POST,ctContactos.getIdContacto());
             CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
             return ResponseEntity.ok().body(retrievedContactos);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
      * GET /api/contactos/
-     * Metodo para obtener la lista de contactos almacenada en base de datos
+     * Método para obtener la lista de contactos almacenada en base de datos
      *
      * @return Devuelve una respuesta HTTP que contiene el codigo del resultado y
      * si ha sido exitosa la lista de contactos
@@ -113,10 +112,11 @@ public class ContactoController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
         Page<CtContactos> contactos;
         try {
+            log.info(LogConstants.LOG_GET_CTCONTACTOS_TEXTFILTER,userLogin,RequestMethod.GET,userTextFilter);
             contactos = contactosService.getContactos(pageable, userTextFilter);
             return ResponseEntity.ok().body(contactos);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -142,7 +142,7 @@ public class ContactoController {
             CtContactos ctContactos = contactosService.getContacto(id);
             return new ResponseEntity<>(ctContactos, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -170,7 +170,7 @@ public class ContactoController {
             contactosService.deleteContacto(idContacto, idCliente);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), StringUtils.EMPTY)).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

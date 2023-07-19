@@ -4,8 +4,6 @@ public class ProyectosConstants {
 
     private ProyectosConstants(){}
 
-    public static final String WHERE_STRING = " WHERE";
-    public static final String AND_STRING = " AND";
     public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";
     public static final String FECHA_FIN_PROYECTOS = "p.fechaFin";
     public static final String FECHA_GARANTIA = "p.fechaGarantia";

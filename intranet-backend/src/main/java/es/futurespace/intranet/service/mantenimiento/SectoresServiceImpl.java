@@ -90,7 +90,7 @@ public class SectoresServiceImpl implements SectoresService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
                     userLoggedIn,
-                    RequestMethod.POST,
+                    RequestMethod.POST,userLoggedIn,
                     nombre);
 
             return ctSectores;
@@ -122,7 +122,7 @@ public class SectoresServiceImpl implements SectoresService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
                     userLoggedIn,
-                    RequestMethod.POST,
+                    RequestMethod.POST,userLoggedIn,
                     ctSectores.getIdSector());
 
             return ctSectores;
@@ -188,7 +188,7 @@ public class SectoresServiceImpl implements SectoresService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_DELETE_SECTOR,
                     userLoggedIn,
-                    RequestMethod.POST,
+                    RequestMethod.POST,userLoggedIn,
                     idSector);
 
             return ctSectores;

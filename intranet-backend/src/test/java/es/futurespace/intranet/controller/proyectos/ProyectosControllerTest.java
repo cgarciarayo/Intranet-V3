@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
+import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
@@ -130,6 +131,17 @@ public class ProyectosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<ProyectosDTO> result = null;
         ProyectosDTO proyectos = new ProyectosDTO();
+        proyectos.setProyecto(new FichaProyectoDTO());
+        proyectos.getProyecto().setIdProyecto(1);
+        proyectos.getProyecto().setNombre("Hola");
+        proyectos.getProyecto().setLugar("Test");
+        proyectos.getProyecto().setIdTipoProyecto(1);
+        proyectos.getProyecto().setIdCliente(1);
+        proyectos.getProyecto().setIdUnidadEjecucion(1);
+        proyectos.getProyecto().setIdCiaRC(0);
+        proyectos.getProyecto().setIdCiaSegundoRT(0);
+        proyectos.getProyecto().setIdEstadoProyecto(2);
+        proyectos.getProyecto().setIdTipoGestorDocumental(0);
         Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
                 .thenReturn(proyectos);
         result = proyectosController.createProyectoDTO(proyectos);
