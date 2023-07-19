@@ -11,9 +11,9 @@ public class OfertaDTO {
 
     @NotNull(message = LogConstants.LOG_ID_NOT_NULL)
     private Integer idOferta;
-    @NotNull(message = LogConstants.LOG_NUMEROOFERTA)
+    @NotNull(message = LogConstants.LOG_ERROR_NUMEROOFERTA)
     private Integer numeroOferta;
-    @NotNull(message = LogConstants.LOG_NUMEROVERSION)
+    @NotNull(message = LogConstants.LOG_ERROR_NUMEROVERSION)
     private Integer numeroVersion;
     @NotNull(message = LogConstants.LOG_NUMEROREVISION)
     private Integer numeroRevision;
