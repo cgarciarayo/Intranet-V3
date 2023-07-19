@@ -25,7 +25,6 @@ import es.futurespace.intranet.utils.constants.RentabilidadConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +52,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
     private final ProyectoRepository proyectoRepository;
     private final EjecucionesRepository ejecucionesRepository;
-    private final Environment env;
     private final UnidadEjecucionRepository unidadEjecucionRepository;
     private final ConsultasRentabilidadExcelView consultasRentabilidadExcelView;
     private final ConsultaCalidadExcelView consultaCalidadExcelView;
@@ -76,7 +74,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,
-                                          Environment env, UnidadEjecucionRepository unidadEjecucionRepository,
+                                          UnidadEjecucionRepository unidadEjecucionRepository,
                                           ConsultasRentabilidadExcelView consultasRentabilidadExcelView,
                                           ConsultaCalidadExcelView consultaCalidadExcelView,
                                           DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView,
@@ -86,7 +84,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.proyectoRepository = proyectoRepository;
         this.ejecucionesRepository = ejecucionesRepository;
-        this.env = env;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.consultasRentabilidadExcelView = consultasRentabilidadExcelView;
         this.consultaCalidadExcelView = consultaCalidadExcelView;
@@ -563,7 +560,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     /**
      * Método para comprobar si el empleado que intenta editar los datos de tiene permiso para hacerlo
      *
-     * @param idProyecto el id del proyecto cuya ejecución se quiere editar
+     * @param idProyecto El id del proyecto cuya ejecución se quiere editar
      * @return el código del rol con el que el empleado tiene permiso para editar los datos o un -1 si no tiene autorización
      */
     private Integer checkPermissions2SaveData(Integer idProyecto) throws IntranetException {

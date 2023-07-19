@@ -49,6 +49,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_IDCIA_NOT_FOUND;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
@@ -159,7 +160,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleados = empleadosRepository.getAllEmployeesByIdCia(empleadosIds);
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST,USER_LOGGED,e.getMessage());
             throw e;
         }
         return empleados;
@@ -235,7 +236,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
-                log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE);
+                log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE,USER_LOGGED);
             }
             // Comprueba que el nuevo empleado ya se ha guardado
             boolean empleadoCreado = empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado);
@@ -524,7 +525,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleados = empleadosRepository.findEmpleadoByIdPuestoTamSdm();
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST2, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST2, e.getMessage());
             throw e;
         }
 
@@ -765,7 +766,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             /* Validate input params */
             EmEmpleados employee = findEmpleadoByIdCia(idCiaEmpleado);
             if (employee == null) {
-                log.error(LogConstants.LOG_NOT_FOUND_IDCIA, userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
+                log.error(LogConstants.LOG_NOT_FOUND_IDCIA, userLoggedIn, idCiaEmpleado,consumedPastDays,consumedPresentDays,consumedOverexertionDays);
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
 

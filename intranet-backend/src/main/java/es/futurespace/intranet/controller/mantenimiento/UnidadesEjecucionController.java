@@ -2,7 +2,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -24,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * Controller para gestionar las unidades de ejecucion
+ * Controller para gestionar las unidades de ejecución
  */
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
@@ -42,10 +41,10 @@ public class UnidadesEjecucionController {
      * POST  /unidadesEjecucion
      * Método que crea una nueva unidad de ejecucion
      *
-     * @param unidadEjecucion Unidad de Ejecucion a crear
+     * @param unidadEjecucion Unidad de ejecución a crear
      * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
-     * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
-     * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
+     * ResponseEntity con status 400 (Bad Request) si la unidad de ejecución ya existe
+     * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecución no se pudo crear
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
@@ -55,10 +54,15 @@ public class UnidadesEjecucionController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
-
-        CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion);
-        return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
-                retrievedUnidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
+        try {
+            log.info(LogConstants.LOG_CREATE_UNIDADESEJECUCION,userLogin,RequestMethod.POST,unidadEjecucion.getNombre());
+            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
+                    retrievedUnidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
+        }catch (IntranetException e){
+            log.error(e.getMessage());
+            throw e;
+        }
     }
 
     /**
@@ -120,12 +124,17 @@ public class UnidadesEjecucionController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        return ResponseEntity.ok().body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
+        try {
+            log.info(LogConstants.LOG_UPDATE_UNIDADEJECUCIONID,userLoggedIn,RequestMethod.PUT,unidadEjecucion.getIdUnidadEjecucion());
+            return ResponseEntity.ok().body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
+        }catch (IntranetException e){
+            log.error(e.getMessage());
+            throw e;
+        }
     }
 
     /**
-     * GET  /unidadesEjecucion
+     * GET /unidadesEjecucion
      * Método que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
      *
      * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
@@ -141,7 +150,7 @@ public class UnidadesEjecucionController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET,filtroActivo);
 
             List<UnidadesEjecucionDTO> unidadesEjecucionDTOList;
             if (filtroActivo) {
@@ -153,7 +162,7 @@ public class UnidadesEjecucionController {
             }
             return new ResponseEntity<>(unidadesEjecucionDTOList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -178,12 +187,11 @@ public class UnidadesEjecucionController {
 
         try {
             log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.PUT, id);
-
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(),
                     unidadEjecucion.toString())).build();
         } catch (IntranetException e) {
-            log.debug(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -204,12 +212,11 @@ public class UnidadesEjecucionController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ALTA_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT);
-
+            log.info(LogConstants.LOG_ACTIVATE_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT,unidadEjecucion.getIdUnidadEjecucion());
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.activarUnidadEjecucion(unidadEjecucion);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

@@ -101,7 +101,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
             acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
         } else {
-            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED);
+            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED,userLoggedIn,connectionType);
             throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
         acFichajes.setAcTipoFichaje(acTipoFichaje);
@@ -222,7 +222,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp() {
-        log.info(LogConstants.LOG_ERROR_UNRECOGNIZED);
+        log.info(LogConstants.LOG_GETTIN_BBDD_TS);
         return acFichajesRepository.obtenerFechaActualServidor();
     }
 
@@ -529,27 +529,26 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     private void validateList(List<Integer> idList) throws IntranetException {
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (idList != null && ValidationUtils.hasRepeatedElements(idList)) {
-            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS,userLoggedIn,IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
 
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
-
         if (fechaFin == null || fechaInicio == null) {
-            log.error(LogConstants.LOG_DATE_NOT_NULL,
+            log.error(LogConstants.LOG_DATE_NOT_NULL,SecurityUtils.getCurrentUserLogin(),
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
         if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error(LogConstants.LOG_START_DATE, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE, SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
         if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error(LogConstants.LOG_START_DATE2, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
 

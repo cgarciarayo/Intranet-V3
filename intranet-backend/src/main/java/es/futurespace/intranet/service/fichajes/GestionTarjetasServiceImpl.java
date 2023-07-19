@@ -50,8 +50,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static es.futurespace.intranet.utils.constants.TarjetasConstants.ACCESS_CONTROL;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 

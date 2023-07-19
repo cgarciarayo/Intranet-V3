@@ -1,23 +1,24 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.rentabilidad.CtTipoCalculoRentabilidadDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoCalculoRentabilidadService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class TipoRentabilidadController {
 
     private final TipoCalculoRentabilidadService tipoRentabilidadService;
@@ -40,7 +41,15 @@ public class TipoRentabilidadController {
     @GetMapping(value = ApiConstants.TIPORENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTipoCalculoRentabilidadDTO>> getAllTipoCalculoRentabilidad(@PathVariable Integer idProyecto)
             throws IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            log.info(LogConstants.LOG_GET_ALLTIPORENTABILIDAD,userLogin, RequestMethod.GET);
+            return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad(idProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
 
-        return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad(idProyecto));
     }
 }

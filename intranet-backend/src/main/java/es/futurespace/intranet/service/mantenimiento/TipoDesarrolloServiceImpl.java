@@ -100,7 +100,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     /**
      * Actualiza un tipo de desarrollo con el tipoDesarrollo de entrada
      *
-     * @param tipoDesarrollo Obeto asociado a un tipo de desarrollo
+     * @param tipoDesarrollo Objeto asociado a un tipo de desarrollo
      * @return CtTiposDesarrollo Objeto tipo de desarrollo actualizado
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, ID_TIPO_DESARROLLO_NULL, NAME_NULL
      */
