@@ -34,10 +34,13 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
 
     //Devuelve la lista de clientes con paginación dependiendo del parámetro
     // que se introduzca en el filtro de búsqueda
-    @Query(value = "SELECT * FROM CL_CLIENTES cl LEFT OUTER JOIN CT_TIPOS_CLIENTE ct ON cl.idTipoCliente = ct.idTipoCliente " +
+    /*@Query(value = "SELECT * FROM CL_CLIENTES cl LEFT OUTER JOIN CT_TIPOS_CLIENTE ct ON cl.idTipoCliente = ct.idTipoCliente " +
             "LEFT OUTER JOIN CT_SECTORES s ON cl.idSector= s.idSector WHERE CAST(cl.idCliente as CHAR) LIKE %:userTextFilter% " +
             "or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or ct.nombre LIKE %:userTextFilter% " +
-            "or s.nombre LIKE %:userTextFilter% ORDER BY cl.nombre ASC", nativeQuery = true)
+            "or s.nombre LIKE %:userTextFilter% ORDER BY cl.nombre ASC", nativeQuery = true)*/
+    @Query(value = "SELECT cl FROM ClClientes cl WHERE CAST(cl.idCliente as string) LIKE %:userTextFilter% " +
+            "or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or cl.tipoCliente.nombre LIKE %:userTextFilter% " +
+            "or cl.sector.nombre LIKE %:userTextFilter% ORDER BY cl.nombre ASC")
     Page<ClClientes> findClientesPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
 

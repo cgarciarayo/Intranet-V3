@@ -22,6 +22,7 @@ import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
@@ -210,10 +211,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 return null;
             }
             if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
-                        idCiaEmpleado, idProcedencia);
-                if (fichajeConexionAfterDesconexion != null) {
-                    lastFichaje = fichajeConexionAfterDesconexion;
+                Page<AcFichajes> fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
+                        PageRequest.of(0, 1),idCiaEmpleado, idProcedencia);
+                if (fichajeConexionAfterDesconexion.getTotalElements()>0 && fichajeConexionAfterDesconexion.getContent().get(0) != null) {
+                    lastFichaje = fichajeConexionAfterDesconexion.getContent().get(0);
                 }
             }
             return lastFichaje.getHoraFichaje();
