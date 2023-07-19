@@ -8,7 +8,7 @@ public class AlarmaConstants {
     public static final String SENDING_EMAILS = "Enviando emails para: {}";
     public static final String ERROR_IN_ALARM = "Error en alarma: {}";
     public static final String ERROR_IN_MAIL = "Error al enviar email a: <{}>";
-    public static final String EMPTY_EMAIL_COLUMN = "Columna del email vacia, posible pérdida de email. row: <{}> columnaEmail: <{}> ";
+    public static final String EMPTY_EMAIL_COLUMN = "Columna del email vacía, posible pérdida de email. row: <{}> columnaEmail: <{}> ";
     public static final String EMPLEADO = "&lt;EMPLEADO&gt;";
     public static final String PROYECTO = "&lt;PROYECTO&gt;";
     public static final String PROYECTOS = "&lt;PROYECTOS&gt;";
