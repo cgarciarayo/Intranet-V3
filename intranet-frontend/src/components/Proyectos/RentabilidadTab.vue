@@ -358,7 +358,7 @@ export default {
      * Maps
      */
     mapHeadersEjecucion() {
-      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
+      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "370px"})
       let headerTotales = {
         text: "Total Proyecto",
         value: "total",
