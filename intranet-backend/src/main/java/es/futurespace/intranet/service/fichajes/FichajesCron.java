@@ -21,6 +21,8 @@ import es.futurespace.intranet.utils.enums.ValoresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
@@ -316,12 +318,16 @@ public class FichajesCron {
         Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
 
         try {
+            Pageable primerElemento = PageRequest.of(0, 1);
             for (EmEmpleados empleado : listEmpleadosActivos) {
-                lastFichajeOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                        empleado.getIdCiaEmpleado(), empleado.getIdOficina());
-                lastFichajeOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
-
+                List <AcFichajes> lastFichajesOficina;
+                List <AcFichajes> lastFichajesOnline;
+                lastFichajesOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                        empleado.getIdCiaEmpleado(), empleado.getIdOficina(), primerElemento);
+                lastFichajeOficina = lastFichajesOficina.get(0);
+                lastFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
+                lastFichajeOnline = lastFichajesOficina.get(0);
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
                 if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
                         TipoFichajesEnum.CONEXION.getIdTipoFichaje())) {

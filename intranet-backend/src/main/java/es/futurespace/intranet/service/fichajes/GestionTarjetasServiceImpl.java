@@ -27,6 +27,8 @@ import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -1204,10 +1206,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 ZoneId.of(Constants.CONTROL_LOCALIZACION3));
 
         Date fechaInicio;
-
-        AcFichajes lastFichaje = fichajesRepository.obtenerUltimoFichaje();
-        AcFichajesErroneos lastFichajeErroneo = fichajesErroneosRepository.obtenerUltimoFichaje();
-        AcFichajesExternos lastFichajeExterno = fichajesExternosRepository.obtenerUltimoFichaje();
+        Pageable primerElemento = PageRequest.of(0, 1);
+        List <AcFichajes> lastFichajes = fichajesRepository.obtenerUltimoFichaje(primerElemento);
+        AcFichajes lastFichaje = lastFichajes.get(0);
+        List <AcFichajesErroneos> lastFichajeErroneos = fichajesErroneosRepository.obtenerUltimoFichaje(primerElemento);
+        AcFichajesErroneos lastFichajeErroneo = lastFichajeErroneos.get(0);
+        List <AcFichajesExternos> lastFichajeExternos = fichajesExternosRepository.obtenerUltimoFichaje(primerElemento);
+        AcFichajesExternos lastFichajeExterno = lastFichajeExternos.get(0);
 
         Date dateLastFichaje = new Date();
         Date dateLastFichajeErroneo = new Date();

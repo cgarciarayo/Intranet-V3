@@ -22,6 +22,8 @@ import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -107,9 +109,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         try {
-
-            AcFichajes ultimoFichajeOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                    idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+            Pageable primerElemento = PageRequest.of(0, 1);
+            AcFichajes ultimoFichajeOnline;
+            List <AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                    idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
+            ultimoFichajeOnline = ultimosFichajesOnline.get(0);
             if (ultimoFichajeOnline == null) {
                 return acFichajesRepository.save(acFichajes);
             }
@@ -158,8 +162,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
         try {
-            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
-                    idProcedencia);
+            Pageable primerElemento = PageRequest.of(0, 1);
+            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
+                    idProcedencia, primerElemento);
+            lastFichaje = lastFichajes.get(0);
+
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
@@ -192,8 +199,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                    idCiaEmpleado, idProcedencia, idCheckOutType);
+            Pageable primerElemento = PageRequest.of(0, 1);
+            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
+                    idCiaEmpleado, idProcedencia, idCheckOutType, primerElemento);
+            lastFichaje = lastFichajes.get(0);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));

@@ -61,16 +61,21 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
      *
      * @return lista de tarjetas
      */
-    @Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = " + TarjetasConstants.TIPO_TARJETA_0 + " ",
+    /*@Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = 0",
             nativeQuery = true)
+    List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();*/
+    @Query("SELECT a FROM AcTarjetas a WHERE a.fechaBajaTarjeta < CURRENT_TIMESTAMP AND a.tipoTarjeta = "+ TarjetasConstants.TIPO_TARJETA_0)
     List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();
 
     /**
      * Obtiene las tarjetas de los empleados cuya fechaBajaCia sea inferior a la fecha actual
      * @return lista de tarjetas
      */
-    @Query(value = "SELECT act.* FROM AC_TARJETAS as act INNER JOIN EM_EMPLEADOS as em " +
+    /*@Query(value = "SELECT act.* FROM AC_TARJETAS as act INNER JOIN EM_EMPLEADOS as em " +
             "on act.idCiaEmpleado=em.idCiaEmpleado WHERE fechaBajaCia < CURRENT_DATE", nativeQuery = true)
+    List<AcTarjetas> obtenerTarjetasEmpleadosBaja();*/
+    @Query("SELECT act FROM AcTarjetas act INNER JOIN EmEmpleados em " +
+            "on act.idCiaEmpleado=em.idCiaEmpleado WHERE em.fechaBajaCia < CURRENT_DATE")
     List<AcTarjetas> obtenerTarjetasEmpleadosBaja();
 
     /**
