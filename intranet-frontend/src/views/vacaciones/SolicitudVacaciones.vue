@@ -843,11 +843,11 @@ export default {
       return {
         vacacionesPasado: this.diasVacacionesPasado,
         vacacionesPresente: this.diasVacacionesPresente,
-        vacacionesSobreesfuerzo:-1,
+        vacacionesSobreesfuerzo: this.diasVacacionesSobreEsfuerzo,
         vacacionesTotal: this.diasVacacionesTotal,
         vacacionesPasadoTotal: this.diasVacacionesPasadoTotal,
         vacacionesPresenteTotal: this.diasVacacionesPresenteTotal,
-        vacacionesSobreesfuerzoTotal:-1,
+        vacacionesSobreesfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal,
         vacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan,
       }
     },
