@@ -33,7 +33,7 @@ public class ProbabilidadesVentaController {
     }
 
     /**
-     * POST  /probabilidadesVenta :Crear una nueva probabilidad de ventas
+     * POST  /probabilidadesVenta: Crear una nueva probabilidad de ventas
      * Devuelve UNAUTHORIZED si no hay un usuario loggeado <br>
      * Devuelve BAD_REQUEST si la probabilidad de ventas que intenta crear tiene la probabilidad null
      *

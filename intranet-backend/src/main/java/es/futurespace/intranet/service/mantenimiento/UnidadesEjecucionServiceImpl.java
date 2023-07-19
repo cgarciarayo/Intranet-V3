@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
@@ -98,7 +97,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 listUnidadesEjecucion = unidadEjecucionRepository.findAll();
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_GET_UNIDADEJECUCION, e);
+            log.error(LogConstants.LOG_ERROR_GET_UNIDADEJECUCION,e.getMessage(),vistaOrigen);
             throw e;
         }
         return listUnidadesEjecucion;

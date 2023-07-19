@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.rentabilidad.CtTipoCalculoRentabilidadDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoCalculoRentabilidadService;
 import es.futurespace.intranet.utils.SecurityUtils;

@@ -102,6 +102,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST,
+                    userLoggedIn,
                     nombreCompania);
 
             return compania;
@@ -148,7 +149,7 @@ public class CompaniaServiceImpl implements CompaniaService {
                     compania.getIdCiaUsuarioModi());
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_COMPANY,
                     userLoggedIn,
-                    RequestMethod.PUT
+                    RequestMethod.PUT,userLoggedIn
                     );
 
             return compania;

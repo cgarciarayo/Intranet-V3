@@ -42,10 +42,10 @@ public class CompaniaController {
      *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF o  Sector. Input de busqueda.
-     * @return - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
-     * de la paginación y del filtro de busqueda,
+     * @return - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo
+     * de la paginación y del filtro de búsqueda,
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
      */
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH,
@@ -181,7 +181,7 @@ public class CompaniaController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST,compania.getNombre());
 
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CoCompania companiaCreated = companiaService.createCompania(compania);

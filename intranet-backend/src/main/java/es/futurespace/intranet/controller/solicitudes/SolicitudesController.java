@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.mail.MessagingException;
 import java.util.List;
 
 
@@ -107,6 +108,8 @@ public class SolicitudesController {
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 

@@ -101,7 +101,7 @@ public class ImputacionesActividadController {
 
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
+            log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
         }
         log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,

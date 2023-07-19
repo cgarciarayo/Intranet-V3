@@ -184,7 +184,7 @@ public class CompromisosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT,compromiso.getIdCompromiso());
 
             CtCompromisos retrievedCompromiso = compromisosService.activarCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),

@@ -38,7 +38,7 @@ public class IaImputacionesHorasController {
                                                          @RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam(required = false) List<Integer> idProyecto,
-                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucion) {
+                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
         return new ResponseEntity<>(imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion), HttpStatus.OK);
     }
 

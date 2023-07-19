@@ -142,7 +142,7 @@ public class VacacionesController {
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -184,7 +184,7 @@ public class VacacionesController {
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -506,9 +506,9 @@ public class VacacionesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
-            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
 
             List<PeriodosVacacionesDTO> result = vacacionesService
                     .getSolicitudesVacacionesEmpleadosPorManager();

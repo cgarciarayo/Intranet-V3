@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.SesionConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;

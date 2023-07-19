@@ -160,7 +160,7 @@ public class CalendarioController {
 
     /**
      * PUT  /calendario/datosVacaciones
-     * Actualiza la fecha de caducidad y los dias de vacaciones para la oficina y el año pasados todos en el
+     * Actualiza la fecha de caducidad y los días de vacaciones para la oficina y el año pasados todos en el
      * objeto de entrada
      *
      * @return - ResponseEntity con status 201 (CREATED) y body con CaCalendariosVacaciones,

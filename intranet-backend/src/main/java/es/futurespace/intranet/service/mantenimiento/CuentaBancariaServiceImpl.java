@@ -70,7 +70,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CUENTABAN +
                             LogConstants.LOG_INFO_UPDATE_EMPLOYEES,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn,userLoggedIn);
 
             return nCuentaEncriptadoBBDD;
         } catch (Exception e) {
@@ -102,12 +102,12 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_ENCRYPT_CUENTABAN,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn);
 
             return encriptado;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn,RequestMethod.POST, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT);
         }
     }
@@ -132,12 +132,12 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_DESENCRYPT_CUENTABAN,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn);
 
             return datos;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn,RequestMethod.POST ,e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT);
         }
     }
@@ -160,12 +160,12 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             secretKey = new SecretKeySpec(claveEncriptacion, Constants.CIFRADO_BYTES);
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLAVE,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn);
 
             return secretKey;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, RequestMethod.POST, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY);
         }
     }
@@ -189,11 +189,11 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLAVE,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn);
 
             return cuentaEncriptadaFront;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, RequestMethod.POST ,e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -215,11 +215,11 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_ENCRYPT_CUENTABAN_FRONT,
                     userLoggedIn,
-                    RequestMethod.POST);
+                    RequestMethod.POST,userLoggedIn);
 
             return desencriptadaFront;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn,RequestMethod.POST ,e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

@@ -249,7 +249,7 @@ public class FichajesController {
 
         try {
             List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
-            log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, userLogged,
+            log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, userLogged,RequestMethod.POST,
                     fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 

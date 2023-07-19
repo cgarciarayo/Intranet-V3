@@ -67,9 +67,9 @@ public class LogConstants {
     public static final String LOG_ERROR_GET_LIST_VIDEOS = "Error getting list of videos for {}";
 
     public static final String LOG_DOCUMENT_NOT_FOUND = "[{}] Document not found. Send ID:{}";
-    public static final String LOG_ERROR_GET_URL = "[{}] Error getting url{}";
+    public static final String LOG_ERROR_GET_URL = "[{}] Error obteniendo la url de la oficina con id: {}";
 
-    public static final String LOG_ERROR_IDVIDEO_NULL = "[{}] ID Video is null{}";
+    public static final String LOG_ERROR_IDVIDEO_NULL = "[{}] El Id del vídeo es null";
     public static final String LOG_ERROR_VIDEO_NOT_FOUND = "[{}] Video to delete not found. Send ID:{}";
 
     //EmDatosServiceImpl
@@ -79,11 +79,13 @@ public class LogConstants {
     public static final String LOG_ERROR_CONTADOR_FALLOS = "***** [{}] El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}";
     public static final String LOG_ERROR_USER_NOT_EXIST = "[{}] El usuario {} no existe en la base de datos: {}";
     public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
-    public static final String LOG_INFO_CUENTA = "***** [{}] El usuario {} tiene la cuenta habilitada {} *****";
+    public static final String LOG_INFO_CUENTA = "***** [{}] El usuario {} tiene la cuenta habilitada *****";
 
 
     //FichajeOnlineServiceImpl
     public static final String LOG_ERROR_UNRECOGNIZED = " [{}] Unrecognized check out type {}";
+
+    public static final String LOG_GETTIN_BBDD_TS = "Getting database current Timestamp";
     public static final String LOG_EMPLOYEE_IDCIA_CONNECT = "[{}] Employee with idCia:{} is already connected";
     public static final String LOG_EMPLOYEE_IDCIA_DISCONNECT = "[{}] Employee with idCia:{} is already disconnected";
     public static final String LOG_EMPLOYEE_IDCIA_PAUSED = "[{}] Employee with idCia:{} is already paused";
@@ -91,21 +93,21 @@ public class LogConstants {
     public static final String LOG_IDCIA_CHECKOUT = "[{}] Getting check out of employee with idCia: {}";
     public static final String LOG_IDCIA_FIRST_CONNECT = "[{}] - No previous online check out, first connection";
     public static final String LOG_TIME_PAUSED = "[{}] getTimesPause";
-    public static final String LOG_FICHAJES_ID = "[{}] Poniendo fichajes de id {}";
-    public static final String LOG_PUT_HORAS_TOTALES = "[{}] Poniendo Horas Totales de id {}";
-    public static final String LOG_LIST_REPEAT_ITEMS = "[{}]The list has repeated items. Throwing {}";
-    public static final String LOG_DATE_NOT_NULL = "[{}]Date can't be null: startDate {}; endDate {}. Throwing {}";
-    public static final String LOG_START_DATE = "[{}]Start date cannot be after or equal end date: startDate {}; endDate {}. Throwing {}";
-    public static final String LOG_START_DATE2 = "[{}]Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
+    public static final String LOG_FICHAJES_ID = "[{}] - Poniendo fichajes de id {}";
+    public static final String LOG_PUT_HORAS_TOTALES = "[{}] - Poniendo Horas Totales de id {}";
+    public static final String LOG_LIST_REPEAT_ITEMS = "[{}] - The list has repeated items. Throwing {}";
+    public static final String LOG_DATE_NOT_NULL = "[{}] - Date can't be null: startDate {}; endDate {}. Throwing {}";
+    public static final String LOG_START_DATE = "[{}] - Start date cannot be after or equal end date: startDate {}; endDate {}. Throwing {}";
+    public static final String LOG_START_DATE2 = "[{}] - Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
 
     //FichajesCron
     public static final String LOG_HORAS_TOTAL = "[{}] Inicio cálculo de horas totales";
     public static final String LOG_CRON_DELETE = "[{}] Started cron for delete expired temporal cards";
     public static final String LOG_CRON_DELETE2 = "[{}] Started cron for delete discharged employees cards";
     public static final String LOG_CRON_CHECK = "[{}] Started cron for check that the cards are correctly registered in the rapsberrys";
-    public static final String LOG_CRON_ACCESS = "[{}] Started cron for get access logs registered in the raspberries";
-    public static final String LOG_CRON_CHECK_LOG = "[{}] Started cron to check employee login time";
-    public static final String LOG_CRON_FINISH = "[{}] Finished cron to check employee login time";
+    public static final String LOG_CRON_ACCESS = "[{}] - Started cron for get access logs registered in the raspberries";
+    public static final String LOG_CRON_CHECK_LOG = "[{}] - Started cron to check employee login time";
+    public static final String LOG_CRON_FINISH = "[{}] - Finished cron to check employee login time";
 
     //GestionTarjetasServiceImpl
     public static final String LOG_CONTROL_ACCESS = "[{}] The access control module {} has not completed the operation correctly. Error {}";
@@ -183,8 +185,8 @@ public class LogConstants {
     public static final String LOG_EJEC_QUERY = "[{}] Query que se ejecutará: [{}]";
     public static final String LOG_INFO_RES_QUERY = "[{}] Resultado de la query: [{}]";
     public static final String LOG_INFO_MAIL = "[{}] El mail recordatorio se enviará a los siguientes destinatarios: ";
-    public static final String LOG_INFO_INT_EXCEPCION = "[{}] Intranet Exception";
-    public static final String LOG_INFO_EXCEPCION = "[{}] Exception";
+    public static final String LOG_INFO_INT_EXCEPCION = "[{}] - Intranet Exception [{}]";
+    public static final String LOG_INFO_EXCEPCION = "[{}] - Exception [{}]";
     public static final String LOG_ALARMA_FINAL = "[{}] alarma de finalización de proyecto";
     public static final String LOG_FINAL_PROJECT = "[{}] Finalizacion de Proyecto";
     public static final String LOG_ALARMA_VACIA = "[{}] Alarma no contiene oferta y/o pedido";
@@ -258,8 +260,8 @@ public class LogConstants {
     public static final String LOG_MANID_NOT_VALID = "[{}] manager id is not valid. Throwing {}";
     public static final String LOG_NOT_ROLE = "[{}] - User has not PL role or validator role or admin role";
     public static final String LOG_EXT_CORREO_FUTURE = "[{}] Correo debe ser extension @futurespace.com/es. Lanzando{}";
-    public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of employees";
-    public static final String LOG_ERROR_GET_LIST2 = "[{}] Error getting list of employees with position id:{}";
+    public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of employees {}";
+    public static final String LOG_ERROR_GET_LIST2 = "[{}] Error getting list of employees";
     public static final String LOG_ERROR_GET_LIST3 = "[{}] Error getting list of employees with role id: [{}]";
     public static final String LOG_INFO_CREATE_EMPLOYEE = "[{}] Employee created";
     public static final String LOG_ERROR_EMPLOYEE_NOT_FOUND = "[{}] employee not found. Send ID:{}";
@@ -285,13 +287,13 @@ public class LogConstants {
     public static final String LOG_TEL1_LESS = "[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}";
     public static final String LOG_TEL2_LESS = "[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}";
     public static final String LOG_WEB_LESS = "[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}";
-    public static final String LOG_INFO_UPDATE_CLIENT = "[{}] - updated cliente ";
+    public static final String LOG_INFO_UPDATE_CLIENT = "[{}] - actualizar cliente con nombre: {} ";
 
     //CompañiaServiceImpl
     public static final String LOG_NOMBRE_COMPANIA_NOTNULL = "[{}] El campo nombre de la compañia no puede ser null. Lanzando {}";
-    public static final String LOG_COMPANIA_EXIST = "[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}";
-    public static final String LOG_INFO_UPDATE_COMPANY = "[{}] - updated company ";
-    public static final String LOG_INFO_CREATE_COMPANY = "[{}] - created compania with nombreCompania: {}";
+    public static final String LOG_COMPANIA_EXIST = "[{}] Companía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}";
+    public static final String LOG_INFO_UPDATE_COMPANY = "[{}] - actualizar Compania ";
+    public static final String LOG_INFO_CREATE_COMPANY = "[{}] - crear compania con nombre: {}";
 
     //CompromisosServiceImpl
     public static final String LOG_COMPROMISOS_SIZE = "[{}] allCompromisos.size = {}";
@@ -367,7 +369,7 @@ public class LogConstants {
     public static final String LOG_INFO_UPDATE_SECTOR = "[{}] - updated sector with idSector:{}";
     public static final String LOG_UPDATE_ID_SECTOR = "[{}] Actualizando sectores con id[{}]";
 
-    public static final String LOG_INFO_CREATE_SECTOR = "[{}] - created sector with nombre:{}";
+    public static final String LOG_INFO_CREATE_SECTOR = "[{}] - created sector with nombre: {}";
 
     //TipoGestorDocumentacionServiceImpl
     public static final String LOG_TGESTDOC_SIZE = "[{}] tiposGestorDocumentacionList.size = {}";
@@ -377,7 +379,7 @@ public class LogConstants {
     public static final String LOG_UBICACION = "[{}] ubicaciones = {}";
 
     //OficinasService
-    public static final String LOG_OFICINA_GETALL = "[{}] Error getting list of offices {}";
+    public static final String LOG_OFICINA_GETALL = "[{}] Error getting list of offices from: {}";
 
     //ProyectosService
     public static final String PROJECTCODE_NOT_EXIST = "[{}] - Project with code {} does not exist.";
@@ -700,9 +702,9 @@ public class LogConstants {
     public static final String LOG_UPDATE_CLIENT = "[{}] {} - update Cliente";
 
     //////////////////////Compania controller//////////////////////
-    public static final String LOG_GET_COMPANIA="[{}] {} - get Companias";
-    public static final String LOG_UPDATE_COMPANIA = "[{}] {} - update Compania";
-    public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania con id:{}";
+    public static final String LOG_GET_COMPANIA="[{}] {} - Obtener Companias";
+    public static final String LOG_UPDATE_COMPANIA = "[{}] {} - actualizar la Compania con id:{}";
+    public static final String LOG_CREATE_COMPANIA = "[{}] {} - crear la Compania con nombre:{}";
     public static final String LOG_DELETE_COMPANIAID = "[{}] {} - baja Compania con id:{}";
     public static final String LOG_ACTIVAR_COMPANIA = "[{}] {} - activar Compania con id:{}";
 
@@ -831,6 +833,7 @@ public class LogConstants {
     //////////////////////UnidadesEjecucion controller//////////////////////
     public static final String LOG_CREATE_UNIDADESEJECUCION = "[{}] {} -  crear CtUnidadesEjecucion con nombre:{}";
     public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  obtener CtUnidadesEjecucion con el filtro a :{}";
+    public static final String LOG_ERROR_GET_UNIDADEJECUCION = "[{}] - Error al obtener CtUnidadesEjecucion desde la vista :{}";
     public static final String LOG_UPDATE_UNIDADEJECUCIONID = "[{}] {} -  actualizar CtUnidadesEjecucion con id:{}";
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  eliminación CtUnidadesEjecucion con id:{}";
     public static final String LOG_ACTIVATE_UNIDADEJECUCION = "[{}] {} - activar unidad ejecución con id:{}";
@@ -905,7 +908,7 @@ public class LogConstants {
 
     //////////////////////Vacaciones controller//////////////////////
     public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Obtener calendario de vacaciones del año: {} y del empleado con id:{}";
-    public static final String LOG_ERROR_SOLICITUDVACACIONES = "[{}] {} : {} -  Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}";
+    public static final String LOG_ERROR_SOLICITUDVACACIONES = "[{}] {} -  Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}";
     public static final String LOG_GET_VACACIONESREQUEST = "[{}] {} - Obtener solicitudes de vacaciones del empleado con id: {}";
     public static final String LOG_CREATE_VACACIONESREQUEST = "[{}] {} - Crear solicitud de vacaciones del empleado con id: {}";
     public static final String LOG_CANCEL_VACACIONESREQUESTID = "[{}] {} - Cancelar solicitud de vacaciones con id: {}";
@@ -951,7 +954,7 @@ public class LogConstants {
     public static final String LOG_UPDATED_COST = "[{}] - Updated total cost data for project {}, month {} and new value {}";
     public static final String LOG_NEW_COST = "[{}] - New total cost data saved for project {}, month {} and value {}";
     public static final String LOG_DUPLICATED_COST = "[{}] - There is duplicated total cost register in one month for the project {}, it must be revised";
-    public static final String LOG_EMPLOYEE_BAJA = "[{}] - Terminating the employee";
+    public static final String LOG_EMPLOYEE_BAJA = "[{}] - Terminating the employee with id: {} at: {}";
     public static final String LOG_EMPLOYEE_ADMIN = "[{}] - Employee has admin role and can see all execution data";
     public static final String LOG_EMPLOYEE_RT = "[{}] - Employee is RT of the project and can see all execution data";
     public static final String LOG_EMPLOYEE_DIRECTOR = "[{}] - Employee is director of execution unit of the project and can see all execution data";

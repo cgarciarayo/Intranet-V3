@@ -38,13 +38,14 @@ public class CompromisosServiceImpl implements CompromisosService {
      * @throws IntranetException excepcion si no se encuentra ningun compromiso
      */
     @Override
-    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable){
+    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             Page<CtCompromisos> allCompromisos = compromisoRepository.getCompromisos(pageable, userTextFilter);
-            log.debug(LogConstants.LOG_COMPROMISOS_SIZE, allCompromisos != null ? allCompromisos.getContent().size() : 0);
+            log.debug(LogConstants.LOG_COMPROMISOS_SIZE,userLoggedIn ,allCompromisos != null ? allCompromisos.getContent().size() : 0);
             return allCompromisos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn,e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -55,13 +56,14 @@ public class CompromisosServiceImpl implements CompromisosService {
      * @return listado de objetos CtCompromisos con los compromisos activos
      */
     @Override
-    public Page<CtCompromisos> getCompromisosActivos(String userTextFilter, Pageable pageable) {
+    public Page<CtCompromisos> getCompromisosActivos(String userTextFilter, Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             Page<CtCompromisos> compromisosActivos = compromisoRepository.getCompromisosActivos(pageable, userTextFilter);
-            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, compromisosActivos.getContent().size());
+            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, userLoggedIn,compromisosActivos.getContent().size());
             return compromisosActivos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE,userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -89,7 +91,7 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             if (ctCompromisos != null) {
                 if (ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null) {
-                    log.debug(LogConstants.LOG_INFO_CREATE_COMP);
+                    log.debug(LogConstants.LOG_INFO_CREATE_COMP,userLoggedIn);
                     ctCompromisos.setFechaBaja(null);
                     ctCompromisos.setIdCiaUsuarioBaja(null);
                 } else {

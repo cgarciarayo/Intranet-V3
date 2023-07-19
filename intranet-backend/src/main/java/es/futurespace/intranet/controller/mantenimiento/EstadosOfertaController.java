@@ -37,7 +37,7 @@ public class EstadosOfertaController {
      * @param estadoOferta Objeto estado de oferta a crear
      * @return - ResponseEntity con status 201 (Created) y body con estadoOferta creado,
      * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")

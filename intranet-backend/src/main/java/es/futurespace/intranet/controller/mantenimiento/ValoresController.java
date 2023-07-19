@@ -82,7 +82,7 @@ public class ValoresController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_UPDATE_VALORES,RequestMethod.PUT,valores.getIdValor());
+            log.info(LogConstants.LOG_UPDATE_VALORES,userLoggedIn,RequestMethod.PUT,valores.getIdValor());
             return ResponseEntity.ok(valoresService.updateValores(valores));
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

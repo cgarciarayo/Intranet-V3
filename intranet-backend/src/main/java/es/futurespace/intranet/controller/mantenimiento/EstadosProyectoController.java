@@ -86,11 +86,11 @@ public class EstadosProyectoController {
     }
 
     /**
-     * POST  /estadosProyecto :Crear un nuevo estado de proyecto
+     * POST /estadosProyecto:Crear un nuevo estado de proyecto
      *
      * @param estadosProyecto el estado proyecto a crear
      * @return el ResponseEntity con statuys 201 (Created) y el cuerpo del estado proyecto creado
-     * o status 400 (Bad Request) su el estado proyecto no es valido
+     * o status 400 (Bad Request) su el estado proyecto no es válido
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException IntranetException si el usuario loggeado es null
      */
