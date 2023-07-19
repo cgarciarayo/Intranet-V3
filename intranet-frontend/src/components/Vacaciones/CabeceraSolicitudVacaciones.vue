@@ -120,7 +120,7 @@
                   mdi-check
                 </v-icon>
               </v-btn>
-              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('tDaysEnyoyed') }}</h3>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('tDaysEnjoyed') }}</h3>
               </v-row>
               <v-row>
               <v-tooltip content-class="custom-tooltip" top :max-width="300">

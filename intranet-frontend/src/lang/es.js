@@ -574,7 +574,7 @@ const messages = {
     tCuenca: 'Cuenca',
     tCurrentAddress: 'Domicilio Habitual',
     tDaysConsumed: 'Días consumidos',
-    tDaysEnyoyed:'Días disfrutados',
+    tDaysEnjoyed:'Días disfrutados',
     tDeactivateItem: 'Dar de baja el registro',
     tActivateItem: 'Activar el registro',
     tEditOffert:'Editar oferta',
