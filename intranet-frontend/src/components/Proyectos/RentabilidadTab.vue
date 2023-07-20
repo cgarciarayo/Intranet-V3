@@ -669,7 +669,10 @@ export default {
 
 
       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
-    },
+    }
+  }
+}
+  ,
     checkBudget(){
 
       if(typeof this.estadoRentabilidad.valorOferta != 'undefined'){
