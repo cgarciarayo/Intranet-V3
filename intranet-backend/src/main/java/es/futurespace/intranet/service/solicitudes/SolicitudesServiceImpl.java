@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
 import java.sql.Timestamp;
@@ -147,15 +148,22 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
-                emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
-                emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado(), emDiasSobreesfuerzo.getIdProyecto());
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
         EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaSolicitor())
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+        EmDiasSobreesfuerzo emDiasSobreesfuerzo1 = new EmDiasSobreesfuerzo();
+        emDiasSobreesfuerzo1.setIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaEmpleado());
+        emDiasSobreesfuerzo1.setIdCiaSolicitor(emDiasSobreesfuerzo.getIdCiaSolicitor());
+        emDiasSobreesfuerzo1.setNumeroDias(emDiasSobreesfuerzo.getNumeroDias());
+        emDiasSobreesfuerzo1.setJustificacion(emDiasSobreesfuerzo.getJustificacion());
+        emDiasSobreesfuerzo1.setIdEstado(emDiasSobreesfuerzo.getIdEstado());
+        emDiasSobreesfuerzo1.setIdProyecto(emDiasSobreesfuerzo.getIdProyecto());
+        solicitudesSobreesfuerzoRepository.save(emDiasSobreesfuerzo1);
+
 
         emailService.avisoSolicitudSobreesfuerzo(userLoggedIn, emDiasSobreesfuerzo, empleado, manager);
 

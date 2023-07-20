@@ -14,6 +14,8 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoCalculoRentabilidadRepository;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
@@ -48,6 +50,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     private final EjecucionesService ejecucionesService;
 
+    private final EquiposTrabajoRepository equiposTrabajoRepository;
+
     private final EjecucionesRepository ejecucionesRepository;
 
     private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
@@ -62,9 +66,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     /**
      * Instancia un nuevo servicio de rentabilidad
-     *
-     * @param estadosRentabilidadService        Servicio de estados de rentabilidad
+     *  @param estadosRentabilidadService        Servicio de estados de rentabilidad
      * @param ejecucionesService                Servicio de ejecuciones
+     * @param equiposTrabajoRepository
      * @param ejecucionesRepository             Repositorio de ejecuciones
      * @param tipoCalculoRentabilidadRepository Repositorio de tipo cálculo rentabilidad
      * @param rtEstadosRentabilidadRepository   Repositorio de estados de rentabilidad
@@ -72,7 +76,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Autowired
     public RentabilidadServiceImpl(EstadosRentabilidadService estadosRentabilidadService,
                                    EjecucionesService ejecucionesService,
-                                   EjecucionesRepository ejecucionesRepository,
+                                   EquiposTrabajoRepository equiposTrabajoRepository, EjecucionesRepository ejecucionesRepository,
                                    TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository,
                                    RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                    IaImputacionesHorasRepository iaImputacionesHorasRepository,
@@ -82,6 +86,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         this.estadosRentabilidadService = estadosRentabilidadService;
         this.ejecucionesService = ejecucionesService;
+        this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.ejecucionesRepository = ejecucionesRepository;
         this.tipoCalculoRentabilidadRepository = tipoCalculoRentabilidadRepository;
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
@@ -240,6 +245,44 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public void borrarEjecucionesDespuesDeFechaFin(Integer idProyecto) throws IntranetException{
+        // obtener el usuario logeado para la trazabilidad
+        final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
+        // obtener información del proyecto
+        PrProyectos proyecto = proyectoRepository.findById(idProyecto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.INVALID_ID_PROJECT));
+        LocalDate fechaFin = proyecto.getFechaFin() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
+
+        List<PrEquiposTrabajo> equipoTrabajo = equiposTrabajoRepository.getEquiposTrabajoById(idProyecto);
+        //TODO get fecha fin de los componentes del equipo de trabajo. Si alguna de las fechas es mayor que
+        //la variable "fechaFin", convertir fechaFin en la mayor fecha fin del equipo de trabajo.
+        // Se almacena la fechaFin más grande de los trabajadores del proyecto
+        LocalDate fechaFinImputada = null;
+        for(PrEquiposTrabajo trabajador: equipoTrabajo){
+            if(trabajador.getFechaFin() != null){
+                if(fechaFinImputada == null){
+                    fechaFinImputada = DateUtil.convertToLocalDate(new java.sql.Date(trabajador.getFechaFin().getTime()));
+                }
+                else{
+                    int compare = fechaFinImputada.compareTo(DateUtil.convertToLocalDate(new java.sql.Date(trabajador.getFechaFin().getTime())));
+                    if(compare < 0){
+                        fechaFinImputada = DateUtil.convertToLocalDate(new java.sql.Date(trabajador.getFechaFin().getTime()));
+                    }
+                }
+            }
+        }
+        // Si la fechaFin más grande de los trabajadores del proyecto es mayor que la nueva fechaFin elegida,
+        // la fecha fin elegida se modifica con la del trabajador
+        if(fechaFinImputada != null){
+            int compare = fechaFinImputada.compareTo(fechaFin);
+            if(compare>0){
+                fechaFin = fechaFinImputada;
+            }
+        }
+        ejecucionesRepository.deleteAllAfterDate(idProyecto, java.sql.Date.valueOf(fechaFin));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public List<RtEjecuciones> generarEjecucionesVacias(Integer idProyecto) throws IntranetException {
         // obtener el usuario loggeado para la trazabilidad
         final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
@@ -251,7 +294,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
         LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
-        LocalDate fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
+        LocalDate fechaFin = proyecto.getFechaFin() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
+        //Se comprueba que nos encontremos dentro de la fecha de garantía. En caso afirmativo, modificar la fechafin = fechaGarantía.
+        LocalDate fechaFinExacta = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime()));
+        LocalDate fechaActual = LocalDate.now();
+        int compare = fechaActual.compareTo(fechaFinExacta);
+        if(compare > 0){
+            fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1);
+        }
         long meses = ChronoUnit.MONTHS.between(fechaArranque, fechaFin);
 
         for (int i = 0; i <= meses; i++) {
@@ -275,6 +325,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
             }
         }
+
+        System.out.println(ejecuciones);
         // actualizar datos en BBDD
         return ejecucionesRepository.saveAll(ejecuciones);
     }
@@ -287,6 +339,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             return null;
         }
         ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
+
+        // Se eliminan los registros sobrantes
+        borrarEjecucionesDespuesDeFechaFin(idProyecto);
         // inicializar matriz si fuera necesario
         generarEjecucionesVacias(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
