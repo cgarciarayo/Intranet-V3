@@ -1800,7 +1800,7 @@ export default {
           }
         }
       }
-      return sumGradoAvance === 100;
+      return sumGradoAvance === 100;s
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;

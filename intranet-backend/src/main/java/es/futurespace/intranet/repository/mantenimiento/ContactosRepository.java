@@ -41,11 +41,17 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
      * @param idCliente  - Id del cliente asociado al contacto a eliminar
      * @return Entero que indica el numero de filas eliminadas
      */
-    @Modifying
+    /*@Modifying
     @Transactional
     @Query(value = "DELETE FROM CT_CONTACTOS_H  WHERE idContacto = :idContacto AND idCliente = :idCliente", nativeQuery = true)
     int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,
+                                             @Param("idCliente") long idCliente);*/
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM CtContactos a  WHERE a.idContacto = :idContacto AND a.idCliente = :idCliente")
+    int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,
                                              @Param("idCliente") long idCliente);
+
 
 
     /**
@@ -57,8 +63,13 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
     @Query(value = "SELECT c FROM CtContactos c WHERE c.email = :email")
     List<CtContactos> getCtContactosByEmail(@Param("email") String email);
 
-    @Query(value = "SELECT * FROM CT_CONTACTOS co " +
+    /*@Query(value = "SELECT * FROM CT_CONTACTOS co " +
             " WHERE CAST(co.idContacto as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC"
             , nativeQuery = true)
+    Page<CtContactos> getContactos(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
+    @Query("SELECT co FROM CtContactos co " +
+            "WHERE CONCAT(co.idContacto, '') LIKE %:userTextFilter% OR co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
     Page<CtContactos> getContactos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+
 }

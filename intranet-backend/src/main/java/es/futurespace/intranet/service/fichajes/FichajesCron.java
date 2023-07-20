@@ -21,6 +21,9 @@ import es.futurespace.intranet.utils.enums.ValoresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
@@ -312,16 +315,20 @@ public class FichajesCron {
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
         AcFichajes lastFichajeOficina;
         AcFichajes lastFichajeOnline;
-        AcFichajes firstFichajeOnlinePeriod;
+        Page<AcFichajes> firstFichajeOnlinePeriod;
         Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
 
         try {
+            Pageable primerElemento = PageRequest.of(0, 1);
             for (EmEmpleados empleado : listEmpleadosActivos) {
-                lastFichajeOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                        empleado.getIdCiaEmpleado(), empleado.getIdOficina());
-                lastFichajeOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
-
+                List <AcFichajes> lastFichajesOficina;
+                List <AcFichajes> lastFichajesOnline;
+                lastFichajesOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                        empleado.getIdCiaEmpleado(), empleado.getIdOficina(), primerElemento);
+                lastFichajeOficina = lastFichajesOficina.get(0);
+                lastFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
+                lastFichajeOnline = lastFichajesOficina.get(0);
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
                 if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
                         TipoFichajesEnum.CONEXION.getIdTipoFichaje())) {
@@ -332,10 +339,10 @@ public class FichajesCron {
                 if ((lastFichajeOnline != null) &&
                         (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
                                 lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())) {
-                    firstFichajeOnlinePeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(empleado.getIdCiaEmpleado(),
+                    firstFichajeOnlinePeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(PageRequest.of(0, 1),empleado.getIdCiaEmpleado(),
                             ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
-                    if (firstFichajeOnlinePeriod != null) {
-                        this.checkConnectionTime(firstFichajeOnlinePeriod, empleado);
+                    if (firstFichajeOnlinePeriod.getTotalElements()>0 && firstFichajeOnlinePeriod.getContent().get(0) != null) {
+                        this.checkConnectionTime(firstFichajeOnlinePeriod.getContent().get(0), empleado);
                     } else {
                         this.checkConnectionTime(lastFichajeOnline, empleado);
                     }

@@ -56,7 +56,7 @@
             </v-row>
           </v-card>
         </v-col>
-        <v-col  v-if=" infoVacaciones.vacacionesSobreesfuerzo>=0" cols="2"  class="mx-2" style="min-width: 325px !important;">
+        <v-col  v-if=" infoVacaciones.vacacionesSobreesfuerzo>0" cols="2"  class="mx-2" style="min-width: 325px !important;">
           <v-card height="130px" class="mt-2" style="background-color: rgb(21, 125, 212); min-width: 325px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(10, 40, 64); color: white">
@@ -67,7 +67,7 @@
               <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingOverexertionDays')}}</h3>
             </v-row>
             <v-row>
-            <v-card-text  v-show="infoVacaciones.vacacionesSobreesfuerzo>=0" >
+            <v-card-text  v-show="infoVacaciones.vacacionesSobreesfuerzo>0" >
               <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesSobreesfuerzo}}</span>
             </v-card-text>
             </v-row>

@@ -83,8 +83,8 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="showMoreBudget">
-        <v-col xs="16" sm="8" md="2" class="px-6">
+      <v-row v-if="showMoreBudget" class="px-12">
+        <v-col cols="12" md="2" class="px-6" >
         <v-btn
               left
               class="mr-3"
@@ -94,19 +94,19 @@
             {{ $t('bMoreBudget') }}
           </v-btn>
         </v-col>
-      </v-row>
-      <v-row v-if="showMoreBudgetOptions">
-        <v-col xs="16" sm="8" md="2" class="px-6">
+      <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
+     
+        <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
           <v-text-field
-            class="boldCell"
+             class="text-field-class"
             v-model="moreBudget.presupuesto"
             outlined
             :label="$t('lBudget')"
             append-icon="mdi-currency-eur"
-            
+
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col  v-if="showMoreBudgetOptions" cols="12"  md="2" class="px-6" >
           <v-menu
             class="px-4 ma-4"
             ref="fechaGarantia"
@@ -141,7 +141,7 @@
               ></v-date-picker>
           </v-menu>
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col cols="12"  md="2"  v-if="showMoreBudgetOptions"  class="px-6" >
           <v-btn
               left
               class="mr-3"
@@ -151,6 +151,8 @@
             {{ $t('bAccept') }}
           </v-btn>
         </v-col>
+  
+        
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
@@ -358,7 +360,7 @@ export default {
      * Maps
      */
     mapHeadersEjecucion() {
-      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
+      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "370px"})
       let headerTotales = {
         text: "Total Proyecto",
         value: "total",

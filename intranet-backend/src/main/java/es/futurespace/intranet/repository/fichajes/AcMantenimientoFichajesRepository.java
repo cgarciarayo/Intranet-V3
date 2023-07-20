@@ -23,6 +23,7 @@ public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMante
     @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac WHERE ac.idMantenimientoFichajes = :id")
     AcMantenimientoFichajes obtenerMantenimientoFichaje(@Param("id") int id);
 
+
     @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac ORDER BY ac.idMantenimientoFichajes DESC")
     List<AcMantenimientoFichajes> obtenerUltimoMantenimientoFichaje();
 
