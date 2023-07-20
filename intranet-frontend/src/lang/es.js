@@ -792,6 +792,8 @@ const messages = {
     tErroroverexertiondays: 'Error al guardar sobreesfuerzo',
     tWarningNoOffer: 'El proyecto debe tener un valor de oferta inicial',
     tWarningNoMoreOffer: 'Por favor, introduce un valor de oferta',
+    tWarningWarrantyDate: 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla de ejecución posteriores a ',
+    tWarningWarrantyDate2: ' siempre que no existan imputaciones para fechas posteriores',
     // ====== TOOLTIPS ======
     ttActions: 'Acciones',
     ttCancelRequest: 'Cancelar solicitud',
