@@ -267,7 +267,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectosDTO.setOfertas(new ArrayList<>());
                 proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
-                // Enviar correo a PL,RT y RC
+                // Enviar correo a PL(RT) y RC
                 Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableTecnicoOptional.isPresent()) {
                     emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
@@ -363,17 +363,25 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Gestionar Documentación
 
-            //Enviar correos a los responsables si corresponde
+            //Enviar correos a los responsables si corresponde,PL
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                 Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (rtOptional.isPresent()) {
                     emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
                 }
             }
+            //RC
             if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
                 Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
                 if (rcOptional.isPresent()) {
                     emailService.avisoRC(userLoggedIn, rcOptional.get(), proyecto);
+                }
+            }
+            //RT
+            if (!idCiaCurrentSegundoRt.equals(proyectosDTO.getProyecto().getIdCiaSegundoRT())) {
+                Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaSegundoRT());
+                if (rcOptional.isPresent()) {
+                    emailService.avisoSegundoRC(userLoggedIn, rcOptional.get(), proyecto);
                 }
             }
             return proyectosDTO;
