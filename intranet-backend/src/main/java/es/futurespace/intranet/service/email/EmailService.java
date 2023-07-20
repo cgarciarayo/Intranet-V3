@@ -710,7 +710,14 @@ public class EmailService {
         enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
-    public void avisoManager(String trId,EmEmpleados emp,EmEmpleados man)throws MessagingException{
+    public void avisoSegundoRC(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Collections.singletonList(emp.getEmail());
+        String empleado=emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionSegundoRT(pro.getIdProyecto().toString(), pro.getNombre(), empleado));
+    }
+
+    public void avisoManager(String trId,EmEmpleados emp,EmEmpleados man) throws MessagingException{
 
         List<String>to=Collections.singletonList(emp.getEmail());
         List<String>toManager=Collections.singletonList(man.getEmail());
