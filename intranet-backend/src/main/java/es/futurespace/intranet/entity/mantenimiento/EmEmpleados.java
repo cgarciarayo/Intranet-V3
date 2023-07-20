@@ -104,7 +104,7 @@ public class EmEmpleados implements Serializable {
     private Integer idCiaUsuarioModi;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaManager", nullable = false,
+    @JoinColumn(name = "idCiaManager",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados manager;
 
