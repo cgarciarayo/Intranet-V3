@@ -801,7 +801,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             empleados = equiposTrabajoRepository.getEmployeesByProjectsIds(idProyectos);
 
                 listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto),
-                        checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto), empleados));
+                        checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getEstadoOferta(proyecto), getUrlUltimaOfertaActiva(proyecto),
+                        getUriUltimoPedidoActivo(proyecto),getIdUltimaOferta(proyecto),getIdUltimoPedido(proyecto),empleados));
 
             }
 
@@ -870,6 +871,20 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
         return urlUltimaOfertaActiva;
     }
+    private String getIdUltimaOferta(PrProyectos proyecto){
+        String idUltimaOfertaActiva = null;
+        if (checkOfertaActiva(proyecto)) {
+            idUltimaOfertaActiva = ofertasRepository.findLastActiveOfferId(proyecto.getIdProyecto()).get(0);
+        }
+        return idUltimaOfertaActiva;
+    }
+    private String getIdUltimoPedido(PrProyectos proyecto){
+        String idUltimoPedidoActivo = null;
+        if (checkOfertaActiva(proyecto)) {
+            idUltimoPedidoActivo = ofertasRepository.findLastActiveOfferId(proyecto.getIdProyecto()).get(0);
+        }
+        return idUltimoPedidoActivo;
+    }
 
     /**
      * Método que obtiene los estados de las ofertas que tiene el proyecto
@@ -893,7 +908,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private String getUriUltimoPedidoActivo(PrProyectos proyecto) {
         String uriUltimoPedidoActivo = null;
         if (checkPedidoActivo(proyecto)) {
-            uriUltimoPedidoActivo = pedidoRepository.findLastActiveOrders(proyecto.getIdProyecto()).get(0);
+            uriUltimoPedidoActivo = pedidoRepository.findLastActiveOrderId(proyecto.getIdProyecto()).get(0);
         }
         return uriUltimoPedidoActivo;
     }

@@ -2046,6 +2046,7 @@ export default {
       this.callEmail(item);
     },
     downloadOffer(id) {
+      console.log(id)
       this.$emit("downloadOfferEvent", id);
     },
     downloadOrder(id) {

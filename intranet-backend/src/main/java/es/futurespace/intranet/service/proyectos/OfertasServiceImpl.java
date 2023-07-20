@@ -41,7 +41,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final String OFERTAS = Constants.OFERTAS;
 
-    @Value("${project.files.folder}")
+    @Value("C:")
     private String rootDirectory;
 
     private final OfertasRepository ofertasRepository;
@@ -109,7 +109,7 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setAutor(oferta.getAutor());
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-        Path path = parseUrl(nuevaOferta, file.getOriginalFilename());
+        Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
         Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
         ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
         nuevaOferta.setUrl(path.toString());
@@ -301,7 +301,7 @@ public class OfertasServiceImpl implements OfertasService {
         }
 
         try{
-            Path uploadDirectory = Paths.get(rootDirectory, oferta.get().getUrl());
+            Path uploadDirectory = Paths.get("C:", oferta.get().getUrl());
 
             if (Files.exists(uploadDirectory)) {
                 return new UrlResource(uploadDirectory.toUri());

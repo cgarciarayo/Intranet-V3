@@ -2319,6 +2319,7 @@ export default {
       this.offerDialog = true
     },
     getOfferFromLocal(idOferta) {
+      console.log(idOferta)
       ofertasService.downloadOffer(idOferta)
           .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
