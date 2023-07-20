@@ -193,7 +193,7 @@
 </template>
 <script>
 import LoadSpinner from "../../components/LoadSpinner.vue"
-import { solicitudPermisosService} from "@/services/permisos/solicitudesPermisos.service"
+import { solicitudesPermisosService} from "@/services/permisos/solicitudesPermisos.service"
 import DialogAvisos from "@/components/Avisos/Dialog"
 export default {
   name: "validacionPermisos",
@@ -222,13 +222,7 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
       headers: [
-        {
-          text: "ID Permiso",
-          value: "idSolicitudPermiso",
-          align: "left",
-          sortable: true,
-          class: "headerTableColor",
-        },
+    
         {
           text: this.$t("lCode"),
           value: "empleado.idCiaEmpleado",
@@ -308,7 +302,7 @@ export default {
       this.activeSpinner()
       this.requests = []
 
-      solicitudPermisosService
+      solicitudesPermisosService
         .getRequestsValidaciones(1)
         .then((response) => {
           this.requests = response.data
@@ -410,7 +404,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
               this.activeSpinner();
             item.isValidada = false
-            solicitudPermisosService
+            solicitudesPermisosService
               .updateEstadoSolicitudValidacionManager(
                 item,
                 result.value
@@ -457,7 +451,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
               this.activeSpinner();
             item.isValidada = true
-            solicitudPermisosService
+            solicitudesPermisosService
               .updateEstadoSolicitudValidacionManager(
                 item,
                 ""

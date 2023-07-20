@@ -17,12 +17,9 @@ public interface PermisosService {
     List<TipoPermisoDTO> getAllPermisos()throws IntranetException;
 
 
-
     /**
      * Método para crear permiso
      * @param permiso Permiso que se va a insertar en la Bade de datos
-     * @return el permiso que se da de alta
-     * @throws IntranetException
      */
     void createPermiso(TipoPermisoDTO permiso) throws IntranetException;
 
@@ -41,6 +38,8 @@ public interface PermisosService {
      * @throws IntranetException
      */
     void bajaPermiso(Integer idPermiso) throws IntranetException;
+
+    void deletePermiso(Integer idPermiso) throws IntranetException;
 
     /**
      * Método para activar de nuevo el permiso

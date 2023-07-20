@@ -120,7 +120,7 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
-            permisosService.bajaPermiso(id);
+            permisosService.deletePermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
             log.error(e);

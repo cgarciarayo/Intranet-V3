@@ -24,7 +24,6 @@ function addPermission(permission){
 }
 
 function updatePermission(permission){
-    console.log(permission)
     return AXIOS({
         method:'put',
         url:'/api/permiso',
@@ -39,7 +38,7 @@ function updatePermission(permission){
 function deletePermission(id){//O dar de baja
     return AXIOS({
         method:'put',
-        url:'/api/permiso/deletePermission'+id,
+        url:'/api/permiso/deletePermission/'+id,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -50,7 +49,7 @@ function deletePermission(id){//O dar de baja
 function bajaPermission(id){
     return AXIOS({
         method:'put',
-        url:'/api/permiso/darBajaPermission'+id,
+        url:'/api/permiso/darBajaPermission/'+id,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

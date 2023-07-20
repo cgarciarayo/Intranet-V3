@@ -723,7 +723,7 @@ import validations from "@/mixins/validations";
 import DialogAvisos from "@/components/Avisos/Dialog";
 import empleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
-import { solicitudPermisosService} from "@/services/permisos/solicitudesPermisos.service"
+import { solicitudesPermisosService} from "@/services/permisos/solicitudesPermisos.service"
 import EmpleadoSelector from "../../components/Selectores/EmpleadoSelector.vue";
 export default {
   name: "validacionPermisosRRHH",
@@ -945,7 +945,7 @@ export default {
       this.message = this.$t("lPerformingSearch");
       this.requestRRHH = [];
       this.activeSpinner();
-      solicitudPermisosService
+      solicitudesPermisosService
         .getRequestsValidaciones(3)
         .then((response) => {
           this.requestRRHH = response.data;
@@ -1040,7 +1040,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
             this.activeSpinner();
             item.isValidada = false;
-            solicitudPermisosService
+            solicitudesPermisosService
               .updateEstadoSolicitudValidacionRRHH(item, result.value)
               .then(() => {
                 this.getRequestValidationRRHH();
@@ -1080,7 +1080,7 @@ export default {
             this.message = this.$t("lPerformingSearch");
             this.activeSpinner();
             item.isValidada = true;
-            solicitudPermisosService
+            solicitudesPermisosService
               .updateEstadoSolicitudValidacionRRHH(item, "")
               .then(() => {
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidacionAcceptAlert'), false, false)
@@ -1108,7 +1108,7 @@ export default {
     getRequestValidationGeneral() {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
-      solicitudPermisosService
+      solicitudesPermisosService
         .getAllRequest()
         .then((response) => {
           this.requestGeneral = response.data;
@@ -1128,7 +1128,7 @@ export default {
         });
     },
     downloadJustificante(idSolicitudPermiso){
-      solicitudPermisosService.downloadJustificante(idSolicitudPermiso)
+      solicitudesPermisosService.downloadJustificante(idSolicitudPermiso)
       .then((response)=>{
         
        let blob = new Blob([response.data], {type: 'application/*'})
@@ -1152,7 +1152,7 @@ export default {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requestPendienteJust = [];
-      solicitudPermisosService
+      solicitudesPermisosService
         .getRequestsValidaciones(8)
         .then((response) => {
           this.requestPendienteJust = response.data;
@@ -1181,7 +1181,7 @@ export default {
         this.message = this.$t("lPerformingSearch");
         this.activeSpinner();
         this.requestDisfrutadas = [];
-        solicitudPermisosService
+        solicitudesPermisosService
           .getAllFilteredByNameAndYear(
             this.selectedIdEmployee,
             this.selectedYear

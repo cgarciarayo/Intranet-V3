@@ -434,6 +434,14 @@ export default {
           align: "left",
         },
         {
+          text:this.$t("lActivityPermission"),
+          value:"actividad.nombre",
+          class: "headerTableColor",
+          cellClass: "text-truncate truncate-config",
+          filterable: false,
+          align: "left",
+        },
+        {
           text: this.$t("lDescriptionSpecialCondition"),
           value: "descCondicionEspecial",
           class: "headerTableColor",
@@ -586,6 +594,7 @@ export default {
           } else {
             this.permissions = response.data;
           }
+          console.log(this.permissions)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -663,7 +672,6 @@ export default {
         });
     },
     updatePermission(editedItem) {
-      console.log(editedItem);
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;

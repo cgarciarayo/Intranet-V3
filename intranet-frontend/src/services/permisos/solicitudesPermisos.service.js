@@ -1,6 +1,7 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const solicitudesPermisosService={
+
     getRequestEmpleado,
     createSolicitud,
     getRequestsValidaciones,
@@ -14,7 +15,8 @@ export const solicitudesPermisosService={
 
 
 }
-function getRequestEmpleado(idCiaEmpleado){
+function getRequestEmpleado(idCiaEmpleado) {
+        console.log("e")
     return AXIOS({
         method:'get',
         url:'api/permiso/solicitudes',
@@ -28,7 +30,7 @@ function getRequestEmpleado(idCiaEmpleado){
     })
 }
 
-function createSolicitud(solicitud){
+function createSolicitud(solicitud) {
     return AXIOS({
         method:'post',
         url:'/api/permiso/solicitudes',
@@ -39,7 +41,7 @@ function createSolicitud(solicitud){
       }
     })
 }
-function getAllRequest(){
+function getAllRequest() {
     return AXIOS({
         method:'get',
         url:'/api/permiso/solicitudesConsulta',

@@ -536,15 +536,14 @@
 </template>
 
 <script>
-import Calendar from "v-year-calendar";
-import validations from "@/mixins/validations";
-import DialogAvisos from "@/components/Avisos/Dialog";
-import LoadSpinner from "../../components/LoadSpinner.vue";
-import { permisosService } from "@/services/permisos/permisos.service";
-import { solicitudPermisosService} from "@/services/permisos/solicitudesPermisos.service"
-import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
+import Calendar from "v-year-calendar"
+import validations from "@/mixins/validations"
+import DialogAvisos from "@/components/Avisos/Dialog"
+import LoadSpinner from "../../components/LoadSpinner.vue"
+import { permisosService } from "@/services/permisos/permisos.service"
+import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service.js"
+import { vacacionesService } from "@/services/vacaciones/vacaciones.service"
 /* Constantes de calendario */
-
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
 const DIA_SELECCIONADO = "Seleccionado";
@@ -682,15 +681,15 @@ export default {
       }
     },
     setByHours() {
+
       if (this.diasOriginales === null && this.diasOriginalesExtra === null) {
         this.diasOriginales = this.newRequest.dias;
         this.diasOriginalesExtra = this.newRequest.diasExtra;
       }
-      console.log(this.newRequest);
       this.byHours
         ? ((this.newRequest.dias = 1), (this.newRequest.diasExtra = 0))
         : ((this.newRequest.dias = this.diasOriginales),
-          (this.diasOriginalesExtra = this.diasOriginalesExtra));
+          (this.newRequest.diasExtra = this.diasOriginalesExtra));
     },
     clickDay(event) {
       let startDate = new Date(event.startDate);
@@ -784,7 +783,7 @@ export default {
       this.activeSpinner();
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-          solicitudPermisosService
+          solicitudesPermisosService
             .cancelRequest(permiso.idSolicitudPermiso)
             .then(() => {
               this.getRequests();
@@ -841,7 +840,7 @@ export default {
         }
         this.message = this.$t("lSaving");
         this.activeSpinner();
-        solicitudPermisosService
+        solicitudesPermisosService
           .createSolicitud(this.solicitud)
           .then(() => {
             this.getPermissionsTypes();
@@ -857,7 +856,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(
-              error,
+              "error",
               this.$t("tErrorAlert"),
               this.$t("lNoPermissionDaysSelected"),
               false,
@@ -934,7 +933,7 @@ export default {
       this.$refs.form.resetValidation();
     },
     downloadJustificante(idSolicitudPermiso) {
-      solicitudPermisosService
+      solicitudesPermisosService
         .downloadJustificante(idSolicitudPermiso)
         .then((response) => {
           let blob = new Blob([response.data], { type: "application/*" });
@@ -1009,7 +1008,7 @@ export default {
         });
     },
     saveJustificante(idSolicitudPermiso) {
-      solicitudPermisosService
+      solicitudesPermisosService
         .saveJustificante(this.selectedFile, idSolicitudPermiso)
         .then(() => {
           this.gestionAvisos(
@@ -1032,14 +1031,15 @@ export default {
         });
     },
     getRequests() {
-      this.message = this.$t("lPerformingSearch");
-      this.activeSpinner();
-      this.requests = [];
-      solicitudPermisosService
+   
+      this.message = this.$t("lPerformingSearch")
+      this.activeSpinner()
+      this.requests = []
+      solicitudesPermisosService
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
-          this.requests = response.data;
-          console.log(this.requests);
+          this.requests = response.data
+          console.log(this.requests)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1049,10 +1049,10 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          )
         })
         .finally(() => {
-          this.desactiveSpinner();
+          this.desactiveSpinner()
         });
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -1195,25 +1195,25 @@ export default {
 
   computed: {
     themeRendererFuntion() {
-      if (this.isDark) return this.customDayRendererDark;
-      else return this.customDayRendererLight;
+      if (this.isDark) return this.customDayRendererDark
+      else return this.customDayRendererLight
     },
     pageTitle() {
-      return this.$route.meta.title;
+      return this.$route.meta.title
     },
     isDark() {
-      return this.$vuetify.theme.dark;
+      return this.$vuetify.theme.dark
     },
   },
   mounted() {
-    this.getPermissionsTypes();
-    this.getRequests();
+    this.getPermissionsTypes()
+    this.getRequests()
   },
 
   created() {
-    this.getUserLoggedIn();
-    this.fetchVacationCalendar(this.idCiaEmpleado);
-    this.dateNow();
+    this.getUserLoggedIn()
+    this.fetchVacationCalendar(this.idCiaEmpleado)
+    this.dateNow()
   },
 };
 </script>

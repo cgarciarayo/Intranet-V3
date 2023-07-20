@@ -72,15 +72,11 @@ public class PermisosServiceImpl implements PermisosService {
             permisoNuevo.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
             permisoNuevo.setDiasExtra(permiso.getDiasExtra());
             permisoNuevo.setIdActividad(permiso.getIdActividad());
-
-
             //Guardamos objeto en la Base de datos
             permisosRepository.save(permisoNuevo);
-        }catch (IntranetException e){
-            log.error(e);
-            throw e;
         }catch (Exception e){
             log.error(e);
+            //TODO:Error personalizado
             throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
@@ -113,10 +109,8 @@ public class PermisosServiceImpl implements PermisosService {
             }else {
                 throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }
-        }catch (IntranetException e){
-            log.error(e);
-            throw e;
         }catch (Exception e){
+            //TODO:Error personalizado
             log.error(e);
             throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
