@@ -5,7 +5,7 @@ import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagProyectoAsignacionRT extends MailTagBuilder {
 
-    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.PROYECTO_ASIGNACION_RT;
+    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.PROYECTO_ASIGNACION_PL;
 
     public TagProyectoAsignacionRT(String idProyecto, String proyecto, String empleado) {
         super(HTML_FILE_ENUM);

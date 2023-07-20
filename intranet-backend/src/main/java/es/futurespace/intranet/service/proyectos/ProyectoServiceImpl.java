@@ -267,7 +267,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectosDTO.setOfertas(new ArrayList<>());
                 proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
-                // Enviar correo a RT y RC
+                // Enviar correo a PL,RT y RC
                 Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableTecnicoOptional.isPresent()) {
                     emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
