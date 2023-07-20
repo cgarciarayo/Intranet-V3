@@ -270,11 +270,11 @@ public class ProyectoServiceImpl implements ProyectoService {
                 // Enviar correo a RT y RC
                 Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableTecnicoOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
+                    emailService.avisoPL(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
                 }
                 Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableComercialOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
+                    emailService.avisoPL(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
                 }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -367,7 +367,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                 Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (rtOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                    emailService.avisoPL(userLoggedIn, rtOptional.get(), proyecto);
                 }
             }
             if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
@@ -461,7 +461,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                     Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                     if (rtOptional.isPresent()) {
-                        emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                        emailService.avisoPL(userLoggedIn, rtOptional.get(), proyecto);
                     }
                 }
                 if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {

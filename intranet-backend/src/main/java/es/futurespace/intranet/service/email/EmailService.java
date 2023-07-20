@@ -676,11 +676,24 @@ public class EmailService {
      * @param pro  proyecto al que se asigna
      * @throws MessagingException si el envío de correos falla
      */
-    public void avisoRT(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+    public void avisoPL(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Collections.singletonList(emp.getEmail());
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        enviarCorreo(to, null, null, trId, new TagProyectoAsignacionPL(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+    }
+    /**
+     * Método para enviar correos de aviso al asignar un empleado como PL de un proyecto.
+     *
+     * @param trId identificador de la operacion
+     * @param emp  empleado asignado
+     * @param pro  proyecto al que se asigna
+     * @throws MessagingException si el envío de correos falla
+     */
+    /*public void avisoPL(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
         enviarCorreo(to, null, null, trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
-    }
+    }*/
 
     /**
      * Método para enviar correos de aviso al asignar un empleado como RC de un proyecto.
