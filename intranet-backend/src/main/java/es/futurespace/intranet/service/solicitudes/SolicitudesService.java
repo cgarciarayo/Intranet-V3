@@ -16,7 +16,7 @@ public interface SolicitudesService {
 
     Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByAdmin(Pageable pageable, String textFilter) throws IntranetException;
 
-    void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException;
+    void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException, MessagingException;
 
     void saveSolicitudSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException, MessagingException;
 }

@@ -1,9 +1,9 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.entity.fichajes.EmDatosSesion;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.SesionConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -41,7 +41,9 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + SesionConstants.DOMINIO_FUTURE)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
-            emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
+            EmDatosSesion emDatosSesion = new EmDatosSesion();
+            emDatosSesion.setIdCiaEmpleado(idCiaEmpleado);
+            emDatosSesionRepository.save(emDatosSesion);
             return true;
         }
         return false;

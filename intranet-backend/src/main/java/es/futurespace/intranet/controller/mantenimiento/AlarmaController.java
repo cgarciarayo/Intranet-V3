@@ -33,7 +33,7 @@ public class AlarmaController {
     }
 
     /**
-     * Metodo que acepta la peticion REST de POST para crear una nueva alarma en la base de datos
+     * Método que acepta la petición REST de POST para crear una nueva alarma en la base de datos
      *
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente

@@ -17,15 +17,6 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
 
     /**
-     * Introduce los valores de sesión de un empleado que no se encontraba en la tabla de datos de sesion de BBDD
-     *
-     * @param idCiaEmpleado Id del empleado
-     */
-    @Query(value = "INSERT INTO EM_DATOS_SESION (idCiaEmpleado) VALUE (:idCiaEmpleado)", nativeQuery = true)
-    @Modifying
-    void primeraIncorporacion(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    /**
      * Actualiza la última fecha en la que el empleado se autentico correctamente en la aplicación y su cuenta estaba
      * habilitada
      *

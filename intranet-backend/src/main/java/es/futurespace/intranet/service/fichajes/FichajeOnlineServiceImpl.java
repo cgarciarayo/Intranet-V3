@@ -22,6 +22,9 @@ import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,15 +104,17 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
             acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
         } else {
-            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED);
+            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED,userLoggedIn,connectionType);
             throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
         acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         try {
-
-            AcFichajes ultimoFichajeOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                    idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+            Pageable primerElemento = PageRequest.of(0, 1);
+            AcFichajes ultimoFichajeOnline;
+            List <AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                    idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
+            ultimoFichajeOnline = ultimosFichajesOnline.get(0);
             if (ultimoFichajeOnline == null) {
                 return acFichajesRepository.save(acFichajes);
             }
@@ -158,8 +163,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
         try {
-            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
-                    idProcedencia);
+            Pageable primerElemento = PageRequest.of(0, 1);
+            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
+                    idProcedencia, primerElemento);
+            lastFichaje = lastFichajes.get(0);
+
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
@@ -192,8 +200,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                    idCiaEmpleado, idProcedencia, idCheckOutType);
+            Pageable primerElemento = PageRequest.of(0, 1);
+            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
+                    idCiaEmpleado, idProcedencia, idCheckOutType, primerElemento);
+            lastFichaje = lastFichajes.get(0);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
@@ -201,10 +211,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 return null;
             }
             if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
-                        idCiaEmpleado, idProcedencia);
-                if (fichajeConexionAfterDesconexion != null) {
-                    lastFichaje = fichajeConexionAfterDesconexion;
+                Page<AcFichajes> fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
+                        PageRequest.of(0, 1),idCiaEmpleado, idProcedencia);
+                if (fichajeConexionAfterDesconexion.getTotalElements()>0 && fichajeConexionAfterDesconexion.getContent().get(0) != null) {
+                    lastFichaje = fichajeConexionAfterDesconexion.getContent().get(0);
                 }
             }
             return lastFichaje.getHoraFichaje();
@@ -222,7 +232,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp() {
-        log.info(LogConstants.LOG_ERROR_UNRECOGNIZED);
+        log.info(LogConstants.LOG_GETTIN_BBDD_TS);
         return acFichajesRepository.obtenerFechaActualServidor();
     }
 
@@ -529,27 +539,26 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     private void validateList(List<Integer> idList) throws IntranetException {
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (idList != null && ValidationUtils.hasRepeatedElements(idList)) {
-            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS,userLoggedIn,IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
 
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
-
         if (fechaFin == null || fechaInicio == null) {
-            log.error(LogConstants.LOG_DATE_NOT_NULL,
+            log.error(LogConstants.LOG_DATE_NOT_NULL,SecurityUtils.getCurrentUserLogin(),
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
         if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error(LogConstants.LOG_START_DATE, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE, SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
         if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error(LogConstants.LOG_START_DATE2, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
 

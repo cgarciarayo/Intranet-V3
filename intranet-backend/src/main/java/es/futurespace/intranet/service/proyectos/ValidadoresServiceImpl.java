@@ -32,8 +32,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 @Log4j2
 public class ValidadoresServiceImpl implements ValidadoresService {
 
-    private static final String PROJECT_NOT_EXIST = LogConstants.PROJECT_NOT_EXIST ;
-    private static final String VALIDATION_NOT_PASSED_CORRECTLY = LogConstants.VALIDATION_NOT_PASSED_CORRECTLY;
 
     private final ValidadoresRepository validadoresRepository;
 
@@ -69,7 +67,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
      */
     public List<PrValidadores> getValidadoresByIdProyecto(@NotNull Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
-            log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
+            log.error(LogConstants.PROJECT_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
         log.info(LogConstants.VALIDATIONPROJECT, userLogged, idProyecto);
@@ -97,7 +95,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
 
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
-            log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
+            log.error(LogConstants.PROJECT_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
         if (empleadosList.isEmpty()) {
@@ -140,7 +138,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
 
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
-            log.error(PROJECT_NOT_EXIST, userLogged,
+            log.error(LogConstants.PROJECT_NOT_EXIST, userLogged,
                     idProyecto);
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
@@ -261,15 +259,15 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             }
         }
         if (empleadoNotFound) {
-            log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
+            log.error(LogConstants.VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
                     idProyecto);
             throw new IntranetException(EMPLOYEE_NOT_FOUND);
         } else if (empleadoDischarged) {
-            log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
+            log.error(LogConstants.VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
                     idProyecto);
             throw new IntranetException(PROJECT_VALIDATOR_IS_DISCHARGED);
         } else if (empleadoHasNoValidPuesto) {
-            log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
+            log.error(LogConstants.VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
                     idProyecto);
             throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
         } else {

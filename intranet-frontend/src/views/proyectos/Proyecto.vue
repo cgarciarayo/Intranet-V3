@@ -574,7 +574,6 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
                         :disabled="empleadoAdmin != true || creatingProject == true || this.$route.params.originView === 'responsableTécnico'"
-                        @click="prueba"
                         >
                     </v-autocomplete>
                   </v-col>
@@ -1801,7 +1800,7 @@ export default {
           }
         }
       }
-      return sumGradoAvance === 100;
+      return sumGradoAvance === 100;s
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;

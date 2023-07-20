@@ -695,7 +695,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_RT_IS_DISCHARGED);
             }
         } else {
-            log.error(LogConstants.LOG_RT_NULL, userLoggedIn);
+            log.error(LogConstants.LOG_ERROR_RT_NULL, userLoggedIn);
             throw new IntranetException(PROJECT_RT_IS_NULL);
         }
     }

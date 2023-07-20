@@ -37,7 +37,7 @@ public class EstadosOfertaController {
      * @param estadoOferta Objeto estado de oferta a crear
      * @return - ResponseEntity con status 201 (Created) y body con estadoOferta creado,
      * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
@@ -48,11 +48,12 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_CREATE_ESTADOOFERTA,userLoggedIn,RequestMethod.POST);
             CtEstadosOferta retrievedES = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtEstadosOferta.class.getName(),
                     retrievedES.getIdEstadoOferta().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -93,12 +94,12 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT,estadoOferta.getIdEstadoOferta());
             CtEstadosOferta retrievedES = estadosOfertaService.updateEstadoOferta(estadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
                     estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -150,11 +151,12 @@ public class EstadosOfertaController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_BAJA_ESTADOOFERTA,userLoggedIn,RequestMethod.PUT,idEstadoOferta);
             CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtEstadosOferta.class.getName(),
                     ctEstadosOferta.toString())).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -172,7 +174,7 @@ public class EstadosOfertaController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
                     estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }

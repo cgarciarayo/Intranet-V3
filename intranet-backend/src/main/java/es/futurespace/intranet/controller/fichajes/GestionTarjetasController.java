@@ -71,7 +71,7 @@ public class GestionTarjetasController {
             List<TarjetasControlAccesoDTO> tarjetasRaspberrys = gestionTarjetasService.getAllCardsFromRaspberrys();
             return new ResponseEntity<>(tarjetasRaspberrys, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(TarjetasControlAccesoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -82,9 +82,9 @@ public class GestionTarjetasController {
      * GET  /gestionTarjetas/tarjetasInvitados: Devuelve la lista de tarjetas de usuarios externos de la compañía.
      *
      * @return - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
-     * *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
-     * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
+     * * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * * - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     * * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
     @GetMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcTarjetasDTO>> getAllActiveExternalUserCards() throws IntranetException {
@@ -97,7 +97,7 @@ public class GestionTarjetasController {
             List<AcTarjetasDTO> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
             return new ResponseEntity<>(acTarjetas, HttpStatus.OK);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(AcTarjetasDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -123,7 +123,7 @@ public class GestionTarjetasController {
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
             return new ResponseEntity<>(temporaryEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -149,7 +149,7 @@ public class GestionTarjetasController {
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
             return new ResponseEntity<>(externalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -161,7 +161,7 @@ public class GestionTarjetasController {
      *
      * @return - ResponseEntity con status 201 (Created) y body con tarjeta invitado para usuarios externos modificada,
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está loggeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
     @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH,
@@ -177,7 +177,7 @@ public class GestionTarjetasController {
             AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
             return new ResponseEntity<>(updateExternalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -185,7 +185,7 @@ public class GestionTarjetasController {
     }
 
     /**
-     * PUT  /tarjetasEmpleados: Modifica una tarjeta de empelado
+     * PUT  /tarjetasEmpleados: Modifica una tarjeta de empleado
      *
      * @return - ResponseEntity con status 201 (Created) y body con la tarjeta de empleado,
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
@@ -205,7 +205,7 @@ public class GestionTarjetasController {
             AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
             return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
@@ -216,9 +216,9 @@ public class GestionTarjetasController {
      * DELETE  /tarjetas/usuarioExterno/{idUsuario}: borra de la tabla de base de datos la tarjeta
      * de usuario externo con el idUsuario que le pasemos
      *
-     * @return - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     * @return - ResponseEntity con status 201 (Created) y body con la lista de tarjetas
      * *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     * *  - ResponseEntity con status 401 (Forbidden) si el usuario no está loggeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo borrar la lista tarjeta
      */
     @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAINVITADO_PATH,
@@ -234,7 +234,7 @@ public class GestionTarjetasController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(),
                     tarjeta.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -262,10 +262,10 @@ public class GestionTarjetasController {
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(Void.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);

@@ -245,7 +245,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return null;
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_URL, e);
+            log.error(LogConstants.LOG_ERROR_GET_URL, e.getMessage(),idOficina);
             return null;
         }
     }
@@ -346,7 +346,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             if (idVideo == null) {
-                log.error(LogConstants.LOG_ERROR_IDVIDEO_NULL);
+                log.error(LogConstants.LOG_ERROR_IDVIDEO_NULL,userLoggedIn);
                 throw new IntranetException(ErroresEnum.VIDEO_ID_NULL);
             } else {
                 videoToDelete = getVideoByID(idVideo);

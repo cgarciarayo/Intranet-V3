@@ -125,7 +125,7 @@ public class AlarmaPeriodicaManager {
             sleep(tiempoDormido); // Good Night :)
 
         } catch (InterruptedException e) {
-            log.error(LogConstants.LOG_ERROR_INTERRUMP, e);
+            log.error(LogConstants.LOG_ERROR_INTERRUMP, e.getMessage());
             Thread.currentThread().interrupt();
         }
     }
@@ -149,7 +149,7 @@ public class AlarmaPeriodicaManager {
             @Override
             public void run() {
                 long tiempoDormido = (diff > 0) ? periodoEnMilis - (diff % periodoEnMilis) : abs(diff);
-                log.debug(LogConstants.LOG_ALARMA_ACTIVE, alarma);
+                log.debug(LogConstants.LOG_ALARMA_ACTIVE,Constants.USER_LOGGED, alarma.getNombre());
 
                 while (alarma.getFechaBaja() == null) {
                     await(tiempoDormido, alarma); // We put to sleep the thread
@@ -174,9 +174,9 @@ public class AlarmaPeriodicaManager {
             try {
                 enviarMails(alarma, resultList);
             } catch (IntranetException intranetException) {
-                log.error(LogConstants.LOG_INFO_INT_EXCEPCION, intranetException);
+                log.error(LogConstants.LOG_INFO_INT_EXCEPCION,Constants.USER_LOGGED ,intranetException);
             } catch (Exception exception) {
-                log.error(LogConstants.LOG_INFO_EXCEPCION, exception);
+                log.error(LogConstants.LOG_INFO_EXCEPCION,Constants.USER_LOGGED,exception);
             } finally {
                 await(periodoEnMilis, alarma); // We put the thread again to sleep
             }
@@ -256,7 +256,9 @@ public class AlarmaPeriodicaManager {
                 } catch (MessagingException messagingException) {
                     log.error(AlarmaConstants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
                     log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
+                    throw messagingException;
                 } catch (Exception e) {
+                    log.error(e);
                     e.printStackTrace();
                 }
             } else {
@@ -311,7 +313,7 @@ public class AlarmaPeriodicaManager {
      * @param alarma     La alarma en cuestion
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
      */
-    private void sendAviso1ValidacionesJpVal(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException, IntranetException {
+    private void sendAviso1ValidacionesJpVal(AlAlarmas alarma, List<Object[]> resultList) {
         // This map is used to store for every employee in the resultList, every project name that has asociated
         HashMap<String, String> map = new HashMap<>();
         Integer columnaMail = alarma.getColumnasEmail();
@@ -345,14 +347,14 @@ public class AlarmaPeriodicaManager {
     }
 
     /**
-     * Esta alarma tiene como funcion enviar el ultimo aviso de validacion al jefe de proyecto
+     * Esta alarma tiene como función enviar el último aviso de validacion al jefe de proyecto
      *
      * @param alarma     La alarma
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
      * @throws IntranetException Si no encuentra en valor en el repositorio de valores
      */
     private void enviarAvisoUltimaValidacionJp(AlAlarmas alarma, List<Object[]> resultList)
-            throws IntranetException, MessagingException {
+            throws IntranetException {
 
         // This map is used to store for every employee in the resultList, every project name that has asociated
         Integer columnaMail = alarma.getColumnasEmail();
@@ -412,14 +414,13 @@ public class AlarmaPeriodicaManager {
     }
 
 
-    private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList)
-            throws MessagingException, IntranetException {
+    private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList) {
 
         HashMap<String, String> map = new HashMap<>();
         SimpleDateFormat dateFormater = new SimpleDateFormat(AlarmaConstants.DATE_FORMAT);
 
         String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
-        log.info(LogConstants.LOG_INFO_RECORDATORIO, nombreEmpleado);
+        log.info(LogConstants.LOG_INFO_RECORDATORIO, Constants.USER_LOGGED,nombreEmpleado);
         LocalDate fechaInicio = LocalDate.parse(row[6].toString());
         String sFechaInicio = dateFormater.format(fechaInicio);
         LocalDate fechaFinal = LocalDate.parse(row[6].toString());
@@ -442,7 +443,7 @@ public class AlarmaPeriodicaManager {
     }
 
     /**
-     * Este alarma se encarga de enviar el primer aviso de validacion al manager
+     * Esta alarma se encarga de enviar el primer aviso de validacion al manager
      *
      * @param alarma     La alarma que se maneja
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
@@ -464,6 +465,7 @@ public class AlarmaPeriodicaManager {
                     log.error(AlarmaConstants.ERROR_IN_ALARM, alarma.getNombre());
                     log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
                 } catch (Exception e) {
+                    log.error(e);
                     e.printStackTrace();
                 }
 
@@ -497,7 +499,7 @@ public class AlarmaPeriodicaManager {
                 valorInt = valor.getValor();
                 if (daysValidation(empleado, (Date) row[6]) == valorInt) {
                     nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
-                    log.info(LogConstants.LOG_INFO_RECORDATORIO, nombreEmpleado);
+                    log.info(LogConstants.LOG_INFO_RECORDATORIO,Constants.USER_LOGGED, nombreEmpleado);
                     //TODO: Cambiar los indices de las fechas cuando cambie las consultas
                     LocalDate fechaInicio = LocalDate.parse(row[5].toString());
                     String sFechaInicio = dateFormater.format(fechaInicio);
@@ -511,6 +513,7 @@ public class AlarmaPeriodicaManager {
                         log.error(AlarmaConstants.ERROR_IN_ALARM, alarma.getNombre());
                         log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
                     } catch (Exception e) {
+                        log.error(e);
                         e.printStackTrace();
                     }
                 }
@@ -570,7 +573,7 @@ public class AlarmaPeriodicaManager {
      * @param alarma     La alarma con los datos necesario para operara en ella
      * @param resultList La lista de objetos que devuelve la query
      */
-    private void sendNotificacionRellenarGradoAvance(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException, IntranetException {
+    private void sendNotificacionRellenarGradoAvance(AlAlarmas alarma, List<Object[]> resultList) {
         String mensaje = alarma.getPlantilla();
         Integer columnaMail = alarma.getColumnasEmail();
         String nombreProyecto;
@@ -613,14 +616,15 @@ public class AlarmaPeriodicaManager {
                         emailService.alarmaProyecto(AlarmaConstants.SEND_MASS, emails, alarma.getAsunto(), alarma.getPlantilla());
                     }
 
-                    log.info(LogConstants.LOG_INFO_MAIL2, emails);
-                    log.info(LogConstants.LOG_INFO_MAIL_CONTADOR, count);
+                    log.info(LogConstants.LOG_INFO_MAIL2,Constants.USER_LOGGED,emails);
+                    log.info(LogConstants.LOG_INFO_MAIL_CONTADOR, Constants.USER_LOGGED,count);
                 } else
                     log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             } //End of for loop
         } catch (MessagingException messagingException) {
             log.error(AlarmaConstants.ERROR_IN_ALARM, alarma.getNombre());
         } catch (Exception e) {
+            log.error(e);
             e.printStackTrace();
         }
     }
@@ -643,6 +647,7 @@ public class AlarmaPeriodicaManager {
                 log.error(AlarmaConstants.ERROR_IN_ALARM, alarma.getNombre());
                 log.error(AlarmaConstants.ERROR_IN_MAIL, entry.getKey());
             } catch (Exception e) {
+                log.error(e);
                 e.printStackTrace();
             }
         }// End of loop creating the template and sending emails
@@ -688,8 +693,8 @@ public class AlarmaPeriodicaManager {
      * Metodo que cuenta los dias desde hoy hasta la fecha de fin de imputacion
      *
      * @param empleado           El empleado que miraremos los dias que le quedan
-     * @param fechaFinImputacion Fecha en la que termina de imputar?
-     * @return El numero de dias hasta la imputacion
+     * @param fechaFinImputacion La fecha en la que termina de imputar?
+     * @return El número de días hasta la imputacion
      */
     private int daysValidation(EmEmpleados empleado, Date fechaFinImputacion) throws IntranetException {
         //TODO: Este metodo no esta utilizando Imputaciones Service

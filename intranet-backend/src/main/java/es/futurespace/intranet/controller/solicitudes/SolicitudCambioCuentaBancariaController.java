@@ -47,7 +47,7 @@ public class SolicitudCambioCuentaBancariaController {
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
 
         try {
-            log.info(LogConstants.LOG_GET_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET,idCiaEmpleado);
 
             String encriptadaBBDD;
             String encriptadaFront;
@@ -68,17 +68,17 @@ public class SolicitudCambioCuentaBancariaController {
 
             return encriptadaFront;
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     /**
      * POST /api/Solicitudes/SolicitudCambioCuentaBancariaService/actualizarCuentaBancariaEmpleado
-     * Metodo para actualizar el numero de cuenta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
+     * Metodo para actualizar el número de cuenta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
      *
-     * @param nCuenta que el usuario quiere utilizar como nuevo número de cuenta.
-     *                El numero de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
+     * @param nCuenta Que el usuario quiere utilizar como nuevo número de cuenta.
+     *                El número de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
      *                y que corresponde con el algoritmo de la clase java CryptographyUtils
      * @return
      */
@@ -93,7 +93,7 @@ public class SolicitudCambioCuentaBancariaController {
             log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
 

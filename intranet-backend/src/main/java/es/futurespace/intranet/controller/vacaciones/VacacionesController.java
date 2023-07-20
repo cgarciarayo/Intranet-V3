@@ -83,7 +83,7 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET,year,idCiaEmpleado);
 
             List<CaCalendarios> calendario = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, year);
             CaCalendariosVacaciones datosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice,
@@ -106,7 +106,7 @@ public class VacacionesController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES)).body(result);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -142,7 +142,7 @@ public class VacacionesController {
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -153,14 +153,14 @@ public class VacacionesController {
         }
 
         try {
-            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET,idCiaEmpleado);
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -174,7 +174,6 @@ public class VacacionesController {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -185,7 +184,7 @@ public class VacacionesController {
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -197,14 +196,14 @@ public class VacacionesController {
 
 
         try {
-            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET,userLoggedIn);
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriodsEstado(userUidCia, idEstadoVacaciones);
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -224,9 +223,17 @@ public class VacacionesController {
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException, MessagingException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try{
+            Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
+            log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST,userLoggedIn,RequestMethod.POST,idCiaEmpleado);
+            return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
 
-        Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
-        return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
     }
 
     /**
@@ -268,10 +275,10 @@ public class VacacionesController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES,
                     String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones()))).body(null);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -296,14 +303,14 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_PLVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PLVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService
                     .getSolicitudesVacacionesPendienteValidarPL(userUidCia);
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -334,7 +341,7 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -358,11 +365,11 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET,idSolicitud);
             List<ValidacionesVacacionesConflictoDTO> result = vacacionesService.findConflictos(idSolicitud);
             return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -386,11 +393,11 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET, idSolicitud);
             List<Integer> result = vacacionesService.findProyectos(idSolicitud);
             return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -419,7 +426,7 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -448,7 +455,7 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -469,16 +476,16 @@ public class VacacionesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
-            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
 
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService
                     .getSolicitudesVacacionesPendienteValidarByManager();
 
             return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -499,16 +506,16 @@ public class VacacionesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
-            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
 
             List<PeriodosVacacionesDTO> result = vacacionesService
                     .getSolicitudesVacacionesEmpleadosPorManager();
 
             return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -516,7 +523,7 @@ public class VacacionesController {
 
     /**
      * PUT /vacaciones/validacionVacacionesPL
-     * Envia la respuesta a la solicitud de vacaciones que ha validado o rechazado
+     * Envía la respuesta a la solicitud de vacaciones que ha validado o rechazado
      * un PL o validador
      *
      * @return - ResponseEntity con status 200 (Ok) y body List<Integer>, con una
@@ -535,7 +542,7 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_PUT_PLRESPONSETOVALIDATION, userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_PUT_PLRESPONSETOVALIDATION, userLogin, RequestMethod.PUT,respuestaValidacionSolicitudesDTO.getIdSolicitud());
 
             Integer response = vacacionesService.checkResponseValidationSolicitudByPL(
                     respuestaValidacionSolicitudesDTO.getIdSolicitud(),
@@ -544,10 +551,10 @@ public class VacacionesController {
 
             return ResponseEntity.ok().body(response);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -572,7 +579,7 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_PUT_MANAGERRESPONSETOVALIDATION, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_PUT_MANAGERRESPONSETOVALIDATION, userLogin, RequestMethod.GET,respuestaValidacionSolicitudesDTO.getIdSolicitud());
 
             vacacionesService.checkResponseValidationSolicitudByManager(
                     respuestaValidacionSolicitudesDTO.getIdSolicitud(),
@@ -581,7 +588,7 @@ public class VacacionesController {
 
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -613,7 +620,7 @@ public class VacacionesController {
                     .findByIdEstadoVacaciones(idEstadoVacaciones);
             return new ResponseEntity<>(solicitudesVacaciones, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -637,14 +644,14 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, idSolicitudVacaciones, userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, userLogin, RequestMethod.PUT,idSolicitudVacaciones);
             return new ResponseEntity<>(vacacionesService.updateValidationDTOByRRHH(validacionesVacacionesDTO),
                     HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -682,12 +689,12 @@ public class VacacionesController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,originView);
             List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado);
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -708,9 +715,10 @@ public class VacacionesController {
     public ResponseEntity<List<ValidacionesVacacionesDTO>>  getVacacionesValidadasEmpleado() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,idCiaEmpleado);
         List<ValidacionesVacacionesDTO> result = vacacionesService.getVacacionesValidadasEmpleado();
 
         return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
@@ -728,7 +736,7 @@ public class VacacionesController {
             List<VacacionesPasadasDTO> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_VALIDACIONES)).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -766,7 +774,7 @@ public class VacacionesController {
             return vacacionesService.getConsultaExcel(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado, proyectos,
                     response, userLogin);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -785,7 +793,7 @@ public class VacacionesController {
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response,
                     userLogin);
         } catch (IntranetException e) {
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
