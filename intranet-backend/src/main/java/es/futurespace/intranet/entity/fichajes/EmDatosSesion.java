@@ -37,6 +37,6 @@ public class EmDatosSesion {
     @Column(name = "iniciosSesionFallidos")
     private Integer iniciosSesionFallidos;
 
-    @Column(name = "fechaDesbloqueo")
-    private Date fechaDesbloqueo; //TODO: Not nullable en bbdd
+    @Column(name = "fechaDesbloqueo", insertable = false)
+    private Date fechaDesbloqueo;
 }

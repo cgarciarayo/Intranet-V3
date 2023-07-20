@@ -35,6 +35,7 @@ public class AcFichajes {
             referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
-    @Column(name = "horaFichaje")
-    private Date horaFichaje; //TODO: Not nullable en bbdd
+    // En base de datos se setea la hora automaticamente al insertar y al actualizar
+    @Column(name = "horaFichaje", insertable = false)
+    private Date horaFichaje;
 }

@@ -91,13 +91,13 @@ public class EmEmpleados implements Serializable {
     @Column(name = "excluidoNotificaciones")
     private boolean excluidoNotificaciones;
 
-    @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta", insertable = false)
+    private java.util.Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi", insertable = false)
     private java.util.Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
