@@ -26,6 +26,9 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto AND o.fechaBaja IS NULL order by o.fechaModi DESC, o.fechaAlta DESC")
     List<String> findLastActiveOffers(@Param("idProyecto") Integer idProyecto);
 
+    @Query("Select o.idOferta FROM PrOfertas  o where  o.idProyecto = :idProyecto AND o.fechaBaja IS NULL order by o.fechaModi DESC, o.fechaAlta DESC")
+    List<String> findLastActiveOfferId(@Param("idProyecto") Integer idProyecto);
+
     /**
      * Obtención de la oferta que no esté dada de baja a partir de el Id del proyecto
      * @param idProyecto identificador del proyecto

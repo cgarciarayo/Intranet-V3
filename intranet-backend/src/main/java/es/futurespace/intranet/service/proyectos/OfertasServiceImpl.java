@@ -109,7 +109,7 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setAutor(oferta.getAutor());
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-        Path path = parseUrl(nuevaOferta, file.getOriginalFilename());
+        Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
         Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
         ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
         nuevaOferta.setUrl(path.toString());
