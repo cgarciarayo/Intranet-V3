@@ -2319,7 +2319,6 @@ export default {
       this.offerDialog = true
     },
     getOfferFromLocal(idOferta) {
-      console.log(idOferta)
       ofertasService.downloadOffer(idOferta)
           .then((response) => {
             let blob = new Blob([response.data], {type: 'application/*'})
@@ -2516,7 +2515,7 @@ export default {
             // Se procesa la respuesta
             const uri = window.URL.createObjectURL(blob)
             const link = document.createElement('a')
-            link.href = uri
+            link.href = url
             link.setAttribute('download', name)
             document.body.appendChild(link)
             link.click()

@@ -41,7 +41,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final String OFERTAS = Constants.OFERTAS;
 
-    @Value("C:")
+    @Value("${project.files.folder}")
     private String rootDirectory;
 
     private final OfertasRepository ofertasRepository;
@@ -301,7 +301,7 @@ public class OfertasServiceImpl implements OfertasService {
         }
 
         try{
-            Path uploadDirectory = Paths.get("C:", oferta.get().getUrl());
+            Path uploadDirectory = Paths.get(rootDirectory, oferta.get().getUrl());
 
             if (Files.exists(uploadDirectory)) {
                 return new UrlResource(uploadDirectory.toUri());
