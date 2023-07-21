@@ -488,7 +488,6 @@ export default {
       this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
     getAdminUser() {
-      console.log(this.$route.name)
       this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN") ? true : null
     },
 
@@ -575,7 +574,6 @@ export default {
               }
             }))
       })
-
       this.dataSourceCalendar = this.dataSourceCalendar.concat(this.globalCalendarItemsList.map(calendarItem => {
             return {
               startDate: new Date(calendarItem.first),
@@ -639,16 +637,20 @@ export default {
       vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
+          
             this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
+      
             this.fechaCaducidad.setHours(0)
 
             this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
-
+          
             if (this.fechaCaducidad.getTime() < new Date().getTime()) {
               vacacionesService.getVacationCalendar(new Date().getFullYear() + 1, idCiaEmpleado)
                   .then((response) => {
-                    this.fechaCaducidad = new Date(response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
-                    this.fechaCaducidad.setHours(0)
+                    if(response.data.length!=0){
+                      this.fechaCaducidad = new Date(response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
+                    this.fechaCaducidad.setHours(0) 
+                    }
                   })
             }
           })
