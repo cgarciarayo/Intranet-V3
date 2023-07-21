@@ -871,6 +871,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
         return urlUltimaOfertaActiva;
     }
+
+    /**
+     * Método para obtener el id de la última oferta subida
+     * @param proyecto Proyecto del que se desea obtener el id de la oferta
+     * @return String con el id
+     */
     private String getIdUltimaOferta(PrProyectos proyecto){
         String idUltimaOfertaActiva = null;
         if (checkOfertaActiva(proyecto)) {
@@ -878,6 +884,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
         return idUltimaOfertaActiva;
     }
+
+    /**
+     * Método para obtener el id del último pedido subido
+     * @param proyecto Proyecto del que se desea obtener le id del pedido
+     * @return String con el id
+     */
     private String getIdUltimoPedido(PrProyectos proyecto){
         String idUltimoPedidoActivo = null;
         if (checkOfertaActiva(proyecto)) {

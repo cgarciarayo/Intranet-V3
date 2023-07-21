@@ -213,7 +213,6 @@ export default {
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
-              console.log(this.projectsItems)
               if (this.projectsItems.length === 0) {
                 this.desactivarSpinner()
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
