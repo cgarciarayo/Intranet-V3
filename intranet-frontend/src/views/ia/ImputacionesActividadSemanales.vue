@@ -83,7 +83,7 @@
           </v-tooltip>
         </div>
       </v-row>
-      <tabla-imputacion-ias class="mt-10" :rows="rowsRechazada" :headers="headers" :periodo="fechasAnterior"
+      <tabla-imputacion-ias class="mt-10" :rows="rowsRechazada" :headers="headers" :horasSemanales= "horasSemanales" :periodo="fechasAnterior"
         @delete-rows="deleteRowsRechazada" :proyecto-original="proyecto0" :user="user" :calendario="calendario"
         :periodo-inicial="fechasAnterior[0]" :periodo-final="fechasAnterior[6]" :fechas-actual="fechasActual"
         ref="tablaImputaciones" @save-button="(disabled) => this.saveButtonRechazada = disabled"
@@ -167,7 +167,7 @@
           </v-col>
         </v-row>
       </v-card-text>
-      <tabla-imputacion-ias class="mt-10" :rows="rows" :headers="headers" :periodo-inicial="fechasActual[0]"
+      <tabla-imputacion-ias class="mt-10" :rows="rows" :headers="headers" :horas-semanales= "horasSemanales" :periodo-inicial="fechasActual[0]"
         :periodo-final="fechasActual[6]" @delete-rows="deleteRows" :proyecto-original="proyecto0" :user="user"
         :calendario="calendario" :fechas-actual="fechasActual" :fechas-anterior="fechasAnterior" ref="tablaImputaciones"
         :id-estado-imputacion="idEstadoImputacion" @save-button="(disabled) => this.saveButton = disabled"
@@ -188,6 +188,7 @@ import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service"
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 
 const ESTADO_VALIDADA = 3
@@ -329,6 +330,8 @@ export default {
   },
   data() {
     return {
+      horasSemanales: null,
+      empleado: null,
       isPersistent: false,
       titleAviso: '',
       stringAviso: '',
@@ -447,6 +450,17 @@ export default {
     },
   },
   methods: {
+    obtenerHorasSemanales(){
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
+          .then((response)=>{
+            this.empleado = response.data
+            this.horasSemanales = this.empleado.horasSemanales
+          })
+          .catch((error)=>{
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -1879,6 +1893,9 @@ export default {
 
   created() {
 
+    this.obtenerHorasSemanales();
+   
+
     this.message = this.$t('lOnlyLoading')
     this.activaSpinner()
 
@@ -1890,6 +1907,7 @@ export default {
     this.cargarInformacionNecesariaParaLasIAs()
 
     this.compruebaSiExistenDiasDeVacacionesValidados()
+
 
   }
 }
