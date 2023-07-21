@@ -75,14 +75,13 @@
             <Calendar
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
-                :min-date=" new Date(new Date().getFullYear()-yearMargin,0,1)"
+                :min-date=" new Date(new Date().getFullYear() - yearMargin,0,1)"
                 :max-date="new Date(new Date().getFullYear() + yearMargin,11,31)"
                 :disabled-week-days="[0,6]"
                 render-style="custom"
                 :custom-day-renderer="customDayRender"
                 @click-day="clickDay"
                 :calendar-key="calendarKey"
-                
             >
             </Calendar>
           </v-col>
