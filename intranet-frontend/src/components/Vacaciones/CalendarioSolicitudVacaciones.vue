@@ -391,7 +391,7 @@ export default {
       if(this.selectedDatesList.length === 0) return
       this.dialogLoadSpinner = true
       this.message = 'Procesando solicitud de vacaciones'
-      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
+      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado,this.$route.name)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.selectedDatesList = []

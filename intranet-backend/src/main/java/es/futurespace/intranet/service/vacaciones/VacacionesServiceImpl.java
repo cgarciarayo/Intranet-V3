@@ -190,7 +190,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
-    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException {
+    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info(LogConstants.LOG_SAVE_PERIODO_VACACIONES,
@@ -241,15 +241,26 @@ public class VacacionesServiceImpl implements VacacionesService {
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         userUidCia);
+                String vistaRRHH="solicitudVacacionesAdmin";
+                if(vistaRRHH.equals(vista)){
+                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),16,proyectsEmployeeList);
+                }else{
+                    /* Save projects of employee */
+                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
+                            vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
+                }
 
-                /* Save projects of employee */
-                saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
-                        vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
+
+
+
+
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
                     periodosVacacionesRepository.saveAndFlush(vacationPeriod);
                 }
+
+
 
                 /* Sending mails to validators */
                 VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
