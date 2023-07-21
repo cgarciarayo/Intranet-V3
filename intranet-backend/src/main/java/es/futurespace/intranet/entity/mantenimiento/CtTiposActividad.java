@@ -24,12 +24,12 @@ public class CtTiposActividad {
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta;//TODO: Not nullable en bbdd
+    private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)

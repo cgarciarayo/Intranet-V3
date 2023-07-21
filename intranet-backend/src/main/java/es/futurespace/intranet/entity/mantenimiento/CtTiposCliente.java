@@ -19,8 +19,7 @@ public class CtTiposCliente {
 
     @Column(name = "nombre", nullable = false)
     @Type(type = "string")
-    private String nombre; //TODO: Not nullable en bbdd
-    //TODO: Not nullable en bbdd
+    private String nombre;
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta", nullable = false)
     private Date fechaAlta = new Date(System.currentTimeMillis());

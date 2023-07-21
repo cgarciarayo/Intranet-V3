@@ -25,11 +25,11 @@ public class VcPeriodosVacaciones implements Serializable {
     private Integer idCiaEmpleado;
 
 
-    @Column(name = "fechaInicio")
-    private java.sql.Date fechaInicio; //TODO: Not nullable en bbdd
+    @Column(name = "fechaInicio",nullable = false)
+    private java.sql.Date fechaInicio;
 
-    @Column(name = "fechaFin")
-    private java.sql.Date fechaFin; ////TODO: Not nullable en bbdd, JAVA SQL DATE!
+    @Column(name = "fechaFin",nullable = false)
+    private java.sql.Date fechaFin;
 
     @Column(name = "fechaAlta", insertable = false)
     private Date fechaAlta;

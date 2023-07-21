@@ -40,8 +40,8 @@ public class VcSolicitudesVacacionesProyecto {
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
     private CtEstadosVacaciones estadoVacaciones;
 
-    @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta", nullable = false, insertable = false,updatable = false)
+    private java.util.Date fechaAlta;
 
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioAlta", nullable = false)

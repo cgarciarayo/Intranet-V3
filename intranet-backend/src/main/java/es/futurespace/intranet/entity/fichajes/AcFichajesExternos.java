@@ -35,6 +35,6 @@ public class AcFichajesExternos {
             referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
-    @Column(name = "horaFichaje")
+    @Column(name = "horaFichaje",insertable = false,nullable = false)
     private Date horaFichaje;
 }

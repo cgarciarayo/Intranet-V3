@@ -18,18 +18,18 @@ public class CtEstadosProyecto {
     private Integer idEstadoProyecto;
 
     @Type(type = "string")
-    @Column(name = "nombre", length = 50)
-    private String nombre; //TODO: Not nullable en bbdd
+    @Column(name = "nombre", length = 50,nullable = false)
+    private String nombre;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,updatable = false,insertable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",nullable = false,insertable = false,updatable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
