@@ -18,14 +18,14 @@ public class EmRolesEmpleado {
     @Column(name = "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
-    @Column(name = "idRol")
-    private Integer idRol; //TODO: Not nullable en bbdd
+    @Column(name = "idRol",nullable = false)
+    private Integer idRol;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
-    @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    @Column(name = "idCiaUsuarioAlta",nullable = false)
+    private Integer idCiaUsuarioAlta;
 
     @ManyToOne
     @JoinColumn(name = "idRol", nullable = false,

@@ -32,7 +32,7 @@ public class CaCalendarios {
     @JoinColumn(name = "idTipoDia", referencedColumnName = "idTipoDia", insertable = false, updatable = false)
     private CtTiposDia tipoDia;
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)

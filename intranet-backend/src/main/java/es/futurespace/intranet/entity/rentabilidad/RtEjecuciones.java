@@ -42,8 +42,8 @@ public class RtEjecuciones {
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
-    @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    @Column(name = "idCiaUsuarioAlta",nullable = false)
+    private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     private Date fechaModi;
@@ -51,8 +51,8 @@ public class RtEjecuciones {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "esEditable")
-    private Boolean editable; //TODO: Not nullable en bbdd
+    @Column(name = "esEditable",nullable = false)
+    private Boolean editable;
 
     /**
      * Metodo creado para que en caso de que sea nulo devuelva 0 el valor

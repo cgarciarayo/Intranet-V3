@@ -82,11 +82,11 @@ public class EmEmpleados implements Serializable {
     @Column(name = "tarjeta")
     private String tarjeta;
 
-    @Column(name = "accesoCPD")
-    private boolean accesoCPD;//TODO: Not nullable en bbdd
+    @Column(name = "accesoCPD", nullable = false)
+    private boolean accesoCPD;
 
-    @Column(name = "accesoAlmacen")
-    private boolean accesoAlmacen;//TODO: Not nullable en bbdd
+    @Column(name = "accesoAlmacen", nullable = false)
+    private boolean accesoAlmacen;
 
     @Column(name = "excluidoNotificaciones")
     private boolean excluidoNotificaciones;

@@ -33,8 +33,8 @@ public class AlAlarmas {
     @Column(name = "asunto", length = 100, nullable = false)
     private String asunto;
 
-    @Column(name = "plantilla", length = 2000)
-    private String plantilla; //TODO: Not nullable en bbdd
+    @Column(name = "plantilla", length = 2000,nullable = false)
+    private String plantilla;
 
     @Column(name = "fechaBaja")
     private Date fechaBaja;
@@ -42,8 +42,8 @@ public class AlAlarmas {
     @Column(name = "idCiaUsuarioBaja", length = 11)
     private Integer idCiaUsuarioBaja;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,updatable = false,insertable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
@@ -54,8 +54,8 @@ public class AlAlarmas {
     @Column(name = "idCiaUsuarioModi", length = 11)
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "fechaInicio")
-    private Date fechaInicio; //TODO: Not nullable en bbdd
+    @Column(name = "fechaInicio",nullable = false)
+    private Date fechaInicio;
 
     @Column(name = "columnasEmail")
     private Integer columnasEmail;

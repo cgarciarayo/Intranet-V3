@@ -18,14 +18,14 @@ public class CtProbabilidadesVenta {
     @Column(name = "probabilidad", nullable = false)
     private Integer probabilidad;
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     //@Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",nullable = false,insertable = false,updatable = false)
     //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 

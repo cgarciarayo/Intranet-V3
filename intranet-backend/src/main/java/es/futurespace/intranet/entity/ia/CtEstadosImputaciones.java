@@ -14,6 +14,6 @@ public class CtEstadosImputaciones {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoImputacion;
 
-    @Column(name = "nombre")
-    private String nombre; //TODO: Not nullable en bbdd
+    @Column(name = "nombre",nullable = false)
+    private String nombre;
 }
