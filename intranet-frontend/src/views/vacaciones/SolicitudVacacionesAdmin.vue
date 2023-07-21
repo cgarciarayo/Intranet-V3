@@ -66,7 +66,9 @@
             :fecha-caducidad="this.fechaCaducidad"
             :id-cia-empleado="this.idCiaEmpleado"
             :year-margin="1"
-            :flag-solicitud-vacaciones="true">
+            :flag-solicitud-vacaciones="true"
+            :view-solicitud="this.$route.name"
+            >
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones
             class="mt-3"
@@ -80,7 +82,8 @@
             :fecha-caducidad="this.fechaCaducidad"
             :id-cia-empleado="this.idCiaEmpleado"
             :year-margin="1"
-            :flag-solicitud-vacaciones="true">
+            :flag-solicitud-vacaciones="true"
+            :view-solicitud="this.$route.name">
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
@@ -485,6 +488,7 @@ export default {
       this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
     getAdminUser() {
+      console.log(this.$route.name)
       this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN") ? true : null
     },
 
@@ -740,10 +744,6 @@ export default {
         element.className = "red--text"
       }
 
-      if (workdayDaysBetweenToday > 10) {
-        element.parentElement.className = "day disabled"
-      }
-
       if (globalThis.isDaySelectedPast) {
         if (date > today) {
           element.parentElement.className = "day disabled"
@@ -812,9 +812,6 @@ export default {
         element.parentElement.className = 'day disabled'
       }
 
-      if (workdayDaysBetweenToday > 10) {
-        element.parentElement.className = "day disabled"
-      }
 
       if (globalThis.isDaySelectedPast) {
         if (date > today) {
