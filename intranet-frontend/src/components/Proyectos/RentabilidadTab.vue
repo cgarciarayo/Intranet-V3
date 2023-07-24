@@ -83,7 +83,7 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="showMoreBudget" class="px-12">
+      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
               left
