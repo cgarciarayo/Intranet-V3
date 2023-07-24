@@ -675,7 +675,6 @@ export default {
     },
     hourControll() {
       this.menuHoraInicio = false;
-
       if (this.newRequest.horaInicio > this.newRequest.horaFin) {
         this.newRequest.horaFin = "";
       }
@@ -687,17 +686,17 @@ export default {
         this.diasOriginalesExtra = this.newRequest.diasExtra;
       }
       this.byHours
-        ? ((this.newRequest.dias = 1), (this.newRequest.diasExtra = 0))
+        ? ((this.newRequest.dias = 1), (this.newRequest.diasExtra = 0), this.dataSourceCalendar.pop())
         : ((this.newRequest.dias = this.diasOriginales),
           (this.newRequest.diasExtra = this.diasOriginalesExtra));
     },
     clickDay(event) {
-      let startDate = new Date(event.startDate);
-      let finishDate = new Date(event.endDate);
+      let startDate = new Date(event.startDate)
+      let finishDate = new Date(event.endDate)
       //Si es solo un dia
       if (this.fechaPrimera === null) {
-        this.fechaPrimera = startDate;
-        this.fechaInicio = startDate;
+        this.fechaPrimera = startDate
+        this.fechaInicio = startDate
       }
       let dataSourceItem = {
         startDate: this.fechaPrimera,
@@ -706,7 +705,7 @@ export default {
       };
 
       // Operacion de SELECCION
-      this.selectedDatesList.push(this.fechaPrimera, finishDate);
+      this.selectedDatesList.push(this.fechaPrimera, finishDate)
       this.dataSourceCalendar.push(dataSourceItem);
       let festivos = this.dataSourceCalendar.map((e) => {
         let date = e.startDate;
@@ -749,6 +748,7 @@ export default {
         this.fechaInicio = new Date(this.now);
         this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.dataSourceCalendar.pop();
+        this.selectedDatesList=[]
       } else {
         this.fechaFin = fecha;
       }

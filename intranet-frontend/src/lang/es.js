@@ -181,6 +181,7 @@ const messages = {
   lEndPause: "Fin Pausa",
   lEnjoyed: "Disfrutada",
   lEnyojedO: "Disfrutado",
+  lJustified:'Justificado',
   lEnjoyedPending: "Disfrutada/Pendiente",
   lElementsFounded: "Elementos encontrados",
   lEstadoIAs: "Estado IA",
@@ -486,6 +487,7 @@ const messages = {
   lRegisterJustificationAlert: "Justificante subido correctamente",
   lRegisterAlert: "Operación de alta realizada correctamente",
   lRegisterAlert1: "Operación de baja realizada correctamente",
+
   lRegisterBankAccount:
     "Operación de cambio de cuenta bancaria realizada correctamente",
   lRegisterAddress: "Operación de cambio de domicilio realizada correctamente",

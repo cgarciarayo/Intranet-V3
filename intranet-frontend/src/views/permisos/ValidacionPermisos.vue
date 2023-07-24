@@ -275,18 +275,12 @@ export default {
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : ""
+      this.flagTextArea = false
+      this.buttonAccpetOrReject = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp() : ''
     },
-    confirmaOperacionConTextArea(
-      icon,
-      title,
-      message,
-      label,
-      textAreaValidation,
-      textArea,
-      persistent,
-      buttonAcceptOrReject
-    ) {
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation, textArea, persistent, buttonAcceptOrReject) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -402,7 +396,7 @@ export default {
         .then((result) => {
           if (result.isConfirmed) {
             this.message = this.$t("lPerformingSearch");
-              this.activeSpinner();
+            this.activeSpinner();
             item.isValidada = false
             solicitudesPermisosService
               .updateEstadoSolicitudValidacionManager(
@@ -410,14 +404,8 @@ export default {
                 result.value
               )
               .then(() => {
-                 this.gestionAvisos(
-            "success",
-            this.$t("lRejectAlert"),
-            this.$t("lRegisterAlert"),
-            false,
-            false
-          )
                 this.getRequestsPendienteManager()
+                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidationRejectAlert'), false, false)
               })
           }
         })
@@ -459,8 +447,8 @@ export default {
               .then(() => {
                 this.gestionAvisos(
             "success",
+            this.$t('tOkAlert'),
             this.$t("tOKPermissionValidated"),
-            this.$t("lRegisterAlert"),
             false,
             false
           )

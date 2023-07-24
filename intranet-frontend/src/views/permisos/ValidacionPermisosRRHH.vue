@@ -111,7 +111,7 @@
           $t("lValidateJustification")
         }}</v-tab>
         <v-tab @change="selectedTab = $t('lEnyojedO')">{{
-          $t("lEnyojedO")
+          $t("lJustified")
         }}</v-tab>
       </v-tabs>
     </v-card>
@@ -1047,7 +1047,7 @@ export default {
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidationRejectAlert'), false, false)
-              });
+              })
           }
         })
         .catch((error) => {

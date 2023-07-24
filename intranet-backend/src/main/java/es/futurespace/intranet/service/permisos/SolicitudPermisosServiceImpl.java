@@ -315,8 +315,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             for (PmSolicitudPermiso permisos : permisosList) {
                 SolicitudPermisosDTO solicitud;
                 boolean justificado=permisos.getJustificante()!=null;
-                if(ESTADO_PENDIENTE_MANAGER.equals(permisos.getIdEstado())||ESTADO_PENDIENTE_RRHH.equals(permisos.getIdEstado())||
-                        ESTADO_JUSTIFICANTE_PENDIENTE.equals(permisos.getIdEstado())){
+                if(ESTADO_PENDIENTE_MANAGER.equals(permisos.getIdEstado())){
                     solicitud = new SolicitudPermisosDTO(permisos,justificado);
                     permisosBuscados.add(solicitud);
                 }

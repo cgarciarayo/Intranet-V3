@@ -19,7 +19,6 @@ public class SolicitudPermisosDTO {
     private java.util.Date fechaInicio;
     private java.util.Date fechaFin;
     private java.util.Date fechaSolicitud;
-
     private String motivo;
     private Boolean cancelado;
     private Integer idCiaEmpleado;
