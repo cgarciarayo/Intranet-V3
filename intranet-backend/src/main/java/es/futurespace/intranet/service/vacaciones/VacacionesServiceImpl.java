@@ -243,24 +243,19 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userUidCia);
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
-                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),16,proyectsEmployeeList);
+                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
+                    solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),
+                            vcSolicitudesVacaciones.getIdCiaUsuarioModi(),null);
                 }else{
                     /* Save projects of employee */
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
                             vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
                 }
 
-
-
-
-
-
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
                     periodosVacacionesRepository.saveAndFlush(vacationPeriod);
                 }
-
-
 
                 /* Sending mails to validators */
                 VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
@@ -438,7 +433,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Metodo que genera una lista de solicitudes vacaciones a partir de lo dias solicitados.
+     * Método que genera una lista de solicitudes vacaciones a partir de lo días solicitados.
      * Se tiene en cuenta la fecha de caducidad, los datos del calendario asociado al empleado
      *
      * @param diasSolicitados       List<Date> lista de fechas solicitadas
