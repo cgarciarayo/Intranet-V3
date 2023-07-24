@@ -18,7 +18,7 @@ public interface VacacionesService {
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
+    List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException, MessagingException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;

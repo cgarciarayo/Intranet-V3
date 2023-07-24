@@ -121,9 +121,9 @@ public class VacacionesControllerTest {
         List<VcPeriodosVacaciones> vacacionesList = new ArrayList<>();
 
         try {
-            Mockito.when(vacacionesService.saveUserVacationPeriods(Mockito.any(), Mockito.any()))
+            Mockito.when(vacacionesService.saveUserVacationPeriods(Mockito.any(), Mockito.any(),Mockito.any()))
                     .thenReturn(vacacionesList);
-            response = vacacionesController.createVacationRequests(diasSolicitados, 3017);
+            response = vacacionesController.createVacationRequests(diasSolicitados, 3017,"vista");
         } catch (IntranetException e) {
             Assert.fail();
         } catch (MessagingException e) {

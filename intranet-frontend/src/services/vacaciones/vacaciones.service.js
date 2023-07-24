@@ -25,12 +25,13 @@ export const vacacionesService = {
     getSolicitudVacacionesEmpleadoValidadas,
     solicitudesVacacionesByManager
 }
-function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
+function saveVacationRequests(fechasSeleccionadas, idCiaEmpleado,vista) {
+    console.log(vista)
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/solicitud',
         data: fechasSeleccionadas,
-        params: {idCiaEmpleado: idCiaEmpleado},
+        params: {idCiaEmpleado: idCiaEmpleado,vista: vista},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
