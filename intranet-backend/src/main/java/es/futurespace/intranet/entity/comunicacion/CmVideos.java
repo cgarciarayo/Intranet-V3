@@ -27,7 +27,7 @@ public class CmVideos {
     @Column(name = "fechaPublicacion", nullable = false)
     private java.sql.Date fechaPublicacion; //TOFO: JAVA SQL DATE!
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)

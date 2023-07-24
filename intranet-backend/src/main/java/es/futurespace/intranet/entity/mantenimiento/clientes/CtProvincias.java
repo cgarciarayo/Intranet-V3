@@ -17,6 +17,6 @@ public class CtProvincias {
     private Integer idProvincia;
 
     @Type(type = "string")
-    @Column(name = "nombre", length = 100)
-    private String nombre; //TODO: Not nullable en bbdd
+    @Column(name = "nombre", length = 100,nullable = false)
+    private String nombre;
 }

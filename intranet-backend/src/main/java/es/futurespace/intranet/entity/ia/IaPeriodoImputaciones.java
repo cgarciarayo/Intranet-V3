@@ -26,11 +26,11 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
-    @Column(name = "fechaInicio") //TODO: SQL DATES!, not nullables en BBDD
+    @Column(name = "fechaInicio",nullable = false)
     private java.sql.Date fechaInicio;
 
-    @Column(name = "fechaFin")
-    private java.sql.Date fechaFin;//TODO: Not nullable en bbdd
+    @Column(name = "fechaFin",nullable = false)
+    private java.sql.Date fechaFin;
 
     @ManyToOne
     @JoinColumn(name = "idEstadoImputacion", referencedColumnName = "idEstadoImputacion", insertable = false, updatable = false)
@@ -49,11 +49,11 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "idCiaValidador")
     private Integer idCiaValidador;
 
-    @Column(name = "idCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    @Column(name = "idCiaUsuarioAlta",nullable = false)
+    private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;

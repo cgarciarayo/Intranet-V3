@@ -20,11 +20,11 @@ public class CtTiposProyecto {
     @Type(type = "string")
     private String nombre;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta;//TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",insertable = false,nullable = false,updatable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta;//TODO: Not nullable en bbdd
+    private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     private Date fechaModi;

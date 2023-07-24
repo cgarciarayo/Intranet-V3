@@ -62,7 +62,7 @@
             <span style="background-color: rgb(18, 49, 66); border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </div>
         </v-row>
-        <v-row v-if="flagSolicitudVacaciones" class="mr-5">
+        <v-row v-if="flagSolicitudVacaciones && viewSolicitud !== 'solicitudVacacionesAdmin'" class="mr-5">
           <v-col class= "text-center pa-3 e red--text" >
             {{this.$t('lMsgVacationRange')}}
           </v-col>
@@ -75,7 +75,7 @@
             <Calendar
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear() - yearMargin,0,1)"
+                :min-date=" new Date(new Date().getFullYear() - yearMargin,0,1)"
                 :max-date="new Date(new Date().getFullYear() + yearMargin,11,31)"
                 :disabled-week-days="[0,6]"
                 render-style="custom"
@@ -142,6 +142,7 @@ export default {
     yearMargin:{Type:Number},
     flagSolicitudVacaciones:{Type:Boolean},
     flagValidacionVacaciones:{Type:Boolean},
+    viewSolicitud:{Type:String}
   },
   data(){
     return{
@@ -390,7 +391,7 @@ export default {
       if(this.selectedDatesList.length === 0) return
       this.dialogLoadSpinner = true
       this.message = 'Procesando solicitud de vacaciones'
-      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
+      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado,this.$route.name)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.selectedDatesList = []

@@ -29,8 +29,8 @@ public class PrEquiposTrabajo implements Serializable {
     @JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleado;
 
-    @Column(name = "idProyecto")
-    private Integer idProyecto; //TODO: Not nullable en bbdd
+    @Column(name = "idProyecto",nullable = false)
+    private Integer idProyecto;
 
     @ManyToOne
     @JoinColumn(name = "idProyecto", nullable = false, referencedColumnName = "idProyecto", insertable = false, updatable = false)
@@ -51,8 +51,8 @@ public class PrEquiposTrabajo implements Serializable {
     @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "dedicacion", length = 3)
-    private Integer dedicacion; //TODO: Not nullable en bbdd
+    @Column(name = "dedicacion", length = 3,nullable = false)
+    private Integer dedicacion;
 
     @Column(name = "fechaInicio")
     private java.sql.Date fechaInicio;

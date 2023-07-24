@@ -62,7 +62,7 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaAlta", nullable = false)
+    @Column(name = "fechaAlta", nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioModi")

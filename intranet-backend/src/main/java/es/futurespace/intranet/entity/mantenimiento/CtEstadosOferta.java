@@ -19,17 +19,17 @@ public class CtEstadosOferta {
 
     @Column(name = "nombre", length = 50, nullable = false)
     @Type(type = "string")
-    private String nombre; //TODO: Not nullable en bbdd
+    private String nombre;
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     @Type(type = "integer")
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",nullable = false,insertable = false,updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 

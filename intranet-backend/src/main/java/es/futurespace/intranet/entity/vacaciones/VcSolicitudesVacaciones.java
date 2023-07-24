@@ -46,14 +46,14 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Column(name = "diasSobreEsfuerzoConsumidos")
     private Integer diasSobreEsfuerzoConsumidos;
 
-    @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta; //TODO JAVA SQL DATE!
+    @Column(name = "fechaAlta",updatable = false,nullable = false,insertable = false)
+    private java.util.Date fechaAlta;
 
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",updatable = false,nullable = false,insertable = false)
     private java.util.Date fechaModi;
 
     @Type(type = "integer")

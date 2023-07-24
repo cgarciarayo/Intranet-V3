@@ -2515,7 +2515,7 @@ export default {
             // Se procesa la respuesta
             const uri = window.URL.createObjectURL(blob)
             const link = document.createElement('a')
-            link.href = uri
+            link.href = url
             link.setAttribute('download', name)
             document.body.appendChild(link)
             link.click()

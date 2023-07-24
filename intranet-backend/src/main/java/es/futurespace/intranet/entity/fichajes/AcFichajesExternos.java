@@ -27,14 +27,14 @@ public class AcFichajesExternos {
             referencedColumnName = "tipoFichaje")
     private AcTipoFichaje acTipoFichaje;
 
-    @Column(name = "tarjeta", length = 45)
-    private String tarjeta; //TODO: Not nullable en bbdd
+    @Column(name = "tarjeta", length = 45, nullable = false)
+    private String tarjeta;
 
     @OneToOne
     @JoinColumn(name = "idProcedencia", nullable = false,
             referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
-    @Column(name = "horaFichaje")
+    @Column(name = "horaFichaje",insertable = false,nullable = false)
     private Date horaFichaje;
 }

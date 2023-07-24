@@ -85,8 +85,8 @@ public class ClClientes {
     private Boolean exCliente;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @NotNull
     @Type(type = "integer")

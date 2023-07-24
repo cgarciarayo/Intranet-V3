@@ -190,7 +190,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
-    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException {
+    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info(LogConstants.LOG_SAVE_PERIODO_VACACIONES,
@@ -241,10 +241,16 @@ public class VacacionesServiceImpl implements VacacionesService {
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         userUidCia);
-
-                /* Save projects of employee */
-                saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
-                        vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
+                String vistaRRHH="solicitudVacacionesAdmin";
+                if(vistaRRHH.equals(vista)){
+                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
+                    solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),
+                            vcSolicitudesVacaciones.getIdCiaUsuarioModi(),null);
+                }else{
+                    /* Save projects of employee */
+                    saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
+                            vcSolicitudesVacaciones.getIdEstadoVacaciones(), proyectsEmployeeList);
+                }
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
@@ -427,7 +433,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Metodo que genera una lista de solicitudes vacaciones a partir de lo dias solicitados.
+     * Método que genera una lista de solicitudes vacaciones a partir de lo días solicitados.
      * Se tiene en cuenta la fecha de caducidad, los datos del calendario asociado al empleado
      *
      * @param diasSolicitados       List<Date> lista de fechas solicitadas

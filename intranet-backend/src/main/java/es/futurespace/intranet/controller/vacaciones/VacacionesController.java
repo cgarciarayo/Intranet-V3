@@ -222,13 +222,13 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
-                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException, MessagingException {
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try{
             Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST,userLoggedIn,RequestMethod.POST,idCiaEmpleado);
-            return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
+            return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia,vista));
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;

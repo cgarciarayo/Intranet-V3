@@ -43,6 +43,8 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
         if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
             EmDatosSesion emDatosSesion = new EmDatosSesion();
             emDatosSesion.setIdCiaEmpleado(idCiaEmpleado);
+            emDatosSesion.setHabilitada(SesionConstants.CUENTA_HABILITADA);
+            emDatosSesion.setIniciosSesionFallidos(0);
             emDatosSesionRepository.save(emDatosSesion);
             return true;
         }

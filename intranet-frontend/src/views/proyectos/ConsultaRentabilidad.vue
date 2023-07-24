@@ -308,13 +308,8 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     editItem(item) {
-  
-      let idProyectoEdit = item.codigo.toString()
-
-      this.$route.params.originView = 'rentabilidad'
-      
-      this.$router.push({path:'/intranet/gestionProyectos/proyecto/' + idProyectoEdit, params:{originView: 'rentabilidad'}})
-
+    let idProyectoEdit = item.codigo.toString()
+     this.$router.push('/intranet/gestionProyectos/proyecto/' + this.$route.params.originView +'/'+ idProyectoEdit);
     },
     getRentabilidadProyectos() {
       // Activamos el LoadSpinner

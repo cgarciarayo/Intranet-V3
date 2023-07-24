@@ -11,6 +11,7 @@
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
+        
     >
     </dialog-avisos>
     <load-spinner
@@ -263,7 +264,7 @@
               <td class="td-width text-center">
                 <v-subheader style="color: #026FC1; justify-content: center" class="text-uppercase">{{
                     $t('hTotal')
-                  }}
+                  }} 
                 </v-subheader>
                 <v-text-field
                       v-model="item.sumaFila"
@@ -329,7 +330,8 @@
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
-                <v-text-field v-model="item.sumaFila" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.sumaFila"  :class="{ 'text-red': item.sumaFila > horasSemanales }"
+                readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
     
@@ -396,6 +398,7 @@ export default {
     fechasAnterior: {type: Array},
     updateRows: {type: Boolean},
     idEstadoImputacion: {type: Number, default: null},
+    horasSemanales: {type: Number, default: null},
   },
   data() {
     return {
@@ -1125,6 +1128,9 @@ export default {
 </script>
 
 <style>
+.text-red input{
+  color: red !important;
+}
 .v-text-field.v-input--dense:not(.v-text-field--outlined) input {
   padding: 0px 0 2px;
 }

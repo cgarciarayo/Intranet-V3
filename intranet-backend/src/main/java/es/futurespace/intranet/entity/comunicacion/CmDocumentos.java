@@ -31,7 +31,7 @@ public class CmDocumentos {
     @Column(name = "fechaPublicacion", nullable = false)
     private java.sql.Date fechaPublicacion;
 
-    @Column(name = "fechaAlta", insertable = false)
+    @Column(name = "fechaAlta", nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)

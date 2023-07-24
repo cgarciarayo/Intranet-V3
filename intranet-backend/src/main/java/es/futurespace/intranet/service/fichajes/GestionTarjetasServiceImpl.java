@@ -1208,11 +1208,20 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         Date fechaInicio;
         Pageable primerElemento = PageRequest.of(0, 1);
         List <AcFichajes> lastFichajes = fichajesRepository.obtenerUltimoFichaje(primerElemento);
-        AcFichajes lastFichaje = lastFichajes.get(0);
+        AcFichajes lastFichaje = null;
+        if(!lastFichajes.isEmpty()){
+            lastFichaje = lastFichajes.get(0);
+        }
         List <AcFichajesErroneos> lastFichajeErroneos = fichajesErroneosRepository.obtenerUltimoFichaje(primerElemento);
-        AcFichajesErroneos lastFichajeErroneo = lastFichajeErroneos.get(0);
+        AcFichajesErroneos lastFichajeErroneo = null;
+        if(!lastFichajeErroneos.isEmpty()){
+            lastFichajeErroneo = lastFichajeErroneos.get(0);
+        }
         List <AcFichajesExternos> lastFichajeExternos = fichajesExternosRepository.obtenerUltimoFichaje(primerElemento);
-        AcFichajesExternos lastFichajeExterno = lastFichajeExternos.get(0);
+        AcFichajesExternos lastFichajeExterno = null;
+        if (!lastFichajeExternos.isEmpty()){
+            lastFichajeExterno = lastFichajeExternos.get(0);
+        }
 
         Date dateLastFichaje = new Date();
         Date dateLastFichajeErroneo = new Date();

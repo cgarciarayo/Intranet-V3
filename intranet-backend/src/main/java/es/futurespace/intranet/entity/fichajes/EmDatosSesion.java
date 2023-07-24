@@ -22,14 +22,11 @@ public class EmDatosSesion {
     @Column(name = "idCiaEmpleado", nullable = false)
     private Integer idCiaEmpleado;
 
-    @Column(name = "ultimoInicioSesion", nullable = false)
+    @Column(name = "ultimoInicioSesion")
     private Date ultimoInicioSesion;
 
-    @Column(name = "anteriorInicioSesion", nullable = false)
+    @Column(name = "anteriorInicioSesion")
     private Date anteriorInicioSesion;
-
-    @Column(name = "fechaFinSesion")
-    private Date fechaFinSesion; //TODO: No existe en bbdd
 
     @Column(name = "habilitada")
     private Integer habilitada;
@@ -37,6 +34,6 @@ public class EmDatosSesion {
     @Column(name = "iniciosSesionFallidos")
     private Integer iniciosSesionFallidos;
 
-    @Column(name = "fechaDesbloqueo", insertable = false)
+    @Column(name = "fechaDesbloqueo")
     private Date fechaDesbloqueo;
 }

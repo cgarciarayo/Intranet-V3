@@ -19,8 +19,8 @@ public class CtRoles {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idRol;
 
-    @Column(name = "nombre")
-    private String nombre; //TODO: Not nullable en bbdd
+    @Column(name = "nombre",nullable = false)
+    private String nombre;
 
     public CtRoles(String nombre) {
         this.nombre = nombre;

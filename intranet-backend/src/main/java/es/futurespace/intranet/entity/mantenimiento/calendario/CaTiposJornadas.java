@@ -33,7 +33,7 @@ public class CaTiposJornadas {
     @JoinColumn(name = "idOficina", referencedColumnName = "idOficina", insertable = false, updatable = false)
     private CtOficinas oficina;
 
-    @Column(name = "fechaAlta")
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
