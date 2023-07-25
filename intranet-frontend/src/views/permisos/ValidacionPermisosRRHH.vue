@@ -787,7 +787,7 @@ export default {
           filterable: false,
         },
         {
-          text: this.$t("lNunPermissionPeriod"),
+          text: this.$t("lNumPermissionPeriod"),
           value: "periodoPermiso",
           class: "headerTableColor",
           filterable: false,
