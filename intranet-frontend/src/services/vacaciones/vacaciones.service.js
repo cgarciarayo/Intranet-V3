@@ -11,6 +11,7 @@ export const vacacionesService = {
     getSolicitudesVacacionesPendienteValidarPLManager,
     getSolicitudesVacacionesPendienteValidarRRHH,
     getSolicitudVacacionesByIdEstadoVacaciones,
+    getSolicitudVacacionesPageableByIdEstadoVacaciones,
     getSolicitudesTeamWork,
     acceptValidationVacaction,
     rejectValidationVacation,
@@ -145,6 +146,24 @@ function getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones) {
         method: 'get',
         url: '/api/vacaciones/idEstadoVacaciones',
         params:{idEstadoVacaciones:idEstadoVacaciones},
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getSolicitudVacacionesPageableByIdEstadoVacaciones(pageable,idEstadoVacaciones,filter) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/byEstadoPageable',
+        params:{
+            page:pageable.page,
+            size:pageable.itemsPerPage,
+            sort:pageable.sortBy,
+            idEstadoVacaciones:idEstadoVacaciones,
+            filter: filter
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
