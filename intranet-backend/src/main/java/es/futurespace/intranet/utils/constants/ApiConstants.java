@@ -610,6 +610,8 @@ public class ApiConstants {
      */
     public static final String VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH = PATH + "idEstadoVacaciones";
 
+    public static final String VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PAGEABLE_PATH = PATH + "byEstadoPageable";
+
     /**
      * The constant VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH.
      */

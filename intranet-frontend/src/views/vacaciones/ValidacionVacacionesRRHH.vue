@@ -78,11 +78,13 @@
                                        :call-reject="confirmarRechazo" :headers="headers"
                                        :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
           </componente-tabla-expandible> --------->
-          <componente-tabla
-              :elements="filteredDisfrutadas" :call-accept="confirmarValidate"
+          <tabla-validacion-paginacion-back
+              :elements="disfrutadas" :call-accept="confirmarValidate"
               :call-reject="confirmarRechazo" :headers="headers"
-              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
-          </componente-tabla>
+              :loading-data="loading" :flag-validacion-vacaciones-manager="true"
+              :update-elements="getVacacionesDisfrutadas" :total-elements="totalDisfrutadas"
+              :pagination-options="paginationDisfrutadas" :page-count="totalPagesDisfrutadas">
+          </tabla-validacion-paginacion-back>
         </v-tab-item>
       </v-tabs-items>
     </div>
@@ -97,6 +99,7 @@ import validations from "@/mixins/validations";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
+import tablaValidacionPaginacionBack from "./components/TablaValidacionPaginacionBack.vue";
 
 
 export default {
@@ -105,7 +108,8 @@ export default {
     ComponenteCabecera,
     LoadSpinner,
     dialogAvisos,
-    componenteTabla
+    componenteTabla,
+	  tablaValidacionPaginacionBack
   },
   data() {
     return {
@@ -128,11 +132,15 @@ export default {
         periodosVacaciones: {},
         solicitudesVacaciones: {},
       },
-      disfrutadas: {
-        periodosVacaciones: [],
-        solicitudesVacaciones: {},
-
-      },
+      disfrutadas: [],
+	    paginationDisfrutadas: {
+		    itemsPerPage: 10,
+		    page: 1,
+		    sortBy: null
+	    },
+	    totalDisfrutadas: 0,
+	    totalPagesDisfrutadas: 0,
+	    disfrutadasFilterEdited: false,
       validadas: {
         periodosVacaciones: [],
         solicitudesVacaciones: {},
@@ -191,6 +199,57 @@ export default {
         },
 
       ],
+	    
+	    headersDisfrutadas: [
+		    {
+			    text: this.$t('lCode'),
+			    value: 'solicitudesVacaciones.idCiaEmpleado',
+			    align: 'left',
+			    sortable: false,
+			    width: '5%',
+			    class: "headerTableColor"
+		    },
+		    {
+			    text: this.$t('lEmployee'),
+			    value: 'solicitudesVacaciones.empleado',
+			    cellClass: 'text-truncate truncate-config',
+			    align: 'left',
+			    sortable: false,
+			    width: '15%',
+			    class: "headerTableColor"
+		    },
+		    {
+			    text: this.$t('lNumPeriod'),
+			    value: 'periodosVacaciones',
+			    align: 'left',
+			    sortable: false,
+			    width: '20%',
+			    class: "headerTableColor"
+		    },
+		    {
+					text: this.$t('lNumDaysHolidays'),
+			    value: 'diasTotalesPeriodo',
+			    width: '10%',
+			    sortable: false,
+			    class: "headerTableColor"},
+		    {
+			    text: this.$t('lState'),
+			    value: 'solicitudesVacaciones.estadoVacaciones',
+			    align: 'left',
+			    width: '10%',
+			    sortable: false,
+			    class: "headerTableColor"
+		    },
+		    {
+			    text: this.$t('tValidate'),
+			    value: 'validar',
+			    align: 'left',
+			    filterable: false,
+			    width: '5%',
+			    class: 'headerTableColor'
+		    },
+	    
+	    ],
 
       rules: {val: validations,},
     }
@@ -254,14 +313,28 @@ export default {
     },
 
     getVacacionesDisfrutadas() {
-      this.disfrutadas = []
+			let pagination = {
+				itemsPerPage: this.paginationDisfrutadas.itemsPerPage === -1 ? this.totalDisfrutadas : this.paginationDisfrutadas.itemsPerPage,
+				page: this.paginationDisfrutadas.page - 1,
+				sortBy: null
+			}
+      
       let idEstadoVacaciones = 18
       this.loading = true
-      vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
+	    if(this.search === undefined || this.search === null){
+				this.search = ''
+	    }
+      vacacionesService.getSolicitudVacacionesPageableByIdEstadoVacaciones(pagination,idEstadoVacaciones,this.search)
           .then((response) => {
-            this.disfrutadas = response.data
+            this.disfrutadas = response.data.content
             this.calculateDays(this.disfrutadas)
+	          this.totalDisfrutadas = response.data.totalElements
+	          this.totalPagesDisfrutadas = response.data.totalPages
+	          if (this.paginationDisfrutadas.page > this.totalPagesDisfrutadas){
+							this.paginationDisfrutadas.page = this.totalPagesDisfrutadas
+	          }
             this.loading = false
+	          
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -361,12 +434,12 @@ export default {
     },
     calculateDays(validaciones) {
 
-      for (let i = 0; i < validaciones.length; i++) {
-        let diasPeriodo = 0
-        let object = validaciones[i]
-        for (let j = 0; j < validaciones[i].periodosVacaciones.length; j++) {
-          let fechaInicio = new Date(validaciones[i].periodosVacaciones[j].fechaInicio)
-          let fechaFin = new Date(validaciones[i].periodosVacaciones[j].fechaFin)
+      for (const element of validaciones) {
+	      let diasPeriodo = 0
+	      let object = element
+	      for (const periodo of element.periodosVacaciones) {
+		      let fechaInicio = new Date(periodo.fechaInicio)
+		      let fechaFin = new Date(periodo.fechaFin)
           let diferenciaTiempo = fechaFin - fechaInicio
           let diferenciaDias = diferenciaTiempo / (1000 * 60 * 60 * 24) + 1
           diasPeriodo += diferenciaDias
@@ -380,48 +453,76 @@ export default {
       return this.$route.meta.title
     },
     filteredValidacionRRHH() {
-      return this.validacionRRHH.filter((element) => {
-        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
-        return !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p))
-
-      })
+	    if(this.search !== undefined && this.search !== null){
+		    return this.validacionRRHH.filter((element) => {
+			    let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+			    return !this.search.toLowerCase().split(' ').some(
+					    p => !toSearch.toLowerCase().includes(p))
+			    
+		    })
+	    }else{
+		    return this.validacionRRHH
+	    }
+     
     },
     filteredValidacionPLandManager() {
-      return this.validacionPLandManager.filter((element) => {
-        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
-
-        return !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p))
-
-      })
+			if(this.search !== undefined && this.search !== null){
+				return this.validacionPLandManager.filter((element) => {
+					let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+					
+					return !this.search.toLowerCase().split(' ').some(
+							p => !toSearch.toLowerCase().includes(p))
+					
+				})
+			}else{
+				return this.validacionPLandManager
+			}
+    
     },
     filteredValidadas() {
-      return this.validadas.filter((element) => {
-        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
-
-        return !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p))
-
-      })
+	    if(this.search !== undefined && this.search !== null){
+		    return this.validadas.filter((element) => {
+			    let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+			    
+			    return !this.search.toLowerCase().split(' ').some(
+					    p => !toSearch.toLowerCase().includes(p))
+			    
+		    })
+	    }else{
+				return this.validadas
+	    }
+     
     },
-    filteredDisfrutadas() {
-      return this.disfrutadas.filter((element) => {
-        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
-
-        return !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p))
-
-      })
-    }
   },
+	watch: {
+		search: {
+			handler () {
+				// Si se esta visualizando la tabla de vacaciones disfrutadas
+				if(this.tab===3){
+					this.disfrutadasFilterEdited= true
+				}
+			},
+			deep: true
+		},
+	},
 
   created() {
     this.getValidateByRRHH()
     this.getVacacionesDisfrutadas()
     this.getVacacionesValidadas()
-    this.getSolicitudesVacacionesPendienteValidarPLManager()
+    this.getSolicitudesVacacionesPendienteValidarPLManager();
+		
+	  window.addEventListener('keydown', (e) => {
+		  if (e.key === 'Enter') {
+			  //llamas a la función que quieras llamar
+			  if(this.tab===3){
+				  this.paginationDisfrutadas.page=0
+				  this.getVacacionesDisfrutadas()
+			  }
+		  }
+	  });
   }
+	
 }
 
 </script>
