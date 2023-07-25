@@ -371,7 +371,6 @@ export default {
         }
       }
       /* Compruebo si el primer días seleccionado es a pasado o a futuro para impedir que se seleccionen días a pasado y a futuro en la misma solicitud */
-     
       if (this.selectedDatesList.length === 1) {
         this.isFirstDaySelectedPast(date)
       }
@@ -585,7 +584,7 @@ export default {
       element.style.color = '#ffffff';
 
       if (intensiveWorkingDay) {
-         element.parentElement.style.backgroundColor = '#123142'     
+         element.parentElement.style.backgroundColor = '#123142'
       }
 
 
@@ -723,7 +722,7 @@ export default {
               diasVacacionesSobreEsfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal,
               diasVacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan,
             }
-          
+
             if (this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasSobreesfuerzo > this.diasVacacionesTotal ||
                 this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo < 0
                 || this.diasVacacionesTotal < 0) {
@@ -794,7 +793,7 @@ export default {
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
       this.selectEstado = this.$refs.componenteTabla.selectEstadoVacaciones
-      
+
     },
     saveVacationRequests(idCiaEmpleado) {
 

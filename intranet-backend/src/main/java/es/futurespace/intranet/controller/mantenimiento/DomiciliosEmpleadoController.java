@@ -26,7 +26,8 @@ import java.util.List;
 @CrossOrigin
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
-public class DomiciliosEmpleadoController {
+public class
+DomiciliosEmpleadoController {
 
     private final DomicilioEmpleadoService domicilioEmpleadoService;
 

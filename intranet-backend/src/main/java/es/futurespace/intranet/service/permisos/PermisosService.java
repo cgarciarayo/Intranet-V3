@@ -1,0 +1,55 @@
+package es.futurespace.intranet.service.permisos;
+import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
+import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
+import es.futurespace.intranet.exception.IntranetException;
+
+
+import java.util.List;
+
+public interface PermisosService {
+
+    /**
+     * Método para obtener todos los permisos
+     * @return Lista de permisos
+     * @throws IntranetException
+     */
+    List<TipoPermisoDTO> getAllPermisos()throws IntranetException;
+
+
+    /**
+     * Método para crear permiso
+     * @param permiso Permiso que se va a insertar en la Bade de datos
+     */
+    void createPermiso(TipoPermisoDTO permiso) throws IntranetException;
+
+    /**
+     * Método para actualizar permiso
+     * @param permiso
+     * @return
+     * @throws IntranetException
+     */
+    CtTipoPermiso updatePermiso(TipoPermisoDTO permiso) throws  IntranetException;
+
+    /**
+     * Método que da de baja un puesto en caso de estar en uso o elimina en caso de no estar en uso
+     * @param idPermiso
+     * @return el puesto dado de baja o eliminado
+     * @throws IntranetException
+     */
+    void bajaPermiso(Integer idPermiso) throws IntranetException;
+
+    void deletePermiso(Integer idPermiso) throws IntranetException;
+
+    /**
+     * Método para activar de nuevo el permiso
+     * @param idPermiso
+     * @return
+     * @throws IntranetException
+     */
+    CtTipoPermiso activarPermiso(Integer idPermiso)throws IntranetException;
+
+
+
+
+}
