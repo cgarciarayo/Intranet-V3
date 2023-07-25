@@ -536,13 +536,13 @@
 </template>
 
 <script>
-import Calendar from "v-year-calendar"
-import validations from "@/mixins/validations"
-import DialogAvisos from "@/components/Avisos/Dialog"
-import LoadSpinner from "../../components/LoadSpinner.vue"
-import { permisosService } from "@/services/permisos/permisos.service"
-import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service.js"
-import { vacacionesService } from "@/services/vacaciones/vacaciones.service"
+import Calendar from "v-year-calendar";
+import validations from "@/mixins/validations";
+import DialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from "../../components/LoadSpinner.vue";
+import { permisosService } from "@/services/permisos/permisos.service";
+import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service.js";
+import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 /* Constantes de calendario */
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
@@ -680,23 +680,24 @@ export default {
       }
     },
     setByHours() {
-
       if (this.diasOriginales === null && this.diasOriginalesExtra === null) {
         this.diasOriginales = this.newRequest.dias;
         this.diasOriginalesExtra = this.newRequest.diasExtra;
       }
       this.byHours
-        ? ((this.newRequest.dias = 1), (this.newRequest.diasExtra = 0), this.dataSourceCalendar.pop())
+        ? ((this.newRequest.dias = 1),
+          (this.newRequest.diasExtra = 0),
+          this.dataSourceCalendar.pop())
         : ((this.newRequest.dias = this.diasOriginales),
           (this.newRequest.diasExtra = this.diasOriginalesExtra));
     },
     clickDay(event) {
-      let startDate = new Date(event.startDate)
-      let finishDate = new Date(event.endDate)
+      let startDate = new Date(event.startDate);
+      let finishDate = new Date(event.endDate);
       //Si es solo un dia
       if (this.fechaPrimera === null) {
-        this.fechaPrimera = startDate
-        this.fechaInicio = startDate
+        this.fechaPrimera = startDate;
+        this.fechaInicio = startDate;
       }
       let dataSourceItem = {
         startDate: this.fechaPrimera,
@@ -705,7 +706,7 @@ export default {
       };
 
       // Operacion de SELECCION
-      this.selectedDatesList.push(this.fechaPrimera, finishDate)
+      this.selectedDatesList.push(this.fechaPrimera, finishDate);
       this.dataSourceCalendar.push(dataSourceItem);
       let festivos = this.dataSourceCalendar.map((e) => {
         let date = e.startDate;
@@ -748,7 +749,7 @@ export default {
         this.fechaInicio = new Date(this.now);
         this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.dataSourceCalendar.pop();
-        this.selectedDatesList=[]
+        this.selectedDatesList = [];
       } else {
         this.fechaFin = fecha;
       }
@@ -1031,15 +1032,14 @@ export default {
         });
     },
     getRequests() {
-   
-      this.message = this.$t("lPerformingSearch")
-      this.activeSpinner()
-      this.requests = []
+      this.message = this.$t("lPerformingSearch");
+      this.activeSpinner();
+      this.requests = [];
       solicitudesPermisosService
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
-          this.requests = response.data
-          console.log(this.requests)
+          this.requests = response.data;
+          console.log(this.requests);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1049,10 +1049,10 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          )
+          );
         })
         .finally(() => {
-          this.desactiveSpinner()
+          this.desactiveSpinner();
         });
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -1195,25 +1195,25 @@ export default {
 
   computed: {
     themeRendererFuntion() {
-      if (this.isDark) return this.customDayRendererDark
-      else return this.customDayRendererLight
+      if (this.isDark) return this.customDayRendererDark;
+      else return this.customDayRendererLight;
     },
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     },
     isDark() {
-      return this.$vuetify.theme.dark
+      return this.$vuetify.theme.dark;
     },
   },
   mounted() {
-    this.getPermissionsTypes()
-    this.getRequests()
+    this.getPermissionsTypes();
+    this.getRequests();
   },
 
   created() {
-    this.getUserLoggedIn()
-    this.fetchVacationCalendar(this.idCiaEmpleado)
-    this.dateNow()
+    this.getUserLoggedIn();
+    this.fetchVacationCalendar(this.idCiaEmpleado);
+    this.dateNow();
   },
 };
 </script>

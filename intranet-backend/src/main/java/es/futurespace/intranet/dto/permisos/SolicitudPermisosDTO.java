@@ -12,7 +12,7 @@ public class SolicitudPermisosDTO {
     private Integer idSolicitudPermiso;
     private Integer idTipoPermiso;
 
-
+    private String nombreEmpleado;
     private EmEmpleados empleado;
     private CtTipoPermiso permiso;
     private CtEstadoPermiso estado;
@@ -25,7 +25,8 @@ public class SolicitudPermisosDTO {
     private Boolean justificantePendiente;
     private Boolean justificado;
 
-    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente,Boolean cancelado,String motivo){
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,Boolean justificantePendiente,Boolean cancelado,
+                                String motivo,String nombreEmpleado){
         this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
@@ -38,9 +39,10 @@ public class SolicitudPermisosDTO {
         this.cancelado=cancelado;
         this.justificado=justificado;
         this.justificantePendiente=justificantePendiente;
+        this.nombreEmpleado=nombreEmpleado;
     }
 
-    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso){
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,String nombreEmpleado){
         this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
@@ -48,8 +50,9 @@ public class SolicitudPermisosDTO {
         this.fechaInicio=solicitudPermiso.getFechaInicio();
         this.fechaFin=solicitudPermiso.getFechaFin();
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
+        this.nombreEmpleado=nombreEmpleado;
     }
-    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado){
+    public SolicitudPermisosDTO(PmSolicitudPermiso solicitudPermiso,Boolean justificado,String nombreEmpleado){
         this.idSolicitudPermiso=solicitudPermiso.getIdSolicitudPermiso();
         this.empleado=solicitudPermiso.getEmpleado();
         this.permiso=solicitudPermiso.getPermiso();
@@ -58,6 +61,7 @@ public class SolicitudPermisosDTO {
         this.fechaFin=solicitudPermiso.getFechaFin();
         this.fechaSolicitud=solicitudPermiso.getFechaSolicitud();
         this.justificado=justificado;
+        this.nombreEmpleado=nombreEmpleado;
     }
     public SolicitudPermisosDTO() {
     }

@@ -198,16 +198,6 @@
                 <span>{{ $t("bReject") }}</span>
               </v-tooltip>
             </template>
-
-            <template v-slot:[`item.empleado`]="{ item }">
-              {{
-                item.empleado.nombre +
-                  " " +
-                  item.empleado.primerApellido +
-                  " " +
-                  item.empleado.segundoApellido
-              }}
-            </template>
             <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
               <span
                 style="font-weight: bold"
@@ -356,15 +346,7 @@
               >
               </tooltip-generico>
             </template>
-            <template v-slot:[`item.empleado`]="{ item }">
-              {{
-                item.empleado.nombre +
-                  " " +
-                  item.empleado.primerApellido +
-                  " " +
-                  item.empleado.segundoApellido
-              }}
-            </template>
+          
             <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
               <span
                 style="font-weight: bold"
@@ -509,15 +491,6 @@
               </v-tooltip>
             </template>
 
-            <template v-slot:[`item.empleado`]="{ item }">
-              {{
-                item.empleado.nombre +
-                  " " +
-                  item.empleado.primerApellido +
-                  " " +
-                  item.empleado.segundoApellido
-              }}
-            </template>
             <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
               <span
                 style="font-weight: bold"
@@ -664,16 +637,6 @@
                 </template>
               </v-menu>
             </template>
-
-            <template v-slot:[`item.empleado`]="{ item }">
-              {{
-                item.empleado.nombre +
-                  " " +
-                  item.empleado.primerApellido +
-                  " " +
-                  item.empleado.segundoApellido
-              }}
-            </template>
             <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
               <span
                 style="font-weight: bold"
@@ -802,11 +765,11 @@ export default {
           value: "empleado.idCiaEmpleado",
           align: "left",
           class: "headerTableColor",
-
+          filterable: false,
         },
         {
           text: this.$t("lEmployee"),
-          value: "empleado",
+          value: "nombreEmpleado",
           align: "left",
           class: "headerTableColor",
 
@@ -815,7 +778,7 @@ export default {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
-          filterable: false,
+         
         },
         {
           text: this.$t("lDateRequest"),
@@ -851,10 +814,11 @@ export default {
           align: "left",
           sortable: false,
           class: "headerTableColor",
+          filterable: false,
         },
         {
           text: this.$t("lEmployee"),
-          value: "empleado",
+          value: "nombreEmpleado",
           align: "left",
           sortable: false,
           class: "headerTableColor",
@@ -865,7 +829,7 @@ export default {
           value: "permiso.nombre",
           class: "headerTableColor",
           align: "left",
-          filterable: false,
+        
         },
         {
           text: this.$t("lDateRequest"),

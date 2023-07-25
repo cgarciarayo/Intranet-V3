@@ -118,7 +118,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 Boolean justificado = StringUtils.hasText(solicitud.getJustificante());
                 Boolean justificantePendiente=ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitud.getIdEstado());
                 Boolean cancelado=ESTADO_CANCELADA.equals(solicitud.getIdEstado());
-                permiso=new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado,solicitud.getMotivo());
+                String nombreCompleto=solicitud.getEmpleado().getNombre()+" "+solicitud.getEmpleado().getPrimerApellido()+
+                        " "+solicitud.getEmpleado().getSegundoApellido();
+                permiso = new SolicitudPermisosDTO(solicitud,justificado,justificantePendiente,cancelado,solicitud.getMotivo(),nombreCompleto);
                 solicitudPermisosDTOS.add(permiso);
             }
             return solicitudPermisosDTOS;
@@ -315,8 +317,10 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             for (PmSolicitudPermiso permisos : permisosList) {
                 SolicitudPermisosDTO solicitud;
                 boolean justificado=permisos.getJustificante()!=null;
+                String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
+                        " "+permisos.getEmpleado().getSegundoApellido();
                 if(ESTADO_PENDIENTE_MANAGER.equals(permisos.getIdEstado())){
-                    solicitud = new SolicitudPermisosDTO(permisos,justificado);
+                    solicitud = new SolicitudPermisosDTO(permisos,justificado,nombreCompleto);
                     permisosBuscados.add(solicitud);
                 }
             }
@@ -354,7 +358,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 EmEmpleados to=empleado.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
                 String periodo=formateDate(solicitudPermiso.getFechaInicio())+" , "+formateDate(solicitudPermiso.getFechaFin());
-
                 notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
             }
         }catch (IntranetException e) {
@@ -391,17 +394,19 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
     /**
      * Método para crear los DTOS de las solicitudes de permisos
-     * @param solicitesDePermiso Lista de solicitudes
+     * @param solicitudesDePermiso Lista de solicitudes
      * @param solicitudPermisosDTOS Lista vacía del DTO que se desea devolver
      * @return Devuelve la lisa de DTOS
      */
-    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) {
-        for (PmSolicitudPermiso solicitudes : solicitesDePermiso) {
+    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) {
+        for (PmSolicitudPermiso solicitudes : solicitudesDePermiso) {
             Boolean justificado = StringUtils.hasText(solicitudes.getJustificante());
             Boolean justificantePendiente=ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitudes.getIdEstado());
             Boolean cancelado=ESTADO_CANCELADA.equals(solicitudes.getIdEstado());
             SolicitudPermisosDTO solicitud;
-            solicitud = new SolicitudPermisosDTO(solicitudes,justificado,justificantePendiente,cancelado,solicitudes.getMotivo());
+            String nombreCompleto=solicitudes.getEmpleado().getNombre()+" "+solicitudes.getEmpleado().getPrimerApellido()+
+                    " "+solicitudes.getEmpleado().getSegundoApellido();
+            solicitud = new SolicitudPermisosDTO(solicitudes,justificado,justificantePendiente,cancelado,solicitudes.getMotivo(),nombreCompleto);
             solicitudPermisosDTOS.add(solicitud);
         }
         return solicitudPermisosDTOS;
@@ -429,7 +434,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
           List<SolicitudPermisosDTO> solicitudPermisosDTOS=new ArrayList<>();
           for(PmSolicitudPermiso permisos: permisosEmpleado){
               SolicitudPermisosDTO permiso;
-              permiso=new SolicitudPermisosDTO(permisos);
+              String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
+                      " "+permisos.getEmpleado().getSegundoApellido();
+              permiso=new SolicitudPermisosDTO(permisos,nombreCompleto);
               solicitudPermisosDTOS.add(permiso);
           }
           return solicitudPermisosDTOS;

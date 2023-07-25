@@ -42,7 +42,7 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-md-flex"
-            >{{requests.length}} {{ $t("lElementsFounded") }}</v-subheader
+            >{{ requests.length }} {{ $t("lElementsFounded") }}</v-subheader
           >
           <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
           <v-select
@@ -104,16 +104,6 @@
             <span>{{ $t("bReject") }}</span>
           </v-tooltip>
         </template>
-
-        <template v-slot:[`item.empleado`]="{ item }">
-          {{
-            item.empleado.nombre +
-              " " +
-              item.empleado.primerApellido +
-              " " +
-              item.empleado.segundoApellido
-          }}
-        </template>
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{ item }">
           <span
             style="font-weight: bold"
@@ -152,7 +142,6 @@
           </div>
         </template>
       </v-data-table>
-  
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">
@@ -188,13 +177,12 @@
         </v-col>
       </v-row>
     </v-card>
-    
   </div>
 </template>
 <script>
-import LoadSpinner from "../../components/LoadSpinner.vue"
-import { solicitudesPermisosService} from "@/services/permisos/solicitudesPermisos.service"
-import DialogAvisos from "@/components/Avisos/Dialog"
+import LoadSpinner from "../../components/LoadSpinner.vue";
+import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service";
+import DialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: "validacionPermisos",
   components: { LoadSpinner, DialogAvisos },
@@ -222,7 +210,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
       headers: [
-    
         {
           text: this.$t("lCode"),
           value: "empleado.idCiaEmpleado",
@@ -232,7 +219,7 @@ export default {
         },
         {
           text: this.$t("lEmployee"),
-          value: "empleado",
+          value: "nombreEmpleado",
           align: "left",
           sortable: true,
           class: "headerTableColor",
@@ -260,46 +247,54 @@ export default {
           class: "headerTableColor",
         },
       ],
-    }
+    };
   },
   methods: {
     activeSpinner() {
-      this.dialogLoadSpinner = true
+      this.dialogLoadSpinner = true;
     },
     desactiveSpinner() {
-      this.dialogLoadSpinner = false
+      this.dialogLoadSpinner = false;
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
-      this.flagTextArea = false
-      this.buttonAccpetOrReject = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      this.flagTextArea = false;
+      this.buttonAccpetOrReject = false;
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
     },
-    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation, textArea, persistent, buttonAcceptOrReject) {
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.labelTextArea = label
-      this.flagTextArea = textArea
-      this.textAreaValidation = textAreaValidation
-      this.isPersistent = persistent
-      this.buttonAccpetOrReject = buttonAcceptOrReject
-      this.buttonYesOrNo = false
+    confirmaOperacionConTextArea(
+      icon,
+      title,
+      message,
+      label,
+      textAreaValidation,
+      textArea,
+      persistent,
+      buttonAcceptOrReject
+    ) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.labelTextArea = label;
+      this.flagTextArea = textArea;
+      this.textAreaValidation = textAreaValidation;
+      this.isPersistent = persistent;
+      this.buttonAccpetOrReject = buttonAcceptOrReject;
+      this.buttonYesOrNo = false;
     },
     getRequestsPendienteManager() {
-      this.message = this.$t("lPerformingSearch")
-      this.activeSpinner()
-      this.requests = []
+      this.message = this.$t("lPerformingSearch");
+      this.activeSpinner();
+      this.requests = [];
 
       solicitudesPermisosService
         .getRequestsValidaciones(1)
         .then((response) => {
-          this.requests = response.data
+          this.requests = response.data;
           if (this.requests.length === 0) {
             this.gestionAvisos(
               "warning",
@@ -307,9 +302,8 @@ export default {
               this.$t("lNoPermissionValidation"),
               false,
               false
-            )
+            );
           }
-          console.log(this.requests)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -319,66 +313,66 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          )
+          );
         })
         .finally(() => {
-          this.desactiveSpinner()
-        })
+          this.desactiveSpinner();
+        });
     },
     getArrayNumPages(value) {
       let range = (start, stop, step) =>
         Array.from(
           { length: (stop - start) / step + 1 },
           (_, i) => start + i * step
-        )
-      return range(1, value, 1)
+        );
+      return range(1, value, 1);
     },
     formateDatePeriodo(date) {
-      let fecha = new Date(date)
-      let numMonth = fecha.getMonth()
-      let year = fecha.getFullYear()
-      let month = null
-      let day = fecha.getDate()
+      let fecha = new Date(date);
+      let numMonth = fecha.getMonth();
+      let year = fecha.getFullYear();
+      let month = null;
+      let day = fecha.getDate();
       switch (numMonth) {
         case 0:
-          month = "Ene"
-          break
+          month = "Ene";
+          break;
         case 1:
-          month = "Feb"
-          break
+          month = "Feb";
+          break;
         case 2:
-          month = "Mar"
-          break
+          month = "Mar";
+          break;
         case 3:
-          month = "Abr"
-          break
+          month = "Abr";
+          break;
         case 4:
-          month = "May"
-          break
+          month = "May";
+          break;
         case 5:
-          month = "Jun"
-          break
+          month = "Jun";
+          break;
         case 6:
-          month = "Jul"
-          break
+          month = "Jul";
+          break;
         case 7:
-          month = "Ago"
-          break
+          month = "Ago";
+          break;
         case 8:
-          month = "Sep"
-          break
+          month = "Sep";
+          break;
         case 9:
-          month = "Oct"
-          break
+          month = "Oct";
+          break;
         case 10:
-          month = "Nov"
-          break
+          month = "Nov";
+          break;
         case 11:
-          month = "Dic"
-          break
+          month = "Dic";
+          break;
       }
-      fecha = day + " de " + month + " " + year
-      return fecha
+      fecha = day + " de " + month + " " + year;
+      return fecha;
     },
     confirmarRechazo(item) {
       this.confirmaOperacionConTextArea(
@@ -390,23 +384,26 @@ export default {
         true,
         true,
         true
-      )
+      );
       this.$refs.modalDialog
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
             this.message = this.$t("lPerformingSearch");
             this.activeSpinner();
-            item.isValidada = false
+            item.isValidada = false;
             solicitudesPermisosService
-              .updateEstadoSolicitudValidacionManager(
-                item,
-                result.value
-              )
+              .updateEstadoSolicitudValidacionManager(item, result.value)
               .then(() => {
-                this.getRequestsPendienteManager()
-                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidationRejectAlert'), false, false)
-              })
+                this.getRequestsPendienteManager();
+                this.gestionAvisos(
+                  "success",
+                  this.$t("tOkAlert"),
+                  this.$t("lPermissionValidationRejectAlert"),
+                  false,
+                  false
+                );
+              });
           }
         })
         .catch((error) => {
@@ -417,43 +414,39 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          )
+          );
         })
         .finally(() => {
-          this.desactiveSpinner()
-        })
+          this.desactiveSpinner();
+        });
     },
     confirmarValidate(item) {
-      console.log(item)
       this.gestionAvisos(
         "question",
         this.$t("tPermissionAccept"),
         this.$t("lPermissionValidationAccept"),
         true,
         true
-      )
+      );
       this.$refs.modalDialog
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
             this.message = this.$t("lPerformingSearch");
-              this.activeSpinner();
-            item.isValidada = true
+            this.activeSpinner();
+            item.isValidada = true;
             solicitudesPermisosService
-              .updateEstadoSolicitudValidacionManager(
-                item,
-                ""
-              )
+              .updateEstadoSolicitudValidacionManager(item, "")
               .then(() => {
                 this.gestionAvisos(
-            "success",
-            this.$t('tOkAlert'),
-            this.$t("tOKPermissionValidated"),
-            false,
-            false
-          )
-                this.getRequestsPendienteManager()
-              })
+                  "success",
+                  this.$t("tOkAlert"),
+                  this.$t("tOKPermissionValidated"),
+                  false,
+                  false
+                );
+                this.getRequestsPendienteManager();
+              });
           }
         })
         .catch((error) => {
@@ -464,23 +457,23 @@ export default {
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          )
+          );
         })
         .finally(() => {
-          this.desactiveSpinner()
-        })
+          this.desactiveSpinner();
+        });
     },
   },
   computed: {
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     },
     isDark() {
-      return this.$vuetify.theme.dark
+      return this.$vuetify.theme.dark;
     },
   },
   mounted() {
-    this.getRequestsPendienteManager()
+    this.getRequestsPendienteManager();
   },
-}
+};
 </script>
