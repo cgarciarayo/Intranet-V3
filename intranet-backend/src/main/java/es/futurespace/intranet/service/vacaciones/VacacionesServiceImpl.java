@@ -39,6 +39,9 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -1032,6 +1035,29 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    /**
+     * Método que devuelve una pagina de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
+     * y sus respectivos periodos de vacaciones
+     *
+     * @param idEstadoVacaciones id del estado actual de la solicitud
+     * @return Page<VcPeriodosVacaciones> lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
+     * y sus respectivos periodos de vacaciones
+     */
+    @Override
+    public Page<ValidacionesVacacionesDTO> findByIdEstadoVacacionesPageable(Pageable pageable, Integer idEstadoVacaciones, String filter) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (filter == null){
+            filter = "";
+        }
+        try {
+            Page<VcSolicitudesVacaciones> solicitudes = solicitudesVacacionesRepository.findSolicitudesByEstado(pageable,idEstadoVacaciones,filter);
+            return new PageImpl<>(getValidacionesVacacionesDTOSBySolicitud(solicitudes.getContent()),solicitudes.getPageable(), solicitudes.getTotalElements());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
 
     /**
      * Método privado para rellenar una lista de ValidacionesVacacionesDTO según el estado de la solicitud
@@ -1057,6 +1083,25 @@ public class VacacionesServiceImpl implements VacacionesService {
                 result.add(validacionesVacacionesDTO);
             }
             idSolicitudes.add(per.getIdSolicitudVacaciones());
+        }
+        return result;
+    }
+
+    /**
+     * Método privado para rellenar una lista de ValidacionesVacacionesDTO según el estado de la solicitud
+     *
+     * @param solicitudesVacaciones lista de solicitudes
+     * @return List<ValidacionesVacacionesDTO> lista de DTOs con el objeto solicitudes de vacaciones según el
+     * estado de la solicitud y sus respectivos periodos de vacaciones
+     */
+    private List<ValidacionesVacacionesDTO> getValidacionesVacacionesDTOSBySolicitud(List<VcSolicitudesVacaciones> solicitudesVacaciones) throws IntranetException {
+        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
+        ValidacionesVacacionesDTO validacionesVacacionesDTO;
+        for (VcSolicitudesVacaciones per : solicitudesVacaciones) {
+            validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+            validacionesVacacionesDTO.setSolicitudesVacaciones(createSolicitudVacacionesDTO(per));
+            validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacacionesRepository.findByIdSolicitudVacaciones(per.getIdSolicitudVacaciones()));
+            result.add(validacionesVacacionesDTO);
         }
         return result;
     }
