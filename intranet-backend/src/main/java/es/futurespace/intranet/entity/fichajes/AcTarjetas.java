@@ -30,10 +30,10 @@ public class AcTarjetas {
     @Column(name = "descripcion", length = 100, nullable = false)
     private String descripcion;
 
-    @Column(name = "accesoCPD")
+    @Column(name = "accesoCPD", nullable = false)
     private Boolean accesoCPD;
 
-    @Column(name = "accesoAlmacen")
+    @Column(name = "accesoAlmacen", nullable = false)
     private Boolean accesoAlmacen;
 
     @Column(name = "procedencia", length = 15, nullable = false)

@@ -31,7 +31,7 @@ public class CtPuestos implements Serializable {
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi",nullable = false,updatable = false,insertable = false)
+    @Column(name = "fechaModi",updatable = false,insertable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")

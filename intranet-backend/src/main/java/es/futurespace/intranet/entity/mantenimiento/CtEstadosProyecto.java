@@ -29,7 +29,7 @@ public class CtEstadosProyecto {
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaModi",nullable = false,insertable = false,updatable = false)
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")

@@ -87,11 +87,11 @@ public class CtContactos {
     private java.util.Date fechaAlta;
 	
 	@NotNull
-	@Column(name="idCiaUsuarioAlta",length = 4,nullable = false)
+	@Column(name="idCiaUsuarioAlta",nullable = false)
 	@Type(type = "integer")
 	private Integer idCiaUsuarioAlta;
 
-	@Column(name="fechaModi")
+	@Column(name="fechaModi",insertable = false,updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
     private java.util.Date fechaModi;
 	
