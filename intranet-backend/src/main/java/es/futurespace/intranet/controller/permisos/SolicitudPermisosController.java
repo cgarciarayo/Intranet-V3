@@ -200,8 +200,8 @@ public class SolicitudPermisosController {
             }
 
             solicitudPermisosService.subidaJustificante(multipartFile, userLoggedIn, idSolicitud);
-
-            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
+            //TODO: mirar el formato
+            return new ResponseEntity<>(String.format(Constants.GET,
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
         }catch (IntranetException e){
                 log.error(e);

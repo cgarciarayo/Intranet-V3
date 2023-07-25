@@ -28,6 +28,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -835,7 +836,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 //Si la imputación se encuentra modificada
                 if(!fechaInicoString.equals(fechaAcutalString)) {
 
-                if (ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
+                if (Constants.ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
                     if (imputacion.getIdProyecto() == 0 && managerEmpleado != null && !managerAvisado.get()) {
                         managerAvisado.set(true);
                         emailService.emailAvisoManagerRtIARechazadaEditada(

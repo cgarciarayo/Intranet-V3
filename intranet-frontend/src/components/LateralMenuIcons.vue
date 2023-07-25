@@ -51,7 +51,6 @@
           $t("menu.personalSpace.holidays")
         }}</v-list-item-title>
       </v-list-item>
-    </v-list-item>
     <!-- Solicitud de permisos-->
     <v-list-item link :to="{ name: 'solicitudPermisosEmpleado' }">
       <v-list-item-title style="color:white">{{
@@ -521,42 +520,33 @@
       </v-list-group>
     </v-list-group>
     <!-- Managers -->
-    <v-list-group style="color: white" no-action v-if="isManager">
+    <v-list-group style="color:white" no-action v-if="isManager">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
             >mdi-account-voice</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color: white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.managers.title")
         }}</v-list-item-title>
-      </template>
-      <v-list-item link :to="{ name: 'solicitudSobreesfuerzo' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.managers.overexertion.overexertion")
-        }}</v-list-item-title>
-      </v-list-item>
+      </template>         
+        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.overexertion")
+            }}</v-list-item-title>
+        </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.managers.validation")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link to="/intranet/ia/validacion/Manager">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
-      <!--Manager>Vacaciones por empleado
-          Ocultado hasta nuevo aviso 18/05-->
-      <!--<v-list-item link :to="{ name: 'dashboardManager' }">
-        <v-list-item-title style="color: white">{{
-            $t("menu.others.managers.holidaysEmployees")
-          }}</v-list-item-title>
-      </v-list-item>
-      -->
-      <v-list-group style="color: white" sub-group no-action>
-
+      
       <v-list-item link to="/intranet/permisos/validacionPermisos/manager">
         <v-list-item-title style="color:white">
           {{ $t("menu.others.projectLeader.PermissionValidation")}}
@@ -564,27 +554,24 @@
       </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.managers.consults.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.title")
+            }}</v-list-item-title>
         </template>
-        <v-list-item
-          link
-          to="/intranet/solicitudes/sobreesfuerzo/consulta/manager"
-        >
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.managers.overexertion.consultoverexertion")
-          }}</v-list-item-title>
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/manager">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.consultoverexertion")
+            }}</v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/ia/consulta/manager">
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.managers.consults.IAs")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.IAs")
+            }}</v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/vacaciones/consulta/manager">
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.managers.consults.holidays")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.holidays")
+            }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
     </v-list-group>
@@ -634,165 +621,149 @@
       </v-list-group>
     </v-list-group>
     <!-- RRHH y Administracion -->
-    <v-list-group style="color: white" no-action v-if="isAdminQA || isAdmin">
+    <v-list-group style="color:white" no-action v-if="isAdminQA || isAdmin">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
             >mdi-account-group-outline</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color: white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.administrationRrhh.title")
         }}</v-list-item-title>
-      </template>
+      </template>  
       <v-list-item link :to="{ name: 'calendario' }">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.calendar.title")
         }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item>    
       <v-list-item link :to="{ name: 'empleado' }">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.employees")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'empleadosDeManager' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.administrationRrhh.employeeManager")
-        }}</v-list-item-title>
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.employeeManager")
+          }}</v-list-item-title>
       </v-list-item>
-      <v-list-group style="color: white" sub-group no-action>
+      <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.title")
           }}</v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'desgloseMensual' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.mensual")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'fichajes' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.signing")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'horasTotales' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.totalHours")
           }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>        
         <v-list-item link :to="{ name: 'tarjetas' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.tarjets")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-group style="color: white" sub-group no-action>
+      <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.menuIAs.title")
           }}</v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'administracion' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.menuIAs.week")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'largoPlazo' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.menuIAs.longTerm")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
       <v-list-item link to="/intranet/gestionProyectos/rrhh/proyectos">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }">
-        <v-list-item-title style="color: white">{{
+        <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationHollidays")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-group style="color: white" sub-group no-action>
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
           }}</v-list-item-title>
-
-      </v-list-item>
+             
+      </v-list-item>    
       <!--Validacion Permisos-->
            <v-list-item link to="/intranet/permisos/validacionPermisos/administraciónRRHH">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationPermissions")
         }}</v-list-item-title>
 
-      </v-list-item>
+      </v-list-item>  
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.title")
           }}</v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t(
               "menu.others.administrationRrhh.consults.monthlyIncomeDistribution"
             )
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/ia/consulta/administraciónRRHH">
-          <v-list-item-title style="color: white">{{
+         <v-list-item link to="/intranet/ia/consulta/administraciónRRHH">
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.IAs")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
-          <v-list-item-title style="color: white">{{
+        </v-list-item>   
+         <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.projects")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
-
+        
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.ValidationStatement")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaEstado' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.IAsState")
           }}</v-list-item-title>
         </v-list-item>
-
+            
         <v-list-item link :to="{ name: 'informeProductividad' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.yieldDocument")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item
-          link
-          to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH"
-        >
-          <v-list-item-title style="color: white">{{
-            $t(
-              "menu.others.administrationRrhh.overexertion.consultoverexertion"
-            )
-          }}</v-list-item-title>
-        </v-list-item>
-        </v-list-item>
+        </v-list-item>  
         <v-list-item link :to="{ name: 'consultaPermisosRRHH' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.permissions")
@@ -802,17 +773,17 @@
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
             }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>       
         <v-list-item link to="/intranet/vacaciones/consulta/administraciónRRHH">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultasVacacionesPasadas' }">
-          <v-list-item-title style="color: white">{{
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.PastHolidays")
           }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>       
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
@@ -832,14 +803,6 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <!--COMENTADO PARA OCULTARLO POR PETICION DE RRHH-->
-      <!--<v-list-item link  v-if="isAdmin" :to="{ name: 'rentabilidad' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.profitability")
-        }}</v-list-item-title>
-      </v-list-item>-->
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'clientes' }">
-        <v-list-item-title style="color: white">{{
       <v-list-item link  v-if="isAdmin" :to="{ name: 'rentabilidad' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.profitability")
@@ -901,9 +864,6 @@
           $t("menu.others.maintenance.stalls")
         }}</v-list-item-title>
       </v-list-item>
-
-      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }">
-        <v-list-item-title style="color: white">{{
       <v-list-item link v-if="isAdmin" :to="{ name: 'permisos' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.permissions")

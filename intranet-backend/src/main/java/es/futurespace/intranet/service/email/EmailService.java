@@ -990,7 +990,7 @@ public class EmailService {
                                                 String periodo,String tipoPermiso,String estado) throws MessagingException {
         List<String> to;
         if(destinatario==null){
-            to=Collections.singletonList( env.getProperty(MailConstants.ENV_MAIL_RRHH));
+            to=Collections.singletonList( env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
         }else {
             to=Collections.singletonList(destinatario.getEmail());
         }

@@ -177,15 +177,6 @@ public final class Constants {
 
     // VACACIONES
 
-    /**
-     * The constant NOMBRE_DIA_FUTURE.
-     */
-    public static final String NOMBRE_DIA_FUTURE = "Dia Future";
-
-    /**
-     * The constant NOMBRE_DIA_FESTIVO.
-     */
-    public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
 
     /**
      * The constant NOMBRE_DIA_CADUCIDAD.
