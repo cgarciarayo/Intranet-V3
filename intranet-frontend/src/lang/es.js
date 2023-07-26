@@ -115,14 +115,14 @@ const messages = {
     lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
     lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
-
+    
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
-
+    
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
@@ -534,6 +534,7 @@ const messages = {
     lGoToPage: 'Ir a la página',
     lMediumRent: 'Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
     lLowRent: 'Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20% ',
+
     // ====== TITLES ======
     tAccessCPDOnlyMadrid: 'El acceso al CPD solo está disponible para la oficina de Madrid',
     tAccessAlmacenOnlyMadrid: 'El acceso al almacen solo está disponible para la oficina de Madrid',
@@ -728,6 +729,9 @@ const messages = {
     tNoOverlapsFound: 'No se encontraron conflictos',
     tNoValidatorsAssigned: 'No se han asignado validadores',
     tNotificationEmail: 'E-mail de Notificación',
+    tOffers: 'Ofertas',
+    tOrders: 'Pedidos',
+    tOkAlert: 'Ok',
     tProcessingValidationResponse: 'Procesando respuesta',
     tOverexertionDaysValidation: 'Validación Sobreesfuerzo',
     tOverexertionDays: 'Solicitud días Sobreesfuerzo',
@@ -835,121 +839,6 @@ const messages = {
         Saturday: 'Sábado',
         Sunday: 'Domingo'
     },
-  tPermissionsValidation: "Validación de Permisos",
-  tPermissionsManteinance: "Permisos",
-  tOffers: "Ofertas",
-  tOrders: "Pedidos",
-  tOkAlert: "Ok",
-  tProcessingValidationResponse: "Procesando respuesta",
-  tOverexertionDaysValidation: "Validación Sobreesfuerzo",
-  tOverexertionDays: "Solicitud días Sobreesfuerzo",
-  tOverexertionQueriesDaysAdmin: "Consulta días Sobreesfuerzo Administración",
-  tOverexertionQueriesDaysManager: "Consulta días Sobreesfuerzo Mánager",
-  tOverexertionReject: "Rechazo de Sobreesfuerzo",
-  tPermissionReject: "Rechazo de permiso",
-  tPermissionAccept: "Validación permiso",
-  tPermissionCancelOk: "Permiso cancelado correctamente",
-  tProductivityReport: "Informe de Productividad",
-  tProvisionalAddress: "Domicilio Provisional",
-  tProjects: "Proyectos",
-  tProyectCostEffectiveness: "RENTABILIDAD",
-  tProjectsWithProfitabilityData: "Proyectos con datos de rentabilidad",
-  tProjectsWithoutProfitabilityData: "Proyectos sin datos de rentabilidad",
-  tProyectData: "DATOS DEL PROYECTO",
-  tProyectDocumentation: "DOCUMENTACIÓN",
-  tProyectWorkTeam: "EQUIPO DE TRABAJO",
-  tQuality: "Calidad",
-  tRegisterEmployee: "Alta Empleado",
-  tReject: "Rechazar",
-  tResponsible: "RESPONSABLES",
-  tReview: "Revisar",
-  tTimeRegistration: "Registro Horario",
-  tSaveChanges: "Guardar cambios",
-  tSaveIA: "IA enviada",
-  tSaveItem: "Guardar el registro",
-  tSeeImputations: "Ver Imputaciones",
-  tSelectClient: "Seleccionar Cliente",
-  tSelectCompany: "Seleccionar compañía",
-  tSelectProject: "Seleccionar Proyecto",
-  tSelectEmployee: "Seleccionar Empleado",
-  tSelectActivity: "Seleccionar Actividad",
-  tSelectEmployeeTamSdm: "Seleccionar Empleado TAM/SDM",
-  tSelectManagers: "Seleccionar Mánagers",
-  tSelectRC: "Seleccionar responsable comercial",
-  tSelectRT: "Seleccionar responsable técnico",
-  tSelectExecutionUnit: "Seleccionar unidad de ejecución",
-  tSelectRequest: "Seleccionar permiso",
-  tSendIA: "¿Estás seguro de que quieres enviar los cambios?",
-  tSessionExpired: "Tu sesión de usuario ha caducado",
-  tSolicitudCambioCuentaBancaria: "Solicitud Cambio Cuenta Bancaria",
-  tTemplate: "Plantilla",
-  tTweets: "Tweets",
-  tVacations: "Vacaciones",
-  tValidacion: "Validación",
-  tValidacionIAs: "Validación IAs",
-  tValidate: "Validar",
-  tValidators: "Validadores",
-  tVideos: "Vídeos",
-  tWarning: "Advertencia",
-  tWeeklyActivityReport: "Imputación Actividad Semanal",
-  tWeekTemplate: "Plantilla semana",
-  tWorkTeam: "Equipo de Trabajo",
-  tVacationRequest: "Solicitud Vacaciones",
-  tPermissionRequest: "Solicitud Permisos",
-  tConsultDirectorVacations: "Consulta Vacaciones Director",
-  tConsultManagerVacations: "Consulta Vacaciones Mánager",
-  tConsultPastVacationDays: "Consulta Días Vacaciones Pasadas",
-  tOkAlertVacationValidate: "Periodo de vacaciones validado",
-  tOkAlertVacationReject: "Periodo de vacaciones rechazado",
-  tOkoverexertiondays: "Sobreesfuerzo guardado correctamente",
-  tOKPermissionValidated: "Solicitud de permiso validada correctamente",
-  // ====== TOOLTIPS ======
-  ttActions: "Acciones",
-  ttCancelRequest: "Cancelar solicitud",
-  ttCopyBankAccountNumber: "Copiar Núm. Cuenta Bancaria",
-  ttDeactivate: "Dar de baja",
-  ttDelete: "Eliminar",
-  ttEdit: "Editar",
-  ttActivate: "Activar",
-  ttEditGuestCard: "Editar tarjeta de invitado",
-  ttEditEmployeeCard: "Editar tarjeta de empleado",
-  ttEmailColumn:
-    "En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente",
-  ttExcelExport: "Exportar a Excel",
-  ttLoadProjects: "Cargar proyectos",
-  ttModify: "Modificar",
-  ttModifyEmployee: "Modificar empleado",
-  ttOffer: "Oferta",
-  ttOrder: "Pedido",
-  ttSearch: "Buscar",
-  ttSearchByNameOrCode: "Buscar por nombre o código",
-  ttSearchByState: "Buscar por estado",
-  ttTeam: "Equipo",
-  tMessageIA:
-    "Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar",
-  tMessageCard:
-    "*Esta tarjeta solo dará acceso a la oficina durante el día de hoy",
-  tNote: "*NOTA",
-  // ====== TABLE HEADERS ======
-  hFullName: "Nombre completo",
-  hTotal: "Total",
-  hProjectName: "Nombre del Proyecto",
-  hProjectCode: "Código Proyecto",
-  hFatherProjectCode: "C. Padre",
-  hApplicant: "Solicitante",
-  hJustification: "Justificación",
-  hRequired: "Obligatorio",
-  hCode: "Código",
-  hManager: "Mánager",
-  hDays: {
-    Monday: "Lunes",
-    Tuesday: "Martes",
-    Wednesday: "Miércoles",
-    Thursday: "Jueves",
-    Friday: "Viernes",
-    Saturday: "Sábado",
-    Sunday: "Domingo",
-  },
 
     // ====== ALERTS ======
     mAccountNumberCopied: 'Número de cuenta copiado',
@@ -957,11 +846,6 @@ const messages = {
     mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
     mEstadoProyectoAceptado: 'Tan sólo se puede cambiar de estado si existe una oferta aceptada',
     mEstadoProyectoPedido: 'Tan sólo se puede pasar el proyecto a pedido si existe un documento subido en "pedido" que esté aceptado',
-  // ====== ALERTS ======
-  mAccountNumberCopied: "Número de cuenta copiado",
-  mFailCopyAccountNumber: "Fallo al copiar el número de cuenta",
-  mEmployeeDischargeDate:
-    "Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.",
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
@@ -1050,7 +934,6 @@ const messages = {
             holidays: 'Solicitud Vacaciones',
             changeBankAccount: 'Cambio Cuenta Bancaria',
             changeAddress: 'Cambio Domicilio',
-            permissions: "Solicitud Permisos",
         },
         tools: {
             title: 'Herramientas',
@@ -1135,7 +1018,6 @@ const messages = {
                 IaValidation: 'Validación IA',
                 projects: "Proyectos",
                 holidaysValidator: "Validación Vacaciones",
-                PermissionValidation: "Validación Permisos",
                 consults: {
                     title: "Consultas",
                     holidays: "Vacaciones",
@@ -1216,7 +1098,6 @@ const messages = {
                 calendar: {
                     title: 'Calendarios',
                 },
-                validationPermissions: "Validación Permisos",
                 employees: 'Empleados',
                 employeeManager: 'Empleado por Manager',
                 consults: {
@@ -1229,8 +1110,7 @@ const messages = {
                     PastHolidays: 'Vacaciones Pasadas',
                     projects: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
-                    qualityProject: 'Calidad Proyecto',
-                    permissions: "Permisos",
+                    qualityProject: 'Calidad Proyecto'
                 },
                 overexertion: {
                     title: "Sobreesfuerzo",
@@ -1261,8 +1141,7 @@ const messages = {
                 clientsType: 'Tipos de clientes',
                 developmentType: 'Tipos de desarrollos',
                 units: 'Unidades de ejecución',
-                values: 'Valores',
-                permissions: "Permisos",
+                values: 'Valores'
             },
         },
     },
@@ -1274,16 +1153,15 @@ const messages = {
         expired: 'La sesión de usuario ha caducado'
     },
 
-
-
-  //MI ESPACIO
-  documents: {
-    title: "Documentos",
-    subtitle: "Consulta tus documentos",
-    options: {
-      conciliationMeasures: "M. Conciliación",
-      calendar: "Calendario FS",
-      viewMore: "Ver más",
+    //MI ESPACIO
+    documents: {
+        title: 'Documentos',
+        subtitle: 'Consulta tus documentos',
+        options: {
+            conciliationMeasures: 'M. Conciliación',
+            calendar: 'Calendario FS',
+            viewMore: 'Ver más',
+        }
     },
     home: {
         mySpace: {
@@ -1346,22 +1224,22 @@ const messages = {
             title: 'Ferias y Eventos',
             subtitle: 'Estate a la última de todas las ferias, eventos y congresos a los que asistimos. ¡A qué estás esperando!'
         }
-  },
-},
-  // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
+    },
+    // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
-  //Errores generales (1000 - 1099)
-  e500: "Error en la respuesta del servidor",
-  e1000: "Fechas incorrectas",
-  e1001: "No tienes los roles necesarios para ver este proyecto",
-  e1003: "No tienes los roles necesarios para realizar esta acción",
-  e1004: "Nombre nulo",
-  e1009: "Email no válido",
-  e1006: "Longitud máxima superada",
-  e1012: "Error enviando un email de notificación",
-  e1013: "CIF nulo",
-  e1014: "No puede contener carateres especiales",
-  e1016: "Extensión inválida",
+    //Errores generales (1000 - 1099)
+    e500: 'Error en la respuesta del servidor',
+    e1000: 'Fechas incorrectas',
+    e1001: 'No tienes los roles necesarios para ver este proyecto',
+    e1003: 'No tienes los roles necesarios para realizar esta acción',
+    e1004: 'Nombre nulo',
+    e1009: 'Email no válido',
+    e1006: 'Longitud máxima superada',
+    e1012: 'Error enviando un email de notificación',
+    e1013: 'CIF nulo',
+    e1014: 'No puede contener carateres especiales',
+    e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
+    e1019: 'Error al guardar el fichero',
 
     // ====== Módulo IAs (1100 - 1199) ======
     e1101: 'Error al seleccionar proyecto',
@@ -1374,37 +1252,28 @@ const messages = {
     e1111: 'El periodo de validación ha finalizado.',
     e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
     e1113: 'Error al obtener el fichero',
-  
 
-  // ====== Módulo Vacaciones (1200 - 1299) ======
-  // Errores back de vacaciones
-  e1201:
-    "Ha habido un error en el flujo de la solicitud. Informe a administración del problema.",
-  e1203:
-    "El número de días solicitados no corresponde con el número de días consumidos",
-  e1204: "Hay algún campo nulo en la solicitud",
-  e1205: "El estado de la solicitud es inválido para esta operación",
-  e1206: "Todos los días de vacaciones solicitados deben ser jornada laboral",
-  e1207: "La solicitud de vacaciones no se ha encontrado",
-  e1208:
-    "No apareces como manager del empleado, no puedes validar la solicitud",
-  e1209:
-    "La solicitud no está pendiente de validar por el manager, recarga la página para actualizar el estado de las solicitudes",
-  e1210:
-    "Es necesario poner un comentario indicando la razón por la que se rechazan las vacaciones",
-  e1211: "No puedes solicitar días a pasado y a futuro en la misma solicitud",
-  e1212:
-    "La solicitud no está pendiente de validar por el jefe de proyecto, recarga la página para actualizar el estado de las solicitudes",
+    // ====== Módulo Vacaciones (1200 - 1299) ======
+    // Errores back de vacaciones
+    e1201: 'Ha habido un error en el flujo de la solicitud. Informe a administración del problema.',
+    e1203: 'El número de días solicitados no corresponde con el número de días consumidos',
+    e1204: 'Hay algún campo nulo en la solicitud',
+    e1205: 'El estado de la solicitud es inválido para esta operación',
+    e1206: 'Todos los días de vacaciones solicitados deben ser jornada laboral',
+    e1207: 'La solicitud de vacaciones no se ha encontrado',
+    e1208: 'No apareces como manager del empleado, no puedes validar la solicitud',
+    e1209: 'La solicitud no está pendiente de validar por el manager, recarga la página para actualizar el estado de las solicitudes',
+    e1210: 'Es necesario poner un comentario indicando la razón por la que se rechazan las vacaciones',
+    e1211: 'No puedes solicitar días a pasado y a futuro en la misma solicitud',
+    e1212: 'La solicitud no está pendiente de validar por el jefe de proyecto, recarga la página para actualizar el estado de las solicitudes',
 
-  // Errores front de vacaciones (no validaciones)
-  e1249: "No quedan días disponibles",
-  e1250: "No se pueden seleccionar mas de 10 días anteriores a la fecha actual",
-  e1251: "No se pueden seleccionar días que no sean Jornada",
-  e1252:
-    "Algo ha ido mal: Las fechas solicitadas no corresponden con los días gastados. " +
-    "Recarge la página y si el problema persiste contacte con administracion",
-  e1253:
-    "No quedan días disponibles y los que hay deben ser consumidos antes de la fecha de caducidad",
+    // Errores front de vacaciones (no validaciones)
+    e1249: 'No quedan días disponibles',
+    e1250: 'No se pueden seleccionar mas de 10 días anteriores a la fecha actual',
+    e1251: 'No se pueden seleccionar días que no sean Jornada',
+    e1252: 'Algo ha ido mal: Las fechas solicitadas no corresponden con los días gastados. ' +
+        'Recarge la página y si el problema persiste contacte con administracion',
+    e1253: 'No quedan días disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
 
     // ====== Modulo Proyectos (1300 - 1399) ======
     e1320: 'Lugar no puede ser nulo',
@@ -1444,93 +1313,91 @@ const messages = {
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
 
 
-  // ====== Módulo Solicitudes (1400 - 1499) ======
-  e1401: "Error al actualizar la cuenta del empleado",
-  e1402: "Error al mostrar la cuenta del empleado",
-  e1403: "Error al enviar el correo de actualización de cuenta bancaria",
-  e1404: "Error al encriptar CuentaBancariaBBDD la cuenta bancaria",
+    // ====== Módulo Solicitudes (1400 - 1499) ======
+    e1401: 'Error al actualizar la cuenta del empleado',
+    e1402: 'Error al mostrar la cuenta del empleado',
+    e1403: 'Error al enviar el correo de actualización de cuenta bancaria',
+    e1404: 'Error al encriptar CuentaBancariaBBDD la cuenta bancaria',
 
-  e1406: "Error al crear la clave de encriptado y desencriptado",
-  e1407: "La cuenta bancaria introducida es nula",
-  e1408: "La cuenta bancaria introducida esta vacía",
-  e1409: "La cuenta bancaria no es valida",
-  e1410: "Error al cifrar/descifrar la cuenta bancaria",
-  // ====== Módulo comunicacion (1500 - 1599) ======
-  e1501: "null description",
-  e1502: "document not found",
-  e1503: 'null video id"',
-  e1504: "null document id",
-  e1505: "null publication date",
-  e1506: "null url",
-  e1507: "video not found",
-  e1508: "null office id",
-  // ====== Módulo mantenimiento (1600 - 1799) ======
-  // ====== Alarmas (1600 - 1609) ======
-  e1600: "Parámetros de la alarma no válidos",
-  e1601: "Id de alarma no válido",
-  e1602: "Alarma no encontrada",
-  e1603: "Alarma a actualizar no encontrada",
-  e1604: "Alarma a borrar no encontrada",
-  e1605: "Alarma ya existente",
-  e1606: "Hilo de alarma no encontrado",
-  e1607: "La fecha de la alarma no puede ser inferior a la fecha actual",
-  // ====== Calendario (1610 - 1619) ======
-  e1610: "La oficina seleccionada no es valida",
-  e1611: "El año seleccionado no es valido",
-  e1612: "No se ha podido guardar/actualizar las horas de jornada",
-  e1613: "No se ha podido guardar/actualizar los eventos del calendario",
-  e1614: "Fecha de caducidad no valida",
-  e1616: "No se ha podido guardar/actualizar los datos de vacaciones",
-  e1617: "El periodo para actualizar los días de vacaciones ha expirado",
-  e1618: "El periodo para actualizar la fecha de caducidad ha expirado",
-  e1619: "El periodo para actualizar las horas de la jornada ha expirado",
+    e1406: 'Error al crear la clave de encriptado y desencriptado',
+    e1407: 'La cuenta bancaria introducida es nula',
+    e1408: 'La cuenta bancaria introducida esta vacía',
+    e1409: 'La cuenta bancaria no es valida',
+    e1410: 'Error al cifrar/descifrar la cuenta bancaria',
+    // ====== Módulo comunicacion (1500 - 1599) ======
+    e1501: 'null description',
+    e1502: 'document not found',
+    e1503: 'null video id"',
+    e1504: 'null document id',
+    e1505: 'null publication date',
+    e1506: 'null url',
+    e1507: 'video not found',
+    e1508: 'null office id',
+    // ====== Módulo mantenimiento (1600 - 1799) ======
+    // ====== Alarmas (1600 - 1609) ======
+    e1600: 'Parámetros de la alarma no válidos',
+    e1601: 'Id de alarma no válido',
+    e1602: 'Alarma no encontrada',
+    e1603: 'Alarma a actualizar no encontrada',
+    e1604: 'Alarma a borrar no encontrada',
+    e1605: 'Alarma ya existente',
+    e1606: 'Hilo de alarma no encontrado',
+    e1607: 'La fecha de la alarma no puede ser inferior a la fecha actual',
+    // ====== Calendario (1610 - 1619) ======
+    e1610: 'La oficina seleccionada no es valida',
+    e1611: 'El año seleccionado no es valido',
+    e1612: 'No se ha podido guardar/actualizar las horas de jornada',
+    e1613: 'No se ha podido guardar/actualizar los eventos del calendario',
+    e1614: 'Fecha de caducidad no valida',
+    e1616: 'No se ha podido guardar/actualizar los datos de vacaciones',
+    e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
+    e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
+    e1619: 'El periodo para actualizar las horas de la jornada ha expirado',
 
-  // e1617: 'Debe seleccionar al menos un día en el calendario',
-  // ====== Clientes (1620 - 1629) ======
-  e1620: "Cliente no encontrado",
-  e1621: "El cliente ya existe",
-  e1623: "Id del cliente no válido",
-  e1624: "El país del cliente es nulo",
-  e1625: "La provincia del cliente es nula",
-  // ====== Estados CtCompromisos (1630 - 1639) ======
-  e1630: "Compromiso no encontrado",
-  e1631: "El compromiso ya existe",
-  e1632: "Modificación de compromiso inexistente",
-  e1633: "Id de compromiso no válido",
-  // ====== Empleados (1640-1649) ======
-  e1640: "El código de empleado asignado ya existe, introduzca uno distinto",
-  e1641: "Registro horas por semana nulo",
-  e1642: "Registro fecha de alta nulo",
-  e1643: "El id del manager del empleado es nulo",
-  e1644: "Empleado no encontrado",
-  e1645: "Registro fecha de baja no válido",
-  e1646: "El manager no tiene empleados asociados",
-  e1647: "No se ha podido leer la lista con los managers seleccionados",
-  e1648:
-    "El manager seleccionado no se ha podido encontrar en la base de datos",
-  e1649:
-    "La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados",
-  e1650: "Un empleado no puede ser su propio manager",
-  e1651: "Un empleado no puede ser el manager de su manager",
-  // ====== Estados Oferta (1670 - 1679) ======
-  e1670: "Estado de la oferta no encontrado",
-  e1671: "El estado de la oferta ya existe",
-  e1672: "Id of offer status cannot be null",
-  // ====== Módulo CtEstadosProyecto (1680-1689) ======
-  e1680: "Estado de proyecto no encontrado",
-  e1681: "El estado del proyecto ya existe",
-  e1682: "Modificación del estado del proyecto no existente",
-  e1683: "El nombre de estado del proyecto es nulo",
-  e1684: "Id del estado del proyecto no válido",
-  // ====== Módulo CtProbabilidadesVenta (1690-1699) ======
-  e1690: "Probabilidad de venta no encontrada",
-  e1691: "La probabilidad de venta ya existe",
-  e1692: "Modificación de la probabilidad de venta no existente",
-  e1693: "Probabilidad de venta nula",
-  e1694: "La probabilidad de venta no es un número",
-  e1695: "Id de probabilidad de venta no válido",
-  e1696: "Probabilidad de venta por encima del 100%",
-  // ====== Selector empleados (1700 - 1709) ======
+    // e1617: 'Debe seleccionar al menos un día en el calendario',
+    // ====== Clientes (1620 - 1629) ======
+    e1620: 'Cliente no encontrado',
+    e1621: 'El cliente ya existe',
+    e1623: 'Id del cliente no válido',
+    e1624: 'El país del cliente es nulo',
+    e1625: 'La provincia del cliente es nula',
+    // ====== Estados CtCompromisos (1630 - 1639) ======
+    e1630: 'Compromiso no encontrado',
+    e1631: 'El compromiso ya existe',
+    e1632: 'Modificación de compromiso inexistente',
+    e1633: 'Id de compromiso no válido',
+    // ====== Empleados (1640-1649) ======
+    e1640: 'El código de empleado asignado ya existe, introduzca uno distinto',
+    e1641: 'Registro horas por semana nulo',
+    e1642: 'Registro fecha de alta nulo',
+    e1643: 'El id del manager del empleado es nulo',
+    e1644: 'Empleado no encontrado',
+    e1645: 'Registro fecha de baja no válido',
+    e1646: 'El manager no tiene empleados asociados',
+    e1647: 'No se ha podido leer la lista con los managers seleccionados',
+    e1648: 'El manager seleccionado no se ha podido encontrar en la base de datos',
+    e1649: 'La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados',
+    e1650: 'Un empleado no puede ser su propio manager',
+    e1651: 'Un empleado no puede ser el manager de su manager',
+    // ====== Estados Oferta (1670 - 1679) ======
+    e1670: 'Estado de la oferta no encontrado',
+    e1671: 'El estado de la oferta ya existe',
+    e1672: 'Id of offer status cannot be null',
+    // ====== Módulo CtEstadosProyecto (1680-1689) ======
+    e1680: 'Estado de proyecto no encontrado',
+    e1681: 'El estado del proyecto ya existe',
+    e1682: 'Modificación del estado del proyecto no existente',
+    e1683: 'El nombre de estado del proyecto es nulo',
+    e1684: 'Id del estado del proyecto no válido',
+    // ====== Módulo CtProbabilidadesVenta (1690-1699) ======
+    e1690: 'Probabilidad de venta no encontrada',
+    e1691: 'La probabilidad de venta ya existe',
+    e1692: 'Modificación de la probabilidad de venta no existente',
+    e1693: 'Probabilidad de venta nula',
+    e1694: 'La probabilidad de venta no es un número',
+    e1695: 'Id de probabilidad de venta no válido',
+    e1696: 'Probabilidad de venta por encima del 100%',
+    // ====== Selector empleados (1700 - 1709) ======
 
     e1700: "No se han encontrado empleados en su equipo de trabajo o puede que no esté asignado a un proyecto como responsable técnico",
     e1701: "No eres mánager de ningún empleado",
@@ -1648,13 +1515,6 @@ const messages = {
 
     e1927: 'El proyecto no tiene valor de oferta',
 
-  // ====== Permisos ===========
-  e2000: "El permiso ya existe",
-  e2001: "Tipo de permiso no encontrado",
-  e2002: "Permiso con el nombre duplicado",
-  e2003: "Solicitud de permiso ya cancelada",
-  e2004: "Solicitud de permiso no encontrado",
-  e2005: "Solicidu de permiso ya existente",
 
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',
