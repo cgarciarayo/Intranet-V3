@@ -1430,7 +1430,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     compruebaSiExistenDiasFestivosYFuture() {
-
+      
       //Verificacion dias festivos
       this.calendario.data.forEach((element) => {
         let index = this.fechasActual.indexOf(element.fechaCalendario)
@@ -1445,6 +1445,18 @@ export default {
         }
       })
     },
+    compruebaSiExistenJornadasReducidas() {
+     
+      this.calendario.data.forEach(element => {
+        let index = this.fechasActual.indexOf(element.fechaCalendario)   
+        if (index !== -1) {    
+          if (element.tipoJornada.nombre === 'Jornada Especial') {          
+           this.horasSemanales -= 0.5;
+          }  
+        }      
+      })
+    },
+
     creaImputacionFestiva(fechaFestiva) {
 
 
@@ -1714,6 +1726,7 @@ export default {
 
 
             this.compruebaSiExistenDiasFestivosYFuture()
+            this.compruebaSiExistenJornadasReducidas()
 
             if (this.diasFuture.length !== 0) {
               this.creaImputacionFestiva(this.diasFuture)
