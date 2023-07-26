@@ -21,9 +21,9 @@ public class AcFichajesExternosHorasTotales {
     @Column(name = "idUsuario", nullable = false)
     private Integer idUsuario;
 
-    @Column(name = "tiempoTotal", nullable = false)
-    private Integer tiempoTotal; //TODO: nullable en bbdd
+    @Column(name = "tiempoTotal")
+    private Integer tiempoTotal;
 
-    @Column(name = "estado", nullable = false, length = 15)
-    private String estado; //TODO: nullable en bbdd
+    @Column(name = "estado", length = 15)
+    private String estado;
 }

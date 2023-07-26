@@ -31,13 +31,13 @@ public class IaImputacionesHoras implements Serializable {
     @Column(name = "horasImputadas", nullable = false)
     private Float horasImputadas;
 
-    @Column(name = "fechaAlta", nullable = false)
+    @Column(name = "fechaAlta", nullable = false, insertable = false,updatable = false)
     private Date fechaAlta;
 
-    @Column(name = "idCiaUsuarioAlta", nullable = false,insertable = false,updatable = false)
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
