@@ -951,9 +951,8 @@ public class EmailService {
     public void solicitudPermisos(String trId, EmEmpleados destinatario,EmEmpleados copia,
                                   EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
         List<String> to=Collections.singletonList(destinatario.getEmail());
-        List<String> cc=Collections.singletonList(copia.getEmail());
         String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,cc,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
+        enviarCorreo(to,null,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
 
     }
     public  void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,
@@ -994,9 +993,8 @@ public class EmailService {
         }else {
             to=Collections.singletonList(destinatario.getEmail());
         }
-        List<String> cc=Collections.singletonList(copia.getEmail());
         String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,cc,null,trId,new TagAvisoManagerRRHH(empleadoSolicitante,periodo,tipoPermiso));
+        enviarCorreo(to,null,null,trId,new TagAvisoManagerRRHH(empleadoSolicitante,periodo,tipoPermiso));
     }
     public void notificacionPermisoAprobado(String trId,EmEmpleados destinatario, EmEmpleados copia,EmEmpleados empleado,
                                             String periodo) throws MessagingException {

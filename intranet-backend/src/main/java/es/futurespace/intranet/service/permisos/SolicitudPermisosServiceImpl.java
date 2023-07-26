@@ -162,26 +162,28 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
         EmEmpleados to = null;
         if (empleadoSolicitante.isPresent()) {
-            to = empleadoSolicitante.get().getManager();
+            to = empleadoSolicitante.get();
         }
-        EmEmpleados cc = null;
+        EmEmpleados manager = null;
         if (empleadoSolicitante.isPresent()) {
-            cc = empleadoSolicitante.get();
+            manager = empleadoSolicitante.get().getManager();
         }
         String tipoPermiso = permiso.getNombre();
-        EmEmpleados empleado = cc;
+        EmEmpleados empleado = to;
         Calendar calendar=Calendar.getInstance();
         calendar.setTime(solicitud.getFechaInicio());
         String periodo;
         if(calendar.get(Calendar.HOUR) != 0){
 
-            periodo = "["+formateDateConHoras(solicitud.getFechaInicio())+"]" + "  , " + "["+formateDateConHoras(solicitud.getFechaFin())+"]";
+            periodo = "["+formateDateConHoras(solicitud.getFechaInicio())+"]" + "  - " + "["+formateDateConHoras(solicitud.getFechaFin())+"]";
         }else {
-            periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  ,  "+"["+formateDate(solicitud.getFechaFin())+"]";
+            periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitud.getFechaFin())+"]";
         }
         /* Notificaciones */
-        //To: manager ; cc: empleado
-        notificacionSolicitudPermisos(to, cc, empleado, periodo, tipoPermiso);
+        //To: empleado ; cc: nadie
+        notificacionSolicitudPermisos(to, null, empleado, periodo, tipoPermiso);
+        //To: manager ; cc:nadie
+        notificacionManagerRRHH(manager,null,empleado,periodo,tipoPermiso);
         return solicitudPermiso;
     }catch (IntranetException e){
         log.error(e);
@@ -359,7 +361,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 EmEmpleados cc = empleado;
                 EmEmpleados to=empleado.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-                String periodo=formateDate(solicitudPermiso.getFechaInicio())+" , "+formateDate(solicitudPermiso.getFechaFin());
+                String periodo="["+formateDate(solicitudPermiso.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
                 notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
             }
         }catch (IntranetException e) {
