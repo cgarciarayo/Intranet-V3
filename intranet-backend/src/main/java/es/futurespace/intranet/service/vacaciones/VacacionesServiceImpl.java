@@ -1519,10 +1519,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagerList);
         } else if (idEmpleadosList.isEmpty()) {
             emp = empleadosRepository.getAllActiveEmployees();
-            return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
+            return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager().toEmEmpleado(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
         }
         emp = empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleadosList);
-        return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
+        return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager().toEmEmpleado(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
     }
 
     @Override
@@ -1596,7 +1596,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-        EmpleadosDTO managerDTO = EmpleadosUtil.generarEmpleadosDTO(emp.getManager());
+        EmpleadosDTO managerDTO = EmpleadosUtil.generarEmpleadosDTO(emp.getManager().toEmEmpleado());
         VacacionesEmpleadoDTO empleadoDTO = new VacacionesEmpleadoDTO(emp.getIdCiaEmpleado(), emp.getNombre(), emp.getPrimerApellido(), emp.getSegundoApellido(), emp.getEmail(), managerDTO);
         return Pair.of(empleadoDTO, validacionesVacacionesDTOList);
     }

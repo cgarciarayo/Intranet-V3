@@ -162,7 +162,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
         EmEmpleados to = null;
         if (empleadoSolicitante.isPresent()) {
-            to = empleadoSolicitante.get().getManager();
+            to = empleadoSolicitante.get().getManager().toEmEmpleado();
         }
         EmEmpleados cc = null;
         if (empleadoSolicitante.isPresent()) {
@@ -225,7 +225,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER,motivo);
                 //Mandar correo al empleado y cc al manager
                 EmEmpleados to=solicitudPermiso.getEmpleado();
-                EmEmpleados cc=to.getManager();
+                EmEmpleados cc=to.getManager().toEmEmpleado();
                 EmEmpleados empleado=to;
                 notificacionRechazoPermiso(to,cc,empleado,periodo,tipoPermiso,motivo);
             }
@@ -269,7 +269,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                     imputacionesSolicitudesAprobadas(solicitudPermiso);
                     List<EmEmpleados> to=getPlsEmpleado(solicitudPermiso);
                     List<EmEmpleados> cc=new ArrayList<>();
-                    EmEmpleados copiaNotificacionCambio=solicitudPermiso.getEmpleado().getManager();
+                    EmEmpleados copiaNotificacionCambio=solicitudPermiso.getEmpleado().getManager().toEmEmpleado();
 
                     String estado=estadosRepository.findById(ESTADO_APROBADA).get().getEstado();
                     notificacionCambioEstado(empleado,copiaNotificacionCambio,empleado,periodo,tipoPermiso,estado);
@@ -284,7 +284,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 //mail a PLS
             }else {
                 EmEmpleados to=solicitudPermiso.getEmpleado();
-                EmEmpleados cc=to.getManager();
+                EmEmpleados cc=to.getManager().toEmEmpleado();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
                 String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())){
@@ -355,7 +355,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 //MAILS
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 EmEmpleados cc = empleado;
-                EmEmpleados to=empleado.getManager();
+                EmEmpleados to=empleado.getManager().toEmEmpleado();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
                 String periodo=formateDate(solicitudPermiso.getFechaInicio())+" , "+formateDate(solicitudPermiso.getFechaFin());
                 notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);

@@ -38,7 +38,7 @@ public class PermisosCron {
 
             for(PmSolicitudPermiso solicitud: solicitudesJustPendiente){
                 EmEmpleados destinatario=solicitud.getEmpleado();
-                EmEmpleados manager=solicitud.getEmpleado().getManager();
+                EmEmpleados manager=solicitud.getEmpleado().getManager().toEmEmpleado();
                 String fechaSolicitud=formateDate(solicitud.getFechaSolicitud());
                 String periodo=formateDate(solicitud.getFechaInicio()) + " - "+formateDate(solicitud.getFechaFin());
                 String tipoPermiso=solicitud.getPermiso().getNombre();

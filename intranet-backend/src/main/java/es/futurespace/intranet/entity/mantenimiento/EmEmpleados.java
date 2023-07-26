@@ -106,7 +106,7 @@ public class EmEmpleados implements Serializable {
     @ManyToOne
     @JoinColumn(name = "idCiaManager",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados manager;
+    private EmManager manager;
 
     @ManyToOne
     @JoinColumn(name = "idOficina", nullable = false,
