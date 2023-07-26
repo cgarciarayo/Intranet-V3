@@ -556,7 +556,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
-                        :disabled="creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -573,7 +573,7 @@
                         :label="$t('lRoleFilter1')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
-                        :disabled=" creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                         >
                     </v-autocomplete>
                   </v-col>
