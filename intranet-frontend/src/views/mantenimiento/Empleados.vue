@@ -22,7 +22,7 @@
     </dialog-avisos>
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho" 
-                        :cerrar="close" 
+                        :cerrar="close" employees
                         :dialogo="dialog"
                         :dias-vacaciones-presente="diasVacacionesCalculadas"
                         :flagApellidos="true"

@@ -172,6 +172,7 @@ export default {
 
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
+              console.log(this.empleadosFichajesMap);
               if (this.empleadosFichajesMap.length === 0) 
                 this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
               if (this.empleadoSeleccionado === null)
@@ -181,7 +182,8 @@ export default {
                 this.loading = false
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('error',  this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]),
+                    false, false)
               this.dialogLoadSpinner = false
         })
       }

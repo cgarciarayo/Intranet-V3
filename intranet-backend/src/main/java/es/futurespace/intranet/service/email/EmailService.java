@@ -948,7 +948,56 @@ public class EmailService {
         enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
+    public void solicitudPermisos(String trId, EmEmpleados destinatario,EmEmpleados copia,
+                                  EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        enviarCorreo(to,cc,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
 
+    }
+    public  void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,
+                                                                     EmEmpleados empleado,String periodo,String tipoPermiso,String motivo) throws MessagingException {
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
+    }
+    public void cancelacionSolicitudPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,
+                                            EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        enviarCorreo(to,cc,null,trId,new TagCancelacionPermiso(empleadoSolicitante,tipoPermiso,periodo));
+
+    }
+    public void justificantePendiente(String trId, EmEmpleados destinatario,EmEmpleados copia,String fechaSolicitud,
+                                     String periodo,String tipoPermiso) throws MessagingException{
+        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        enviarCorreo(to,cc,null,trId,new TagCronJustificantePendiente(tipoPermiso,periodo,fechaSolicitud));
+
+    }
+    public void avisoPermisoPls(String trId, List<EmEmpleados> destinatario,List<EmEmpleados> copia,EmEmpleados empleado,
+                                String periodo,String tipoPermiso) throws MessagingException{
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        for(EmEmpleados pl:destinatario){
+            List<String> to=Collections.singletonList(pl.getEmail());
+            enviarCorreo(to,null,null,trId,new TagAvisoPermisoPls(empleadoSolicitante,tipoPermiso,periodo));
+        }
+    }
+    public void notificacionCambioEstadoPermiso(String trId, EmEmpleados destinatario,EmEmpleados copia,EmEmpleados empleado,
+                                                String periodo,String tipoPermiso,String estado) throws MessagingException {
+        List<String> to;
+        if(destinatario==null){
+            to=Collections.singletonList( env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        }else {
+            to=Collections.singletonList(destinatario.getEmail());
+        }
+        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
+        enviarCorreo(to,cc,null,trId,new TagAvisoCambioEstadoPermiso(empleadoSolicitante,periodo,tipoPermiso,estado));
+    }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);

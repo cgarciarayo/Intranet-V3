@@ -48,7 +48,7 @@ public class AlAlarmas {
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)

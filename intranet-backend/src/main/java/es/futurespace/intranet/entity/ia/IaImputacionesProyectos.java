@@ -68,7 +68,7 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
     /**

@@ -117,6 +117,22 @@ public final class Constants {
 
     //Tarjetas
     public static final String SIMPLEDATEFORMAT = "yyyy-MM-dd";
+    ////////////////////Vacaciones>PeticionesVacaciones/////////////////////////
+    public static final String CREAREXCELVACIO = "No existen peticiones de vacaciones para la consulta seleccionada";
+    public static final String TOTAL = "Total";
+    public static final String PETICIONESVACACIONES_CODIGOEMPLEADO = "Codigo Empleado";
+    public static final String PETICIONESVACACIONES_NOMBRE = "Nombre";
+    public static final String PETICIONESVACACIONES_APELLIDOS = "Apellidos";
+    public static final String PETICIONESVACACIONES_MANAGER = "Manager";
+    public static final String PETICIONESVACACIONES_CODIGOPROYECTO = "Codigo Proyecto";
+    public static final String PETICIONESVACACIONES_ACTIVIDAD = "Actividad";
+    public static final String PETICIONESVACACIONES_VACACIONES = "Vacaciones";
+    public static final String PETICIONESPERMISOS_PERMISOS="Permisos";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPASADO = "Dias de vacaciones pendientes del año pasado";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
+    public static final String PETICIONESVACACIONES_PETICIONES = "Peticiones ";
+    public static final String PETICIONESVACACIONES_VALORES = "valores";
 
     ////////////////////CryptographyUtils/////////////////////////
     public static final String CRYPTOGRAPHY_PASSWORD = "intranetVue2021";
@@ -135,11 +151,47 @@ public final class Constants {
     public static final String NOPAGINATION = "Reading posts without pagination";
     public static final String PAGINATION = "Reading posts with pagination";
 
+    ///////////////////VacacionesServiceImpl/////////////////////////
+    public static final String PROYECTOS_VACACIONES = "proyectos";
+    public static final String MAIL_OPTION_SAVE = "save";
+    public static final String MAIL_OPTION_CANCEL = "cancel";
+    public static final String MAIL_OPTION_VALIDATED = "validated";
+    public static final String MAIL_OPTION_REJECTED = "rejected";
+    public static final String DISFRUTADA = "Disfrutada";
+    public static final String CANCELADA_POR_FS = "Cancelada por FUTURE SPACE";
+    public static final String COMENTARIO_NULL = "null";
+
+    ///////////////////GenericServiceImpl/////////////////////////
+    public static final String GET = "get";
+    public static final String SET = "set";
+    public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
+
+    public static final Integer ESTADO_IA_MODIFICADA = 5;
+
     /////////////////////////////TOKEN///////////////////////////////
+
     /**
      * The constant Clave del refresh token.
      */
     public static final String REFRESH_TOKEN = "refreshtoken";
+
+    // VACACIONES
+
+
+    /**
+     * The constant NOMBRE_DIA_CADUCIDAD.
+     */
+    public static final String NOMBRE_DIA_CADUCIDAD = "Caducidad";
+
+    /**
+     * The constant ENTITY_NAME_SOLICITUDES.
+     */
+    public static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
+
+    /**
+     * The constant ENTITY_NAME_VALIDACIONES.
+     */
+    public static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
 
 }
 

@@ -29,7 +29,7 @@ public class CtEstadosOferta {
     @Type(type = "integer")
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi",nullable = false,insertable = false,updatable = false)
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 

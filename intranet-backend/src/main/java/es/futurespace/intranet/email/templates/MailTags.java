@@ -56,7 +56,12 @@ public enum MailTags {
     FECHA_FIN("%FECHA_FIN%"),
     MOTIVO_RECHAZO("%MOTIVO_RECHAZO%"),
     MOTIVO("%MOTIVO%"),
-    URL_ENV("%URL%")
+    URL_ENV("%URL%"),
+
+    TIPO_PERMISO("%TIPO_PERMISO%"),
+    PERMISO_PERIODO("%PERMISO_PERIODO%"),
+    ESTADO_PERMISO("%ESTADO_PERMISO%"),
+    FECHA_SOLICITUD("%FECHA_SOLICITUD%"),
     ;
 
     private final String value;

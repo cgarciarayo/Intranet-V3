@@ -13,6 +13,8 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
+import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
@@ -252,6 +254,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     for (int f = 0; f < fechaImputacion.size(); f++) {
                         fechaImputacion.set(f, fechaImputacion.get(f).replace("/", "."));
                     }
+
                     List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;
                     int k = 0;
