@@ -31,6 +31,7 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,8 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.Temporal;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -304,8 +307,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
-            //Validar responsables y validadores
+            LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
+            LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
+            LocalDate localDateFechaGarantia= proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
 
+            Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
+            LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
+            Date nuevaFechaGarantia = Date.valueOf(resultDate);
+            //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
             Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
             Integer idCiaCurrentSegundoRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaSegundoRT();
@@ -342,6 +351,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                         proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
                         proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
                         proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+
+            proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(),nuevaFechaGarantia);
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
