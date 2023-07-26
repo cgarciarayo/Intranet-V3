@@ -175,11 +175,12 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         String periodo;
         if(calendar.get(Calendar.HOUR) != 0){
 
-            periodo = formateDateConHoras(solicitud.getFechaInicio()) + "  , " + formateDateConHoras(solicitud.getFechaFin());
+            periodo = "["+formateDateConHoras(solicitud.getFechaInicio())+"]" + "  , " + "["+formateDateConHoras(solicitud.getFechaFin())+"]";
         }else {
-            periodo =formateDate(solicitud.getFechaInicio()) + "  ,  " + formateDate(solicitud.getFechaFin());
+            periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  ,  "+"["+formateDate(solicitud.getFechaFin())+"]";
         }
-
+        /* Notificaciones */
+        //To: manager ; cc: empleado
         notificacionSolicitudPermisos(to, cc, empleado, periodo, tipoPermiso);
         return solicitudPermiso;
     }catch (IntranetException e){
@@ -215,19 +216,18 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
             if(isValidada){
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_PENDIENTE_RRHH,null);
-                //Mandar correo??
+                /* Notificaciones */
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
-                String estado=solicitudPermiso.getEstado().getEstado();
-                //To es RRHH
-                notificacionCambioEstado(null, empleado,empleado,periodo,tipoPermiso,estado);
+                //To: RRHH ; cc: empleado
+                notificacionManagerRRHH(null, empleado,empleado,periodo,tipoPermiso);
             }else {
                 //Incluir motivo rechazo
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_MANAGER,motivo);
-                //Mandar correo al empleado y cc al manager
+                /* Notificaciones */
                 EmEmpleados to=solicitudPermiso.getEmpleado();
-                EmEmpleados cc=to.getManager();
                 EmEmpleados empleado=to;
-                notificacionRechazoPermiso(to,cc,empleado,periodo,tipoPermiso,motivo);
+                //To: empleado ; cc:nadie
+                notificacionRechazoPermiso(to,null,empleado,periodo,tipoPermiso,motivo);
             }
         }catch (IntranetException e) {
             log.error(e);
@@ -264,24 +264,23 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(estadoSolicitud)) {
+
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA,null);
 
                     imputacionesSolicitudesAprobadas(solicitudPermiso);
                     List<EmEmpleados> to=getPlsEmpleado(solicitudPermiso);
-                    List<EmEmpleados> cc=new ArrayList<>();
-                    EmEmpleados copiaNotificacionCambio=solicitudPermiso.getEmpleado().getManager();
-
-                    String estado=estadosRepository.findById(ESTADO_APROBADA).get().getEstado();
-                    notificacionCambioEstado(empleado,copiaNotificacionCambio,empleado,periodo,tipoPermiso,estado);
-                    notificacionPls(to,cc,empleado,tipoPermiso,periodo);
+                    EmEmpleados manager=solicitudPermiso.getEmpleado().getManager();
+                    /* Notificaciones */
+                    //To: empleado ; cc: nadie
+                    notificacionJustificanteAprobado(empleado,null,empleado,periodo);
                 }else {
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,null);
-                    String estado=estadosRepository.findById(ESTADO_JUSTIFICANTE_PENDIENTE).get().getEstado();
-                    //Mandar correo al empleado y cc al manager
-                    EmEmpleados cc=solicitudPermiso.getEmpleado();
-                    notificacionCambioEstado(null,cc,empleado,periodo,tipoPermiso,estado);
+                    /* Notificaciones */
+                    EmEmpleados to=solicitudPermiso.getEmpleado();
+                    EmEmpleados manager=solicitudPermiso.getEmpleado().getManager();
+                    //To: empleado ; cc: manager
+                    notificacionSolicitudAprobada(to,manager,empleado,periodo);
                 }
-                //mail a PLS
             }else {
                 EmEmpleados to=solicitudPermiso.getEmpleado();
                 EmEmpleados cc=to.getManager();
@@ -291,10 +290,13 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                         solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_JUSTIFICANTE_PENDIENTE,motivo);
                         solicitudesPermisosRepository.updateJustificanteNull(idSolicitud);
                         eliminacionJustificante(userLoggedIn,idSolicitud);
-                        notificacionRechazoPermiso(to,cc, to,periodo,tipoPermiso,motivo);
+                        /* Notificaciones */
+                        //To: empleado ; cc: nadie
+                        notificacionRechazoPermiso(to,null, to,periodo,tipoPermiso,motivo);
                 }else{
-                    //Motivo del rechazo
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH,motivo);
+                    /* Notificaciones */
+                    //To: empleado ; cc: manager
                     notificacionRechazoPermiso(to,cc, to,periodo,tipoPermiso,motivo);
                 }
             }
@@ -466,7 +468,26 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             log.error(e);
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
-
+    }
+    public void notificacionJustificanteAprobado(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException {
+        try {
+            emailService.notificacionJustificanteAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    public void notificacionRechazoJustificante(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo,String motivo) throws IntranetException {
+        try {
+            emailService.notificacionJustificanteRechazado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,motivo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
     }
 
     /**
@@ -476,12 +497,11 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param empleado
      * @param periodo
      * @param tipoPermiso
-     * @param estado
      * @throws IntranetException
      */
-    public void notificacionCambioEstado(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso,String estado) throws IntranetException {
+    public void notificacionManagerRRHH(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException {
         try {
-            emailService.notificacionCambioEstadoPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso,estado);
+            emailService.notificacionPermisoManagerRRHH(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
         }catch (MessagingException e){
             throw new RuntimeException(e);
         }catch (Exception e){
@@ -511,7 +531,16 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
     }
-
+    public void notificacionSolicitudAprobada(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException{
+        try {
+            emailService.notificacionPermisoAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
     /**
      * Método para notificar la cancelación de permiso por parte del solicitante
      *
@@ -533,6 +562,16 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         }
     }
 
+    public void notificacionAltaJustificante(EmEmpleados to, EmEmpleados cc ,EmEmpleados empleado,String periodo) throws IntranetException {
+        try {
+            emailService.notificacionAltaJustificante(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
     /**
      * Método para obtener los PLS de los proyectos a los que pertenece el empleado
      * @param solicitud Solicitud de permiso
@@ -753,6 +792,11 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
                 fileOutputStream.write(multipartFile.getBytes());
             }
+            /* Notificaciones */
+            EmEmpleados empleado = solicitud.getEmpleado();
+            String  periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  ,  "+"["+formateDate(solicitud.getFechaFin())+"]";
+            //To: RRHH ; cc:empleado
+            notificacionAltaJustificante(null,empleado,empleado,periodo);
 
         }catch (Exception e){
             log.error(e);
@@ -850,8 +894,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         }
     }
     private void validateFilenameLength(String justificante, String userLoggedIn) throws IntranetException {
-
-
         if (justificante.contains("\\")) {
             justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
         } else if (justificante.contains("/")) {

@@ -571,8 +571,8 @@ export default {
     },
     closeDialog() {
       this.editedIndex = -1;
-      this.$refs.form.resetValidation();
       this.dialog = false;
+      this.$refs.form.resetValidation();
     },
     getActivities() {
       tipoActividadService.retrieveActivitiesPermission().then((response) => {
