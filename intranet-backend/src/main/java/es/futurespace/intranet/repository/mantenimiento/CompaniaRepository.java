@@ -20,14 +20,14 @@ import java.util.Date;
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
 
-    @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
-            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% and co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null " +
-            "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or s.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC", nativeQuery = true)
+    @Query(value = "SELECT co FROM CoCompania co WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% and " +
+            "co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null " +
+            "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-    @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
-            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
-            "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC", nativeQuery = true)
+    @Query(value = "SELECT co FROM CoCompania co" +
+            " WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
+            "or co.cif LIKE %:userTextFilter% or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Modifying
