@@ -215,7 +215,6 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
-      console.log(editedItem);
       this.sendEstadosProyecto(editedItem)
     },
     getEstadosProyecto(pageOptions) {

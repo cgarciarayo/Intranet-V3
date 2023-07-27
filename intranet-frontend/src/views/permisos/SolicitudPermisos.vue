@@ -1039,7 +1039,6 @@ export default {
         .getRequestEmpleado(this.user.idCiaEmpleado)
         .then((response) => {
           this.requests = response.data;
-          console.log(this.requests);
         })
         .catch((error) => {
           this.gestionAvisos(

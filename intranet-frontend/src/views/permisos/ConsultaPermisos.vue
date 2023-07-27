@@ -299,7 +299,6 @@ export default {
         permisosService.getAllRequest()
         .then((response)=>{
              this.requests=response.data;
-             console.log(this.requests);
 
         })
         .catch((error) => {

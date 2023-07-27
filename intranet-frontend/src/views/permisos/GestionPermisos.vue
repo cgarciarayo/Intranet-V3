@@ -546,7 +546,6 @@ export default {
       }
     },
     editItem(item) {
-      console.log(this.activities);
       //busco el index del item para editar
       this.editedIndex = this.permissions.indexOf(item);
       this.editedItem = Object.assign({}, item);
@@ -554,7 +553,6 @@ export default {
         (e) => e.idTipoActividad === item.idActividad
       )[0].nombre;
 
-      console.log(this.editedItem);
       if (this.editedItem.condicionEspecial) {
         this.disableSpecialCondition = false;
       } else {
@@ -594,7 +592,6 @@ export default {
           } else {
             this.permissions = response.data;
           }
-          console.log(this.permissions)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -642,7 +639,6 @@ export default {
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
 
-      console.log(this.editedItem);
       permisosService
         .addPermission(this.editedItem)
         .then(() => {
