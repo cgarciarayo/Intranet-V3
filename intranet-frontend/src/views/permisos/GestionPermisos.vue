@@ -434,8 +434,8 @@ export default {
           align: "left",
         },
         {
-          text:this.$t("lActivityPermission"),
-          value:"actividad.nombre",
+          text: this.$t("lActivity"),
+          value: "actividad.nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable: false,
@@ -594,7 +594,7 @@ export default {
           } else {
             this.permissions = response.data;
           }
-          console.log(this.permissions)
+          console.log(this.permissions);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -711,72 +711,71 @@ export default {
         (item) => item.fechaBaja === null
       );
     },
-    deletePermission(item){
-       permisosService
-            .deletePermission(item.idTipoPermiso)
-            .then(() => {
-              this.getPermissions();
-              if (item.enUso) {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("lDeactivateAlert"),
-                  false,
-                  false
-                );
-              } else {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("lDeleteAlert"),
-                  false,
-                  false
-                );
-              }
-            })
-            .catch((error) => {
-              this.gestionAvisos(
-                "error",
-                this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]),
-                false,
-                false
-              );
-            });
+    deletePermission(item) {
+      permisosService
+        .deletePermission(item.idTipoPermiso)
+        .then(() => {
+          this.getPermissions();
+          if (item.enUso) {
+            this.gestionAvisos(
+              "success",
+              this.$t("tOkAlert"),
+              this.$t("lDeactivateAlert"),
+              false,
+              false
+            );
+          } else {
+            this.gestionAvisos(
+              "success",
+              this.$t("tOkAlert"),
+              this.$t("lDeleteAlert"),
+              false,
+              false
+            );
+          }
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
-    bajaPermission(item){
-       permisosService
-            .bajaPermission(item.idTipoPermiso)
-            .then(() => {
-              this.getPermissions();
-              if (item.enUso) {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("lDeactivateAlert"),
-                  false,
-                  false
-                );
-              } else {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("lDeleteAlert"),
-                  false,
-                  false
-                );
-              }
-            })
-            .catch((error) => {
-              this.gestionAvisos(
-                "error",
-                this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]),
-                false,
-                false
-              );
-            });
-
+    bajaPermission(item) {
+      permisosService
+        .bajaPermission(item.idTipoPermiso)
+        .then(() => {
+          this.getPermissions();
+          if (item.enUso) {
+            this.gestionAvisos(
+              "success",
+              this.$t("tOkAlert"),
+              this.$t("lDeactivateAlert"),
+              false,
+              false
+            );
+          } else {
+            this.gestionAvisos(
+              "success",
+              this.$t("tOkAlert"),
+              this.$t("lDeleteAlert"),
+              false,
+              false
+            );
+          }
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
     },
     deleteItem(item) {
       let question = "";
@@ -800,7 +799,7 @@ export default {
       question;
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-         item.enUso?(this.bajaPermission(item)):(this.deletePermission(item))   
+          item.enUso ? this.bajaPermission(item) : this.deletePermission(item);
         } else if (result.isDismissed) {
           this.editedIndex = -1;
         }
