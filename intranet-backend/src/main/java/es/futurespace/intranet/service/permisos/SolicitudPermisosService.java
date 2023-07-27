@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.core.io.Resource;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileInputStream;
@@ -42,5 +43,9 @@ public interface SolicitudPermisosService {
     List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idEmpleado, Integer year) throws IntranetException;
     String subidaJustificante(MultipartFile multipartFile, String usuario,Integer idSolicitud) throws IOException,IntranetException;
     Resource descargaJustificante(Integer idSolicitud, String usserLoggedId) throws IntranetException;
+
+    @Transactional(rollbackFor = Exception.class)
+    void imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException;
+
     List<PmSolicitudPermiso> jusitificantePendiente()throws  IntranetException;
 }

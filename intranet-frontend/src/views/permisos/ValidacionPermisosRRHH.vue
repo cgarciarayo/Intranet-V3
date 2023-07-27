@@ -49,7 +49,7 @@
               :label="$t('lFilter')"
             ></v-text-field>
           </v-row>
-          <v-row v-if="this.selectedTab === $t('lEnyojedO')">
+          <v-row v-if="this.selectedTab === $t('lJustified')">
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model="employeeName"
@@ -110,7 +110,7 @@
         <v-tab @change="selectedTab = $t('lValidateJustification')">{{
           $t("lValidateJustification")
         }}</v-tab>
-        <v-tab @change="selectedTab = $t('lEnyojedO')">{{
+        <v-tab @change="selectedTab = $t('lJustified')">{{
           $t("lJustified")
         }}</v-tab>
       </v-tabs>

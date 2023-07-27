@@ -23,6 +23,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -67,7 +68,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     private static final Integer ESTADO_CANCELADA=7;
     private static final Integer ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE=8;
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
-    private static final String BARRA = "file.separator";
+    private static final String BARRA = System.getProperty("file.separator");
     private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
 
     private static final String DIRECTORIO_JUSTIFIANTES="Justificantes";
@@ -82,14 +83,13 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
     private final EquiposTrabajoService equiposTrabajoService;
 
-    private final EstadosRepository estadosRepository;
 
     @Autowired
     public SolicitudPermisosServiceImpl(SolicitudesPermisosRepository solicitudesPermisosRepository,
                                         EmailService emailService,EmpleadosRepository empleadosRepository,
                                         PermisosRepository permisosRepository,PeriodoImputacionesRepository periodoImputacionesRepository,
                                         IaImputacionesHorasRepository imputacionesHorasRepository,
-                                        ImputacionesProyectosRepository imputacionesProyectosRepository,EmpleadosService empleadosService,EquiposTrabajoService equiposTrabajoService,EstadosRepository estadosRepository){
+                                        ImputacionesProyectosRepository imputacionesProyectosRepository,EmpleadosService empleadosService,EquiposTrabajoService equiposTrabajoService){
         this.solicitudesPermisosRepository=solicitudesPermisosRepository;
         this.emailService=emailService;
         this.empleadosRepository=empleadosRepository;
@@ -99,7 +99,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         this.imputacionesHorasRepository=imputacionesHorasRepository;
         this.empleadosService=empleadosService;
         this.equiposTrabajoService=equiposTrabajoService;
-        this.estadosRepository=estadosRepository;
     }
 
     /**
@@ -215,7 +214,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             throw new IntranetException(PERMISSION_REQUEST_NOT_FOUND);
         }
             String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-            String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
+            String periodo="["+formateDate(solicitudPermiso.getFechaInicio())+"]"+ " - "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
             if(isValidada){
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_PENDIENTE_RRHH,null);
                 /* Notificaciones */
@@ -263,15 +262,14 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             }
             if(Boolean.TRUE.equals(isValidada)){
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-                String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
+                String periodo = "["+formateDate(solicitudPermiso.getFechaInicio())+"]"+ " - "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(estadoSolicitud)) {
 
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA,null);
 
                     imputacionesSolicitudesAprobadas(solicitudPermiso);
-                    List<EmEmpleados> to=getPlsEmpleado(solicitudPermiso);
-                    EmEmpleados manager=solicitudPermiso.getEmpleado().getManager();
+
                     /* Notificaciones */
                     //To: empleado ; cc: nadie
                     notificacionJustificanteAprobado(empleado,null,empleado,periodo);
@@ -282,12 +280,14 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                     EmEmpleados manager=solicitudPermiso.getEmpleado().getManager();
                     //To: empleado ; cc: manager
                     notificacionSolicitudAprobada(to,manager,empleado,periodo);
+                    List<EmEmpleados> pls=getPlsEmpleado(solicitudPermiso);
+                    notificacionPls(pls,null,empleado,tipoPermiso,periodo);
                 }
             }else {
                 EmEmpleados to=solicitudPermiso.getEmpleado();
                 EmEmpleados cc=to.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-                String periodo=formateDate(solicitudPermiso.getFechaInicio())+" - "+formateDate(solicitudPermiso.getFechaFin());
+                String periodo="["+formateDate(solicitudPermiso.getFechaInicio())+"]"+ " - "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())){
                         solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_JUSTIFICANTE_PENDIENTE,motivo);
                         solicitudesPermisosRepository.updateJustificanteNull(idSolicitud);
@@ -356,7 +356,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 solicitudPermiso.setIdEstado(ESTADO_CANCELADA);
                 solicitudesPermisosRepository.save(solicitudPermiso);
 
-                //MAILS
+                /* Notificaciones */
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 EmEmpleados cc = empleado;
                 EmEmpleados to=empleado.getManager();
@@ -613,6 +613,8 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param solicitud Solicitud a imputar
      * @throws IntranetException
      */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -634,6 +636,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             iaPeriodoImputaciones.setFechaModi(null);
             guardarIaImputaciones(solicitud,fechaInicio,fechaFin,idCiaEmpleado,empleado,
                     iaPeriodoImputaciones);
+
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -650,6 +653,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param iaPeriodoImputaciones Periodo de imputaciones
      * @throws IntranetException
      */
+    @Transactional(rollbackFor = Exception.class)
     public void guardarIaImputaciones(PmSolicitudPermiso solicitudPermisos,Date fechaInicio,Date fechaFin,
                                       int idCiaEmpleado,EmEmpleados empleado,IaPeriodoImputaciones iaPeriodoImputaciones) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -695,12 +699,12 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 //Relleno de las IAs
                 guardarImputacionIaCasoPorHoras(fechaInicio,fechaFin,iaImputacionesHoras);
             }else {
-                guardarImputacionesIaCasoPorDias(fechaInicio,fechaFin,iaImputacionesHoras,horasImputadas);
+                guardarImputacionesIaCasoPorDias(empleado,idImputacionProyecto,fechaInicio,fechaFin,iaImputacionesHoras,horasImputadas);
             }
 
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID,userLoggedIn,
                     solicitudPermisos.getIdSolicitudPermiso());
-            //MAIL
+
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -713,6 +717,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param fechaFin Fecha final de la imputación
      * @param iaImputacionesHoras IaImputacionesHoras
      */
+    @Transactional(rollbackFor = Exception.class)
    public void guardarImputacionIaCasoPorHoras(Date fechaInicio,Date fechaFin,
                                                IaImputacionesHoras iaImputacionesHoras){
        long diffTime = fechaFin.getTime()-fechaInicio.getTime();
@@ -733,14 +738,41 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param iaImputacionesHoras IaImputacionesHoras
      * @param horasImputadas Horas a imputar en función de su rol en la empresa
      */
-   public void guardarImputacionesIaCasoPorDias(Date fechaInicio,Date fechaFin,IaImputacionesHoras iaImputacionesHoras,float horasImputadas) {
+    @Transactional(rollbackFor = Exception.class)
+   public void guardarImputacionesIaCasoPorDias(EmEmpleados empleado,Integer idImputacionProyecto, Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
        LocalDate fFin = LocalDate.parse(fechaFin.toString());
        long diffDays = DAYS.between(fIni, fFin);
+
        for (int i = 0; i < diffDays; i++) {
-               iaImputacionesHoras.setHorasImputadas(horasImputadas);
-               iaImputacionesHoras.setFechaImputacion(fechaInicio);
-               imputacionesHorasRepository.save(iaImputacionesHoras);
+           try {
+               if(i==0){
+                   iaImputacionesHoras.setFechaImputacion(fechaInicio);
+                   imputacionesHorasRepository.save(iaImputacionesHoras);
+               }else {
+                   IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                   iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                   iaImputacionesHoras2.setHorasImputadas(horasImputadas);
+                   iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                   iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                   iaImputacionesHoras2.setFechaModi(null);
+                   iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+
+                   LocalDate localdateFechaImputacion = fIni.plusDays(i); //Añado 1 dia
+                   Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para postearlo
+                   iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                   int idImputacion = iaImputacionesHoras.getIdImputacion();
+                   idImputacion = idImputacion + i;
+                   iaImputacionesHoras2.setIdImputacion(idImputacion);
+                   imputacionesHorasRepository.save(iaImputacionesHoras2);
+               }
+
+           }catch (Exception e){
+               log.error(e.getMessage(),e.getStackTrace());
+               throw e;
+           }
+
+
        }
    }
 
@@ -784,8 +816,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             String extension = multipartFile.getOriginalFilename().split("\\.")[1];
             String fileName = usuario+fechaInicio+"_"+fechaFin+"."+extension;
             File file=new File(directorio + BARRA + fileName);
-
-            validateReservedFilenames(fileName,usuario);
             validateFilenameLength(fileName,usuario);
             validateFileExtension(fileName,usuario);
             solicitud.setJustificante(file.toString());
@@ -796,7 +826,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             }
             /* Notificaciones */
             EmEmpleados empleado = solicitud.getEmpleado();
-            String  periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  ,  "+"["+formateDate(solicitud.getFechaFin())+"]";
+            String  periodo ="["+formateDate(solicitud.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitud.getFechaFin())+"]";
             //To: RRHH ; cc:empleado
             notificacionAltaJustificante(null,empleado,empleado,periodo);
 
@@ -875,26 +905,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         return formatoFecha.format(fecha);
     }
 
+/*---------------NOTIFICACIONES---------------*/
 
-    private void validateReservedFilenames(String justificante, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
-
-
-        if (justificante.contains("\\")) {
-            justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);
-        } else if (justificante.contains("/")) {
-            justificante = justificante.substring(justificante.lastIndexOf('/') + 1);
-        }
-
-        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(justificante);
-
-        if (MATCHER.find()) {
-            log.error(LogConstants.LOG_RESERVADO,
-                    userLoggedIn, IntranetException.class.getSimpleName());
-            throw new IntranetException(RESERVED_NAMES);
-        }
-    }
+/*---------------VALIDACIONES JUSTIFICANTE---------------*/
     private void validateFilenameLength(String justificante, String userLoggedIn) throws IntranetException {
         if (justificante.contains("\\")) {
             justificante = justificante.substring(justificante.lastIndexOf('\\') + 1);

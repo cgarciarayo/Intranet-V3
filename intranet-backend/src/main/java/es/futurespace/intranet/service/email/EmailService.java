@@ -1022,7 +1022,12 @@ public class EmailService {
                                              String periodo) throws MessagingException {
         String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
         List<String> cc=Collections.singletonList(copia.getEmail());
-        List<String> to=Collections.singletonList(destinatario.getEmail());
+        List<String> to;
+        if(destinatario==null){
+            to=Collections.singletonList( env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        }else {
+            to=Collections.singletonList(destinatario.getEmail());
+        }
         enviarCorreo(to,cc,null,trId,new TagJustificanteAlta(empleadoSolicitud,periodo));
     }
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
