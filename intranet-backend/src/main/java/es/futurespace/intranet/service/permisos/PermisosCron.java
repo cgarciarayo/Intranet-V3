@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
+/** SERVICIO PARA LOS CRON DE SOLICITUDES DE PERMISOS*/
 @Service
 @EnableScheduling
 @Log4j2
@@ -30,10 +31,13 @@ public class PermisosCron {
         this.solicitudPermisosService=solicitudPermisosService;
         this.emailService=emailService;
     }
+
+    /**
+     * Método que genera la notificación de recordatorio de subida de justificante
+     */
     @Scheduled(cron = "${permisos.recordatorio.justificante}")
     public void recordatorioJusiticante(){
         try {
-            System.out.println("manda correo");
             List<PmSolicitudPermiso> solicitudesJustPendiente= solicitudPermisosService.getJusitificantePendiente();
 
             for(PmSolicitudPermiso solicitud: solicitudesJustPendiente){
@@ -50,8 +54,13 @@ public class PermisosCron {
                     e.getClass().getSimpleName(),e.getMessage());
         }
     }
-    public String formateDate(Date fecha){
 
+    /**
+     * Método para darle el formato buscado a las fechas
+     * @param fecha Fecha que se desea formatear
+     * @return String de la fecha con el formato deseado
+     */
+    public String formateDate(Date fecha){
         DateFormat formatoFecha = new SimpleDateFormat("dd/MM/yyyy");
        return formatoFecha.format(fecha);
 
