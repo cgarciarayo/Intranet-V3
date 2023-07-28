@@ -434,8 +434,8 @@ export default {
           align: "left",
         },
         {
-          text:this.$t("lActivityPermission"),
-          value:"actividad.nombre",
+          text: this.$t("lActivity"),
+          value: "actividad.nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable: false,
@@ -546,6 +546,7 @@ export default {
       }
     },
     editItem(item) {
+      console.log(this.activities);
       //busco el index del item para editar
       this.editedIndex = this.permissions.indexOf(item);
       this.editedItem = Object.assign({}, item);
@@ -553,6 +554,7 @@ export default {
         (e) => e.idTipoActividad === item.idActividad
       )[0].nombre;
 
+      console.log(this.editedItem);
       if (this.editedItem.condicionEspecial) {
         this.disableSpecialCondition = false;
       } else {
@@ -569,8 +571,8 @@ export default {
     },
     closeDialog() {
       this.editedIndex = -1;
-      this.$refs.form.resetValidation();
       this.dialog = false;
+      this.$refs.form.resetValidation();
     },
     getActivities() {
       tipoActividadService.retrieveActivitiesPermission().then((response) => {

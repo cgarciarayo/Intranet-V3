@@ -76,9 +76,9 @@
                 <v-col cols="12" sm="9">
                   <div>
                     <v-checkbox
-                      class="my-0"
+                      class="mt-0 pt-0"
                       v-model="byHours"
-                      hide-details
+                      
                       :label="$t('lHoursNeed')"
                       @change="setByHours"
                     ></v-checkbox>
@@ -620,20 +620,20 @@ export default {
           text: this.$t("lPermissionType"),
           value: "permiso.nombre",
           class: "headerTableColor",
-          align: "left",
+          width: "20%",
           cellClass: "text-truncate truncate-config",
         },
         {
           text: this.$t("lDateRequest"),
           value: "fechaSolicitud",
           class: "headerTableColor",
-          align: "left",
+          width: "20%",
           cellClass: "text-truncate truncate-config",
         },
         {
-          text: this.$t("lNunPermissionPeriod"),
+          text: this.$t("lNumPermissionPeriod"),
           value: "periodoPermiso",
-          align: "left",
+          width: "20%",
           class: "headerTableColor",
         },
         {
@@ -641,14 +641,10 @@ export default {
           value: "estado.estado",
           class: "headerTableColor",
           align: "left",
+          width: "20%",
           cellClass: "text-truncate truncate-config",
         },
-        {
-          text: this.$t("lActions"),
-          value: "actions",
-          align: "center",
-          class: "headerTableColor",
-        },
+        {text: this.$t('lActions'), value: 'actions', filterable: false, align: "center",width: "15%", class: "headerTableColor"},
       ],
     };
   },
@@ -1134,24 +1130,22 @@ export default {
       );
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i];
+
         if (dataSourceItem.name === DIA_FESTIVO) {
-          element.parentElement.style.backgroundColor =
-            "rgb(245, 32, 124, 0.4)";
-          element.style.color = "rgb(245, 32, 124)";
-          element.parentElement.className = "day disabled bold";
+          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+          element.style.color = '#F5207C';
+          element.className = 'bold'
+          element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = "rgb(2, 140, 245, 0.4)";
-          element.style.color = "#C2E5FF";
-          element.parentElement.className = "day disabled bold";
+         element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+          element.style.color = '#C2E5FF';
+          element.className = 'bold'
+          element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.parentElement.style.backgroundColor = "#9E9E9E";
+          element.style.backgroundColor = '#9E9E9E';
         }
-      }
-
-      if (isWeekend) {
-        element.style.backgroundColor = "#0A1A26";
       }
     },
     customDayRendererLight: function(element, date) {
@@ -1172,22 +1166,23 @@ export default {
         let dataSourceItem = eventsList[i];
 
         if (dataSourceItem.name === DIA_FESTIVO) {
-          element.parentElement.style.backgroundColor =
-            "rgb(245, 32, 124, 0.1)";
-          element.style.color = "#F5207C";
-          element.parentElement.className = "day disabled bold";
+           element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
+          element.style.color = '#F5207C';
+          element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = "rgb(2, 111, 193,0.12)";
-          element.style.color = "#026fc1";
-          element.parentElement.className = "day disabled bold";
+          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+          element.style.color = '#026fc1';
+          element.className = 'bold'
+        
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.style.backgroundColor = "#9E9E9E";
+          element.style.backgroundColor = '#9E9E9E';
         }
       }
       if (isWeekend) {
-        element.style.backgroundColor = "rgb(196, 196, 196, 0.1)";
+        element.style.backgroundColor = '#D6D6D6'
+       
       }
     },
   },
