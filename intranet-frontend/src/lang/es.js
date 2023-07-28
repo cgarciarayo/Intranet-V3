@@ -216,7 +216,6 @@ const messages = {
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o País',
     lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
     lNoPermissionValidation: "No existen solicitudes de permisos para validar",
-    lNunPermissionPeriod: "Periodo de solicitud",
     lPermissionPeriod: "Periodo de permiso",
     lPermissionByHours: "Permisos por horas",
     lPermissionValidationAccept:"¿Está de acuerdo en validar la solicitud de permiso?",
@@ -830,7 +829,6 @@ const messages = {
     tWeeklyActivityReport: 'Imputación Actividad Semanal',
     tWeekTemplate: 'Plantilla semana',
     tWorkTeam: 'Equipo de Trabajo',
-    tVacationRequest: 'Solicitud Vacaciones',
     tConsultDirectorVacations: 'Consulta Vacaciones Director',
     tConsultManagerVacations: 'Consulta Vacaciones Mánager',
     tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
@@ -887,8 +885,6 @@ const messages = {
         Saturday: 'Sábado',
         Sunday: 'Domingo'
     },
-  tPermissionsValidation: "Validación de Permisos",
-  tPermissionsManteinance: "Permisos",
   tOffers: "Ofertas",
   tOrders: "Pedidos",
   tOkAlert: "Ok",
@@ -898,11 +894,6 @@ const messages = {
   tOverexertionQueriesDaysAdmin: "Consulta días Sobreesfuerzo Administración",
   tOverexertionQueriesDaysManager: "Consulta días Sobreesfuerzo Mánager",
   tOverexertionReject: "Rechazo de Sobreesfuerzo",
-  tPermissionReject: "Rechazo de permiso",
-  tPermissionAccept: "Validación permiso",
-  tPermissionCancelOk: "Permiso cancelado correctamente",
-  tProductivityReport: "Informe de Productividad",
-  tProvisionalAddress: "Domicilio Provisional",
   tProjects: "Proyectos",
   tProyectCostEffectiveness: "RENTABILIDAD",
   tProjectsWithProfitabilityData: "Proyectos con datos de rentabilidad",
@@ -947,14 +938,12 @@ const messages = {
   tWeekTemplate: "Plantilla semana",
   tWorkTeam: "Equipo de Trabajo",
   tVacationRequest: "Solicitud Vacaciones",
-  tPermissionRequest: "Solicitud Permisos",
   tConsultDirectorVacations: "Consulta Vacaciones Director",
   tConsultManagerVacations: "Consulta Vacaciones Mánager",
   tConsultPastVacationDays: "Consulta Días Vacaciones Pasadas",
   tOkAlertVacationValidate: "Periodo de vacaciones validado",
   tOkAlertVacationReject: "Periodo de vacaciones rechazado",
   tOkoverexertiondays: "Sobreesfuerzo guardado correctamente",
-  tOKPermissionValidated: "Solicitud de permiso validada correctamente",
   // ====== TOOLTIPS ======
   ttActions: "Acciones",
   ttCancelRequest: "Cancelar solicitud",
@@ -1705,13 +1694,6 @@ const messages = {
 
     e1927: 'El proyecto no tiene valor de oferta',
 
-  // ====== Permisos ===========
-  e2000: "El permiso ya existe",
-  e2001: "Tipo de permiso no encontrado",
-  e2002: "Permiso con el nombre duplicado",
-  e2003: "Solicitud de permiso ya cancelada",
-  e2004: "Solicitud de permiso no encontrado",
-  e2005: "Solicidu de permiso ya existente",
 
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',

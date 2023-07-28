@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmManager;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -56,7 +57,7 @@ import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
 @Log4j2
-public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
+public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
 
     /*Constantes de los estados de las solicitudes*/
     private static final Integer ESTADO_PENDIENTE_MANAGER = 1;
@@ -298,7 +299,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         if (empleadoSolicitante.isPresent()) {
             to = empleadoSolicitante.get();
         }
-        EmEmpleados manager = null;
+        EmManager manager = null;
         if (empleadoSolicitante.isPresent()) {
             manager = empleadoSolicitante.get().getManager();
         }
@@ -351,7 +352,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 /* Notificaciones */
                 EmEmpleados empleado=solicitudPermiso.getEmpleado();
                 EmEmpleados cc = empleado;
-                EmEmpleados to=empleado.getManager();
+                EmManager to=empleado.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
                 String periodo="["+formateDate(solicitudPermiso.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
                 notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
@@ -449,7 +450,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE,null);
                     /* Notificaciones */
                     EmEmpleados to=solicitudPermiso.getEmpleado();
-                    EmEmpleados manager=solicitudPermiso.getEmpleado().getManager();
+                    EmManager manager=solicitudPermiso.getEmpleado().getManager();
                     //To: empleado ; cc: manager
                     notificacionSolicitudAprobada(to,manager,empleado,periodo);
                     List<EmEmpleados> pls=getPlsEmpleado(solicitudPermiso);
@@ -457,7 +458,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 }
             }else {
                 EmEmpleados to=solicitudPermiso.getEmpleado();
-                EmEmpleados cc=to.getManager();
+                EmManager cc=to.getManager();
                 String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
                 String periodo="["+formateDate(solicitudPermiso.getFechaInicio())+"]"+ " - "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
                 if(ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())){
@@ -778,7 +779,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param tipoPermiso
      * @throws IntranetException
      */
-    public void notificacionManagerRRHH(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException {
+    public void notificacionManagerRRHH(EmManager to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException {
         try {
             emailService.notificacionPermisoManagerRRHH(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
         }catch (MessagingException e){
@@ -800,7 +801,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param motivo Motivo del rechazo
      * @throws IntranetException
      */
-    public void notificacionRechazoPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso,String motivo) throws IntranetException{
+    public void notificacionRechazoPermiso(EmEmpleados to,EmManager cc,EmEmpleados empleado,String periodo, String tipoPermiso,String motivo) throws IntranetException{
         try {
             if(cc!=null){
                 emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso, motivo);
@@ -812,7 +813,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
     }
-    public void notificacionSolicitudAprobada(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException{
+    public void notificacionSolicitudAprobada(EmEmpleados to,EmManager cc,EmEmpleados empleado,String periodo) throws IntranetException{
         try {
             emailService.notificacionPermisoAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
         }catch (MessagingException e){
@@ -832,7 +833,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param tipoPermiso Tipo de permiso solicitado
      * @throws IntranetException
      */
-    public void notificacionCancelacionPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
+    public void notificacionCancelacionPermiso(EmManager to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
         try {
             emailService.cancelacionSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
         }catch (MessagingException e){
