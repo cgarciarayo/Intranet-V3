@@ -47,5 +47,5 @@ public interface SolicitudPermisosService {
     @Transactional(rollbackFor = Exception.class)
     void imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException;
 
-    List<PmSolicitudPermiso> jusitificantePendiente()throws  IntranetException;
+    List<PmSolicitudPermiso> getJusitificantePendiente()throws  IntranetException;
 }

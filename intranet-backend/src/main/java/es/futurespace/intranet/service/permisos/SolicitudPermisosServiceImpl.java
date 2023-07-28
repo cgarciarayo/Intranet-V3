@@ -129,6 +129,141 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         }
 
     }
+    /**
+     * Obtiene todas las solicitudes de permiso que se encuentren en los estados:
+     * ESTADO_PENDIENTE_MANAGER, ESTADO_PENDIENTE_RRHH, ESTADO_JUSTIFICANTE_PENDIENTE.
+     * @return Lista de las solicitudes de permisos
+     * @throws IntranetException
+     */
+    public List<SolicitudPermisosDTO> getSolicitudesConsulta()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<SolicitudPermisosDTO> permisosBuscados=new ArrayList<>();
+        try {
+            List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.findAll();
+            for (PmSolicitudPermiso permisos : permisosList) {
+                SolicitudPermisosDTO solicitud;
+                boolean justificado=permisos.getJustificante()!=null;
+                String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
+                        " "+permisos.getEmpleado().getSegundoApellido();
+                if(ESTADO_PENDIENTE_MANAGER.equals(permisos.getIdEstado())){
+                    solicitud = new SolicitudPermisosDTO(permisos,justificado,nombreCompleto);
+                    permisosBuscados.add(solicitud);
+                }
+            }
+            return permisosBuscados;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
+        }
+    }
+    /**
+     * Método para obtener las solicitudes en función del estado que se busque
+     * @param idEstado Identificador de estado buscado
+     * @return Lista de solicitudes en ese estado
+     * @throws IntranetException
+     */
+    public List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            List<PmSolicitudPermiso> solicitudesDePermiso;
+            if(ESTADO_PENDIENTE_MANAGER.equals(idEstado)){
+                solicitudesDePermiso=solicitudesPermisosRepository.getPermisosPendientesDeValidarPorManagerByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
+            }else {
+                solicitudesDePermiso= solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(idEstado);
+            }
+            List<SolicitudPermisosDTO> solicitudPermisosDTOS =new ArrayList<>();
+            return getSolicitudPermisosDTOS(solicitudesDePermiso, solicitudPermisosDTOS);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
+        }
+    }
+
+    /**
+     * Método para crear los DTOS de las solicitudes de permisos
+     * @param solicitudesDePermiso Lista de solicitudes
+     * @param solicitudPermisosDTOS Lista vacía del DTO que se desea devolver
+     * @return Devuelve la lisa de DTOS
+     */
+    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) {
+        for (PmSolicitudPermiso solicitudes : solicitudesDePermiso) {
+            Boolean justificado = StringUtils.hasText(solicitudes.getJustificante());
+            Boolean justificantePendiente=ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitudes.getIdEstado());
+            Boolean cancelado=ESTADO_CANCELADA.equals(solicitudes.getIdEstado());
+            SolicitudPermisosDTO solicitud;
+            String nombreCompleto=solicitudes.getEmpleado().getNombre()+" "+solicitudes.getEmpleado().getPrimerApellido()+
+                    " "+solicitudes.getEmpleado().getSegundoApellido();
+            solicitud = new SolicitudPermisosDTO(solicitudes,justificado,justificantePendiente,cancelado,solicitudes.getMotivo(),nombreCompleto);
+            solicitudPermisosDTOS.add(solicitud);
+        }
+        return solicitudPermisosDTOS;
+    }
+
+    /**
+     * Método para obtener las solicitudes con los justificantes pendientes
+     * @return Lista de solicitudes
+     * @throws IntranetException
+     */
+    public List<PmSolicitudPermiso> getJusitificantePendiente() throws IntranetException{
+        try {
+            return solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(ESTADO_JUSTIFICANTE_PENDIENTE);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    /**
+     * Método para obtener las solicitudes por año y empleado
+     * @param idCiaEmpleado Identificador del empleado
+     * @param year Año buscado
+     * @return Lista de permisos
+     * @throws IntranetException
+     */
+    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado,Integer year) throws IntranetException{
+
+        try {
+            List<PmSolicitudPermiso> permisosEmpleado=new ArrayList<>();
+            if(idCiaEmpleado==null && year!=null){
+                permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
+            }else if(idCiaEmpleado!=null && year==null){
+                permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
+            }else if(idCiaEmpleado!=null){
+                permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado,year);
+            }
+
+            List<SolicitudPermisosDTO> solicitudPermisosDTOS=new ArrayList<>();
+            for(PmSolicitudPermiso permisos: permisosEmpleado){
+                SolicitudPermisosDTO permiso;
+                String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
+                        " "+permisos.getEmpleado().getSegundoApellido();
+                permiso=new SolicitudPermisosDTO(permisos,nombreCompleto);
+                solicitudPermisosDTOS.add(permiso);
+            }
+            return solicitudPermisosDTOS;
+
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
+
+
+    /**
+     * Método para obtener los PLS de los proyectos a los que pertenece el empleado
+     * @param solicitud Solicitud de permiso
+     * @return Lista de PLs
+     * @throws IntranetException
+     */
+    public List<EmEmpleados> getPlsEmpleado(PmSolicitudPermiso solicitud) throws IntranetException {
+        List<PrProyectos> proyectosEmpleadoList=equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitud.getIdCiaEmpleado(),new Date(System.currentTimeMillis()));
+        List<EmEmpleados> plsEmpleado=new ArrayList<>();
+        for(PrProyectos proyecto: proyectosEmpleadoList){
+            plsEmpleado.add(proyecto.getResponsableTecnico());
+
+        }
+        return plsEmpleado;
+    }
 
     /**
      * Método para crear una solicitud de permiso
@@ -192,6 +327,43 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
+    /**
+     * Método que se encarga de cancelar la solicitud del permiso
+     * @param idSolicitud Identificador del permiso
+     * @throws IntranetException
+     */
+    public void cancelSolicitud(Integer idSolicitud)throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            //Obtengo el permiso
+            PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
+            //Se comprueba que existe la solicitud
+            if (solicitudPermiso == null) {
+                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
+                throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_NOT_FOUND);
+            }
+            //Compruebo que no se encuentre ya aprobada
+            if(!ESTADO_APROBADA.equals(solicitudPermiso.getIdEstado())){
+                solicitudPermiso.setIdEstado(ESTADO_CANCELADA);
+                solicitudesPermisosRepository.save(solicitudPermiso);
+
+                /* Notificaciones */
+                EmEmpleados empleado=solicitudPermiso.getEmpleado();
+                EmEmpleados cc = empleado;
+                EmEmpleados to=empleado.getManager();
+                String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
+                String periodo="["+formateDate(solicitudPermiso.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
+                notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
+            }
+        }catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }catch(Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
 
 
     /**
@@ -307,307 +479,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
         }
     }
 
-    /**
-     * Obtiene todas las solicitudes de permiso que se encuentren en los estados:
-     * ESTADO_PENDIENTE_MANAGER, ESTADO_PENDIENTE_RRHH, ESTADO_JUSTIFICANTE_PENDIENTE.
-     * @return Lista de las solicitudes de permisos
-     * @throws IntranetException
-     */
-    public List<SolicitudPermisosDTO> getSolicitudesConsulta()throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<SolicitudPermisosDTO> permisosBuscados=new ArrayList<>();
-        try {
-            List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.findAll();
-            for (PmSolicitudPermiso permisos : permisosList) {
-                SolicitudPermisosDTO solicitud;
-                boolean justificado=permisos.getJustificante()!=null;
-                String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
-                        " "+permisos.getEmpleado().getSegundoApellido();
-                if(ESTADO_PENDIENTE_MANAGER.equals(permisos.getIdEstado())){
-                    solicitud = new SolicitudPermisosDTO(permisos,justificado,nombreCompleto);
-                    permisosBuscados.add(solicitud);
-                }
-            }
-            return permisosBuscados;
-        }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
-        }
-    }
-
-    /**
-     * Método que se encarga de cancelar la solicitud del permiso
-     * @param idSolicitud Identificador del permiso
-     * @throws IntranetException
-     */
-    public void cancelSolicitud(Integer idSolicitud)throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            //Obtengo el permiso
-            PmSolicitudPermiso solicitudPermiso=solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-            //Se comprueba que existe la solicitud
-            if (solicitudPermiso == null) {
-                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
-                throw new IntranetException(ErroresEnum.PERMISSION_REQUEST_NOT_FOUND);
-            }
-            //Compruebo que no se encuentre ya aprobada
-            if(!ESTADO_APROBADA.equals(solicitudPermiso.getIdEstado())){
-                solicitudPermiso.setIdEstado(ESTADO_CANCELADA);
-                solicitudesPermisosRepository.save(solicitudPermiso);
-
-                /* Notificaciones */
-                EmEmpleados empleado=solicitudPermiso.getEmpleado();
-                EmEmpleados cc = empleado;
-                EmEmpleados to=empleado.getManager();
-                String tipoPermiso=solicitudPermiso.getPermiso().getNombre();
-                String periodo="["+formateDate(solicitudPermiso.getFechaInicio()) + "]" +"  -  "+"["+formateDate(solicitudPermiso.getFechaFin())+"]";
-                notificacionCancelacionPermiso(to,cc,empleado,periodo,tipoPermiso);
-            }
-        }catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }catch(Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-
-    /**
-     * Método para obtener las solicitudes en función del estado que se busque
-     * @param idEstado Identificador de estado buscado
-     * @return Lista de solicitudes en ese estado
-     * @throws IntranetException
-     */
-    public List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            List<PmSolicitudPermiso> solicitudesDePermiso;
-            if(ESTADO_PENDIENTE_MANAGER.equals(idEstado)){
-                solicitudesDePermiso=solicitudesPermisosRepository.getPermisosPendientesDeValidarPorManagerByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
-            }else {
-                solicitudesDePermiso= solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(idEstado);
-            }
-            List<SolicitudPermisosDTO> solicitudPermisosDTOS =new ArrayList<>();
-            return getSolicitudPermisosDTOS(solicitudesDePermiso, solicitudPermisosDTOS);
-        }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
-        }
-    }
-
-    /**
-     * Método para crear los DTOS de las solicitudes de permisos
-     * @param solicitudesDePermiso Lista de solicitudes
-     * @param solicitudPermisosDTOS Lista vacía del DTO que se desea devolver
-     * @return Devuelve la lisa de DTOS
-     */
-    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) {
-        for (PmSolicitudPermiso solicitudes : solicitudesDePermiso) {
-            Boolean justificado = StringUtils.hasText(solicitudes.getJustificante());
-            Boolean justificantePendiente=ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitudes.getIdEstado());
-            Boolean cancelado=ESTADO_CANCELADA.equals(solicitudes.getIdEstado());
-            SolicitudPermisosDTO solicitud;
-            String nombreCompleto=solicitudes.getEmpleado().getNombre()+" "+solicitudes.getEmpleado().getPrimerApellido()+
-                    " "+solicitudes.getEmpleado().getSegundoApellido();
-            solicitud = new SolicitudPermisosDTO(solicitudes,justificado,justificantePendiente,cancelado,solicitudes.getMotivo(),nombreCompleto);
-            solicitudPermisosDTOS.add(solicitud);
-        }
-        return solicitudPermisosDTOS;
-    }
-
-    /**
-     * Método para obtener las solicitudes por año y empleado
-     * @param idCiaEmpleado Identificador del empleado
-     * @param year Año buscado
-     * @return Lista de permisos
-     * @throws IntranetException
-     */
-    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado,Integer year) throws IntranetException{
-
-        try {
-            List<PmSolicitudPermiso> permisosEmpleado=new ArrayList<>();
-            if(idCiaEmpleado==null && year!=null){
-                permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
-            }else if(idCiaEmpleado!=null && year==null){
-                permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
-            }else if(idCiaEmpleado!=null){
-               permisosEmpleado=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado,year);
-            }
-
-          List<SolicitudPermisosDTO> solicitudPermisosDTOS=new ArrayList<>();
-          for(PmSolicitudPermiso permisos: permisosEmpleado){
-              SolicitudPermisosDTO permiso;
-              String nombreCompleto=permisos.getEmpleado().getNombre()+" "+permisos.getEmpleado().getPrimerApellido()+
-                      " "+permisos.getEmpleado().getSegundoApellido();
-              permiso=new SolicitudPermisosDTO(permisos,nombreCompleto);
-              solicitudPermisosDTOS.add(permiso);
-          }
-          return solicitudPermisosDTOS;
-
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-
-    }
-
-    /**
-     * Método para notificar de la solicitud de permiso
-     * @param to Destinatario
-     * @param cc En copia
-     * @param empleado Empleado solicitante
-     * @param periodo Periodo solicitado
-     * @param tipoPermiso Tipo de permiso solicitado
-     * @throws IntranetException
-     */
-    public void notificacionSolicitudPermisos(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
-        try {
-            emailService.solicitudPermisos(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-    public void notificacionJustificanteAprobado(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException {
-        try {
-            emailService.notificacionJustificanteAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-    public void notificacionRechazoJustificante(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo,String motivo) throws IntranetException {
-        try {
-            emailService.notificacionJustificanteRechazado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,motivo);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-
-    /**
-     *
-     * @param to
-     * @param cc
-     * @param empleado
-     * @param periodo
-     * @param tipoPermiso
-     * @throws IntranetException
-     */
-    public void notificacionManagerRRHH(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException {
-        try {
-            emailService.notificacionPermisoManagerRRHH(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-
-    /**
-     * Método para notificar del rechazo de un permiso
-     *
-     * @param to Destinatario
-     * @param cc En copia
-     * @param empleado Empleado solicitante
-     * @param periodo Periodo solicitado
-     * @param tipoPermiso Tipo de permiso solicitado
-     * @param motivo Motivo del rechazo
-     * @throws IntranetException
-     */
-    public void notificacionRechazoPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso,String motivo) throws IntranetException{
-        try {
-            emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso, motivo);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-    public void notificacionSolicitudAprobada(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException{
-        try {
-            emailService.notificacionPermisoAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-    /**
-     * Método para notificar la cancelación de permiso por parte del solicitante
-     *
-     * @param to Destinatario
-     * @param cc En copia
-     * @param empleado Empleado solicitante
-     * @param periodo Periodo solicitado
-     * @param tipoPermiso Tipo de permiso solicitado
-     * @throws IntranetException
-     */
-    public void notificacionCancelacionPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
-        try {
-            emailService.cancelacionSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-
-    public void notificacionAltaJustificante(EmEmpleados to, EmEmpleados cc ,EmEmpleados empleado,String periodo) throws IntranetException {
-        try {
-            emailService.notificacionAltaJustificante(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
-        }catch (MessagingException e){
-            throw new RuntimeException(e);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-    /**
-     * Método para obtener los PLS de los proyectos a los que pertenece el empleado
-     * @param solicitud Solicitud de permiso
-     * @return Lista de PLs
-     * @throws IntranetException
-     */
-    public List<EmEmpleados> getPlsEmpleado(PmSolicitudPermiso solicitud) throws IntranetException {
-        List<PrProyectos> proyectosEmpleadoList=equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitud.getIdCiaEmpleado(),new Date(System.currentTimeMillis()));
-        List<EmEmpleados> plsEmpleado=new ArrayList<>();
-        for(PrProyectos proyecto: proyectosEmpleadoList){
-            plsEmpleado.add(proyecto.getResponsableTecnico());
-
-        }
-        return plsEmpleado;
-    }
-
-    /**
-     * Método para la notificación a los PLs
-     * @param to Destinatario
-     * @param cc En copia
-     * @param empleado Empleado solicitante
-     * @param periodo Periodo solicitado
-     * @param tipoPermiso Tipo de permiso solicitado
-     * @throws IntranetException
-     */
-    public void notificacionPls(List<EmEmpleados> to, List<EmEmpleados> cc,EmEmpleados empleado, String tipoPermiso, String periodo) throws IntranetException {
-        try {
-        emailService.avisoPermisoPls(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,tipoPermiso,periodo);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
-    }
-
+    /*-----------IMPUTACIONES SEMANALES-----------*/
     /**
      * Método para imputar solicitudes aprobadas
      * @param solicitud Solicitud a imputar
@@ -718,17 +590,17 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param iaImputacionesHoras IaImputacionesHoras
      */
     @Transactional(rollbackFor = Exception.class)
-   public void guardarImputacionIaCasoPorHoras(Date fechaInicio,Date fechaFin,
-                                               IaImputacionesHoras iaImputacionesHoras){
-       long diffTime = fechaFin.getTime()-fechaInicio.getTime();
-       long minutosTotales = diffTime/60000;
-       long horas = minutosTotales/60;
-       long minutos = minutosTotales%60;
-       float horasYminFloat = horas+(minutos/60.0f);
-       iaImputacionesHoras.setFechaImputacion(fechaInicio);
-       iaImputacionesHoras.setHorasImputadas(horasYminFloat);
-       imputacionesHorasRepository.save(iaImputacionesHoras);
-   }
+    public void guardarImputacionIaCasoPorHoras(Date fechaInicio,Date fechaFin,
+                                                IaImputacionesHoras iaImputacionesHoras){
+        long diffTime = fechaFin.getTime()-fechaInicio.getTime();
+        long minutosTotales = diffTime/60000;
+        long horas = minutosTotales/60;
+        long minutos = minutosTotales%60;
+        float horasYminFloat = horas+(minutos/60.0f);
+        iaImputacionesHoras.setFechaImputacion(fechaInicio);
+        iaImputacionesHoras.setHorasImputadas(horasYminFloat);
+        imputacionesHorasRepository.save(iaImputacionesHoras);
+    }
 
     /**
      * Método para guardar las horas de las imputaciones en caso de que el permiso NO sea por horas
@@ -739,57 +611,25 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param horasImputadas Horas a imputar en función de su rol en la empresa
      */
     @Transactional(rollbackFor = Exception.class)
-   public void guardarImputacionesIaCasoPorDias(EmEmpleados empleado,Integer idImputacionProyecto, Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
-       LocalDate fIni = LocalDate.parse(fechaInicio.toString());
-       LocalDate fFin = LocalDate.parse(fechaFin.toString());
-       long diffDays = DAYS.between(fIni, fFin);
+    public void guardarImputacionesIaCasoPorDias(EmEmpleados empleado,Integer idImputacionProyecto, Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
+        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+        LocalDate fFin = LocalDate.parse(fechaFin.toString());
+        long diffDays = DAYS.between(fIni, fFin);
 
-       for (int i = 0; i < diffDays; i++) {
-           try {
-               if(i==0){
-                   iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                   imputacionesHorasRepository.save(iaImputacionesHoras);
-               }else {
-                   IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
-                   iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                   iaImputacionesHoras2.setHorasImputadas(horasImputadas);
-                   iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
-                   iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                   iaImputacionesHoras2.setFechaModi(null);
-                   iaImputacionesHoras2.setIdCiaUsuarioModi(null);
-
-                   LocalDate localdateFechaImputacion = fIni.plusDays(i); //Añado 1 dia
-                   Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para postearlo
-                   iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
-                   int idImputacion = iaImputacionesHoras.getIdImputacion();
-                   idImputacion = idImputacion + i;
-                   iaImputacionesHoras2.setIdImputacion(idImputacion);
-                   imputacionesHorasRepository.save(iaImputacionesHoras2);
-               }
-
-           }catch (Exception e){
-               log.error(e.getMessage(),e.getStackTrace());
-               throw e;
-           }
-
-
-       }
-   }
-
-    /**
-     * Método para obtener las solicitudes con los justificantes pendientes
-     * @return Lista de solicitudes
-     * @throws IntranetException
-     */
-   public List<PmSolicitudPermiso> jusitificantePendiente() throws IntranetException{
-        try {
-             return solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(ESTADO_JUSTIFICANTE_PENDIENTE);
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        for (int i = 0; i < diffDays; i++) {
+            try {
+                LocalDate localdateFechaImputacion = fIni.plusDays(i); //Añado 1 dia
+                Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para postearlo
+                iaImputacionesHoras.setFechaImputacion(fechaImputacion);
+                imputacionesHorasRepository.save(iaImputacionesHoras);
+            }catch (Exception e){
+                log.error(e.getMessage(),e.getStackTrace());
+                throw e;
+            }
         }
     }
 
+/*-----------JUSTIFICANTES-------------*/
     /**
      * Método para la subida del justificante
      * @param multipartFile Archivo multiparfile
@@ -883,6 +723,8 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
 
     }
 
+
+/*---------------FORMATO FECHAS---------------*/
     /**
      * Método para dar formato a la fecha
      * @param fecha Fecha que se desea formatear
@@ -906,6 +748,146 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
     }
 
 /*---------------NOTIFICACIONES---------------*/
+    /**
+     * Método para notificar de la solicitud de permiso
+     * @param to Destinatario
+     * @param cc En copia
+     * @param empleado Empleado solicitante
+     * @param periodo Periodo solicitado
+     * @param tipoPermiso Tipo de permiso solicitado
+     * @throws IntranetException
+     */
+    public void notificacionSolicitudPermisos(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
+        try {
+            emailService.solicitudPermisos(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+
+    /**
+     *
+     * @param to
+     * @param cc
+     * @param empleado
+     * @param periodo
+     * @param tipoPermiso
+     * @throws IntranetException
+     */
+    public void notificacionManagerRRHH(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException {
+        try {
+            emailService.notificacionPermisoManagerRRHH(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+
+    /**
+     * Método para notificar del rechazo de un permiso
+     *
+     * @param to Destinatario
+     * @param cc En copia
+     * @param empleado Empleado solicitante
+     * @param periodo Periodo solicitado
+     * @param tipoPermiso Tipo de permiso solicitado
+     * @param motivo Motivo del rechazo
+     * @throws IntranetException
+     */
+    public void notificacionRechazoPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso,String motivo) throws IntranetException{
+        try {
+            emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso, motivo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    public void notificacionSolicitudAprobada(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException{
+        try {
+            emailService.notificacionPermisoAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    /**
+     * Método para notificar la cancelación de permiso por parte del solicitante
+     *
+     * @param to Destinatario
+     * @param cc En copia
+     * @param empleado Empleado solicitante
+     * @param periodo Periodo solicitado
+     * @param tipoPermiso Tipo de permiso solicitado
+     * @throws IntranetException
+     */
+    public void notificacionCancelacionPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso) throws IntranetException{
+        try {
+            emailService.cancelacionSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+
+    public void notificacionAltaJustificante(EmEmpleados to, EmEmpleados cc ,EmEmpleados empleado,String periodo) throws IntranetException {
+        try {
+            emailService.notificacionAltaJustificante(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    /**
+     * Método para la notificación a los PLs
+     * @param to Destinatario
+     * @param cc En copia
+     * @param empleado Empleado solicitante
+     * @param periodo Periodo solicitado
+     * @param tipoPermiso Tipo de permiso solicitado
+     * @throws IntranetException
+     */
+    public void notificacionPls(List<EmEmpleados> to, List<EmEmpleados> cc,EmEmpleados empleado, String tipoPermiso, String periodo) throws IntranetException {
+        try {
+            emailService.avisoPermisoPls(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,tipoPermiso,periodo);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+
+    public void notificacionJustificanteAprobado(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo) throws IntranetException {
+        try {
+            emailService.notificacionJustificanteAprobado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
+    public void notificacionRechazoJustificante(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo,String motivo) throws IntranetException {
+        try {
+            emailService.notificacionJustificanteRechazado(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,motivo);
+        }catch (MessagingException e){
+            throw new RuntimeException(e);
+        }catch (Exception e){
+            log.error(e);
+            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+        }
+    }
 
 /*---------------VALIDACIONES JUSTIFICANTE---------------*/
     private void validateFilenameLength(String justificante, String userLoggedIn) throws IntranetException {
