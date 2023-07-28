@@ -466,7 +466,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                         eliminacionJustificante(userLoggedIn,idSolicitud);
                         /* Notificaciones */
                         //To: empleado ; cc: nadie
-                        notificacionRechazoPermiso(to,null, to,periodo,tipoPermiso,motivo);
+                        notificacionRechazoJustificante(to,null,to,periodo,motivo);
                 }else{
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud,ESTADO_RECHAZADA_RRHH,motivo);
                     /* Notificaciones */
