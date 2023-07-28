@@ -571,7 +571,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 //Relleno de las IAs
                 guardarImputacionIaCasoPorHoras(fechaInicio,fechaFin,iaImputacionesHoras);
             }else {
-                guardarImputacionesIaCasoPorDias(empleado,idImputacionProyecto,fechaInicio,fechaFin,iaImputacionesHoras,horasImputadas);
+                guardarImputacionesIaCasoPorDias(fechaInicio,fechaFin,iaImputacionesHoras,horasImputadas);
             }
 
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID,userLoggedIn,
@@ -611,7 +611,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      * @param horasImputadas Horas a imputar en función de su rol en la empresa
      */
     @Transactional(rollbackFor = Exception.class)
-    public void guardarImputacionesIaCasoPorDias(EmEmpleados empleado,Integer idImputacionProyecto, Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
+    public void guardarImputacionesIaCasoPorDias( Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
         LocalDate fIni = LocalDate.parse(fechaInicio.toString());
         LocalDate fFin = LocalDate.parse(fechaFin.toString());
         long diffDays = DAYS.between(fIni, fFin);
@@ -621,6 +621,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
                 LocalDate localdateFechaImputacion = fIni.plusDays(i); //Añado 1 dia
                 Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para postearlo
                 iaImputacionesHoras.setFechaImputacion(fechaImputacion);
+                iaImputacionesHoras.setHorasImputadas(horasImputadas);
                 imputacionesHorasRepository.save(iaImputacionesHoras);
             }catch (Exception e){
                 log.error(e.getMessage(),e.getStackTrace());
@@ -801,7 +802,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService{
      */
     public void notificacionRechazoPermiso(EmEmpleados to,EmEmpleados cc,EmEmpleados empleado,String periodo, String tipoPermiso,String motivo) throws IntranetException{
         try {
-            emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso, motivo);
+            if(cc!=null){
+                emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(),to,cc,empleado,periodo,tipoPermiso, motivo);
+            }
         }catch (MessagingException e){
             throw new RuntimeException(e);
         }catch (Exception e){
