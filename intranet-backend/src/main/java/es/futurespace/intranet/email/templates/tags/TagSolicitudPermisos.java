@@ -4,7 +4,7 @@ import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagSolicitudPermisos extends MailTagBuilder{
-    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_PERMISO;
+    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_PERMISO_EMPLEADO;
     public TagSolicitudPermisos(String empleado,String tipoPermiso,String periodo ){
         super(HTML_FILE_ENUM);
         tags.put(MailTags.EMPLEADO.getValue(),empleado );

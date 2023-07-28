@@ -34,7 +34,7 @@ public class PermisosCron {
     public void recordatorioJusiticante(){
         try {
             System.out.println("manda correo");
-            List<PmSolicitudPermiso> solicitudesJustPendiente= solicitudPermisosService.jusitificantePendiente();
+            List<PmSolicitudPermiso> solicitudesJustPendiente= solicitudPermisosService.getJusitificantePendiente();
 
             for(PmSolicitudPermiso solicitud: solicitudesJustPendiente){
                 EmEmpleados destinatario=solicitud.getEmpleado();
