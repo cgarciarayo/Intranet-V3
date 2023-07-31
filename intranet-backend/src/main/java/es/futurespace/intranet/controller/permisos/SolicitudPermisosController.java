@@ -256,14 +256,15 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
+            String extension = null;
             if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
 
                 // Se obtiene la extensión del archivo adjunto del justificante
-                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+                extension = multipartFile.getOriginalFilename().split("\\.")[1];
                 if (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx"))
                     return ResponseEntity.status(500).body(null);
             }
-            solicitudPermisosService.subidaJustificante(multipartFile, userLoggedIn, idSolicitud);
+            solicitudPermisosService.subidaJustificante(multipartFile, extension, userLoggedIn, idSolicitud);
             return new ResponseEntity<>(String.format(Constants.GET,
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
         } catch (IntranetException e) {

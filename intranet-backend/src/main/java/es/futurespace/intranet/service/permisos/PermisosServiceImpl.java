@@ -16,7 +16,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * SERVICIO PARA LAS SOLICITUDES DE PERMISOS
+ * SERVICIO PARA LOS TIPOS DE PERMISOS
  */
 @Service
 @Log4j2
