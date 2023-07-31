@@ -213,6 +213,7 @@ const messages = {
     lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o País',
     lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
+    lJustified:'Justificado',
     lNoPermissionValidation: "No existen solicitudes de permisos para validar",
     lPermissionName: "Nombre del permiso",
     lPermissionType: "Tipo de permiso",
