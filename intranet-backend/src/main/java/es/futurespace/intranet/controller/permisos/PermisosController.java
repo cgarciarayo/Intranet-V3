@@ -8,7 +8,6 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
-import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -113,6 +112,13 @@ public class PermisosController {
 
     }
 
+    /**
+     * DELETE /permiso/deletePermission/{id}
+     * Método para eliminar un permiso
+     * @param id Identificador del permiso que se desea eliminar
+     * @return String de confirmación
+     * @throws IntranetException Excepción controlada de tipo IntranetException
+     */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BORRARPERMISOID_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> deletePermiso(@PathVariable Integer id) throws IntranetException{
@@ -131,7 +137,7 @@ public class PermisosController {
         }
     }
     /**
-     * DELETE /permiso/permiso/{id}
+     * PUT /permiso/darBajaPermission/{id}
      * Método para eliminar o dar de baja permiso
      * @param id  id del permiso que se desea dar de baja
      * @return String de tipo OK
