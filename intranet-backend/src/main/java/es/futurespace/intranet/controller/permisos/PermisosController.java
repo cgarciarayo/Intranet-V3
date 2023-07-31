@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -48,6 +49,7 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
+            log.info(LogConstants.LOG_GET_PERMISOS,userLogged,RequestMethod.GET);
             List<TipoPermisoDTO> permisos = permisosService.getAllPermisos();
             return ResponseEntity.ok(permisos);
         }catch (IntranetException e){
@@ -76,6 +78,8 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
+            log.info(LogConstants.LOG_CREATE_PERMISO,userLogged,RequestMethod.POST,
+                    permiso.getNombre());
             permisosService.createPermiso(permiso);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
@@ -101,6 +105,8 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
+            log.info(LogConstants.LOG_UPDATE_PERMISO,userLogged,RequestMethod.PUT,
+                    permiso.getIdTipoPermiso());
             ResponseEntity.ok(permisosService.updatePermiso(permiso));
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
@@ -109,7 +115,6 @@ public class PermisosController {
         }catch (Exception e){
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
     }
 
     /**
@@ -126,6 +131,8 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
+            log.info(LogConstants.LOG_DELETE_PERMISO, userLogged,RequestMethod.PUT,
+                    id);
             permisosService.deletePermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
@@ -150,6 +157,8 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
+            log.info(LogConstants.LOG_BAJA_PERMISO,userLogged,RequestMethod.PUT,
+                    id);
             permisosService.bajaPermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
@@ -175,6 +184,7 @@ public class PermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
+            log.info(LogConstants.LOG_ACTIVAR_PERMISO,userLogged,RequestMethod.PUT,id);
             permisosService.activarPermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){

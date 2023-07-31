@@ -635,7 +635,28 @@ public class LogConstants {
     public static final String LOG_ENVIANDO_MAILS_VACACIONES = "[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}";
     public static final String LOG_OPERACION_NO_EXISTE = "[{}] The operation [{}] does not exists";
     public static final String LOG_ERROR_ENVIO_MAIL_VACACIONES = "[{}] Unexpected error occurred during vacation mail sending";
+    //////////////////////Permisos service//////////////////////
 
+
+    //////////////////////SolicitudesPermisos service//////////////////////
+    //////////////////////Permisos Controller//////////////////////
+    public static final String LOG_GET_PERMISOS = "[{}] {} -  Obtener tipos de permisos";
+    public static final String LOG_CREATE_PERMISO = "[{}] {} -  Crear tipos de permiso con nombre: {}";
+    public static final String LOG_UPDATE_PERMISO = "[{}] {} -  Actualizar el tipo de permiso con id: {}";
+    public static final String LOG_DELETE_PERMISO = "[{}] {} -  Eliminar el tipo de permiso con id: {}";
+    public static final String LOG_BAJA_PERMISO = "[{}] {} -  Dar de baja el tipo de permiso con id: {}";
+    public static final String LOG_ACTIVAR_PERMISO = "[{}] {} - Activar el tipo de permiso con id: {}";
+    //////////////////////SolicitudesPermisos Controller//////////////////////
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_ESTADO = "[{}] {} - Obtener solicitudes con estado con id: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO = "[{}] {} - Obtener solicitudes de empleado con id: {} y año: {}";
+    public static final String LOG_CREATE_SOLICITUD_PERMISO = "[{}] {} - Crear solicitud del empleado con id: {}";
+    public static final String LOG_CANCEL_SOLICITUD_PERMISO = "[{}] {} - Cancelar solicitud con id: {}";
+
+    public static final String LOG_VALIDATION_SOLICITUD_PERMISO = "[{}] {} - Validación/rechazo de solicitud con id: {}";
+    public static final String LOG_SUBIDA_JUSTIFICANTE = "[{}] {} - Subida de justificante para la solicitud con id: {}";
+    public static final String LOG_DESCARGA_JUSTIFICANTE = "[{}] {} - Descarga de justificante para la solicitud con id: {}";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
 
