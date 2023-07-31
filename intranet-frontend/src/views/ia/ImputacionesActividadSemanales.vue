@@ -1140,9 +1140,24 @@ export default {
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       if (item.idProyecto == 0) {
+        let originView = "administraciónRRHH"
+        let selectedProyectoId = [0]
+        let managerSelectedIds= []
+        let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
+        vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado,selectedProyectoId.toString(), managerSelectedIds.toString(),
+        this.fechasActual[0], this.fechasActual[6], selectEstado)
+        .then((response) => {
+          let empleadosVacaciones = []
+          empleadosVacaciones = response.data
+          if(empleadosVacaciones.length===0){
+            item.activities.length=resultActivities.data.length - 1
+          }
+          else {
             item.activities = resultActivities.data
+          }
+        })
           })
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
@@ -1880,7 +1895,6 @@ export default {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
-
           tipoActividadService.retrieveActivitiesProyecto0(true)
             .then((resultActivities) => {
               this.proyecto0.activities = resultActivities.data

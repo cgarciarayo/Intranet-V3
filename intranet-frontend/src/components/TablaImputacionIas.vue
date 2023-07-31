@@ -368,6 +368,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
+import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 
 
 
@@ -1039,9 +1040,24 @@ export default {
     addDefaultDayTime(item, horasDefault, actual) {
       
       if (item.idProyecto == 0) {
+        let originView = "administraciónRRHH"
+        let selectedProyectoId = [0]
+        let managerSelectedIds= []
+        let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
+            vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado,selectedProyectoId.toString(), managerSelectedIds.toString(),
+        this.fechasActual[0], this.fechasActual[6], selectEstado)
+        .then((response) => {
+          let empleadosVacaciones = []
+          empleadosVacaciones = response.data
+          if(empleadosVacaciones.length===0){
+            item.activities.length=resultActivities.data.length - 1
+          }
+          else{
             item.activities = resultActivities.data
+          }
+        })
           })
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
