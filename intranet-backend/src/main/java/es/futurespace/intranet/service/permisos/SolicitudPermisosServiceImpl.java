@@ -117,6 +117,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         try {
             List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
             List<PmSolicitudPermiso> solicitudPermisos = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
+            log.info(LogConstants.LOG_CREATING_DTO,userLoggedIn,StackTraceElement.class);
             //Creo el DTO
             for (PmSolicitudPermiso solicitud : solicitudPermisos) {
                 SolicitudPermisosDTO permiso;
@@ -152,6 +153,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         List<SolicitudPermisosDTO> permisosBuscados = new ArrayList<>();
         try {
             List<PmSolicitudPermiso> permisosList = solicitudesPermisosRepository.findAll();
+            log.info(LogConstants.LOG_CREATING_DTO,userLoggedIn,StackTraceElement.class);
             //Creo el DTO
             for (PmSolicitudPermiso permisos : permisosList) {
                 SolicitudPermisosDTO solicitud;
@@ -207,7 +209,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @param solicitudPermisosDTOS Lista vacía del DTO que se desea devolver
      * @return Devuelve la lista de DTOS
      */
-    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) {
+    private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_CREATING_DTO,userLoggedIn,StackTraceElement.class);
         for (PmSolicitudPermiso solicitudes : solicitudesDePermiso) {
             Boolean justificado = StringUtils.hasText(solicitudes.getJustificante());
             Boolean justificantePendiente = ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitudes.getIdEstado());
@@ -245,21 +249,25 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado, Integer year) throws IntranetException {
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             List<PmSolicitudPermiso> permisosEmpleado = new ArrayList<>();
             //CASO: se busca solo por año
             if (idCiaEmpleado == null && year != null) {
+                log.info(LogConstants.LOG_GET_BY_YEAR,userLoggedIn,year);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
                 //CASO: se busca solo por empleado
             } else if (idCiaEmpleado != null && year == null) {
+                log.info(LogConstants.LOG_GET_BY_EMPLOYEE,userLoggedIn,idCiaEmpleado);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
                 //CASO: se busca por ambos
             } else if (idCiaEmpleado != null) {
+                log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE,userLoggedIn,idCiaEmpleado,year);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
             }
 
             List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
+            log.info(LogConstants.LOG_CREATING_DTO,userLoggedIn,StackTraceElement.class);
             //Se crea el DTO
             for (PmSolicitudPermiso permisos : permisosEmpleado) {
                 SolicitudPermisosDTO permiso;
@@ -286,9 +294,12 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public List<EmEmpleados> getPlsEmpleado(PmSolicitudPermiso solicitud) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
         //Se obtienen todos los Proyectos a los que pertenece el empleado
         List<PrProyectos> proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitud.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
         List<EmEmpleados> plsEmpleado = new ArrayList<>();
+        log.info(LogConstants.LOG_GET_PLS_EMPLOYEE,userLoggedIn,userIdCia);
         //Obtengo los Pls de esos proyectos
         for (PrProyectos proyecto : proyectosEmpleadoList) {
             plsEmpleado.add(proyecto.getResponsableTecnico());
@@ -306,6 +317,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_GET_SOLICITUD_PERMISO,userLoggedIn,solicitud.getIdSolicitudPermiso());
             //Busco la solicitud
             PmSolicitudPermiso solicitudExistente = solicitudesPermisosRepository.findByIdSolicitudPermiso(solicitud.getIdSolicitudPermiso());
             //Se comprueba si existe ya esa solicitud
@@ -371,6 +383,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
+            log.info(LogConstants.LOG_GET_SOLICITUD_PERMISO,userLoggedIn,idSolicitud);
             //Obtengo el permiso
             PmSolicitudPermiso solicitudPermiso = solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
             //Se comprueba que existe la solicitud
@@ -380,6 +393,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             }
             //Compruebo que no se encuentre ya aprobada
             if (!ESTADO_APROBADA.equals(solicitudPermiso.getIdEstado())) {
+                log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_CANCELADA);
                 //Se modifica el estado ha cancelado
                 solicitudPermiso.setIdEstado(ESTADO_CANCELADA);
                 solicitudesPermisosRepository.save(solicitudPermiso);
@@ -425,6 +439,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "]" + " - " + "[" + formateDate(solicitudPermiso.getFechaFin()) + "]";
             //Según si se ha validado o rechazado
             if (Boolean.TRUE.equals(isValidada)) {
+                log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_PENDIENTE_RRHH);
                 //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_PENDIENTE_RRHH
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_PENDIENTE_RRHH, null);
                 /* Notificaciones */
@@ -432,6 +447,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 //To: RRHH ; cc: empleado
                 notificacionManagerRRHH(null, empleado, empleado, periodo, tipoPermiso);
             } else {
+                log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_RECHAZADA_MANAGER);
                 //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_RECHAZADA_MANAGER
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_RECHAZADA_MANAGER, motivo);
                 /* Notificaciones */
@@ -473,6 +489,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 EmEmpleados empleado = solicitudPermiso.getEmpleado();
                 //CASO: solicitud se encuentra en ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE
                 if (ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(estadoSolicitud)) {
+                    log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_APROBADA);
                     //Pasa de ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE -> ESTADO_APROBADA
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_APROBADA, null);
                     //Se imputa a la IA
@@ -481,6 +498,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                     //To: empleado ; cc: nadie
                     notificacionJustificanteAprobado(empleado, null, empleado, periodo);
                 } else {
+                    log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_JUSTIFICANTE_PENDIENTE);
                     //Pasa de ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE -> ESTADO_JUSTIFICANTE_PENDIENTE
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE, motivo);
                     solicitudesPermisosRepository.updateJustificanteNull(idSolicitud);
@@ -500,6 +518,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 String tipoPermiso = solicitudPermiso.getPermiso().getNombre();
                 String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "]" + " - " + "[" + formateDate(solicitudPermiso.getFechaFin()) + "]";
                 if (ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())) {
+                    log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_JUSTIFICANTE_PENDIENTE);
                     //Pasa de ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE -> ESTADO_JUSTIFICANTE_PENDIENTE
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE, motivo);
                     solicitudesPermisosRepository.updateJustificanteNull(idSolicitud);
@@ -508,6 +527,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                     //To: empleado ; cc: nadie
                     notificacionRechazoJustificante(to, null, to, periodo, motivo);
                 } else {
+                    log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD,userLoggedIn,ESTADO_RECHAZADA_RRHH);
                     //Pasa de ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE -> ESTADO_RECHAZADA_RRHH
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_RECHAZADA_RRHH, motivo);
                     /* Notificaciones */
