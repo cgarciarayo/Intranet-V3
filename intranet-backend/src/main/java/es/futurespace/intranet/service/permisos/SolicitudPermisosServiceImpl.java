@@ -741,6 +741,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             validateFileExtension(fileName, usuario);
             //Guardo la ruta en la bbdd
             solicitud.setJustificante(file.toString());
+            log.info(LogConstants.LOG_UPLOAD_JUSTIFICANTE,usuario,fileName);
             //Actualizo el estado de la solicitud
             solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE, null);
             solicitudesPermisosRepository.save(solicitud);
@@ -766,12 +767,14 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @param idSolicitud Identificador de la solicitud
      * @throws IOException Excepción de tipo IOException
      */
-    public void eliminacionJustificante(Integer idSolicitud) throws IOException {
+    public void eliminacionJustificante(Integer idSolicitud) throws IOException, IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         //Obtengo la solicitud que se desea eliminar
         PmSolicitudPermiso solicitudPermiso = solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
         try {
             //Se obtiene la ruta en donde se encuentra el archivo
             Path uploadDirectory = Paths.get(solicitudPermiso.getJustificante());
+            log.info(LogConstants.LOG_DELETE_JUSTIFICANTE,userLoggedIn,idSolicitud);
             //Se elimina
             Files.delete(uploadDirectory);
         } catch (Exception e) {
@@ -796,6 +799,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             throw new IntranetException(FILE_NOT_FOUND);
         }
         try {
+            log.info(LogConstants.LOG_DOWNLOAD_JUSTIFICANTE,userLoggedIn,idSolicitud);
             //Se obtiene la ruta en donde se encuentra el archivo
             Path uploadDirectory = Paths.get(solicitudPermiso.getJustificante());
             if (Files.exists(uploadDirectory)) {
@@ -852,7 +856,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionSolicitudPermisos(EmEmpleados to, EmEmpleados cc, EmEmpleados empleado, String periodo, String tipoPermiso) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_SOLICITUD_PERMISO,userLoggedIn);
             emailService.solicitudPermisos(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -871,7 +877,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionManagerRRHH(EmManager to, EmEmpleados cc, EmEmpleados empleado, String periodo, String tipoPermiso) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_MANAGER_RRHH,userLoggedIn);
             emailService.notificacionPermisoManagerRRHH(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -893,7 +901,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionRechazoPermiso(EmEmpleados to, EmManager cc, EmEmpleados empleado, String periodo, String tipoPermiso, String motivo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_RECHAZO_SOLICITUD,userLoggedIn);
             emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso, motivo);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -913,7 +923,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionSolicitudAprobada(EmEmpleados to, EmManager cc, EmEmpleados empleado, String periodo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_APROBACION_SOLICITUD,userLoggedIn);
             emailService.notificacionPermisoAprobado(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -934,7 +946,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionCancelacionPermiso(EmManager to, EmEmpleados cc, EmEmpleados empleado, String periodo, String tipoPermiso) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_CANCELACION_SOLICITUD,userLoggedIn);
             emailService.cancelacionSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -954,7 +968,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionAltaJustificante(EmEmpleados to, EmEmpleados cc, EmEmpleados empleado, String periodo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_ALTA_JUSTIFICANTE,userLoggedIn);
             emailService.notificacionAltaJustificante(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -975,7 +991,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionPls(List<EmEmpleados> to, List<EmEmpleados> cc, EmEmpleados empleado, String tipoPermiso, String periodo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_PLS_PERMISOS,userLoggedIn);
             emailService.avisoPermisoPls(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, tipoPermiso, periodo);
         } catch (Exception e) {
             log.error(e);
@@ -993,7 +1011,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionJustificanteAprobado(EmEmpleados to, EmEmpleados cc, EmEmpleados empleado, String periodo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_JUSTIFICANTE_APROBADO,userLoggedIn);
             emailService.notificacionJustificanteAprobado(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
@@ -1014,7 +1034,9 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void notificacionRechazoJustificante(EmEmpleados to, EmEmpleados cc, EmEmpleados empleado, String periodo, String motivo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EMAIL_RECHAZO_JUSTIFICANTE,userLoggedIn);
             emailService.notificacionJustificanteRechazado(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, motivo);
         } catch (MessagingException e) {
             throw new RuntimeException(e);

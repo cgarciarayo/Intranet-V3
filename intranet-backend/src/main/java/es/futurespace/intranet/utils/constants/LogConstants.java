@@ -651,7 +651,11 @@ public class LogConstants {
     public static final String LOG_GET_SOLICITUD_PERMISO = "[{}] - Obteniendo Solicitud con id: {}";
     public static final String LOG_UPDATE_STATE_SOLICITUD = "[{}] - Modificando el estado de la solicitud al id: {}";
 
+    public static final String LOG_UPLOAD_JUSTIFICANTE = "[{}] - Subiendo justificante con nombre: {}";
+    public static final String LOG_DELETE_JUSTIFICANTE = "[{}] - Eliminando justificante de la solicitud con id: {}";
+    public static final String LOG_DOWNLOAD_JUSTIFICANTE = "[{}] - Descargando justificante de la solicitud con id: {}";
     public static final String LOG_EMAIL_SOLICITUD_PERMISO = "[{}] - Enviando correo de solicitud de permiso";
+    public static final String LOG_CRON_RECORDATORIO_JUSTIFICANTE_PERMISO = "[{}] CRON - recordatorioJusiticante";
     public static final String LOG_EMAIL_MANAGER_RRHH = "[{}] - Enviando correo informativo al manager/rrhh";
     public static final String LOG_EMAIL_RECHAZO_SOLICITUD = "[{}] - Enviando correo de rechazo de la solicitud";
     public static final String LOG_EMAIL_APROBACION_SOLICITUD  = "[{}] - Enviando correo de solicitud aprobada";
