@@ -2,7 +2,9 @@ package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -38,10 +40,11 @@ public class PermisosCron {
      * Método que genera la notificación de recordatorio de subida de justificante
      */
     @Scheduled(cron = "${permisos.recordatorio.justificante}")
-    public void recordatorioJusiticante() {
+    public void recordatorioJusiticante() throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             List<PmSolicitudPermiso> solicitudesJustPendiente = solicitudPermisosService.getJusitificantePendiente();
-
+            log.info(LogConstants.LOG_CRON_RECORDATORIO_JUSTIFICANTE_PERMISO,userLogged);
             for (PmSolicitudPermiso solicitud : solicitudesJustPendiente) {
                 EmEmpleados destinatario = solicitud.getEmpleado();
                 EmEmpleados manager = solicitud.getEmpleado().getManager().toEmEmpleado();

@@ -1009,7 +1009,7 @@ public class EmailService {
         String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
         List<String> cc=Collections.singletonList(copia.getEmail());
         List<String> to=Collections.singletonList(destinatario.getEmail());
-        enviarCorreo(to,cc,null,trId,new TagNotificacionJustificanteAprobado(empleadoSolicitud,periodo));
+        enviarCorreo(to,null,null,trId,new TagNotificacionJustificanteAprobado(empleadoSolicitud,periodo));
     }
     public void notificacionJustificanteRechazado(String trId,EmEmpleados destinatario, EmEmpleados copia,EmEmpleados empleado,
                                                   String periodo,String motivo) throws MessagingException {
