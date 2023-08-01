@@ -387,6 +387,7 @@
             scrollBarHorizontal1_light: !isDark,
           }"
         >
+        
           <template v-slot:[`item.actions`]="{ item }">
             <v-row class="d-flex justify-center">
               <v-menu
@@ -495,6 +496,13 @@
           <template v-slot:[`item.fechaSolicitud`]="{ item }">
             {{ formateDatePeriodo(item.fechaSolicitud) }}
           </template>
+          <template #[`item.estado.estado`]="{item}">
+              <tooltip-generico
+                :descriptionText="item.estado.estado"
+                :tooltipText="getValidators(item)"
+              >
+              </tooltip-generico>
+            </template>
         </v-data-table>
       </div>
     </v-card>
@@ -543,6 +551,8 @@ import LoadSpinner from "../../components/LoadSpinner.vue";
 import { permisosService } from "@/services/permisos/permisos.service";
 import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service.js";
 import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
+import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
+
 /* Constantes de calendario */
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
@@ -555,6 +565,7 @@ export default {
     Calendar,
     DialogAvisos,
     LoadSpinner,
+    TooltipGenerico,
   },
   data() {
     return {
@@ -673,6 +684,15 @@ export default {
       this.menuHoraInicio = false;
       if (this.newRequest.horaInicio > this.newRequest.horaFin) {
         this.newRequest.horaFin = "";
+      }
+    },
+    getValidators(item) {
+      switch (item.estado.estado) {
+        case 'Pendiente Validación Manager':
+        return item.empleado.manager.nombre + ' ' + item.empleado.manager.primerApellido + ' ' +
+                      item.empleado.manager.segundoApellido;
+        default:
+          return null;
       }
     },
     setByHours() {

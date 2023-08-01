@@ -16,7 +16,6 @@ export const solicitudesPermisosService={
 
 }
 function getRequestEmpleado(idCiaEmpleado) {
-        console.log("e")
     return AXIOS({
         method:'get',
         url:'api/permiso/solicitudes',
