@@ -679,7 +679,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info(LogConstants.LOG_INFO_REMOVE_CARD, procedencia, idEmpleado,
                 numTarjeta);
         String uri;
-        String params = String.format("{ \"idEmpleado\" : \"{%s}\", \"numTarjeta\" : \"{%s}\"}", idEmpleado, numTarjeta);
+        String params = String.format("{ \"idEmpleado\" : \"%s\", \"numTarjeta\" : \"%s\"}", idEmpleado, numTarjeta);
 
         String paramsMD5 = getMd5(params);
 
@@ -703,6 +703,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_FAILURE_CONNECT);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

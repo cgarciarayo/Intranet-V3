@@ -187,6 +187,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
 
     @Modifying
+    @Query(value="UPDATE PrProyectos p SET p.fechaGarantia=:fechaGarantia WHERE p.idProyecto = :idProyecto")
+    void updateFechaGarantia(@Param("idProyecto") Integer idProyecto, @Param("fechaGarantia") Date fechaGarantia);
+
+    @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
     void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
@@ -490,10 +494,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "(CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
     Page<PrProyectos> findActiveProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                           @Param("userTextFilter") String userTextFilter);
-
-    @Query(value= "SELECT EXISTS(SELECT *\n" + "WHERE pp2.idProyecto = pp.idProyectoPadre\n" +
-            "AND pp.idProyectoPadre = ?1)", nativeQuery = true)
-    int checkDependenciaCircular(int idProyecto);
 
 
 }

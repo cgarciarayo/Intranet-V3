@@ -434,8 +434,8 @@ export default {
           align: "left",
         },
         {
-          text:this.$t("lActivityPermission"),
-          value:"actividad.nombre",
+          text: this.$t("lActivity"),
+          value: "actividad.nombre",
           class: "headerTableColor",
           cellClass: "text-truncate truncate-config",
           filterable: false,
@@ -571,8 +571,8 @@ export default {
     },
     closeDialog() {
       this.editedIndex = -1;
-      this.$refs.form.resetValidation();
       this.dialog = false;
+      this.$refs.form.resetValidation();
     },
     getActivities() {
       tipoActividadService.retrieveActivitiesPermission().then((response) => {
@@ -594,7 +594,6 @@ export default {
           } else {
             this.permissions = response.data;
           }
-          console.log(this.permissions)
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -642,7 +641,6 @@ export default {
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
 
-      console.log(this.editedItem);
       permisosService
         .addPermission(this.editedItem)
         .then(() => {

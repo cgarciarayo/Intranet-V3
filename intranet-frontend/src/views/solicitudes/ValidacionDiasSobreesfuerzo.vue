@@ -167,7 +167,6 @@ export default {
       solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
           .then((response) => {
             this.validacion = response.data
-            console.log(response.data)
             if (this.validacion.length === 0) {
               this.desactivarSpinner()
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)

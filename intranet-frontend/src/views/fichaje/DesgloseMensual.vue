@@ -172,7 +172,6 @@ export default {
 
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
-              console.log(this.empleadosFichajesMap);
               if (this.empleadosFichajesMap.length === 0) 
                 this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
               if (this.empleadoSeleccionado === null)
