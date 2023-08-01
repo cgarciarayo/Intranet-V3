@@ -411,10 +411,9 @@ public enum ErroresEnum {
     PERMISSION_NOT_FOUND("2001","Permission not found"),
     PERMISSION_NAME_SAME("2002","Permission duplicated"),
     PERMISSION_ALREADY_CANCELED("2003","Permission already canceled"),
-
     PERMISSION_REQUEST_NOT_FOUND("2004","Permission request not found"),
     PERMISSION_REQUEST_ALREADY_EXIST("2005","Permission request already exists"),
-
+    PERMISSION_ALREADY_USED("2006", "Permission type already in use"),
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),

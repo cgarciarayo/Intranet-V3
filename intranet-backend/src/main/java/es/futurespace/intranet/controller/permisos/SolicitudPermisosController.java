@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.permisos;
 
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
@@ -57,15 +58,12 @@ public class SolicitudPermisosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO,userLogged,RequestMethod.PUT,idCiaEmpleado);
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO, userLogged, RequestMethod.PUT, idCiaEmpleado);
             List<SolicitudPermisosDTO> solicitudes = solicitudPermisosService.getSolicitudesPermisos(idCiaEmpleado);
             return ResponseEntity.ok(solicitudes);
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -82,14 +80,11 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS,userLoggedIn,RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS, userLoggedIn, RequestMethod.GET);
             return ResponseEntity.ok(solicitudPermisosService.getSolicitudesConsulta());
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -106,14 +101,11 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_ESTADO,userLoggedIn,RequestMethod.GET,idEstado);
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_ESTADO, userLoggedIn, RequestMethod.GET, idEstado);
             return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado));
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -132,15 +124,11 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO,userLoggedIn,RequestMethod.GET,idEmpleado,year);
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO, userLoggedIn, RequestMethod.GET, idEmpleado, year);
             return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYear(idEmpleado, year));
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -159,15 +147,12 @@ public class SolicitudPermisosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             //Llamada el servicio
-            log.info(LogConstants.LOG_CREATE_SOLICITUD_PERMISO,userLogged,RequestMethod.POST,userIdCia);
+            log.info(LogConstants.LOG_CREATE_SOLICITUD_PERMISO, userLogged, RequestMethod.POST, userIdCia);
             PmSolicitudPermiso solicitudPermiso = solicitudPermisosService.createSolicitud(solicitud);
             return ResponseEntity.ok(solicitudPermiso);
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(PmSolicitudPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -184,16 +169,13 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_CANCEL_SOLICITUD_PERMISO,userLoggedIn,RequestMethod.PUT,idSolicitud);
+            log.info(LogConstants.LOG_CANCEL_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, idSolicitud);
             //Llamada el servicio
             solicitudPermisosService.cancelSolicitud(idSolicitud);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -210,16 +192,13 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO,userLoggedIn,RequestMethod.PUT,respuesta.getIdSolicitud());
+            log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, respuesta.getIdSolicitud());
             //Llamada el servicio
             solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RespuestaPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -236,16 +215,13 @@ public class SolicitudPermisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
-            log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO,userLoggedIn,RequestMethod.PUT,respuesta.getIdSolicitud());
+            log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, respuesta.getIdSolicitud());
             //Llamada el servicio
             solicitudPermisosService.checkResponseValidationPermisoManager(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RespuestaPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -266,7 +242,7 @@ public class SolicitudPermisosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             String extension = null;
-            log.info(LogConstants.LOG_SUBIDA_JUSTIFICANTE,userLoggedIn,RequestMethod.POST,
+            log.info(LogConstants.LOG_SUBIDA_JUSTIFICANTE, userLoggedIn, RequestMethod.POST,
                     idSolicitud);
             if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto del justificante
@@ -277,9 +253,6 @@ public class SolicitudPermisosController {
             solicitudPermisosService.subidaJustificante(multipartFile, extension, userLoggedIn, idSolicitud);
             return new ResponseEntity<>(String.format(Constants.GET,
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
@@ -315,7 +288,7 @@ public class SolicitudPermisosController {
         } else {
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
-        log.info(LogConstants.LOG_DESCARGA_JUSTIFICANTE,userLoggedIn,RequestMethod.GET,idSolicitud);
+        log.info(LogConstants.LOG_DESCARGA_JUSTIFICANTE, userLoggedIn, RequestMethod.GET, idSolicitud);
         // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que está retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());

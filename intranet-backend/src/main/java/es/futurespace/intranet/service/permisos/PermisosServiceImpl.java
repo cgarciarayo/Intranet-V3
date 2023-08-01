@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+
 /**
  * SERVICIO PARA LOS TIPOS DE PERMISOS
  */
@@ -94,9 +96,8 @@ public class PermisosServiceImpl implements PermisosService {
             //Guardamos objeto en la Base de datos
             permisosRepository.save(permisoNuevo);
         } catch (Exception e) {
-            log.error(e);
-            //TODO:Error personalizado
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
 
     }
@@ -134,9 +135,8 @@ public class PermisosServiceImpl implements PermisosService {
                 throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }
         } catch (Exception e) {
-            //TODO:Error personalizado
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -158,8 +158,8 @@ public class PermisosServiceImpl implements PermisosService {
             //Guardo el objeto
             permisosRepository.save(permiso);
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -180,10 +180,12 @@ public class PermisosServiceImpl implements PermisosService {
                 log.info(LogConstants.LOG_DELETE_PERMISO_NOMBRE,userLogged,permiso.getNombre());
                 //Elimino el permiso
                 permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
+            }else{
+                throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_USED);
             }
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -208,12 +210,9 @@ public class PermisosServiceImpl implements PermisosService {
                 permisoConBajaNoNUll.setFechaBaja(null);
                 return permisosRepository.save(permisoConBajaNoNUll);
             }
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 }

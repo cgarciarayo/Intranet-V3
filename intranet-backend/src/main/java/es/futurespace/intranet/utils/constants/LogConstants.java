@@ -665,26 +665,8 @@ public class LogConstants {
     public static final String LOG_EMAIL_JUSTIFICANTE_APROBADO = "[{}] - Enviando correo de justificante aprobado";
     public static final String LOG_EMAIL_RECHAZO_JUSTIFICANTE =  "[{}] - Enviando correo de justificante rechazado";
 
-    //////////////////////Permisos Controller//////////////////////
-    public static final String LOG_GET_PERMISOS = "[{}] {} -  Obtener tipos de permisos";
-    public static final String LOG_CREATE_PERMISO = "[{}] {} -  Crear tipos de permiso con nombre: {}";
-    public static final String LOG_UPDATE_PERMISO = "[{}] {} -  Actualizar el tipo de permiso con id: {}";
-    public static final String LOG_DELETE_PERMISO = "[{}] {} -  Eliminar el tipo de permiso con id: {}";
-    public static final String LOG_BAJA_PERMISO = "[{}] {} -  Dar de baja el tipo de permiso con id: {}";
-    public static final String LOG_ACTIVAR_PERMISO = "[{}] {} - Activar el tipo de permiso con id: {}";
-    //////////////////////SolicitudesPermisos Controller//////////////////////
-    public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
-    public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
-    public static final String LOG_GET_SOLICITUDES_PERMISOS_ESTADO = "[{}] {} - Obtener solicitudes con estado con id: {}";
-    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO = "[{}] {} - Obtener solicitudes de empleado con id: {} y año: {}";
-    public static final String LOG_CREATE_SOLICITUD_PERMISO = "[{}] {} - Crear solicitud del empleado con id: {}";
-    public static final String LOG_CANCEL_SOLICITUD_PERMISO = "[{}] {} - Cancelar solicitud con id: {}";
-    public static final String LOG_VALIDATION_SOLICITUD_PERMISO = "[{}] {} - Validación/rechazo de solicitud con id: {}";
-    public static final String LOG_SUBIDA_JUSTIFICANTE = "[{}] {} - Subida de justificante para la solicitud con id: {}";
-    public static final String LOG_DESCARGA_JUSTIFICANTE = "[{}] {} - Descarga de justificante para la solicitud con id: {}";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
-
     public static final String LOG_ACFICHAJES_TYPE = "[{}] {} - new AcFichajes register of type: {}";
     public static final String LOG_QUERY_LAST_CHECK = "[{}] {} - query last check out";
     public static final String LOG_CHECK_DATABASE_TS = "[{}] {} - check database current timestamp";
@@ -783,6 +765,24 @@ public class LogConstants {
     public static final String LOG_UPDATE_DOMICILIO = "[{}] {} - domicilio. Lanzando {}";
 
     public static final String LOG_CREATE_DOMICILIO = "[{}] {} - domicilio nuevo";
+
+    //////////////////////Permisos Controller//////////////////////
+    public static final String LOG_GET_PERMISOS = "[{}] {} -  Obtener tipos de permisos";
+    public static final String LOG_CREATE_PERMISO = "[{}] {} -  Crear tipos de permiso con nombre: {}";
+    public static final String LOG_UPDATE_PERMISO = "[{}] {} -  Actualizar el tipo de permiso con id: {}";
+    public static final String LOG_DELETE_PERMISO = "[{}] {} -  Eliminar el tipo de permiso con id: {}";
+    public static final String LOG_BAJA_PERMISO = "[{}] {} -  Dar de baja el tipo de permiso con id: {}";
+    public static final String LOG_ACTIVAR_PERMISO = "[{}] {} - Activar el tipo de permiso con id: {}";
+    //////////////////////SolicitudesPermisos Controller//////////////////////
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_ESTADO = "[{}] {} - Obtener solicitudes con estado con id: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO = "[{}] {} - Obtener solicitudes de empleado con id: {} y año: {}";
+    public static final String LOG_CREATE_SOLICITUD_PERMISO = "[{}] {} - Crear solicitud del empleado con id: {}";
+    public static final String LOG_CANCEL_SOLICITUD_PERMISO = "[{}] {} - Cancelar solicitud con id: {}";
+    public static final String LOG_VALIDATION_SOLICITUD_PERMISO = "[{}] {} - Validación/rechazo de solicitud con id: {}";
+    public static final String LOG_SUBIDA_JUSTIFICANTE = "[{}] {} - Subida de justificante para la solicitud con id: {}";
+    public static final String LOG_DESCARGA_JUSTIFICANTE = "[{}] {} - Descarga de justificante para la solicitud con id: {}";
 
     //////////////////////Empleados controller//////////////////////
 

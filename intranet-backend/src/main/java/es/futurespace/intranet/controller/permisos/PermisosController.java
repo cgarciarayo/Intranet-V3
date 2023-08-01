@@ -9,6 +9,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -53,11 +54,8 @@ public class PermisosController {
             List<TipoPermisoDTO> permisos = permisosService.getAllPermisos();
             return ResponseEntity.ok(permisos);
         }catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(TipoPermisoDTO.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -83,10 +81,8 @@ public class PermisosController {
             permisosService.createPermiso(permiso);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
-        }catch (Exception e){
-            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
     }
@@ -110,10 +106,8 @@ public class PermisosController {
             ResponseEntity.ok(permisosService.updatePermiso(permiso));
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
-        }catch (Exception e){
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -136,11 +130,8 @@ public class PermisosController {
             permisosService.deletePermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
     /**
@@ -162,11 +153,8 @@ public class PermisosController {
             permisosService.bajaPermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
-        }catch (Exception e){
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -188,10 +176,7 @@ public class PermisosController {
             permisosService.activarPermiso(id);
             return ResponseEntity.ok().body(Constants.OK_STRING);
         }catch (IntranetException e){
-            log.error(e);
-            throw  e;
-        }catch (Exception e){
-            log.error(e);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
