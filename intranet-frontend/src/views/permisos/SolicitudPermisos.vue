@@ -173,7 +173,7 @@
                     </div>
                     <v-row class="mr-5">
                       <v-col class= "text-center pa-3 e red--text" >
-                        {{this.$t('lMsgVacationRange')}}
+                        {{this.$t('lMsgPermissionRange')}}
                       </v-col>
                     </v-row>
                   </v-row>
