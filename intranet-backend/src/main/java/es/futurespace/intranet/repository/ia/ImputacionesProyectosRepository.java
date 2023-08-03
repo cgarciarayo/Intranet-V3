@@ -105,6 +105,13 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                                            @Param("idProyectoList") List<Integer> idProyectoList);
 
     /**
+     * Query para obtener las imputaciones del proyecto padre con actividad Desarrollo Proyecto/Producto
+     *
+     * @param idProyecto
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idTipoActividad=21 AND ia.idProyecto = :idProyecto")
+    List<IaImputacionesProyectos> getImputacionesActividadDesarolloProducto(@Param("idProyecto") Integer idProyecto);
+    /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
      * en un rango de fechas
      *
@@ -276,6 +283,16 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                 @Param("idTipoActividad") Integer idTipoActividad,
                                 @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
+    /**
+     * Query para trasvasar las actividades al proyecto hijo
+     *
+     * @param idImputacionProyecto lista de id de IaImputacionesProyectos
+     * @param idProyecto
+     */
+    @Modifying
+    @Query(value= "UPDATE IaImputacionesProyectos ia SET ia.idProyecto = :idProyecto WHERE ia.idImputacionProyecto = :idImputacionProyecto")
+    void updateActividadDesarrolloProductoProyectoPadre(@Param("idImputacionProyecto") Integer idImputacionProyecto,
+                                                        @Param("idProyecto") Integer idProyecto);
     /**
      * Query para borrar las imputaciones
      *

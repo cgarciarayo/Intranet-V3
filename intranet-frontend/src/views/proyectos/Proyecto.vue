@@ -2703,7 +2703,12 @@ export default {
               this.desactivarSpinner()
             })
       } else {
-        proyectoService.saveNewProject(this.proyectoDTO)
+        proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
+        .then((result) => {
+  
+          console.log(result.data.length)
+          if(result.data.length === 0){
+            proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
               this.$router.go(-1)
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2716,6 +2721,46 @@ export default {
             .finally(() => {
               this.desactivarSpinner()
             })
+          }
+          else {
+            this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            proyectoService.saveNewProject(this.proyectoDTO,true)
+            .then(() => {
+              this.$router.go(-1)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch(() => {
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
+          }
+          else{
+            proyectoService.saveNewProject(this.proyectoDTO,false)
+            .then(() => {
+              this.$router.go(-1)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch(() => {
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
+          }
+        })
+          }
+        })
+      
+      
       }
     },
     cancel() {

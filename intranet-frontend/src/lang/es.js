@@ -478,6 +478,7 @@ const messages = {
     lRoleFilter4: 'Todos',
     lRoleFilter5: 'Responsable Técnico o Comercial',
     lRowsPerPage: 'Filas por página',
+    lSavePasarActividad: '¿Desea trasvasar las imputaciones de actividad del Desarrollo del Proyecto/Producto al proyecto hijo?',
     lSaveChanges: '¿Desea guardar los cambios?',
     lSaveChangesBeforeModifyTypeOfDay: 'Guarde o cancele el calendario antes de cambiar el tipo de dia',
     lSaveIA: 'La modificación ha sido enviada correctamente.',
