@@ -24,6 +24,7 @@ import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -159,19 +160,15 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
 
             if(!ejecuciones.isEmpty()){
-                // actualizar ejecuciones
-                List<RtEjecuciones> ejecucionesActualizadas = rentabilidad.getEjecuciones()
-                        .values()
-                        .stream()
-                        .map(proyectoEjecucionDTOS -> proyectoEjecucionDTOS
-                                .stream()
-                                .filter(ProyectoEjecucionDTO::isEditable)
-                                .map(ej -> {
-                                    Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
-                                            .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
-                                            .findFirst();
-
-                                    RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
+                for (List<ProyectoEjecucionDTO> proyectoEjecucionDTOS : rentabilidad.getEjecuciones().values()) {
+                    List<RtEjecuciones> ejecucionesActualizadas = proyectoEjecucionDTOS
+                            .stream()
+                            .filter(ProyectoEjecucionDTO::isEditable)
+                            .map(ej -> {
+                                Optional<RtEjecuciones> rtEjecucionesOpt = ejecuciones.stream()
+                                        .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
+                                        .findAny();
+                                RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
                                     if (!rtEjecucionesOpt.isPresent()) {
                                         ejecucion.setIdProyecto(idProyecto);
                                         ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
@@ -186,12 +183,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                     ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                                     return ejecucion;
                                 })
-                                .collect(Collectors.toList())
-                        )
-                        .flatMap(Collection::stream)
-                        .collect(Collectors.toList());
+                                .collect(Collectors.toList());
                 // guardar ejecuciones en BBDD
                 ejecucionesRepository.saveAll(ejecucionesActualizadas);
+            }
             }
 
 
