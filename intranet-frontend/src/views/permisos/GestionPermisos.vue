@@ -546,7 +546,6 @@ export default {
       }
     },
     editItem(item) {
-      console.log(this.activities);
       //busco el index del item para editar
       this.editedIndex = this.permissions.indexOf(item);
       this.editedItem = Object.assign({}, item);

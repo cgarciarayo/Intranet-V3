@@ -116,7 +116,7 @@ const messages = {
     lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
     lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
-    
+    lDescriptionSpecialCondition: "Descripción condición especial",
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
