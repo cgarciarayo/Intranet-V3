@@ -171,6 +171,11 @@
                         style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"
                       ></span>
                     </div>
+                    <v-row class="mr-5">
+                      <v-col class= "text-center pa-3 e red--text" >
+                        {{this.$t('lMsgPermissionRange')}}
+                      </v-col>
+                    </v-row>
                   </v-row>
                 </v-card-subtitle>
                 <v-card-text>
@@ -180,7 +185,7 @@
                         class="mt-3"
                         :data-source="dataSourceCalendar"
                         :language="$i18n.locale"
-                        :min-date="fechaInicio"
+                        :min-date="new Date(new Date().getFullYear(),0,1)"
                         :max-date="fechaFin"
                         :disabled-week-days="[0, 6]"
                         render-style="custom"
@@ -707,6 +712,21 @@ export default {
         : ((this.newRequest.dias = this.diasOriginales),
           (this.newRequest.diasExtra = this.diasOriginalesExtra));
     },
+    calculateWorkdaysBetweenDates(startDate, endDate) {
+      let specialDaysInRange = this.dataSourceCalendar.filter(item => (item.name === DIA_FUTURE || item.name === DIA_FESTIVO)
+          && (startDate.setHours(0) <= item.endDate.setHours(0) && endDate.setHours(0) >= item.startDate.setHours(0))).length
+      let daysBetweenDateAndToday = Math.round((endDate.setHours(0) - startDate.setHours(0)) / (1000 * 60 * 60 * 24)) + 1
+      let weekendDays = 0
+
+      let datePointer = new Date(startDate)
+      while (datePointer.setHours(0) <= endDate.setHours(0)) {
+        if (datePointer.getDay() === 0 || datePointer.getDay() === 6) {
+          weekendDays++
+        }
+        datePointer.setDate(datePointer.getDate() + 1)
+      }
+      return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
+    },
     clickDay(event) {
       let startDate = new Date(event.startDate);
       let finishDate = new Date(event.endDate);
@@ -1135,8 +1155,10 @@ export default {
       );
     },
     customDayRendererDark: function(element, date) {
+      let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6;
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       element.style.color = "#ffffff";
 
@@ -1167,10 +1189,15 @@ export default {
           element.style.backgroundColor = '#9E9E9E';
         }
       }
+      if (workdayDaysBetweenToday > 10) {
+        element.parentElement.className = "day disabled"
+      }
     },
     customDayRendererLight: function(element, date) {
+      let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6;
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(
         (item) =>
@@ -1203,6 +1230,9 @@ export default {
       if (isWeekend) {
         element.style.backgroundColor = '#D6D6D6'
        
+      }
+      if (workdayDaysBetweenToday > 10) {
+        element.parentElement.className = "day disabled"
       }
     },
   },
