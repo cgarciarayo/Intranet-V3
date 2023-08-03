@@ -191,8 +191,8 @@ export default {
     },
 
     editItem(item) {
-      let idProyectoEdit = item.codigo.toString();
-      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
+    let idProyectoEdit = item.codigo.toString()
+     this.$router.push('/intranet/gestionProyectos/proyecto/' + this.$route.params.originView +'/'+ idProyectoEdit);
     },
 
 

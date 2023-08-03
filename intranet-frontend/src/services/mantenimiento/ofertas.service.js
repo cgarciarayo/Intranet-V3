@@ -72,6 +72,7 @@ function emptyOffer () {
 
 
 function downloadOffer (idOferta) {
+
   return AXIOS({
       method: 'get',
       url: '/api/ofertas/descargarOferta',

@@ -65,6 +65,8 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+const ESTADO_TODO = "Todos"
+
 
 export default {
   name: "consultaVacaciones",
@@ -110,7 +112,7 @@ export default {
       selectEstado: "",
       // Array de estados
       estadosArray: [
-          ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
+          ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE,ESTADO_TODO
       ],
       // Modal de la carga del excel
       dialogLoadSpinner: false,

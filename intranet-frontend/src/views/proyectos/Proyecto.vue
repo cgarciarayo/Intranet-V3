@@ -573,7 +573,7 @@
                         :label="$t('lRoleFilter1')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
-                        :disabled="empleadoAdmin != true || creatingProject == true || this.$route.params.originView === 'responsableTécnico'"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                         >
                     </v-autocomplete>
                   </v-col>
@@ -1800,7 +1800,7 @@ export default {
           }
         }
       }
-      return sumGradoAvance === 100;
+      return sumGradoAvance === 100;s
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1;
@@ -2515,7 +2515,7 @@ export default {
             // Se procesa la respuesta
             const uri = window.URL.createObjectURL(blob)
             const link = document.createElement('a')
-            link.href = uri
+            link.href = url
             link.setAttribute('download', name)
             document.body.appendChild(link)
             link.click()

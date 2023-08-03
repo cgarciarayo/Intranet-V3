@@ -31,13 +31,13 @@ public class CmDocumentos {
     @Column(name = "fechaPublicacion", nullable = false)
     private java.sql.Date fechaPublicacion;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta", nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi", insertable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 4)

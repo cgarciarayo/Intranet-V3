@@ -82,31 +82,31 @@ public class EmEmpleados implements Serializable {
     @Column(name = "tarjeta")
     private String tarjeta;
 
-    @Column(name = "accesoCPD")
-    private boolean accesoCPD;//TODO: Not nullable en bbdd
+    @Column(name = "accesoCPD", nullable = false)
+    private boolean accesoCPD;
 
-    @Column(name = "accesoAlmacen")
-    private boolean accesoAlmacen;//TODO: Not nullable en bbdd
+    @Column(name = "accesoAlmacen", nullable = false)
+    private boolean accesoAlmacen;
 
     @Column(name = "excluidoNotificaciones")
     private boolean excluidoNotificaciones;
 
-    @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta", insertable = false)
+    private java.util.Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi", insertable = false)
     private java.util.Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaManager", nullable = false,
+    @JoinColumn(name = "idCiaManager",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados manager;
+    private EmManager manager;
 
     @ManyToOne
     @JoinColumn(name = "idOficina", nullable = false,

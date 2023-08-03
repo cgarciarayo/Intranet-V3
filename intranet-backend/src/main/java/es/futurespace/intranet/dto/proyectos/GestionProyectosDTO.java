@@ -28,9 +28,14 @@ public class GestionProyectosDTO {
 
     String uriUltimoPedido;
 
+    String idUltimaOferta;
+
+    String idUltimoPedido;
+
     List<EmEmpleados> empleados;
 
-    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido,List<EmEmpleados> empleados) {
+    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, List<String> estadoOferta,String urlUltimaOferta, String uriUltimoPedido,
+                               String idUltimaOferta, String idUltimoPedido,List<EmEmpleados> empleados) {
         this.proyecto = proyecto;
         this.tieneEquipoTrabajo = equipoTrabajo;
         this.tieneOferta = tieneOferta;
@@ -38,6 +43,8 @@ public class GestionProyectosDTO {
         this.estadoOferta=estadoOferta;
         this.urlUltimaOferta = urlUltimaOferta;
         this.uriUltimoPedido = uriUltimoPedido;
+        this.idUltimaOferta=idUltimaOferta;
+        this.idUltimoPedido=idUltimoPedido;
         this.empleados = empleados;
     }
 

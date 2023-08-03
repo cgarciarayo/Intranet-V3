@@ -9,6 +9,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -233,6 +234,18 @@ public class TiposActividadController {
         }catch (Exception e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+@GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtTiposActividad>> getAllTipoPermisoActivity() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        try {
+            List<CtTiposActividad> actividadPermisos=tiposActividadService.getAllTipoPermisoActivity();
+            return new ResponseEntity<>(actividadPermisos,HttpStatus.OK);
+        }catch (Exception e){
+            throw new IntranetException(CtTiposActividad.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 }

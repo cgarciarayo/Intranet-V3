@@ -91,7 +91,7 @@
     </v-card>
     <!-- Dialog to assign employees to a manager-->
     <empleado-selector
-        ref="selectorEmpleados"
+       ref="selectorEmpleados"
       :page-title="$t('tAssignEmployees')"
       :dialogEmpleadoSelector.sync="dialogAssignEmployee2ManagerActive"
       :single-selection="false"

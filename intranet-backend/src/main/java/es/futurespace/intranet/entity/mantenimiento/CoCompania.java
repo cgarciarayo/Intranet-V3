@@ -70,20 +70,20 @@ public class CoCompania {
     private CtSectores sector;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @NotNull
     @Type(type = "integer")
-    @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
     @Type(type = "integer")
-    @Column(name = "idCiaUsuarioModi", length = 4)
+    @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
     @Column(name = "idCiaUsuarioBaja")

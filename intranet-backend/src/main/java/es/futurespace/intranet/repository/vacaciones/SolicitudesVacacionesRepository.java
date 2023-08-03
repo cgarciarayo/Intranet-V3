@@ -2,6 +2,8 @@ package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.utils.constants.VacacionesConstants;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -101,6 +103,13 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "vc.idCiaEmpleado IN (:idCiaEmpleados) AND vc.idEstadoVacaciones NOT IN ("+ VacacionesConstants.CANCELADA+","+ VacacionesConstants.RECHAZADA_RRHH+","+ VacacionesConstants.RECHAZADA_MANAGER+","+ VacacionesConstants.RECHAZADA_PL+")")
     List<VcSolicitudesVacaciones> findSolicitudesVacacionesByManager(@Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
+    /**
+     * Query para obtener las solicitudes de vacaciones en un determinado estado
+     * @return una lista con las solicitudes
+     */
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones=:idEstadoVacaciones AND (CAST(vc.idCiaEmpleado as string) LIKE %:filter% OR concat(vc.empleado.nombre,' ',vc.empleado.primerApellido,' ',vc.empleado.segundoApellido) LIKE %:filter% ) ORDER BY vc.idSolicitudVacaciones DESC")
+    Page<VcSolicitudesVacaciones> findSolicitudesByEstado(Pageable pageable, @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
+                                                          @Param("filter") String filter);
     /**
      * Query para modificar el estado y descripción de una solicitud de vacaciones
      *

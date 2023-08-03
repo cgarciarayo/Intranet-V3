@@ -60,14 +60,4 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
             "ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol")
     Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol);
 
-
-    /**
-     * Guardado manual en BBDD para evitar fallos con atributos no insertables
-     **/
-    @Modifying
-    @Query(value = "INSERT INTO EM_DIAS_SOBREESFUERZO " +
-            "(`idCiaEmpleado`, `idCiaSolicitor`, `numeroDias`, `justificacion`, `idEstado`, `idProyecto`)" +
-            " VALUES (?1, ?2, ?3, ?4, ?5, ?6)", nativeQuery = true)
-    void saveSobreesfuerzo(Integer idCiaEmpleado, Integer idCiaSolicitor, Integer numeroDias, String justificacion,
-                           Integer idEstado, Integer idProyecto);
 }

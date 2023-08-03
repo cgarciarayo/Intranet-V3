@@ -83,7 +83,7 @@
           </v-tooltip>
         </div>
       </v-row>
-      <tabla-imputacion-ias class="mt-10" :rows="rowsRechazada" :headers="headers" :periodo="fechasAnterior"
+      <tabla-imputacion-ias class="mt-10" :rows="rowsRechazada" :headers="headers" :horasSemanales= "horasSemanales" :periodo="fechasAnterior"
         @delete-rows="deleteRowsRechazada" :proyecto-original="proyecto0" :user="user" :calendario="calendario"
         :periodo-inicial="fechasAnterior[0]" :periodo-final="fechasAnterior[6]" :fechas-actual="fechasActual"
         ref="tablaImputaciones" @save-button="(disabled) => this.saveButtonRechazada = disabled"
@@ -167,7 +167,7 @@
           </v-col>
         </v-row>
       </v-card-text>
-      <tabla-imputacion-ias class="mt-10" :rows="rows" :headers="headers" :periodo-inicial="fechasActual[0]"
+      <tabla-imputacion-ias class="mt-10" :rows="rows" :headers="headers" :horas-semanales= "horasSemanales" :periodo-inicial="fechasActual[0]"
         :periodo-final="fechasActual[6]" @delete-rows="deleteRows" :proyecto-original="proyecto0" :user="user"
         :calendario="calendario" :fechas-actual="fechasActual" :fechas-anterior="fechasAnterior" ref="tablaImputaciones"
         :id-estado-imputacion="idEstadoImputacion" @save-button="(disabled) => this.saveButton = disabled"
@@ -188,6 +188,7 @@ import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service"
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 
 const ESTADO_VALIDADA = 3
@@ -329,6 +330,8 @@ export default {
   },
   data() {
     return {
+      horasSemanales: null,
+      empleado: null,
       isPersistent: false,
       titleAviso: '',
       stringAviso: '',
@@ -447,6 +450,17 @@ export default {
     },
   },
   methods: {
+    obtenerHorasSemanales(){
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
+          .then((response)=>{
+            this.empleado = response.data
+            this.horasSemanales = this.empleado.horasSemanales
+          })
+          .catch((error)=>{
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -1126,9 +1140,24 @@ export default {
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       if (item.idProyecto == 0) {
+        let originView = "administraciónRRHH"
+        let selectedProyectoId = [0]
+        let managerSelectedIds= []
+        let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
+        vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado,selectedProyectoId.toString(), managerSelectedIds.toString(),
+        this.fechasActual[0], this.fechasActual[6], selectEstado)
+        .then((response) => {
+          let empleadosVacaciones = []
+          empleadosVacaciones = response.data
+          if(empleadosVacaciones.length===0){
+            item.activities.length=resultActivities.data.length - 1
+          }
+          else {
             item.activities = resultActivities.data
+          }
+        })
           })
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
@@ -1416,7 +1445,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     compruebaSiExistenDiasFestivosYFuture() {
-
+      
       //Verificacion dias festivos
       this.calendario.data.forEach((element) => {
         let index = this.fechasActual.indexOf(element.fechaCalendario)
@@ -1431,6 +1460,18 @@ export default {
         }
       })
     },
+    compruebaSiExistenJornadasReducidas() {
+     
+      this.calendario.data.forEach(element => {
+        let index = this.fechasActual.indexOf(element.fechaCalendario)   
+        if (index !== -1) {    
+          if (element.tipoJornada.nombre === 'Jornada Especial') {          
+           this.horasSemanales -= 0.5;
+          }  
+        }      
+      })
+    },
+
     creaImputacionFestiva(fechaFestiva) {
 
 
@@ -1700,6 +1741,7 @@ export default {
 
 
             this.compruebaSiExistenDiasFestivosYFuture()
+            this.compruebaSiExistenJornadasReducidas()
 
             if (this.diasFuture.length !== 0) {
               this.creaImputacionFestiva(this.diasFuture)
@@ -1853,7 +1895,6 @@ export default {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
-
           tipoActividadService.retrieveActivitiesProyecto0(true)
             .then((resultActivities) => {
               this.proyecto0.activities = resultActivities.data
@@ -1879,6 +1920,9 @@ export default {
 
   created() {
 
+    this.obtenerHorasSemanales();
+   
+
     this.message = this.$t('lOnlyLoading')
     this.activaSpinner()
 
@@ -1890,6 +1934,7 @@ export default {
     this.cargarInformacionNecesariaParaLasIAs()
 
     this.compruebaSiExistenDiasDeVacacionesValidados()
+
 
   }
 }

@@ -75,7 +75,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                            @Param("userTextFilter") String userTextFilter,
                                                                       @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-    @Query(value="SELECT * FROM EM_EMPLEADOS", nativeQuery = true)
+    /*@Query(value="SELECT * FROM EM_EMPLEADOS", nativeQuery = true)
+    Page<EmEmpleados> getEmpleados(Pageable pageable);*/
+    @Query("SELECT em FROM EmEmpleados em")
     Page<EmEmpleados> getEmpleados(Pageable pageable);
 
     /**
@@ -338,26 +340,24 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // asignados como manager de alguien, utilizando como criterio si tienen el rol de manager o si están asignados en
     // el idCiaManager de algún empleado activo. Aquellos empleados que se tengan a si mismos como managers se excluyen
     // de la consulta, se presupone que son registros incorrectos que quedaron alli durante las pruebas de depuración
-    @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE ((idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
-            " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
-            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) OR (idCiaEmpleado IN (SELECT DISTINCT " +
-            "idCiaManager FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia " +
-            ">= current_date())) AND (fechaBajaCia IS NOT NULL AND fechaBajaCia < current_date()))) AND " +
-            "IF(ISNULL(e.idCiaManager) ,TRUE,e.idCiaEmpleado <> e.idCiaManager) ORDER BY e.idCiaEmpleado;"
-            , nativeQuery = true)
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE ((e.idCiaEmpleado IN (SELECT DISTINCT m.idCiaManager FROM EmEmpleados m" +
+            " WHERE m.idCiaManager IS NOT NULL AND (m.fechaBajaCia IS NULL OR m.fechaBajaCia >= current_date)) OR " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
+            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date ) OR (e.idCiaEmpleado IN (SELECT DISTINCT " +
+            "m.idCiaManager FROM EmEmpleados m WHERE m.idCiaManager IS NOT NULL AND (m.fechaBajaCia IS NULL OR m.fechaBajaCia " +
+            ">= current_date)) AND (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia < current_date))) AND " +
+            "(e.idCiaManager IS null OR (e.idCiaEmpleado != e.idCiaManager)) ORDER BY e.idCiaEmpleado")
     List<EmEmpleados> findAllManagers();
 
     //Obtiene una lista con todos los empleados activos que son managers, utilizando como criterio si tienen el rol de
     // manager o si estan asignados en el idCiaManager de algun empleado activo. Aquellos empleados que se tengan a si
     // mismos como managers se excluyen de la consulta, se presupone que son registros incorrectos que quedaron alli
     // durante las pruebas de depuración
-    @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
-            " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
-            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
-            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND " +
-            "IF(ISNULL(e.idCiaManager) ,TRUE,e.idCiaEmpleado <> e.idCiaManager) ORDER BY e.idCiaEmpleado ASC;"
-            , nativeQuery = true)
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE (e.idCiaEmpleado IN (SELECT DISTINCT m.idCiaManager FROM EmEmpleados m" +
+            " WHERE m.idCiaManager IS NOT NULL AND (m.fechaBajaCia IS NULL OR m.fechaBajaCia >= current_date)) OR " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.MANAGER+"))) " +
+            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date) AND " +
+            "(e.idCiaManager IS null OR (e.idCiaEmpleado != e.idCiaManager)) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> findAllActiveManagers();
 
     //Obtiene solo los idCia de los empleados asignados a un determinado manager
@@ -609,8 +609,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e.idPuesto FROM EmEmpleados e WHERE e.idCiaEmpleado=:idCiaEmpleado")
     Integer findTipoCategoria(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
+    /*@Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
             "AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1")
-    Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
+    Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);*/
+    @Query("SELECT em.idPuesto FROM EmEmpleados em WHERE em.idCiaEmpleado=:idCiaEmpleado AND em.idPuesto <> :puestoActual " +
+            "AND em.fechaModi >= :fechaIa ORDER BY em.fechaModi ASC")
+    List <Integer> findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa, Pageable primerElemento);
 
 }

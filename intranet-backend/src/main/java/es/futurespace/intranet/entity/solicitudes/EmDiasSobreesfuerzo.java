@@ -44,18 +44,14 @@ public class EmDiasSobreesfuerzo implements Serializable {
     @JoinColumn(name = "idEstado", referencedColumnName = "idEstado", insertable = false, updatable = false)
     private CtEstadosSolicitud estadoSolicitud;
 
-    @Column(name = "fechaAlta", nullable = false)
+    @Column(name = "fechaAlta")
     private Timestamp fechaAlta;
 
-    @Column(name = "fechaModi", nullable = false)
-    private Timestamp fechaModi; //TODO: No es not nullable en bbdd
+    @Column(name = "fechaModi")
+    private Timestamp fechaModi;
 
-    @Column(name = "idCiaUsuarioModi", nullable = false)
+    @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados usuarioModi;
 
     @Column(name = "idProyecto", nullable = false)
     private Integer idProyecto;

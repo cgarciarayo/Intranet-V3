@@ -181,7 +181,8 @@ export default {
                 this.loading = false
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('error',  this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]),
+                    false, false)
               this.dialogLoadSpinner = false
         })
       }

@@ -40,12 +40,16 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
      * @param idProyecto    id del proyecto en cuestión
      * @param idCiaEmpleado idCiaEmpleado del validador en cuestión
      */
-    @Modifying
+    /*@Modifying
     @Query(value = "UPDATE PR_VALIDADORES v SET v.fechaFin = CURRENT_DATE WHERE v.idProyecto = :idProyecto AND " +
             "v.idCiaEmpleado = :idCiaEmpleado AND ISNULL(v.fechaFin)", nativeQuery = true)
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
+                                                @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+    @Modifying
+    @Query("UPDATE PrValidadores v SET v.fechaFin = CURRENT_DATE WHERE v.idProyecto = :idProyecto " +
+            "AND v.idCiaEmpleado = :idCiaEmpleado AND v.fechaFin IS NULL")
+    void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
-
 
 
 }

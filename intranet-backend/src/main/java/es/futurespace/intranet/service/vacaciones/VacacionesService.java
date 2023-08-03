@@ -4,6 +4,8 @@ import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.ModelAndView;
@@ -18,7 +20,7 @@ public interface VacacionesService {
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
+    List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException, MessagingException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
@@ -48,6 +50,8 @@ public interface VacacionesService {
 
     //Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones) throws IntranetException;
+
+    Page<ValidacionesVacacionesDTO> findByIdEstadoVacacionesPageable(Pageable pageable, Integer idEstadoVacaciones, String filter) throws IntranetException ;
 
     List<ValidacionesVacacionesConflictoDTO> findConflictos(@NotNull Integer idSolicitud) throws IntranetException;
     //Método que devuelve una lista con los  proyectos

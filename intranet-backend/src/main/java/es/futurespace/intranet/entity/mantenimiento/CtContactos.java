@@ -82,16 +82,16 @@ public class CtContactos {
 	@JoinColumn(name="idCliente", referencedColumnName = "idCliente", insertable = false, updatable = false)
 	private ClClientes cliente;
 
-	@Column(name="fechaAlta")
+	@Column(name="fechaAlta",nullable = false,insertable = false,updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date fechaAlta; //TODO: Not nullable en bbdd
+    private java.util.Date fechaAlta;
 	
 	@NotNull
-	@Column(name="idCiaUsuarioAlta",length = 4)
+	@Column(name="idCiaUsuarioAlta",nullable = false)
 	@Type(type = "integer")
-	private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+	private Integer idCiaUsuarioAlta;
 
-	@Column(name="fechaModi")
+	@Column(name="fechaModi",insertable = false,updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
     private java.util.Date fechaModi;
 	

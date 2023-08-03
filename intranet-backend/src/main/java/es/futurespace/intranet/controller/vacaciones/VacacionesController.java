@@ -17,6 +17,8 @@ import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
@@ -222,13 +224,13 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
-                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException, MessagingException {
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try{
             Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST,userLoggedIn,RequestMethod.POST,idCiaEmpleado);
-            return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
+            return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia,vista));
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -619,6 +621,39 @@ public class VacacionesController {
             List<ValidacionesVacacionesDTO> solicitudesVacaciones = vacacionesService
                     .findByIdEstadoVacaciones(idEstadoVacaciones);
             return new ResponseEntity<>(solicitudesVacaciones, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * GET /vacaciones/idEstadoVacaciones
+     * Devuelve las vacaciones segun el estado de la solicitud con paginacion
+     *
+     * @param pageable el objeto con los datos de la pagina a obtener
+     * @param idEstadoVacaciones id del estado actual de la solicitud
+     * @return * - ResponseEntity con status 201 (Created) y body
+     * List<VcPeriodosVacaciones>,
+     * * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
+     * Exception,
+     * * - ResponseEntity con status 500 (Internal Server Error) si no se
+     * pudo devolver el objeto con la información
+     */
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PAGEABLE_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Page<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(Pageable pageable,
+                                                                                                     @RequestParam Integer idEstadoVacaciones,
+                                                                                                     @RequestParam String filter)
+            throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLogin, RequestMethod.GET,
+                    idEstadoVacaciones);
+            return new ResponseEntity<>(vacacionesService.findByIdEstadoVacacionesPageable(pageable, idEstadoVacaciones, filter), HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;

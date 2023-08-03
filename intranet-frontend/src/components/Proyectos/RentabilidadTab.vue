@@ -83,8 +83,8 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="showMoreBudget">
-        <v-col xs="16" sm="8" md="2" class="px-6">
+      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
+        <v-col cols="12" md="2" class="px-6" >
         <v-btn
               left
               class="mr-3"
@@ -94,19 +94,19 @@
             {{ $t('bMoreBudget') }}
           </v-btn>
         </v-col>
-      </v-row>
-      <v-row v-if="showMoreBudgetOptions">
-        <v-col xs="16" sm="8" md="2" class="px-6">
+      <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
+     
+        <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
           <v-text-field
-            class="boldCell"
+             class="text-field-class"
             v-model="moreBudget.presupuesto"
             outlined
             :label="$t('lBudget')"
             append-icon="mdi-currency-eur"
-            
+
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col  v-if="showMoreBudgetOptions" cols="12"  md="2" class="px-6" >
           <v-menu
             class="px-4 ma-4"
             ref="fechaGarantia"
@@ -141,16 +141,18 @@
               ></v-date-picker>
           </v-menu>
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col cols="12"  md="2"  v-if="showMoreBudgetOptions"  class="px-6" >
           <v-btn
               left
               class="mr-3"
               color="primary"
-              @click="saveMoreBudget()"
+              @click="checkBudget()"
           >
             {{ $t('bAccept') }}
           </v-btn>
         </v-col>
+  
+        
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
@@ -358,7 +360,7 @@ export default {
      * Maps
      */
     mapHeadersEjecucion() {
-      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "300px"})
+      this.headersEjecucion.push({text: "", value: "name", class: "header-description", width: "370px"})
       let headerTotales = {
         text: "Total Proyecto",
         value: "total",
@@ -649,23 +651,46 @@ export default {
           this.estadosRentabilidadInit.valorOferta = this.numberToString(parseFloat(this.stringToNumber(this.estadosRentabilidadInit.valorOferta)) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto)))
           
 
-          //Se guarda la fecha inicio y la fecha de garantía
-          if(this.moreBudget.fechaFin !=null){
-            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
-            const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
+      //Se guarda la fecha inicio y la fecha de garantía
+      if(this.moreBudget.fechaFin !=null){
 
-            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
+        const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+        const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia)
 
-            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
+        const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial
 
-            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
-            const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
+        this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin
 
-            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
+        const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin)
+        const fechaGarantiaFinal = new Date(fechaFinFinal.getTime() + diferenciaDiasMs)
+
+        this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal.toISOString().toString(0,10)
+        }
+
+
+      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
+    }
+  }
+}
+  ,
+    checkBudget(){
+
+      if(typeof this.estadoRentabilidad.valorOferta != 'undefined'){
+        
+        if(this.moreBudget.presupuesto != null){
+          // Si la nueva fecha fin es anterior a la fecha fin anterior, se lanza un warning
+          if(this.moreBudget.fechaFin != null && new Date(this.moreBudget.fechaFin) < new Date(this.proyecto.proyecto.fechaFin)){
+            this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningWarrantyDate") + this.moreBudget.fechaFin + this.$t("tWarningWarrantyDate2"), false, true)
+            this.$refs.modalDialog.popUpPromise().then((result) => {
+              if(result.isConfirmed){
+                this.saveMoreBudget()
+              }
+            })
+          }
+          else{
+            this.saveMoreBudget()
           }
 
-
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lBudgetOk'), false, false)
         }
         else{
           this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tWarningNoMoreOffer"), false, false)

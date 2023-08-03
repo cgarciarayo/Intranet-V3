@@ -31,6 +31,7 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,8 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.Temporal;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -267,14 +270,14 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectosDTO.setOfertas(new ArrayList<>());
                 proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
-                // Enviar correo a RT y RC
+                // Enviar correo a PL(RT) y RC
                 Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableTecnicoOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
+                    emailService.avisoPL(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
                 }
                 Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (responsableComercialOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
+                    emailService.avisoPL(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
                 }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -304,8 +307,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
-            //Validar responsables y validadores
+            LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
+            LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
+            LocalDate localDateFechaGarantia= proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
 
+            Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
+            LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
+            Date nuevaFechaGarantia = Date.valueOf(resultDate);
+            //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
             Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
             Integer idCiaCurrentSegundoRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaSegundoRT();
@@ -343,6 +352,9 @@ public class ProyectoServiceImpl implements ProyectoService {
                         proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
                         proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
+            if(diferenciaFechaFin != 0) {
+                proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
+            }
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
                 validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
@@ -363,17 +375,25 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Gestionar Documentación
 
-            //Enviar correos a los responsables si corresponde
+            //Enviar correos a los responsables si corresponde,PL
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                 Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 if (rtOptional.isPresent()) {
-                    emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                    emailService.avisoPL(userLoggedIn, rtOptional.get(), proyecto);
                 }
             }
+            //RC
             if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
                 Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
                 if (rcOptional.isPresent()) {
                     emailService.avisoRC(userLoggedIn, rcOptional.get(), proyecto);
+                }
+            }
+            //RT
+            if (!idCiaCurrentSegundoRt.equals(proyectosDTO.getProyecto().getIdCiaSegundoRT())) {
+                Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaSegundoRT());
+                if (rcOptional.isPresent()) {
+                    emailService.avisoSegundoRC(userLoggedIn, rcOptional.get(), proyecto);
                 }
             }
             return proyectosDTO;
@@ -461,7 +481,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                     Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                     if (rtOptional.isPresent()) {
-                        emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                        emailService.avisoPL(userLoggedIn, rtOptional.get(), proyecto);
                     }
                 }
                 if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {

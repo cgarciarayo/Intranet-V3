@@ -24,18 +24,18 @@ public class AcUsuariosExternos {
     @Column(name = "tipo", length = 45, nullable = false)
     private String tipo; //TODO: Nullable en bbdd
 
-    @Column(name = "procedencia", length = 15, nullable = false)
-    private String procedencia; //TODO: Nullable en bbdd
+    @Column(name = "procedencia", length = 15)
+    private String procedencia;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta", insertable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi", insertable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)

@@ -1318,4 +1318,4 @@ export default {
     this.getTitulosVacaciones();
   },
 };
-</script> 
+</script>

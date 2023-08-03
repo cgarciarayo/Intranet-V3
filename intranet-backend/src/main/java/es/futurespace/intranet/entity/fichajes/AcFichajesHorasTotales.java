@@ -22,9 +22,9 @@ public class AcFichajesHorasTotales {
     @Column(name = "fechaJornada", nullable = false)
     private Date fechaJornada;
 
-    @Column(name = "tiempoTotal", nullable = false)
-    private Integer tiempoTotal; //TODO: Nullable en bbdd
+    @Column(name = "tiempoTotal")
+    private Integer tiempoTotal;
 
-    @Column(name = "estado", nullable = false, length = 15)
-    private String estado; //TODO: Nullable en bbdd
+    @Column(name = "estado", length = 15)
+    private String estado;
 }

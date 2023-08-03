@@ -23,6 +23,11 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import SolicitudPermisos from '@/views/permisos/SolicitudPermisos'
+import ValidacionPermisos from '@/views/permisos/ValidacionPermisos'
+import ValidacionPermisosRRHH from '@/views/permisos/ValidacionPermisosRRHH'
+import GestionPermisos from '@/views/permisos/GestionPermisos'
+import ConsultaPermisos from '@/views/permisos/ConsultaPermisos'
 import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
 import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
 import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacacionesManager'
@@ -196,6 +201,39 @@ const routes = [
                 component: SolicitudVacaciones,
                 meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
             },
+            //PERMISOS
+            {
+                path:'/intranet/permisos/SolicitudPermisos',
+                name:'solicitudPermisosEmpleado',
+                component:SolicitudPermisos,
+                meta:{requiresAuth:true,title:i18n.t('tPermissionRequest')}
+            },
+            {
+                path:'/intranet/permisos/validacionPermisos/manager',
+                name:'validacionPermisos',
+                component: ValidacionPermisos,
+                meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
+            },
+            {
+                path:'/intranet/permisos/validacionPermisos/administraciónRRHH',
+                name:'validacionPermisosRRHH',
+                component: ValidacionPermisosRRHH,
+                meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
+            },
+
+            {
+                path:'/intranet/mantenimiento/permisos',
+                name:'permisos',
+                beforeEnter: requireAdmin,
+                component: GestionPermisos,
+                meta:{requireAuth:true,title:i18n.t("tPermissionsManteinance")}  
+            },
+            {
+                path:'/intranet/consulta/consultaPermisosRRHH',
+                name:'consultaPermisosRRHH',
+                component: ConsultaPermisos,
+                meta:{requireAuth:true,title:i18n.t("tConsultPermissions")}
+            },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
                 name: 'solicitudVacacionesAdmin',
@@ -239,6 +277,7 @@ const routes = [
                 component: ValidacionVacacionesRRHH,
                 meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
             },
+            
             {
                 path: '/intranet/vacaciones/dashboardManager',
                 name: 'dashboardManager',

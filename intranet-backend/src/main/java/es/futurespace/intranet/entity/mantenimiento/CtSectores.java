@@ -22,11 +22,11 @@ public class CtSectores {
     private String nombre;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaModi")

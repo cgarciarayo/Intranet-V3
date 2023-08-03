@@ -11,6 +11,7 @@
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
+        
     >
     </dialog-avisos>
     <load-spinner
@@ -263,7 +264,7 @@
               <td class="td-width text-center">
                 <v-subheader style="color: #026FC1; justify-content: center" class="text-uppercase">{{
                     $t('hTotal')
-                  }}
+                  }} 
                 </v-subheader>
                 <v-text-field
                       v-model="item.sumaFila"
@@ -329,7 +330,8 @@
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
-                <v-text-field v-model="item.sumaFila" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.sumaFila"  :class="{ 'text-red': item.sumaFila > horasSemanales }"
+                readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
     
@@ -366,6 +368,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
+import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 
 
 
@@ -396,6 +399,7 @@ export default {
     fechasAnterior: {type: Array},
     updateRows: {type: Boolean},
     idEstadoImputacion: {type: Number, default: null},
+    horasSemanales: {type: Number, default: null},
   },
   data() {
     return {
@@ -1036,9 +1040,24 @@ export default {
     addDefaultDayTime(item, horasDefault, actual) {
       
       if (item.idProyecto == 0) {
+        let originView = "administraciónRRHH"
+        let selectedProyectoId = [0]
+        let managerSelectedIds= []
+        let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
+            vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado,selectedProyectoId.toString(), managerSelectedIds.toString(),
+        this.fechasActual[0], this.fechasActual[6], selectEstado)
+        .then((response) => {
+          let empleadosVacaciones = []
+          empleadosVacaciones = response.data
+          if(empleadosVacaciones.length===0){
+            item.activities.length=resultActivities.data.length - 1
+          }
+          else{
             item.activities = resultActivities.data
+          }
+        })
           })
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
@@ -1125,6 +1144,9 @@ export default {
 </script>
 
 <style>
+.text-red input{
+  color: red !important;
+}
 .v-text-field.v-input--dense:not(.v-text-field--outlined) input {
   padding: 0px 0 2px;
 }

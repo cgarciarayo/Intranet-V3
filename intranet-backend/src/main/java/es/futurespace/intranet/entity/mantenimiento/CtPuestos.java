@@ -19,19 +19,19 @@ public class CtPuestos implements Serializable {
     @Column(name = "nombre", length = 60, nullable = false)
     private String nombre;
 
-    @Column(name = "conRentabilidad")
-    private Boolean conRentabilidad; //TODO: Not nullable en bbdd
+    @Column(name = "conRentabilidad",nullable = false)
+    private Boolean conRentabilidad;
 
     @Column(name = "periodo")
     private Integer periodo;
 
-    @Column(name = "fechaAlta")
-    private Date fechaAlta; //TODO: Not nullable en bbdd
+    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta; //TODO: Not nullable en bbdd
+    private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi")
+    @Column(name = "fechaModi",updatable = false,insertable = false)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")

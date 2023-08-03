@@ -25,6 +25,8 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
 
     @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")
     List<String> findLastActiveOrders(@Param("idProyecto") Integer idProyecto);
+    @Query("Select p.id FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")
+    List<String> findLastActiveOrderId(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying
