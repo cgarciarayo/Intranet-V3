@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
@@ -13,6 +14,7 @@ import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
@@ -31,7 +33,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,6 @@ import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.Temporal;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -84,6 +84,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
     private final ValoresService valoresService;
+    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+
 
     @Autowired
     public ProyectoServiceImpl(EntityManager entityManager, EquiposTrabajoRepository equiposTrabajoRepository,
@@ -93,7 +95,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                               ValoresService valoresService) {
+                               ValoresService valoresService, ImputacionesProyectosRepository imputacionesProyectosRepository) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -106,8 +108,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.emailService = emailService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.valoresService = valoresService;
-
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
+        this.imputacionesProyectosRepository = imputacionesProyectosRepository;
     }
 
 
@@ -197,7 +199,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO,Boolean pasarActivdad) throws IntranetException, MessagingException {
+        List<IaImputacionesProyectos> ias;
 
         //Datos del proyecto
         validateProject(proyectosDTO);
@@ -211,10 +214,15 @@ public class ProyectoServiceImpl implements ProyectoService {
             validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
             equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
         }
-
         // Guardar proyecto
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
+        ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+        if(pasarActivdad.equals(true)) {
+                for (IaImputacionesProyectos iaImputacionesProyectos : ias) {
+                    imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(iaImputacionesProyectos.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+            }
+        }
         //Guardar Responsables y validadores
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
                 proyectoCreado.getIdProyecto());
@@ -229,6 +237,12 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
+    @Override
+    public List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre){
+        List<IaImputacionesProyectos> ias;
+        ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(idProyectoPadre);
+        return ias;
+    }
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
@@ -309,11 +323,16 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
-            LocalDate localDateFechaGarantia= proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
+            if(proyectoBeforeUpdate.getFechaGarantia() != null) {
+                LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
+                Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
+                LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
+                Date nuevaFechaGarantia = Date.valueOf(resultDate);
+                if(diferenciaFechaFin != 0) {
+                    proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
+                }
+            }
 
-            Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
-            LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
-            Date nuevaFechaGarantia = Date.valueOf(resultDate);
             //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
             Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
@@ -352,9 +371,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
                         proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
-            if(diferenciaFechaFin != 0) {
-                proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
-            }
+
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
                 validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);

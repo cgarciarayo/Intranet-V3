@@ -8,6 +8,7 @@ export const proyectoService = {
     getEmpleadosCanBeValidators,
     getSonProjects,
     retrieveProjectWorkTeamInfo,
+    pasarActividad,
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -43,11 +44,27 @@ function retrieveProjectInfoIA (idProyecto) {
     })
 }
 
-function saveNewProject (panelProyectoDTO) {
+function saveNewProject (panelProyectoDTO,pasarActividad) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto',
         data: panelProyectoDTO,
+        params:{
+            pasarActividad:pasarActividad,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function pasarActividad (idProyectoPadre) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto',
+        params:{
+            idProyectoPadre:idProyectoPadre,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

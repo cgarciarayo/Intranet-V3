@@ -225,6 +225,7 @@ export default {
           })
     },
     editItem(item) {
+      this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)

@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -142,12 +143,23 @@ public class ProyectosControllerTest {
         proyectos.getProyecto().setIdCiaSegundoRT(0);
         proyectos.getProyecto().setIdEstadoProyecto(2);
         proyectos.getProyecto().setIdTipoGestorDocumental(0);
-        Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
+        Mockito.when(proyectoService.createProyectoDTO(Mockito.any(),Mockito.anyBoolean()))
                 .thenReturn(proyectos);
-        result = proyectosController.createProyectoDTO(proyectos);
+        result = proyectosController.createProyectoDTO(proyectos,Boolean.TRUE);
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result);
 
+    }
+    @Test
+    public void testProyectoPadreActividadDesarrollo() throws IntranetException {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<IaImputacionesProyectos>> result = null;
+        List<IaImputacionesProyectos> iaImputacionesProyectos=new ArrayList<>();
+        Mockito.when(proyectoService.pasarActividadDesarrolloProyectoHijo(Mockito.anyInt()))
+                .thenReturn(iaImputacionesProyectos);
+        result=proyectosController.getProyectoPadreActividadDesarrollo(0);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result);
     }
 
     @Test

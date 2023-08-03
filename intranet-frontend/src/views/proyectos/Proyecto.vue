@@ -25,7 +25,7 @@
           <h2>
             {{
               this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
-            }}</h2>350067
+            }}</h2>
         </div>
         <template>
           <v-tabs
@@ -1677,7 +1677,6 @@ export default {
     return nextDate.toISOString().split('T')[0];
   },
     addPresupuesto(plusBudget, newFinalDate) {
-
       if (newFinalDate !== undefined && plusBudget !== undefined) {
         if (newFinalDate < this.proyectoDTO.proyecto.fechaFin) {
           this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningNewProjectEndDate'), true, true)
@@ -1792,6 +1791,7 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     proveProgressDegree(ejecuciones) {
+     
       let sumGradoAvance = 0
       for (let month in ejecuciones) {
         for (let cell of ejecuciones[month]) {
@@ -1800,10 +1800,11 @@ export default {
           }
         }
       }
-      return sumGradoAvance === 100;s
+
+      return sumGradoAvance === 100
     },
     deshabilitarPaginacion(pageCount) {
-      return pageCount !== 1;
+      return pageCount !== 1
     },
     getDefaultCompany() {
       companiaService.getCompaniaDefault()
@@ -2638,7 +2639,6 @@ export default {
       if (this.$route.params.id !== undefined) {
 
         /** Guardando datos de rentabilidad.. **/
-
         /**
          * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
          * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
@@ -2703,7 +2703,12 @@ export default {
               this.desactivarSpinner()
             })
       } else {
-        proyectoService.saveNewProject(this.proyectoDTO)
+        proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
+        .then((result) => {
+  
+          console.log(result.data.length)
+          if(result.data.length === 0){
+            proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
               this.$router.go(-1)
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2716,6 +2721,46 @@ export default {
             .finally(() => {
               this.desactivarSpinner()
             })
+          }
+          else {
+            this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            proyectoService.saveNewProject(this.proyectoDTO,true)
+            .then(() => {
+              this.$router.go(-1)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch(() => {
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
+          }
+          else{
+            proyectoService.saveNewProject(this.proyectoDTO,false)
+            .then(() => {
+              this.$router.go(-1)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch(() => {
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
+          }
+        })
+          }
+        })
+      
+      
       }
     },
     cancel() {

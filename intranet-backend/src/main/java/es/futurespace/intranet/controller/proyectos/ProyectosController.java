@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -169,19 +170,33 @@ public class ProyectosController {
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
+    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO,Boolean pasarActividad) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO,userLoggedIn,RequestMethod.POST,proyectosDTO.getProyecto().getNombre());
-            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
+            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO,pasarActividad), HttpStatus.OK);
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
     }
-
+    /**
+     * GET /proyecto:
+     * Método que se utiliza para obtener las imputaciones con actividdd Desarrollo Proyecto/Productp
+     *
+     * @param idProyectoPadre contiene la información del proyecto indicada en el formulario
+     * @return responseEntity
+     */
+    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        List<IaImputacionesProyectos> ias= proyectoService.pasarActividadDesarrolloProyectoHijo(idProyectoPadre);
+        return new ResponseEntity<>(ias, HttpStatus.OK);
+    }
     /**
      * POST /proyecto/creaproyectos
      * Método que se utiliza para guardar la información del panel de alta de proyectos de la intranet
