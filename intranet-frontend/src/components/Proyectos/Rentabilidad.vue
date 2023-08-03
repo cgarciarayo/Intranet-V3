@@ -83,8 +83,8 @@
                 style="width: 100% !important;"
                 ref="ejecucionesRentabilidad"
               :headers="headers"
-                :no-paginacion = "true"
-    
+              :no-paginacion = "true"
+              :elements="filasEjecucion"
               :flag-rentabilidad-proyecto-datos-ejecucion="true"
               :rentabilidad-proyecto="rentabilidadProyecto"
               :fechas-rentabilidad-proyecto="fechas"
@@ -477,7 +477,6 @@ const CIERRE = 7
         return this.$vuetify.theme.dark
       },
       calculoTotal: function () {
-        console.log("eeee")
         return function (array) {
           let sum = 0;
           this.headers.forEach((header, index) =>{

@@ -622,8 +622,6 @@ export default {
         rentabilidadProyectoDTO['ejecuciones'] = null
       }
 
-      console.log(rentabilidadProyectoDTO)
-
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
 
       consultasRentabilidadService.saveEjecuciones(this.proyecto.proyecto.idProyecto, rentabilidadProyectoDTO)
