@@ -401,6 +401,7 @@ export default {
               let isEditable = cell.editable
               if (cell.descripcion === 'Grado de avance'){
                 isEditable = this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true
+                
               }
               const date = new Date(month);
               items[items.indexOf(row)][date.getFullYear() + '-' + date.getMonth()] = {
@@ -409,12 +410,10 @@ export default {
               isEditable: isEditable,
               idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad
               }
-
             }
           }
         }
       }
-
       for (let tipo of tipos) {
         for (let row of items) {
           if (row.name.cellValue === tipo) {
@@ -449,6 +448,7 @@ export default {
         }
       }
       // actualización de los valores computados tras cambio
+      this.updateGradoAvance()
       this.updateDistribucion()
       this.updateHoras(header)
       this.updateCostes(header)
@@ -465,6 +465,7 @@ export default {
           this.itemsEjecucion[15][header.value].cellValue = this.numberToString(this.itemsEjecucion[15][header.value].cellValue)
         }
       }
+      
     },
     updateDistribucion() {
       for (let month in this.ejecuciones) {
@@ -472,7 +473,18 @@ export default {
           const date = new Date(month);
           if(this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue !== ""){
             this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.numberToString((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) * this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue) / 100)
+            
           }
+        }
+      }
+    },
+    updateGradoAvance(){
+      for(let month in this.ejecuciones){
+        if(month!=='Total Proyecto'){
+          const date = new Date(month);
+         this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.itemsEjecucion[0].cellValue
+         this.ejecuciones[month][0].valor =  this.stringToNumber(this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue)
+         this.ejecuciones[month][0].editable = true
         }
       }
     },
@@ -600,6 +612,7 @@ export default {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75
     },
     saveEjecuciones() {
+      
       let rentabilidadProyectoDTO = {}
       if (this.estadoRentabilidad !== null) {
         rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadoRentabilidad
@@ -608,7 +621,6 @@ export default {
         rentabilidadProyectoDTO['estadoRentabilidad'] = this.estadosRentabilidadInit
         rentabilidadProyectoDTO['ejecuciones'] = null
       }
-
 
       rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(rentabilidadProyectoDTO.estadoRentabilidad.valorOferta)
 
