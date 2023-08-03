@@ -484,6 +484,7 @@ export default {
           const date = new Date(month);
          this.itemsEjecucion[1][date.getFullYear() + '-' + date.getMonth()].cellValue = this.itemsEjecucion[0].cellValue
          this.ejecuciones[month][0].valor =  this.stringToNumber(this.itemsEjecucion[0][date.getFullYear() + '-' + date.getMonth()].cellValue)
+         this.ejecuciones[month][0].editable = true
         }
       }
     },
