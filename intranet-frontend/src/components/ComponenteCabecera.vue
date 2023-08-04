@@ -225,7 +225,7 @@
                             <template v-slot:label>
                               <div>
                                 {{ $t('lStartDate') }} 
-                                <span v-if="flagInitialDate" class="red-text">*</span>
+                                <span class="red-text">*</span>
                               </div>
                             </template>
               </v-text-field>
@@ -264,7 +264,7 @@
                             <template v-slot:label>
                               <div>
                                 {{ $t('lEndDate') }} 
-                                <span v-if="flagInitialDate" class="red-text">*</span>
+                                <span class="red-text">*</span>
                               </div>
                             </template>
               </v-text-field>
