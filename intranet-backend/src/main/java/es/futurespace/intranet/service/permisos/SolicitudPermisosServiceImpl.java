@@ -645,10 +645,8 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 //Relleno de las IAs en caso de que sea por días
                 guardarImputacionesIaCasoPorDias(fechaInicio, fechaFin, iaImputacionesHoras, horasImputadas);
             }
-
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID, userLoggedIn,
                     solicitudPermisos.getIdSolicitudPermiso());
-
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

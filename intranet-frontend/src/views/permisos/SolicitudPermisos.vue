@@ -147,6 +147,14 @@
                 <v-card-subtitle class="ma-4 mt-8">
                   <v-row class="d-flex flex-row justify-space-between">
                     <div class="mr-5">
+            {{  $t('lDayValidateVacationEnjoy') }}
+            <span style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+          </div>
+          <div class="mr-5">
+            {{  $t('lDayValidatePermissionEnjoy') }}
+            <span style="background-color:#FF762D; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+          </div>
+                    <div class="mr-5">
                       {{ $t("lDayFuture") }}
                       <span
                         style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"
@@ -562,7 +570,9 @@ import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
 const DIA_SELECCIONADO = "Seleccionado";
-
+const ESTADO_DISFRUTADA = "Disfrutada"
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+const ESTADO_VALIDADA = "Validada"
 /* Constantes comunes */
 export default {
   name: "solicitudPermisos",
@@ -597,7 +607,7 @@ export default {
       fechaPrimera: null,
       selectedFile: null,
       disableSelector: false,
-
+      vacationRequestsList: [],
       //Spinner
       message: null,
       dialogLoadSpinner: false,
@@ -670,7 +680,6 @@ export default {
         .getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
         .then((response) => {
           this.calendarItemsList = response.data;
-
           this.calendarItemsList.forEach((element) =>
             this.globalCalendarItemsList.push(element)
           );
@@ -685,6 +694,20 @@ export default {
           );
         });
     },
+    fetchVacationRequests(idCiaEmpleado){
+        vacacionesService.getVacationRequest(idCiaEmpleado)
+        .then((response) => {
+            this.vacationRequestsList = response.data
+      })
+       .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+     },
+     fetchPermissionRequests(idCiaEmpleado){
+
+        
+     },
     hourControll() {
       this.menuHoraInicio = false;
       if (this.newRequest.horaInicio > this.newRequest.horaFin) {
@@ -727,6 +750,7 @@ export default {
       }
       return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
     },
+    
     clickDay(event) {
       let startDate = new Date(event.startDate);
       let finishDate = new Date(event.endDate);
@@ -1140,19 +1164,30 @@ export default {
         this.loadVacationCalendar();
       }
     },
-
+  
     loadVacationCalendar() {
-      this.selectedDatesList = [];
-      this.dataSourceCalendar = [];
+      this.selectedDatesList = []
+      this.dataSourceCalendar = []
+      this.vacationRequestsList.forEach(vacationRequest => {
+        this.dataSourceCalendar = this.dataSourceCalendar.concat(
+            vacationRequest.periodosVacaciones.map(periodo => {
+          
+              return {
+                startDate: new Date(periodo.fechaInicio),
+                endDate: new Date(periodo.fechaFin),
+                name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
+              }
+            }))
+      })
       this.dataSourceCalendar = this.dataSourceCalendar.concat(
         this.globalCalendarItemsList.map((calendarItem) => {
           return {
             startDate: new Date(calendarItem.first),
             endDate: new Date(calendarItem.first),
             name: calendarItem.second,
-          };
+          }
         })
-      );
+      )
     },
     customDayRendererDark: function(element, date) {
       let today = new Date()
@@ -1198,7 +1233,6 @@ export default {
       let isWeekend = date.getDay() === 0 || date.getDay() === 6;
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
-
       let eventsList = this.dataSourceCalendar.filter(
         (item) =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0) &&
@@ -1211,11 +1245,18 @@ export default {
 
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i];
-
+          
         if (dataSourceItem.name === DIA_FESTIVO) {
            element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
           element.style.color = '#F5207C';
           element.className = 'bold'
+        }
+        if (dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
+            || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE) {
+          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.1)'
+          element.style.color = '#05944F';
+          element.className = 'bold'
+          element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_FUTURE) {
           element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
@@ -1256,7 +1297,8 @@ export default {
 
   created() {
     this.getUserLoggedIn();
-    this.fetchVacationCalendar(this.idCiaEmpleado);
+    this.fetchVacationRequests(this.idCiaEmpleado)
+    this.fetchVacationCalendar(this.idCiaEmpleado)
     this.dateNow();
   },
 };
