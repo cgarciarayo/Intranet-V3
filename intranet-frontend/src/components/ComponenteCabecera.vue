@@ -115,8 +115,13 @@
                             append-icon="mdi-calendar-month-outline"
                             @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterStartMonth)"
-                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''" @click:append="on.click">
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lStartDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-text-field>
             </template>
             <v-date-picker
@@ -146,9 +151,13 @@
                             append-icon="mdi-calendar-month-outline"
                             @keydown.enter="find"
                             :value="setSeparatorToDatePickerDays(filterFinalMonth)"
-                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:append="on.click">
-
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lEndDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-text-field>
             </template>
             <v-date-picker
@@ -210,9 +219,15 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
                             @keydown.enter="find"
-                            :value="setSeparatorToDatePickerDays(filterInitialDate)"
-                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
+                            :value="setSeparatorToDatePickerDays(filterInitialDate)"                           
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''"
+                            >
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lStartDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-text-field>
             </template>
             <v-date-picker
@@ -245,8 +260,13 @@
                             @keydown.enter="find"
                             append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterFinalDate)"
-                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lEndDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-text-field>
             </template>
             <v-date-picker
@@ -1898,3 +1918,8 @@ export default {
   }
 }
 </script>
+<style>
+.red-text {
+    color: red;
+}
+</style>
