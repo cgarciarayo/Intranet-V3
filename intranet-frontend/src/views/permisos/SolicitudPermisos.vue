@@ -78,7 +78,6 @@
                     <v-checkbox
                       class="mt-0 pt-0"
                       v-model="byHours"
-                      
                       :label="$t('lHoursNeed')"
                       @change="setByHours"
                     ></v-checkbox>
@@ -147,6 +146,18 @@
                 <v-card-subtitle class="ma-4 mt-8">
                   <v-row class="d-flex flex-row justify-space-between">
                     <div class="mr-5">
+                      {{ $t("lDayValidateVacationEnjoy") }}
+                      <span
+                        style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+                    <div class="mr-5">
+                      {{ $t("lDayValidatePermissionEnjoy") }}
+                      <span
+                        style="background-color:#FF762D; border-radius: 3px; padding-left:19px; margin-left:5px"
+                      ></span>
+                    </div>
+                    <div class="mr-5">
                       {{ $t("lDayFuture") }}
                       <span
                         style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"
@@ -172,8 +183,8 @@
                       ></span>
                     </div>
                     <v-row class="mr-5">
-                      <v-col class= "text-center pa-3 e red--text" >
-                        {{this.$t('lMsgPermissionRange')}}
+                      <v-col class="text-center pa-3 e red--text">
+                        {{ this.$t("lMsgPermissionRange") }}
                       </v-col>
                     </v-row>
                   </v-row>
@@ -185,7 +196,7 @@
                         class="mt-3"
                         :data-source="dataSourceCalendar"
                         :language="$i18n.locale"
-                        :min-date="new Date(new Date().getFullYear(),0,1)"
+                        :min-date="new Date(new Date().getFullYear(), 0, 1)"
                         :max-date="fechaFin"
                         :disabled-week-days="[0, 6]"
                         render-style="custom"
@@ -392,7 +403,6 @@
             scrollBarHorizontal1_light: !isDark,
           }"
         >
-        
           <template v-slot:[`item.actions`]="{ item }">
             <v-row class="d-flex justify-center">
               <v-menu
@@ -502,12 +512,12 @@
             {{ formateDatePeriodo(item.fechaSolicitud) }}
           </template>
           <template #[`item.estado.estado`]="{item}">
-              <tooltip-generico
-                :descriptionText="item.estado.estado"
-                :tooltipText="getValidators(item)"
-              >
-              </tooltip-generico>
-            </template>
+            <tooltip-generico
+              :descriptionText="item.estado.estado"
+              :tooltipText="getValidators(item)"
+            >
+            </tooltip-generico>
+          </template>
         </v-data-table>
       </div>
     </v-card>
@@ -562,7 +572,10 @@ import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
 const DIA_SELECCIONADO = "Seleccionado";
-
+const ESTADO_DISFRUTADA = "Disfrutada";
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente";
+const ESTADO_VALIDADA = "Validada";
+const ESTADO_APROBADA = "Aprobada";
 /* Constantes comunes */
 export default {
   name: "solicitudPermisos",
@@ -597,7 +610,8 @@ export default {
       fechaPrimera: null,
       selectedFile: null,
       disableSelector: false,
-
+      vacationRequestsList: [],
+      permissionRequestList: [],
       //Spinner
       message: null,
       dialogLoadSpinner: false,
@@ -660,7 +674,14 @@ export default {
           width: "20%",
           cellClass: "text-truncate truncate-config",
         },
-        {text: this.$t('lActions'), value: 'actions', filterable: false, align: "center",width: "15%", class: "headerTableColor"},
+        {
+          text: this.$t("lActions"),
+          value: "actions",
+          filterable: false,
+          align: "center",
+          width: "15%",
+          class: "headerTableColor",
+        },
       ],
     };
   },
@@ -670,10 +691,42 @@ export default {
         .getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
         .then((response) => {
           this.calendarItemsList = response.data;
-
           this.calendarItemsList.forEach((element) =>
             this.globalCalendarItemsList.push(element)
           );
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+    fetchVacationRequests(idCiaEmpleado) {
+      vacacionesService
+        .getVacationRequest(idCiaEmpleado)
+        .then((response) => {
+          this.vacationRequestsList = response.data;
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+    fetchPermissionRequests(idCiaEmpleado) {
+      solicitudesPermisosService
+        .getSolicitudesCalendario(idCiaEmpleado)
+        .then((response) => {
+          this.permissionRequestList = response.data;
+          console.log(this.permissionRequestList);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -693,9 +746,14 @@ export default {
     },
     getValidators(item) {
       switch (item.estado.estado) {
-        case 'Pendiente Validación Manager':
-        return item.empleado.manager.nombre + ' ' + item.empleado.manager.primerApellido + ' ' +
-                      item.empleado.manager.segundoApellido;
+        case "Pendiente Validación Manager":
+          return (
+            item.empleado.manager.nombre +
+            " " +
+            item.empleado.manager.primerApellido +
+            " " +
+            item.empleado.manager.segundoApellido
+          );
         default:
           return null;
       }
@@ -713,20 +771,28 @@ export default {
           (this.newRequest.diasExtra = this.diasOriginalesExtra));
     },
     calculateWorkdaysBetweenDates(startDate, endDate) {
-      let specialDaysInRange = this.dataSourceCalendar.filter(item => (item.name === DIA_FUTURE || item.name === DIA_FESTIVO)
-          && (startDate.setHours(0) <= item.endDate.setHours(0) && endDate.setHours(0) >= item.startDate.setHours(0))).length
-      let daysBetweenDateAndToday = Math.round((endDate.setHours(0) - startDate.setHours(0)) / (1000 * 60 * 60 * 24)) + 1
-      let weekendDays = 0
+      let specialDaysInRange = this.dataSourceCalendar.filter(
+        (item) =>
+          (item.name === DIA_FUTURE || item.name === DIA_FESTIVO) &&
+          startDate.setHours(0) <= item.endDate.setHours(0) &&
+            endDate.setHours(0) >= item.startDate.setHours(0)
+      ).length;
+      let daysBetweenDateAndToday =
+        Math.round(
+          (endDate.setHours(0) - startDate.setHours(0)) / (1000 * 60 * 60 * 24)
+        ) + 1;
+      let weekendDays = 0;
 
-      let datePointer = new Date(startDate)
+      let datePointer = new Date(startDate);
       while (datePointer.setHours(0) <= endDate.setHours(0)) {
         if (datePointer.getDay() === 0 || datePointer.getDay() === 6) {
-          weekendDays++
+          weekendDays++;
         }
-        datePointer.setDate(datePointer.getDate() + 1)
+        datePointer.setDate(datePointer.getDate() + 1);
       }
-      return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
+      return daysBetweenDateAndToday - (specialDaysInRange + weekendDays);
     },
+
     clickDay(event) {
       let startDate = new Date(event.startDate);
       let finishDate = new Date(event.endDate);
@@ -1144,6 +1210,18 @@ export default {
     loadVacationCalendar() {
       this.selectedDatesList = [];
       this.dataSourceCalendar = [];
+      this.vacationRequestsList.forEach((vacationRequest) => {
+        this.dataSourceCalendar = this.dataSourceCalendar.concat(
+          vacationRequest.periodosVacaciones.map((periodo) => {
+            return {
+              startDate: new Date(periodo.fechaInicio),
+              endDate: new Date(periodo.fechaFin),
+              name:
+                vacationRequest.solicitudesVacaciones.estadoVacaciones.estado,
+            };
+          })
+        );
+      });
       this.dataSourceCalendar = this.dataSourceCalendar.concat(
         this.globalCalendarItemsList.map((calendarItem) => {
           return {
@@ -1153,12 +1231,24 @@ export default {
           };
         })
       );
+
+      this.permissionRequestList.forEach((permissionRequest) => {
+        this.dataSourceCalendar = this.dataSourceCalendar.concat({
+          startDate: new Date(permissionRequest.fechaInicio),
+          endDate: new Date(permissionRequest.fechaFin),
+          name: permissionRequest.estado.estado,
+        });
+      });
     },
+
     customDayRendererDark: function(element, date) {
-      let today = new Date()
+      let today = new Date();
       let isWeekend = date.getDay() === 0 || date.getDay() === 6;
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
-      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(
+        date,
+        today
+      );
 
       element.style.color = "#ffffff";
 
@@ -1174,31 +1264,52 @@ export default {
         let dataSourceItem = eventsList[i];
 
         if (dataSourceItem.name === DIA_FESTIVO) {
-          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
-          element.style.color = '#F5207C';
+          element.parentElement.style.backgroundColor =
+            "rgb(245, 32, 124, 0.4)";
+          element.style.color = "#F5207C";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
+        }
+        if (dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
+            || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE) {
+
+          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
+          element.style.color = '#97C04C';
           element.className = 'bold'
           element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_FUTURE) {
-         element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
-          element.style.color = '#C2E5FF';
-          element.className = 'bold'
-          element.parentElement.className = "day disabled"
+          element.parentElement.style.backgroundColor = "rgb(2, 140, 245, 0.4)";
+          element.style.color = "#C2E5FF";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
+        }
+        if (dataSourceItem.name === ESTADO_APROBADA) {
+          element.parentElement.style.backgroundColor = "rgb(255, 134, 70)";
+          element.style.color = "#FFEEE6";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.style.backgroundColor = '#9E9E9E';
+          element.style.backgroundColor = "#9E9E9E";
         }
       }
       if (workdayDaysBetweenToday > 10) {
-        element.parentElement.className = "day disabled"
+        element.parentElement.className = "day disabled";
+      }
+      if (isWeekend) {
+        //element.style.color = 'red'
+        element.style.backgroundColor = '#0A1A26'
       }
     },
     customDayRendererLight: function(element, date) {
-      let today = new Date()
+      let today = new Date();
       let isWeekend = date.getDay() === 0 || date.getDay() === 6;
       let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7;
-      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
-
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(
+        date,
+        today
+      );
       let eventsList = this.dataSourceCalendar.filter(
         (item) =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0) &&
@@ -1211,28 +1322,43 @@ export default {
 
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i];
-
+        console.log(dataSourceItem);
         if (dataSourceItem.name === DIA_FESTIVO) {
-           element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
-          element.style.color = '#F5207C';
-          element.className = 'bold'
+          element.parentElement.style.backgroundColor =
+            "rgb(245, 32, 124, 0.1)";
+          element.style.color = "#F5207C";
+          element.className = "bold";
+        }
+        if (
+          dataSourceItem.name === ESTADO_DISFRUTADA ||
+          dataSourceItem.name === ESTADO_VALIDADA ||
+          dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE
+        ) {
+          element.parentElement.style.backgroundColor = "rgb(5, 148, 79, 0.1)";
+          element.style.color = "#05944F";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
+        }
+        if (dataSourceItem.name === ESTADO_APROBADA) {
+          element.parentElement.style.backgroundColor = "rgb(255, 224, 208)";
+          element.style.color = "#F98A4E";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
         }
         if (dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
-          element.style.color = '#026fc1';
-          element.className = 'bold'
-        
+          element.parentElement.style.backgroundColor = "rgb(2, 111, 193,0.12)";
+          element.style.color = "#026fc1";
+          element.className = "bold";
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.style.backgroundColor = '#9E9E9E';
+          element.style.backgroundColor = "#9E9E9E";
         }
       }
       if (isWeekend) {
-        element.style.backgroundColor = '#D6D6D6'
-       
+        element.style.backgroundColor = "#D6D6D6";
       }
       if (workdayDaysBetweenToday > 10) {
-        element.parentElement.className = "day disabled"
+        element.parentElement.className = "day disabled";
       }
     },
   },
@@ -1256,6 +1382,8 @@ export default {
 
   created() {
     this.getUserLoggedIn();
+    this.fetchVacationRequests(this.idCiaEmpleado);
+    this.fetchPermissionRequests(this.idCiaEmpleado);
     this.fetchVacationCalendar(this.idCiaEmpleado);
     this.dateNow();
   },
