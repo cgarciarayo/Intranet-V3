@@ -12,5 +12,5 @@ public interface EjecucionesService {
 
     List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin,
                                                               List<Integer> idsProjects, List<Integer> idsUnit,
-                                                              List<Integer> idsCostumers, Integer userUidCia);
+                                                              List<Integer> idsCostumers);
 }

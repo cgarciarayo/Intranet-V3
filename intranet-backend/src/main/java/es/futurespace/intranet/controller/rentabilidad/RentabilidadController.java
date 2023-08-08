@@ -233,11 +233,10 @@ public class RentabilidadController {
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                                                 @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, userUidCia);
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
