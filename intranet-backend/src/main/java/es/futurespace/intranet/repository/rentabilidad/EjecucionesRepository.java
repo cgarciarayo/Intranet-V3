@@ -79,17 +79,15 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      * @param idsCostumers una lista con los ids de los clientes
      * @return la lista de los proyectos scon su distribución mensual de ingresos
      **/
-    @Query(value = "SELECT re FROM RtEjecuciones re JOIN re.proyecto pro WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin " +
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsUnit.isEmpty()} = true OR re.proyecto.idUnidadEjecucion IN (:idsUnit)) " +
-            "AND ( :#{#idsCostumers.isEmpty()} = true OR re.proyecto.idCliente IN (:idsCostumers)) " +
-            "AND (pro.idCiaRT = :userIdCia OR pro.idCiaRC = :userIdCia)")
+            "AND ( :#{#idsCostumers.isEmpty()} = true OR re.proyecto.idCliente IN (:idsCostumers))")
     List<RtEjecuciones> getAllEjecuciones(@Param("fechaInicio") Date fechaInicio,
                                           @Param("fechaFin") Date fechaFin,
                                           @Param("idsProjects") List<Integer> idsProjects,
                                           @Param("idsUnit") List<Integer> idsUnit,
-                                          @Param("idsCostumers") List<Integer> idsCostumers,
-                                          @Param("userIdCia") Integer userIdCia);
+                                          @Param("idsCostumers") List<Integer> idsCostumers);
 
 }
 

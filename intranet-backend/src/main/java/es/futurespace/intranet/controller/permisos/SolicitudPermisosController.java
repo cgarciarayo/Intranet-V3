@@ -121,15 +121,23 @@ public class SolicitudPermisosController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam("idEmpleado") Integer idEmpleado, @RequestParam("year") Integer year) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
             log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO, userLoggedIn, RequestMethod.GET, idEmpleado, year);
             return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYear(idEmpleado, year));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    @GetMapping(value = ApiConstants.PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesCalendario(@RequestParam("idEmpleado") Integer idEmpleado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        return ResponseEntity.ok(solicitudPermisosService.getSolicitudesCalendarioInfo(idEmpleado));
     }
 
     /**

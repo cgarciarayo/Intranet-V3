@@ -330,7 +330,7 @@
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
-                <v-text-field v-model="item.sumaFila"  :class="{ 'text-red': item.sumaFila > horasSemanales }"
+                <v-text-field v-model="item.sumaFila"  :class="{ 'text-red': parseFloat(item.sumaFila.replace(',', '.')) > horasSemanales }"
                 readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>

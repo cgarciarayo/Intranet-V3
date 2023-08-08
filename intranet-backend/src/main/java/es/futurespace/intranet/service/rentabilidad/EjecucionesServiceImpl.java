@@ -94,10 +94,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      **/
     @Override
     public List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                     List<Integer> idsUnit, List<Integer> idsCostumers, Integer useridCia) {
+                                                                     List<Integer> idsUnit, List<Integer> idsCostumers) {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
-        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers, useridCia);
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers);
         DistribucionRentabilidadDTO project;
         for (RtEjecuciones element : projects) {
             project = new DistribucionRentabilidadDTO();
@@ -118,20 +118,20 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
                 MesEjecucionDTO mes = new MesEjecucionDTO();
                 mes.setMonth(DateUtil.formatMonthDate(meses.getMes()));
+                    if (meses.getIdTipoCalculoRentabilidad() == 1) {
+                        mes.setProgress(meses.getValor().floatValue());
+                    }
+                    if (meses.getIdTipoCalculoRentabilidad() == 2) {
+                        mes.setEarnings(meses.getValor().floatValue());
+                    }
 
-                if (meses.getIdTipoCalculoRentabilidad() == 1) {
-                    mes.setProgress(meses.getValor().floatValue());
-                }
-                if (meses.getIdTipoCalculoRentabilidad() == 2) {
-                    mes.setEarnings(meses.getValor().floatValue());
+                    if (mes.getProgress() != null || mes.getEarnings() != null) {
+                        listMesDTO.add(mes);
+                    }
                 }
 
-                if(mes.getProgress()!=null || mes.getEarnings() != null){
-                    listMesDTO.add(mes);
-                }
-            }
             project.setMonths(listMesDTO);
-            if (!result.contains(project)) result.add(project);
+            if (!result.contains(project) && !listMesDTO.isEmpty()) result.add(project);
 
         }
         return result;

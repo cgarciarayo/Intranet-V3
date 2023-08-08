@@ -34,6 +34,8 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     @Query(value = "SELECT s from PmSolicitudPermiso s WHERE s.idCiaEmpleado = :idCiaEmpleado ORDER BY s.fechaSolicitud DESC")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Query(value = "SELECT s from PmSolicitudPermiso s WHERE s.idCiaEmpleado = :idCiaEmpleado AND s.idEstado=6")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAprobado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * Query para obtener la solicitud pendiente de un empleado con un determinado manager

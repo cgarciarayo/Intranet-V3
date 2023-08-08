@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -39,4 +40,6 @@ public interface SolicitudPermisosService {
     void imputacionesSolicitudesAprobadas(PmSolicitudPermiso solicitud) throws IntranetException;
 
     List<PmSolicitudPermiso> getJusitificantePendiente() throws IntranetException;
+
+   List<SolicitudPermisosDTO> getSolicitudesCalendarioInfo(Integer idEmpleado) throws IntranetException;
 }
