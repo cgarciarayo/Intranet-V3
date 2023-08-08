@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -119,26 +120,23 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             List<PmSolicitudPermiso> solicitudPermisos = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleado(idCiaEmpleado);
             log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
             //Creo el DTO
-            for (PmSolicitudPermiso solicitud : solicitudPermisos) {
-                SolicitudPermisosDTO permiso;
-                //Compruebo si está justificado
-                Boolean justificado = StringUtils.hasText(solicitud.getJustificante());
-                //Compruebo si tiene el justificante pendiente
-                Boolean justificantePendiente = ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitud.getIdEstado());
-                //Comprueba si está cancelado
-                Boolean cancelado = ESTADO_CANCELADA.equals(solicitud.getIdEstado());
-                //Obtengo el nombre completo
-                String nombreCompleto = solicitud.getEmpleado().getNombre() + " " + solicitud.getEmpleado().getPrimerApellido() +
-                        " " + solicitud.getEmpleado().getSegundoApellido();
-                permiso = new SolicitudPermisosDTO(solicitud, justificado, justificantePendiente, cancelado, solicitud.getMotivo(), nombreCompleto);
-                solicitudPermisosDTOS.add(permiso);
-            }
-            return solicitudPermisosDTOS;
+            return getSolicitudPermisosDTOS(solicitudPermisos,solicitudPermisosDTOS);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
 
+    }
+    public List<SolicitudPermisosDTO> getSolicitudesCalendarioInfo(Integer idCiaEmpleado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            List<PmSolicitudPermiso> solicitudes=solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobado(idCiaEmpleado);
+            List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
+            return getSolicitudPermisosDTOS(solicitudes,solicitudPermisosDTOS);
+        }catch (IntranetException e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(e);
+        }
     }
 
     /**
@@ -212,15 +210,19 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private List<SolicitudPermisosDTO> getSolicitudPermisosDTOS(List<PmSolicitudPermiso> solicitudesDePermiso, List<SolicitudPermisosDTO> solicitudPermisosDTOS) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
-        for (PmSolicitudPermiso solicitudes : solicitudesDePermiso) {
-            Boolean justificado = StringUtils.hasText(solicitudes.getJustificante());
-            Boolean justificantePendiente = ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitudes.getIdEstado());
-            Boolean cancelado = ESTADO_CANCELADA.equals(solicitudes.getIdEstado());
-            SolicitudPermisosDTO solicitud;
-            String nombreCompleto = solicitudes.getEmpleado().getNombre() + " " + solicitudes.getEmpleado().getPrimerApellido() +
-                    " " + solicitudes.getEmpleado().getSegundoApellido();
-            solicitud = new SolicitudPermisosDTO(solicitudes, justificado, justificantePendiente, cancelado, solicitudes.getMotivo(), nombreCompleto);
-            solicitudPermisosDTOS.add(solicitud);
+        for (PmSolicitudPermiso solicitud : solicitudesDePermiso) {
+            SolicitudPermisosDTO permiso;
+            //Compruebo si está justificado
+            Boolean justificado = StringUtils.hasText(solicitud.getJustificante());
+            //Compruebo si tiene el justificante pendiente
+            Boolean justificantePendiente = ESTADO_JUSTIFICANTE_PENDIENTE.equals(solicitud.getIdEstado());
+            //Comprueba si está cancelado
+            Boolean cancelado = ESTADO_CANCELADA.equals(solicitud.getIdEstado());
+            //Obtengo el nombre completo
+            String nombreCompleto = solicitud.getEmpleado().getNombre() + " " + solicitud.getEmpleado().getPrimerApellido() +
+                    " " + solicitud.getEmpleado().getSegundoApellido();
+            permiso = new SolicitudPermisosDTO(solicitud, justificado, justificantePendiente, cancelado, solicitud.getMotivo(), nombreCompleto);
+            solicitudPermisosDTOS.add(permiso);
         }
         return solicitudPermisosDTOS;
     }
