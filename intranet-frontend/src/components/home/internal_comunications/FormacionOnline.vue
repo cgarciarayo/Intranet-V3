@@ -89,7 +89,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TechnologyNews.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end mb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"  href="https://www.futurespace.es/blog-future-bites">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"  href="https://www.futurespace.es/blog-future-bites" target="_blank">
                   {{ $t("home.OnlineLearning.TechnologyNews.btn") }}
                 </v-btn>
               </v-row>
