@@ -775,7 +775,7 @@ export default {
         (item) =>
           (item.name === DIA_FUTURE || item.name === DIA_FESTIVO) &&
           startDate.setHours(0) <= item.endDate.setHours(0) &&
-            endDate.setHours(0) >= item.startDate.setHours(0)
+          endDate.setHours(0) >= item.startDate.setHours(0)
       ).length;
       let daysBetweenDateAndToday =
         Math.round(
@@ -1270,13 +1270,15 @@ export default {
           element.className = "bold";
           element.parentElement.className = "day disabled";
         }
-        if (dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
-            || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE) {
-
-          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
-          element.style.color = '#97C04C';
-          element.className = 'bold'
-          element.parentElement.className = "day disabled"
+        if (
+          dataSourceItem.name === ESTADO_DISFRUTADA ||
+          dataSourceItem.name === ESTADO_VALIDADA ||
+          dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE
+        ) {
+          element.parentElement.style.backgroundColor = "rgb(5, 148, 79, 0.4)";
+          element.style.color = "#97C04C";
+          element.className = "bold";
+          element.parentElement.className = "day disabled";
         }
         if (dataSourceItem.name === DIA_FUTURE) {
           element.parentElement.style.backgroundColor = "rgb(2, 140, 245, 0.4)";
@@ -1299,7 +1301,7 @@ export default {
       }
       if (isWeekend) {
         //element.style.color = 'red'
-        element.style.backgroundColor = '#0A1A26'
+        element.style.backgroundColor = "#0A1A26";
       }
     },
     customDayRendererLight: function(element, date) {
