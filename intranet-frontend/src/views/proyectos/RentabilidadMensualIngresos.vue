@@ -21,6 +21,9 @@
         <componente-cabecera
                             ref="componenteCabecera"
                             :pageTitle="this.pageTitle"
+                            :flag-filter-only-active="true"
+                            :flagUEGMI="true"
+                         
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"

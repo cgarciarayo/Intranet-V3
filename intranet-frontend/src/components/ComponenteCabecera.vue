@@ -505,6 +505,19 @@
                         @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[]; ueIcon ='mdi-account-cog-outline'">
           </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagUEGMI">
+          <!--    Filtro por unidades de ejecución SIN BOTÓN MÁS en Gestión Mensual Ingresos-->
+          <v-text-field outlined class="text-field-class v-selector-class"
+                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
+                        :label="$t('lEU')" @click="openDialogUE"
+                        @keydown.enter="find"
+                        @input="ueIconAux = ''"
+                        @change="ueIconAux = ''"
+                        clearable readonly
+                        @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[]; ueIcon ='mdi-account-cog-outline'">
+          </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
           <!--    Filtros por empleados   -->
           <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
@@ -748,7 +761,7 @@
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
       </v-row>
     </v-card>
-    <UnidadesEjecucionSelector v-if="flagUE" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+    <UnidadesEjecucionSelector v-if="flagUE || flagUEGMI" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                                :unidadesSelected.sync="unidadesEjecucionSelected"
                                :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
@@ -912,6 +925,7 @@ export default {
     flagOffer: {type: Boolean},
     flagPedido: {type: Boolean},
     flagUE: {type: Boolean},
+    flagUEGMI: {type: Boolean},
     flagSelectorProject: {type: Boolean},
     flagSelectorEmployee: {type: Boolean, default: false},
     flagNumDiasSobreesfuerzo: {type: Boolean},
@@ -1662,7 +1676,7 @@ export default {
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagFinalDate,
-        this.flagSelectorProject, this.flagUE, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
+        this.flagSelectorProject, this.flagUE,this.flagUEGMI, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
         this.flagStatus, this.flagIAsPasadas, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
         this.flagEstadosVacaciones, this.flagSelector, this.flagInitalDateBetween, this.calendarStartDateStartActive,
         this.flagFinalDateBetween, this.flagWarantyDateBetween, this.flagInitalDateBetween, this.flagFinalDateBetween,
