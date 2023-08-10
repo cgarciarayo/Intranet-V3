@@ -470,7 +470,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
+        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
@@ -1676,7 +1676,7 @@ export default {
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagFinalDate,
-        this.flagSelectorProject, this.flagUE,this.flagUEGMI, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
+        this.flagSelectorProject, this.flagUE, this.flagUEGMI, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
         this.flagStatus, this.flagIAsPasadas, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
         this.flagEstadosVacaciones, this.flagSelector, this.flagInitalDateBetween, this.calendarStartDateStartActive,
         this.flagFinalDateBetween, this.flagWarantyDateBetween, this.flagInitalDateBetween, this.flagFinalDateBetween,
