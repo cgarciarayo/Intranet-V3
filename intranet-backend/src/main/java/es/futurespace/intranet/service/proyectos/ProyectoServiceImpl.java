@@ -407,7 +407,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
             //RT
-            if (!idCiaCurrentSegundoRt.equals(proyectosDTO.getProyecto().getIdCiaSegundoRT())) {
+            if (idCiaCurrentSegundoRt!=null && !idCiaCurrentSegundoRt.equals(proyectosDTO.getProyecto().getIdCiaSegundoRT())) {
                 Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaSegundoRT());
                 if (rcOptional.isPresent()) {
                     emailService.avisoSegundoRC(userLoggedIn, rcOptional.get(), proyecto);
