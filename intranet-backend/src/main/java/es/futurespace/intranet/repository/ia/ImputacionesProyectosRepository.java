@@ -109,7 +109,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      *
      * @param idProyecto
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idTipoActividad=21 AND ia.idProyecto = :idProyecto")
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idTipoActividad = 21 AND ia.idProyecto = :idProyecto AND ia.idProyecto <> 0")
     List<IaImputacionesProyectos> getImputacionesActividadDesarolloProducto(@Param("idProyecto") Integer idProyecto);
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución

@@ -26,12 +26,11 @@ import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
 import SolicitudPermisos from '@/views/permisos/SolicitudPermisos'
 import ValidacionPermisos from '@/views/permisos/ValidacionPermisos'
 import ValidacionPermisosRRHH from '@/views/permisos/ValidacionPermisosRRHH'
-import GestionPermisos from '@/views/permisos/GestionPermisos'
-import ConsultaPermisos from '@/views/permisos/ConsultaPermisos'
 import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
 import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
 import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacacionesManager'
 import Empleados from '@/views/mantenimiento/Empleados'
+import GestionPermisos from '@/views/permisos/GestionPermisos'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 import SolicitudCambioDomicilio from "@/views/solicitudes/SolicitudCambioDomicilio";
@@ -227,12 +226,6 @@ const routes = [
                 beforeEnter: requireAdmin,
                 component: GestionPermisos,
                 meta:{requireAuth:true,title:i18n.t("tPermissionsManteinance")}  
-            },
-            {
-                path:'/intranet/consulta/consultaPermisosRRHH',
-                name:'consultaPermisosRRHH',
-                component: ConsultaPermisos,
-                meta:{requireAuth:true,title:i18n.t("tConsultPermissions")}
             },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
