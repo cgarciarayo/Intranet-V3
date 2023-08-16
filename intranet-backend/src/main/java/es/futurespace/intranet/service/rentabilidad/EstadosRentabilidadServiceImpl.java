@@ -152,12 +152,12 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * Metodo que devuelve el ModelAndView del Excel de las consultas de rentabilidad
      *
      * @param originView    vista origen
-     * @param fechaInicio   fecha donde comineza la búsqueda
+     * @param fechaInicio   fecha donde comienza la búsqueda
      * @param fechaFin      fecha donde acaba la búsqueda
      * @param idCiaEmpleado identificador del empleado
      * @param idsProjects   una lista de ids de los proyectos a consultar
      * @param idsUnits      una lista de ids de las unidades de ejecución
-     * @param idsRT         una lista con los ids de los responsable técnicos
+     * @param idsRT         una lista con los ids de los responsables técnicos
      * @param idsRC         una lista con los ids de los responsables comerciales
      * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
