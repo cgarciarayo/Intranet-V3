@@ -609,11 +609,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e.idPuesto FROM EmEmpleados e WHERE e.idCiaEmpleado=:idCiaEmpleado")
     Integer findTipoCategoria(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
+    @Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
             "AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1")
-    Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);*/
-    @Query("SELECT em.idPuesto FROM EmEmpleados em WHERE em.idCiaEmpleado=:idCiaEmpleado AND em.idPuesto <> :puestoActual " +
-            "AND em.fechaModi >= :fechaIa ORDER BY em.fechaModi ASC")
-    List <Integer> findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa, Pageable primerElemento);
+    Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
 
 }
