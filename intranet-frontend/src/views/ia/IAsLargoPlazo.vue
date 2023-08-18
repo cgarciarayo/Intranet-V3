@@ -361,7 +361,7 @@ export default {
             });
           })
           .catch(() => {
-            this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
+            this.gestionAvisos("error", this.$t("e1104"), this.$t("e1114"), false, false)
           })
           .finally(() => {
             this.resetData();

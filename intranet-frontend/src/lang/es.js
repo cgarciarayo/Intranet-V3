@@ -443,8 +443,6 @@ const messages = {
     tEditPermission: "Edición de permiso",
     tOKPermissionValidated: "Solicitud de permiso validada correctamente",
     lRegisterJustificationAlert: "Justificante subido correctamente",
-    lRegisterAlert: "Operación de alta realizada correctamente",
-    lRegisterAlert1: "Operación de baja realizada correctamente",
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -1310,6 +1308,7 @@ const messages = {
     e1111: 'El periodo de validación ha finalizado.',
     e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
     e1113: 'Error al obtener el fichero',
+    e1114: 'Error al guardar, su IA ya ha sido enviada con anterioridad',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
