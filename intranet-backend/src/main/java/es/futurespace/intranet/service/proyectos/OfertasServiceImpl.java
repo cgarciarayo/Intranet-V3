@@ -261,9 +261,8 @@ public class OfertasServiceImpl implements OfertasService {
             validateFileExtension(oferta, userLoggedIn);
         }catch (IntranetException e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+            throw e;
         }
-
     }
 
     /**
