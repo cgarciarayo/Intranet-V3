@@ -291,6 +291,7 @@
                           @click="dialogProyectoSelector = true"
                           readonly
                           :rules="[rules.val.required]"
+                          :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                       <proyecto-selector
                           :dialog-proyecto-selector.sync="dialogProyectoSelector"
