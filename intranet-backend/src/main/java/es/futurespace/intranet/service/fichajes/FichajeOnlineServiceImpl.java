@@ -200,10 +200,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            Pageable primerElemento = PageRequest.of(0, 1);
-            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                    idCiaEmpleado, idProcedencia, idCheckOutType, primerElemento);
-            lastFichaje = lastFichajes.get(0);
+            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
+                    idCiaEmpleado, idProcedencia, idCheckOutType);
+
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
