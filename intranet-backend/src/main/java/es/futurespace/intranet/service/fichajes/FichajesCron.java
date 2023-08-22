@@ -100,7 +100,7 @@ public class FichajesCron {
         LocalDateTime ldtHoy = LocalDate.now().atStartOfDay();
 
         // Obtengo la fecha del último registro de cálculo de horas
-        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(MANTENIMIENTO_FICHAJES_CALCULO_HORAS_TOTALES);
         Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
         // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
@@ -120,7 +120,7 @@ public class FichajesCron {
 
             // actualizar la fecha de ldPuntero con la fecha de hoy a las 00:00 que es hasta donde se han calculado las horas totales
             Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
-            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaMantenimiento, MANTENIMIENTO_FICHAJES_CALCULO_HORAS_TOTALES);
         }
     }
 
@@ -313,8 +313,8 @@ public class FichajesCron {
          log.info(LogConstants.LOG_CRON_CHECK_LOG,USER_LOGGED);
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
-        AcFichajes lastFichajeOficina;
-        AcFichajes lastFichajeOnline;
+        AcFichajes lastFichajeOficina = null;
+        AcFichajes lastFichajeOnline = null;
         Page<AcFichajes> firstFichajeOnlinePeriod;
         Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
 
@@ -325,10 +325,16 @@ public class FichajesCron {
                 List <AcFichajes> lastFichajesOnline;
                 lastFichajesOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                         empleado.getIdCiaEmpleado(), empleado.getIdOficina(), primerElemento);
-                lastFichajeOficina = lastFichajesOficina.get(0);
+                if (!lastFichajesOficina.isEmpty()){
+                    lastFichajeOficina = lastFichajesOficina.get(0);
+                }
+
                 lastFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                         empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
-                lastFichajeOnline = lastFichajesOficina.get(0);
+                if(!lastFichajesOnline.isEmpty()){
+                    lastFichajeOnline = lastFichajesOnline.get(0);
+                }
+
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
                 if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
                         TipoFichajesEnum.CONEXION.getIdTipoFichaje())) {
@@ -348,7 +354,7 @@ public class FichajesCron {
                     }
                 }
             }
-            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(currentTimestamp, 2);
+            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(currentTimestamp, MANTENIMIENTO_FICHAJES_ULTIMA_COMPROBACION_FICHAJES);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(),
                     e.getMessage());
@@ -361,7 +367,7 @@ public class FichajesCron {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
         Date currentTimestamp = new Date();
-        Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerUltimoMantenimientoFichaje().get(0).getFechaRegistro();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(MANTENIMIENTO_FICHAJES_ULTIMA_COMPROBACION_FICHAJES).getFechaRegistro();
         ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastFichajeDateTime;
         AcFichajes cutOfSign;
