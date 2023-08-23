@@ -128,7 +128,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         } catch (ResourceAccessException e) {
             log.error(ERROR_LOG_RASPBERRY_CONNECTION,
-                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+                    userLogged, procedencia, e.getMessage());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
@@ -1096,8 +1096,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             tarjetasMadrid = this.getAccessControlCardsBySite(ProcedenciaEnum.MADRID.getNombreOficina(), userLogged);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
+                    e.getMessage());
+        }
+
+        try {
             tarjetasCuenca = this.getAccessControlCardsBySite(ProcedenciaEnum.CUENCA.getNombreOficina(), userLogged);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
+                    e.getMessage());
+        }
+        try {
             tarjetasCPD = this.getAccessControlCardsBySite(ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
+                    e.getMessage());
+        }
+        try {
             tarjetasAlmacen = this.getAccessControlCardsBySite(ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
@@ -1126,8 +1142,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 try {
                     if (tarjetaEmpleado != null) {
                         if (!tarjetaEmpleado.getTarjeta().equals(tarjetaDTO.getTarjetaControlAcceso())) {
+                            EmEmpleados empleado = empleadosRepository.getEmployeeByidCia(tarjetaDTO.getIdUsuario());
                             errorMessageAux = "<br/>-Código empleado: " + tarjetaDTO.getIdUsuario() + ", nombre: " +
-                                    tarjetaEmpleado.getDescripcion() + ", discordancia en el módulo de: " +
+                                    empleado.getNombre() + " " + empleado.getPrimerApellido()  + ", discordancia en el módulo de: " +
                                     procedencias.get(iteracion) + ". Tarjeta registrada: " +
                                     tarjetaEmpleado.getTarjeta() + ", tarjeta almacenada en el módulo: " +
                                     tarjetaDTO.getTarjetaControlAcceso() + ".";
