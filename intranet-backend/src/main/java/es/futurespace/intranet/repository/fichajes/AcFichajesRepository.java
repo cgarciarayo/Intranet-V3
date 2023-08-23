@@ -37,12 +37,12 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idTipoFichaje el id del tipo de fichaje
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
             "AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);*/
-    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia = :idProcedencia " +
-            "AND a.acTipoFichaje = :idTipoFichaje ORDER BY a.idFichaje DESC")
-    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);
+    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
+    /*
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
+    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);*/
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
      * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones

@@ -83,7 +83,7 @@
                 style="width: 100% !important;"
                 ref="ejecucionesRentabilidad"
               :headers="headers"
-                :no-paginacion = "true"
+              :no-paginacion = "true"
               :elements="filasEjecucion"
               :flag-rentabilidad-proyecto-datos-ejecucion="true"
               :rentabilidad-proyecto="rentabilidadProyecto"
@@ -396,6 +396,7 @@ const CIERRE = 7
         })
       },
       saveEjecuciones(){
+
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta)
             .then(() => {
               return true

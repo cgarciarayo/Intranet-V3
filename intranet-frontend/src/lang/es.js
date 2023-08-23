@@ -16,6 +16,7 @@ const messages = {
     lAccessAlmacen: 'Acceso al almacén',
     lActions: 'Acciones',
     lActivity: 'Actividad',
+    lActivityToAplicate: "Actividad a aplicar",
     lActivityTotal: 'Total / día',
     lActivityIA: 'Actividad',
     lActivityAllocation: 'Imputación de actividad',
@@ -99,6 +100,8 @@ const messages = {
     lHolidaysPeriod: 'Período de Vacaciones',
     lDaysExtra:'Días extra',
     lDayValidateEnjoy: 'Día Validado/Disfrutado',
+    lDayValidateVacationEnjoy:'Día Vacaciones Validado/Disfrutado',
+    lDayValidatePermissionEnjoy:'Día Permiso Validado/Disfrutado',
     lDateAfterCurrent: 'La fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'La fecha seleccionada no puede ser antes que la actual',
     lDateRequest: 'Fecha de solicitud',
@@ -116,7 +119,7 @@ const messages = {
     lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
     lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
-    
+    lDescriptionSpecialCondition: "Descripción condición especial",
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
@@ -239,6 +242,7 @@ const messages = {
     lFrom: 'desde',
     lHolidayDays: 'Días Vacaciones',
     lMsgVacationRange: 'No se puede solicitar  vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
+    lMsgPermissionRange: 'No se puede solicitar permisos a pasado con un límite de 10 días laborales desde la fecha actual',
     lHolidayDaysCurrentYear: 'Días vacaciones año en curso',
     lHolidayDaysPreviousYear: 'Días vacaciones año pasado',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
@@ -436,10 +440,9 @@ const messages = {
     tPermissionsValidation: "Validación de Permisos",
     tPermissionsManteinance: "Permisos",
     tNewPermission: "Alta de permiso",
+    tEditPermission: "Edición de permiso",
     tOKPermissionValidated: "Solicitud de permiso validada correctamente",
     lRegisterJustificationAlert: "Justificante subido correctamente",
-    lRegisterAlert: "Operación de alta realizada correctamente",
-    lRegisterAlert1: "Operación de baja realizada correctamente",
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -478,6 +481,7 @@ const messages = {
     lRoleFilter4: 'Todos',
     lRoleFilter5: 'Responsable Técnico o Comercial',
     lRowsPerPage: 'Filas por página',
+    lSavePasarActividad: '¿Desea trasvasar las imputaciones de actividad del Desarrollo del Proyecto/Producto al proyecto hijo?',
     lSaveChanges: '¿Desea guardar los cambios?',
     lSaveChangesBeforeModifyTypeOfDay: 'Guarde o cancele el calendario antes de cambiar el tipo de dia',
     lSaveIA: 'La modificación ha sido enviada correctamente.',
@@ -519,6 +523,7 @@ const messages = {
     lSeconds: 'Segundos',
     lSecondSurname: 'Segundo Apellido',
     lSelectDays: "Seleccione día/s",
+    lSelectHours: "Seleccione rango horario",
     lSonProjects: 'Proyectos hijos',
     lSurnames: 'Apellidos',
     lMoreDetails: 'Más detalles',
@@ -572,6 +577,7 @@ const messages = {
     lWithoutProfitability: 'Va a realizar un cambio en el puesto que no afectará a los cálculos en rentabilidad. ¿Está seguro?',
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleSpecial: 'Jornada Especial',
+    lYear: "Año",
     lBudget: 'Presupuesto',
     lBudgetOk: 'El presupuesto se ha modificado correctamente',
     // ====== COST EFFICENTS LEYENDS ===
@@ -1302,6 +1308,7 @@ const messages = {
     e1111: 'El periodo de validación ha finalizado.',
     e1112: 'Éste proyecto está fuera de su fecha de fin o garantía.',
     e1113: 'Error al obtener el fichero',
+    e1114: 'Error al guardar, su IA ya ha sido enviada con anterioridad',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

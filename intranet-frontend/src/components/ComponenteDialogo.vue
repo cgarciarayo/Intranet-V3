@@ -211,6 +211,7 @@
                 item-text="nombre"
                 v-model="editedItem.provincia"
                 :items="provincias"
+                :rules="editedItem.pais == null || editedItem.pais.idPais !== 79 ? '' : [rules.validations.required]"
                 :label="$t('lProvince')"
                 append-icon="mdi-map-marker-outline"
                 :disabled="

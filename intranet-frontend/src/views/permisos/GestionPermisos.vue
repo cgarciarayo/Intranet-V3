@@ -206,7 +206,7 @@
         <v-card tile color="background3" class="pa-8">
           <!--Título-->
           <v-row class="pb-4">
-            <h3 class="ml-3">{{ this.$t("tNewPermission") }}</h3>
+            <h3 class="ml-3">{{ editPermission?(this.$t("tEditPermission")):(this.$t("tNewPermission")) }}</h3>
           </v-row>
           <v-row>
             <!--Nombre del permiso-->
@@ -546,7 +546,6 @@ export default {
       }
     },
     editItem(item) {
-      console.log(this.activities);
       //busco el index del item para editar
       this.editedIndex = this.permissions.indexOf(item);
       this.editedItem = Object.assign({}, item);

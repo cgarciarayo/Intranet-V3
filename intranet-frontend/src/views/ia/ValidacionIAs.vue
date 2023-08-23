@@ -1305,14 +1305,18 @@ export default {
               //En el caso de que el método previa venga de rechazar o validar una imputacion pendiente
               //Al proeycto 0, comeFromIAsPasadas será 1. En caso contrario será 'undefined'
               if (comeFromIAsPasadas === undefined) {
+                console.log("aqui 1")
                 this.getIAs()
               } else {
                 this.activarSpinner()
                 this.ocultarCards()
+                location.reload();
+                console.log("aqui 2")
               }
             })
                 .finally(() => {
                   this.desactivarSpinner()
+                  console.log("aqui 3")
                 })
 
           }).catch((error) => {

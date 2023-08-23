@@ -5,7 +5,8 @@ package es.futurespace.intranet.utils.constants;
  */
 public class ApiConstants {
 
-    private ApiConstants() {}
+    private ApiConstants() {
+    }
 
     /**
      * The constant PATH.
@@ -505,35 +506,36 @@ public class ApiConstants {
     /**
      * The constant PERMISOSCONTROLLER_PATH
      */
-    public static final String PERMISOSCONTROLLER_PATH=PATH + "permiso";
+    public static final String PERMISOSCONTROLLER_PATH = PATH + "permiso";
 
     /**
      * The constant PERMISOSCONTROLLER_BORRARPERMISOID_PATH
      */
-    public static final String PERMISOSCONTROLLER_BAJAPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/darBajaPermission/{id}";
+    public static final String PERMISOSCONTROLLER_BAJAPERMISOID_PATH = PERMISOSCONTROLLER_PATH + "/darBajaPermission/{id}";
 
-    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH=PERMISOSCONTROLLER_PATH+"/deletePermission/{id}";
+    public static final String PERMISOSCONTROLLER_BORRARPERMISOID_PATH = PERMISOSCONTROLLER_PATH + "/deletePermission/{id}";
 
     /**
      * The constant PERMISOSCONTROLLER_NOMBRE_PATH
      */
-    public static final String PERMISOSCONTROLLER_SOLICITUDES_PATH=PERMISOSCONTROLLER_PATH+"/solicitudes";
+    public static final String PERMISOSCONTROLLER_SOLICITUDES_PATH = PERMISOSCONTROLLER_PATH + "/solicitudes";
     /**
      * The constant PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH
      */
-    public static final String PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH=PERMISOSCONTROLLER_PATH +"/activar/{id}";
+    public static final String PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH = PERMISOSCONTROLLER_PATH + "/activar/{id}";
 
-    public static final String PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH=PERMISOSCONTROLLER_PATH+"/validacionPermisos";
-    public static final String PERMISOSCONTROLLER_UPDATEESTADOPERMISORRHH_PATH=PERMISOSCONTROLLER_PATH+"/updateEstadoRRHH";
-    public static final String PERMISOSCONTROLLER_UPDATEESTADOPERMISOMANAGER_PATH=PERMISOSCONTROLLER_PATH+"/updateEstadoManager";
+    public static final String PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH = PERMISOSCONTROLLER_PATH + "/validacionPermisos";
+    public static final String PERMISOSCONTROLLER_UPDATEESTADOPERMISORRHH_PATH = PERMISOSCONTROLLER_PATH + "/updateEstadoRRHH";
+    public static final String PERMISOSCONTROLLER_UPDATEESTADOPERMISOMANAGER_PATH = PERMISOSCONTROLLER_PATH + "/updateEstadoManager";
 
-    public static final String PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH=PERMISOSCONTROLLER_PATH+"/solicitudesConsulta";
+    public static final String PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH = PERMISOSCONTROLLER_PATH + "/solicitudesConsulta";
 
-    public static  final String PERMISOSCONTROLLER_SOLICITUDCANCELADA_PATH=PERMISOSCONTROLLER_PATH+"/cancelarSolicitud";
+    public static final String PERMISOSCONTROLLER_SOLICITUDCANCELADA_PATH = PERMISOSCONTROLLER_PATH + "/cancelarSolicitud";
 
-    public static final String PERMISOSCONTROLLER_SOLICITUDFILTRO=PERMISOSCONTROLLER_PATH+"/solicitudesConsultaFiltro";
-    public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE=PERMISOSCONTROLLER_PATH+"/subirJustificante";
-    public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE=PERMISOSCONTROLLER_PATH+"/descargaJustificante";
+    public static final String PERMISOSCONTROLLER_SOLICITUDFILTRO = PERMISOSCONTROLLER_PATH + "/solicitudesConsultaFiltro";
+    public static final String PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO = PERMISOSCONTROLLER_PATH + "/solicitudesCalendario";
+    public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/subirJustificante";
+    public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/descargaJustificante";
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**
@@ -625,7 +627,7 @@ public class ApiConstants {
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
-    public static final String VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO =  PATH + "vacacionesEmpleadoValidadas";
+    public static final String VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO = PATH + "vacacionesEmpleadoValidadas";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
@@ -950,7 +952,7 @@ public class ApiConstants {
      */
     public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH = PATH + "tiposActividad/activos/rangoFechas";
 
-    public static final String TIPOSACTIVIDADCONTROLLER_PERMISOS=PATH + "actividadesPermisos";
+    public static final String TIPOSACTIVIDADCONTROLLER_PERMISOS = PATH + "actividadesPermisos";
 
     /////////////////////////////TIPO GESTOR DOCUMENTACION CONTROLLER///////////////////////////////
     /**
@@ -1290,7 +1292,7 @@ public class ApiConstants {
     /**
      * The constant COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH.
      */
-    public static final String COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH  = PATH + "activarCompromiso";
+    public static final String COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH = PATH + "activarCompromiso";
 
     /////////////////////////////COMPANIA CONTROLLER///////////////////////////////
     /**

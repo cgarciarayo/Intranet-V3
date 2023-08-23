@@ -5,6 +5,9 @@ import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * SERVICIO PARA LOS TIPOS DE PERMISOS
@@ -40,10 +45,13 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public List<TipoPermisoDTO> getAllPermisos() throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             //Obtengo todos los permisos
             List<CtTipoPermiso> permisos = permisosRepository.findAll();
             List<TipoPermisoDTO> result = new ArrayList<>();
+            log.info(LogConstants.LOG_CREATING_DTO,userLogged,StackTraceElement.class);
             //Creo la lista de DTOs
             for (CtTipoPermiso permiso : permisos) {
                 TipoPermisoDTO permisoDTOS;
@@ -67,7 +75,9 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException en caso de que ya exista
      */
     public void createPermiso(TipoPermisoDTO permiso) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_EXIST_PERMISO,userLogged,permiso.getNombre());
             //Compruebo si existe el permiso
             if (permisosRepository.existsByNombre(permiso.getNombre())) {
                 throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_EXIST);
@@ -86,9 +96,8 @@ public class PermisosServiceImpl implements PermisosService {
             //Guardamos objeto en la Base de datos
             permisosRepository.save(permisoNuevo);
         } catch (Exception e) {
-            log.error(e);
-            //TODO:Error personalizado
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
 
     }
@@ -101,7 +110,9 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public CtTipoPermiso updatePermiso(TipoPermisoDTO permiso) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_PERMISO_ANTIGUO,userLogged,permiso.getIdTipoPermiso());
             //Obtengo el permiso antiguo por su id
             CtTipoPermiso oldPermission = permisosRepository.findById(permiso.getIdTipoPermiso()).orElseThrow(() -> new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
             //Creo un objeto CtTipoPermiso por que tengo un DTO
@@ -124,9 +135,8 @@ public class PermisosServiceImpl implements PermisosService {
                 throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }
         } catch (Exception e) {
-            //TODO:Error personalizado
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -137,16 +147,19 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void bajaPermiso(Integer idPermiso) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_FIND_PERMISO, userLogged,idPermiso);
             //Obtengo el permiso con ese identificador
             CtTipoPermiso permiso = permisosRepository.findById(idPermiso).orElseThrow(() -> new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            log.info(LogConstants.LOG_BAJA_PERMISO_NOMBRE,userLogged,permiso.getNombre(),System.currentTimeMillis());
             //Le asigno la fecha actual al campo de fechaBaja
             permiso.setFechaBaja(new Date(System.currentTimeMillis()));
             //Guardo el objeto
             permisosRepository.save(permiso);
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -157,17 +170,22 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public void deletePermiso(Integer idPermiso) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_FIND_PERMISO, userLogged,idPermiso);
             //Obtengo el permiso con ese identificador
-            permisosRepository.findById(idPermiso).orElseThrow(() -> new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
+            CtTipoPermiso permiso=permisosRepository.findById(idPermiso).orElseThrow(() -> new IntranetException(ErroresEnum.PERMISSION_NOT_FOUND));
             //Compruebo que existe alguna solicitud utilizando ese tipo de permiso
             if (!solicitudesPermisosRepository.existsByIdTipoPermiso(idPermiso)) {
+                log.info(LogConstants.LOG_DELETE_PERMISO_NOMBRE,userLogged,permiso.getNombre());
                 //Elimino el permiso
                 permisosRepository.deleteCtTipoPermisoByIdTipoPermiso(idPermiso);
+            }else{
+                throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_USED);
             }
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -179,22 +197,22 @@ public class PermisosServiceImpl implements PermisosService {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     public CtTipoPermiso activarPermiso(Integer idPermiso) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
+            log.info(LogConstants.LOG_FIND_PERMISO, userLogged,idPermiso);
             //Obtengo el permiso con ese identificador y me aseguro que tenga la fecha de baja no sea null
             CtTipoPermiso permisoConBajaNoNUll = permisosRepository.getByIdTipoPermisoFechaBajaNotNull(idPermiso);
             if (permisoConBajaNoNUll == null) {
                 throw new IntranetException(ErroresEnum.PERMISSION_ALREADY_CANCELED);
             } else {
+                log.info(LogConstants.LOG_ACTIVAR_PERMISO_NOMBRE,userLogged,permisoConBajaNoNUll.getNombre());
                 //Pongo la fecha de baja a null
                 permisoConBajaNoNUll.setFechaBaja(null);
                 return permisosRepository.save(permisoConBajaNoNUll);
             }
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
         } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 }

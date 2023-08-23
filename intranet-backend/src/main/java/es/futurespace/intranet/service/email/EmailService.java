@@ -15,6 +15,7 @@ import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.RouterEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
@@ -57,7 +58,7 @@ public class EmailService {
      * @param periodos              dias de vacaciones solicitados
      * @throws MessagingException Si falla el envio de correso
      */
-    public void solicitudVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos) throws MessagingException {
+    public void solicitudVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos) throws MessagingException, IntranetException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
@@ -85,14 +86,14 @@ public class EmailService {
             // Correo para RRHH y el Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
             path = urlEntorno + RouterEnum.validacionVacacionesPL;
-            enviarCorreo(to.subList(0,2), emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            enviarCorreo(to.subList(0, 2), emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante sin proyecto
         else if (proyectosEmpleadoList.isEmpty()) {
             // Correo para Manager
             path = urlEntorno + RouterEnum.validacionVacacionesManager;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1,2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
@@ -100,10 +101,9 @@ public class EmailService {
             List<String> emailValidador = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
             List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
-            List<String> emailsManager=new ArrayList<>();
+            List<String> emailsManager = new ArrayList<>();
 
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-
 
 
                 if (!proyectoAux.getIdCiaRT().equals(emp.getIdCiaEmpleado())) {
@@ -112,8 +112,8 @@ public class EmailService {
                     validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
                             proyectoAux.getIdProyecto());
                     validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
-                }else {
-                    if(!emailsManager.contains(emp.getManager().getEmail())){
+                } else {
+                    if (!emailsManager.contains(emp.getManager().getEmail())) {
                         emailsManager.add(emp.getManager().getEmail());
                     }
 
@@ -132,7 +132,7 @@ public class EmailService {
                 emailValidador.clear();
             }
             //Envío de correo a los PLs
-            Map<String, String>    listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
+            Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
             for (String email : listaMails.keySet()) {
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, email);
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
@@ -140,7 +140,7 @@ public class EmailService {
                         new TagSolicitudVacacionesPL(empleado, listaMails.get(email), periodos.toString(), path));
             }
             //Envío del correo al mánager, en caso de que el empleado sea PL y no este asignado a ningun otro proyecto
-            if(!emailsManager.isEmpty() && listaMails.isEmpty()){
+            if (!emailsManager.isEmpty() && listaMails.isEmpty()) {
                 path = urlEntorno + RouterEnum.validacionVacacionesManager;
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
                 enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
@@ -149,8 +149,13 @@ public class EmailService {
 
         // Correo para empleado solicitante
         log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(2));
-        enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString(),
-                empleado));
+        try {
+            enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesEmpleado(periodos.toString(),
+                    empleado));
+        } catch (MessagingException e) {
+            throw e;
+        }
+
     }
 
     /**
@@ -192,13 +197,13 @@ public class EmailService {
         if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
-                String datoProyecto = proyectoAuxValidador.getIdProyecto().toString()+" - "+proyectoAuxValidador.getProyecto().getNombre();
+                String datoProyecto = proyectoAuxValidador.getIdProyecto().toString() + " - " + proyectoAuxValidador.getProyecto().getNombre();
                 emailValidador.add(emailValid);
                 enviarCorreo(emailValidador, null, null, trId,
                         new TagSolicitudVacacionesCanceladaPL(empleado, datoProyecto, periodos.toString()));
 
             }
-            for(String email : listaMails.keySet()){
+            for (String email : listaMails.keySet()) {
                 enviarCorreo(Collections.singletonList(email), null, null,
                         trId, new TagSolicitudVacacionesCanceladaPL(empleado, listaMails.get(email), periodos.toString()));
             }
@@ -248,7 +253,7 @@ public class EmailService {
             //Agrupar correos PL
             Map<String, String> listaMails = agruparCorreosPL(proyectosEmpleadoList, emp.getIdCiaEmpleado());
 
-            for(String email : listaMails.keySet()){
+            for (String email : listaMails.keySet()) {
                 path = urlEntorno + RouterEnum.validacionVacacionesPL;
                 log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, email);
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
@@ -274,7 +279,7 @@ public class EmailService {
             enviarCorreo(to.subList(0, 1), null, null, trId,
                     urgente ? new TagSolicitudVacacionesRecordatorioUrgente(empleado, periodo, path) :
                             new TagSolicitudVacacionesRecordatorio(empleado, periodo, path)
-                    );
+            );
         }
     }
 
@@ -297,7 +302,7 @@ public class EmailService {
 
         List<Integer> idProyectos = new ArrayList<>();
 
-        for (PrProyectos proyectoAux : proyectosEmpleadoList){
+        for (PrProyectos proyectoAux : proyectosEmpleadoList) {
             idProyectos.add(proyectoAux.getIdProyecto());
 
         }
@@ -336,23 +341,23 @@ public class EmailService {
                 }
             }
             emailResponsables.addAll(to.subList(1, 2));
-            enviarCorreo(new ArrayList<>(emailResponsables) , null, null, trId, new TagSolicitudVacacionesValidadaResponsables(empleado, periodos.toString()));
+            enviarCorreo(new ArrayList<>(emailResponsables), null, null, trId, new TagSolicitudVacacionesValidadaResponsables(empleado, periodos.toString()));
         }
     }
 
     /**
      * Envia correos correspondientes al rechazo de vacaciones
      *
-     * @param trId             identificador de la operación
-     * @param emp              empleado que ha solicitado las vacaciones
-     * @param periodos         días de vacaciones solicitados
-     * @param estadoSolicitud  estado de la solicitud a validar
-     * @param rechazo          motivo del rechazo
+     * @param trId            identificador de la operación
+     * @param emp             empleado que ha solicitado las vacaciones
+     * @param periodos        días de vacaciones solicitados
+     * @param estadoSolicitud estado de la solicitud a validar
+     * @param rechazo         motivo del rechazo
      * @throws MessagingException Si falla el envío de correos
      */
     public void solicitudVacacionesRechazada(String trId, EmEmpleados emp, List<PrProyectos> proyectos,
                                              List<String> periodos, Integer estadoSolicitud, String rechazo,
-                                             EmEmpleados empleadoOperante,boolean PLIsManager) throws MessagingException {
+                                             EmEmpleados empleadoOperante, boolean PLIsManager) throws MessagingException {
 
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
@@ -364,11 +369,11 @@ public class EmailService {
         List<PrValidadores> validadoresAssigned2Project = new ArrayList<>();
         List<PrValidadores> validadoresAssigned2ProjectAux = new ArrayList<>();
 
-        for (PrProyectos proyectoAux : proyectos){
+        for (PrProyectos proyectoAux : proyectos) {
             idProyectos.add(proyectoAux.getIdProyecto());
 
         }
-        for(Integer idproyecto: idProyectos) {
+        for (Integer idproyecto : idProyectos) {
             validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
                     idproyecto);
             validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
@@ -385,8 +390,8 @@ public class EmailService {
                 for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                     String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
                     emailValidador.add(emailValid);
-                    emailPLsValidador= Arrays.asList(emailValid,emailPL);
-                    emailPLsManager = Arrays.asList(emailPL,emp.getManager().getEmail(),emailValid);
+                    emailPLsValidador = Arrays.asList(emailValid, emailPL);
+                    emailPLsManager = Arrays.asList(emailPL, emp.getManager().getEmail(), emailValid);
 
                 }
 
@@ -397,20 +402,20 @@ public class EmailService {
 
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
-            if(PLIsManager){
+            if (PLIsManager) {
                 String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
                 enviarCorreo(to.subList(1, 3), emailPLs, null, trId,
-                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
 
-            }else {
+            } else {
                 String nombrePl = empleadoOperante.getNombre() + " " + empleadoOperante.getPrimerApellido() + " " + empleadoOperante.getSegundoApellido();
                 enviarCorreo(to.subList(2, 3), emailPLs, null, trId,
-                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo,emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+                        new TagSolicitudVacacionesRechazadaByPL(nombrePl, periodos.toString(), rechazo, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
             }
 
         }
         // Rechazo por manager
-        else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones()) ) {
+        else if (estadoSolicitud.equals(RECHAZADA_MANAGER.getIdEstadoVacaciones())) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
@@ -427,7 +432,7 @@ public class EmailService {
             Map<String, String> listaMails = agruparCorreosPL(proyectos, emp.getIdCiaEmpleado());
 
             // Correo a los PL
-            for(String email : listaMails.keySet()){
+            for (String email : listaMails.keySet()) {
                 log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, email);
                 enviarCorreo(Collections.singletonList(email), null, null, trId,
                         new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, listaMails.get(email), periodos.toString(),
@@ -459,7 +464,7 @@ public class EmailService {
             String emailPL = proyectoAux.getResponsableTecnico().getEmail();
             //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
             if (!proyectoAux.getIdCiaRT().equals(idCiaEmpleado)) {
-                if(listaMails.containsKey(emailPL)) {
+                if (listaMails.containsKey(emailPL)) {
                     String proyectos = listaMails.get(emailPL);
                     proyectos += ", " + proyectoIdNombre;
                     listaMails.put(emailPL, proyectos);
@@ -523,7 +528,7 @@ public class EmailService {
      * @param fechaLimite fecha limite de ficaje
      * @throws MessagingException Si falla el envio de correos
      */
-    public void cronFichajesCutOff(String trId, EmEmpleados emp,List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
+    public void cronFichajesCutOff(String trId, EmEmpleados emp, List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
@@ -557,20 +562,21 @@ public class EmailService {
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.calendarios;
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
-        enviarCorreo(to, null, null,trId, new TagCronVacacionesNextYearReminder(path));
+        enviarCorreo(to, null, null, trId, new TagCronVacacionesNextYearReminder(path));
     }
 
     /**
      * Cron que envía un correo electrónico a RRHH si existen vacaciones pendientes de justificar
      * por parte de RRHH
+     *
      * @param trId identificador de la operación
      * @throws MessagingException si el envío de correos falla
      */
-    public void cronVacacionesValidationRRHHReminder(String trId) throws MessagingException{
+    public void cronVacacionesValidationRRHHReminder(String trId) throws MessagingException {
         List<String> to = Collections.singletonList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.validacionVacacionesRRHH;
-        enviarCorreo(to,null,null,trId,new TagCronVacacionesReminderRRHH(path));
+        enviarCorreo(to, null, null, trId, new TagCronVacacionesReminderRRHH(path));
         log.debug(LogConstants.LOG_MAIL_CRON_HOLIDAYS, trId, to);
     }
 
@@ -651,7 +657,7 @@ public class EmailService {
      */
     public void avisoAsignacion(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, "");
         enviarCorreo(to, null, null, trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
@@ -665,7 +671,7 @@ public class EmailService {
      */
     public void avisoAsignacionValidador(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, "");
         enviarCorreo(to, null, null, trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
@@ -679,7 +685,7 @@ public class EmailService {
      */
     public void avisoPL(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, "");
         enviarCorreo(to, null, null, trId, new TagProyectoAsignacionPL(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
     /**
@@ -707,23 +713,23 @@ public class EmailService {
     public void avisoRC(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> tomanager = Collections.singletonList(emp.getManager().getEmail());
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,tomanager);
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, tomanager);
         enviarCorreo(to, tomanager, null, trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     public void avisoSegundoRC(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
         List<String> to = Collections.singletonList(emp.getEmail());
-        String empleado=emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to,"");
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, "");
         enviarCorreo(to, null, null, trId, new TagProyectoAsignacionSegundoRT(pro.getIdProyecto().toString(), pro.getNombre(), empleado));
     }
 
-    public void avisoManager(String trId,EmEmpleados emp,EmEmpleados man) throws MessagingException{
+    public void avisoManager(String trId, EmEmpleados emp, EmEmpleados man) throws MessagingException {
 
-        List<String>to=Collections.singletonList(emp.getEmail());
-        List<String>toManager=Collections.singletonList(man.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId,to,toManager);
-        enviarCorreo(to,toManager,null,trId,new TagEmpleadoAsignacionManager(man.getNombre()+" "+man.getPrimerApellido()+" "+man.getSegundoApellido(),emp.getNombre()+ " "+emp.getPrimerApellido()+" "+emp.getSegundoApellido()));
+        List<String> to = Collections.singletonList(emp.getEmail());
+        List<String> toManager = Collections.singletonList(man.getEmail());
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, toManager);
+        enviarCorreo(to, toManager, null, trId, new TagEmpleadoAsignacionManager(man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
 
     }
 
@@ -814,28 +820,28 @@ public class EmailService {
      * @param fechaFin    fecha de fin del período de imputación
      * @throws MessagingException Si falla el envio de correos
      */
-    public void emailAvisoRechazoIA(String trId, EmEmpleados emp,PrProyectos proyecto,
+    public void emailAvisoRechazoIA(String trId, EmEmpleados emp, PrProyectos proyecto,
                                     String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException, IntranetException {
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> emailsCCList = new ArrayList<>();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.iaSemanal;
-        int idValidador= SecurityUtils.getCurrentUserUidCia();
-        List<PrValidadores> lista=validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
+        int idValidador = SecurityUtils.getCurrentUserUidCia();
+        List<PrValidadores> lista = validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
 
-        if(proyecto.getIdProyecto()==0){
+        if (proyecto.getIdProyecto() == 0) {
             emailsCCList.add(emp.getManager().getEmail());
-        }else{
+        } else {
             if (proyecto.getIdCiaRT() != null && proyecto.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()) {
                 emailsCCList.add(proyecto.getResponsableTecnico().getEmail());
-                for(PrValidadores validadores: lista){
-                    if(validadores.getIdCiaEmpleado().equals(idValidador))
+                for (PrValidadores validadores : lista) {
+                    if (validadores.getIdCiaEmpleado().equals(idValidador))
                         emailsCCList.add(validadores.getEmpleado().getEmail());
                 }
             }
         }
-        for(String emailCC : emailsCCList) {
+        for (String emailCC : emailsCCList) {
             //Que el email no este ya en el to y que no se añada varias veces
             if (!emailCC.isEmpty() && !to.contains(emailCC) && !emailsCCList.contains(emailCC)) {
                 emailsCCList.add(emailCC);
@@ -863,9 +869,9 @@ public class EmailService {
         log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
         String urlEntorno = env.getProperty(url);
         String path;
-        if(proyecto.getIdProyecto() == 0){
+        if (proyecto.getIdProyecto() == 0) {
             path = urlEntorno + RouterEnum.validacionIAsManager;
-        } else{
+        } else {
             path = urlEntorno + RouterEnum.validacionVacacionesPL;
         }
         enviarCorreo(to, null, null, trId,
@@ -937,8 +943,8 @@ public class EmailService {
     /**
      * Envía correos correspondientes al recordatorio semanal de rellenar una IA
      *
-     * @param trId        identificador de la operacion
-     * @param emp         empleado al que se le va a enviar el email
+     * @param trId identificador de la operacion
+     * @param emp  empleado al que se le va a enviar el email
      * @throws MessagingException Si falla el envio de correos
      */
     public void cronRecordatorioRellenarIA(String trId, EmEmpleados emp) throws MessagingException {
@@ -949,88 +955,98 @@ public class EmailService {
         enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
-    public void solicitudPermisos(String trId, EmEmpleados destinatario,EmEmpleados copia,
-                                  EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,null,null,trId, new TagSolicitudPermisos(empleadoSolicitante,tipoPermiso,periodo));
+    public void solicitudPermisos(String trId, EmEmpleados destinatario, EmEmpleados copia,
+                                  EmEmpleados empleado, String periodo, String tipoPermiso) throws MessagingException {
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        enviarCorreo(to, null, null, trId, new TagSolicitudPermisos(empleadoSolicitante, tipoPermiso, periodo));
 
     }
-    public  void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario,EmManager copia,
-                                                                     EmEmpleados empleado,String periodo,String tipoPermiso,String motivo) throws MessagingException {
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,cc,null,trId, new TagRechazoSolicitudPermiso(empleadoSolicitante,tipoPermiso,periodo,motivo));
+
+    public void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario, EmManager copia,
+                                        EmEmpleados empleado, String periodo, String tipoPermiso, String motivo) throws MessagingException {
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        enviarCorreo(to, cc, null, trId, new TagRechazoSolicitudPermiso(empleadoSolicitante, tipoPermiso, periodo, motivo));
     }
-    public void cancelacionSolicitudPermiso(String trId, EmManager destinatario,EmEmpleados copia,
-                                            EmEmpleados empleado,String periodo,String tipoPermiso) throws MessagingException {
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,cc,null,trId,new TagCancelacionPermiso(empleadoSolicitante,tipoPermiso,periodo));
+
+    public void cancelacionSolicitudPermiso(String trId, EmManager destinatario, EmEmpleados copia,
+                                            EmEmpleados empleado, String periodo, String tipoPermiso) throws MessagingException {
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        enviarCorreo(to, cc, null, trId, new TagCancelacionPermiso(empleadoSolicitante, tipoPermiso, periodo));
 
     }
-    public void justificantePendiente(String trId, EmEmpleados destinatario,EmEmpleados copia,String fechaSolicitud,
-                                     String periodo,String tipoPermiso) throws MessagingException{
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        enviarCorreo(to,cc,null,trId,new TagCronJustificantePendiente(tipoPermiso,periodo,fechaSolicitud));
+
+    public void justificantePendiente(String trId, EmEmpleados destinatario, EmEmpleados copia, String fechaSolicitud,
+                                      String periodo, String tipoPermiso) throws MessagingException {
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        enviarCorreo(to, cc, null, trId, new TagCronJustificantePendiente(tipoPermiso, periodo, fechaSolicitud));
 
     }
-    public void avisoPermisoPls(String trId, List<EmEmpleados> destinatario,List<EmEmpleados> copia,EmEmpleados empleado,
-                                String periodo,String tipoPermiso) throws MessagingException{
-        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        for(EmEmpleados pl:destinatario){
-            List<String> to=Collections.singletonList(pl.getEmail());
-            enviarCorreo(to,null,null,trId,new TagAvisoPermisoPls(empleadoSolicitante,tipoPermiso,periodo));
+
+    public void avisoPermisoPls(String trId, List<EmEmpleados> destinatario, List<EmEmpleados> copia, EmEmpleados empleado,
+                                String periodo, String tipoPermiso) throws MessagingException {
+        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        for (EmEmpleados pl : destinatario) {
+            List<String> to = Collections.singletonList(pl.getEmail());
+            enviarCorreo(to, null, null, trId, new TagAvisoPermisoPls(empleadoSolicitante, tipoPermiso, periodo));
         }
     }
+
     public void notificacionPermisoManagerRRHH(String trId, EmManager destinatario, EmEmpleados copia, EmEmpleados empleado,
                                                String periodo, String tipoPermiso) throws MessagingException {
         List<String> to;
-        if(destinatario==null){
-            to=Collections.singletonList( env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
-        }else {
-            to=Collections.singletonList(destinatario.getEmail());
+        if (destinatario == null) {
+            to = Collections.singletonList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        } else {
+            to = Collections.singletonList(destinatario.getEmail());
         }
-        String empleadoSolicitante=empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        enviarCorreo(to,null,null,trId,new TagAvisoManagerRRHH(empleadoSolicitante,periodo,tipoPermiso));
+        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        enviarCorreo(to, null, null, trId, new TagAvisoManagerRRHH(empleadoSolicitante, periodo, tipoPermiso));
     }
-    public void notificacionPermisoAprobado(String trId,EmEmpleados destinatario, EmManager copia,EmEmpleados empleado,
+
+    public void notificacionPermisoAprobado(String trId, EmEmpleados destinatario, EmManager copia, EmEmpleados empleado,
                                             String periodo) throws MessagingException {
-        String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        enviarCorreo(to,cc,null,trId,new TagSolicitudPermisoAprobada(empleadoSolicitud,periodo));
+        String empleadoSolicitud = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        enviarCorreo(to, cc, null, trId, new TagSolicitudPermisoAprobada(empleadoSolicitud, periodo));
     }
-    public void notificacionJustificanteAprobado(String trId,EmEmpleados destinatario, EmEmpleados copia,EmEmpleados empleado,
+
+    public void notificacionJustificanteAprobado(String trId, EmEmpleados destinatario, EmEmpleados copia, EmEmpleados empleado,
                                                  String periodo) throws MessagingException {
-        String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        enviarCorreo(to,cc,null,trId,new TagNotificacionJustificanteAprobado(empleadoSolicitud,periodo));
+        String empleadoSolicitud = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        enviarCorreo(to, null, null, trId, new TagNotificacionJustificanteAprobado(empleadoSolicitud, periodo));
     }
-    public void notificacionJustificanteRechazado(String trId,EmEmpleados destinatario, EmEmpleados copia,EmEmpleados empleado,
-                                                  String periodo,String motivo) throws MessagingException {
-        String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        List<String> cc=Collections.singletonList(copia.getEmail());
-        List<String> to=Collections.singletonList(destinatario.getEmail());
-        enviarCorreo(to,cc,null,trId,new TagNotificacionJustificanteRechazado(empleadoSolicitud,periodo,motivo));
+
+    public void notificacionJustificanteRechazado(String trId, EmEmpleados destinatario, EmEmpleados copia, EmEmpleados empleado,
+                                                  String periodo, String motivo) throws MessagingException {
+        String empleadoSolicitud = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        List<String> cc = Collections.singletonList(copia.getEmail());
+        List<String> to = Collections.singletonList(destinatario.getEmail());
+        enviarCorreo(to, cc, null, trId, new TagNotificacionJustificanteRechazado(empleadoSolicitud, periodo, motivo));
 
     }
+
     public void notificacionAltaJustificante(String trId, EmEmpleados destinatario, EmEmpleados copia, EmEmpleados empleado,
                                              String periodo) throws MessagingException {
-        String empleadoSolicitud = empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido();
-        List<String> cc=Collections.singletonList(copia.getEmail());
+        String empleadoSolicitud = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        List<String> cc = Collections.singletonList(copia.getEmail());
         List<String> to;
-        if(destinatario==null){
-            to=Collections.singletonList( env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
-        }else {
-            to=Collections.singletonList(destinatario.getEmail());
+        if (destinatario == null) {
+            to = Collections.singletonList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        } else {
+            to = Collections.singletonList(destinatario.getEmail());
         }
-        enviarCorreo(to,cc,null,trId,new TagJustificanteAlta(empleadoSolicitud,periodo));
+        enviarCorreo(to, cc, null, trId, new TagJustificanteAlta(empleadoSolicitud, periodo));
     }
+
     private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
         log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
