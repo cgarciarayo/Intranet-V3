@@ -32,7 +32,9 @@ public class FichajesConstants {
     public static final Integer ESTADO_CONECTADO = 0;
     public static final Integer ESTADO_DESCONECTADO = 1;
     public static final Integer ESTADO_PRIMERO = -1;
-    public static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
+    public static final Integer MANTENIMIENTO_FICHAJES_CALCULO_HORAS_TOTALES = 0;
+    public static final Integer MANTENIMIENTO_FICHAJES_ULTIMO_VOLCADO = 1;
+    public static final Integer MANTENIMIENTO_FICHAJES_ULTIMA_COMPROBACION_FICHAJES = 2;
     public static final String ESTADO_VALIDACION = "Incongruente";
     public static final String ESTADO_VALIDACION2 = "Válido";
     public static final String ESTADO_VALIDACION3 = "No Válido";

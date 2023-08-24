@@ -126,6 +126,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     }
 
                     if (mes.getProgress() != null || mes.getEarnings() != null) {
+                        if(mes.getEarnings() == null){
+                            mes.setEarnings(0.0F);
+                        }
+                        if(mes.getProgress() == null){
+                            mes.setEarnings(0.0F);
+                        }
                         listMesDTO.add(mes);
                     }
                 }
