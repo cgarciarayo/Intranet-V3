@@ -107,7 +107,10 @@
                               @input="sumaFila(item);checkActivityNotNull()"
                               @keypress="onlyForCurrency($event, item.L.hora)"
                               @blur="valueOr0(item)"
-                              @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''">
+                              @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
+                              :disabled="disableDay"
+                              >
+                             
                 </v-text-field>
               </td>
             </template>
@@ -128,7 +131,9 @@
                               v-model="item.M.hora" :class="item.mClass" min="0"
                               dense solo flat background-color="transparent"
                               @keypress="onlyForCurrency($event, item.M.hora)"
-                              @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''">
+                              @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''"
+                              :disabled="disableDay"
+                              >
                 </v-text-field>
               </td>
             </template>
@@ -153,6 +158,7 @@
                     min="0"
                     dense solo flat background-color="transparent"
                     value="0"
+                    :disabled="disableDay"
                 >
                 </v-text-field>
               </td>
@@ -180,6 +186,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
+                    :disabled="disableDay"
                 >
                 </v-text-field>
               </td>
@@ -206,6 +213,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
+                  :disabled="controlDisabledDays(item)"
                 >
                 </v-text-field>
               </td>
@@ -413,10 +421,10 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
+      disableDay:false,
 
       rowsBeginning: null,
       indexItemSelected: null,
@@ -815,8 +823,13 @@ export default {
             disabled = true
           }
         }
+        if(actividad === 1){
+          disabled=true
+        }
       })
-      return disabled
+       return disabled
+    },
+    controlDisabledDays(item){
     },
     sumaFila(item) {
       item.sumaFila = (
@@ -1074,13 +1087,13 @@ export default {
       let diaSemanal = []
       let fechas = []
       let dias = {
-        L: {hora: '', tipoJornada: ''},
-        M: {hora: '', tipoJornada: ''},
-        X: {hora: '', tipoJornada: ''},
-        J: {hora: '', tipoJornada: ''},
-        V: {hora: '', tipoJornada: ''},
-        S: {hora: '', tipoJornada: ''},
-        D: {hora: '', tipoJornada: ''}
+        L: {hora: '', tipoJornada: '',deshabilitado:false},
+        M: {hora: '', tipoJornada: '',deshabilitado:false},
+        X: {hora: '', tipoJornada: '',deshabilitado:false},
+        J: {hora: '', tipoJornada: '',deshabilitado:false},
+        V: {hora: '', tipoJornada: '',deshabilitado:false},
+        S: {hora: '', tipoJornada: '',deshabilitado:false},
+        D: {hora: '', tipoJornada: '',deshabilitado:false}
       }
       if (actual) {
         fechas = this.fechasActual
@@ -1138,6 +1151,7 @@ export default {
     },
   },
   created() {
+    console.log(this.rows)
     this.rowsBeginning = this.rows
   },
 }
