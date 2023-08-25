@@ -574,7 +574,7 @@
                         :label="$t('lRoleFilter1')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
-                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                         >
                     </v-autocomplete>
                   </v-col>
