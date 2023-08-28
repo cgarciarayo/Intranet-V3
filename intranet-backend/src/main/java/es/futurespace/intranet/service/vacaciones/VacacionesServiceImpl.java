@@ -1080,9 +1080,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                     List<VcPeriodosVacaciones> periodosPorSolicitud = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
                     validacionesVacacionesDTO.setPeriodosVacaciones(periodosPorSolicitud);
                 }
-                if(solicitudVacaciones.getEstadoVacaciones().getEstado().equals("Validada")){
-                    validacionesVacacionesDTO.setDeshabilitado(true);
-                }
                 result.add(validacionesVacacionesDTO);
             }
             idSolicitudes.add(per.getIdSolicitudVacaciones());
@@ -1595,7 +1592,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     periodosVacacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(idCiaEmpleado, fechaInicio, fechaFin, solVac.getIdSolicitudVacaciones()),
                     createSolicitudVacacionesDTO(solVac),
                     fechaInicio,
-                    fechaFin,"",false));
+                    fechaFin,""));
         }
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));

@@ -108,7 +108,7 @@
                               @keypress="onlyForCurrency($event, item.L.hora)"
                               @blur="valueOr0(item)"
                               @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
-                              :disabled="disableDay"
+                              :disabled="item.L.deshabilitado"
                               >
                              
                 </v-text-field>
@@ -132,7 +132,7 @@
                               dense solo flat background-color="transparent"
                               @keypress="onlyForCurrency($event, item.M.hora)"
                               @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''"
-                              :disabled="disableDay"
+                              :disabled="item.M.deshabilitado"
                               >
                 </v-text-field>
               </td>
@@ -158,7 +158,7 @@
                     min="0"
                     dense solo flat background-color="transparent"
                     value="0"
-                    :disabled="disableDay"
+                    :disabled="item.X.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -186,7 +186,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
-                    :disabled="disableDay"
+                    :disabled="item.J.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -213,7 +213,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
-                  :disabled="controlDisabledDays(item)"
+                    :disabled="item.V.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -240,7 +240,7 @@
                       min="0"
                       dense solo flat background-color="transparent"
                       value="0"
-  
+                      :disabled="item.S.deshabilitado"
                   >
                   </v-text-field>
                 </div>
@@ -262,6 +262,7 @@
                       :class="item.dClass" background-color="transparent"
                       min="0" dense solo flat
                       value="0"
+                      :disabled="item.D.deshabilitado"
                       >
 
                   </v-text-field>
@@ -1087,13 +1088,13 @@ export default {
       let diaSemanal = []
       let fechas = []
       let dias = {
-        L: {hora: '', tipoJornada: '',deshabilitado:false},
-        M: {hora: '', tipoJornada: '',deshabilitado:false},
-        X: {hora: '', tipoJornada: '',deshabilitado:false},
-        J: {hora: '', tipoJornada: '',deshabilitado:false},
-        V: {hora: '', tipoJornada: '',deshabilitado:false},
-        S: {hora: '', tipoJornada: '',deshabilitado:false},
-        D: {hora: '', tipoJornada: '',deshabilitado:false}
+        L: {hora: '', tipoJornada: ''},
+        M: {hora: '', tipoJornada: ''},
+        X: {hora: '', tipoJornada: ''},
+        J: {hora: '', tipoJornada: ''},
+        V: {hora: '', tipoJornada: ''},
+        S: {hora: '', tipoJornada: ''},
+        D: {hora: '', tipoJornada: ''}
       }
       if (actual) {
         fechas = this.fechasActual

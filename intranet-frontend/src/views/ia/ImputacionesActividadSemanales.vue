@@ -1724,6 +1724,8 @@ export default {
       if (this.diasVacacionesValidados.length !== 0) {
         //Verificacion dias de vacaciones
         this.diasVacacionesValidados.forEach((fecha) => {
+          //fecha[0] es el día
+          //fehcha[1] es si esta deshabilitado o no
           let index = this.fechasActual.indexOf(fecha[0])
           if (index !== -1) {
             this.diasVacacionesImputacion.push({ dia: fecha[0], tipoDia: 'vacaciones',deshabilitado:fecha[1] })

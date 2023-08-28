@@ -21,16 +21,15 @@ public class ValidacionesVacacionesDTO {
 
     private String estado;
 
-    private boolean deshabilitado;
+
 
     public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio,
-                                     Date fechaFin, String estado,boolean deshabilitado) {
+                                     Date fechaFin, String estado) {
         this.periodosVacaciones = periodosVacaciones;
         this.solicitudesVacaciones = solicitudesVacaciones;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.estado=estado;
-        this.deshabilitado=deshabilitado;
     }
 }
 
