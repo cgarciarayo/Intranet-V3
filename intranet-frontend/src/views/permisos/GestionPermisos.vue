@@ -217,9 +217,14 @@
                 outlined
                 :disabled="editPermission"
                 append-icon="mdi-text"
-                :label="$t('lPermissionName')"
                 :rules="[rules.val.required, rules.val.notEmptyText]"
               >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lPermissionName') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                  </template>
               </v-text-field>
             </v-col>
             <!--Descripcion-->
@@ -246,6 +251,12 @@
                 :rules="[rules.val.required]"
                 v-model="editedItem.idActividad"
               >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lActivityToAplicate') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                  </template>
               </v-autocomplete>
             </v-col>
             <!--Check permiso por horas-->
@@ -276,7 +287,14 @@
                     ? []
                     : [rules.val.required, rules.val.numeric, rules.maxLength2]
                 "
-              ></v-text-field>
+              >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lDaysNumber') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
+              </v-text-field>
             </v-col>
           </v-row>
           <div v-if="!editedItem.casoPorHoras">
