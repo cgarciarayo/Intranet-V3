@@ -77,10 +77,14 @@
                   rules.validations.notEmptyText,
                   rules.maxLength50,
                 ]"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :label="labelNombre"
                 :append-icon="iconNombre"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ labelNombre }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagApellidos" cols="3">
@@ -115,14 +119,21 @@
                 class="text-field-class"
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
-                :label="$t('lEmail')"
                 type="text"
                 :rules="[
                   rules.validations.required,
                   rules.maxLength40,
                   rules.validations.email,
                 ]"
-              ></v-text-field>
+              >
+              
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lEmail') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
+              </v-text-field>
             </v-col>
             <v-col v-else-if="!flagEmailGenerico && flagEmailFuture" cols="3">
               <v-text-field
@@ -145,10 +156,15 @@
                     ? [rules.validations.cif, rules.validations.required]
                     : [rules.validations.cif]
                 "
-                :label="$t('lCif')"
                 append-icon="mdi-smart-card-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCif') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagCliente" cols="3">
@@ -190,7 +206,6 @@
                     ? [rules.validations.required]
                     : ''
                 "
-                :label="$t('lCountry')"
                 append-icon="mdi-map-marker-outline"
                 @change="
                   editedItem.pais.idPais !== 79
@@ -199,6 +214,12 @@
                 "
                 return-object
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCountry') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
               </v-autocomplete>
             </v-col>
             <v-col
@@ -241,10 +262,15 @@
                       ]
                     : [rules.validations.numeric, rules.maxLength5]
                 "
-                :label="$t('lPostalCode')"
                 append-icon="mdi-mailbox-up-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lPostalCode') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col
@@ -260,10 +286,15 @@
                     ? [rules.validations.required]
                     : [rules.maxLength30]
                 "
-                :label="$t('lCity')"
                 append-icon="mdi-map-marker-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCity') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col
