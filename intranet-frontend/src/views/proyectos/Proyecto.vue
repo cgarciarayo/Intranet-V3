@@ -98,11 +98,17 @@
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lName') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+
+                      </v-text-field>
                     </v-col>
                     <v-col cols="12" md="3" v-else>
                       <v-text-field
@@ -114,7 +120,8 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      </v-text-field>
                     </v-col>
                     
                     <!--cliente-->
@@ -128,12 +135,16 @@
                           class="text-field-class"
                           :value="clienteSelected"
                           :rules="[rules.val.required]"
-                          :label="$t('lClient')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-magnify"
                           @click="dialogListaClientes=true"
                           readonly
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lClient') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-text-field>
                       <ClientesSelectorWithFrontPagination
                           :dialogListaClientes.sync="dialogListaClientes"
@@ -184,8 +195,6 @@
                           :disabled="employeeIsOnlyRT"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
-
-
                       >
                       </v-autocomplete>
                     </v-col>
@@ -200,10 +209,14 @@
                           v-model="proyectoDTO.proyecto.lugar"
                           :items="lugar"
                           append-icon="mdi-map"
-                          :label="$t('lPlace')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lPlace') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -216,12 +229,16 @@
                           class="text-field-class"
                           :value="changeCompany"
                           :rules="[rules.val.required]"
-                          :label="$t('lCompany')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-city"
                           @click="dialogListaCompanias=true"
                           readonly
                       >
+                       <template v-slot:label>
+                              <div>
+                                {{ $t('lCompany') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-text-field>
                       <company-selector
                           :dialog-lista-companies.sync="dialogListaCompanias"
@@ -241,10 +258,14 @@
                           :items="tiposProyecto"
                           :item-text="(item) => item.nombre"
                           item-value="idTipoProyecto"
-                          :label="$t('lProyectType')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lProyectType') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--tipo desarrollo-->
@@ -256,10 +277,14 @@
                           :items="tiposDesarrollo"
                           :item-text="(item) => item.nombre"
                           item-value="idTipoDesarrollo"
-                          :label="$t('lDevelopmentType')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lDevelopmentType') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--unidad de ejecucion-->
@@ -271,10 +296,14 @@
                           :items="unidadesEjecucion"
                           :item-text="(item) => item.nombre"
                           item-value="idUnidadEjecucion"
-                          :label="$t('lEU')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lEU') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -285,14 +314,19 @@
                           outlined
                           class="text-field-class"
                           :value="nombreProyectoPadreCompuesto"
-                          :label="$t('lDadProyect')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           @click="dialogProyectoSelector = true"
                           readonly
                           :rules="[rules.val.required]"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lDadProyect') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                      </v-text-field>
                       <proyecto-selector
                           :dialog-proyecto-selector.sync="dialogProyectoSelector"
                           :proyecto-selected.sync="selectedProyecto"
@@ -318,16 +352,21 @@
                               outlined
                               class="text-field-class"
                               :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)"
-                              :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
                               @click:append="on.click"
-                              :placeholder="$t('lRequiredPlaceholder')"
                               :rules="[rules.val.required]"
                               readonly
                               v-bind="attrs"
                               v-on="on"
-                          ></v-text-field>
+                          >
+                          <template v-slot:label>
+                              <div>
+                                {{ $t('lStartDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                          </v-text-field>
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaInicio"
@@ -355,16 +394,21 @@
                               outlined
                               class="text-field-class"
                               :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)"
-                              :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
                               @click:append="on.click"
-                              :placeholder="$t('lRequiredPlaceholder')"
                               readonly
                               :rules="[rules.val.required]"
                               v-bind="attrs"
                               v-on="on"
-                          ></v-text-field>
+                          >
+                          <template v-slot:label>
+                              <div>
+                                {{ $t('lEndDate') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                          </v-text-field>
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaFin"
@@ -483,10 +527,14 @@
                           :items="tiposGestionDocumental"
                           :item-text="(item) => item.descripcion"
                           item-value="idTipoGestorDocumental"
-                          :label="$t('lProyectDocumentation')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lProyectDocumentation') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--observaciones-->
@@ -536,11 +584,15 @@
                         :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                         item-value="idCiaEmpleado"
                         clearable
-                        :label="$t('lRoleFilter2')"
-                        :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
                     >
+                    <template v-slot:label>
+                              <div>
+                                {{ $t('lRoleFilter2') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                     </v-autocomplete>
                   </v-col>
                   <!--Jefe de proyecto-->
@@ -553,12 +605,16 @@
                         :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                         item-value="idCiaEmpleado"
                         clearable
-                        :label="$t('lRoleJefeProyecto')"
-                        :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
                         :disabled="empleadoAdmin != true && creatingProject == false"
                     >
+                    <template v-slot:label>
+                              <div>
+                                {{ $t('lRoleJefeProyecto') }} 
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                     </v-autocomplete>
                   </v-col>
                   <!--Responsable técnico-->
