@@ -557,7 +557,7 @@
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
-                        :disabled="empleadoAdmin != true && creatingProject == false"
+                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                     >
                     </v-autocomplete>
                   </v-col>
@@ -574,7 +574,7 @@
                         :label="$t('lRoleFilter1')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
-                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
+                        :disabled="empleadoAdmin != true && creatingProject == false"
                         >
                     </v-autocomplete>
                   </v-col>
@@ -1021,9 +1021,8 @@
                                   @change="getOfferFileName"
                                   outlined
                                   class="text-field-class adjuntar"
-                                  accept=".xlsx, .docx, .pdf"
                                   :value="currentOfferFile"
-                                  :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
+                                  :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                                   :label="$t('lFile')"
                               ></v-file-input>
                             </v-col>
@@ -1127,9 +1126,8 @@
                             @change="getOrderFileName"
                             outlined
                             class="text-field-class"
-                            accept=".xlsx, .docx, .pdf"
                             :value="currentOrderFile"
-                            :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
+                            :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                             :label="$t('lFile')"
                         ></v-file-input>
                       </v-container>
@@ -1344,14 +1342,9 @@ export default {
           return (
               this.maxLength100 || this.$t("lMaxLength100")
           )
-        },
-
-        fileExtension: (value) => {
-          value == null ? this.validFileExtension = false : this.validFileExtension = (/^.*\s*\.+(?:XLSX|DOCX|pdf){1}$/gi).test(value.name);
-          return (
-              this.validFileExtension || this.$t("lInvalidFileExtension")
-          )
         }
+
+        
       },
 
       companiaDefault: {
