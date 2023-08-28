@@ -50,7 +50,14 @@
                                   append-icon="mdi-alarm"
                                   v-model.trim="editedAlarm.nombre"
                                   :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
-                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')">
+                                  >
+
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lName') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-text-field>
                   </v-col>
                   <!-- Cuadro de texto de tipo de notificacion-->
@@ -59,8 +66,14 @@
                                     v-model="editedAlarm.tipoNotificacion"
                                     :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo"
                                     item-value="valor"
-                                    :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
                                     :disabled="tiposNotificacion.length === 0">
+
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lNotificationType') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-autocomplete>
                   </v-col>
                   <!-- Campo de periodicidad-->
@@ -68,8 +81,15 @@
                     <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined
                                   v-model.trim="editedAlarm.periodicidad"
                                   :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
-                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
-                    ></v-text-field>
+                                  type="number"
+                    >
+                     <template v-slot:label>
+                                <div>
+                                  {{ $t('lPeriodicity') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                   <!-- Cuadro de texto de columna email-->
                 </v-row>
@@ -78,10 +98,16 @@
                     <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field class="text-field-class" outlined append-icon="mdi-email-outline"
-                                      v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
+                                      v-on="on" v-bind="attrs"
                                       v-model="editedAlarm.columnasEmail" type="number"
                                       :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero]"
                         >
+                          <template v-slot:label>
+                                <div>
+                                  {{ $t('lEmailColumn') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                          </template>
                         </v-text-field>
                       </template>
                       <span>{{ $t("ttEmailColumn") }}</span>
@@ -96,11 +122,15 @@
                         <v-text-field outlined
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
                                       :value="setSeparatorToDatePickerDays(fechaInicio)"
-                                      :placeholder="$t('lRequiredPlaceholder')"
-                                      :label="$t('lStartDate')"
                                       :rules="[rules.val.required]"
                                       v-model="editedAlarm.fechaInicio"
                                       v-bind="attrs" v-on="on">
+                              <template v-slot:label>
+                                <div>
+                                  {{ $t('lStartDate') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                              </template>
                         </v-text-field>
                       </template>
                       <v-date-picker v-model="editedAlarm.fechaInicio"
@@ -120,8 +150,15 @@
                             :value="tiempoInicio"
                             :rules="[rules.val.required]"
                             v-model="editedAlarm.tiempoInicio"
-                            append-icon="access_time" :label="$t('lInitialHour')"
-                            v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
+                            append-icon="access_time"
+                            v-bind="attrs" v-on="on">
+
+                          <template v-slot:label>
+                                <div>
+                                  {{ $t('lInitialHour') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                          </template>
                         </v-text-field>
                       </template>
                       <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
@@ -136,17 +173,30 @@
                     <v-textarea class="text-field-class" outlined rows="1" :counter="150"
                                 v-model.trim="editedAlarm.descripcion"
                                 :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
-                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lDescription')"
-                    ></v-textarea>
+                    >
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lDescription') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
+                    </v-textarea>
                   </v-col>
                 </v-row>
                 <v-row>
                   <!-- Campo de consulta SQL (Posiblemente se acabe cambiando)-->
                   <v-col class="pb-2">
-                    <v-textarea class="text-field-class" outlined :label="$t('lQuery')"
-                                :counter="3000" :placeholder="$t('lRequiredPlaceholder')"
+                    <v-textarea class="text-field-class" outlined
+                                :counter="3000"
                                 rows="1" v-model="editedAlarm.consulta"
                                 :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthConsulta]">
+
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lQuery') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-textarea>
                   </v-col>
                 </v-row>
@@ -157,9 +207,15 @@
                   <v-col>
                     <v-text-field class="text-field-class" outlined
                                   append-icon="mdi-mail"
-                                  :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
                                   v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
                                   rules.maxLengthAsunto]">
+
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lSubject') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-text-field>
                   </v-col>
                 </v-row>
@@ -191,9 +247,15 @@
                   <v-col cols="12" md="6">
                     <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
                                     :rules="[rules.val.required]" :items="nombresEventos" append-icon="mdi-alarm"
-                                    :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')"
                                     @change="changeDescriptionEvent" :disabled="nombresEventos.length ===0"
-                    ></v-autocomplete>
+                    >
+                     <template v-slot:label>
+                                <div>
+                                  {{ $t('lName') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
+                    </v-autocomplete>
                   </v-col>
                 </v-row>
                 <v-row>
@@ -206,8 +268,13 @@
                                   rules.val.required,
                                   rules.val.notEmptyText,
                                   rules.maxLengthDescripcion,
-                                ]"
-                                :label="$t('lDescription')">
+                                ]">
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lDescription') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-textarea>
                   </v-col>
                 </v-row>
@@ -218,13 +285,19 @@
                   <v-col>
                     <v-text-field class="text-field-class" outlined
                                   append-icon="mdi-mail"
-                                  :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
                                   v-model="editedAlarm.asunto"
                                   :rules="[
                                   rules.val.required,
                                   rules.val.notEmptyText,
                                   rules.maxLengthAsunto,
                                 ]">
+
+                      <template v-slot:label>
+                                <div>
+                                  {{ $t('lSubject') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                      </template>
                     </v-text-field>
                   </v-col>
                 </v-row>

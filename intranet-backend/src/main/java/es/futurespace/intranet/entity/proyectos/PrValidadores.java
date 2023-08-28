@@ -38,7 +38,7 @@ public class PrValidadores implements Serializable {
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;
 
-    @Column(name = "fechaAlta",nullable = false)
+    @Column(name = "fechaAlta")
     private java.util.Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
