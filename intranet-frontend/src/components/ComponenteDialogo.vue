@@ -27,14 +27,18 @@
                     class="text-field-class"
                     append-icon="mdi-calendar"
                     @click:append="on.click"
-                    :placeholder="$t('lRequiredPlaceholder')"
                     readonly
-                    :label="$t('lPublicationDate')"
                     v-model="fechaPublicacionFormateada"
                     v-bind="attrs"
                     v-on="on"
                     :rules="[rules.validations.required]"
                   >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lPublicationDate') }} 
+                                  <span v-if="pageTitle==='Vídeos'" class="red-text">*</span>
+                                </div>
+                 </template>
                   </v-text-field>
                 </template>
                 <v-date-picker
@@ -61,10 +65,14 @@
                 :items="tiposVideo"
                 :item-text="(item) => item.nombre"
                 item-value="idTipoVideo"
-                :label="$t('lVideoType')"
-                :placeholder="$t('lRequiredPlaceholder')"
                 :rules="[rules.validations.requiredNumeric]"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lVideoType') }} 
+                                  <span v-if="pageTitle==='Vídeos'" class="red-text">*</span>
+                                </div>
+                      </template>
               </v-autocomplete>
             </v-col>
             <v-col v-if="flagNombre" :cols="colsNombre">
@@ -77,10 +85,14 @@
                   rules.validations.notEmptyText,
                   rules.maxLength50,
                 ]"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :label="labelNombre"
                 :append-icon="iconNombre"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ labelNombre }} 
+                                  <span v-if="pageTitle==='Vídeos'||'Clientes'" class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagApellidos" cols="3">
@@ -115,14 +127,21 @@
                 class="text-field-class"
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
-                :label="$t('lEmail')"
                 type="text"
                 :rules="[
                   rules.validations.required,
                   rules.maxLength40,
                   rules.validations.email,
                 ]"
-              ></v-text-field>
+              >
+              
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lEmail') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                </template>
+              </v-text-field>
             </v-col>
             <v-col v-else-if="!flagEmailGenerico && flagEmailFuture" cols="3">
               <v-text-field
@@ -145,10 +164,15 @@
                     ? [rules.validations.cif, rules.validations.required]
                     : [rules.validations.cif]
                 "
-                :label="$t('lCif')"
                 append-icon="mdi-smart-card-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCif') }} 
+                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagCliente" cols="3">
@@ -190,7 +214,6 @@
                     ? [rules.validations.required]
                     : ''
                 "
-                :label="$t('lCountry')"
                 append-icon="mdi-map-marker-outline"
                 @change="
                   editedItem.pais.idPais !== 79
@@ -199,6 +222,12 @@
                 "
                 return-object
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCountry') }} 
+                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
+                                </div>
+                </template>
               </v-autocomplete>
             </v-col>
             <v-col
@@ -241,10 +270,15 @@
                       ]
                     : [rules.validations.numeric, rules.maxLength5]
                 "
-                :label="$t('lPostalCode')"
                 append-icon="mdi-mailbox-up-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lPostalCode') }} 
+                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col
@@ -260,10 +294,15 @@
                     ? [rules.validations.required]
                     : [rules.maxLength30]
                 "
-                :label="$t('lCity')"
                 append-icon="mdi-map-marker-outline"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lCity') }} 
+                                  <span v-if="pageTitle==='Clientes'"  class="red-text">*</span>
+                                </div>
+                </template>
               </v-text-field>
             </v-col>
             <v-col
@@ -442,6 +481,12 @@
                   :placeholder="$t('lRequiredPlaceholder')"
                   :rules="[rules.validations.required]"
               >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lEU') }} 
+                                  <span v-if="pageTitle === 'Unidades de ejecución'" class="red-text">*</span>
+                                </div>
+                  </template>
               </v-autocomplete>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
@@ -847,6 +892,12 @@
                 :label="$t('lDirector')"
                 :placeholder="directorPlaceholder"
               >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lDirector') }} 
+                                  <span v-if="pageTitle === 'Unidades de ejecución'" class="red-text">*</span>
+                                </div>
+                  </template>
               </v-autocomplete>
             </v-col>
             <v-col v-if="flagUE" cols="12" md="12">
@@ -878,10 +929,15 @@
                 class="text-field-class"
                 v-model="editedItem.descripcion"
                 :rules="[rules.validations.required]"
-                :label="$t('lDescription')"
                 :counter="600"
                 rows="1"
               >
+               <template v-slot:label>
+                                <div>
+                                  {{ $t('lDescription') }} 
+                                  <span v-if="pageTitle==='Vídeos'||'Valores'" class="red-text">*</span>
+                                </div>
+                 </template>
               </v-textarea>
             </v-col>
             <v-col v-if="flagVideo || flagDocumento" cols="12">
@@ -898,6 +954,12 @@
                 :label="$t('lUrl')"
                 :placeholder="$t('lRequiredPlaceholder')"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lUrl') }} 
+                                  <span v-if="pageTitle==='Vídeos'||'Documentos'" class="red-text">*</span>
+                                </div>
+                 </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagValor" :cols="colsDescripcion">
@@ -911,6 +973,12 @@
                 append-icon="mdi-text"
                 type="text"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lDescription') }} 
+                                  <span v-if="pageTitle==='Vídeos'||'Documentos'||'Valores'" class="red-text">*</span>
+                                </div>
+                 </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagValor" :cols="colsType">
@@ -919,11 +987,15 @@
                 outlined
                 v-model.trim="editedItem.tipo"
                 :rules="[rules.validations.required]"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :label="$t('lType')"
                 append-icon="mdi-numeric"
                 type="text"
               >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lType') }} 
+                                  <span v-if="pageTitle==='Valores'" class="red-text">*</span>
+                                </div>
+                  </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagValor" :cols="colsKey">
@@ -932,11 +1004,15 @@
                 outlined
                 v-model.trim="editedItem.clave"
                 :rules="[rules.validations.required]"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :label="$t('lKey')"
                 append-icon="mdi-text"
                 type="text"
               >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lKey') }} 
+                                  <span v-if="pageTitle==='Valores'" class="red-text">*</span>
+                                </div>
+                 </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagValor" :cols="colsValue">
@@ -945,11 +1021,15 @@
                 outlined
                 v-model.trim="editedItem.valor"
                 :rules="[rules.validations.required]"
-                :placeholder="$t('lRequiredPlaceholder')"
-                :label="$t('lValue')"
                 append-icon="mdi-numeric"
                 type="text"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lValue') }} 
+                                  <span v-if="pageTitle==='Valores'" class="red-text">*</span>
+                                </div>
+                  </template>
               </v-text-field>
             </v-col>
           </v-row>
@@ -1223,7 +1303,9 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
-
+    pageTitle() {
+      return this.$route.meta.title
+    },
     iconNombre() {
       if (this.flagVideo) {
         return "mdi-video-outline";
