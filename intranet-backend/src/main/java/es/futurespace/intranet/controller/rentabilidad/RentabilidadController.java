@@ -290,4 +290,15 @@ public class RentabilidadController {
         List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
+    ////////////////////////// Rentabilidad ///////////////////////
+
+    /**
+     * Método para la consulta de Proyectos con Rentabilidad
+     **/
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean getRentProjectRtRc() throws IntranetException {
+
+        return estadosRentabilidadService.getRentProjectRtRc();
+    }
 }

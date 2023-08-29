@@ -57,6 +57,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteLeyendaRentabilidad from "../../components/Proyectos/ComponenteLeyendaRentabilidad"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import loadSpinner from "@/components/LoadSpinner";
+import ConsultaEstadoValidacionIAsVue from '../ia/ConsultaEstadoValidacionIAs.vue';
 
 export default {
   name: 'consultaRentabilidad',
@@ -80,6 +81,18 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      showModal: false,
+
+      //Tabla de roles
+      rolesEmpleados: [
+        {label: this.$t('lRoleAdmin'), idRol: 1},
+        {label: this.$t('lRoleComunicacion'), idRol: 3},
+        {label: this.$t('lRoleDirector'), idRol: 4},
+        {label: this.$t('lRoleJefeProyecto'), idRol: 5},
+        {label: this.$t('lRoleManager'), idRol: 6},
+        {label: this.$t('lRoleRespComercial'), idRol: 7},
+        {label: this.$t('lRoleValidador'), idRol: 9}
+      ],
 
       // LoadSpinner
       dialogLoadSpinner: false,
@@ -95,6 +108,8 @@ export default {
       selectedClienteId: [],
       // Id empleado 
       idCiaEmpleado: null,
+      // proyecto con rentabilidad
+      proyectoRenta: false,
       // Filtros proyectos activos
       projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
@@ -383,6 +398,48 @@ export default {
     getId() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     },
+    getRentabilidadProyecto(){
+      consultasRentabilidadService.getRentabilidadProyecto().then((response) => {
+            this.proyectoRenta = response.data
+
+            console.log('this.proyectoRenta')
+            console.log(this.proyectoRenta)
+
+            if ((this.proyectoRenta === false) && (this.$route.params.originView === 'responsableComercial') || (this.proyectoRenta === false) && (this.$route.params.originView === 'responsableTécnico')) {
+            this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoProjectRenta'))
+            }
+
+            else{
+            this.showModal = false
+            this.getId()
+            this.$watch(
+              () => this.$route.params.originView, (toParams, previousParam) => {
+                this.selectedUEId = []
+                this.selectedRCId = []
+                this.selectedRTId = []
+                this.selectedProyectoId = []
+                this.selectedClienteId = []
+                this.itemsProyectoRentabilidad = []
+                this.itemsProyectoSinRentabilidad = []
+                this.$refs.componenteCabecera.filterStartMonth = ''
+                this.$refs.componenteCabecera.filterFinalMonth = ''
+                this.$refs.componenteCabecera.selectedProyectoId = []
+                this.$refs.componenteCabecera.unidadesEjecucionSelectedIds = []
+                this.$refs.componenteCabecera.rcsSelected = []
+                this.$refs.componenteCabecera.rtsSelectedIds = []
+                this.$refs.componenteCabecera.clientesSelectedFilter = []
+                this.projectsFilterValueRentabilidad = true
+                this.projectsFilterValueSinRentabilidad = false
+                this.showProyectosRentabilidad = false
+                this.showProyectosSinRentabilidad = false
+              }
+            )
+            }
+            console.log('response.data')
+            console.log(response.data)
+          })
+
+    },
   },
   computed: {
     filteredProjectsRentabilidad() {
@@ -411,29 +468,12 @@ export default {
     },
   },
   created() {
+
     this.getId()
-    this.$watch(
-        () => this.$route.params.originView, (toParams, previousParam) => {
-          this.selectedUEId = []
-          this.selectedRCId = []
-          this.selectedRTId = []
-          this.selectedProyectoId = []
-          this.selectedClienteId = []
-          this.itemsProyectoRentabilidad = []
-          this.itemsProyectoSinRentabilidad = []
-          this.$refs.componenteCabecera.filterStartMonth = ''
-          this.$refs.componenteCabecera.filterFinalMonth = ''
-          this.$refs.componenteCabecera.selectedProyectoId = []
-          this.$refs.componenteCabecera.unidadesEjecucionSelectedIds = []
-          this.$refs.componenteCabecera.rcsSelected = []
-          this.$refs.componenteCabecera.rtsSelectedIds = []
-          this.$refs.componenteCabecera.clientesSelectedFilter = []
-          this.projectsFilterValueRentabilidad = true
-          this.projectsFilterValueSinRentabilidad = false
-          this.showProyectosRentabilidad = false
-          this.showProyectosSinRentabilidad = false
-        }
-    )
+    this.getRentabilidadProyecto()
+ 
+
+    
   }
 }
 </script>
