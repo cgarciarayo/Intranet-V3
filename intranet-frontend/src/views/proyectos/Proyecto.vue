@@ -752,9 +752,15 @@
                               class="text-field-class"
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
-                              :label="$t('lDedicationPercentage')"
                               :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
-                          ></v-text-field>
+                          >
+                          <template v-slot:label>
+                                <div>
+                                  {{ $t('lDedicationPercentage') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                          </template>
+                          </v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
                         <v-col cols="12" sm="3" md="3">
@@ -773,14 +779,20 @@
                                   outlined
                                   class="text-field-class"
                                   :value="setSeparatorToDatePickerDays(fechaInicioEm)"
-                                  :label="$t('lStartDate')"
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
                                   :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
-                              ></v-text-field>
+                              >
+                              <template v-slot:label>
+                                <div>
+                                  {{ $t('lStartDate') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                              </template>
+                              </v-text-field>
                             </template>
                             <v-date-picker
                                 v-model="fechaInicioEm"
@@ -808,14 +820,20 @@
                                   outlined
                                   class="text-field-class"
                                   :value="setSeparatorToDatePickerDays(fechaFinEm)"
-                                  :label="$t('lEndDate')"
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
                                   :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
-                              ></v-text-field>
+                              >
+                              <template v-slot:label>
+                                <div>
+                                  {{ $t('lEndDate') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                              </template>
+                              </v-text-field>
                             </template>
                             <v-date-picker
                                 v-model="fechaFinEm"
@@ -858,7 +876,7 @@
                         v-if="proyectoDTO.empleadosEquipo.length !== 0"
                         :headers="workTeamHeaders"
                         :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="editEmployeeWorkTeam"
+                        :call-edit="editarEmpleadoTeamWork && !this.empleadoAdmin ? (null):(editEmployeeWorkTeam)"
                         :call-delete="deleteWorkTeam"
                         :flag-validadores-y-equipo="true"
                     >
@@ -1312,7 +1330,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      numDaysTeamWork:null,
       //footer
       page: 1,
       pageCount: 0,
@@ -2756,7 +2774,6 @@ export default {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
         .then((result) => {
   
-          console.log(result.data.length)
           if(result.data.length === 0){
             proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
@@ -2878,6 +2895,21 @@ export default {
         this.showRent = true
       }
     },
+    getNumDaysTeamWork(){
+      proyectoService.getNumDaysTeamWork()
+      .then((response)=>{     
+        this.numDaysTeamWork=response.data
+      })
+      .catch((error=>{
+        console.log(error)
+      }))
+    },
+    editarEmpleadoTeamWork(){
+      const hoy=new Date()
+      const ultimoDiaMes = new Date(hoy.getFullYear,hoy.getMonth + 1,0)
+      const diferenciaEnDias = (ultimoDiaMes - hoy) / (1000 * 60 * 60 * 23)
+      return diferenciaEnDias <= this.numDaysTeamWork
+    },
   
   },
   computed: {
@@ -2927,6 +2959,8 @@ export default {
       this.createProyectDefaultValue()
     }
     this.getAdminUser()
+    this.getNumDaysTeamWork()
+    this.editarEmpleadoTeamWork()
     this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
