@@ -843,6 +843,8 @@ public class ApiConstants {
      */
     public static final String PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH = "proyectos/getAllEmployeesIdsByProjects";
 
+    public static final String PROYECTOCONTROLLER_OBTENERNUMDAYS_EQUIPOTRABAJO_PATH = PATH + "proyecto/getDaysTeamWork";
+
     /////////////////////////////OFICINAS CONTROLLER///////////////////////////////
     /**
      * The constant OFICINASCONTROLLER_OBTENERTODAS_PATH.

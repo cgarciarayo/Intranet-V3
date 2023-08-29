@@ -9,6 +9,7 @@ export const proyectoService = {
     getSonProjects,
     retrieveProjectWorkTeamInfo,
     pasarActividad,
+    getNumDaysTeamWork
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -107,4 +108,15 @@ function getSonProjects(idProyecto){
       Authorization: sessionStorage.getItem('token')
   }
   })
+}
+
+function getNumDaysTeamWork(){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getDaysTeamWork',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
