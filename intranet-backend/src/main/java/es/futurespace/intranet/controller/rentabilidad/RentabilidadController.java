@@ -231,12 +231,13 @@ public class RentabilidadController {
                                                                                 @RequestParam Date fechaFin,
                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
-                                                                                @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
+                                                                                @RequestParam(required = false) List<Integer> idsCostumers,
+                                                                                @RequestParam Boolean filterActive) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
