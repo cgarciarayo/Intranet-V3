@@ -15,6 +15,7 @@ export const consultasRentabilidadService = {
   exportCalidadExcel,
   exportDistribucionMensualIngresos,
   deleteRentabilidadEjecucionMonth,
+  getRentabilidadProyecto,
 }
 
 
@@ -213,6 +214,13 @@ function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, 
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
+  })
+}
+
+function getRentabilidadProyecto(){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/gestionProyectos'
   })
 }
 

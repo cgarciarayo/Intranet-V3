@@ -33,10 +33,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
@@ -132,17 +129,43 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                         idsUnits, idsRT, idsRC, idsCliente);
                 return this.builderRentList(lista);
             case RT:
-                //Se comprueba que se tiene el rol responsable técnico
+                Integer userLogidCia = SecurityUtils.getCurrentUserUidCia();
+                // Se comprueba que se tiene el rol responsable tecnico
                 this.checkRTPermissions();
-                lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado,
-                        idsProjects, idsCliente);
-                return this.builderRentList(lista);
+                lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idsProjects,
+                        idsUnits, idsRT, idsRC, idsCliente);
+                List<RtEstadosRentabilidad> listaFiltradaRT = new ArrayList<>();
+                for (RtEstadosRentabilidad rtEstadosRentabilidad : lista) {
+                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRT(userLogidCia);
+                    if (listaProyectos.isPresent()) {
+                        for (PrProyectos prProyecto : listaProyectos.get()) {
+                            if (rtEstadosRentabilidad.getIdProyecto().equals(prProyecto.getIdProyecto())) {
+                                listaFiltradaRT.add(rtEstadosRentabilidad);
+                                break;
+                            }
+                        }
+                    }
+                }
+                return this.builderRentList(listaFiltradaRT);
             case RC:
-                //Se comprueba que se tiene el rol responsable comercial
+                Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+                // Se comprueba que se tiene el rol responsable comercial
                 this.checkRCPermissions();
-                lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado,
-                        idsProjects, idsCliente);
-                return this.builderRentList(lista);
+                lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idsProjects,
+                        idsUnits, idsRT, idsRC, idsCliente);
+                List<RtEstadosRentabilidad> listaFiltradaRC = new ArrayList<>();
+                for (RtEstadosRentabilidad rtEstadosRentabilidad : lista) {
+                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRC(userUidCia);
+                    if (listaProyectos.isPresent()) {
+                        for (PrProyectos prProyecto : listaProyectos.get()) {
+                            if (rtEstadosRentabilidad.getIdProyecto().equals(prProyecto.getIdProyecto())) {
+                                listaFiltradaRC.add(rtEstadosRentabilidad);
+                                break;
+                            }
+                        }
+                    }
+                }
+                return this.builderRentList(listaFiltradaRC);
             default:
                 return null;
         }
@@ -168,10 +191,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                            List<Integer> idsRT, List<Integer> idsRC, List<Integer> idsCliente,
                                            HttpServletResponse response) throws IntranetException {
 
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = getRentProject(originView, fechaInicio,
-                fechaFin, idCiaEmpleado,
-                idsProjects, idsUnits,
-                idsRT, idsRC, idsCliente);
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = getRentProject(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits, idsRT, idsRC, idsCliente);
         String fechaIn = DateUtil.formatDate(fechaInicio);
         String fechaFi = DateUtil.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
@@ -225,7 +245,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         //Se comprueba que se tienen los roles necesarios de director o administrador
         this.checkDirectorOrAdminPermissions();
-        if(idsUnit.isEmpty()){
+        if (idsUnit.isEmpty()) {
             idsUnit = unidadEjecucionRepository.searchIdUnidadesEjecucion();
         }
         List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
@@ -607,5 +627,34 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         return results;
     }
 
+    ///////////////METODO CONSULTA RENTABILIDAD RT Y RC/////////////////
 
+    /**
+     * Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
+     *
+     * @return un true si hay proyectos con rentabilidad rentabilidad para RT o RC
+     **/
+
+    @Override
+    public boolean getRentProjectRtRc() throws IntranetException {
+        Integer userLoggedidCia = SecurityUtils.getCurrentUserUidCia();
+        List<PrProyectos> proyectosRT = proyectoRepository.findProyectoByRT(userLoggedidCia);
+        List<PrProyectos> proyectosRC = proyectoRepository.findProjectByRC(userLoggedidCia);
+
+        List<PrProyectos> proyectos = new ArrayList<>();
+        proyectos.addAll(proyectosRT);
+        proyectos.addAll(proyectosRC);
+
+        boolean comprobarRentabilidad = false;
+        for (PrProyectos proyecto : proyectos) {
+            RtEstadosRentabilidad listaProyectosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyecto.getIdProyecto());
+            if (listaProyectosRentabilidad != null) {
+                comprobarRentabilidad = true;
+            }
+        }
+
+        return comprobarRentabilidad;
+
+
+    }
 }

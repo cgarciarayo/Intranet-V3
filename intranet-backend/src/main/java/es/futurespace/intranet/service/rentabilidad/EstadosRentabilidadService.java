@@ -41,4 +41,6 @@ public interface EstadosRentabilidadService {
                                                     List<Integer> idsUnit,
                                                     List<Integer> idsCostumers,
                                                     HttpServletResponse response) throws IntranetException;
+
+    boolean getRentProjectRtRc() throws IntranetException;
 }
