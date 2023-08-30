@@ -402,9 +402,6 @@ export default {
       consultasRentabilidadService.getRentabilidadProyecto().then((response) => {
             this.proyectoRenta = response.data
 
-            console.log('this.proyectoRenta')
-            console.log(this.proyectoRenta)
-
             if ((this.proyectoRenta === false) && (this.$route.params.originView === 'responsableComercial') || (this.proyectoRenta === false) && (this.$route.params.originView === 'responsableTécnico')) {
             this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoProjectRenta'))
             }
@@ -435,8 +432,6 @@ export default {
               }
             )
             }
-            console.log('response.data')
-            console.log(response.data)
           })
 
     },
@@ -468,12 +463,8 @@ export default {
     },
   },
   created() {
-
     this.getId()
     this.getRentabilidadProyecto()
- 
-
-    
   }
 }
 </script>

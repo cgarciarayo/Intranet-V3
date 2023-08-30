@@ -453,8 +453,6 @@ const messages = {
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
     tDeactivatePermission: "Dar de baja el permiso",
-    lRegisterAlert: 'Operación de alta realizada correctamente',
-    lRegisterAlert1: 'Operación de baja realizada correctamente',
     lRegisterBankAccount: 'Operación de cambio de cuenta bancaria realizada correctamente',
     lRegisterAddress: 'Operación de cambio de domicilio realizada correctamente',
     lRechazado: 'Rechazado',
