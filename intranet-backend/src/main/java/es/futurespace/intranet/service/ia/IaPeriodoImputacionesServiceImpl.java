@@ -30,10 +30,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.OUT_OF_TIME_VALIDATION;
@@ -445,7 +448,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
             for (Integer idEmpleado : idEmpleadosProyecto) {
 
-                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = getIaHorasImputadasList(idEmpleado, idImputacionesProyectos, idProyecto,fechaInicio.toLocalDate(),fechaFin.toLocalDate());
 
                 for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
 
@@ -462,6 +465,32 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             result.put(idProyecto, mapIdEmpleadoImputaciones);
         }
         return result;
+    }
+
+    private List<ValidacionIAsHorasDTO> getIaHorasImputadasList(Integer idEmpleado, List<Integer> idImputacionesProyectos, Integer idProyecto, LocalDate fechaInicio, LocalDate fechaFin){
+
+        List<LocalDate> rangoDias = Stream.iterate(fechaInicio, date -> date.plusDays(1)).limit(ChronoUnit.DAYS.between(fechaInicio, fechaFin)+1).collect(Collectors.toList());
+
+        List<ValidacionIAsHorasDTO> iAsHorasDTOList = new ArrayList<>();
+
+        for(Integer imputacionProyecto : idImputacionesProyectos){
+            List<Integer> busquedaImputacionesProyecto = new ArrayList<>();
+            busquedaImputacionesProyecto.add(imputacionProyecto);
+            List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, busquedaImputacionesProyecto, idProyecto);
+            if(iaHorasEmpleado.isEmpty()){
+                continue;
+            }
+            for (LocalDate dia: rangoDias){
+                ValidacionIAsHorasDTO validacionIAsHorasDTO = iaHorasEmpleado.stream().filter(ia -> ia.getFechaImputacion().toLocalDate().equals(dia)).findFirst().orElse(null);
+
+                if (validacionIAsHorasDTO == null){
+                    validacionIAsHorasDTO = new ValidacionIAsHorasDTO(null, imputacionProyecto, Date.valueOf(dia),0F);
+                }
+                iAsHorasDTOList.add(validacionIAsHorasDTO);
+            }
+
+        }
+        return iAsHorasDTOList;
     }
 
     /**
