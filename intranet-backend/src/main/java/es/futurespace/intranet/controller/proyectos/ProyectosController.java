@@ -18,6 +18,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -42,6 +43,9 @@ public class ProyectosController {
 
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
+
+    @Value("${project.teamWork.days.edition}")
+    private String numDaysToEditTeamWork;
 
     @Autowired
     public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService) {
@@ -532,6 +536,13 @@ public class ProyectosController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    @GetMapping(value=ApiConstants.PROYECTOCONTROLLER_OBTENERNUMDAYS_EQUIPOTRABAJO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> getNumDaysToEditTeamWork() throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+        return new ResponseEntity<>(numDaysToEditTeamWork,HttpStatus.OK);
     }
 
 

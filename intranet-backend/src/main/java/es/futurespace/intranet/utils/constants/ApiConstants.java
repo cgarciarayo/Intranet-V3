@@ -661,6 +661,11 @@ public class ApiConstants {
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "proyectos" + ORIGIN_VIEW;
 
     /**
+        * The constant getRentProjectRtRc.
+     * */
+    public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "gestionProyectos";
+
+    /**
      * The constant RENTABILIDADCONTROLLER_EERPROYECTOSADMIN_PATH.
      */
     public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOS_PATH = RENTABILIDADCONTROLLER_OBTENER_PATH + EXPORTAR_INFORME;
@@ -842,6 +847,8 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_OBTENERTODOSEMPLEADOSPROYECTO_PATH.
      */
     public static final String PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH = "proyectos/getAllEmployeesIdsByProjects";
+
+    public static final String PROYECTOCONTROLLER_OBTENERNUMDAYS_EQUIPOTRABAJO_PATH = PATH + "proyecto/getDaysTeamWork";
 
     /////////////////////////////OFICINAS CONTROLLER///////////////////////////////
     /**
