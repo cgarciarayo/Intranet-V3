@@ -498,23 +498,17 @@ export default {
     },
     updatePorcentajeRentabilidad(header) {
       if (this.itemsEjecucion.length > 0) {
-        if (
-          !isNaN(
-            this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)
-          ) &&
-          this.itemsEjecucion[15][header.value].cellValue !== ""
-        ) {
-          this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals(
-            (this.stringToNumber(
-              this.itemsEjecucion[14][header.value].cellValue
-            ) /
-              this.stringToNumber(
-                this.itemsEjecucion[1][header.value].cellValue
-              )) *
-              100
-          )
+        if (!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== "") {
+          if(this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) ===0 ){
+              this.itemsEjecucion[15][header.value].cellValue=0
+          }else{
+            this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals(
+            (this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue) / this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue)) * 100)
+          }
         }
       }
+   
+      
     },
     updateDistribucion() {
       for (let month in this.ejecuciones) {
