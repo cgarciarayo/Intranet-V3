@@ -225,7 +225,7 @@ function getRentabilidadProyecto(){
   })
 }
 
-function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente){
+function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive){
   return AXIOS({
     method: 'post',
     url:'/api/rentabilidad/distribucion/exportarInforme',
@@ -234,7 +234,8 @@ function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, i
       fechaFin: fechaFin,
       idsProjects: idsProjects.toString(),
       idsUnit: idsUnits.toString(),
-      idsCostumers: idsCliente.toString()
+      idsCostumers: idsCliente.toString(),
+      filterActive: filterActive
     },
     responseType: 'blob',
     headers: {
