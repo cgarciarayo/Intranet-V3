@@ -368,6 +368,7 @@ const messages = {
   lRegulatoryPermitsDescription: 'Ex. Official exams, accompanying your child to the doctor, death leave, hospital admission leave.',
   lRevision: 'Revision',
   lRegisterAlert: 'Registration operation successful',
+  lRegisterAlert1: 'Deactivate operation successful',
   lRegisterBankAccount: 'Bank Account Change operation successful',
   lRegisterAddress: 'Address change operation carried out correctly',
   lRechazado: 'Rejected',
