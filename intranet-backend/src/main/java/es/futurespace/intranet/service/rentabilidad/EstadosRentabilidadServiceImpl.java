@@ -248,7 +248,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         if (idsUnit.isEmpty()) {
             idsUnit = unidadEjecucionRepository.searchIdUnidadesEjecucion();
         }
-        List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+        List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, true);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO, result);

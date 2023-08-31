@@ -53,7 +53,7 @@ function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
   })
 }
 
-function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente ){
+function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive){
   return AXIOS({
     method: 'get',
     url:'/api/rentabilidad/distribucion',
@@ -62,7 +62,8 @@ function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsU
       fechaFin: fechaFin,
       idsProjects: idsProjects.toString(),
       idsUnit: idsUnits.toString(),
-      idsCostumers: idsCliente.toString()
+      idsCostumers: idsCliente.toString(),
+      filterActive: filterActive
     },
     headers: {
       'Content-Type': 'application/json',

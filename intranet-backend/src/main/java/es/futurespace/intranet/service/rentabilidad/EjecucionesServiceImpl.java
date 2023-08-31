@@ -94,10 +94,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      **/
     @Override
     public List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                     List<Integer> idsUnit, List<Integer> idsCostumers) {
+                                                                     List<Integer> idsUnit, List<Integer> idsCostumers, Boolean filterActive) {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
-        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers);
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers, filterActive);
         DistribucionRentabilidadDTO project;
         for (RtEjecuciones element : projects) {
             project = new DistribucionRentabilidadDTO();
