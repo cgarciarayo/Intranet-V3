@@ -529,15 +529,18 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void cronFichajesCutOff(String trId, EmEmpleados emp, List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
-        List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
+        List<String> to = new ArrayList<>();
+        to.add(emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
         // Correo a empleado
-        enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite, empleado));
+        enviarCorreo(to, null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite, empleado));
         // Correo a manager
-        enviarCorreo(to.subList(0, 1), null, null, trId,
-                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
+        if (emp.getManager() != null){
+            enviarCorreo(Collections.singletonList(emp.getManager().getEmail()), null, null, trId,
+                    new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
+        }
         // Correo a los PL
         List<String> emailPLs = new ArrayList<>();
         for (PrProyectos proyectoAux : proyectos) {
@@ -547,8 +550,10 @@ public class EmailService {
                 emailPLs.add(emailPL);
             }
         }
-        enviarCorreo(emailPLs, null, null, trId,
-                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
+        if (!emailPLs.isEmpty()){
+            enviarCorreo(emailPLs, null, null, trId,
+                    new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
+        }
     }
 
     /**
