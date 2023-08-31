@@ -259,6 +259,7 @@ public class RentabilidadController {
                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                 @RequestParam(required = false) List<Integer> idsCostumers,
+                                                @RequestParam Boolean filterActive,
                                                 HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -266,7 +267,7 @@ public class RentabilidadController {
 
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
-            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
+            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response, filterActive);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
