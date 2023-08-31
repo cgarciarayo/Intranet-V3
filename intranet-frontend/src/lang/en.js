@@ -275,6 +275,7 @@ const messages = {
   lMeetingsClientSuplier: 'Meetings with client/supplier',
   lMeetingsClientSuplierDescription: 'Hours dedicated to meetings with clients or suppliers before the existence of a project and a code associated with it.',
   lMessageLongTerm: 'Public holidays and Future days will be taken into account',
+  lMsgPermissionRange: 'You cannot request permissions retroactively beyond a limit of 10 business days from the current date.',
   lMinLength2: 'Min 2 characters',
   lMinLength4: 'Min 4 characters',
   lMinLength10: 'Min 10 characters',
