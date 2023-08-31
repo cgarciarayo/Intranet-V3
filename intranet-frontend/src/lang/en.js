@@ -292,6 +292,7 @@ const messages = {
   lNoPermission:'There are no permission requests for the year and employee selected',
   lNoHolidaysValidation: 'There are no vacation requests to validate',
   lNoIAs: 'There are no activity allocations for the selected days',
+  lNoProjectRenta: 'You do not have any assigned projects',
   lNoNegativeValue: 'Negative value not allowed',
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',
   lNoPermissionValidation:'There are no permission requests to validate',
