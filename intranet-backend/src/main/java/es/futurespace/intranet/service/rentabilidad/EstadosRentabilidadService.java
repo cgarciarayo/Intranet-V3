@@ -40,7 +40,8 @@ public interface EstadosRentabilidadService {
                                                     List<Integer> idsProjects,
                                                     List<Integer> idsUnit,
                                                     List<Integer> idsCostumers,
-                                                    HttpServletResponse response) throws IntranetException;
+                                                    HttpServletResponse response,
+                                                    Boolean filterActive) throws IntranetException;
 
     boolean getRentProjectRtRc() throws IntranetException;
 }

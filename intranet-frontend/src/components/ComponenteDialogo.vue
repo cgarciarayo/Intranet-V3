@@ -522,6 +522,7 @@
                   rules.validations.required,
                   rules.validations.noNegativeValue,
                 ]"
+                @keypress="onlyForCurrency($event, editedItem.horasSemanales)"
                 :label="$t('lHoursPerWeek')"
                 type="number"
                 append-icon="mdi-calendar-clock"
@@ -692,6 +693,7 @@
                 outlined
                 class="text-field-class"
                 v-model="editedItem.diasVacacionesPasado"
+                @keypress="onlyForCurrency($event, editedItem.diasVacacionesPasado)"
                 :label="tituloDiasVacacionesPasadas"
                 type="number"
                 min="0"
@@ -712,6 +714,7 @@
                 outlined
                 class="text-field-class"
                 v-model="editedItem.diasVacacionesPresente"
+                @keypress="onlyForCurrency($event, editedItem.diasVacacionesPresente)"
                 :label="tituloDiasVacaciones"
                 type="number"
                 min="0"
@@ -724,6 +727,7 @@
                 outlined
                 class="text-field-class"
                 v-model="editedItem.diasVacacionesFuturo"
+                @keypress="onlyForCurrency($event, editedItem.diasVacacionesFuturo)"
                 :label="tituloDiasVacacionesFuturas"
                 type="number"
                 min="0"
@@ -780,6 +784,7 @@
                 append-icon="mdi-currency-eur"
                 class="text-field-class"
                 v-model.number="editedItem.costeHora"
+                @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
                   rules.validations.noNegativeValue,
@@ -1215,6 +1220,11 @@ export default {
         this.$emit("guardarDatos", this.editedItem);
        // this.cerrarDialogo();
       }
+    },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+            $event.preventDefault();
+        }
     },
     cerrarDialogo() {
       this.dialogSave = false;

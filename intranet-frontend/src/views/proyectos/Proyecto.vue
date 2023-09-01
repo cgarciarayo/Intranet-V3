@@ -751,6 +751,7 @@
                               class="text-field-class"
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
+                              @keypress="onlyForCurrency($event, dedicationPorcentage)"
                               :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
                           >
                           <template v-slot:label>
@@ -1048,6 +1049,8 @@
                                           numeroVersion
                                         "
                                   :label="$t('lVersion')"
+                                  @keypress="onlyForCurrencyMenos($event, numeroVersion)"
+
                                   :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
@@ -1064,6 +1067,7 @@
                                           numeroRevision
                                         "
                                   :label="$t('lRevision')"
+                                  @keypress="onlyForCurrencyMenos($event, numeroRevision)"
                                   :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
@@ -1737,6 +1741,16 @@ export default {
     },
     desactivarSpinner() {
       this.dialogLoadSpinner = false
+    },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
+            $event.preventDefault();
+            }
     },
     nextDay(date) {
     const nextDate = new Date(date);
