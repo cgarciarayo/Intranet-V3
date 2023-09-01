@@ -140,7 +140,7 @@ public class IasCron {
     private void setMessageToRTOfLastDayValidation() {
         log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
 
-        List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
+        List<EmEmpleados> RTs = empleadosRepository.getAllRTsFromActiveProjects();
 
         Date date = new Date(System.currentTimeMillis());
         Calendar c = Calendar.getInstance();
@@ -156,7 +156,7 @@ public class IasCron {
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 
-        managers.forEach(item -> {
+        RTs.forEach(item -> {
             try {
                 emailService.emailFinalPeriodoValidacionRT(IasConstants.CRON_FINAL_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
