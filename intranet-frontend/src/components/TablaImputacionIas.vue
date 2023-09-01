@@ -984,22 +984,18 @@ export default {
       this.$emit('delete-rows', rowsToDeleteIndex)
     },
     onlyForCurrency($event, item) {
-
-      let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
-
-      // 44 coma
-      // 46 punto
-      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
-        $event.preventDefault();
-      } else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
-          ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
-        $event.preventDefault();
-      } else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
-        $event.preventDefault();
-      } else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
-        $event.preventDefault();
-      }
-    },
+let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
+if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
+  $event.preventDefault();
+} else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+    ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
+  $event.preventDefault();
+} else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+  $event.preventDefault();
+} else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+  $event.preventDefault();
+}
+},
 
     valueOr0(item) {
       item.L.hora = item.L.hora || 0

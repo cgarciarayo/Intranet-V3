@@ -27,6 +27,7 @@
               outlined
               :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
+              @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
               @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
@@ -38,6 +39,7 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.rentabilidadInicial"
               outlined
+              @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.rentabilidadInicial)"
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
@@ -186,6 +188,7 @@
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
                       :readonly="!item[header.value].isEditable"
+                      @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       :filled="!item[header.value].isEditable"
                       flat
                       dense
@@ -281,6 +284,7 @@ export default {
     isAvanceOver100() {
       return this.itemsEjecucion[0].total.cellValue !== 100;
     },
+
     actualFinalStatus() {
       if (
         this.estadosRentabilidadInit.rentabilidadActualFinal <=
@@ -335,6 +339,16 @@ export default {
     },
     desactivarSpinner() {
       this.dialogLoadSpinner = false;
+    },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 8)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+        }
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
