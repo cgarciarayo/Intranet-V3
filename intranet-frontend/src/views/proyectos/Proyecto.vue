@@ -1021,7 +1021,7 @@
                                   @change="getOfferFileName"
                                   outlined
                                   class="text-field-class adjuntar"
-                                  accept=".xlsx, .docx, .pdf"
+                                  
                                   :value="currentOfferFile"
                                   :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
                                   :label="$t('lFile')"
@@ -1347,7 +1347,8 @@ export default {
         },
 
         fileExtension: (value) => {
-          value == null ? this.validFileExtension = false : this.validFileExtension = (/^.*\s*\.+(?:XLSX|DOCX|pdf){1}$/gi).test(value.name);
+          value == null ? this.validFileExtension = false : this.validFileExtension = /^.*\./.test(value.name);
+          /*(/^.*\s*\.+(?:XLSX|DOCX|pdf){1}$/gi).test(value.name)*/
           return (
               this.validFileExtension || this.$t("lInvalidFileExtension")
           )
