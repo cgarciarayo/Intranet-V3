@@ -230,6 +230,7 @@ public class RentabilidadControllerTest {
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any(),
+                    Mockito.any(),
                     Mockito.any()
             )).thenReturn(result);
             result.setStatus(OK);
@@ -239,6 +240,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
+                    Boolean.TRUE,
                     httpServletResponse
             );
         } catch (IntranetException e) {
