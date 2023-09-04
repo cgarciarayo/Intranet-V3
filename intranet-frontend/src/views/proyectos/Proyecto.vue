@@ -103,7 +103,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lName') }} 
+                                {{ $t('lName') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -141,7 +141,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lClient') }} 
+                                {{ $t('lClient') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -213,7 +213,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lPlace') }} 
+                                {{ $t('lPlace') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -235,7 +235,7 @@
                       >
                        <template v-slot:label>
                               <div>
-                                {{ $t('lCompany') }} 
+                                {{ $t('lCompany') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -262,7 +262,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lProyectType') }} 
+                                {{ $t('lProyectType') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -281,7 +281,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lDevelopmentType') }} 
+                                {{ $t('lDevelopmentType') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -300,7 +300,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lEU') }} 
+                                {{ $t('lEU') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -322,7 +322,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lDadProyect') }} 
+                                {{ $t('lDadProyect') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -362,7 +362,7 @@
                           >
                           <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }} 
+                                {{ $t('lStartDate') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -404,7 +404,7 @@
                           >
                           <template v-slot:label>
                               <div>
-                                {{ $t('lEndDate') }} 
+                                {{ $t('lEndDate') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -531,7 +531,7 @@
                       >
                       <template v-slot:label>
                               <div>
-                                {{ $t('lProyectDocumentation') }} 
+                                {{ $t('lProyectDocumentation') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -589,7 +589,7 @@
                     >
                     <template v-slot:label>
                               <div>
-                                {{ $t('lRoleFilter2') }} 
+                                {{ $t('lRoleFilter2') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -611,7 +611,7 @@
                     >
                     <template v-slot:label>
                               <div>
-                                {{ $t('lRoleJefeProyecto') }} 
+                                {{ $t('lRoleJefeProyecto') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -756,7 +756,7 @@
                           >
                           <template v-slot:label>
                                 <div>
-                                  {{ $t('lDedicationPercentage') }} 
+                                  {{ $t('lDedicationPercentage') }}
                                   <span class="red-text">*</span>
                                 </div>
                           </template>
@@ -788,7 +788,7 @@
                               >
                               <template v-slot:label>
                                 <div>
-                                  {{ $t('lStartDate') }} 
+                                  {{ $t('lStartDate') }}
                                   <span class="red-text">*</span>
                                 </div>
                               </template>
@@ -829,7 +829,7 @@
                               >
                               <template v-slot:label>
                                 <div>
-                                  {{ $t('lEndDate') }} 
+                                  {{ $t('lEndDate') }}
                                   <span class="red-text">*</span>
                                 </div>
                               </template>
@@ -1421,7 +1421,7 @@ export default {
           )
         }
 
-        
+
       },
 
       companiaDefault: {
@@ -1741,16 +1741,6 @@ export default {
     },
     desactivarSpinner() {
       this.dialogLoadSpinner = false
-    },
-    onlyForCurrency($event, item) {
-        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
-            $event.preventDefault();
-            }
-    },
-    onlyForCurrencyMenos($event, item) {
-        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
-            $event.preventDefault();
-            }
     },
     nextDay(date) {
     const nextDate = new Date(date);
@@ -2787,6 +2777,7 @@ export default {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
         .then((result) => {
   
+          console.log(result.data.length)
           if(result.data.length === 0){
             proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
@@ -2908,21 +2899,6 @@ export default {
         this.showRent = true
       }
     },
-    getNumDaysTeamWork(){
-      proyectoService.getNumDaysTeamWork()
-      .then((response)=>{     
-        this.numDaysTeamWork=response.data
-      })
-      .catch((error=>{
-        console.log(error)
-      }))
-    },
-    editarEmpleadoTeamWork(){
-      const hoy=new Date()
-      const ultimoDiaMes = new Date(hoy.getFullYear,hoy.getMonth + 1,0)
-      const diferenciaEnDias = (ultimoDiaMes - hoy) / (1000 * 60 * 60 * 23)
-      return diferenciaEnDias <= this.numDaysTeamWork
-    },
   
   },
   computed: {
@@ -2972,8 +2948,6 @@ export default {
       this.createProyectDefaultValue()
     }
     this.getAdminUser()
-    this.getNumDaysTeamWork()
-    this.editarEmpleadoTeamWork()
     this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
