@@ -1742,6 +1742,17 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
+            $event.preventDefault();
+            }
+    },
+
     nextDay(date) {
     const nextDate = new Date(date);
     nextDate.setDate(nextDate.getDate() + 1);
