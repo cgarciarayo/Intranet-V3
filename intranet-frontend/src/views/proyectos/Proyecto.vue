@@ -1020,8 +1020,7 @@
                               <v-file-input
                                   @change="getOfferFileName"
                                   outlined
-                                  class="text-field-class adjuntar"
-                                  
+                                  class="text-field-class adjuntar"                                
                                   :value="currentOfferFile"
                                   :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
                                   :label="$t('lFile')"
@@ -1127,7 +1126,6 @@
                             @change="getOrderFileName"
                             outlined
                             class="text-field-class"
-                            accept=".xlsx, .docx, .pdf"
                             :value="currentOrderFile"
                             :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
                             :label="$t('lFile')"
