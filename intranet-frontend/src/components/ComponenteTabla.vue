@@ -182,6 +182,19 @@
                 header_cell_abstract_light: !isDark,
               }"
             >
+              <v-icon dense class="mt-n1 mr-1"
+                >mdi-umbrella-beach-outline</v-icon
+              >
+              <span>Disfrutada/Pendiente</span>
+            </th>
+            <th
+              scope="col"
+              style="width: auto"
+              :class="{
+                header_cell_abstract_dark: isDark,
+                header_cell_abstract_light: !isDark,
+              }"
+            >
               <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon>
               <span>Rechazada</span>
             </th>
@@ -220,6 +233,11 @@
             <td style="width: auto">
               <span class="d-flex justify-center">{{
                 Abstract.Disfrutada
+              }}</span>
+            </td>
+            <td style="width: auto">
+              <span class="d-flex justify-center">{{
+                Abstract ['Disfrutada/Pendiente']
               }}</span>
             </td>
             <td style="width: auto">
@@ -1813,6 +1831,7 @@ import Badge from "../components/ui/BaseBadge.vue";
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ComponenteTabla",
