@@ -824,9 +824,6 @@ export default {
             disabled = true
           }
         }
-        if(actividad === 1){
-          disabled=true
-        }
       })
        return disabled
     },

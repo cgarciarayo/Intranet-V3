@@ -310,6 +310,7 @@ export default {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
+                console.log(validacionVacacionesDTO)
                 ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
                     validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
@@ -332,6 +333,7 @@ export default {
       let contadorDisfrutadas = 0
       let contadorRechazadas = 0
       let contadorPendientes = 0
+      let contadorDisfrutadaPendiente = 0
       if(this.empleadosVacaciones !== null){
         this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
           e == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
@@ -339,6 +341,7 @@ export default {
           e == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
           e == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
           e == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+          e == 'Disfrutada/Pendiente' ? contadorDisfrutadaPendiente = contadorDisfrutadaPendiente + 1 : ''
         }))
       }
       let object = {}
@@ -347,6 +350,7 @@ export default {
       object['Validada'] = contadorValidadas
       object['Rechazada'] = contadorRechazadas
       object['Pendiente'] = contadorPendientes
+      object['Disfrutada/Pendiente'] = contadorDisfrutadaPendiente
       return object
     }
   },
