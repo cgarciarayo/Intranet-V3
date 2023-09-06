@@ -391,16 +391,15 @@ export default {
                     this.getValidateByRRHH();
                     this.gestionAvisos('success', this.$t('tOkAlertVacationValidate'), this.$t('lOkAlertVacationValidate'), false, false)
                   })
+                  .finally(() => {
+                    this.desactivaSpinner()
+                  })
             }
           })
           .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
-          .finally(() => {
-            this.desactivaSpinner()
-          })
-
     },
 
     confirmarRechazo(item) {
@@ -414,12 +413,16 @@ export default {
               item.solicitudesVacaciones.descripcion = result.value;
               this.activarSpinner()
               this.message = 'Procesando rechazo de vacaciones'
-              vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
+              vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item)
+              .then(() => {
                 this.getSolicitudesVacacionesPendienteValidarPLManager();
                 this.getVacacionesValidadas();
                 this.getVacacionesDisfrutadas();
                 this.getValidateByRRHH();
                 this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
+              })
+              .finally(() => {
+                this.desactivaSpinner()
               })
             }
 
@@ -427,10 +430,7 @@ export default {
           .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
-              }).finally(() => {
-                  this.desactivaSpinner()
-              })
-
+          })
     },
     calculateDays(validaciones) {
 
