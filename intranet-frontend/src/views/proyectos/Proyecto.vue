@@ -1004,6 +1004,7 @@
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
+                  :masPresupuesto="masPresupuesto" @actualizarMasPresupuesto="actualizarMasPresupuesto"
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
@@ -1023,7 +1024,7 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6" class="mr-3" right color="primary"
+                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto" class="mr-3" right color="primary"
                          @click="altaOferta"
                   >{{ $t("bAddOffert") }}
                   </v-btn>
@@ -1321,8 +1322,8 @@ export default {
   },
   data() {
     return {
+      masPresupuesto: false,
       rentabilidadKey: 0,
-
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -1343,6 +1344,7 @@ export default {
       message: null,
       progressColor: "blue",
 
+      
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
@@ -1736,6 +1738,9 @@ export default {
     }
   },
   methods: {
+    actualizarMasPresupuesto(valor) {
+      this.masPresupuesto = valor;
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -1806,6 +1811,7 @@ export default {
             this.$refs.rentabilidad.plusBudget = ''
             this.$refs.rentabilidad.newFinalDate = ''
             this.$refs.rentabilidad.resetData()
+    
 
           }).catch((error) => {
 
@@ -2321,7 +2327,6 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta() {
-
       this.setChanges = true
       this.offerDialog = true
       ofertasService.emptyOffer().then((response) => {
@@ -2333,6 +2338,7 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
+      this.masPresupuesto=false;
     },
     closeOffer() {
 	    this.offerDialog=false
@@ -2949,7 +2955,6 @@ export default {
     }
   },
   mounted() {
-
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
 
