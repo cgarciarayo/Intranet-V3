@@ -253,12 +253,13 @@ function bajaEmpleado (idCiaEmpleado){
 }
 
 //Servicio que retorna los dias a pagar para un empleado que se ha dado de baja
-function calculaDiasAPagar (idEmpleado){
+function calculaDiasAPagar (idEmpleado,fechaBajaCia){
   return AXIOS({
     method: 'get',
     url: '/api/empleados/getDiasAPagar/',
     params:{
-      idEmpleado: idEmpleado
+      idEmpleado: idEmpleado,
+      fechaBajaCia:fechaBajaCia
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
