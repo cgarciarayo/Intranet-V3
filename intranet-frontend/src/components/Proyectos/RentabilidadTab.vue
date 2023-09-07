@@ -255,7 +255,7 @@ export default {
 
       message: "",
       dialogLoadSpinner: false,
-
+      masPresupuesto: false,
       showMoreBudget: false,
       showMoreBudgetOptions: false,
       moreBudget: {
@@ -796,10 +796,11 @@ export default {
       }
     },
     saveMoreBudget() {
+      this.masPresupuesto=true
+      this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
         if (this.moreBudget.presupuesto != null) {
           //Se guarda el presupuesto
-
           this.estadoRentabilidad.valorOferta = this.numberToString(
             parseFloat(
               this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
