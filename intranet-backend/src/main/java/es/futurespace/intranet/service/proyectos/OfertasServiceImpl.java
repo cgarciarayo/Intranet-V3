@@ -120,6 +120,21 @@ public class OfertasServiceImpl implements OfertasService {
         this.applyAllValidations(nuevaOferta, userLoggedIn);
 
         try {
+
+            PrProyectos proyectoOferta = proyectoRepository.getProyectoById(oferta.getIdProyecto());
+            Integer estadoProyecto= proyectoOferta.getIdEstadoProyecto();
+
+            if((estadoProyecto==3 | estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
+                List<PrOfertas> ofertas = ofertasRepository.findByProyecto(oferta.getIdProyecto());
+
+                for (PrOfertas o : ofertas) {
+                    if (o.getIdEstadoOferta() == 1) {
+                        o.setIdEstadoOferta(2);
+                    }
+                }
+            }
+
+
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
 

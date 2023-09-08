@@ -433,7 +433,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return 0;
     }
 
-    private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado) {
+    private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) {
         log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar", empleado.getIdCiaEmpleado());
 
         // ACTUALMENTE IMPLEMENTADO EN V2
@@ -452,16 +452,18 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
 
         LocalDate fechaBaja;
-
-        if (empleado.getFechaBajaCia() != null) {
-            fechaBaja = empleado.getFechaBajaCia().toLocalDate();
+        if (fechaBajaCia!= null) {
+            fechaBaja = fechaBajaCia.toLocalDate();
         } else {
             Date fechaBajaDate = new Date(System.currentTimeMillis());
             fechaBaja = fechaBajaDate.toLocalDate();
         }
 
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
-        if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
+        if(empleado.isVacacionesPasadoNoCaducan()== true){
+            diasVacacionesPasado= empleado.getDiasVacacionesPasado();
+        }
+        else if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
             if(empleado.getDiasVacacionesPasado() != null){
                 diasVacacionesPasado = empleado.getDiasVacacionesPasado();
             }else {
@@ -1189,11 +1191,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
 
     @Override
-    public int[] calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
+    public int[] calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado, java.sql.Date fechaBajaCia) throws IntranetException {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
-        return calculoVacacionesPagarEmpleadoBaja(empleado);
+        return calculoVacacionesPagarEmpleadoBaja(empleado,fechaBajaCia);
     }
 
     @Override

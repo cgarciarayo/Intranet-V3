@@ -45,7 +45,7 @@
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
           <v-text-field
               type="number"
               class="boldCell"
@@ -255,7 +255,7 @@ export default {
 
       message: "",
       dialogLoadSpinner: false,
-
+      masPresupuesto: false,
       showMoreBudget: false,
       showMoreBudgetOptions: false,
       moreBudget: {
@@ -796,10 +796,11 @@ export default {
       }
     },
     saveMoreBudget() {
+      this.masPresupuesto=true
+      this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
         if (this.moreBudget.presupuesto != null) {
           //Se guarda el presupuesto
-
           this.estadoRentabilidad.valorOferta = this.numberToString(
             parseFloat(
               this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
