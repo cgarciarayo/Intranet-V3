@@ -471,7 +471,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
 
-        diasConsumidos = diasVacacionesTotales - (diasVacacionesPresentes + diasSobreEsfuerzo +diasVacacionesPasado);
+        diasConsumidos = diasVacacionesTotales - (diasVacacionesPresentes + diasSobreEsfuerzo);
 
         // OTRAS FORMAS DE HACERLO
         // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
