@@ -30,6 +30,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -212,6 +213,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
 
+        LocalDate fechaMesAnterior = LocalDate.now();
+        fechaMesAnterior = fechaMesAnterior.minusDays(fechaMesAnterior.getDayOfWeek().getValue()-1L); // Obtener el lunes de la semana actual
+        fechaMesAnterior = fechaMesAnterior.minusDays(28L); //Fecha del lunes de hace 4 semanas
+
+        java.sql.Date fechaInicioPeriodoImputacion = Date.valueOf(fechaMesAnterior);
+
         switch (vistaOrigen) {
             case IasConstants.MANAGER_VIEW:
                 //Empleados de los que se es manager
@@ -220,7 +227,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idProyectos = Collections.singletonList(0);
 
                 //Obtengo los id's de los periodos de imputación desde una semana atrás, en estado pendiente, al proy 0, de la lista de empleados de los que soy manager
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, Arrays.asList(0), idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, Arrays.asList(0));
@@ -231,7 +238,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                 idProyectos = proyectosRepository.findIdProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
 
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, idProyectos, idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
@@ -242,7 +249,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                 idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
 
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, idProyectos, idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
