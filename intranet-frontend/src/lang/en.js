@@ -327,6 +327,7 @@ const messages = {
   lPeriod: 'Period',
   lPeriods: 'Periods',
   lPeriodAllocationIs: 'The allocation period is',
+  lPeriodsPending2Validate: 'Periods to be validated',
   lPermissionByHours:'Permission by hours',
   lPermissionValidationAccept:'¿Do you agree to Validate the permission request?',
   lPermissionValidationReject:'¿Do you agree to reject de permission request?',
@@ -1127,7 +1128,7 @@ const messages = {
   e1012: 'Error sending a notification email',
   e1018: 'A file with this name already exists, please replace it before uploading it',
   e1019: 'Error saving file',
-  e1016:'Invalida extension',
+  e1016:'Invalid extension',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error selecting project',

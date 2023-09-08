@@ -396,6 +396,7 @@ const messages = {
     lPeriod: 'Periodo',
     lPeriods: 'Periodos',
     lPeriodAllocationIs: 'El periodo a validar es',
+    lPeriodsPending2Validate: 'Periodos pendientes de validar',
     tPermissionRequest: "Solicitud permisos",
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
@@ -1295,6 +1296,7 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
     e1014: 'No puede contener carateres especiales',
+    e1016: 'Extension no valida',
     e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
     e1019: 'Error al guardar el fichero',
 
