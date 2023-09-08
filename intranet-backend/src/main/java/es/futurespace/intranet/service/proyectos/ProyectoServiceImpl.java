@@ -44,6 +44,9 @@ import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -390,6 +393,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Empleados equipo de trabajo
             equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
 
+            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
+                Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
+                Date fechaFinNueva = proyecto.getFechaFin();
+                if(fechaFinNueva.before(fechaFinEquipo)){
+                    equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
+
+                }
+            }
             //Gestionar Documentación
 
             //Enviar correos a los responsables si corresponde,PL
@@ -423,7 +434,19 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(e);
         }
     }
-
+    private Date formatString(String fecha) {
+        if (fecha == null || fecha.isEmpty()) {
+            return null;
+        } else {
+            DateFormat sourceFormat = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
+            try {
+                return new Date(sourceFormat.parse(fecha).getTime());
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+    }
     /**
      * Valida que un usuario no administrador solo realice ciertos cambios de estado
      * @param idProyecto id del proyecto
