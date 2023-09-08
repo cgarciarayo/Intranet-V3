@@ -348,6 +348,33 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
     }
 
+    /**
+     * Revisa el periodo de fechas en busca de imputaciones con los estados de imputacion indicados, solo devuelve las
+     * fechas de los periodos en los que se han encontrado registros
+     * @param fechaInicio fecha inicio del filtro de búsqueda
+     * @param fechaFin fecha fin del filtro de búsqueda
+     * @param estadosImputacion estados de imputacion a buscar
+     * @param vistaOrigen indicador de la pagina desde la que se esta haciendo la solicitud
+     * @return lista de pares fechaInicio fechaFin
+     */
+    public List<List<Date>> getPeriodosWithImputaciones(Date fechaInicio, Date fechaFin, List<Integer> estadosImputacion, String vistaOrigen) throws IntranetException{
+        List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+        List<Integer> idProyectos = new ArrayList<>();
+
+        if (nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
+            idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
+        }
+        else if (nombreRoles.contains((IasConstants.ROLE_VALIDADOR)) && vistaOrigen.equals(IasConstants.VALIDADOR_VIEW)) {
+            idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
+        }
+        else if (nombreRoles.contains(IasConstants.ROLE_MANAGER) && (vistaOrigen.equals(IasConstants.MANAGER_VIEW))){
+            idProyectos.add(0);
+        }
+        return periodoImputacionesRepository.findPeriodosImputacionByFechaAndEstadoAndProyecto(fechaInicio,fechaFin,estadosImputacion,idProyectos);
+    }
 
     /**
      * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
