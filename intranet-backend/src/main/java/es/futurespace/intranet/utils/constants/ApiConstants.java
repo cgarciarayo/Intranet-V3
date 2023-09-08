@@ -369,6 +369,7 @@ public class ApiConstants {
     /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVALIDACIONIMPUTACIONES_PATH.
      */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH = PATH + "periodosConImputaciones";
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVALIDACIONIMPUTACIONES_PATH = PATH + "validacionDeImputaciones";
 
     /**

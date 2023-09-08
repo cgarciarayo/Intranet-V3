@@ -323,4 +323,12 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                 @Param("fechaFin") Date fechaFin);
 
 
+    @Query("SELECT DISTINCT ip.periodoImputacion.fechaInicio, ip.periodoImputacion.fechaFin FROM IaImputacionesProyectos ip WHERE ip.periodoImputacion.fechaInicio >= :fechaInicio AND " +
+            "ip.periodoImputacion.fechaFin <= :fechaFin AND ip.idProyecto IN (:proyectos) AND ip.idEstadoImputacion IN (:estadosImputacion) ORDER BY ip.periodoImputacion.fechaInicio")
+    List<List<java.sql.Date>> findPeriodosImputacionByFechaAndEstadoAndProyecto(@Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin") Date fechaFin,
+                                                                           @Param("estadosImputacion") List<Integer> estadosImputacion,
+                                                                           @Param("proyectos") List<Integer> proyectos);
+
+
 }

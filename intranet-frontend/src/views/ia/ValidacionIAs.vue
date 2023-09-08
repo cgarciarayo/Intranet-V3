@@ -26,6 +26,16 @@
         :pageTitle="this.pageTitle"
         :flag-week-date="true"
         :searchFunction="getIAs"/>
+	  <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-3 mx-3"
+	          v-show="periodosIAsPendientes.length>0">
+		  <v-row>
+			  <v-col cols="12" md="12">
+				  <span>{{ $t('lPeriodsPending2Validate') }}: </span>
+				  <label>{{formatPendingPeriods(periodosIAsPendientes)}}
+				  </label>
+			  </v-col>
+		  </v-row>
+	  </v-card>
     <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3"
             v-show="!iasPendientesValidar">
       <v-row>
@@ -302,6 +312,7 @@ export default {
       idProyectoSeleccionado: null,
       imputacionProyecto: [],
       employeesWithoutIAs: [],
+	    periodosIAsPendientes: [],
       // Mes inicial y final
       fechaFin: '',
       fechas: [],
@@ -556,12 +567,12 @@ export default {
         if (fechas[6] < hoy) {
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
-            if (laborablesEntreFechas > 4) {
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false)
-              this.disableSearch = true
-            } else {
-              this.disableSearch = false
-            }
+            // if (laborablesEntreFechas > 4) {
+            //   this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false)
+            //   this.disableSearch = true
+            // } else {
+            //   this.disableSearch = false
+            // }
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -571,9 +582,12 @@ export default {
     },
     selectImputationPeriodByDateValidation(date) {
       let datePeriodoValidacion = new Date(date)
-      let datePeriodoImputacion = new Date(datePeriodoValidacion)
-      datePeriodoImputacion.setDate(datePeriodoImputacion.getDate() - 6)
-      return new Date(datePeriodoValidacion).toISOString().substring(0, 10)
+	    // Fecha de validacion inicial
+	    let day = datePeriodoValidacion.getDay()
+	    let diff = datePeriodoValidacion.getDate() - day + 1; // cambiar fecha al lunes de la semana actual
+	    let firsDayOfWeek = new Date(datePeriodoValidacion.setDate(diff))
+
+      return new Date(firsDayOfWeek).toISOString().substring(0, 10)
     },
     getIAs() {
       this.message = this.$t('lOnlyLoading')
@@ -585,8 +599,26 @@ export default {
       if (this.$refs.componenteCabecera.periodOfValidation.first.length === 0) {
         this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false)
       } else {
-        //obtenemos las fechas de las que queremos tener los proyectos
-        this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.periodOfValidation.first))
+	      //obtenemos las fechas de las que queremos tener los proyectos
+				if(this.$refs.componenteCabecera.validationDate !== undefined && this.$refs.componenteCabecera.validationDate !== ''){
+					this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.validationDate))
+				}else{
+					let now = new Date()
+					// Fecha de validacion inicial
+					let day = now.getDay()
+					let diff = now.getDate() - day + 1 -7; // cambiar fecha al lunes de la semana actual
+					let firsDayOfWeek = new Date(now.setDate(diff))
+					this.dateSelection(this.selectImputationPeriodByDateValidation(firsDayOfWeek.toISOString().substring(0, 10)))
+				}
+	      
+	      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView)
+			      .then((response) => {
+				      this.periodosIAsPendientes = response.data
+			      }).catch((error) => {
+		      this.gestionAvisos('error', this.$t('tErrorAlert'),
+				      this.$t('e' + error.response.headers["errorKey"]), false, false)
+		      reject(this.$t('e' + error.response.headers["errorKey"]))
+	      })
 
         let p1 = new Promise((resolve, reject) => {
           //las IAs con estado=2 son las que están completadas y pendientes de validar
@@ -1263,6 +1295,7 @@ export default {
       imputacionesActividadService.validateAllIAs(imputaciones)
           .then(()=>{
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
+	          this.getIAs()
           })
           .catch((error)=>{
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -1504,6 +1537,28 @@ export default {
           })
     }
     ,
+	  
+	  formatPendingPeriods(periods){
+			let language
+		  switch (this.$i18n.locale){
+			  case 'es':
+					language = 'es-ES'
+				  break
+			  case 'en':
+				  language = 'en-EN'
+				  break
+			  default:
+				  language = 'es-ES'
+				  break
+		  }
+			let text = ''
+
+			periods.forEach((fechas) => text = text + new Date(fechas[0]).toLocaleDateString(language, {day: '2-digit',month:"long"})
+					+ ' - ' + new Date(fechas[1]).toLocaleDateString(language, {day: '2-digit',month:"long"}) + ', ')
+		  
+		  return text
+			
+	  },
 
 //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
     removeImputacion(proyecto, empleado, periodo, imputacion, estado) {
