@@ -45,7 +45,7 @@
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
           <v-text-field
               type="number"
               class="boldCell"
