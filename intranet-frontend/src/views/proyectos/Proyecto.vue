@@ -1262,6 +1262,7 @@
               class="mr-3"
               color="primary"
               @click="saveCreateProyect"
+              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null"
           >
             {{ $t("bSave") }}
           </v-btn>
