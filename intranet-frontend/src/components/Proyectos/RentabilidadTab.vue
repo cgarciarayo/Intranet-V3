@@ -27,6 +27,7 @@
               outlined
               :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
+              :readonly="!userRoles.includes('ROLE_ADMIN')"
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
@@ -42,6 +43,7 @@
               @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.rentabilidadInicial)"
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
+              :readonly="!userRoles.includes('ROLE_ADMIN')"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
