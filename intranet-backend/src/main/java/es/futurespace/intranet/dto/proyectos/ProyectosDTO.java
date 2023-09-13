@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.validator.constraints.UniqueElements;
 
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -20,6 +21,7 @@ public class ProyectosDTO {
     private static final Logger log = LogManager.getLogger(ProyectosDTO.class);
 
     private FichaProyectoDTO proyecto;
+    private Date fechaAlta;
 
     @UniqueElements
     private List<EmEmpleados> validadores;

@@ -48,6 +48,7 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -137,7 +138,14 @@ public class ProyectoServiceImpl implements ProyectoService {
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
         proyectosDTO.setProyecto(ProyectosUtil.generarFichaProyectoDTODesdePrProyectos(pr));
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        String fechaFormateada = sdf.format(pr.getFechaAlta());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate fecha = LocalDate.parse(fechaFormateada, formatter);
 
+        Date fechaDate = java.sql.Date.valueOf(fecha);
+
+        proyectosDTO.setFechaAlta(fechaDate);
         //Responsables y validadores
         List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
         proyectosDTO.setValidadores(new ArrayList<>());

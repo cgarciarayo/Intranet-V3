@@ -359,6 +359,7 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :disabled = "proyectoDTO.fechaAlta>proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true"
                           >
                           <template v-slot:label>
                               <div>
@@ -2859,7 +2860,7 @@ export default {
     saveCreateProyect() {
       if (this.validate()) {
         this.save()
-      } 
+      }
     },
     validate() {
       return this.$refs.form.validate()
