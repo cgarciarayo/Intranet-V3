@@ -162,11 +162,9 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
-      console.log(this.nuevo)
     },
     editItem(item) {
       this.nuevo = false
-      console.log(this.nuevo)
       if (item.conRentabilidad) {
         this.profitUpdate = true
       }
@@ -178,7 +176,6 @@ export default {
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
-    //  console.log(this.nuevo)
 
     },
     deleteItem(item) {

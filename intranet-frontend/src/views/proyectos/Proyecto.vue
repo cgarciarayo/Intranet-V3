@@ -2795,9 +2795,7 @@ export default {
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
         .then((result) => {
-  
-          console.log(result.data.length)
-          if(result.data.length === 0){
+            if(result.data.length === 0){
             proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
               this.$router.go(-1)

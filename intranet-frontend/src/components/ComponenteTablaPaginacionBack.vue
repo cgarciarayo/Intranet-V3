@@ -480,7 +480,6 @@ export default {
       return range(1, value, 1);
     },
     downloadOffer(id){
-      console.log(id)
       this.$emit('downloadOfferEvent', id)
     },
     downloadOrder(nameFileFromUrl){

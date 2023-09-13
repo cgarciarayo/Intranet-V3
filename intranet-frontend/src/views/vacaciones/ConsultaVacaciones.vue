@@ -310,7 +310,6 @@ export default {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
-                console.log(validacionVacacionesDTO)
                 ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
                     validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
