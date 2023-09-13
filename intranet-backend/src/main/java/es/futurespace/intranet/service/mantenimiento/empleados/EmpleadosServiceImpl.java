@@ -4,6 +4,8 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -376,6 +378,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
+                List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                for(PrEquiposTrabajo e: equiposTrabajo){
+                    e.setFechaFin(fechaBajaCia);
+                }
+
 
                 empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
                 EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
@@ -426,6 +433,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
             empleadosRepository.save(empleado);
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
