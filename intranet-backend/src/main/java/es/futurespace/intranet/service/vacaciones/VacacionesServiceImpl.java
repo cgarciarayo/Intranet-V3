@@ -247,8 +247,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
-                    solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),
-                            vcSolicitudesVacaciones.getIdCiaUsuarioModi(),null);
+                    if(diasSolicitados.get(0).before(new java.util.Date())) {
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),DISFRUTADA.getIdEstadoVacaciones(),
+                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
+                    } else{
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), VALIDADA.getIdEstadoVacaciones(),
+                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
+                    }
                 }else{
                     /* Save projects of employee */
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),

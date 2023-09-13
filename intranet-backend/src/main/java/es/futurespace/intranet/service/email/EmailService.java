@@ -427,7 +427,6 @@ public class EmailService {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
-
             //Agrupar correos PL
             Map<String, String> listaMails = agruparCorreosPL(proyectos, emp.getIdCiaEmpleado());
 
@@ -447,10 +446,25 @@ public class EmailService {
                 }
             }
 
-            // Correo al manager
-            log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId,
-                    new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
+            // Correo al manager si el email del PL es diferente al email del manager
+            int idCiaManager = emp.getIdCiaManager();
+            ArrayList<String> emailManagerList = new ArrayList<>();
+            emailManagerList.add(emp.getManager().getEmail());
+            boolean isManagerPl = false;
+            for (PrProyectos proyecto: proyectos){
+                if (proyecto.getIdCiaRT() == idCiaManager) {
+                    isManagerPl = true;
+                    break;
+                }
+            }
+            if (!isManagerPl){
+                log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
+                enviarCorreo(emailManagerList, null, null, trId,
+                        new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
+
+            }
+
+
         }
     }
 

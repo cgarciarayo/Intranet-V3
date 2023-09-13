@@ -23,6 +23,7 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +34,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -588,6 +590,26 @@ public class ImputacionesActividadController {
     }
 
     /**
+     * GET /api/ia/periodosConImputaciones
+     * @param fechaInicio fecha inicio para el filtro
+     * @param fechaFin fecha fin para el filtro
+     * @param idEstadosImputacion estados imputacion a buscar
+     * @param vistaOrigen vista desde la que se está haciendo la peticion
+     * @return lista de pares fechaInicio fechaFin
+     * @throws IntranetException
+     */
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.PROJECT_LEADER + "','"
+            + AuthoritiesConstants.MANAGER + "','"
+            + AuthoritiesConstants.VALIDADOR + "')")
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<List<Date>>> getPeriodsWithIas(@RequestParam java.sql.Date fechaInicio,
+                                                                              @RequestParam java.sql.Date fechaFin,
+                                                                              @RequestParam List<Integer> idEstadosImputacion,
+                                                                              @RequestParam String vistaOrigen) throws IntranetException {
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getPeriodosWithImputaciones(fechaInicio, fechaFin, idEstadosImputacion, vistaOrigen));
+    }
+
+    /**
      * GET /api/ia/validacionDeImputaciones
      * método para consultar las IAs pendientes de validar en un período
      *
@@ -634,17 +656,15 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> validateAllIAs(@RequestBody List<List<IaImputacionesHoras>> imputaciones)
+    public ResponseEntity<HttpStatus> validateAllIAs(@RequestBody List<IaImputacionesHoras> imputaciones)
             throws IntranetException {
         List<Integer> listaIdImputacion = new ArrayList<>();
-        imputaciones.forEach(ias -> {
-        for (IaImputacionesHoras ia : ias) {
-            if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
+
+        for (IaImputacionesHoras ia : imputaciones) {
+            if (ia.getIdImputacion()!=null && !listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
                 listaIdImputacion.add(ia.getIdImputacionProyecto());
             }
         }
-        });
-
 
        iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
         return ResponseEntity.ok().build();
