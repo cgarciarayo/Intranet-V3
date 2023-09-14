@@ -570,13 +570,10 @@
             </v-tab-item>
             <!-- Pestaña de Responsables-->
             <v-tab-item>
-              <v-card flat class="rounded-xl" color="background3">
-                <v-row class="mx-3 my-3">
+            <v-card flat class="rounded-xl" color="background3">
+              <v-row class="d-flex mx-3 my-3">
                   <!--Responsable Comercial-->
-                  <v-col
-                      cols="12"
-                      md="4"
-                  >
+                  <v-col cols="12" md="4">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -619,7 +616,8 @@
                     </v-autocomplete>
                   </v-col>
                   <!--Responsable técnico-->
-                  <v-col cols="12" md="4">
+                  
+                  <v-col cols="12" md="3">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -633,7 +631,26 @@
                         @change="selectRT2"
                         >
                     </v-autocomplete>
+                   
                   </v-col>
+                  <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
+ 
+                          <v-btn
+                            icon
+                            x-small
+                            @click="confirmarValidate(item)"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                          <v-icon>mdi-information</v-icon>
+                          </v-btn>
+
+                        </template>
+                         <span>{{ $t("lInfoRT") }}</span>
+                      </v-tooltip>
+                    </v-col>
                 </v-row>
 
                 <!--Validadores-->
@@ -1278,6 +1295,8 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
+
+
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
@@ -1321,7 +1340,7 @@ export default {
     dialogAvisos,
     ComponenteTabla,
     companySelector
-  },
+    },
   data() {
     return {
       masPresupuesto: false,
@@ -1353,7 +1372,7 @@ export default {
       creatingProject: false,
       now: null,
       empleadoAdmin: null,
-      tabItems: [
+      tabItems: [  
         this.$t("tProyectData"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),

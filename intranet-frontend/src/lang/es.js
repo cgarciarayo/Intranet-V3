@@ -300,6 +300,7 @@ const messages = {
     lInvalidForm: 'Campo Inválido',
     lInvalidSigning: 'El empleado realizó dos registros de entrada o salida de distinta procedencia',
     lInvalidUrl: 'URL Inválida',
+    lInfoRT: 'Responsable Técnico => Persona encargada de las decisiones técnicas del proyecto. Puede ser distinto al PL',
     lNoEmployees: 'No existen empleados para los filtros indicados',
     lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
     lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con punto',
