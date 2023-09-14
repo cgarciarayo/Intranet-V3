@@ -585,7 +585,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaRtsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RTs
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
+    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)"
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRtsByRol)")
     List<EmEmpleados> getAllRts(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
 
@@ -595,7 +595,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaRcsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RCs
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
+    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)"
             + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRcsByRol)")
     List<EmEmpleados> getAllRcs(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
 
