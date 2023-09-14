@@ -404,7 +404,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
                 Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
                 Date fechaFinNueva = proyecto.getFechaFin();
-                if(fechaFinNueva.before(fechaFinEquipo)){
+                if(fechaFinEquipo==null || fechaFinNueva.before(fechaFinEquipo)){
                     equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
 
                 }

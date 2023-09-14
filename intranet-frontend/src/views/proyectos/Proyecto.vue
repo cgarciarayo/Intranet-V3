@@ -894,7 +894,7 @@
                         v-if="proyectoDTO.empleadosEquipo.length !== 0"
                         :headers="workTeamHeaders"
                         :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="editarEmpleadoTeamWork && !this.empleadoAdmin ? (null):(editEmployeeWorkTeam)"
+                        :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam"
                         :call-delete="deleteWorkTeam"
                         :flag-validadores-y-equipo="true"
                     >
@@ -2199,7 +2199,7 @@ export default {
                   primerApellido: empleado.primerApellido,
                   segundoApellido: empleado.segundoApellido,
                   oficina: null,
-                  puesto: null,
+                  puesto: empleado.puesto,
                   dedicacion: 0,
                   fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
                   fechaFin: null
