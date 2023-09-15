@@ -158,9 +158,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
         List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
         for (PrEquiposTrabajo et : result) {
-            if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
+            //if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
                 empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
-            }
+            //}
         }
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
