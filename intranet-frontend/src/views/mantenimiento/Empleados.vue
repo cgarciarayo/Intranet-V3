@@ -328,37 +328,23 @@ export default {
       getDiasAPagar
           .then((response) => {
             if(response[0]===0){
-            this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
-                ' El empleado ha gastado ' + response[1].toString() +' días de vacaciones de este año. ',
-                true, true)
+            this.gestionAvisos('warning',this.$t('tInfoAlert'),' El empleado ha gastado ' 
+            + response[1].toString() +' días de vacaciones de este año. ',
+                false, false)
             }
             if(response[0]>0){
-              this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
-                ' El empleado tiene ' + response[0].toString() +' días de vacaciones del año anterior. ',
-                true, true)
+              this.gestionAvisos('warning',this.$t('tInfoAlert'), ' El empleado tiene ' 
+              + response[0].toString() +' días de vacaciones del año anterior. ',
+                false, false)
             }
-            this.$refs.modalDialog.popUpPromise()
-                .then((result) => {
-                  if (result.isConfirmed) {
-                    empleadosService.updateEmployee(editedItem)
-          .then(() => {
+  
             this.filterActive = this.$refs.componenteCabecera.filterActive
-            this.getEmployees()
             this.resetearEditedItem()
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
-
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-                  } else if (result.isDismissed) {
-                    this.resetearEditedItem()
-                  }
-                })
+            this.getEmployees()
+        
       })
 
-        }
+      }
         else {
         empleadosService.updateEmployee(editedItem)
           .then(() => {
