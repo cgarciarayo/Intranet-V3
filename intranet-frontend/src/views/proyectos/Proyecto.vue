@@ -187,7 +187,7 @@
                           outlined
                           class="text-field-class"
                           v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                          :items="estadosProyecto"
+                          :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
@@ -1965,6 +1965,17 @@ export default {
         this.showRentabilidad = true
       }
     },
+    estadosProyectoSinRentabilidadRC(proyecto){
+      const valueToRemove = this.estadosProyecto[3]; 
+      const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
+      if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
+          return estadosProyectoRcSinRentabilidad
+      }
+      else{
+      return this.estadosProyecto
+      }
+    },
+
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
