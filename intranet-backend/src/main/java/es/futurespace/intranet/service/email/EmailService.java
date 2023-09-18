@@ -542,7 +542,7 @@ public class EmailService {
      * @param fechaLimite fecha limite de ficaje
      * @throws MessagingException Si falla el envio de correos
      */
-    public void cronFichajesCutOff(String trId, EmEmpleados emp, List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
+    public void cronFichajesCutOff(String trId, EmEmpleados emp,Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = new ArrayList<>();
         to.add(emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
@@ -553,19 +553,6 @@ public class EmailService {
         // Correo a manager
         if (emp.getManager() != null){
             enviarCorreo(Collections.singletonList(emp.getManager().getEmail()), null, null, trId,
-                    new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
-        }
-        // Correo a los PL
-        List<String> emailPLs = new ArrayList<>();
-        for (PrProyectos proyectoAux : proyectos) {
-            String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-            //Que el PL no este ya en el to y que no se añada varias veces el PL
-            if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
-                emailPLs.add(emailPL);
-            }
-        }
-        if (!emailPLs.isEmpty()){
-            enviarCorreo(emailPLs, null, null, trId,
                     new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
         }
     }
