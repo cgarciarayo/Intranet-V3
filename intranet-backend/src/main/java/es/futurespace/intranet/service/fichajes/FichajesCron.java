@@ -401,9 +401,6 @@ public class FichajesCron {
         float differenceBetweenCheckAndCurrentTimestamp =
                 (float) ChronoUnit.SECONDS.between(lastFichajeDateTime, currentDateTime) / (3600);
 
-        //Se cogen los proyectos a los que pertenece el empleado
-        List<PrProyectos> proyectos = proyectoRepository.findActiveProjectsByEmployee(empleado.getIdCiaEmpleado());
-
         //Se comprueba si la diferencia entre la hora de fichaje y la hora actual supera el umbral de corte
         if (differenceBetweenCheckAndCurrentTimestamp >= cutOfConnectionThreshold) {
             //No se indica la tarjeta por que es un fichaje que registra la maquina de forma forzosa
@@ -415,7 +412,7 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(FichajesConstants.CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-               emailService.cronFichajesCutOff(USER_LOGGED, empleado, proyectos, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+               emailService.cronFichajesCutOff(USER_LOGGED, empleado,cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
 
             } else {
                 log.info(FichajesConstants.CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
