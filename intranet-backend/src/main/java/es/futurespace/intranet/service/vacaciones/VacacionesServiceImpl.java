@@ -369,6 +369,15 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    public void cancelAllRequestVacaciones(Integer idCiaEmpleado) throws MessagingException, IntranetException {
+        List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(idCiaEmpleado);
+        for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
+            if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(10) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(11) ||
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(12) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(16) || vcSolicitudesVacaciones.getIdSolicitudVacaciones().equals(19)) {
+            cancelVacationRequest(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),idCiaEmpleado);
+            }
+        }
+            }
 
     /**
      * Actualiza el estado de una solicitud de vacaciones a disfrutada
