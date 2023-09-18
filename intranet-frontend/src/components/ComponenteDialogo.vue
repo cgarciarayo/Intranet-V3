@@ -101,10 +101,16 @@
                 class="text-field-class"
                 append-icon="mdi-account-outline"
                 v-model.trim="editedItem.primerApellido"
-                :label="$t('lSurname')"
                 type="text"
                 :rules="[rules.validations.required, rules.maxLength60]"
-              ></v-text-field>
+              >
+              <template v-slot:label>
+                              <div>
+                                {{ $t('lSurname') }}
+                                <span class="red-text">*</span>
+                              </div>
+              </template>
+            </v-text-field>
             </v-col>
             <v-col v-if="flagApellidos" cols="3">
               <v-text-field
@@ -119,7 +125,8 @@
                     ? [rules.validations.required, rules.maxLength60]
                     : []
                 "
-              ></v-text-field>
+              >
+            </v-text-field>
             </v-col>
             <v-col v-if="flagEmailGenerico" cols="3">
               <v-text-field
@@ -149,10 +156,16 @@
                 class="text-field-class"
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
-                :label="$t('lEmail')"
                 type="text"
                 :rules="[rules.maxLength40, rules.validations.emailFuture]"
-              ></v-text-field>
+              >
+              <template v-slot:label>
+                              <div>
+                                {{ $t('lEmail') }}
+                                <span class="red-text">*</span>
+                              </div>
+                </template>
+            </v-text-field>
             </v-col>
             <v-col v-if="flagCompania || flagCliente" :cols="colsCif">
               <v-text-field
@@ -445,12 +458,17 @@
                   rules.validations.required,
                   rules.validations.noNegativeValue,
                 ]"
-                :label="$t('lCode')"
                 type="number"
                 append-icon="mdi-numeric"
                 :disabled="!idCiaEditable"
                 min="0"
               >
+              <template v-slot:label>
+                              <div>
+                                {{ $t('lCode') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
@@ -461,12 +479,17 @@
                 :items="oficinas"
                 :item-text="(item) => item.nombre"
                 item-value="idOficina"
-                :label="$t('lOffice')"
                 :placeholder="$t('lRequiredPlaceholder')"
                 :rules="[rules.validations.required]"
                 append-icon="mdi-office-building-marker-outline"
                 @change="cambioOficina()"
               >
+              <template v-slot:label>
+                              <div>
+                                {{ $t('lOffice') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
               </v-select>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
@@ -477,14 +500,13 @@
                   :items="unidadesEjecucion"
                   :item-text="(item) => item.nombre"
                   item-value="idUnidadEjecucion"
-                  :label="$t('lEU')"
                   :placeholder="$t('lRequiredPlaceholder')"
                   :rules="[rules.validations.required]"
               >
                   <template v-slot:label>
                                 <div>
                                   {{ $t('lEU') }} 
-                                  <span v-if="pageTitle === 'Unidades de ejecución'" class="red-text">*</span>
+                                  <span class="red-text">*</span>
                                 </div>
                   </template>
               </v-autocomplete>
@@ -497,11 +519,16 @@
                 :items="puestos"
                 :item-text="(item) => item.nombre"
                 item-value="idPuesto"
-                :label="$t('lPosition')"
                 :placeholder="$t('lRequiredPlaceholder')"
                 :rules="[rules.validations.required]"
                 append-icon="mdi-graph-outline"
-              ></v-select>
+              >
+              <template v-slot:label>
+                              <div>
+                                {{ $t('lPosition') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template></v-select>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-text-field
@@ -523,13 +550,18 @@
                   rules.validations.noNegativeValue,
                 ]"
                 @keypress="onlyForCurrency($event, editedItem.horasSemanales)"
-                :label="$t('lHoursPerWeek')"
                 type="number"
                 append-icon="mdi-calendar-clock"
                 min="0"
                 max="40"
                 oninput="if(Number(this.value) > Number(this.max)) this.value = this.max;"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lHoursPerWeek') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                  </template>
               </v-text-field>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
@@ -551,11 +583,16 @@
                     "
                     readonly
                     :rules="[rules.validations.required]"
-                    :label="$t('lEmployeeJoiningDate')"
                     v-bind="attrs"
                     v-on="on"
                     @click:clear="editedItem.fechaAltaCia = ''"
                   >
+                  <template v-slot:label>
+                                <div>
+                                  {{ $t('lEmployeeJoiningDate') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                  </template>
                   </v-text-field>
                 </template>
                 <v-date-picker
@@ -755,11 +792,16 @@
                     (item) => editedItem.idCiaEmpleado === item.idCiaEmpleado
                   "
                   item-value="idCiaEmpleado"
-                  :label="$t('lManager')"
                   type="String"
                   :placeholder="$t('lRequiredPlaceholder')"
                   :rules="[rules.validations.required]"
                 >
+                <template v-slot:label>
+                                <div>
+                                  {{ $t('lManager') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+                  </template>
                 </v-autocomplete>
               </v-col>
             </div>
