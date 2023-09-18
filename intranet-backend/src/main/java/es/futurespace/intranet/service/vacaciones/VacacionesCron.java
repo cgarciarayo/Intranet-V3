@@ -75,6 +75,35 @@ class VacacionesCron {
     }
 
     /**
+     * Actualiza los contadores de vacaciones el primer dia del año
+     */
+    @Scheduled(cron = "${actualizar.vacaciones}")
+    private void updateVacationDaysCounter() {
+        log.info(LogConstants.LOG_CRON_UPDATE_VACACIONES, Constants.USER_LOGGED);
+        try {
+            empleadosRepository.movePastVacationDaysCounterToPresentInAllEmployees(Constants.USER_UIDCIA);
+            empleadosRepository.movePresentVacationDaysFromFutureDaysInAllEmployees(Constants.USER_UIDCIA);
+            empleadosRepository.setTotalVacationDaysInAllEmployees(Constants.USER_UIDCIA);
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
+    @Scheduled(cron = "${actualizar.vacaciones.futuro}")
+    private void updateVacationFutureDaysCounter() {
+        log.info(LogConstants.LOG_CRON_UPDATE_VACACIONES_FUTURO, Constants.USER_LOGGED);
+        try {
+            empleadosRepository.setFutureVacationDaysInAllEmployees(Constants.USER_UIDCIA);
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
+    /**
      * Envia correo de recordatorio de validación de vacaciones a los validadores que esten pendiente de validar la solicitud
      * Las solicitudes que se recuerdan para validar son aquellas cuyos dias de vacaciones comienzan 10 dias después
      * de la fecha actual. En caso de que a la solicitud solo le quede 1 dia LABORAL para comenzar, el corre enviado
