@@ -39,6 +39,7 @@ const messages = {
   lBankCode: 'Bank',
   lBankAccountNumber: 'Bank Account Number',
   lBankOfficeCode: 'Office',
+  lBL: 'Business line',
   lCalculationAlert: 'Calculation operation successful',
   lCancelled: 'Cancelled',
   lCancelRequest: 'Do you want to cancel this request?',
@@ -637,6 +638,7 @@ const messages = {
   tMantenimientoTipoDesarrollo: 'Development Types Management',
   tMantenimientoTipoProyecto: 'Project Type Management',
   tMantenimientoUnidadesEjecucion: 'Execution Units Management',
+  tMantenimientoLineasNegocio: 'Business Line Management',
   tMantenimientoValores: 'Values Management',
   tMonthlyBreakdown: 'Monthly breakdown',
   tDailyBreakdown: 'Daily breakdown',
@@ -1039,6 +1041,7 @@ const messages = {
         clientsType: 'Clients type',
         developmentType: 'Development type',
         units: 'Execution units',
+        businessLines: 'Business lines',
         values: 'Values'
       },
     },

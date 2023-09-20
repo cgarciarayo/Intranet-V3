@@ -39,6 +39,7 @@ import Compromisos from '@/views/mantenimiento/Compromisos'
 import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
 import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
+import LineasNegocio from '@/views/mantenimiento/LineasNegocio.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
 import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
@@ -67,6 +68,7 @@ import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobre
 import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
+import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
 
 
 
@@ -499,6 +501,13 @@ const routes = [
                 beforeEnter: requireAdmin,
                 component: UnidadesEjecucion,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion')}
+            },
+            {
+                path: '/intranet/mantenimiento/lineasNegocio',
+                name: 'lineasNegocio',
+                beforeEnter: requireAdmin,
+                component: lineasNegocio,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoLineasNegocio')}
             },
             {
                 path: '/intranet/mantenimiento/estadosProyecto',

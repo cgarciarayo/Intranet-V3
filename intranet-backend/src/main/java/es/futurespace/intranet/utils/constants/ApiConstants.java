@@ -897,6 +897,12 @@ public class ApiConstants {
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH = PATH + "unidadesEjecucionActivar";
 
+    /////////////////////////////LINEAS EJECUCION CONTROLLER///////////////////////////////
+
+    public static final String LINEASNEGOCIOCONTROLLER_PATH = PATH + "lineasNegocio";
+
+    public static final String LINEASNEGOCIOCONTROLLER_GETLINEASNEGOCIO_PATH = PATH + "lineasNegocio/getLineasNegocio";
+
 /////////////////////////////UBICACIONES CONTROLLER///////////////////////////////
 
     /**

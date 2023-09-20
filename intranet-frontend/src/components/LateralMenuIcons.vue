@@ -895,6 +895,11 @@
           $t("menu.others.maintenance.units")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }">
+        <v-list-item-title style="color: white">{{
+            $t("menu.others.maintenance.businessLines")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.values")

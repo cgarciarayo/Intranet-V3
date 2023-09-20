@@ -172,15 +172,15 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar," + "p.idTipoProyecto=:idTipoProyecto," +
-            "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," + "p.idProyectoPadre=:idProyectoPadre," +
-            "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," + "p.fechaGarantia=:fechaGarantia," +
+            "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," + "p.idLineasNegocio=:idLineasNegocio," +
+            "p.idProyectoPadre=:idProyectoPadre," + "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," + "p.fechaGarantia=:fechaGarantia," +
             "p.idTipoGestorDocumental=:idTipoGestorDocumental," + "p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT," + "p.idCiaSegundoRT=:idCiaSegundoRT," +
             "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaArranqueProyecto=:fechaArranqueProyecto" + " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idProyectoPadre") Integer idProyectoPadre,
-                       @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idLineasNegocio") Integer idLineasNegocio,
+                       @Param("idProyectoPadre") Integer idProyectoPadre, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
                        @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT, @Param("idCiaSegundoRT") Integer idCiaSegundoRT,
                        @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
