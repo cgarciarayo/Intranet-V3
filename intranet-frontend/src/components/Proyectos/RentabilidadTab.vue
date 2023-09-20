@@ -94,7 +94,7 @@
               left
               class="mr-3"
               color="primary"
-              @click="showMoreBudgetOptions=!showMoreBudgetOptions"
+              @click="moreBudgetBtn()"
           >
             {{ $t('bMoreBudget') }}
           </v-btn>
@@ -348,6 +348,13 @@ export default {
     },
   },
   methods: {
+    moreBudgetBtn(){
+      this.showMoreBudgetOptions = !this.showMoreBudgetOptions
+      if(this.showMoreBudgetOptions===true){
+        this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("Si añade presupuesto al proyecto, tendrá que añadir los nuevos documentos de Oferta y Pedido"), false, false)
+      }
+      this.$emit('showMoreBudget', this.showMoreBudgetOptions)
+    },
     tipoCampo(cellValue){
       if(this.itemsRentabilidad.includes(cellValue) ){
           return 'text'
@@ -835,6 +842,7 @@ export default {
       }
     },
     saveMoreBudget() {
+      this.showMoreBudgetOptions=false
       this.masPresupuesto=true
       this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {

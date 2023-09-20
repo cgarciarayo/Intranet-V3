@@ -1022,7 +1022,8 @@
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
-                  :masPresupuesto="masPresupuesto" @actualizarMasPresupuesto="actualizarMasPresupuesto"
+                  @actualizarMasPresupuesto="actualizarMasPresupuesto"
+                  @showMoreBudget="showMoreBudget"
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
@@ -1042,7 +1043,7 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto" class="mr-3" right color="primary"
+                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto && !showMoreBudgetOptions" class="mr-3" right color="primary"
                          @click="altaOferta"
                   >{{ $t("bAddOffert") }}
                   </v-btn>
@@ -1200,7 +1201,7 @@
                       right
                       color="primary"
                       @click="altaPedido"
-                      :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT "
+                      :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT ? !showMoreBudgetOptions : false"
                   >{{ $t("bAddOrder") }}
                   </v-btn>
                 </v-row>
@@ -1280,7 +1281,7 @@
               class="mr-3"
               color="primary"
               @click="saveCreateProyect"
-              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null"
+              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
           >
             {{ $t("bSave") }}
           </v-btn>
@@ -1344,6 +1345,9 @@ export default {
   data() {
     return {
       masPresupuesto: false,
+      showMoreBudgetOptions:false,
+      disabledSaveOffer:true,
+      disabledSaveOrder:true,
       rentabilidadKey: 0,
       //Avisos
       stringAviso: '',
@@ -1759,6 +1763,9 @@ export default {
     }
   },
   methods: {
+    showMoreBudget(valor){
+      this.showMoreBudgetOptions=valor;
+    },
     actualizarMasPresupuesto(valor) {
       this.masPresupuesto = valor;
     },
@@ -2374,6 +2381,9 @@ export default {
       this.autorOferta = null
     },
     createOffer() {
+      if(this.showMoreBudgetOptions==true && this.estadoOferta.idEstadoOferta==1){
+        this.disabledSaveOffer = false
+      }
       if (this.$refs.formOffer.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
@@ -2578,6 +2588,9 @@ export default {
       this.uriOrder = null
     },
     createOrder() {
+      if(this.showMoreBudgetOptions == true){
+        this.disabledSaveOrder = false;
+      }
       if (this.$refs.formOrder.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
