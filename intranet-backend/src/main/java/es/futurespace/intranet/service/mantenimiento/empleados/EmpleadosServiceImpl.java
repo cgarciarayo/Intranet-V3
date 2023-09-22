@@ -39,6 +39,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
+import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
@@ -58,6 +59,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -471,8 +473,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
         for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
-            if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(10) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(11) ||
-                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(12) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(16) || vcSolicitudesVacaciones.getIdSolicitudVacaciones().equals(19)) {
+            if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_PL.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) ||
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(16) || vcSolicitudesVacaciones.getIdSolicitudVacaciones().equals(19)) {
 
                 int consumedPresentDays=       Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0);
                 int consumedOverexertionDays=       Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0);

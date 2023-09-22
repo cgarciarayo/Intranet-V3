@@ -8,10 +8,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum TipoFichajesEnum {
-    CONEXION(0, FichajesConstants.ESTADO_FICHAJE),
-    DESCONEXION(1, FichajesConstants.ESTADO_FICHAJE2),
-    PAUSA(2, FichajesConstants.ESTADO_FICHAJE3),
-    DESCONEXION_FORZOSA(3,FichajesConstants.ESTADO_FICHAJE4);
+    CONEXION(0, FichajesConstants.ESTADO_FICHAJE_CONEXION),
+    DESCONEXION(1, FichajesConstants.ESTADO_FICHAJE_DESCONEXION),
+    PAUSA(2, FichajesConstants.ESTADO_FICHAJE_PAUSA),
+    DESCONEXION_FORZOSA(3,FichajesConstants.ESTADO_FICHAJE_DESCONEXION_FORZADA);
 
     private int idTipoFichaje;
     private String nombreTipoFichajes;

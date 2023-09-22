@@ -101,7 +101,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                     iRow++;
                     row.createCell(0).setCellValue(formatter.format(horasDia.getFechaJornada()));
                     row.createCell(1).setCellValue(calculateHyM(horasDia.getTiempoTotal()));
-                    row.createCell(2).setCellValue(horasDia.getEstado());
+                    row.createCell(2).setCellValue(horasDia.getIdEstado());
                 }
             }
         }

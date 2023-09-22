@@ -137,7 +137,7 @@ export default {
       headers: [
         {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 'auto', align: 'left'},
         {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 'auto', align: 'left'},
-        {text: this.$t('lState'), value: 'estado', width: 'auto', align: 'left'},
+        {text: this.$t('lState'), value: 'estado.nombre', width: 'auto', align: 'left'},
       ],
 
       // DataTable loading

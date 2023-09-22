@@ -145,16 +145,16 @@ public class FichajesCron {
 
             if (listaFichajes.isEmpty()) {
                 if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
-                    horasTotales.setEstado(ESTADO_VALIDACION);
+                    horasTotales.setIdEstado(ESTADO_FICHAJE_INCONGRUENTE);
                     horasTotales.setTiempoTotal(86399); // 23:59:59
                 } else {
-                    horasTotales.setEstado(ESTADO_VALIDACION2);
+                    horasTotales.setIdEstado(ESTADO_FICHAJE_VALIDO);
                     horasTotales.setTiempoTotal(0); // 23:59:59
                 }
             } else {
                 acHorasTotalesRepository.delete(horasTotales);
-                Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
-                horasTotales.setEstado(estadoHoras.getFirst());
+                Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+                horasTotales.setIdEstado(estadoHoras.getFirst());
                 horasTotales.setTiempoTotal(estadoHoras.getSecond());
             }
 
@@ -169,10 +169,10 @@ public class FichajesCron {
      * @param listaFichajesEmpleado lista de objetos tipo AcFichajes con los fichajes realizados por un empleado en un día
      * @return nùmero de horas totales trabajadas
      */
-    private Pair<String, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
-        Pair<String, Integer> result;
+    private Pair<Integer, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
+        Pair<Integer, Integer> result;
         Integer tipoFichaje = ESTADO_PRIMERO;
-        String estado = "";
+        Integer estado = null;
         Integer procedenciaFichaje = ESTADO_PRIMERO;
         long inicioJornada = 0;
         long finJornada = 0;
@@ -204,13 +204,13 @@ public class FichajesCron {
                         }
 
                     } else {
-                        estado = ESTADO_VALIDACION3;
+                        estado = ESTADO_FICHAJE_NOVALIDO;
                     }
                 }
             }
         }
-        if (estado.equals("")) {
-            estado = ESTADO_VALIDACION2;
+        if (estado == null) {
+            estado = ESTADO_FICHAJE_VALIDO;
         }
         // si el al finalizar, el estado se mantiene en conectado quiere decir que el empleado ha finalizado su jornada
         // conectado por lo que se debe contar el tiempo desde que se conectó hasta que acaba el día a las 00:00:00 del
