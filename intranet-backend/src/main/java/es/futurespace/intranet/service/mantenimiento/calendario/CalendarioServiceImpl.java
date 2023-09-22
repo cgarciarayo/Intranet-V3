@@ -722,7 +722,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
         }
-        if (!CalendarioConstants.NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
+        if (!CalendarioConstants.NOMBRE_JORNADA_ESPECIAL.equals(tipoJornada.getNombre())
                 && !CalendarioConstants.NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
                 && !CalendarioConstants.NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())) {
             log.error(LogConstants.LOG_WORKDAY_INVALID, userLoggedIn,
