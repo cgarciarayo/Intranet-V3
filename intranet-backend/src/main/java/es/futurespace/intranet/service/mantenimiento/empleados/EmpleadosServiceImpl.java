@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
@@ -15,6 +16,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
+import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.email.EmailService;
@@ -39,7 +41,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
-import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
@@ -88,9 +89,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     private final EmailService emailService;
     private final ProyectoService proyectoService;
+    private final PeriodosVacacionesRepository periodosVacacionesRepository;
+
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, SolicitudesVacacionesRepository solicitudesVacacionesRepository, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, @Lazy VacacionesService vacacionesService) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, SolicitudesVacacionesRepository solicitudesVacacionesRepository, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, @Lazy VacacionesService vacacionesService, PeriodosVacacionesRepository periodosVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -105,6 +108,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.emailService=emailService;
         this.vacacionesService=vacacionesService;
+        this.periodosVacacionesRepository = periodosVacacionesRepository;
     }
 
     /**
@@ -473,23 +477,26 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
         for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
+            List<VcPeriodosVacaciones> vcPeriodosVacacionesList = periodosVacacionesRepository.findByIdSolicitudVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones());
             if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_PL.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) ||
-                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(16) || vcSolicitudesVacaciones.getIdSolicitudVacaciones().equals(19)) {
-
-                int consumedPresentDays=       Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0);
-                int consumedOverexertionDays=       Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0);
-                Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
-                Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
-                Integer updatedPresentDays = pendingPresentDays + consumedPresentDays;
-                Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
-                Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
-
-                diasConsumidos = diasVacacionesTotales - (updatedPresentDays + updatedOverexertionDays);
-                vacacionesService.cancelAllRequestVacaciones(empleado.getIdCiaEmpleado());
-                empleado.setFechaBajaCia(fechaBajaCia);
-                empleadosRepository.save(empleado);
-                empleadosRepository.updatePresentVacationDaysEmployee(empleado.getIdCiaEmpleado(), updatedPresentDays, userIdCia);
-                empleadosRepository.updateOverexertionDaysEmployee(empleado.getIdCiaEmpleado(), updatedOverexertionDays, userIdCia);
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones())) {
+                for(VcPeriodosVacaciones vcPeriodosVacaciones: vcPeriodosVacacionesList) {
+                    if (vcPeriodosVacaciones.getFechaInicio().after(fechaBajaCia)) {
+                        int consumedPresentDays = Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0);
+                        int consumedOverexertionDays = Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0);
+                        Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
+                        Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
+                        Integer updatedPresentDays = pendingPresentDays + consumedPresentDays;
+                        Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
+                        Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
+                        diasConsumidos = diasVacacionesTotales - (updatedPresentDays + updatedOverexertionDays);
+                        vacacionesService.cancelAllRequestVacaciones(empleado.getIdCiaEmpleado());
+                        empleado.setFechaBajaCia(fechaBajaCia);
+                        empleadosRepository.save(empleado);
+                        empleadosRepository.updatePresentVacationDaysEmployee(empleado.getIdCiaEmpleado(), updatedPresentDays, userIdCia);
+                        empleadosRepository.updateOverexertionDaysEmployee(empleado.getIdCiaEmpleado(), updatedOverexertionDays, userIdCia);
+                    }
+                }
             }
         }
 

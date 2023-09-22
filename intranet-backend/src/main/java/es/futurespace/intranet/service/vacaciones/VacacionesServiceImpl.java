@@ -373,7 +373,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(idCiaEmpleado);
         for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
             if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_PL.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) ||
-                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(16) || vcSolicitudesVacaciones.getIdSolicitudVacaciones().equals(19)) {
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones())) {
             cancelVacationRequest(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),idCiaEmpleado);
             }
         }
