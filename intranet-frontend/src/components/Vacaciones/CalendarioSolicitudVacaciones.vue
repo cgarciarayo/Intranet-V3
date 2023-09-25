@@ -76,12 +76,13 @@
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
                 :min-date=" new Date(new Date().getFullYear() - yearMargin,0,1)"
-                :max-date="new Date(new Date().getFullYear() + yearMargin,11,31)"
+                :max-date="obtenerMaxDate()"
                 :disabled-week-days="[0,6]"
                 render-style="custom"
                 :custom-day-renderer="customDayRender"
                 @click-day="clickDay"
                 :calendar-key="calendarKey"
+                
             >
             </Calendar>
           </v-col>
@@ -105,6 +106,8 @@ import Calendar from 'v-year-calendar'
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import LoadSpinner from "@/components/LoadSpinner";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import {calendarioService} from "@/services/mantenimiento/calendario.service";
+import {empleadosService} from '@/services/mantenimiento/empleados.service'
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -157,6 +160,8 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      comprobarDatos:[],
+      empleado: [],
       selectedDatesList: [],
       calendarItemsList: [],
 
@@ -240,7 +245,21 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-
+    obtenerMaxDate(){
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
+          .then((response) => {
+            this.empleado=response.data
+      })
+      calendarioService.getWorkdayHoursByIdOfficeAndYear(this.empleado.idOficina, new Date().getFullYear() + 1)
+          .then((responseCalendario) => {
+            this.comprobarDatos=responseCalendario.data
+          })
+          if(this.comprobarDatos.length != 0){
+            return new Date(new Date().getFullYear() + 1,0,1)
+          }else{
+            return new Date(new Date().getFullYear(),0,1)
+          }
+    },
     clickDay(event){
       let date = new Date(event.date)
       let isDateSelected = this.selectedDatesList.find(item => item.setHours(0) === date.setHours(0)) !== undefined
@@ -249,7 +268,7 @@ export default {
         endDate: date,
         name: DIA_SELECCIONADO
       }
-
+ 
       // Solo se guardan los dias si se han actualizado los contadores correctamente
       if(this.updateCounters(date, !isDateSelected)) {
         if (!isDateSelected) {              // Operacion de SELECCION
