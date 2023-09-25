@@ -498,6 +498,14 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
             }
+            else{
+                Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
+                Integer diasSobreesfuerzo = empleado.getDiasSobreesfuerzo();
+                Integer diasPresentes = empleado.getDiasVacacionesPresente();
+                diasConsumidos = diasVacacionesTotales - (diasSobreesfuerzo + diasPresentes);
+                empleado.setFechaBajaCia(fechaBajaCia);
+                empleadosRepository.save(empleado);
+            }
         }
 
 
