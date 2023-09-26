@@ -259,7 +259,7 @@ export default {
       empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
           .then((response) => {
             this.empleado=response.data
-      })
+            console.log(this.empleado.idOficina)
       calendarioService.getWorkdayHoursByIdOfficeAndYear(this.empleado.idOficina, new Date().getFullYear() + 1)
           .then((responseCalendario) => {
             this.comprobarDatos=responseCalendario.data
@@ -269,6 +269,8 @@ export default {
           }else{
             return 0
           }
+      })
+     
     },
     updateCounters(selectedDate, isSubtraction) {
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
@@ -786,6 +788,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
 
+          if(this.obtenerMaxDate() == 1){
       vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + this.obtenerMaxDate(), idCiaEmpleado)
           .then((response) => {
 
@@ -797,6 +800,7 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+        }
     },
     //Metodos que van dentro del componente
 
