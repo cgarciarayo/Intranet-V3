@@ -534,7 +534,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "e.diasVacacionesPasado = e.diasVacacionesPresente, " +
             "e.diasVacacionesPresente = e.diasVacacionesFuturo, " +
             "e.diasVacacionesFuturo = 0, " +
-            "e.diasVacacionesTotal = e.diasVacacionesPasado + e.diasVacacionesPresente, " +
+            "e.diasVacacionesTotal = e.diasVacacionesPasado + e.diasVacacionesPresente + e.diasSobreesfuerzo, " +
             "e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
             "WHERE e.fechaBajaCia IS null")
     void updateVacationDaysCountersNewYear(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);

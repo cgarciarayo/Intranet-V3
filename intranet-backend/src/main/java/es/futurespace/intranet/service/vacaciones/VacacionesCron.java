@@ -74,23 +74,6 @@ class VacacionesCron {
         }
     }
 
-    /**
-     * Actualiza los contadores de vacaciones el primer dia del año
-     */
-    @Scheduled(cron = "${actualizar.vacaciones}")
-    private void updateVacationDaysCounter() {
-        log.info(LogConstants.LOG_CRON_UPDATE_VACACIONES, Constants.USER_LOGGED);
-        try {
-            empleadosRepository.movePastVacationDaysCounterToPresentInAllEmployees(Constants.USER_UIDCIA);
-            empleadosRepository.movePresentVacationDaysFromFutureDaysInAllEmployees(Constants.USER_UIDCIA);
-            empleadosRepository.setTotalVacationDaysInAllEmployees(Constants.USER_UIDCIA);
-
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
-                    e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
     @Scheduled(cron = "${actualizar.vacaciones.futuro}")
     private void updateVacationFutureDaysCounter() {
         log.info(LogConstants.LOG_CRON_UPDATE_VACACIONES_FUTURO, Constants.USER_LOGGED);
