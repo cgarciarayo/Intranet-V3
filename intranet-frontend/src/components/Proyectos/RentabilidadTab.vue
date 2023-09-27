@@ -176,8 +176,7 @@
                   <div class="d-flex align-center" >
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
-                        <v-btn tile fab small elevation="0"
-                              v-on="on" style="display: flex; background-color: transparent; align-items: center;">
+                        <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
                           <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
@@ -186,7 +185,7 @@
                     </v-tooltip>
                   </div>
                   <v-text-field
-                      :type="tipoCampo(item[header.value].cellValue)"
+                      :rules="[ruleCell(item[header.value].cellValue)]"
                       :readonly="itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
@@ -268,7 +267,7 @@ export default {
         'Margen bruto',
         '% Rentabilidad',
       ],
-      
+
       headersEjecucion: [],
       itemsEjecucion: [{ showTooltip: false }],
       progressValue: 0,
@@ -348,12 +347,20 @@ export default {
     },
   },
   methods: {
-    tipoCampo(cellValue){
+    ruleCell(cellValue){ 
       if(this.itemsRentabilidad.includes(cellValue) ){
-          return 'text'
+          return true
       }
       else{
-          return 'number'
+          let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
+          let decimal = decimalRule.test(cellValue)
+
+          if(decimal){
+            return true
+          }
+          else{
+            return this.$t('lNumeric')
+          }
       }
     },
     itemFijo(cellValue){

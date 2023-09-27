@@ -45,7 +45,7 @@
             :info-days="infoDias"
             :fecha-caducidad="this.fechaCaducidad"
             :id-cia-empleado="this.idCiaEmpleado"
-            :year-margin="1"
+            :year-margin="obtenerMaxDate()"
             :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
       </v-col>
@@ -64,6 +64,7 @@ import DialogAvisos from "@/components/Avisos/Dialog";
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
 import ComponenteTabla from "@/components/ComponenteTabla";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
+import {calendarioService} from "@/services/mantenimiento/calendario.service";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -106,6 +107,8 @@ export default {
       stringAviso: '',
       titleAviso: '',
       icon: '',
+      comprobarDatos:[],
+      empleado: [],
       buttonYesOrNo: false,
       selectEstadoVacaciones: '',
       showButton: true,
@@ -252,7 +255,23 @@ export default {
         }
 
     },
-
+    obtenerMaxDate(){
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
+          .then((response) => {
+            this.empleado=response.data
+            console.log(this.empleado.idOficina)
+      calendarioService.getWorkdayHoursByIdOfficeAndYear(this.empleado.idOficina, new Date().getFullYear() + 1)
+          .then((responseCalendario) => {
+            this.comprobarDatos=responseCalendario.data
+          })
+          if(this.comprobarDatos.length != 0){
+            return 1
+          }else{
+            return 0
+          }
+      })
+     
+    },
     updateCounters(selectedDate, isSubtraction) {
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
           item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
@@ -769,7 +788,8 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
 
-      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + 1, idCiaEmpleado)
+          if(this.obtenerMaxDate() == 1){
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + this.obtenerMaxDate(), idCiaEmpleado)
           .then((response) => {
 
             let datesInfo = response.data
@@ -780,6 +800,7 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+        }
     },
     //Metodos que van dentro del componente
 

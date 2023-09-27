@@ -560,6 +560,9 @@ public class LogConstants {
 
     //////////////////////VacacionesCron service//////////////////////
     public static final String LOG_CRON_RESET_VACACIONES = "[{}] CRON - ResetPastVacationDaysCounter";
+
+    public static final String LOG_CRON_UPDATE_VACACIONES = "[{}] CRON - UpdateVacationDaysCounter";
+    public static final String LOG_CRON_UPDATE_VACACIONES_FUTURO = "[{}] CRON - UpdateVacationFutureDaysCounter";
     public static final String LOG_RESET_VACACIONES_WITH_EXPIRATION = "[{}] Resetting vacation past days of all employees with expiration past vacation days";
     public static final String LOG_CRON_RECORDATORIO_VALIDACION_VACACIONES = "[{}] CRON - SendReminderToVacationValidators";
     public static final String LOG_RECORDATORIO_VALIDACION_VACACIONES = "[{}] Sending vacation validation reminder mails to corresponding validators (RRHH, Manager or PL)";
