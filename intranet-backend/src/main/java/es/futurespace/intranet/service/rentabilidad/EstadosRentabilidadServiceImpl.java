@@ -346,6 +346,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
             project.setUnidadEjecucion(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
+            project.setLineaNegocio(element.getProyecto().getLineasNegocio() != null ? element.getProyecto().getLineasNegocio().getLineaNegocio() : null);
             project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
             project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
             project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));

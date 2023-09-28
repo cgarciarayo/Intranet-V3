@@ -297,6 +297,7 @@
                           :item-text="(item) => item.nombre"
                           item-value="idUnidadEjecucion"
                           :rules="[rules.val.required]"
+                          @change="(value) => getLineasNegocio(value)"
                       >
                       <template v-slot:label>
                               <div>
@@ -304,6 +305,26 @@
                                 <span class="red-text">*</span>
                               </div>
                             </template>
+                      </v-autocomplete>
+                    </v-col>
+                    <!-- Línea de negocio -->
+                    <v-col cols="12" md="3">
+                      <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idLineaNegocio"
+                          :items="lineasNegocio"
+                          :item-text="(item) => item.lineaNegocio"
+                          item-value="idLineaNegocio"
+                          :rules="[rules.val.required]"
+                          :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
+                      >
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lBL') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -1295,8 +1316,7 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-
+import {lineasNegocioService} from '@/services/mantenimiento/lineasNegocio.service'
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
@@ -1467,6 +1487,7 @@ export default {
           lugar: null,
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
+          idLineaNegocio: null,
           fechaGarantia: null,
           fechaArranqueProyecto: null,
           observaciones: null,
@@ -1498,6 +1519,7 @@ export default {
       tiposProyecto: [],
       tiposGestionDocumental: [],
       unidadesEjecucion: [],
+      lineasNegocio: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
@@ -1507,7 +1529,7 @@ export default {
       //Variables de DATOS DE PROYECTOS HIJOS
       sonProject: [],
 
-      //Variables del ususairo loggeado
+      //Variables del usuario loggeado
       userLoggedInRoles: null,
       userLoggedInIdCia: null,
       roles: [],
@@ -1759,6 +1781,11 @@ export default {
     }
   },
   methods: {
+    getLineasNegocio(unidadEjecucion) {
+      lineasNegocioService.getAllLineasNegocio(unidadEjecucion).then(response => {
+        this.lineasNegocio = response.data
+      })
+    },
     actualizarMasPresupuesto(valor) {
       this.masPresupuesto = valor;
     },
@@ -2029,6 +2056,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto,response.data.proyecto.idEstadoProyecto)
+            this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas

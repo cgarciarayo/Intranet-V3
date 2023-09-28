@@ -893,6 +893,19 @@ public class LogConstants {
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  eliminación CtUnidadesEjecucion con id:{}";
     public static final String LOG_ACTIVATE_UNIDADEJECUCION = "[{}] {} - activar unidad ejecución con id:{}";
 
+    ////////////////////// Lineas negocio controller//////////////////////
+
+    public static final String LOG_GET_LINEASNEGOCIO = "[{}] {} - Obtener CtLineasNegocio con nombre:{}";
+    public static final String LOG_CREATE_LINEASNEGOCIO = "[{}] {} - Crear CtLineasNegocio con nombre:{}";
+
+    public static final String LOG_UPDATE_LINEASNEGOCIO = "[{}] {} - Actualizar CtLineasNegocio con nombre:{}";
+
+    public static final String LOG_ERROR_GET_LINEASNEGOCIO = "[{}] - Error al obtener CtLineasNegocio";
+
+    public static final String LOG_DELETE_LINEASNEGOCIO = "[{}] {} - Eliminar CtLineasNegocio con id:{}";
+
+    public static final String LOG_ACTIVATE_LINEASNEGOCIO = "[{}] {} - Activar línea de negocio con id:{}";
+
     //////////////////////ValoresController controller//////////////////////
     public static final String LOG_CREATE_VALORES = "[{}] {} -  crear CtValores con clave:{}";
     public static final String LOG_UPDATE_VALORES = "[{}] {} -  actualizar CtValores con id:{}";
