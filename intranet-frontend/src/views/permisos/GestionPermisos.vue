@@ -571,7 +571,6 @@ export default {
         (e) => e.idTipoActividad === item.idActividad
       )[0].nombre;
 
-      console.log(this.editedItem);
       if (this.editedItem.condicionEspecial) {
         this.disableSpecialCondition = false;
       } else {

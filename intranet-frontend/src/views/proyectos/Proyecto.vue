@@ -187,7 +187,7 @@
                           outlined
                           class="text-field-class"
                           v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                          :items="estadosProyecto"
+                          :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
@@ -359,6 +359,7 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :disabled = "proyectoDTO.fechaAlta>proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true"
                           >
                           <template v-slot:label>
                               <div>
@@ -569,13 +570,10 @@
             </v-tab-item>
             <!-- Pestaña de Responsables-->
             <v-tab-item>
-              <v-card flat class="rounded-xl" color="background3">
-                <v-row class="mx-3 my-3">
+            <v-card flat class="rounded-xl" color="background3">
+              <v-row class="d-flex mx-3 my-3">
                   <!--Responsable Comercial-->
-                  <v-col
-                      cols="12"
-                      md="4"
-                  >
+                  <v-col cols="12" md="4">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -618,7 +616,8 @@
                     </v-autocomplete>
                   </v-col>
                   <!--Responsable técnico-->
-                  <v-col cols="12" md="4">
+                  
+                  <v-col cols="12" md="3">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -632,7 +631,26 @@
                         @change="selectRT2"
                         >
                     </v-autocomplete>
+                   
                   </v-col>
+                  <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
+ 
+                          <v-btn
+                            icon
+                            x-small
+                            @click="confirmarValidate(item)"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                          <v-icon>mdi-information</v-icon>
+                          </v-btn>
+
+                        </template>
+                         <span>{{ $t("lInfoRT") }}</span>
+                      </v-tooltip>
+                    </v-col>
                 </v-row>
 
                 <!--Validadores-->
@@ -876,7 +894,7 @@
                         v-if="proyectoDTO.empleadosEquipo.length !== 0"
                         :headers="workTeamHeaders"
                         :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="editarEmpleadoTeamWork && !this.empleadoAdmin ? (null):(editEmployeeWorkTeam)"
+                        :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam"
                         :call-delete="deleteWorkTeam"
                         :flag-validadores-y-equipo="true"
                     >
@@ -1277,6 +1295,8 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
+
+
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
@@ -1320,7 +1340,7 @@ export default {
     dialogAvisos,
     ComponenteTabla,
     companySelector
-  },
+    },
   data() {
     return {
       masPresupuesto: false,
@@ -1352,7 +1372,7 @@ export default {
       creatingProject: false,
       now: null,
       empleadoAdmin: null,
-      tabItems: [
+      tabItems: [  
         this.$t("tProyectData"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
@@ -1945,6 +1965,17 @@ export default {
         this.showRentabilidad = true
       }
     },
+    estadosProyectoSinRentabilidadRC(proyecto){
+      const valueToRemove = this.estadosProyecto[3]; 
+      const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
+      if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
+          return estadosProyectoRcSinRentabilidad
+      }
+      else{
+      return this.estadosProyecto
+      }
+    },
+
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
@@ -2179,7 +2210,7 @@ export default {
                   primerApellido: empleado.primerApellido,
                   segundoApellido: empleado.segundoApellido,
                   oficina: null,
-                  puesto: null,
+                  puesto: empleado.puesto,
                   dedicacion: 0,
                   fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
                   fechaFin: null
@@ -2794,9 +2825,7 @@ export default {
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
         .then((result) => {
-  
-          console.log(result.data.length)
-          if(result.data.length === 0){
+            if(result.data.length === 0){
             proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
               this.$router.go(-1)
@@ -2859,7 +2888,7 @@ export default {
     saveCreateProyect() {
       if (this.validate()) {
         this.save()
-      } 
+      }
     },
     validate() {
       return this.$refs.form.validate()

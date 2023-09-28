@@ -4,6 +4,9 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -13,12 +16,14 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
+import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.EmpleadoConstants;
@@ -37,6 +42,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
@@ -54,6 +60,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -71,23 +78,27 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
     private final ValidadoresRepository validadoresRepository;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
     private final GestionTarjetasService gestionTarjetasService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
-    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+    private final VacacionesService vacacionesService;
 
     private final EmailService emailService;
     private final ProyectoService proyectoService;
+    private final PeriodosVacacionesRepository periodosVacacionesRepository;
+
 
     @Autowired
-    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository,EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, SolicitudesVacacionesRepository solicitudesVacacionesRepository, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, @Lazy VacacionesService vacacionesService, PeriodosVacacionesRepository periodosVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.gestionTarjetasService = gestionTarjetasService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.proyectoService = proyectoService;
@@ -95,8 +106,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.calendarioVacacionesRepository = calendarioVacacionesRepository;
         this.validadoresRepository = validadoresRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
-        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.emailService=emailService;
+        this.vacacionesService=vacacionesService;
+        this.periodosVacacionesRepository = periodosVacacionesRepository;
     }
 
     /**
@@ -352,12 +364,21 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 if(diasVacacionesFuturo == null){
                     diasVacacionesFuturo = 0;
                 }
-                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
                 EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
                         .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
+                Integer diasVacacionesTotales;
+
+                if(empleadoSinActualizar.getDiasVacacionesPresente().equals(empleado.getDiasVacacionesPresente())){
+                    diasVacacionesTotales  = 22;
+                }
+                else{
+                    diasVacacionesTotales = empleado.getDiasVacacionesPresente() + empleado.getDiasVacacionesPasado();
+
+                }
 
 
                 if (empleadoSinActualizar.getTarjeta() != null) {
@@ -374,6 +395,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     } catch (Exception e) {
                         log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                     }
+                }
+
+                List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                for(PrEquiposTrabajo e: equiposTrabajo){
+                    e.setFechaFin(fechaBajaCia);
                 }
 
 
@@ -426,6 +452,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
             empleadosRepository.save(empleado);
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -433,7 +461,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return 0;
     }
 
-    private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) {
+    private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) throws MessagingException, IntranetException {
         log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar", empleado.getIdCiaEmpleado());
 
         // ACTUALMENTE IMPLEMENTADO EN V2
@@ -443,21 +471,43 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         int diasConsumidos = 0;
 
-        Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
-        Integer diasVacacionesPresentes = empleado.getDiasVacacionesPresente();
-        Integer diasSobreEsfuerzo = empleado.getDiasSobreesfuerzo();
+        Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
 
-        //Fecha de inicio para contabilizar el periodo, 1 de Enero si lleva trabajando desde antes de esta fecha
-        LocalDate fechaInicioCalculo = empleado.getFechaAltaCia().toLocalDate().getYear() >= LocalDate.now().getYear() ?
-                empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
 
-        LocalDate fechaBaja;
-        if (fechaBajaCia!= null) {
-            fechaBaja = fechaBajaCia.toLocalDate();
-        } else {
-            Date fechaBajaDate = new Date(System.currentTimeMillis());
-            fechaBaja = fechaBajaDate.toLocalDate();
+        List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+
+        for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
+            List<VcPeriodosVacaciones> vcPeriodosVacacionesList = periodosVacacionesRepository.findByIdSolicitudVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones());
+            if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_PL.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) ||
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones())) {
+                for(VcPeriodosVacaciones vcPeriodosVacaciones: vcPeriodosVacacionesList) {
+                    if (vcPeriodosVacaciones.getFechaInicio().after(fechaBajaCia)) {
+                        int consumedPresentDays = Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0);
+                        int consumedOverexertionDays = Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0);
+                        Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
+                        Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(empleado.getIdCiaEmpleado())).orElse(0);
+                        Integer updatedPresentDays = pendingPresentDays + consumedPresentDays;
+                        Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
+                        Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
+                        diasConsumidos = diasVacacionesTotales - (updatedPresentDays + updatedOverexertionDays);
+                        vacacionesService.cancelAllRequestVacaciones(empleado.getIdCiaEmpleado());
+                        empleado.setFechaBajaCia(fechaBajaCia);
+                        empleadosRepository.save(empleado);
+                        empleadosRepository.updatePresentVacationDaysEmployee(empleado.getIdCiaEmpleado(), updatedPresentDays, userIdCia);
+                        empleadosRepository.updateOverexertionDaysEmployee(empleado.getIdCiaEmpleado(), updatedOverexertionDays, userIdCia);
+                    }
+                }
+            }
+            else{
+                Integer diasVacacionesTotales = empleado.getDiasVacacionesTotal();
+                Integer diasSobreesfuerzo = empleado.getDiasSobreesfuerzo();
+                Integer diasPresentes = empleado.getDiasVacacionesPresente();
+                diasConsumidos = diasVacacionesTotales - (diasSobreesfuerzo + diasPresentes);
+                empleado.setFechaBajaCia(fechaBajaCia);
+                empleadosRepository.save(empleado);
+            }
         }
+
 
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
         if(empleado.isVacacionesPasadoNoCaducan()== true){
@@ -471,19 +521,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
 
-        diasConsumidos = diasVacacionesTotales - (diasVacacionesPresentes + diasSobreEsfuerzo);
-
-        // OTRAS FORMAS DE HACERLO
-        // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
-        // cada X días trabajados corresponden Y días de vacaciones. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
-
-        // Obtener los días de vacaciones del empleado al inicio del año (o los que le dan en el mes que entra a la empresa),
-        // obtener los días que le darían al empleado si entrase el día que abandona la empresa. Se restan los días y se obtienen
-        // los que corresponden a ese periodo de tiempo. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
-        log.info("-Empleado {},  fechaInicioCalculo=[{}], " +
-                        "fechaBaja=[{}], diasConsumidos=[{}]   ",
-                empleado.getIdCiaEmpleado(),
-                fechaInicioCalculo, fechaBaja,diasConsumidos);
+        log.info("-Empleado {}, " +
+                        " diasConsumidos=[{}]   ",
+                empleado.getIdCiaEmpleado()
+                ,diasConsumidos);
 
         int[] resultado = new int[2];
         resultado[0] = diasVacacionesPasado;
@@ -1195,7 +1236,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
-        return calculoVacacionesPagarEmpleadoBaja(empleado,fechaBajaCia);
+        try {
+            return calculoVacacionesPagarEmpleadoBaja(empleado,fechaBajaCia);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override

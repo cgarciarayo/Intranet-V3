@@ -30,6 +30,8 @@ public interface VacacionesService {
 
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones
     VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
+    void cancelAllRequestVacaciones(Integer userUidCia) throws IntranetException, MessagingException;
+
     //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
 
     ////////////////////////////////////////////////// Validacion \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

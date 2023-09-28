@@ -74,6 +74,18 @@ class VacacionesCron {
         }
     }
 
+    @Scheduled(cron = "${actualizar.vacaciones.futuro}")
+    private void updateVacationFutureDaysCounter() {
+        log.info(LogConstants.LOG_CRON_UPDATE_VACACIONES_FUTURO, Constants.USER_LOGGED);
+        try {
+            empleadosRepository.setFutureVacationDaysInAllEmployees(Constants.USER_UIDCIA);
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
     /**
      * Envia correo de recordatorio de validación de vacaciones a los validadores que esten pendiente de validar la solicitud
      * Las solicitudes que se recuerdan para validar son aquellas cuyos dias de vacaciones comienzan 10 dias después

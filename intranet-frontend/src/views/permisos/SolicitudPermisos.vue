@@ -726,7 +726,6 @@ export default {
         .getSolicitudesCalendario(idCiaEmpleado)
         .then((response) => {
           this.permissionRequestList = response.data;
-          console.log(this.permissionRequestList);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1324,7 +1323,6 @@ export default {
 
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i];
-        console.log(dataSourceItem);
         if (dataSourceItem.name === DIA_FESTIVO) {
           element.parentElement.style.backgroundColor =
             "rgb(245, 32, 124, 0.1)";

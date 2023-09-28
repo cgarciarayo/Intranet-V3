@@ -1,5 +1,6 @@
 package es.futurespace.intranet.entity.fichajes;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosFichajeHorasTotales;
 import lombok.Data;
 
 import javax.persistence.*;
@@ -24,6 +25,11 @@ public class AcFichajesExternosHorasTotales {
     @Column(name = "tiempoTotal")
     private Integer tiempoTotal;
 
-    @Column(name = "estado", length = 15)
-    private String estado;
+    @ManyToOne
+    @JoinColumn(name = "estado",
+            referencedColumnName = "idEstadoFichaje", insertable = false, updatable = false)
+    private CtEstadosFichajeHorasTotales estado;
+
+    @Column(name = "estado", length = 1)
+    private Integer idEstado;
 }

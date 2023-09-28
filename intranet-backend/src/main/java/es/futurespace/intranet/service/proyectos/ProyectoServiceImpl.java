@@ -48,6 +48,7 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -137,7 +138,14 @@ public class ProyectoServiceImpl implements ProyectoService {
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
         proyectosDTO.setProyecto(ProyectosUtil.generarFichaProyectoDTODesdePrProyectos(pr));
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        String fechaFormateada = sdf.format(pr.getFechaAlta());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDate fecha = LocalDate.parse(fechaFormateada, formatter);
 
+        Date fechaDate = java.sql.Date.valueOf(fecha);
+
+        proyectosDTO.setFechaAlta(fechaDate);
         //Responsables y validadores
         List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
         proyectosDTO.setValidadores(new ArrayList<>());
@@ -150,9 +158,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
         List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
         for (PrEquiposTrabajo et : result) {
-            if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
+            //if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
                 empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
-            }
+            //}
         }
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
@@ -396,7 +404,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
                 Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
                 Date fechaFinNueva = proyecto.getFechaFin();
-                if(fechaFinNueva.before(fechaFinEquipo)){
+                if(fechaFinEquipo==null || fechaFinNueva.before(fechaFinEquipo)){
                     equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
 
                 }

@@ -1145,7 +1145,6 @@ if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (it
     },
   },
   created() {
-    console.log(this.rows)
     this.rowsBeginning = this.rows
   },
 }
