@@ -970,6 +970,46 @@
               >
               </v-autocomplete>
             </v-col>
+            <v-col v-if="flagLN" cols="12">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="editedItem.lineaNegocio"
+                  :rules="[
+                  rules.validations.required,
+                  rules.validations.notEmptyText,
+                  rules.maxLength50,
+                ]"
+                  :append-icon="iconNombre"
+              >
+                <template v-slot:label>
+                  <div>
+                    {{ labelNombre }}
+                  </div>
+                </template>
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagLN" cols="12">
+              <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idUnidadEjecucion"
+                  :items="unidadesEjecucion"
+                  :item-text="(item) => item.nombre"
+                  item-value="idUnidadEjecucion"
+                  :label="$t('lEU')"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.validations.required]"
+              >
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lEU') }}
+                    <span v-if="pageTitle === 'Unidades de ejecución'" class="red-text">*</span>
+                  </div>
+                </template>
+              </v-autocomplete>
+            </v-col>
+
             <v-col v-if="flagVideo" cols="12">
               <v-textarea
                 outlined
@@ -1171,6 +1211,7 @@ export default {
     flagProbabilidad: { type: Boolean },
     flagPuestos: { type: Boolean },
     flagUE: { type: Boolean },
+    flagLN: { type: Boolean },
     flagVideo: { type: Boolean },
     flagValor: { type: Boolean },
   },

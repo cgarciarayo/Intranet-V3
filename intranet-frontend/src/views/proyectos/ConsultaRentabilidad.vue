@@ -151,6 +151,16 @@ export default {
           class: "headerTableColor"
         },
         {
+          text: this.$t('lBL'),
+          value: 'LineaNegocio',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {
           text: this.$t('lStartDate'),
           value: 'fechaInicio',
           align: 'left',
@@ -265,6 +275,15 @@ export default {
           class: "headerTableColor"
         },
         {
+          text: this.$t('lBL'),
+          value: 'lineaNegocio',
+          align: 'left',
+          sortable: false,
+          filterable: true,
+          width: '10%',
+          class: "headerTableColor"
+        },
+        {
           text: this.$t('lStartDate'),
           value: 'fechaInicio',
           align: 'left',
@@ -333,6 +352,7 @@ export default {
       this.getDatosFromCabecera()
       consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
+            console.log(response)
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
             this.itemsProyectoSinRentabilidad = response.data.second

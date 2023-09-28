@@ -4,7 +4,6 @@ import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.io.Serializable;
 
 @Entity
 @Table(name = "CT_LINEAS_NEGOCIO")
@@ -23,4 +22,8 @@ public class CtLineasNegocio {
     @Type(type = "int")
     @Column(name = "idUnidadEjecucion", length = 5, nullable = false)
     private Integer idUnidadEjecucion;
+
+    @Type(type = "boolean")
+    @Column(name = "activo", length = 1, nullable = false)
+    private Boolean activo;
 }

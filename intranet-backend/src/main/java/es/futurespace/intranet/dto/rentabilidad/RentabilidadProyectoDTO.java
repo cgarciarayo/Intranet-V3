@@ -11,6 +11,8 @@ public class RentabilidadProyectoDTO {
 
     private String unidadEjecucion;
 
+    private String LineaNegocio;
+
     private String fechaInicio;
 
     private String fechaFin;

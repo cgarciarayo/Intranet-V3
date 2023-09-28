@@ -406,7 +406,7 @@ public enum ErroresEnum {
 
     OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
 
-    //Módulo Permisos(2000-)
+    //Módulo Permisos(2000-2099)
     PERMISSION_ALREADY_EXIST("2000","Permission already exists"),
     PERMISSION_NOT_FOUND("2001","Permission not found"),
     PERMISSION_NAME_SAME("2002","Permission duplicated"),
@@ -417,7 +417,13 @@ public enum ErroresEnum {
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),
-    UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación.");
+    UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación."),
+
+    // Lineas de negocio (2100 - 2199)
+
+    LN_ALREADY_EXISTS("2100", "La línea de negocio ya existe"),
+
+    LN_DOESNT_EXIST("2101", "La línea de negocio no existe");
 
     private final String code;
     private final String value;

@@ -19,22 +19,19 @@
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination="true"
-                         :flag-filter-active="false"
-                         :filter-active-function="getEU"
-                         :add-function="addItem">
+                         flag-filter-active
+                         :filter-active-function="getLineasNegocio"
+                         :add-function="addItem"
+    >
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho"
                         :cerrar="close"
                         :dialogo="dialogSave"
-                        :directores="directores"
-                        :directorPlaceholder="directorPlaceholder"
                         :itemPorDefecto="defaultUE"
-                        :flagNombre="true"
-                        :flagUE="true"
+                        :flagLN="true"
+                        :unidades-ejecucion="unidadesEjecucion"
                         @guardarDatos="saveItemConfirm"
-                        :productManagers="productManagers"
-                        :pmPlaceholder="pmPlaceholder"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
@@ -44,7 +41,7 @@
                                    :call-active-item="activateItem"
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
-                                   @updateData="getEU"
+                                   @updateData="getLineasNegocio"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -57,6 +54,7 @@ import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 
 export default {
   components: {
@@ -119,40 +117,23 @@ export default {
         idCiaDirector: null,
         idCiaPM: null
       },
+      unidadesEjecucion: [],
       headers: [
         {
-          text: this.$t('lName'),
-          value: 'nombre',
+          text: this.$t('lBL'),
+          value: 'lineaNegocio',
           cellClass: 'text-truncate truncate-config',
           align: 'left',
           width: 100,
           class: "headerTableColor"
         },
         {
-          text: this.$t('lDirector'),
-          value: 'empleadoDirector',
+          text: this.$t('lEU'),
+          value: 'unidadEjecucion',
           cellClass: 'text-truncate truncate-config',
           align: 'left',
           width: 100,
           filterable: true,
-          class: "headerTableColor"
-        },
-        {
-          text: this.$t('lProductManager'),
-          value: 'empleadoPM',
-          cellClass: 'text-truncate truncate-config',
-          align: 'left',
-          width: 100,
-          sortable: false,
-          filterable: false,
-          class: "headerTableColor"
-        },
-        {
-          text: this.$t('lState'),
-          value: 'estado',
-          cellClass: 'text-truncate truncate-config',
-          align: 'left',
-          width: 100,
           class: "headerTableColor"
         },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
@@ -160,14 +141,23 @@ export default {
     }
   },
   mounted() {
-    this.getEU()
-    this.getEmpleadosPM()
-    this.getDirectores()
+    this.getLineasNegocio()
+    this.getUnidadesEjecucion()
   },
   methods: {
+    getUnidadesEjecucion() {
+      unidadesEjecucionService.getAllUnits()
+          .then((response) => {
+            this.unidadesEjecucion = response.data
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
-      this.getEU()
+      this.getLineasNegocio()
     },
     activaSpinner() {
       this.dialogLoadSpinner = true
@@ -193,11 +183,8 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
-      this.nuevo = false
-      if (!this.nuevo) {
-        this.editedIndex = this.elements.indexOf(item)
-        this.editedItem = Object.assign({}, item)
-      }
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
@@ -244,19 +231,19 @@ export default {
       this.resetearEditedItem()
     },
     deleteItemConfirm() {
-      this.deleteEU()
+      this.deleteLineasNegocio()
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
-      this.saveEU(editedItem)
+      this.saveLineasNegocio(editedItem)
       this.close()
     },
-    deleteEU() {
+    deleteLineasNegocio() {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
-      lineasNegocioService.deleteEU(this.editedItem.idLineasNegocio)
+      lineasNegocioService.deleteLineasNegocio(this.editedItem.idLineasNegocio)
           .then(() => {
-            this.getEU()
+            this.getLineasNegocio()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
 
           })
@@ -271,9 +258,9 @@ export default {
     activateLineasNegocio(item) {
       this.message = this.$t('lActivatingItem')
       this.activaSpinner()
-      lineasNegocioService.activateLineasNegocio(item)
+      lineasNegocioService.activateLineasNegocio(item.idLineasNegocio)
           .then(() => {
-            this.getEU()
+            this.getLineasNegocio()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
@@ -284,14 +271,14 @@ export default {
             this.desactivaSpinner()
           })
     },
-    saveEU(editedItem) {
+    saveLineasNegocio(editedItem) {
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedIndex === -1) {
-        lineasNegocioService.addEU(this.editedItem)
+        lineasNegocioService.addLineasNegocio(this.editedItem)
             .then(() => {
-              this.getEU()
+              this.getLineasNegocio()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
@@ -303,9 +290,9 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-        lineasNegocioService.updateEU(this.editedItem)
+        lineasNegocioService.updateLineasNegocio(this.editedItem)
             .then(() => {
-              this.getEU()
+              this.getLineasNegocio()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
@@ -318,7 +305,7 @@ export default {
             })
       }
     },
-    getEU(pageOptions) {
+    getLineasNegocio(pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
@@ -336,38 +323,12 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      lineasNegocioService.getUnidadesEjecicion(this.filterActive, this.userTextFilter, optionsAux)
+      lineasNegocioService.getAllByFilter(this.userTextFilter, this.filterActive, optionsAux)
           .then((response) => {
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
             this.desactivaSpinner()
-          })
-          .catch((error) => {
-            this.desactivaSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-    },
-    getEmpleadosPM() {
-      let idPuestoPM = 12
-      empleadosService.getEmployeesByIdPuesto(idPuestoPM)
-          .then((response) => {
-            this.productManagers = response.data
-            this.desactivaSpinner()
-          })
-          .catch((error) => {
-            this.desactivaSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-    },
-    getDirectores() {
-      let idRolDirector = 4
-      empleadosService.getEmployeesByIdRol(idRolDirector)
-          .then((response) => {
-            this.desactivaSpinner()
-            this.directores = response.data
           })
           .catch((error) => {
             this.desactivaSpinner()
@@ -382,22 +343,10 @@ export default {
   },
   computed: {
     itemDialogTitle() {
-      return this.editedIndex === -1 ? this.$t('tNewEU') : this.$t('tEditEU')
+      return this.editedIndex === -1 ? this.$t('tNewLineasNegocio') : this.$t('tEditLineasNegocio')
     },
     pageTitle() {
       return this.$route.meta.title
-    },
-    directorPlaceholder() {
-      if (this.editedItem.idCiaDirector && this.editedItem.empleadoDirector) {
-        return this.editedItem.empleadoDirector.nombre + ' ' + this.editedItem.empleadoDirector.primerApellido + ' ' + this.editedItem.empleadoDirector.segundoApellido
-      }
-      return this.$t('lRequiredPlaceholder')
-    },
-    pmPlaceholder() {
-      if (this.editedItem.idCiaPM && this.editedItem.empleadoPM) {
-        return this.editedItem.empleadoPM.nombre + ' ' + this.editedItem.empleadoPM.primerApellido + ' ' + this.editedItem.empleadoPM.segundoApellido
-      }
-      return null
     },
     isDark() {
       return this.$vuetify.theme.dark;
