@@ -318,6 +318,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      */
     public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_SOLICITUD_PERMISO, userLoggedIn, solicitud.getIdSolicitudPermiso());
             //Busco la solicitud
@@ -334,6 +335,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             solicitudPermiso.setFechaSolicitud(new java.util.Date());
             solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
             solicitudPermiso.setFechaFin(solicitud.getFechaFin());
+            solicitudPermiso.setIdCiaUsuarioAlta(userUidCia);
             solicitudPermiso.setIdEstado(ESTADO_PENDIENTE_MANAGER);
             solicitudesPermisosRepository.save(solicitudPermiso);
 
