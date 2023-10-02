@@ -17,7 +17,7 @@ import java.util.List;
 @Transactional
 public interface LineasNegocioRepository extends JpaRepository<CtLineasNegocio, Integer> {
 
-    @Query(value = "SELECT p FROM CtLineasNegocio p WHERE p.idUnidadEjecucion = :unidadEjecucion")
+    @Query(value = "SELECT p FROM CtLineasNegocio p WHERE p.idUnidadEjecucion = :unidadEjecucion AND p.activo = true")
     List<CtLineasNegocio> findAllByIdUnidadEjecucion(@Param("unidadEjecucion") Integer unidadEjecucion);
 
     @Query(value = "SELECT new es.futurespace.intranet.dto.mantenimiento.LineasNegocioDTO(" +

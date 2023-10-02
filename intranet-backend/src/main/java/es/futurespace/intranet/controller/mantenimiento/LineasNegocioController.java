@@ -50,8 +50,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_GETLINEASNEGOCIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtLineasNegocio>> getAllLineasNegocio(@RequestParam("unidadEjecucion") Integer unidadEjecucion,
-                                                                     @RequestParam("activo") Boolean activo)
+    public ResponseEntity<List<CtLineasNegocio>> getAllLineasNegocio(@RequestParam("unidadEjecucion") Integer unidadEjecucion)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
