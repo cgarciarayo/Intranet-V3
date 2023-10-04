@@ -750,37 +750,40 @@ export default {
     },
 
     updateTotals() {
-      if (this.itemsEjecucion.length > 0) {
-        for (let item of this.itemsEjecucion) {
-          let totalSum = 0;
-          let nMonths = 0;
-          //Porcentajes de rentabilidad
-          if (item.idRow == 16) {
-            for (let prop in item) {
-              if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-                if (item[prop].cellValue !== "") {
-                  nMonths++;
-                  let value = this.stringToNumber(item[prop].cellValue);
-                  totalSum += +value;
-                }
-              }
-            }
-            totalSum = totalSum / nMonths;
-            this.estadosRentabilidadInit.rentabilidadActualFinal =
-              this.roundDecimals(totalSum);
-          } else {
-            for (let prop in item) {
-              if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-                let value = this.stringToNumber(item[prop].cellValue);
-                totalSum += +value;
-              }
+  if (this.itemsEjecucion.length > 0) {
+    for (let item of this.itemsEjecucion) {
+      let totalSum = 0;
+      let nMonths = 0;
+      // Porcentajes de rentabilidad
+      if (item.idRow == 16) {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            if (item[prop].cellValue !== "") {
+              nMonths++;
+              let value = this.stringToNumber(item[prop].cellValue);
+              totalSum += +value;
             }
           }
-          this.itemsEjecucion[
-            this.itemsEjecucion.indexOf(item)
-          ].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
+        }
+        totalSum = totalSum / nMonths;
+        this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum);
+      } else {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            let value = this.stringToNumber(item[prop].cellValue);
+            totalSum += +value;
+          }
         }
       }
+
+      // Cambio NaN a 0 en la columna de totales
+      if (isNaN(totalSum)) {
+        totalSum = 0;
+      }
+
+      this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
+    }
+  }
     },
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
