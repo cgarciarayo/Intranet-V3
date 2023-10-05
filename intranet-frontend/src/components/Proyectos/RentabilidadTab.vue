@@ -784,6 +784,8 @@ export default {
       this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
     }
   }
+
+  
     },
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
