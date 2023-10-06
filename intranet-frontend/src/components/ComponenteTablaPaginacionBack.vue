@@ -77,13 +77,13 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null || !item.activo)">
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null || item.activo">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="activeItem(item)" v-if="((item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit) || !item.activo">
+              <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
                 </v-list-item-content>
