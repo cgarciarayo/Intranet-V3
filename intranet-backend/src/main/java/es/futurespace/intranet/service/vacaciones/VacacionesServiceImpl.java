@@ -247,8 +247,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
-                    solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),
-                            vcSolicitudesVacaciones.getIdCiaUsuarioModi(),null);
+                    if(diasSolicitados.get(0).before(new java.util.Date())) {
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),DISFRUTADA.getIdEstadoVacaciones(),
+                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
+                    } else{
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), VALIDADA.getIdEstadoVacaciones(),
+                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
+                    }
                 }else{
                     /* Save projects of employee */
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
@@ -364,6 +369,15 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    public void cancelAllRequestVacaciones(Integer idCiaEmpleado) throws MessagingException, IntranetException {
+        List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findSolicitudesByIdCiaEmpleado(idCiaEmpleado);
+        for(VcSolicitudesVacaciones vcSolicitudesVacaciones: solicitudesVacaciones) {
+            if (vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_PL.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones()) ||
+                    vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones())) {
+            cancelVacationRequest(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),idCiaEmpleado);
+            }
+        }
+            }
 
     /**
      * Actualiza el estado de una solicitud de vacaciones a disfrutada
@@ -1668,10 +1682,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
             if((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)){
                 diasPasado--;
-            } else if (diasPresente > 0) {          // No quedan días a pasado pero sí días a presente
-                diasPresente--;
-            } else if (diasSobreEsfuerzo > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
+            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
                 diasSobreEsfuerzo--;
+            } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
+                diasPresente--;
             } else {                                // No quedan dias
                 return Optional.empty();
             }

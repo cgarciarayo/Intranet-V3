@@ -21,7 +21,10 @@ public class ValidacionesVacacionesDTO {
 
     private String estado;
 
-    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio, Date fechaFin, String estado) {
+
+
+    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio,
+                                     Date fechaFin, String estado) {
         this.periodosVacaciones = periodosVacaciones;
         this.solicitudesVacaciones = solicitudesVacaciones;
         this.fechaInicio = fechaInicio;

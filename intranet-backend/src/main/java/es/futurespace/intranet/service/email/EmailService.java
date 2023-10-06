@@ -427,7 +427,6 @@ public class EmailService {
             // Correo al empleado
             log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             enviarCorreo(to.subList(2, 3), null, null, trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
-
             //Agrupar correos PL
             Map<String, String> listaMails = agruparCorreosPL(proyectos, emp.getIdCiaEmpleado());
 
@@ -447,10 +446,25 @@ public class EmailService {
                 }
             }
 
-            // Correo al manager
-            log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId,
-                    new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
+            // Correo al manager si el email del PL es diferente al email del manager
+            int idCiaManager = emp.getIdCiaManager();
+            ArrayList<String> emailManagerList = new ArrayList<>();
+            emailManagerList.add(emp.getManager().getEmail());
+            boolean isManagerPl = false;
+            for (PrProyectos proyecto: proyectos){
+                if (proyecto.getIdCiaRT() == idCiaManager) {
+                    isManagerPl = true;
+                    break;
+                }
+            }
+            if (!isManagerPl){
+                log.debug(LogConstants.LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
+                enviarCorreo(emailManagerList, null, null, trId,
+                        new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
+
+            }
+
+
         }
     }
 
@@ -528,27 +542,19 @@ public class EmailService {
      * @param fechaLimite fecha limite de ficaje
      * @throws MessagingException Si falla el envio de correos
      */
-    public void cronFichajesCutOff(String trId, EmEmpleados emp, List<PrProyectos> proyectos, Integer horas, String fechaLimite) throws MessagingException {
-        List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
+    public void cronFichajesCutOff(String trId, EmEmpleados emp,Integer horas, String fechaLimite) throws MessagingException {
+        List<String> to = new ArrayList<>();
+        to.add(emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
         log.debug(LogConstants.LOG_MAIL_CRON_SIGNINGS, trId, to);
         // Correo a empleado
-        enviarCorreo(to.subList(1, 2), null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite, empleado));
+        enviarCorreo(to, null, null, trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite, empleado));
         // Correo a manager
-        enviarCorreo(to.subList(0, 1), null, null, trId,
-                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
-        // Correo a los PL
-        List<String> emailPLs = new ArrayList<>();
-        for (PrProyectos proyectoAux : proyectos) {
-            String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-            //Que el PL no este ya en el to y que no se añada varias veces el PL
-            if (!to.contains(emailPL) && !emailPLs.contains(emailPL)) {
-                emailPLs.add(emailPL);
-            }
+        if (emp.getManager() != null){
+            enviarCorreo(Collections.singletonList(emp.getManager().getEmail()), null, null, trId,
+                    new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
         }
-        enviarCorreo(emailPLs, null, null, trId,
-                new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
     }
 
     /**

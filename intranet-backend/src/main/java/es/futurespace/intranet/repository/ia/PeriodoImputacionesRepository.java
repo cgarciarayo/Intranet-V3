@@ -238,12 +238,14 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * Consultar los idImputacion de los periodos anteriores de IAs pendientes por validar de un manager
      */
     @Query(value = "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
+            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio "+
+            "AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
             "AND ia.imputacionProyecto.periodoImputacion.idEstadoImputacion IN (" + IasConstants.MODIFICA + ")" +
             "AND ia.imputacionProyecto.idProyecto IN (:idProyectos)" +
             "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
-    List<Integer> getIdPeriodoImputacionesModificadas(@Param("fechaFin") Date fechaFin,
-                                                            @Param("idProyectos") List idProyectos,
+    List<Integer> getIdPeriodoImputacionesModificadas(@Param("fechaInicio") Date fechaInicio,
+                                                      @Param("fechaFin") Date fechaFin,
+                                                            @Param("idProyectos") List<Integer> idProyectos,
                                                             @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
     /**
@@ -321,6 +323,14 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
     @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio BETWEEN :fechaInicio AND :fechaFin ORDER BY ia.fechaInicio ")
     List<IaPeriodoImputaciones> getPeridoFechas(@Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin);
+
+
+    @Query("SELECT DISTINCT ip.periodoImputacion.fechaInicio, ip.periodoImputacion.fechaFin FROM IaImputacionesProyectos ip WHERE ip.periodoImputacion.fechaInicio >= :fechaInicio AND " +
+            "ip.periodoImputacion.fechaFin <= :fechaFin AND ip.idProyecto IN (:proyectos) AND ip.idEstadoImputacion IN (:estadosImputacion) ORDER BY ip.periodoImputacion.fechaInicio")
+    List<List<java.sql.Date>> findPeriodosImputacionByFechaAndEstadoAndProyecto(@Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin") Date fechaFin,
+                                                                           @Param("estadosImputacion") List<Integer> estadosImputacion,
+                                                                           @Param("proyectos") List<Integer> proyectos);
 
 
 }

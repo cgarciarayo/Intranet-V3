@@ -24,6 +24,7 @@ export const imputacionesActividadService = {
   getEstadosImputacionesEmpleadosRT,
   allIAsEmployeesStateAdmin,
   getIAsByWeekForValidation,
+  getPeriodosIAsPendientes,
   validateIA,
   getEmployeesWithoutIA,
   sendReminderEmail,
@@ -422,6 +423,24 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
     }
   })
 }
+
+function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vistaOrigen) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/periodosConImputaciones',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idEstadosImputacion: idEstadosImputacion,
+      vistaOrigen: vistaOrigen
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen) {
   return AXIOS({
     method: 'get',

@@ -20,6 +20,9 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)")
     VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+    @Query("SELECT sv FROM" +
+            " VcSolicitudesVacaciones sv " + "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
+    List<VcSolicitudesVacaciones> findSolicitudesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")

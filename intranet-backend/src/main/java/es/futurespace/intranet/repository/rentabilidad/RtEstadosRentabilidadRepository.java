@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.utils.SecurityUtils;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -57,26 +58,34 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
      * Consulta dinámica para Responsable Comercial
      **/
     @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.idCiaRC = :idCiaEmpleado " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")
+            "AND ( :#{#idProyectos.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idProyectos)) " +
+            "AND ( :#{#idUnidades.isEmpty()} = true OR rt.proyecto.idUnidadEjecucion IN (:idUnidades)) " +
+            "AND ( :#{#idRTs.isEmpty()} = true OR rt.proyecto.idCiaRT IN (:idRTs)) " +
+            "AND ( :#{#idRCs.isEmpty()} = true OR rt.proyecto.idCiaRC IN (:idRCs)) " +
+            "AND ( :#{#idClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idClientes)) ")
     List<RtEstadosRentabilidad> getRentByRC(@Param("fechaInicio") Date fechaInicio,
-                                            @Param("fechaFin") Date fechaFin,
-                                            @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                            @Param("idsProjects") List<Integer> idsProjects,
-                                            @Param("idsClientes") List<Integer> idsClientes);
+                                                      @Param("fechaFin") Date fechaFin,
+                                                      @Param("idProyectos") List<Integer> idProyecto,
+                                                      @Param("idUnidades") List<Integer> idsUnits,
+                                                      @Param("idRTs") List<Integer> idsRT,
+                                                      @Param("idRCs") List<Integer> idsRC,
+                                                      @Param("idClientes") List<Integer> idsCliente);
 
     /**
      * Consulta dinámica para Responsable Técnico
      **/
     @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.idCiaRT = :idCiaEmpleado " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")
+            "AND ( :#{#idProyectos.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idProyectos)) " +
+            "AND ( :#{#idUnidades.isEmpty()} = true OR rt.proyecto.idUnidadEjecucion IN (:idUnidades)) " +
+            "AND ( :#{#idRTs.isEmpty()} = true OR rt.proyecto.idCiaRT IN (:idRTs)) " +
+            "AND ( :#{#idRCs.isEmpty()} = true OR rt.proyecto.idCiaRC IN (:idRCs)) " +
+            "AND ( :#{#idClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idClientes)) ")
     List<RtEstadosRentabilidad> getRentByRT(@Param("fechaInicio") Date fechaInicio,
                                             @Param("fechaFin") Date fechaFin,
-                                            @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                            @Param("idsProjects") List<Integer> idsProjects,
-                                            @Param("idsClientes") List<Integer> idsClientes);
+                                            @Param("idProyectos") List<Integer> idProyecto,
+                                            @Param("idUnidades") List<Integer> idsUnits,
+                                            @Param("idRTs") List<Integer> idsRT,
+                                            @Param("idRCs") List<Integer> idsRC,
+                                            @Param("idClientes") List<Integer> idsCliente);
 
 }

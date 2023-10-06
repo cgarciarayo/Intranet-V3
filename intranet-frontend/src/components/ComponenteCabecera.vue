@@ -470,7 +470,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
+        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
@@ -494,6 +494,19 @@
        </v-col>
         <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
+          <v-text-field outlined class="text-field-class v-selector-class"
+                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
+                        :label="$t('lEU')" @click="openDialogUE"
+                        @keydown.enter="find"
+                        @input="ueIconAux = ''"
+                        @change="ueIconAux = ''"
+                        clearable readonly
+                        @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[]; ueIcon ='mdi-account-cog-outline'">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagUEGMI">
+          <!--    Filtro por unidades de ejecución SIN BOTÓN MÁS en Gestión Mensual Ingresos-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
@@ -748,7 +761,7 @@
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
       </v-row>
     </v-card>
-    <UnidadesEjecucionSelector v-if="flagUE" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+    <UnidadesEjecucionSelector v-if="flagUE || flagUEGMI" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                                :unidadesSelected.sync="unidadesEjecucionSelected"
                                :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
@@ -912,6 +925,7 @@ export default {
     flagOffer: {type: Boolean},
     flagPedido: {type: Boolean},
     flagUE: {type: Boolean},
+    flagUEGMI: {type: Boolean},
     flagSelectorProject: {type: Boolean},
     flagSelectorEmployee: {type: Boolean, default: false},
     flagNumDiasSobreesfuerzo: {type: Boolean},
@@ -1662,7 +1676,7 @@ export default {
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagFinalDate,
-        this.flagSelectorProject, this.flagUE, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
+        this.flagSelectorProject, this.flagUE, this.flagUEGMI, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
         this.flagStatus, this.flagIAsPasadas, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
         this.flagEstadosVacaciones, this.flagSelector, this.flagInitalDateBetween, this.calendarStartDateStartActive,
         this.flagFinalDateBetween, this.flagWarantyDateBetween, this.flagInitalDateBetween, this.flagFinalDateBetween,
@@ -1725,22 +1739,17 @@ export default {
     periodOfValidation() {
       //Fecha actual
       let now = new Date()
-
+	    // Fecha de validacion inicial
       //Fecha en periodo de validación
-      let fecha = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
-      let fechas = []
-
-
-      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
-      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 7)).toISOString().substring(0, 10)
-
-
-      return {first: fechas[0], last: fechas[6]}
+	    let day = now.getDay()
+	    let diff = now.getDate() - day + 1 -28; // cambiar fecha al lunes de la semana actual y restarle 21 dias para ampliar el plazo de validacion
+	    let firsDayOfWeek = new Date(now.setDate(diff))
+	    now = new Date()
+	    day = now.getDay()
+	    diff = now.getDate() - day + 5 -7; // cambiar fecha al viernes de la semana anterior
+	    let lastDayOfWeek = new Date(now.setDate(diff))
+	    
+      return {first: firsDayOfWeek.toISOString().substring(0, 10), last: lastDayOfWeek.toISOString().substring(0, 10)}
     },
     isDark() {
       return this.$vuetify.theme.dark;

@@ -107,7 +107,10 @@
                               @input="sumaFila(item);checkActivityNotNull()"
                               @keypress="onlyForCurrency($event, item.L.hora)"
                               @blur="valueOr0(item)"
-                              @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''">
+                              @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
+                              :disabled="item.L.deshabilitado"
+                              >
+                             
                 </v-text-field>
               </td>
             </template>
@@ -128,7 +131,9 @@
                               v-model="item.M.hora" :class="item.mClass" min="0"
                               dense solo flat background-color="transparent"
                               @keypress="onlyForCurrency($event, item.M.hora)"
-                              @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''">
+                              @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''"
+                              :disabled="item.M.deshabilitado"
+                              >
                 </v-text-field>
               </td>
             </template>
@@ -153,6 +158,7 @@
                     min="0"
                     dense solo flat background-color="transparent"
                     value="0"
+                    :disabled="item.X.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -180,6 +186,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
+                    :disabled="item.J.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -206,6 +213,7 @@
                     dense solo flat background-color="transparent"
                     value="0"
                     align="center"
+                    :disabled="item.V.deshabilitado"
                 >
                 </v-text-field>
               </td>
@@ -232,7 +240,7 @@
                       min="0"
                       dense solo flat background-color="transparent"
                       value="0"
-  
+                      :disabled="item.S.deshabilitado"
                   >
                   </v-text-field>
                 </div>
@@ -254,6 +262,7 @@
                       :class="item.dClass" background-color="transparent"
                       min="0" dense solo flat
                       value="0"
+                      :disabled="item.D.deshabilitado"
                       >
 
                   </v-text-field>
@@ -413,10 +422,10 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
+      disableDay:false,
 
       rowsBeginning: null,
       indexItemSelected: null,
@@ -816,7 +825,9 @@ export default {
           }
         }
       })
-      return disabled
+       return disabled
+    },
+    controlDisabledDays(item){
     },
     sumaFila(item) {
       item.sumaFila = (
@@ -970,22 +981,18 @@ export default {
       this.$emit('delete-rows', rowsToDeleteIndex)
     },
     onlyForCurrency($event, item) {
-
-      let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
-
-      // 44 coma
-      // 46 punto
-      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
-        $event.preventDefault();
-      } else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
-          ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
-        $event.preventDefault();
-      } else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
-        $event.preventDefault();
-      } else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
-        $event.preventDefault();
-      }
-    },
+let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
+if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
+  $event.preventDefault();
+} else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+    ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
+  $event.preventDefault();
+} else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+  $event.preventDefault();
+} else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+  $event.preventDefault();
+}
+},
 
     valueOr0(item) {
       item.L.hora = item.L.hora || 0

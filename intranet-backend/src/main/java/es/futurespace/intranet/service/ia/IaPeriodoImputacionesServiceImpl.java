@@ -30,10 +30,14 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.OUT_OF_TIME_VALIDATION;
@@ -209,6 +213,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
 
+        LocalDate fechaMesAnterior = LocalDate.now();
+        fechaMesAnterior = fechaMesAnterior.minusDays(fechaMesAnterior.getDayOfWeek().getValue()-1L); // Obtener el lunes de la semana actual
+        fechaMesAnterior = fechaMesAnterior.minusDays(28L); //Fecha del lunes de hace 4 semanas
+
+        java.sql.Date fechaInicioPeriodoImputacion = Date.valueOf(fechaMesAnterior);
+
         switch (vistaOrigen) {
             case IasConstants.MANAGER_VIEW:
                 //Empleados de los que se es manager
@@ -217,7 +227,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 idProyectos = Collections.singletonList(0);
 
                 //Obtengo los id's de los periodos de imputación desde una semana atrás, en estado pendiente, al proy 0, de la lista de empleados de los que soy manager
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, Arrays.asList(0), idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, Arrays.asList(0), idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, Arrays.asList(0));
@@ -228,7 +238,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                 idProyectos = proyectosRepository.findIdProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
 
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, idProyectos, idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
@@ -239,7 +249,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                 idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
 
-                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(sqlLastWeekDate, idProyectos, idEmpleados);
+                idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionesModificadas(fechaInicioPeriodoImputacion,sqlLastWeekDate, idProyectos, idEmpleados);
 
                 //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
                 idImputacionesProyectos = imputacionesProyectosRepository.getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(idPeriodosImputaciones, idProyectos);
@@ -345,6 +355,33 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
     }
 
+    /**
+     * Revisa el periodo de fechas en busca de imputaciones con los estados de imputacion indicados, solo devuelve las
+     * fechas de los periodos en los que se han encontrado registros
+     * @param fechaInicio fecha inicio del filtro de búsqueda
+     * @param fechaFin fecha fin del filtro de búsqueda
+     * @param estadosImputacion estados de imputacion a buscar
+     * @param vistaOrigen indicador de la pagina desde la que se esta haciendo la solicitud
+     * @return lista de pares fechaInicio fechaFin
+     */
+    public List<List<Date>> getPeriodosWithImputaciones(Date fechaInicio, Date fechaFin, List<Integer> estadosImputacion, String vistaOrigen) throws IntranetException{
+        List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+        List<Integer> idProyectos = new ArrayList<>();
+
+        if (nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
+            idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
+        }
+        else if (nombreRoles.contains((IasConstants.ROLE_VALIDADOR)) && vistaOrigen.equals(IasConstants.VALIDADOR_VIEW)) {
+            idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
+        }
+        else if (nombreRoles.contains(IasConstants.ROLE_MANAGER) && (vistaOrigen.equals(IasConstants.MANAGER_VIEW))){
+            idProyectos.add(0);
+        }
+        return periodoImputacionesRepository.findPeriodosImputacionByFechaAndEstadoAndProyecto(fechaInicio,fechaFin,estadosImputacion,idProyectos);
+    }
 
     /**
      * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
@@ -445,7 +482,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
             for (Integer idEmpleado : idEmpleadosProyecto) {
 
-                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = getIaHorasImputadasList(idEmpleado, idImputacionesProyectos, idProyecto,fechaInicio.toLocalDate(),fechaFin.toLocalDate());
 
                 for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
 
@@ -462,6 +499,32 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             result.put(idProyecto, mapIdEmpleadoImputaciones);
         }
         return result;
+    }
+
+    private List<ValidacionIAsHorasDTO> getIaHorasImputadasList(Integer idEmpleado, List<Integer> idImputacionesProyectos, Integer idProyecto, LocalDate fechaInicio, LocalDate fechaFin){
+
+        List<LocalDate> rangoDias = Stream.iterate(fechaInicio, date -> date.plusDays(1)).limit(ChronoUnit.DAYS.between(fechaInicio, fechaFin)+1).collect(Collectors.toList());
+
+        List<ValidacionIAsHorasDTO> iAsHorasDTOList = new ArrayList<>();
+
+        for(Integer imputacionProyecto : idImputacionesProyectos){
+            List<Integer> busquedaImputacionesProyecto = new ArrayList<>();
+            busquedaImputacionesProyecto.add(imputacionProyecto);
+            List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, busquedaImputacionesProyecto, idProyecto);
+            if(iaHorasEmpleado.isEmpty()){
+                continue;
+            }
+            for (LocalDate dia: rangoDias){
+                ValidacionIAsHorasDTO validacionIAsHorasDTO = iaHorasEmpleado.stream().filter(ia -> ia.getFechaImputacion().toLocalDate().equals(dia)).findFirst().orElse(null);
+
+                if (validacionIAsHorasDTO == null){
+                    validacionIAsHorasDTO = new ValidacionIAsHorasDTO(null, imputacionProyecto, Date.valueOf(dia),0F);
+                }
+                iAsHorasDTOList.add(validacionIAsHorasDTO);
+            }
+
+        }
+        return iAsHorasDTOList;
     }
 
     /**

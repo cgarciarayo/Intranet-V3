@@ -281,7 +281,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
+        final String REGEX = "^[\\w- ]+\\.{1}[\\w-]+$";
         String fileName = nombre;
 
         if (nombre.contains("\\")) {
@@ -337,7 +337,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     }
 
     private void validateFileExtension(String nombre, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+        final String REGEX = ".*\\.[^.]+$";
         String fileName = nombre;
 
         if (nombre.contains("\\")) {

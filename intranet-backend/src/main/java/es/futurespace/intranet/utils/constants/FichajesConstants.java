@@ -25,17 +25,23 @@ public class FichajesConstants {
             " sign in with date and time [{}]. As it has a duration longer than the notification threshold and the " +
             "notification period has passed, another notification is sent to him";
 
-    public static final String ESTADO_FICHAJE = "Conexion";
-    public static final String ESTADO_FICHAJE2 = "Desconexion";
-    public static final String ESTADO_FICHAJE3 = "Pausa";
-    public static final String ESTADO_FICHAJE4 = "Desconexión Forzosa";
+    public static final String ESTADO_FICHAJE_CONEXION = "Conexion";
+    public static final String ESTADO_FICHAJE_DESCONEXION = "Desconexion";
+    public static final String ESTADO_FICHAJE_PAUSA = "Pausa";
+    public static final String ESTADO_FICHAJE_DESCONEXION_FORZADA = "Desconexión Forzosa";
     public static final Integer ESTADO_CONECTADO = 0;
     public static final Integer ESTADO_DESCONECTADO = 1;
     public static final Integer ESTADO_PRIMERO = -1;
-    public static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
-    public static final String ESTADO_VALIDACION = "Incongruente";
-    public static final String ESTADO_VALIDACION2 = "Válido";
-    public static final String ESTADO_VALIDACION3 = "No Válido";
+    public static final Integer MANTENIMIENTO_FICHAJES_CALCULO_HORAS_TOTALES = 0;
+    public static final Integer MANTENIMIENTO_FICHAJES_ULTIMO_VOLCADO = 1;
+    public static final Integer MANTENIMIENTO_FICHAJES_ULTIMA_COMPROBACION_FICHAJES = 2;
+
+    //Estados fichajes Horas Totales
+    public static final Integer ESTADO_FICHAJE_INCONGRUENTE = 3;
+    public static final Integer ESTADO_FICHAJE_VALIDO = 1;
+    public static final Integer ESTADO_FICHAJE_NOVALIDO = 2;
+
+
     public static final String FICHAJES_LITERAL = "fichajes";
     public static final String FECHA_INPUT = "fechas";
     public static final String PATRON_FECHA = "LLL-yyyy";

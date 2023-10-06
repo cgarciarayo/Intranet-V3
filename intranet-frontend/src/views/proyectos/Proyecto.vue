@@ -98,11 +98,17 @@
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lName') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+
+                      </v-text-field>
                     </v-col>
                     <v-col cols="12" md="3" v-else>
                       <v-text-field
@@ -114,7 +120,8 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      </v-text-field>
                     </v-col>
                     
                     <!--cliente-->
@@ -128,12 +135,16 @@
                           class="text-field-class"
                           :value="clienteSelected"
                           :rules="[rules.val.required]"
-                          :label="$t('lClient')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-magnify"
                           @click="dialogListaClientes=true"
                           readonly
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lClient') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-text-field>
                       <ClientesSelectorWithFrontPagination
                           :dialogListaClientes.sync="dialogListaClientes"
@@ -176,7 +187,7 @@
                           outlined
                           class="text-field-class"
                           v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                          :items="estadosProyecto"
+                          :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
@@ -184,8 +195,6 @@
                           :disabled="employeeIsOnlyRT"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
-
-
                       >
                       </v-autocomplete>
                     </v-col>
@@ -200,10 +209,14 @@
                           v-model="proyectoDTO.proyecto.lugar"
                           :items="lugar"
                           append-icon="mdi-map"
-                          :label="$t('lPlace')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lPlace') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -216,12 +229,16 @@
                           class="text-field-class"
                           :value="changeCompany"
                           :rules="[rules.val.required]"
-                          :label="$t('lCompany')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-city"
                           @click="dialogListaCompanias=true"
                           readonly
                       >
+                       <template v-slot:label>
+                              <div>
+                                {{ $t('lCompany') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-text-field>
                       <company-selector
                           :dialog-lista-companies.sync="dialogListaCompanias"
@@ -241,10 +258,14 @@
                           :items="tiposProyecto"
                           :item-text="(item) => item.nombre"
                           item-value="idTipoProyecto"
-                          :label="$t('lProyectType')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lProyectType') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--tipo desarrollo-->
@@ -256,10 +277,14 @@
                           :items="tiposDesarrollo"
                           :item-text="(item) => item.nombre"
                           item-value="idTipoDesarrollo"
-                          :label="$t('lDevelopmentType')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lDevelopmentType') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--unidad de ejecucion-->
@@ -271,10 +296,14 @@
                           :items="unidadesEjecucion"
                           :item-text="(item) => item.nombre"
                           item-value="idUnidadEjecucion"
-                          :label="$t('lEU')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lEU') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -285,14 +314,19 @@
                           outlined
                           class="text-field-class"
                           :value="nombreProyectoPadreCompuesto"
-                          :label="$t('lDadProyect')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
                           @click="dialogProyectoSelector = true"
                           readonly
                           :rules="[rules.val.required]"
                           :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                      >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lDadProyect') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                      </v-text-field>
                       <proyecto-selector
                           :dialog-proyecto-selector.sync="dialogProyectoSelector"
                           :proyecto-selected.sync="selectedProyecto"
@@ -318,16 +352,22 @@
                               outlined
                               class="text-field-class"
                               :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)"
-                              :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
                               @click:append="on.click"
-                              :placeholder="$t('lRequiredPlaceholder')"
                               :rules="[rules.val.required]"
                               readonly
                               v-bind="attrs"
                               v-on="on"
-                          ></v-text-field>
+                              :disabled = "proyectoDTO.fechaAlta>proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true"
+                          >
+                          <template v-slot:label>
+                              <div>
+                                {{ $t('lStartDate') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                          </v-text-field>
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaInicio"
@@ -355,16 +395,21 @@
                               outlined
                               class="text-field-class"
                               :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)"
-                              :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
                               @click:append="on.click"
-                              :placeholder="$t('lRequiredPlaceholder')"
                               readonly
                               :rules="[rules.val.required]"
                               v-bind="attrs"
                               v-on="on"
-                          ></v-text-field>
+                          >
+                          <template v-slot:label>
+                              <div>
+                                {{ $t('lEndDate') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
+                          </v-text-field>
                         </template>
                         <v-date-picker
                             v-model="proyectoDTO.proyecto.fechaFin"
@@ -483,10 +528,14 @@
                           :items="tiposGestionDocumental"
                           :item-text="(item) => item.descripcion"
                           item-value="idTipoGestorDocumental"
-                          :label="$t('lProyectDocumentation')"
-                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                       >
+                      <template v-slot:label>
+                              <div>
+                                {{ $t('lProyectDocumentation') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                       </v-autocomplete>
                     </v-col>
                     <!--observaciones-->
@@ -521,13 +570,10 @@
             </v-tab-item>
             <!-- Pestaña de Responsables-->
             <v-tab-item>
-              <v-card flat class="rounded-xl" color="background3">
-                <v-row class="mx-3 my-3">
+            <v-card flat class="rounded-xl" color="background3">
+              <v-row class="d-flex mx-3 my-3">
                   <!--Responsable Comercial-->
-                  <v-col
-                      cols="12"
-                      md="4"
-                  >
+                  <v-col cols="12" md="4">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -536,11 +582,15 @@
                         :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                         item-value="idCiaEmpleado"
                         clearable
-                        :label="$t('lRoleFilter2')"
-                        :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
                     >
+                    <template v-slot:label>
+                              <div>
+                                {{ $t('lRoleFilter2') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                     </v-autocomplete>
                   </v-col>
                   <!--Jefe de proyecto-->
@@ -553,16 +603,21 @@
                         :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                         item-value="idCiaEmpleado"
                         clearable
-                        :label="$t('lRoleJefeProyecto')"
-                        :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]"
                         @change="selectRT"
                         :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                     >
+                    <template v-slot:label>
+                              <div>
+                                {{ $t('lRoleJefeProyecto') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                     </v-autocomplete>
                   </v-col>
                   <!--Responsable técnico-->
-                  <v-col cols="12" md="4">
+                  
+                  <v-col cols="12" md="3">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -574,10 +629,28 @@
                         :label="$t('lRoleFilter1')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         @change="selectRT2"
-                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
                         >
                     </v-autocomplete>
+                   
                   </v-col>
+                  <v-col  cols="12" md="1">
+                          <v-tooltip bottom >
+                          <template #activator="{ on, attrs }">
+ 
+                          <v-btn
+                            icon
+                            x-small
+                            @click="confirmarValidate(item)"
+                            v-bind="attrs"
+                            v-on="on"
+                          >
+                          <v-icon>mdi-information</v-icon>
+                          </v-btn>
+
+                        </template>
+                         <span>{{ $t("lInfoRT") }}</span>
+                      </v-tooltip>
+                    </v-col>
                 </v-row>
 
                 <!--Validadores-->
@@ -696,9 +769,16 @@
                               class="text-field-class"
                               v-model="dedicationPorcentage"
                               append-icon="mdi-percent"
-                              :label="$t('lDedicationPercentage')"
+                              @keypress="onlyForCurrency($event, dedicationPorcentage)"
                               :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
-                          ></v-text-field>
+                          >
+                          <template v-slot:label>
+                                <div>
+                                  {{ $t('lDedicationPercentage') }}
+                                  <span class="red-text">*</span>
+                                </div>
+                          </template>
+                          </v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
                         <v-col cols="12" sm="3" md="3">
@@ -717,14 +797,20 @@
                                   outlined
                                   class="text-field-class"
                                   :value="setSeparatorToDatePickerDays(fechaInicioEm)"
-                                  :label="$t('lStartDate')"
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
                                   :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
-                              ></v-text-field>
+                              >
+                              <template v-slot:label>
+                                <div>
+                                  {{ $t('lStartDate') }}
+                                  <span class="red-text">*</span>
+                                </div>
+                              </template>
+                              </v-text-field>
                             </template>
                             <v-date-picker
                                 v-model="fechaInicioEm"
@@ -752,14 +838,20 @@
                                   outlined
                                   class="text-field-class"
                                   :value="setSeparatorToDatePickerDays(fechaFinEm)"
-                                  :label="$t('lEndDate')"
                                   append-icon="mdi-calendar"
                                   @click:append="on.click"
                                   readonly
                                   :rules="[rules.val.required]"
                                   v-bind="attrs"
                                   v-on="on"
-                              ></v-text-field>
+                              >
+                              <template v-slot:label>
+                                <div>
+                                  {{ $t('lEndDate') }}
+                                  <span class="red-text">*</span>
+                                </div>
+                              </template>
+                              </v-text-field>
                             </template>
                             <v-date-picker
                                 v-model="fechaFinEm"
@@ -802,7 +894,7 @@
                         v-if="proyectoDTO.empleadosEquipo.length !== 0"
                         :headers="workTeamHeaders"
                         :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="editEmployeeWorkTeam"
+                        :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam"
                         :call-delete="deleteWorkTeam"
                         :flag-validadores-y-equipo="true"
                     >
@@ -930,6 +1022,7 @@
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
+                  :masPresupuesto="masPresupuesto" @actualizarMasPresupuesto="actualizarMasPresupuesto"
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
@@ -949,7 +1042,7 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6" class="mr-3" right color="primary"
+                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto" class="mr-3" right color="primary"
                          @click="altaOferta"
                   >{{ $t("bAddOffert") }}
                   </v-btn>
@@ -975,6 +1068,8 @@
                                           numeroVersion
                                         "
                                   :label="$t('lVersion')"
+                                  @keypress="onlyForCurrencyMenos($event, numeroVersion)"
+
                                   :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
@@ -991,6 +1086,7 @@
                                           numeroRevision
                                         "
                                   :label="$t('lRevision')"
+                                  @keypress="onlyForCurrencyMenos($event, numeroRevision)"
                                   :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
@@ -1021,9 +1117,8 @@
                                   @change="getOfferFileName"
                                   outlined
                                   class="text-field-class adjuntar"
-                                  accept=".xlsx, .docx, .pdf"
                                   :value="currentOfferFile"
-                                  :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
+                                  :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                                   :label="$t('lFile')"
                               ></v-file-input>
                             </v-col>
@@ -1127,9 +1222,8 @@
                             @change="getOrderFileName"
                             outlined
                             class="text-field-class"
-                            accept=".xlsx, .docx, .pdf"
                             :value="currentOrderFile"
-                            :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.fileExtension]"
+                            :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                             :label="$t('lFile')"
                         ></v-file-input>
                       </v-container>
@@ -1186,6 +1280,7 @@
               class="mr-3"
               color="primary"
               @click="saveCreateProyect"
+              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null"
           >
             {{ $t("bSave") }}
           </v-btn>
@@ -1200,6 +1295,8 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
+
+
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
@@ -1243,11 +1340,11 @@ export default {
     dialogAvisos,
     ComponenteTabla,
     companySelector
-  },
+    },
   data() {
     return {
+      masPresupuesto: false,
       rentabilidadKey: 0,
-
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -1258,7 +1355,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      numDaysTeamWork:null,
       //footer
       page: 1,
       pageCount: 0,
@@ -1268,13 +1365,14 @@ export default {
       message: null,
       progressColor: "blue",
 
+      
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
       creatingProject: false,
       now: null,
       empleadoAdmin: null,
-      tabItems: [
+      tabItems: [  
         this.$t("tProyectData"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
@@ -1344,14 +1442,9 @@ export default {
           return (
               this.maxLength100 || this.$t("lMaxLength100")
           )
-        },
-
-        fileExtension: (value) => {
-          value == null ? this.validFileExtension = false : this.validFileExtension = (/^.*\s*\.+(?:XLSX|DOCX|pdf){1}$/gi).test(value.name);
-          return (
-              this.validFileExtension || this.$t("lInvalidFileExtension")
-          )
         }
+
+
       },
 
       companiaDefault: {
@@ -1666,12 +1759,26 @@ export default {
     }
   },
   methods: {
+    actualizarMasPresupuesto(valor) {
+      this.masPresupuesto = valor;
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
+            $event.preventDefault();
+            }
+    },
+
     nextDay(date) {
     const nextDate = new Date(date);
     nextDate.setDate(nextDate.getDate() + 1);
@@ -1725,6 +1832,7 @@ export default {
             this.$refs.rentabilidad.plusBudget = ''
             this.$refs.rentabilidad.newFinalDate = ''
             this.$refs.rentabilidad.resetData()
+    
 
           }).catch((error) => {
 
@@ -1857,6 +1965,17 @@ export default {
         this.showRentabilidad = true
       }
     },
+    estadosProyectoSinRentabilidadRC(proyecto){
+      const valueToRemove = this.estadosProyecto[3]; 
+      const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
+      if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
+          return estadosProyectoRcSinRentabilidad
+      }
+      else{
+      return this.estadosProyecto
+      }
+    },
+
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
@@ -2091,7 +2210,7 @@ export default {
                   primerApellido: empleado.primerApellido,
                   segundoApellido: empleado.segundoApellido,
                   oficina: null,
-                  puesto: null,
+                  puesto: empleado.puesto,
                   dedicacion: 0,
                   fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
                   fechaFin: null
@@ -2240,7 +2359,6 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta() {
-
       this.setChanges = true
       this.offerDialog = true
       ofertasService.emptyOffer().then((response) => {
@@ -2252,6 +2370,7 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
+      this.masPresupuesto=false;
     },
     closeOffer() {
 	    this.offerDialog=false
@@ -2706,9 +2825,7 @@ export default {
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
         .then((result) => {
-  
-          console.log(result.data.length)
-          if(result.data.length === 0){
+            if(result.data.length === 0){
             proyectoService.saveNewProject(this.proyectoDTO,false)
             .then(() => {
               this.$router.go(-1)
@@ -2771,7 +2888,7 @@ export default {
     saveCreateProyect() {
       if (this.validate()) {
         this.save()
-      } 
+      }
     },
     validate() {
       return this.$refs.form.validate()
@@ -2868,7 +2985,6 @@ export default {
     }
   },
   mounted() {
-
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
 

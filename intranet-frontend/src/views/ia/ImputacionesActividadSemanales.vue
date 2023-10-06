@@ -1478,13 +1478,13 @@ export default {
       let diaSemanal = []
       //Objeto dias referente a la semana
       let dias = {
-        L: { hora: '', tipoJornada: '' },
-        M: { hora: '', tipoJornada: '' },
-        X: { hora: '', tipoJornada: '' },
-        J: { hora: '', tipoJornada: '' },
-        V: { hora: '', tipoJornada: '' },
-        S: { hora: '', tipoJornada: '' },
-        D: { hora: '', tipoJornada: '' }
+        L: { hora: '', tipoJornada: '',deshabilitado:false},
+        M: { hora: '', tipoJornada: '',deshabilitado:false },
+        X: { hora: '', tipoJornada: '',deshabilitado:false },
+        J: { hora: '', tipoJornada: '',deshabilitado:false },
+        V: { hora: '', tipoJornada: '',deshabilitado:false },
+        S: { hora: '', tipoJornada: '',deshabilitado:false },
+        D: { hora: '', tipoJornada: '',deshabilitado:false }
       }
 
       let idTipoDia = null
@@ -1500,22 +1500,20 @@ export default {
 
             //Dias festivos y future
             if (fecha.dia === fechaDia && fecha.idTipoDia !== undefined) {
-
               idTipoDia = fecha.idTipoDia
               //Relleno con el dia festivo o future
-              diaSemanal[index] = { hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoDia.nombre }
+              diaSemanal[index] = { hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoDia.nombre,deshabilitado:false }
 
               //Dias de vacaciones que tienen una jornada específica asociada (que se encuentran en el calendario creados)
             } else if (fecha.tipoDia === 'vacaciones') {
               idTipoDia = 3
               if (diaSemanal[index] === undefined) {
-                diaSemanal[index] = { hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoJornada.nombre }
+                diaSemanal[index] = { hora: foundFestivo.tipoJornada.horas, tipoJornada: foundFestivo.tipoJornada.nombre,deshabilitado:true }
               }
             }
 
 
           } else {
-
             //No encuentra el festivo pero buscamamos a ver si la fecha actual tiene algún tipo de jornada asociada
 
             let found = this.calendario.data.find((element) => element.fechaCalendario === fechaDia && fechaDia !== fecha.dia)
@@ -1524,7 +1522,7 @@ export default {
               //La fecha tiene alguna jornada asociada
               if (found.tipoJornada !== null) {
                 if (diaSemanal[index] === undefined) {
-                  diaSemanal[index] = { hora: 0, tipoJornada: found.tipoJornada.nombre }
+                  diaSemanal[index] = { hora: 0, tipoJornada: found.tipoJornada.nombre, deshabilitado:false }
                 }
               }
             } else {
@@ -1532,7 +1530,7 @@ export default {
               if (fecha.tipoDia === 'vacaciones' && fecha.dia === fechaDia) {
                 idTipoDia = 3
                 if (diaSemanal[index] === undefined) {
-                  diaSemanal[index] = { hora: 8, tipoJornada: 'Jornada Normal' }
+                  diaSemanal[index] = { hora: 8, tipoJornada: 'Jornada Normal',deshabilitado:false }
                 }
               }
             }
@@ -1545,7 +1543,7 @@ export default {
       //Relleno de los dias del perido
       for (let i = 0; i <= 6; i++) {
         if (diaSemanal[i] === undefined) {
-          diaSemanal[i] = { hora: 0, tipoJornada: 'Jornada Normal' }
+          diaSemanal[i] = { hora: 0, tipoJornada: 'Jornada Normal',deshabilitado:false }
         }
       }
 
@@ -1564,6 +1562,14 @@ export default {
       dias.V.tipoJornada = diaSemanal[4].tipoJornada
       dias.S.tipoJornada = diaSemanal[5].tipoJornada
       dias.D.tipoJornada = diaSemanal[6].tipoJornada
+
+      dias.L.deshabilitado=diaSemanal[0].deshabilitado
+      dias.M.deshabilitado=diaSemanal[1].deshabilitado
+      dias.X.deshabilitado=diaSemanal[2].deshabilitado
+      dias.J.deshabilitado=diaSemanal[3].deshabilitado
+      dias.V.deshabilitado=diaSemanal[4].deshabilitado
+      dias.S.deshabilitado=diaSemanal[5].deshabilitado
+      dias.D.deshabilitado=diaSemanal[6].deshabilitado
 
       let imputacion = this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
 
@@ -1693,12 +1699,13 @@ export default {
           if (result.data.length !== 0) {
             result.data.forEach((sol) => {
               let dia = this.creaDiasDeVacaciones(sol)
+              let deshabilitado= sol.deshabilitado
               if (Array.isArray(dia)) {
                 dia.forEach((d) => {
-                  this.diasVacacionesValidados.push(d)
+                  this.diasVacacionesValidados.push([d,deshabilitado])
                 })
               } else {
-                this.diasVacacionesValidados.push(dia)
+                this.diasVacacionesValidados.push([dia,deshabilitado])
               }
             })
           }
@@ -1717,9 +1724,11 @@ export default {
       if (this.diasVacacionesValidados.length !== 0) {
         //Verificacion dias de vacaciones
         this.diasVacacionesValidados.forEach((fecha) => {
-          let index = this.fechasActual.indexOf(fecha)
+          //fecha[0] es el día
+          //fehcha[1] es si esta deshabilitado o no
+          let index = this.fechasActual.indexOf(fecha[0])
           if (index !== -1) {
-            this.diasVacacionesImputacion.push({ dia: fecha, tipoDia: 'vacaciones' })
+            this.diasVacacionesImputacion.push({ dia: fecha[0], tipoDia: 'vacaciones',deshabilitado:fecha[1] })
           }
         })
       }
@@ -1736,7 +1745,7 @@ export default {
         .then((resultIA) => {
           this.desactivaSpinner()
 
-
+           
           if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
 

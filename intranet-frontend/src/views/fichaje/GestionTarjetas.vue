@@ -166,7 +166,7 @@ export default {
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100,  class: 'headerTableColor'},
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
         { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
-        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100, class: 'headerTableColor' },
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: 'headerTableColor' }
       ],
@@ -202,27 +202,29 @@ export default {
       gestionTarjetasService.retrieveEmployeeCards()
           .then((response) => {
             this.employeeCards = response.data
+	          
+	          gestionTarjetasService.retrieveRaspberryCards()
+			          .then((response2) => {
+				          this.raspberryCards = response2.data
+				          
+				          for(let row of this.employeeCards) {
+					          this.Cards.push({
+						          ...row,
+						          ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
+					          );
+				          }
+			          })
+			          .catch((error) => {
+				          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+						          this.$t('e' + error.response.headers["errorKey"]), false, false)
+			          });
 
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           });
-      gestionTarjetasService.retrieveRaspberryCards()
-           .then((response) => {
-             this.raspberryCards = response.data
-
-             for(let row of this.employeeCards) {
-               this.Cards.push({
-                 ...row,
-                 ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
-               );
-             }
-           })
-           .catch((error) => {
-             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                 this.$t('e' + error.response.headers["errorKey"]), false, false)
-           });
+      
     },
 
     getGuestCards(){

@@ -528,14 +528,14 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado) throws IntranetException {
+    public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado, java.sql.Date fechaBajaCia) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR,userLoggedIn,RequestMethod.GET,idEmpleado);
-            return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado));
+            return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado,fechaBajaCia));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

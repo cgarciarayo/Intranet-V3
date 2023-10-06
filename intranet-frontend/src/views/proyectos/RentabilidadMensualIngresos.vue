@@ -21,6 +21,9 @@
         <componente-cabecera
                             ref="componenteCabecera"
                             :pageTitle="this.pageTitle"
+                            :flag-filter-only-active="true"
+                            :flagUEGMI="true"
+                            :filter-active-function="toggleFilterCheckbox"
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
@@ -75,6 +78,7 @@ export default {
       //fechas
       fechaInicio: '',
       fechaFin: '',
+      filterActive: true,
       //IDs seleccionados
       selectedProyectoId: [],
       selectedUEIds: [],
@@ -129,7 +133,9 @@ export default {
      let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
      return result.format(value)
     },
-
+    toggleFilterCheckbox(){
+      this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
+    },
     getRentabilidadProyectos() {
       //activamos el LoadSpinner
       this.activarSpinner()
@@ -140,8 +146,9 @@ export default {
       this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
       this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
       this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+      this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
 
-      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
@@ -187,8 +194,9 @@ export default {
         this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
         this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
         this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+        this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
 
-        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")

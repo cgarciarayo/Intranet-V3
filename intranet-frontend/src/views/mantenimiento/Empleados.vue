@@ -313,7 +313,40 @@ export default {
           })
     },
     updateEmployee (editedItem) {
-      empleadosService.updateEmployee(editedItem)
+     if(editedItem.fechaBajaCia != "" && editedItem.fechaBajaCia != null) {
+
+        const getDiasAPagar = new Promise((resolve) => {
+        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado,this.editedItem.fechaBajaCia)
+            .then((response) => {
+              resolve(response.data)
+            })
+            .catch((error) =>{
+              console.log(error)
+            })
+      })
+
+      getDiasAPagar
+          .then((response) => {
+            if(response[0]===0){
+            this.gestionAvisos('warning',this.$t('tInfoAlert'),' El empleado ha gastado ' 
+            + response[1].toString() +' días de vacaciones de este año. ',
+                false, false)
+            }
+            if(response[0]>0){
+              this.gestionAvisos('warning',this.$t('tInfoAlert'), ' El empleado tiene ' 
+              + response[0].toString() +' días de vacaciones del año anterior. ',
+                false, false)
+            }
+  
+            this.filterActive = this.$refs.componenteCabecera.filterActive
+            this.resetearEditedItem()
+            this.getEmployees()
+        
+      })
+
+      }
+        else {
+        empleadosService.updateEmployee(editedItem)
           .then(() => {
             this.filterActive = this.$refs.componenteCabecera.filterActive
             this.getEmployees()
@@ -324,13 +357,14 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+        }
     },
     deleteItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
 
       const getDiasAPagar = new Promise((resolve) => {
-        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)
+        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado,this.editedItem.fechaBajaCia)
             .then((response) => {
               resolve(response.data)
             })

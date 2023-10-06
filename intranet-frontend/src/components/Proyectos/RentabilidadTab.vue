@@ -22,11 +22,14 @@
       <v-row id="rentabilidad-estados" class="px-12">
         <v-col xs="12" sm="6" md="2" class="px-6">
           <v-text-field
+              type="number"
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
               :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
+              :readonly="!userRoles.includes('ROLE_ADMIN')"
+              @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
               @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
@@ -38,12 +41,14 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.rentabilidadInicial"
               outlined
+              @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.rentabilidadInicial)"
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
+              :readonly="!userRoles.includes('ROLE_ADMIN')"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
           <v-text-field
               type="number"
               class="boldCell"
@@ -171,8 +176,7 @@
                   <div class="d-flex align-center" >
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
-                        <v-btn tile fab small elevation="0"
-                              v-on="on" style="display: flex; background-color: transparent; align-items: center;">
+                        <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
                           <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
@@ -181,12 +185,14 @@
                     </v-tooltip>
                   </div>
                   <v-text-field
+                      :rules="[ruleCell(item[header.value].cellValue)]"
+                      :readonly="itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :readonly="!item[header.value].isEditable"
-                      :filled="!item[header.value].isEditable"
+                      :disabled= "isMonthPast(header.value)"
+                      @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
@@ -243,6 +249,25 @@ export default {
       ejecuciones: null,
       showRentFechaFin: false,
 
+      itemsRentabilidad: [
+        'Grado de avance',
+        'Distribución de ingresos',
+        'Horas PL',
+        'Horas Designer',
+        'Horas Developer',
+        'Horas Analista de Datos',
+        'Horas Analista Junior de Datos',
+        'Horas Analista de Inteligencia',
+        'Horas Analista Junior de Inteligencia',
+        'Horas Becario',
+        'Horas otros',
+        'Horas total',
+        'Otros costes',
+        'Coste total',
+        'Margen bruto',
+        '% Rentabilidad',
+      ],
+
       headersEjecucion: [],
       itemsEjecucion: [{ showTooltip: false }],
       progressValue: 0,
@@ -252,7 +277,7 @@ export default {
 
       message: "",
       dialogLoadSpinner: false,
-
+      masPresupuesto: false,
       showMoreBudget: false,
       showMoreBudgetOptions: false,
       moreBudget: {
@@ -281,6 +306,7 @@ export default {
     isAvanceOver100() {
       return this.itemsEjecucion[0].total.cellValue !== 100;
     },
+
     actualFinalStatus() {
       if (
         this.estadosRentabilidadInit.rentabilidadActualFinal <=
@@ -321,6 +347,30 @@ export default {
     },
   },
   methods: {
+    ruleCell(cellValue){ 
+      if(this.itemsRentabilidad.includes(cellValue) ){
+          return true
+      }
+      else{
+          let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
+          let decimal = decimalRule.test(cellValue)
+
+          if(decimal){
+            return true
+          }
+          else{
+            return this.$t('lNumeric')
+          }
+      }
+    },
+    itemFijo(cellValue){
+      if(this.itemsRentabilidad.includes(cellValue) ){
+          return true
+      }
+      else{
+          return false
+      }
+    },
     proveDataStringToNumber(data) {
       let stringAux = data;
       let stringNumber = this.stringToNumber(data);
@@ -335,6 +385,16 @@ export default {
     },
     desactivarSpinner() {
       this.dialogLoadSpinner = false;
+    },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 8)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+        }
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
@@ -498,23 +558,17 @@ export default {
     },
     updatePorcentajeRentabilidad(header) {
       if (this.itemsEjecucion.length > 0) {
-        if (
-          !isNaN(
-            this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)
-          ) &&
-          this.itemsEjecucion[15][header.value].cellValue !== ""
-        ) {
-          this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals(
-            (this.stringToNumber(
-              this.itemsEjecucion[14][header.value].cellValue
-            ) /
-              this.stringToNumber(
-                this.itemsEjecucion[1][header.value].cellValue
-              )) *
-              100
-          )
+        if (!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== "") {
+          if(this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) ===0 ){
+              this.itemsEjecucion[15][header.value].cellValue=0
+          }else{
+            this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals(
+            (this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue) / this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue)) * 100)
+          }
         }
       }
+   
+      
     },
     updateDistribucion() {
       for (let month in this.ejecuciones) {
@@ -788,10 +842,11 @@ export default {
       }
     },
     saveMoreBudget() {
+      this.masPresupuesto=true
+      this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
         if (this.moreBudget.presupuesto != null) {
           //Se guarda el presupuesto
-
           this.estadoRentabilidad.valorOferta = this.numberToString(
             parseFloat(
               this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
@@ -893,6 +948,25 @@ export default {
       this.user.roles.forEach((element) => {
         this.userRoles.push(element.nombre);
       });
+    },
+    isMonthPast(month){
+      const today = new Date();
+      const currentMonth = today.getMonth();
+      const currentYear = today.getFullYear();
+      const currentDate = currentYear+'-'+currentMonth;
+      let partes = month.split('-');
+      let mes = partes[1];
+      let num = parseInt(mes);
+      if (num<10){
+        num = '0' + mes
+      }
+      else{
+        num = mes
+      }
+      const dateCheck = currentYear+'-'+num
+      const comparar = new Date(dateCheck);
+      comparar.setMonth(comparar.getMonth()+2);
+      return comparar < today;
     },
   },
   mounted() {

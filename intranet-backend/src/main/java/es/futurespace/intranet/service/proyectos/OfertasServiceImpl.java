@@ -120,6 +120,21 @@ public class OfertasServiceImpl implements OfertasService {
         this.applyAllValidations(nuevaOferta, userLoggedIn);
 
         try {
+
+            PrProyectos proyectoOferta = proyectoRepository.getProyectoById(oferta.getIdProyecto());
+            Integer estadoProyecto= proyectoOferta.getIdEstadoProyecto();
+
+            if((estadoProyecto==3 | estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
+                List<PrOfertas> ofertas = ofertasRepository.findByProyecto(oferta.getIdProyecto());
+
+                for (PrOfertas o : ofertas) {
+                    if (o.getIdEstadoOferta() == 1) {
+                        o.setIdEstadoOferta(2);
+                    }
+                }
+            }
+
+
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
 
@@ -365,7 +380,7 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void validateSpecialCharactersFilename(PrOfertas oferta, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
+        final String REGEX = "^[\\w- ]+\\.{1}[\\w-]+$";
         String nombre = oferta.getUrl();
         String fileName = oferta.getUrl();
 
@@ -423,7 +438,7 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void validateFileExtension(PrOfertas oferta, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+        final String REGEX = ".*\\.[^.]+$";
         String nombre = oferta.getUrl();
         String fileName = oferta.getUrl();
 

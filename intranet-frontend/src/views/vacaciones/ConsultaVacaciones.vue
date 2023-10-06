@@ -332,6 +332,7 @@ export default {
       let contadorDisfrutadas = 0
       let contadorRechazadas = 0
       let contadorPendientes = 0
+      let contadorDisfrutadaPendiente = 0
       if(this.empleadosVacaciones !== null){
         this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
           e == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
@@ -339,6 +340,7 @@ export default {
           e == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
           e == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
           e == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+          e == 'Disfrutada/Pendiente' ? contadorDisfrutadaPendiente = contadorDisfrutadaPendiente + 1 : ''
         }))
       }
       let object = {}
@@ -347,6 +349,7 @@ export default {
       object['Validada'] = contadorValidadas
       object['Rechazada'] = contadorRechazadas
       object['Pendiente'] = contadorPendientes
+      object['Disfrutada/Pendiente'] = contadorDisfrutadaPendiente
       return object
     }
   },

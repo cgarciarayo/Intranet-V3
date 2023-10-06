@@ -231,12 +231,13 @@ public class RentabilidadController {
                                                                                 @RequestParam Date fechaFin,
                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
-                                                                                @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
+                                                                                @RequestParam(required = false) List<Integer> idsCostumers,
+                                                                                @RequestParam Boolean filterActive) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
@@ -258,6 +259,7 @@ public class RentabilidadController {
                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                 @RequestParam(required = false) List<Integer> idsCostumers,
+                                                @RequestParam Boolean filterActive,
                                                 HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -265,7 +267,7 @@ public class RentabilidadController {
 
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
-            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
+            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response, filterActive);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -289,5 +291,16 @@ public class RentabilidadController {
 
         List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
         return new ResponseEntity<>(results, HttpStatus.OK);
+    }
+    ////////////////////////// Rentabilidad ///////////////////////
+
+    /**
+     * Método para la consulta de Proyectos con Rentabilidad
+     **/
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean getRentProjectRtRc() throws IntranetException {
+
+        return estadosRentabilidadService.getRentProjectRtRc();
     }
 }
