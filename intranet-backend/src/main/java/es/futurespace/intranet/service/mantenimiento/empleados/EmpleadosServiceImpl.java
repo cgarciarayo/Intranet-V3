@@ -360,6 +360,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 if(diasVacacionesPresente == null){
                     diasVacacionesPresente = 0;
                 }
+                Integer diasSobreesfuerzo = empleado.getDiasSobreesfuerzo();
+                if(diasSobreesfuerzo == null){
+                    diasSobreesfuerzo = 0;
+                }
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
                 if(diasVacacionesFuturo == null){
                     diasVacacionesFuturo = 0;
@@ -403,7 +407,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 }
 
 
-                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales, fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina, excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente, diasSobreesfuerzo, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
                 EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
                         .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 //Se comprueba que se haya modificado el manager
