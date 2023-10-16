@@ -35,7 +35,7 @@ public interface ImputacionesActividadService {
                                                                                  List<Integer> idRTList,
                                                                                  List<Integer> idProyectoList,
                                                                                  List<Integer> idUnidadEjecucionList) throws IntranetException;
-    List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException;
+    List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idsManagers) throws IntranetException;
 
     LinkedHashSet<String> getPeriodosValidaciones(Date fechaInicio, Date fechaFin);
 
