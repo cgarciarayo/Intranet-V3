@@ -379,6 +379,7 @@ export default {
         (p => toSearch.toLowerCase().includes(p) || toSearch2.toLowerCase().includes(p) || toSearch3.toLowerCase().includes(p)) : true
       })
     },
+    
     filteredGuestCards() {
       return this.GuestCards.filter((element) => {
         let toSearch = element.idCiaEmpleado
