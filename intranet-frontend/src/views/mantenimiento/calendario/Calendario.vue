@@ -86,7 +86,7 @@
                 <v-col>
                   <v-text-field
                       class="text-field-class"
-                      :disabled="selectedYear <= new Date().getFullYear()"
+                      :disabled="selectedYear != (new Date().getFullYear() +1)"
                       v-model.number="horasJornadaNormal.currentValue"
                       :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
                       type="number"
@@ -100,7 +100,7 @@
                 <v-col>
                   <v-text-field
                       class="text-field-class"
-                      :disabled="selectedYear <= new Date().getFullYear()"
+                      :disabled="selectedYear != (new Date().getFullYear() +1)"
                       v-model.number="horasJornadaEspecial.currentValue"
                       :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
                       type="number"
@@ -115,7 +115,7 @@
                   <v-form ref="formVacationsDays">
                     <v-text-field
                         class="text-field-class"
-                        :disabled="selectedYear <= new Date().getFullYear()"
+                        :disabled="selectedYear != (new Date().getFullYear() +1) "
                         v-model.number="diasVacaciones.currentValue"
                         :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
                         type="number"
