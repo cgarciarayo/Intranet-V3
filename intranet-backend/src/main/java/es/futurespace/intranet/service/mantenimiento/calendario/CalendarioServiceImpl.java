@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento.calendario;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
@@ -214,6 +215,10 @@ public class CalendarioServiceImpl implements CalendarioService {
                         calendarioVacacionesRepository.updateVacationDaysByYear(
                                 datosVacaciones.getPeriodoAplicacion(),
                                 datosVacaciones.getDiasVacaciones());
+                        LocalDate fechaActual = LocalDate.now();
+                        if(datosVacaciones.getPeriodoAplicacion() == (fechaActual.getYear() +1)) {
+                            this.actualizarDiasVacacionesFuturosEmpleados(datosVacaciones.getDiasVacaciones());
+                        }
                     }
                     if (datosVacaciones.getFechaCaducidad() != null) {
                         datosVacacionesAux.setFechaCaducidad(datosVacaciones.getFechaCaducidad());
@@ -233,6 +238,22 @@ public class CalendarioServiceImpl implements CalendarioService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+    public void actualizarDiasVacacionesFuturosEmpleados (Integer diasVacacionesFuturos){
+
+        List<EmEmpleados> empleadosList = empleadosRepository.getAllActiveEmployees();
+
+        for (EmEmpleados empleado: empleadosList){
+            empleado.setDiasVacacionesFuturo(diasVacacionesFuturos);
+            empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(),empleado.getTarjeta(),empleado.isAccesoCPD(),
+                    empleado.isAccesoAlmacen(),empleado.getHorasSemanales(),empleado.getFechaAltaCia(),
+                    empleado.getFechaBajaCia(),empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido(),
+                    empleado.getIdUnidadEjecucion(),empleado.getEmail(),empleado.getIdPuesto(),empleado.getIdOficina(),
+                    empleado.isExcluidoNotificaciones(),empleado.getIdCiaManager(),empleado.getDiasVacacionesPasado(),
+                    empleado.isVacacionesPasadoNoCaducan(),empleado.getDiasVacacionesPresente(),empleado.getDiasSobreesfuerzo(),
+                    empleado.getDiasVacacionesFuturo(),empleado.getDiasVacacionesTotal(),empleado.getIdCiaUsuarioModi());
         }
     }
 
