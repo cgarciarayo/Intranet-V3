@@ -243,7 +243,7 @@ public class CalendarioServiceImpl implements CalendarioService {
 
     public void actualizarDiasVacacionesFuturosEmpleados (Integer diasVacacionesFuturos){
 
-        List<EmEmpleados> empleadosList = empleadosRepository.getAllActiveEmployees();
+        List<EmEmpleados> empleadosList = empleadosRepository.getAllActiveEmployeesNoInterns();
 
         for (EmEmpleados empleado: empleadosList){
             empleado.setDiasVacacionesFuturo(diasVacacionesFuturos);
