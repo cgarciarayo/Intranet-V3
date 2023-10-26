@@ -29,6 +29,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
     List<EmEmpleados> getAllActiveEmployees();
 
+    // Obtiene la lista de empleados activos en el momento de la consulta que no sean becarios
+    @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto !=" + EmpleadoConstants.BECARIO + "AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+    List<EmEmpleados> getAllActiveEmployeesNoInterns();
+
     /**
      * Selector de empleados, ADMIN
      * @param pageable
