@@ -742,11 +742,12 @@
             $t("menu.others.administrationRrhh.consults.projects")
           }}</v-list-item-title>
         </v-list-item>
+        <!--COMENTADO PARA OCULTARLO
         <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.qualityProject")
           }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>-->
         
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
           <v-list-item-title style="color:white">{{
@@ -849,6 +850,11 @@
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.projectsStatus")
         }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }">
+        <v-list-item-title style="color: white">{{
+            $t("menu.others.maintenance.businessLines")
+          }}</v-list-item-title>
       </v-list-item>
       <!--COMENTADO PARA OCULTAR-->
       <!--<v-list-item link:to="{ name: 'probabilidadesVenta' }">

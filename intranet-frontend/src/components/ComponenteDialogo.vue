@@ -724,8 +724,8 @@
             <v-col v-if="flagEmpleado" cols="12">
               <h3>{{ $t("tVacations") }}</h3>
             </v-col>
-
-            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
+            
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -734,10 +734,11 @@
                 :label="tituloDiasVacacionesPasadas"
                 type="number"
                 min="0"
+                item-value="diasVacacionesPasadas"
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6" md="8" class="d-flex align-center">
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4" class="d-flex align-center">
               <v-checkbox
                 class="text-field-class mt-n3"
                 v-show="editedItem.diasVacacionesPasado > 0"
@@ -746,20 +747,33 @@
               >
               </v-checkbox>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="editedItem.diasSobreesfuerzo"
+                @keypress="onlyForCurrency($event, editedItem.diasSobreesfuerzo)"
+                :label="tituloDiasVacacionesSobreesfuerzo"
+                type="number"
+                min="0"
+                item-value="diasSobreesfuerzo"
+              >
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
                 v-model="editedItem.diasVacacionesPresente"
                 @keypress="onlyForCurrency($event, editedItem.diasVacacionesPresente)"
-                :label="tituloDiasVacaciones"
+                :label="tituloDiasVacacionesPresente"
                 type="number"
                 min="0"
                 item-value="diasVacacionesPresente"
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -768,11 +782,12 @@
                 :label="tituloDiasVacacionesFuturas"
                 type="number"
                 min="0"
+                item-value="diasVacacionesFuturo"
               >
               </v-text-field>
             </v-col>
-            <div style="width: 100%;">
-              <v-col v-if="flagEmpleado" cols="12" sm="6" md="4">
+            
+              <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
                 <v-autocomplete
                   outlined
                   class="text-field-class"
@@ -804,7 +819,7 @@
                   </template>
                 </v-autocomplete>
               </v-col>
-            </div>
+            
             <v-col v-if="flagProbabilidad" cols="12" md="12">
               <v-text-field
                 outlined
@@ -970,6 +985,46 @@
               >
               </v-autocomplete>
             </v-col>
+            <v-col v-if="flagLN" cols="12">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="editedItem.lineaNegocio"
+                  :rules="[
+                  rules.validations.required,
+                  rules.validations.notEmptyText,
+                  rules.maxLength50,
+                ]"
+                  :append-icon="iconNombre"
+              >
+                <template v-slot:label>
+                  <div>
+                    {{ labelNombre }}
+                  </div>
+                </template>
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagLN" cols="12">
+              <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idUnidadEjecucion"
+                  :items="unidadesEjecucion"
+                  :item-text="(item) => item.nombre"
+                  item-value="idUnidadEjecucion"
+                  :label="$t('lEU')"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.validations.required]"
+              >
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lEU') }}
+                    <span v-if="pageTitle === 'Unidades de ejecución'" class="red-text">*</span>
+                  </div>
+                </template>
+              </v-autocomplete>
+            </v-col>
+
             <v-col v-if="flagVideo" cols="12">
               <v-textarea
                 outlined
@@ -1154,6 +1209,10 @@ export default {
     tiposVideo: { type: Array },
     titulo: { type: String },
     diasVacacionesPresente: { type: Number, default: null },
+    diasVacacionesPasadas: {type: Number, default: null},
+    diasSobreesfuerzo: {type: Number, default: null},
+    diasVacacionesFuturo: {type: Number, default: null},
+
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1171,6 +1230,7 @@ export default {
     flagProbabilidad: { type: Boolean },
     flagPuestos: { type: Boolean },
     flagUE: { type: Boolean },
+    flagLN: { type: Boolean },
     flagVideo: { type: Boolean },
     flagValor: { type: Boolean },
   },
@@ -1251,9 +1311,11 @@ export default {
         },
       },
       search: "",
-      tituloDiasVacaciones: "",
+      tituloDiasVacacionesPresente: "",
       tituloDiasVacacionesPasadas: "",
       tituloDiasVacacionesFuturas: "",
+      tituloDiasVacacionesSobreesfuerzo:"",
+      
     };
   },
   methods: {
@@ -1337,11 +1399,10 @@ export default {
       let year = date.getFullYear();
       let pastYear = year - 1;
       let nextYear = year + 1;
-      this.tituloDiasVacaciones = this.$t("lPendingDays") + " " + year;
-      this.tituloDiasVacacionesPasadas =
-        this.$t("lPendingDays") + " " + pastYear;
-      this.tituloDiasVacacionesFuturas =
-        this.$t("lPendingDays") + " " + nextYear;
+      this.tituloDiasVacacionesPresente = this.$t("lPendingDays") + " " + year;
+      this.tituloDiasVacacionesPasadas = this.$t("lPendingDays") + " " + pastYear;
+      this.tituloDiasVacacionesSobreesfuerzo= this.$t("lPendingOverexertionDays")+ " " + year;
+      this.tituloDiasVacacionesFuturas = this.$t("lPendingDays") + " " + nextYear;
     },
   },
   watch: {

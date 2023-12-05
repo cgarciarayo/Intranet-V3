@@ -297,6 +297,7 @@
                           :item-text="(item) => item.nombre"
                           item-value="idUnidadEjecucion"
                           :rules="[rules.val.required]"
+                          @change="(value) => getLineasNegocio(value)"
                       >
                       <template v-slot:label>
                               <div>
@@ -304,6 +305,26 @@
                                 <span class="red-text">*</span>
                               </div>
                             </template>
+                      </v-autocomplete>
+                    </v-col>
+                    <!-- Línea de negocio -->
+                    <v-col cols="12" md="3">
+                      <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.proyecto.idLineaNegocio"
+                          :items="lineasNegocio"
+                          :item-text="(item) => item.lineaNegocio"
+                          item-value="idLineaNegocio"
+                          :rules="[rules.val.required]"
+                          :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
+                      >
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lBL') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
@@ -1022,7 +1043,9 @@
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
-                  :masPresupuesto="masPresupuesto" @actualizarMasPresupuesto="actualizarMasPresupuesto"
+                  :masPresupuesto="masPresupuesto"
+                  @actualizarMasPresupuesto="actualizarMasPresupuesto"
+                  @showMoreBudget="showMoreBudget"
                   ref="rentabilidad"
                   class="rounded-xl"
                   :tab-item-rentabilidad="true"
@@ -1042,7 +1065,7 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto" class="mr-3" right color="primary"
+                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto && !showMoreBudgetOptions" class="mr-3" right color="primary"
                          @click="altaOferta"
                   >{{ $t("bAddOffert") }}
                   </v-btn>
@@ -1200,7 +1223,7 @@
                       right
                       color="primary"
                       @click="altaPedido"
-                      :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT "
+                      :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT ? !showMoreBudgetOptions : false"
                   >{{ $t("bAddOrder") }}
                   </v-btn>
                 </v-row>
@@ -1280,7 +1303,7 @@
               class="mr-3"
               color="primary"
               @click="saveCreateProyect"
-              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null"
+              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
           >
             {{ $t("bSave") }}
           </v-btn>
@@ -1295,8 +1318,7 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-
+import {lineasNegocioService} from '@/services/mantenimiento/lineasNegocio.service'
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
@@ -1344,6 +1366,9 @@ export default {
   data() {
     return {
       masPresupuesto: false,
+      showMoreBudgetOptions:false,
+      disabledSaveOffer:true,
+      disabledSaveOrder:true,
       rentabilidadKey: 0,
       //Avisos
       stringAviso: '',
@@ -1467,6 +1492,7 @@ export default {
           lugar: null,
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
+          idLineaNegocio: null,
           fechaGarantia: null,
           fechaArranqueProyecto: null,
           observaciones: null,
@@ -1498,6 +1524,7 @@ export default {
       tiposProyecto: [],
       tiposGestionDocumental: [],
       unidadesEjecucion: [],
+      lineasNegocio: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
@@ -1507,7 +1534,7 @@ export default {
       //Variables de DATOS DE PROYECTOS HIJOS
       sonProject: [],
 
-      //Variables del ususairo loggeado
+      //Variables del usuario loggeado
       userLoggedInRoles: null,
       userLoggedInIdCia: null,
       roles: [],
@@ -1759,6 +1786,14 @@ export default {
     }
   },
   methods: {
+	  showMoreBudget(valor){
+		  this.showMoreBudgetOptions=valor;
+	  },
+    getLineasNegocio(unidadEjecucion) {
+      lineasNegocioService.getAllLineasNegocio(unidadEjecucion).then(response => {
+        this.lineasNegocio = response.data
+      })
+    },
     actualizarMasPresupuesto(valor) {
       this.masPresupuesto = valor;
     },
@@ -2036,6 +2071,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto,response.data.proyecto.idEstadoProyecto)
+            this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas
@@ -2392,6 +2428,9 @@ export default {
       this.autorOferta = null
     },
     createOffer() {
+      if(this.showMoreBudgetOptions==true && this.estadoOferta.idEstadoOferta==1){
+        this.disabledSaveOffer = false
+      }
       if (this.$refs.formOffer.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
@@ -2596,6 +2635,9 @@ export default {
       this.uriOrder = null
     },
     createOrder() {
+      if(this.showMoreBudgetOptions == true){
+        this.disabledSaveOrder = false;
+      }
       if (this.$refs.formOrder.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()

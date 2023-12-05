@@ -378,9 +378,10 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                         proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                         proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                        proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
-                        proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
-                        proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin

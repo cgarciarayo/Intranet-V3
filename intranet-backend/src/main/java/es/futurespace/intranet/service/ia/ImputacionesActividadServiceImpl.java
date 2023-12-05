@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmManager;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
@@ -1908,13 +1909,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @Param idManager una lista con los id del empleado para buscar donde es manager
      **/
     @Override
-    public List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException {
+    public List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idsManagers) throws IntranetException {
 
 
-        Set<EmEmpleados> managersList = periodoImputacionesRepository.getManagersStatusValidations(fechaInicio, fechaFin, idManager);
+        Set<EmManager> managersList = periodoImputacionesRepository.getManagersStatusValidations(fechaInicio, fechaFin, idsManagers);
         List<EstadoValidacionManagerDTO> listaManager = new ArrayList<>();
         //creamos el manager
-        for (EmEmpleados manager : managersList) {
+        for (EmManager manager : managersList) {
             EstadoValidacionManagerDTO managerValidador = new EstadoValidacionManagerDTO();
             managerValidador.setIdCiaEmpleado(manager.getIdCiaEmpleado());
             managerValidador.setNombre(manager.getNombre() + " " + manager.getPrimerApellido() + " " + manager.getSegundoApellido());

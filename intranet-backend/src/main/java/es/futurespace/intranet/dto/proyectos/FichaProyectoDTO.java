@@ -52,6 +52,8 @@ public class FichaProyectoDTO {
     @NotNull(message = LogConstants.LOG_VALID_EJECUTION)
     private Integer idUnidadEjecucion;
 
+    private Integer idLineaNegocio;
+
     @NotNull
     private Integer idCiaRT;
 
@@ -76,7 +78,8 @@ public class FichaProyectoDTO {
                             Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
                             Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
-                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto) {
+                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto,
+                            Integer idLineaNegocio) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
@@ -98,5 +101,6 @@ public class FichaProyectoDTO {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
         this.idCompania = idCompania;
         this.nombreCompania = nombreCompania;
+        this.idLineaNegocio = idLineaNegocio;
     }
 }

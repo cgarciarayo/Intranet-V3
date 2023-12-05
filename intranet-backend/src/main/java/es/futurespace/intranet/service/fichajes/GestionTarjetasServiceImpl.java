@@ -508,7 +508,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
                     empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
+                    empleado.getDiasVacacionesPresente(),empleado.getDiasSobreesfuerzo(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
 
             log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
@@ -559,7 +559,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
                     empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
+                    empleado.getDiasVacacionesPresente(),empleado.getDiasSobreesfuerzo(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
 
             log.debug(LogConstants.LOG_CARD_BAJA, userLoggedIn,
                     idCiaEmpleado, deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
@@ -1068,7 +1068,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         empleado.getIdUnidadEjecucion(), empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(),
                         empleado.isExcluidoNotificaciones(), empleado.getIdCiaManager(),
                         empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                        empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(),
+                        empleado.getDiasVacacionesPresente(), empleado.getDiasSobreesfuerzo(), empleado.getDiasVacacionesFuturo(),
                         empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
             }
         } catch (Exception e) {
