@@ -1377,8 +1377,10 @@ const messages = {
     e1374: 'Oferta no encontrada',
     e1375: 'Pedido no encontrado',
     e1376: 'Error a ldar de baja la oferta',
-    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío.',
+    //e1928: 'El estado del proyecto no puede ser pedido si los documentos de pedido y oferta están vacíos.',
+    e1928: 'El estado del proyecto no puede ser pedido si no se adjuntan los documentos de oferta y de pedido.',
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
+    e1930: 'El estado del proyecto no puede ser pedido si el documento de pedido está vacío.',
 
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
