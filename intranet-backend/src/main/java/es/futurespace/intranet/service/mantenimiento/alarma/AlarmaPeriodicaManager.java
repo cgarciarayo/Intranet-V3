@@ -215,7 +215,7 @@ public class AlarmaPeriodicaManager {
             case 740: // Alarma Propuesta con oferta +30 d
                 sendPropuesta30or60d(alarma, resultList, true);
                 break;
-            case /**796**/24: // Alarma Propuesta con oferta +60 d
+            case /*796**/24: // Alarma Propuesta con oferta +60 d
                 sendPropuesta30or60d(alarma, resultList, false);
                 break;
             case 350: //Alarma Notificacion Recordatorio rellenar avance
