@@ -2714,7 +2714,16 @@ export default {
       )
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if(result.isConfirmed){
-           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
+
+          /******************************************************************************************************
+           * En el apartado Documentación de Proyecto, al añadir un Pedido nuevo, saltaba un error genérico al  *
+           * tratar de cargar un nuevo documento tras haber probado a subir uno ya existente. La razón de este  *
+           * error se debía a que se estaba actualizando (updateOrder) el pedido en vez de crear uno nuevo      *
+           * (createOrder), ya que la opción escogida era "Añadir Pedido" al proyecto.                          *
+           * ****************************************************************************************************/
+
+           //pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { ---> Se ha modificado "update" por "create".
+            pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
