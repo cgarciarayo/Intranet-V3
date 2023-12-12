@@ -2722,7 +2722,8 @@ export default {
            * (createOrder), ya que la opción escogida era "Añadir Pedido" al proyecto.                          *
            * ****************************************************************************************************/
 
-           //pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { ---> Se ha modificado "update" por "create".
+            //---> Se ha modificado "update" por "create".
+           //pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { 
             pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
