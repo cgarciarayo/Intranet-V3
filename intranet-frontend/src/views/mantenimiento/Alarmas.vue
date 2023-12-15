@@ -92,6 +92,12 @@
                     </v-text-field>
                   </v-col>
                   <!-- Cuadro de texto de columna email-->
+
+
+                  <!-- EN LA LINEA 109-110 se ha realizado el cambio para campo obligatorio si el valor es menor que cero.
+                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero]"-->
+
+
                 </v-row>
                 <v-row>
                   <v-col cols="12" md="4">
@@ -100,7 +106,9 @@
                         <v-text-field class="text-field-class" outlined append-icon="mdi-email-outline"
                                       v-on="on" v-bind="attrs"
                                       v-model="editedAlarm.columnasEmail" type="number"
-                                      :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero]"
+                                      
+                                      :rules="[(v) => (Number(v) >= 0 ) || 'Campo obligatorio']"
+                                      
                         >
                           <template v-slot:label>
                                 <div>
@@ -114,6 +122,14 @@
                     </v-tooltip>
                   </v-col>
                   <!-- Campo de fecha de inicio-->
+
+
+                  <!-- EN LAS LINEAS 138-142 se han realizado los siguientes cambios: el v-model de la línea 142 se ha eliminado por ser
+                  innecesario, ya que se puede manejar el valor directamente en ":value" con "editedAlarm.fechaInicio", y en la
+                  línea 140, se ha cambiado el valor de ":value" por el que realmente se modifica para guardarlo en la BBDD
+                  (editedAlarm.fechaInicio))-->
+
+
                   <v-col cols="12" md="4">
                     <v-menu class="px-4 ma-4" v-model="modalDate"
                             ref="fechaInicio" :close-on-content-click="false"
@@ -121,9 +137,9 @@
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field outlined
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
-                                      :value="setSeparatorToDatePickerDays(fechaInicio)"
+                                      :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"
                                       :rules="[rules.val.required]"
-                                      v-model="editedAlarm.fechaInicio"
+                                     
                                       v-bind="attrs" v-on="on">
                               <template v-slot:label>
                                 <div>
@@ -731,15 +747,38 @@ export default {
       this.dirtyTextField = false
     },
     /**
-     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se está en la ventana de guardar o de editar
+     * Metodo que llama al servicio de guardar o editar un tipo de proyecto en funcion de si se está en la ventana de guardar o de editar
      */
     sendAlarm() {
+
+
+      /*************************************************************
+       * En este método dónde se envía la información              *
+       * a la BBDD, se ha realizado una modificación para          *
+       * el objeto de tipo "Date", se envían directamente          *
+       * "editedAlarm.fechaInicio" y "editedAlarm.tiempoInicio"    *
+       * para solucionar el error de que se recibieran en el back  *
+       * ambos con valor Null.                                     *
+       * ***********************************************************/
+
+
+      console.log(this.editedAlarm.fechaInicio)
+      console.log(this.editedAlarm.tiempoInicio) //Construir un nuevo objeto de tipo "Date" con estos dos parámetros.
+
       let fecha = this.fechaInicio
       let hora = this.tiempoInicio
 
-      let date = new Date(fecha + "," + hora)
-      this.editedAlarm.fechaInicio = date.getTime()
+      let date = new Date(this.editedAlarm.fechaInicio + "T" + this.editedAlarm.tiempoInicio + ":00") //Se concatenan ambos con cero segundos.
 
+      console.log(date)
+      this.editedAlarm.fechaInicio = date
+
+      //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
+
+
+
+
+      
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
 
