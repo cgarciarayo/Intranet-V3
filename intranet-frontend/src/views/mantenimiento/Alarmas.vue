@@ -123,7 +123,7 @@
                   </v-col>
                   <!-- Campo de fecha de inicio-->
 
-
+                  <!-- CAMBIOS PARA RESOLUCION DE LA PRIMERA PARTE DE LA INCIDENCIA 916-->
                   <!-- EN LAS LINEAS 138-142 se han realizado los siguientes cambios: el v-model de la línea 142 se ha eliminado por ser
                   innecesario, ya que se puede manejar el valor directamente en ":value" con "editedAlarm.fechaInicio", y en la
                   línea 140, se ha cambiado el valor de ":value" por el que realmente se modifica para guardarlo en la BBDD
@@ -751,7 +751,8 @@ export default {
      */
     sendAlarm() {
 
-
+      
+      //CAMBIOS PARA RESOLUCION DE LA PRIMERA PARTE DE LA INCIDENCIA 916
       /*************************************************************
        * En este método dónde se envía la información              *
        * a la BBDD, se ha realizado una modificación para          *
