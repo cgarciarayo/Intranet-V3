@@ -37,7 +37,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -476,9 +475,11 @@ public class VacacionesServiceImpl implements VacacionesService {
         int diasPresenteEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPresente()).orElse(0);
         int diasPasadoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPasado()).orElse(0);
         int diasSobreEsfuerzoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasSobreesfuerzo()).orElse(0);
+        int diasFuturoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesFuturo()).orElse(0);
         int contadorPresente;
         int contadorPasado;
         int contadorSobreEsfuerzo;
+        int contadorFuturo;
 
         for (int i = 0; i < diasSolicitados.size(); i++) {
             if (i == 0) {
@@ -502,9 +503,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
         //Calculamos los días consumidos en la solicitud
-        Optional<Triple<Integer, Integer, Integer>> contadoresDias = calculateVacationCounters(
+        ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
                 diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
-                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
         if (!contadoresDias.isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
@@ -512,9 +513,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
         }
 
-        contadorPresente = diasPresenteEmpleado - contadoresDias.get().getLeft();
-        contadorPasado = diasPasadoEmpleado - contadoresDias.get().getMiddle();
-        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.get().getRight();
+        contadorPresente = diasPresenteEmpleado - contadoresDias.getDiasPresente();
+        contadorPasado = diasPasadoEmpleado - contadoresDias.getDiasPasado();
+        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
+        contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
@@ -547,6 +549,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
+                solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
+
 
                 //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
                 VcSolicitudesVacaciones solicitudVacacionesAux = solicitudesVacacionesRepository.save(solicitudVacaciones);
@@ -1669,12 +1673,14 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param caducanDiasPasado         flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
-    private Optional<Triple<Integer, Integer, Integer>> calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
+    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
                                                                                   Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
-                                                                                  Integer diasSobreEsfuerzoEmpleado, boolean caducanDiasPasado) {
+                                                                                  Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado, boolean caducanDiasPasado) {
+
         int diasPresente = Optional.ofNullable(diasPresenteEmpleado).orElse(0);
         int diasPasado = Optional.ofNullable(diasPasadoEmpleado).orElse(0);
         int diasSobreEsfuerzo = Optional.ofNullable(diasSobreEsfuerzoEmpleado).orElse(0);
+        int diasFuturo = Optional.ofNullable(diasFuturoEmpleado).orElse(0);
         LocalDate fechaCaducidad = caducidad.toLocalDate();
 
         for (Date fecha : fechasSolicitadas) {
@@ -1686,12 +1692,12 @@ public class VacacionesServiceImpl implements VacacionesService {
                 diasSobreEsfuerzo--;
             } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
-            } else {                                // No quedan dias
-                return Optional.empty();
+            } else if (diasFuturo > 0) {
+                diasFuturo--;
             }
         }
-
-        return Optional.of(Triple.of(diasPresente, diasPasado, diasSobreEsfuerzo));
+        ContadorVacacionesDTO contador = new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
+        return contador;
     }
 
     /**
@@ -1769,7 +1775,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         if (!calculateVacationCounters(diasSolicitados, fechaCaducidad,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
-                empleadoSolicitante.getDiasSobreesfuerzo(),
+                empleadoSolicitante.getDiasSobreesfuerzo(),empleadoSolicitante.getDiasVacacionesFuturo(),
                 !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
                     userLoggedIn, IntranetException.class.getSimpleName());
