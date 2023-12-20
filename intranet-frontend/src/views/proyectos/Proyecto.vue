@@ -316,13 +316,12 @@
                           :items="lineasNegocio"
                           :item-text="(item) => item.lineaNegocio"
                           item-value="idLineaNegocio"
-                          :rules="[rules.val.required]"
+                          :rules="[]"
                           :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
                       >
                         <template v-slot:label>
                           <div>
                             {{ $t('lBL') }}
-                            <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-autocomplete>
@@ -2001,21 +2000,14 @@ export default {
       }
     },
     estadosProyectoSinRentabilidadRC(proyecto){
-
-      /****************************************************************************************************************
-       * En este método se encontró un error debido a que en el desplegable que muestra los estados de un proyecto    *
-       * no se mostraba correctamente el estado "pedido", había que seleccionar otro cualquiera para que se mostrara, *
-       * ahora al desplegar el combo se muestran todos los estados del diagrama de flujo correctamente.               *
-       ****************************************************************************************************************/
-
-      /*const valueToRemove = this.estadosProyecto[3]; 
+      const valueToRemove = this.estadosProyecto[3];
       const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
       if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
           return estadosProyectoRcSinRentabilidad
       }
-      else{*/
-      return this.estadosProyecto /*Se devuelve directamente el array con todos los estados.*/
-      //}
+      else{
+      return this.estadosProyecto
+      }
     },
 
     saveClienteSelector(cliente) {
@@ -2714,17 +2706,7 @@ export default {
       )
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if(result.isConfirmed){
-
-          /******************************************************************************************************
-           * En el apartado Documentación de Proyecto, al añadir un Pedido nuevo, saltaba un error genérico al  *
-           * tratar de cargar un nuevo documento tras haber probado a subir uno ya existente. La razón de este  *
-           * error se debía a que se estaba actualizando (updateOrder) el pedido en vez de crear uno nuevo      *
-           * (createOrder), ya que la opción escogida era "Añadir Pedido" al proyecto.                          *
-           * ****************************************************************************************************/
-
-            //---> Se ha modificado "update" por "create".
-           //pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { 
-            pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
+           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
@@ -2842,7 +2824,7 @@ export default {
                 this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
                 return //Corto el método
 
-              } else {estadosOfertaService
+              } else {
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.rentabilidad.saveEjecuciones()
@@ -2859,29 +2841,15 @@ export default {
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
             .then(() => {        
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)                
+              this.$router.go(-1)  
             })
-            .catch((error) => {                  
-
-              /***************************************************************************************************
-               * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
-               * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
-               * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
-               * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
-               * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
-               ***************************************************************************************************/
-
-              this.getProjectInfo() /*Se obtiene la información del proyecto*/
-              
-              if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
+            .catch((error) => {
+              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
               }
-              else if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && 
-                      ((this.proyectoDTO.proyecto.ofertas != null && this.proyectoDTO.pedidos == null) ||
-                      (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null))){
-
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('1928'), false, false)
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
               }
               else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
