@@ -216,6 +216,16 @@ public class AlarmaPeriodicaManager {
                 sendPropuesta30or60d(alarma, resultList, true);
                 break;
             case /*796*/24: // Alarma Propuesta con oferta +60 d
+
+                /*****************************************************************************
+                 * INCIDENCIA 916 CORREO NO COINCIDE ASUNTO CON PLANTILLA RESUELTA:          *
+                 * En la clase MainTemplateLoader, concretamente en la línea 51, se          *
+                 * detectó dónde estaba el problema, ya que en el "inputStream" se estaba    *
+                 * cogiendo la plantilla correcta  "ALARMA_PROYECTO_SUBJECT.txt" de la       *
+                 * carpeta "mailtemplates" de "resources", pero el asunto era incorrecto     *
+                 * (sin embargo el de la BBDD es correcto, pero escoge el de esta plantilla) *
+                 * ***************************************************************************/
+
                 sendPropuesta30or60d(alarma, resultList, false);
                 break;
             case 350: //Alarma Notificacion Recordatorio rellenar avance
