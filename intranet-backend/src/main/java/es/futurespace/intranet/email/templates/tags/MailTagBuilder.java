@@ -36,4 +36,9 @@ public abstract class MailTagBuilder {
         return HTML_FILE_ENUM;
     }
 
+    public Map<String, String> getMap()
+    {
+        return tags;
+    }
+
 }
