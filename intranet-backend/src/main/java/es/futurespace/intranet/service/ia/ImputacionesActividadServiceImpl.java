@@ -687,10 +687,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    for (int j = 0; j < 7; j++) {
-                        imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(6 - j).getIdImputacion(),
-                                imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j),
-                                new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+                    if (idsImputacion.size() == 6) //BUCLE IF AÑADIDO PARA COMPROBAR EL TAMAÑO DE LA LISTA QUE LLEGA.
+                    {
+                        for (int j = 0; j < 7; j++) {
+                            imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(6 - j).getIdImputacion(),
+                                    imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j),
+                                    new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+                        }
                     }
                 }
             }
@@ -698,6 +701,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if (controlVista == 0) {
                 enviarCorreoRTyManager(imputacionActividadDTO);
             }
+
+            if (controlVista == 1) { //CONDICION PARA QUE AL MODIFICAR NUESTRAS PROPIAS IA TAMBIEN SE ENVIE EL CORREO.
+                enviarCorreoRTyManager(imputacionActividadDTO);
+            }
+
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
             return true;
         } catch (Exception e) {
