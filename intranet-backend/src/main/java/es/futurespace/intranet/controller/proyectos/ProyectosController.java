@@ -11,6 +11,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -130,7 +131,10 @@ public class ProyectosController {
         try {
             log.info(LogConstants.LOG_UPDATE_PROYECTO, userLoggedIn, RequestMethod.PUT,idProyecto);
             log.debug(LogConstants.LOG_DEBUG_UPDATE_PROYECTO,userLoggedIn,RequestMethod.PUT,proyectosDTO);
-            return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), HttpStatus.OK);
+
+            ProyectosDTO proyectoDTO = proyectoService.updateProyectoDTO(idProyecto, proyectosDTO);
+
+            return new ResponseEntity<>(/*proyectoService.updateProyectoDTO(idProyecto, proyectosDTO)*/proyectoDTO, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

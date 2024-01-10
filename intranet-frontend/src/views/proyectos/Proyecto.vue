@@ -2844,6 +2844,25 @@ export default {
               this.$router.go(-1)  
             })
             .catch((error) => {
+            
+
+              /***************************************************************************************
+               * ACLARACION SOBRE COMPROBACION DE ERRORES EN SECCION PROYECTOS COMO ADMINISTRADOR:   *
+               * En la sección de proyectos desde el punto de vista de administrador, no permitirá   *
+               * guardar un proyecto sin seleccionar un RC y un Jefe de Proyecto en la pestaña       *
+               * Responsables, y en relación con esta pestaña, en la de Equipos de Trabajo se        *
+               * añadirá automáticamente el Jefe de Proyecto que se haya seleccionado anteriormente. *
+               * Si no se realizan ninguna de estas dos cosas, el botón de guardar no estará activo, *
+               * de ahí que no haga falta sacar ningún mensaje de error. Solo se saca un mensaje de  *
+               * error, el de la línea 2868, que se producirá cuando se intente pasar del estado     *
+               * Propuesta al estado Acuerdo sin subir ningún documento de oferta. Este es el único  *
+               * error junto con el de paso a Pedido (línea 2871), que muestra un mensaje de error.  *
+               * Los anteriormente descritos ya se avisan al usuario resaltando la caja en blanco y  *
+               * con el botón de guardar desactivado. Se han realizado pruebas tanto para proyectos  *
+               * actuales como para proyectos más antiguos.                                          *
+               ***************************************************************************************/
+
+
               if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
