@@ -506,7 +506,6 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
-                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
                         <v-date-picker
