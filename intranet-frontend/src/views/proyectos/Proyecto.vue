@@ -547,12 +547,10 @@
                           :items="tiposGestionDocumental"
                           :item-text="(item) => item.descripcion"
                           item-value="idTipoGestorDocumental"
-                          :rules="[rules.val.required]"
                       >
                       <template v-slot:label>
                               <div>
                                 {{ $t('lProyectDocumentation') }}
-                                <span class="red-text">*</span>
                               </div>
                             </template>
                       </v-autocomplete>
