@@ -238,7 +238,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
                 proyectoCreado.getIdProyecto());
 
-        //Guardad equipo de trabajo
+        //Guardar equipo de trabajo
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
         proyectosDTO.setValidadores(new ArrayList<>());

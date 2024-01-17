@@ -153,4 +153,9 @@ public class PrProyectos {
         this.nombre = nombre;
         this.idCiaRT = idCiaRT;
     }
+
+
+    public Integer getIdProyecto() {
+        return idProyecto;
+    }
 }

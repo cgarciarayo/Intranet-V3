@@ -2234,6 +2234,13 @@ export default {
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
           if (indexRT === -1) {
             
+            /******************************************************************************************
+             * Para el Alta de un nuevo Proyecto se ha modificado el campo dedicacion con un valor    *
+             * inicial de diez y también se ha modificado "fechaFin" porque llegaba a la parte        *
+             * del back con "-" en vez de formato con "/", algo que mostraba el error de que          *
+             * faltaban datos por rellenar.                                                           *
+             ******************************************************************************************/ 
+
             for (const empleado of this.responsablesTecnicos) {
               if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
                 let empleadoEncontrado = {
@@ -2243,9 +2250,9 @@ export default {
                   segundoApellido: empleado.segundoApellido,
                   oficina: null,
                   puesto: empleado.puesto,
-                  dedicacion: 0,
+                  dedicacion: 10,
                   fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                  fechaFin: null
+                  fechaFin: /*null*/this.parseDate(this.proyectoDTO.proyecto.fechaFin)
                 }
                 
                 this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
