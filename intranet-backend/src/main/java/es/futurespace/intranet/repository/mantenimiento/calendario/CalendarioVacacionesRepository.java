@@ -29,6 +29,11 @@ public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendar
 
     @Query(value = "SELECT c.fechaCaducidad FROM CaCalendariosVacaciones c WHERE c.periodoAplicacion = :periodoAplicacion")
     Date getFechaCaducidadVacaciones(@Param("periodoAplicacion") Integer periodoAplicacion);
+    @Modifying
+    @Query("DELETE FROM CaCalendariosVacaciones ca WHERE ca.periodoAplicacion = :periodoAplicacion")
+    void deleteCalendariosVacacionesPorAnio(@Param("periodoAplicacion") Integer periodoAplicacion);
+
+
 
 
     @Query("SELECT ca FROM CaCalendariosVacaciones ca " +

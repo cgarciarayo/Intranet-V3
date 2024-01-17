@@ -851,4 +851,9 @@ public class CalendarioServiceImpl implements CalendarioService {
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
     }
+
+
+    public void deleteCalendariosVacacionesPorAnio(Integer periodoAplicacion) throws IntranetException {
+        calendarioVacacionesRepository.deleteCalendariosVacacionesPorAnio(periodoAplicacion);
+    }
 }
