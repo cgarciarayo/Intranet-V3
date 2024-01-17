@@ -6,13 +6,13 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.CalendarioConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,9 +37,11 @@ public class CalendarioController {
 
     private final CalendarioService calendarioService;
 
+
     @Autowired
-    public CalendarioController(CalendarioService calendarioService) {
+    public CalendarioController(CalendarioService calendarioService, CalendarioServiceImpl calendarioServiceImpl) {
         this.calendarioService = calendarioService;
+
     }
 
     /**
@@ -296,7 +298,7 @@ public class CalendarioController {
     }
 
     /**
-     * Devuelve el número de días festivos entre dos dechas
+     * Devuelve el número de días festivos entre dos fechas
      *
      * @param fechaInicio fecha del inicio del rango de fechas
      * @param fechaFin    fecha del fin del rango de fechas
@@ -322,4 +324,23 @@ public class CalendarioController {
             throw e;
         }
     }
+    @DeleteMapping("/{periodoAplicacion}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCalendariosVacacionesPorAnio(@PathVariable Integer periodoAplicacion) throws IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
+
+            calendarioService.deleteCalendariosVacacionesPorAnio(periodoAplicacion);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
+
+        }
+    }
+
+
+
+
 }
