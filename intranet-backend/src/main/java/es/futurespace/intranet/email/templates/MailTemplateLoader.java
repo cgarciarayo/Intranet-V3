@@ -55,7 +55,13 @@ public class MailTemplateLoader {
 
     private static String loadSubject(String trId, MailTagBuilder mailTagBuilder/*HtmlFileEnum htmlFileEnum*/) {
         Map<String, String> mapTags = mailTagBuilder.getMap();
-        String subject = mapTags.get("%ASUNTO_ALARMA_PROYECTO%");
+        String subjectRaw = mailTagBuilder.getHTML_FILE_ENUM().name();//mapTags.get("%ID_PROYECTO%");
+        String[] subjectParts = subjectRaw.split("_");
+        String subject="";
+        for(String part: subjectParts){
+            subject+=part +" ";
+        }
+
 
         /**********************************************************************
          * MODIFICACION PARA LEER DE BBDD LOS ASUNTOS DE LOS EMAILS:          *
