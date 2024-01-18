@@ -28,6 +28,7 @@ export const vacacionesService = {
 }
 function saveVacationRequests(fechasSeleccionadas, idCiaEmpleado,vista) {
     console.log(vista)
+    console.log(fechasSeleccionadas)
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/solicitud',
