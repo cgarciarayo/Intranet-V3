@@ -68,6 +68,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
         Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+
         ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
         nuevoPedido.setUri(path.toString());
 
@@ -133,7 +134,53 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
-        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn,pedido.getIdPedido());
+        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn, pedido.getIdPedido());
+
+
+        /*******************************************************************************
+         * En actualizar el documento de pedido se ha realizado esta modificacion del  *
+         * "if" de la línea 159. En el caso concreto de añadir un documento de pedido  *
+         * tras haber intentado añadir uno ya existente (salta el error de que ya      *
+         * existe correctamente), el programa pasa de crear pedido a editar pedido,    *
+         * y saltaba un error genérico al intentar guardar el nuevo documento. Para    *
+         * solventarlo se ha utilizado este bucle "if" con la comprobación de si       *
+         * "pedido" viene con "idPedido" o solo con "idProyecto". El caso a tratar     *
+         * solo trae "idProyecto", por lo que para obtener "idPedido" se consiguen     *
+         * todos los pedidos del proyecto (línea 168), y mediante "split" se           *
+         * consigue el nombre del fichero que hay guardado en BBDD, se recorren        *
+         * dichos ficheros comprobando con "equalsIgnoreCase" si el fichero nuevo      *
+         * es igual al de la BBDD (SE TIENE EN CUENTA QUE VAN A TENER EL MISMO         *
+         * NOMBRE) y una vez encontrado, se consigue el "idPedido" para "pedido".      *
+         * El usuario por tanto recibe el aviso de que el documento ya existe, y si    *
+         * trata de subir de nuevo el mismo, se entenderá como una edición de este.    *
+         *******************************************************************************/
+
+        // ---> APUNTE: Se entiende que el usuario va a adjuntar siempre documentos PDF, por lo que no se tiene en cuenta la extensión.
+
+        if (pedido.getIdPedido() == null)
+        {
+            Integer idPedido = 0;
+            String[] partes1;
+            String partes2;
+            String[] partesFile;
+            String url;
+            List<PrPedidos> pedidos = getAllPedidos(pedido.getIdProyecto(), userLoggedIn);
+
+            for (PrPedidos p : pedidos)
+            {
+                url = p.getUri();
+                partes1 = url.split("\\\\");
+                partes2 = partes1[6];
+                String[] l = partes2.split("\\.");
+                partesFile = file.getOriginalFilename().split("\\.");
+
+                if(partesFile[0].equalsIgnoreCase(l[0]) == true)
+                {
+                    idPedido = p.getId();
+                }
+            }
+            pedido.setIdPedido(idPedido);
+        }
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(pedido.getIdPedido());
 

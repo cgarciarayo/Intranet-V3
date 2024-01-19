@@ -316,12 +316,13 @@
                           :items="lineasNegocio"
                           :item-text="(item) => item.lineaNegocio"
                           item-value="idLineaNegocio"
-                          :rules="[]"
+                          :rules="[rules.val.required]"
                           :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
                       >
                         <template v-slot:label>
                           <div>
                             {{ $t('lBL') }}
+                            <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-autocomplete>
@@ -506,6 +507,7 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
                         <v-date-picker
@@ -547,10 +549,12 @@
                           :items="tiposGestionDocumental"
                           :item-text="(item) => item.descripcion"
                           item-value="idTipoGestorDocumental"
+                          :rules="[rules.val.required]"
                       >
                       <template v-slot:label>
                               <div>
                                 {{ $t('lProyectDocumentation') }}
+                                <span class="red-text">*</span>
                               </div>
                             </template>
                       </v-autocomplete>
@@ -1997,14 +2001,21 @@ export default {
       }
     },
     estadosProyectoSinRentabilidadRC(proyecto){
-      const valueToRemove = this.estadosProyecto[3];
+
+      /****************************************************************************************************************
+       * En este método se encontró un error debido a que en el desplegable que muestra los estados de un proyecto    *
+       * no se mostraba correctamente el estado "pedido", había que seleccionar otro cualquiera para que se mostrara, *
+       * ahora al desplegar el combo se muestran todos los estados del diagrama de flujo correctamente.               *
+       ****************************************************************************************************************/
+
+      /*const valueToRemove = this.estadosProyecto[3]; 
       const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
       if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
           return estadosProyectoRcSinRentabilidad
       }
-      else{
-      return this.estadosProyecto
-      }
+      else{*/
+      return this.estadosProyecto /*Se devuelve directamente el array con todos los estados.*/
+      //}
     },
 
     saveClienteSelector(cliente) {
@@ -2234,13 +2245,6 @@ export default {
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
           if (indexRT === -1) {
             
-            /******************************************************************************************
-             * Para el Alta de un nuevo Proyecto se ha modificado el campo dedicacion con un valor    *
-             * inicial de diez y también se ha modificado "fechaFin" porque llegaba a la parte        *
-             * del back con "-" en vez de formato con "/", algo que mostraba el error de que          *
-             * faltaban datos por rellenar.                                                           *
-             ******************************************************************************************/ 
-
             for (const empleado of this.responsablesTecnicos) {
               if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
                 let empleadoEncontrado = {
@@ -2250,9 +2254,9 @@ export default {
                   segundoApellido: empleado.segundoApellido,
                   oficina: null,
                   puesto: empleado.puesto,
-                  dedicacion: 10,
+                  dedicacion: 0,
                   fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                  fechaFin: /*null*/this.parseDate(this.proyectoDTO.proyecto.fechaFin)
+                  fechaFin: null
                 }
                 
                 this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
@@ -2710,7 +2714,9 @@ export default {
       )
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if(result.isConfirmed){
-           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
+
+           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { 
+            //pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
@@ -2828,7 +2834,7 @@ export default {
                 this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
                 return //Corto el método
 
-              } else {
+              } else {estadosOfertaService
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.rentabilidad.saveEjecuciones()
@@ -2845,34 +2851,29 @@ export default {
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
             .then(() => {        
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)  
+              this.$router.go(-1)                
             })
-            .catch((error) => {
-            
+            .catch((error) => {                  
 
-              /***************************************************************************************
-               * ACLARACION SOBRE COMPROBACION DE ERRORES EN SECCION PROYECTOS COMO ADMINISTRADOR:   *
-               * En la sección de proyectos desde el punto de vista de administrador, no permitirá   *
-               * guardar un proyecto sin seleccionar un RC y un Jefe de Proyecto en la pestaña       *
-               * Responsables, y en relación con esta pestaña, en la de Equipos de Trabajo se        *
-               * añadirá automáticamente el Jefe de Proyecto que se haya seleccionado anteriormente. *
-               * Si no se realizan ninguna de estas dos cosas, el botón de guardar no estará activo, *
-               * de ahí que no haga falta sacar ningún mensaje de error. Solo se saca un mensaje de  *
-               * error, el de la línea 2868, que se producirá cuando se intente pasar del estado     *
-               * Propuesta al estado Acuerdo sin subir ningún documento de oferta. Este es el único  *
-               * error junto con el de paso a Pedido (línea 2871), que muestra un mensaje de error.  *
-               * Los anteriormente descritos ya se avisan al usuario resaltando la caja en blanco y  *
-               * con el botón de guardar desactivado. Se han realizado pruebas tanto para proyectos  *
-               * actuales como para proyectos más antiguos.                                          *
-               ***************************************************************************************/
+              /***************************************************************************************************
+               * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+               * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+               * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+               * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+               * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+               ***************************************************************************************************/
 
-
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
+              this.getProjectInfo() /*Se obtiene la información del proyecto*/
+              
+              if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
               }
-              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && 
+                      ((this.proyectoDTO.proyecto.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                      (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null))){
+
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('1928'), false, false)
               }
               else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
