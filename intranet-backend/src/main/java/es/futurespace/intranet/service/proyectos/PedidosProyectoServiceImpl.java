@@ -136,7 +136,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public void updatePedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
         log.info(LogConstants.LOG_PEDIDO3, userLoggedIn, pedido.getIdPedido());
 
-
+        //EXPLICACION DE LA SOLUCION DEL BUG:
+        //APUNTE: Se entiende que el usuario va a adjuntar siempre documentos PDF, por lo que no se tiene en cuenta la extensión.
         /*******************************************************************************
          * En actualizar el documento de pedido se ha realizado esta modificacion del  *
          * "if" de la línea 159. En el caso concreto de añadir un documento de pedido  *
@@ -154,8 +155,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
          * El usuario por tanto recibe el aviso de que el documento ya existe, y si    *
          * trata de subir de nuevo el mismo, se entenderá como una edición de este.    *
          *******************************************************************************/
-
-        // ---> APUNTE: Se entiende que el usuario va a adjuntar siempre documentos PDF, por lo que no se tiene en cuenta la extensión.
 
         if (pedido.getIdPedido() == null)
         {

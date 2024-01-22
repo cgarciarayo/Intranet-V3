@@ -12,6 +12,7 @@ public class PedidoDTO {
     @NotNull
     private Integer idProyecto;
 
+
     public Integer getIdPedido() {
         return idPedido;
     }
