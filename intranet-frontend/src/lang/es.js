@@ -520,6 +520,10 @@ const messages = {
     lSignUp: 'Dando de alta registro...',
     lStartDate: 'Fecha de inicio',
     lState: 'Estado',
+    lStateDescription:'Descripción de estados:       \n' 
+    +'Válida: El número de horas imputado es adecuado.     \n' 
+    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n' 
+    +'No válida: El número de horas imputado no ha llegado al mínimo requerido por tanto no son aptas',
     lSubject: 'Asunto',
     lSubjectPlaceholder: 'Asunto del Email...',
     lSurname: 'Primer Apellido',
