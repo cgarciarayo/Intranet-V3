@@ -39,10 +39,20 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Query("select distinct o.idProyecto from PrOfertas o")
     List<Long> getOfertasProyectoIdOnly();
 
+
+
+    /**************************************************************************************
+     * Modificación: ya no se requiere una copia de seguridad, por lo que se ha cambiado  *
+     * la Query de "update" que actualizaba la fecha de baja, por la Query "delete"       *
+     * que elimina por completo el documento de la BBDD.                                  *
+     **************************************************************************************/
     @Transactional
     @Modifying
-    @Query("update PrOfertas oferta set oferta.fechaBaja=CURRENT_TIMESTAMP where oferta.idOferta=:idOferta")
+    //@Query("update PrOfertas oferta set oferta.fechaBaja=CURRENT_TIMESTAMP where oferta.idOferta=:idOferta")
+    @Query("DELETE from PrOfertas oferta where oferta.idOferta=:idOferta")
     void darDeBajaOfertaPorId(@Param("idOferta") Integer idOferta);
+
+
 
     @Transactional
     @Modifying

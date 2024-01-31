@@ -123,7 +123,8 @@ public class OfertasController {
 
         try {
             log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
-            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, userLoggedIn);
+            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta,userLoggedIn);
+
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -140,7 +141,7 @@ public class OfertasController {
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> altaOfertas(@RequestParam("ofertaDTO") String oferta,
-                                                       @RequestParam("file") MultipartFile file) throws IntranetException {
+                                                 @RequestParam("file") MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);

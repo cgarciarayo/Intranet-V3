@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -260,7 +261,22 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         try {
-            pedidoRepository.bajaOrder(idPedido, new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+            pedidoRepository.bajaOrder(idPedido/*, new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia()*/);
+
+
+
+            /***********************************************************************************************
+             * Modificación: ya no se requiere que el archivo del documento antiguo que se ha borrado de   *
+             * la BBDD, permanezca guardado en el sistema de archivos, por lo que se consigue el path      *
+             * y se elimina con "deleteFichero"                                                            *
+             ***********************************************************************************************/
+
+            PrPedidos pedido = pedidosOptional.get();
+            Path oldPath = Paths.get(pedido.getUri());
+            ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+
+
+
         } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);

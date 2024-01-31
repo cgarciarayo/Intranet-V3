@@ -33,10 +33,20 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
     @Query("UPDATE PrPedidos o SET o.uri=:uri, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.id=:idPedido")
     void editOrder(@Param("idPedido") Integer idPedido, @Param("uri") String uri, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+
+
+    /**************************************************************************************
+     * Modificación: ya no se requiere una copia de seguridad, por lo que se ha cambiado  *
+     * la Query de "update" que actualizaba la fecha de baja, por la Query "delete"       *
+     * que elimina por completo el documento de la BBDD.                                  *
+     **************************************************************************************/
     @Transactional
     @Modifying
-    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja, pedido.idCiaUsuarioBaja=:idCiaUsuarioBaja WHERE pedido.id=:idPedido")
-    void bajaOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+    //@Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja, pedido.idCiaUsuarioBaja=:idCiaUsuarioBaja WHERE pedido.id=:idPedido")
+    @Query("DELETE from PrPedidos pedido where pedido.id=:idPedido")
+    void bajaOrder(@Param("idPedido") Integer idPedido/*, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja*/);
+
+
 
     @Transactional
     @Modifying
