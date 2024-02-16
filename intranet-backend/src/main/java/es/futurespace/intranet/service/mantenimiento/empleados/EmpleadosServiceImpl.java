@@ -338,6 +338,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Comprueba que el correo sea extension @futurespace.com/es
                 comprobarCorreo(empleado, userLoggedIn);
 
+                /*************************************************************************************************
+                 * Modificación: variable con la que se comprueba si la tarjeta se ha cambiado en el formulario. *
+                 *************************************************************************************************/
+                Boolean actualizarTarjetaRaspberry = false;
+
                 String tarjeta = empleado.getTarjeta();
                 BigDecimal horasSemanales = empleado.getHorasSemanales();
                 Date fechaAltaCia = empleado.getFechaAltaCia();
@@ -384,23 +389,33 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                 }
 
+                /******************************************************************************
+                 * Modificación: se comprueba si el número de la tarjeta para las RaspBerry   *
+                 * se ha cambiado en el formulario, y por tanto hay que actualizarla en       *
+                 * BBDD (if línea 399 e if línea 434). Se ha realizado esta modificación      *
+                 * porque siempre borraba y actualizaba los números de las tarjetas.          *
+                 ******************************************************************************/
 
-                if (empleadoSinActualizar.getTarjeta() != null) {
-                    try {
-                        gestionTarjetasService.deleteCardForEmployee(empleadoSinActualizar.getIdCiaEmpleado(), userLoggedIn);
+                if(!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) //Solo borrará si se ha cambiado el número de la tarjeta.
+                {
+                    actualizarTarjetaRaspberry = true;
 
-                        if (empleado.getIdOficina() == 1) {
+                    if (empleadoSinActualizar.getTarjeta() != null) {
+                        try {
+                            gestionTarjetasService.deleteCardForEmployee(empleadoSinActualizar.getIdCiaEmpleado(), userLoggedIn);
 
-                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
-                        } else {
-                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                            if (empleado.getIdOficina() == 1) {
+
+                                gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+                            } else {
+                                gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                            }
+
+                        } catch (Exception e) {
+                            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                         }
-
-                    } catch (Exception e) {
-                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                     }
                 }
-
                 List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
                 for(PrEquiposTrabajo e: equiposTrabajo){
                     e.setFechaFin(fechaBajaCia);
@@ -415,25 +430,28 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
                 }
-                if (empleado.getTarjeta() != null) {
 
-                    if (empleado.getIdOficina() == 1) {
+                if(actualizarTarjetaRaspberry == true) /*Solo actualizará si se ha borrado la antigua previamente.*/
+                {
+                    if (empleado.getTarjeta() != null) {
 
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
-                    } else {
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
-                    }
+                        if (empleado.getIdOficina() == 1) {
 
-                    gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn, userUidCia);
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+                        } else {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                        }
 
-                    if (empleado.isAccesoCPD()) {
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLoggedIn);
-                    }
-                    if (empleado.isAccesoAlmacen()) {
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLoggedIn);
+                        gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn, userUidCia);
+
+                        if (empleado.isAccesoCPD()) {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLoggedIn);
+                        }
+                        if (empleado.isAccesoAlmacen()) {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLoggedIn);
+                        }
                     }
                 }
-
 
                 log.info(EmpleadoConstants.EMPLEADOS_INFO);
             }
