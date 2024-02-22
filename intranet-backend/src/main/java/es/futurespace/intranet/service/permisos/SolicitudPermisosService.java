@@ -1,14 +1,19 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
+import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,4 +47,5 @@ public interface SolicitudPermisosService {
     List<PmSolicitudPermiso> getJusitificantePendiente() throws IntranetException;
 
    List<SolicitudPermisosDTO> getSolicitudesCalendarioInfo(Integer idEmpleado) throws IntranetException;
+    ModelAndView getPermisosExcel(List<ValidacionPermisosDTO> listaPermisos, HttpServletResponse response) throws IntranetException;
 }

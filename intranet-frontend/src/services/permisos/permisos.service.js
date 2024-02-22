@@ -7,8 +7,6 @@ export const permisosService={
     bajaPermission,
     getPermissions,
     activatePermission
-
-
 }
 
 function addPermission(permission){
@@ -78,5 +76,4 @@ function getPermissions(){
           }
     })
 }  
-   
 

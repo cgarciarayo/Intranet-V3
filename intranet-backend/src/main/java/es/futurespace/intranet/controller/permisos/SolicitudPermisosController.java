@@ -1,7 +1,11 @@
 package es.futurespace.intranet.controller.permisos;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
@@ -24,8 +28,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -311,6 +319,45 @@ public class SolicitudPermisosController {
 
         } catch (Exception e) {
             throw new IntranetException(ErroresEnum.FILE_SIZE_PROBLEM);
+        }
+    }
+
+    /**
+     * POST api/permiso/exportarPermisos
+     *
+     * Mëtodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
+     * poder luego exportarlos a un archivo Excel.
+     *
+     * @param permisos
+     * @param response
+     * @return modelAndView
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_EXPORTAR_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExportarPermisosExcel (@RequestBody List<Object> permisos,
+                                                             HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin(); //Se comprueba el usuario...
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<ValidacionPermisosDTO>();
+        ObjectMapper mapper = new ObjectMapper();//...se conforma la lista de permisos y mediante mapper se transforma cada...
+                                                //..."Object" que contiene la lista en tipo "ValidacionPermisosDTO"...
+
+
+        for(int i=0; i<permisos.size(); i++) //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
+        {
+            listaPermisos.add(mapper.convertValue(permisos.get(i), ValidacionPermisosDTO.class));
+        }
+        try {
+            ModelAndView modelAndView = solicitudPermisosService.getPermisosExcel(listaPermisos, response);
+            modelAndView.setStatus(HttpStatus.OK);
+
+            return modelAndView;
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 }
