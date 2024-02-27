@@ -175,9 +175,10 @@ export default {
     },
     logout() {
       this.$vuetify.theme.dark=false
-      this.$router.push('/')
       // execute the logout
       this.$store.dispatch(AUTH_LOGOUT, true)
+      this.$router.push('/')
+      
     },
     miniSwitch(){
       this.$emit('miniSwitch')
