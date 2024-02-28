@@ -25,7 +25,10 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
@@ -128,6 +131,46 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             throw e;
         }
     }
+
+
+
+
+
+
+
+
+
+
+    public void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+            for(int i=0; i<empleadosRepetidos.size(); i++)
+            {
+                this.createWorkTeam(empleadosRepetidos.get(i), proyecto);
+            }
+
+        }catch (MessagingException e) {
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     @Override

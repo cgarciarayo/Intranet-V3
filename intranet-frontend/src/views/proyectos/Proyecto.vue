@@ -917,6 +917,7 @@
                         :elements="proyectoDTO.empleadosEquipo"
                         :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam"
                         :call-delete="deleteWorkTeam"
+                        :call-add="!this.empleadoAdmin ? null : añadirNuevoPeriodoTrabajo"
                         :flag-validadores-y-equipo="true"
                     >
                     </componente-tabla>
@@ -1037,6 +1038,121 @@
                     </v-container>
                   </v-card>
                 </v-dialog>
+                <v-dialog
+                content-class="rounded-xl"
+                v-model="dialogEditEmployeeWorkTeam2"
+                persistent
+                max-width="1000px"
+                @click:outside="cancelEditEmpleadoEquipo2"
+            >
+              <v-card class=" rounded-xl" color="background3">
+                <v-container>
+                  <h2 class="ml-5 pt-5 pb-5">{{ $t("tAddPeriod") }}</h2>
+                  <v-row class="ml-5 pt-5 pb-5">
+                    <h3 class="text_light">{{ editedItem.idCiaEmpleado + ' ' }}</h3>
+                    <h3 class="ml-3">{{
+                      editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido
+                      }}</h3>
+                  </v-row>
+                  <v-card-text>
+                    <v-form ref="formEmpleadoEquipo">
+                      <v-row>
+                        <v-col cols="12" sm="4" md="4">
+                          <v-text-field
+                              outlined
+                              class="text-field-class"
+                              v-model="dedicationPorcentageEdit"
+                              :label="$t('lDedicationPercentage')"
+                              :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numerico]"
+                          ></v-text-field>
+                        </v-col>
+                        <!-- fecha inicio empleado -->
+                        <v-col cols="12" sm="4" md="4">
+                          <v-menu
+                              class="px-4 ma-4"
+                              v-model="fechaInicioEmDialogEdit"
+                              :close-on-content-click="false"
+                              :nude-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)"
+                                  :label="$t('lStartDate')"
+                                  append-icon="mdi-calendar"
+                                  @click:append="on.click"
+                                  readonly
+                                  :rules="[rules.val.required]"
+                                  v-bind="attrs"
+                                  v-on="on"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                                v-model="fechaInicioEmEdit"
+                                :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                                :max="proyectoDTO.proyecto.fechaFin"
+                                width="350"
+                                locale="es-ES"
+                                @input="fechaInicioEmDialogEdit = false"
+                            ></v-date-picker>
+                          </v-menu>
+                        </v-col>
+                        <!-- fecha fin empleado -->
+                        <v-col cols="12" sm="4" md="4">
+                          <v-menu
+                              v-model="fechaFinEmDialogEdit"
+                              :close-on-content-click="false"
+                              :nude-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  :value="setSeparatorToDatePickerDays(fechaFinEmEdit)"
+                                  :label="$t('lEndDate')"
+                                  append-icon="mdi-calendar"
+                                  @click:append="on.click"
+                                  readonly
+                                  v-bind="attrs"
+                                  v-on="on"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                                v-model="fechaFinEmEdit"
+                                locale="es-ES"
+                                :min="fechaInicioEmEdit !== null ? fechaInicioEmEdit : proyectoDTO.proyecto.fechaInicio"
+                                :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
+                                width="350"
+                                @input="fechaFinEmDialogEdit = false"
+                            ></v-date-picker>
+                          </v-menu>
+                        </v-col>
+                      </v-row>
+                    </v-form>
+                  </v-card-text>
+                  <v-card-actions class="pa-4">
+                    <v-row class="d-flex justificacion-botonera mr-1">
+                      <v-btn color="primary" class="mr-2" @click="saveAddEmpleadoEquipo">
+                        {{ $t("bSave") }}
+                      </v-btn>
+                      <v-btn
+                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                          @click="cancelEditEmpleadoEquipo2"
+                      >
+                        {{ $t("bCancel") }}
+                      </v-btn>
+                    </v-row>
+                  </v-card-actions>
+                </v-container>
+              </v-card>
+            </v-dialog>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
@@ -1565,6 +1681,7 @@ export default {
       fechaInicioEmEdit: "",
       fechaFinEmEdit: "",
       dialogEditEmployeeWorkTeam: false,
+      dialogEditEmployeeWorkTeam2: false,
       editedIndex: -1,
       editedItem: {
         idCiaEmpleado: null,
@@ -1575,6 +1692,7 @@ export default {
         puesto: null,
         fechaInicio: null,
         fechaFin: null,
+        idPeriodo: 0,
         dedicacion: 0
       },
       defaultEditItem: {
@@ -2349,6 +2467,49 @@ export default {
     cancelEditEmpleadoEquipo() {
       this.closeEditEmpleadoEquipo()
     },
+
+
+    
+
+
+
+
+
+
+    saveAddEmpleadoEquipo() {
+      
+      if (this.$refs.formEmpleadoEquipo.validate()) {
+
+        let empleadoEdit = this.editedItem
+        //let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
+            //empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
+        //if (empleadoEdit !== null) {
+          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
+          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
+          empleadoEdit.dedicacion = this.dedicationPorcentageEdit
+          empleadoEdit.idPeriodo = 1
+          //this.proyectoDTO.empleadosEquipo.splice(0, 0)
+
+          //this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
+          this.proyectoDTO.empleadosEquipo.push(empleadoEdit)          
+        //}
+        this.closeEditEmpleadoEquipo2()
+      }
+    },
+    cancelEditEmpleadoEquipo2() {
+      this.closeEditEmpleadoEquipo2()
+    },
+
+
+
+
+
+
+
+
+
+
+
     cancelWorkTeam() {
       this.workTeamSelected = this.proyectoDTO.empleadosEquipo
       this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
@@ -2380,6 +2541,27 @@ export default {
       }
       
     },
+
+
+
+
+
+ 
+    añadirNuevoPeriodoTrabajo(item) {
+      this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
+      this.fechaFinEmEdit = (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null
+      this.dedicationPorcentageEdit = this.editedItem.dedicacion
+      this.dialogEditEmployeeWorkTeam2 = true
+    },
+
+
+
+
+
+
+
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
       this.resetEditedItem()
@@ -2396,6 +2578,21 @@ export default {
       this.fechaFinEmEdit = ''
       this.$refs.formEmpleadoEquipo.reset()
     },
+
+
+
+
+    closeEditEmpleadoEquipo2() {
+      this.dialogEditEmployeeWorkTeam2 = false
+      this.resetEditedItem()
+      this.fechaInicioEmEdit = ''
+      this.fechaFinEmEdit = ''
+      this.$refs.formEmpleadoEquipo.reset()
+    },
+
+
+
+
     resetEditedItem() {
       this.editedItem = Object.assign({}, this.defaultEditItem)
       this.editedIndex = -1

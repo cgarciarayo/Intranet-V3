@@ -1723,6 +1723,17 @@
                 </v-list-item-content>
               </v-list-item>
               <v-list-item
+              @click="editAddPeriod(item)"
+              v-if="
+                callAdd &&
+                !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)
+              "
+            >
+              <v-list-item-content>
+                <v-list-item-title>{{ $t("ttAdd") }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+              <v-list-item
                 @click="activeItem(item)"
                 v-if="
                   (item.fechaBaja != null || item.idCiaUsuarioBaja != null) &&
@@ -1848,6 +1859,7 @@ export default {
     callEdit: { type: Function },
     callActiveItem: { type: Function },
     callDelete: { type: Function },
+    callAdd: { type: Function },
     search: { type: String },
     itemClass: { type: Function },
     viewAlarm: { type: Boolean, default: false },
@@ -2122,6 +2134,9 @@ export default {
     },
     editItem(item) {
       this.callEdit(item);
+    },
+    editAddPeriod(item) {
+      this.callAdd(item);
     },
     activeItem(item) {
       this.callActiveItem(item);

@@ -9,12 +9,22 @@ import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
+import java.util.Set;
 
 public interface EquiposTrabajoService {
 
     void saveEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
 
     void updateEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
+
+
+
+
+    void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException;
+
+
+
+
 
     List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String currentUserLogin) throws IntranetException;
 

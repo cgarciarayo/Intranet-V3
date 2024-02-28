@@ -10,6 +10,8 @@ import javax.validation.constraints.NotNull;
 @Data
 public class EmpleadoEquipoDTO {
 
+    private Integer idEquipoTrabajo;
+
     @NotNull
     private Integer idCiaEmpleado;
 
