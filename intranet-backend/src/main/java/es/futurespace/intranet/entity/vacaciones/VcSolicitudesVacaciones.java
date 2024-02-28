@@ -62,4 +62,8 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
+
+    @Type(type = "integer")
+    @Column(name = "correoCodError")
+    private Integer correoCodError;
 }

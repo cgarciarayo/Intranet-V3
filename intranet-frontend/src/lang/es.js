@@ -244,6 +244,7 @@ const messages = {
     lHolidayDays: 'Días Vacaciones',
     lMsgVacationRange: 'No se puede solicitar  vacaciones a pasado con un límite de 10 días laborales desde la fecha actual',
     lMsgPermissionRange: 'No se puede solicitar permisos a pasado con un límite de 10 días laborales desde la fecha actual',
+    lHolidaysEmailError:'Se ha guardado la solicitud pero no se ha podido enviar algunos correos',
     lHolidayDaysCurrentYear: 'Días vacaciones año en curso',
     lHolidayDaysPreviousYear: 'Días vacaciones año pasado',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
