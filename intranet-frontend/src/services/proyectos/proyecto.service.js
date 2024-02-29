@@ -125,7 +125,7 @@ function getNumDaysTeamWork(){
 function exportWorkteam(workteam){
     return AXIOS({
         method: "post",
-        url: "api/proyecto/exportarEquipoTrabajo",
+        url: "/api/proyecto/exportarEquipoTrabajo",
         data: workteam,
         responseType: 'blob',
         headers: {

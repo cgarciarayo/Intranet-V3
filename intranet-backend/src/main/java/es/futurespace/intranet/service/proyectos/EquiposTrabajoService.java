@@ -4,8 +4,10 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
@@ -23,7 +25,7 @@ public interface EquiposTrabajoService {
     void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException;
 
 
-
+    ModelAndView getEquipoTrabajoExcel(List<EmpleadoEquipoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException;
 
 
     List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String currentUserLogin) throws IntranetException;

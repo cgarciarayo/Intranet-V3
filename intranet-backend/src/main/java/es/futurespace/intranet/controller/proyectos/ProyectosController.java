@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
@@ -11,6 +12,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
@@ -48,13 +50,16 @@ public class ProyectosController {
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
 
+    private final EquiposTrabajoService equiposTrabajoService;
+
     @Value("${project.teamWork.days.edition}")
     private String numDaysToEditTeamWork;
 
     @Autowired
-    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService) {
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService, EquiposTrabajoService equiposTrabajoService) {
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
+        this.equiposTrabajoService = equiposTrabajoService;
     }
 
     /**
@@ -398,21 +403,23 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<EmpleadoEquipoDTO>();
-        Gson conversor = new Gson();
-        for (Object empleadoEquipoTrabajo: equipoTrabajoJson) {
-            EmpleadoEquipoDTO empleadoConvertido = conversor.fromJson((String) empleadoEquipoTrabajo,EmpleadoEquipoDTO.class);
+        ObjectMapper mapper = new ObjectMapper();
 
+        for (Object empleadoEquipoTrabajo: equipoTrabajoJson)
+        {
+            equipoTrabajo.add(mapper.convertValue(empleadoEquipoTrabajo, EmpleadoEquipoDTO.class));
         }
 
         try {
-            //ModelAndView modelAndView = ;
-            //modelAndView.setStatus(HttpStatus.OK);
-            //return modelAndView;
-        } catch (/*IntranetException*/ Exception e) {
+            ModelAndView modelAndView = equiposTrabajoService.getEquipoTrabajoExcel(equipoTrabajo, response);
+            modelAndView.setStatus(HttpStatus.OK);
+
+            return modelAndView;
+
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-        return null;
     }
 
     /**

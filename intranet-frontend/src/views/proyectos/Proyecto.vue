@@ -3217,36 +3217,36 @@ export default {
     exportarEquipoTrabajo(){
       let equipoTrabajo = [];
 
-        for(let i=0; i<this.response.data.empleadosEquipo.length; i++)
+        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
         {   
           let oficina = {
-                "idOficina": this.response.data.empleadosEquipo[i].oficina.idOficina,
-                "nombre": this.response.data.empleadosEquipo[i].oficina.nombre
+                "idOficina": this.proyectoDTO.empleadosEquipo[i].oficina.idOficina,
+                "nombre": this.proyectoDTO.empleadosEquipo[i].oficina.nombre
           }
           let puesto = {
-            "idPuesto": this.response.data.empleadosEquipo[i].puesto.idPuesto,
-            "nombre": this.response.data.empleadosEquipo[i].puesto.nombre,
-            "conRentabilidad": this.response.data.empleadosEquipo[i].puesto.conRentabilidad,
-            "periodo": this.response.data.empleadosEquipo[i].puesto.periodo,
-            "fechaAlta": this.response.data.empleadosEquipo[i].puesto.fechaAlta,
-            "idCiaUsuarioAlta": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
-            "fechaModi": this.response.data.empleadosEquipo[i].puesto.fechaModi,
-            "idCiaUsuarioModi": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioModi,
-            "fechaBaja": this.response.data.empleadosEquipo[i].puesto.fechaBaja,
-            "costeHora": this.response.data.empleadosEquipo[i].puesto.costeHora,
-            "idCiaUsuarioBaja": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioBaja
+            "idPuesto": this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto,
+            "nombre": this.proyectoDTO.empleadosEquipo[i].puesto.nombre,
+            "conRentabilidad": this.proyectoDTO.empleadosEquipo[i].puesto.conRentabilidad,
+            "periodo": this.proyectoDTO.empleadosEquipo[i].puesto.periodo,
+            "fechaAlta": this.proyectoDTO.empleadosEquipo[i].puesto.fechaAlta,
+            "idCiaUsuarioAlta": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
+            "fechaModi": this.proyectoDTO.empleadosEquipo[i].puesto.fechaModi,
+            "idCiaUsuarioModi": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioModi,
+            "fechaBaja": this.proyectoDTO.empleadosEquipo[i].puesto.fechaBaja,
+            "costeHora": this.proyectoDTO.empleadosEquipo[i].puesto.costeHora,
+            "idCiaUsuarioBaja": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioBaja
           }
           let empleadoEquipoTrabajo = {
               "idEquipoTrabajo": null,
-              "idCiaEmpleado": this.response.data.empleadosEquipo[i].idCiaEmpleado,
-              "nombre": this.response.data.empleadosEquipo[i].nombre,
-              "primerApellido": this.response.data.empleadosEquipo[i].primerApellido,
-              "segundoApellido": this.response.data.empleadosEquipo[i].segundoApellido,
+              "idCiaEmpleado": this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado,
+              "nombre": this.proyectoDTO.empleadosEquipo[i].nombre,
+              "primerApellido": this.proyectoDTO.empleadosEquipo[i].primerApellido,
+              "segundoApellido": this.proyectoDTO.empleadosEquipo[i].segundoApellido,
               "oficina": oficina,
               "puesto": puesto,
-              "fechaInicio": this.response.data.empleadosEquipo[i].fechaInicio,
-              "fechaFin": this.response.data.empleadosEquipo[i].fechaFin,
-              "dedicacion": this.response.data.empleadosEquipo[i].estado.estado
+              "fechaInicio": this.proyectoDTO.empleadosEquipo[i].fechaInicio,
+              "fechaFin": this.proyectoDTO.empleadosEquipo[i].fechaFin,
+              "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion
             }
 
             equipoTrabajo.push(empleadoEquipoTrabajo);

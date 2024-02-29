@@ -799,7 +799,7 @@ public class ApiConstants {
     /**
      * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
      */
-    public static final String PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH = API_PATH + "/proyecto/exportarEquipoTrabajo";
+    public static final String PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH = PATH + "proyecto/exportarEquipoTrabajo";
 
     /**
      * The constant PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH.

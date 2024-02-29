@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.EquipoTrabajoExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -173,14 +174,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, equipoTrabajo);
 
             response.setHeader("Content-Disposition", "attachment; filename=\"EquipoTrabajo.xlsx\"");
-            // PermisosExcelView equipoTrabajoExcelView = new PermisosExcelView();
+            EquipoTrabajoExcelView equipoTrabajoExcelView = new EquipoTrabajoExcelView();
 
-            //return new ModelAndView(permisosExcelView, mapaAuxiliar);
+            return new ModelAndView(equipoTrabajoExcelView, mapaAuxiliar);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-        return null;
     }
 
 
