@@ -754,11 +754,17 @@
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
-                  <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
-                  <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
-                  >{{ $t("bAddWorkTeam") }}
-                  </v-btn>
+                  <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3> 
+                  <div>
+                    <v-btn class="mr-3" right color="primary" @click="exportarEquipoTrabajo"
+                      >{{ $t("bExport") }}
+                    </v-btn>
+                    <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
+                      >{{ $t("bAddWorkTeam") }}
+                    </v-btn>
+                  </div>  
                 </v-row>
+                
                 <v-dialog
                     v-model="workTeamDialog"
                     persistent
@@ -3208,6 +3214,57 @@ export default {
         this.showRent = true
       }
     },
+    exportarEquipoTrabajo(){
+      let equipoTrabajo = [];
+
+        for(let i=0; i<this.response.data.empleadosEquipo.length; i++)
+        {   
+          let oficina = {
+                "idOficina": this.response.data.empleadosEquipo[i].oficina.idOficina,
+                "nombre": this.response.data.empleadosEquipo[i].oficina.nombre
+          }
+          let puesto = {
+            "idPuesto": this.response.data.empleadosEquipo[i].puesto.idPuesto,
+            "nombre": this.response.data.empleadosEquipo[i].puesto.nombre,
+            "conRentabilidad": this.response.data.empleadosEquipo[i].puesto.conRentabilidad,
+            "periodo": this.response.data.empleadosEquipo[i].puesto.periodo,
+            "fechaAlta": this.response.data.empleadosEquipo[i].puesto.fechaAlta,
+            "idCiaUsuarioAlta": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
+            "fechaModi": this.response.data.empleadosEquipo[i].puesto.fechaModi,
+            "idCiaUsuarioModi": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioModi,
+            "fechaBaja": this.response.data.empleadosEquipo[i].puesto.fechaBaja,
+            "costeHora": this.response.data.empleadosEquipo[i].puesto.costeHora,
+            "idCiaUsuarioBaja": this.response.data.empleadosEquipo[i].puesto.idCiaUsuarioBaja
+          }
+          let empleadoEquipoTrabajo = {
+              "idEquipoTrabajo": null,
+              "idCiaEmpleado": this.response.data.empleadosEquipo[i].idCiaEmpleado,
+              "nombre": this.response.data.empleadosEquipo[i].nombre,
+              "primerApellido": this.response.data.empleadosEquipo[i].primerApellido,
+              "segundoApellido": this.response.data.empleadosEquipo[i].segundoApellido,
+              "oficina": oficina,
+              "puesto": puesto,
+              "fechaInicio": this.response.data.empleadosEquipo[i].fechaInicio,
+              "fechaFin": this.response.data.empleadosEquipo[i].fechaFin,
+              "dedicacion": this.response.data.empleadosEquipo[i].estado.estado
+            }
+
+            equipoTrabajo.push(empleadoEquipoTrabajo);
+        }
+
+        proyectoService.exportWorkteam(equipoTrabajo).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'EquipoTrabajo.xlsx');
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    }
   
   },
   computed: {

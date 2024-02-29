@@ -17,8 +17,10 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
@@ -26,9 +28,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
@@ -162,6 +162,26 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
 
 
+    public ModelAndView getEquipoTrabajoExcel(List<EmpleadoEquipoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
+
+        try
+        {
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, equipoTrabajo);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"EquipoTrabajo.xlsx\"");
+            // PermisosExcelView equipoTrabajoExcelView = new PermisosExcelView();
+
+            //return new ModelAndView(permisosExcelView, mapaAuxiliar);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+        return null;
+    }
 
 
 

@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import com.google.gson.Gson;
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -35,6 +37,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -384,6 +387,33 @@ public class ProyectosController {
         }
     }
 
+    /**
+     *
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<EmpleadoEquipoDTO>();
+        Gson conversor = new Gson();
+        for (Object empleadoEquipoTrabajo: equipoTrabajoJson) {
+            EmpleadoEquipoDTO empleadoConvertido = conversor.fromJson((String) empleadoEquipoTrabajo,EmpleadoEquipoDTO.class);
+
+        }
+
+        try {
+            //ModelAndView modelAndView = ;
+            //modelAndView.setStatus(HttpStatus.OK);
+            //return modelAndView;
+        } catch (/*IntranetException*/ Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+        return null;
+    }
 
     /**
      * Método que devuelve una lista de ids de los proyectos asociados a un RT
