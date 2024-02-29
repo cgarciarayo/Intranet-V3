@@ -393,7 +393,11 @@ public class ProyectosController {
     }
 
     /**
-     *
+     * Método POST que recibe la información del equipo de trabajo de un proyecto para exportarlo a un archivo Excel.
+     * @param equipoTrabajoJson
+     * @param response
+     * @return
+     * @throws IntranetException
      */
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)

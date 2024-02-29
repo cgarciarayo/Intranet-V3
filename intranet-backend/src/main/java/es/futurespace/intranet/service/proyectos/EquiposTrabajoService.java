@@ -19,14 +19,9 @@ public interface EquiposTrabajoService {
 
     void updateEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
 
-
-
-
     void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException;
 
-
     ModelAndView getEquipoTrabajoExcel(List<EmpleadoEquipoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException;
-
 
     List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String currentUserLogin) throws IntranetException;
 

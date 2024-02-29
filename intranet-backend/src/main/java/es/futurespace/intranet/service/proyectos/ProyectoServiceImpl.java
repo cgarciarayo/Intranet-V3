@@ -401,13 +401,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Empleados equipo de trabajo
 
-
-
-
-
-
-
-
+            /******************************************************************************
+             * Modificación: se han realizado las modificaciones para que se pueda        *
+             * añadir un empleado que ya estaba en el equipo del proyecto pero con        *
+             * un nuevo periodo de trabajo. Se comparan dos tablas (idCia antiguos con    *
+             * idCia nuevos), y recorriendo la de los antiguos pero con la longitud de    *
+             * la de los nuevos, se consiguen únicamente las nuevas tuplas que se han     *
+             * añadido desde el formulario.                                               *
+             ******************************************************************************/
 
             List<PrEquiposTrabajo> equiposTrabajos = equiposTrabajoRepository.findById(idProyecto);
             List<Integer> idCiaEmpleadosAntiguos = new ArrayList<Integer>();
@@ -437,14 +438,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 equiposTrabajoService.nuevoPeriodoEmpleadoEquipoTrabajo(empleadosNuevos, emple , idProyecto);
             }
             else { //CASO EDITAR
-
-
-
-
-
-
-
-
 
                 equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
             }

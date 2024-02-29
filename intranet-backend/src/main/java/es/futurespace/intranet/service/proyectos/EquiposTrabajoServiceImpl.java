@@ -133,15 +133,15 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-
-
-
-
-
-
-
-
-
+    /**
+     * Método que añade al equipo de trabajo las nuevas tuplas de los empleados que ya estaban en el equipo, pero que
+     * ahora se les asigna un nuevo periodo de trabajo.
+     * @param empleadosNuevos
+     * @param empleadosRepetidos
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws MessagingException
+     */
     public void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -161,8 +161,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-
-
+    /**
+     * Método que crea la vista para exportar el archivo Excel para el equipo de empleados de un proyecto.
+     * @param equipoTrabajo
+     * @param response
+     * @return
+     * @throws IntranetException
+     */
     public ModelAndView getEquipoTrabajoExcel(List<EmpleadoEquipoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -182,16 +187,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             throw e;
         }
     }
-
-
-
-
-
-
-
-
-
-
 
     @Override
     public List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String userLogged) throws IntranetException {

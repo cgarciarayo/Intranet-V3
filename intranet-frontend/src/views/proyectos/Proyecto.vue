@@ -3214,6 +3214,12 @@ export default {
         this.showRent = true
       }
     },
+
+    /*************************************************************************************************
+     * Modificación: se ha realizado este método para exportar la información del equipo de trabajo  *
+     * asignado a un proyecto a un archivo Excel.                                                    *
+     * ***********************************************************************************************/
+    
     exportarEquipoTrabajo(){
       let equipoTrabajo = [];
 
