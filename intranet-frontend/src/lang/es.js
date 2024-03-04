@@ -256,6 +256,7 @@ const messages = {
     lOkAlertVacationValidate: 'Se enviará un correo notificando la validación al empleado',
     lOkAlertVacationReject: 'Se enviará un correo notificando el rechazo de la solicitud al empleado',
     lHours: 'Horas',
+    lTotalHours: 'Horas Totales',
     lHoursDesigner: 'Horas Designer',
     lHoursDeveloper: 'Horas Developer',
     lHoursDataAnalyst: 'Horas Analista de Datos',
