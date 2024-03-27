@@ -114,6 +114,59 @@ public class ImputacionesActividadController {
         return new ResponseEntity<>(iaSemanal, HttpStatus.OK);
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<IAPorSemanaDTO> getIAVacacionesPorSemana(@RequestParam Date fechaInicio,
+                                                         @RequestParam Date fechaFin,
+                                                         @RequestParam Integer idCiaEmpleado) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
+
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
+            throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+        IAPorSemanaDTO iaSemanal = imputacionesActividadService.getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
+        return new ResponseEntity<>(iaSemanal, HttpStatus.OK);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /**
      * GET /api/ia/ia-rechazada.
      * Devuelve las ias rechazadas de un empleado

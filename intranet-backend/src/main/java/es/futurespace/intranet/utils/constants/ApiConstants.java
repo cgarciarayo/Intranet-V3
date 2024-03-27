@@ -253,6 +253,18 @@ public class ApiConstants {
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH = PATH + "ia-por-semana";
 
+
+
+
+
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH = PATH + "ia-vacaciones-por-semana";
+
+
+
+
+
+
+
     /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH.
      */

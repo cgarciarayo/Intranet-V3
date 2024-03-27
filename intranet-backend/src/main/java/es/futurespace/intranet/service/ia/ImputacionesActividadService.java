@@ -75,4 +75,16 @@ public interface ImputacionesActividadService {
                                            HttpServletResponse response,
                                            String userLogged) throws IntranetException;
 
+
+
+
+
+
+
+
+
+
+
+
+    IAPorSemanaDTO getIAVacacionesPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado);
 }

@@ -33,7 +33,8 @@ export const imputacionesActividadService = {
   sendRejectedWarningEmailManagerRT,
   findWorkingDaysBetweenDates,
   getIasPendientesValidacion,
-  getImputationOtherProjects
+  getImputationOtherProjects,
+  getIAVacacionesPorSemana
 }
 
 function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
@@ -114,6 +115,33 @@ function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
     }
   })
 }
+
+
+
+
+
+
+
+function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/ia-vacaciones-por-semana',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
+
+
+
 
 function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
   return AXIOS({

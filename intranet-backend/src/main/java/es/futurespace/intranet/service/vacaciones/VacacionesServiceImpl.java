@@ -1211,6 +1211,54 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudesVacacionesDTO.getEstadoVacaciones().setIdEstadoVacaciones(DISFRUTADA.getIdEstadoVacaciones());
                 solicitudesVacacionesDTO.setDescripcion(DISFRUTADA.getDescripcion());
 
+
+
+
+
+
+
+
+
+                /********************************************************************************************
+                 * Modificación: en este caso Disfrutada-Pendiente, también se guardan las horas, cosa
+                 * que antes no se hacía.
+                 *
+                 ********************************************************************************************/
+
+                List<VcPeriodosVacaciones> periodosVacacionesList = validacionesVacacionesDTO.getPeriodosVacaciones();
+
+                int idCiaEmpleado = solicitudesVacacionesDTO.getIdCiaEmpleado();
+
+                EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+                for (VcPeriodosVacaciones periodoVacaciones: periodosVacacionesList)
+                {
+                    Date fechaInicio = periodoVacaciones.getFechaInicio();
+                    Date fechaFin = periodoVacaciones.getFechaFin();
+
+                    IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
+                    iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
+                    iaPeriodoImputaciones.setFechaInicio(fechaInicio);
+                    iaPeriodoImputaciones.setFechaFin(fechaFin);
+                    iaPeriodoImputaciones.setIdEstadoImputacion(3);
+                    iaPeriodoImputaciones.setObservaciones(HOLIDAYS);
+                    iaPeriodoImputaciones.setIdCiaValidador(userUidCia);
+                    iaPeriodoImputaciones.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                    iaPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+                    iaPeriodoImputaciones.setIdCiaUsuarioModi(null);
+                    iaPeriodoImputaciones.setFechaModi(null);
+
+                    guardarIaImputaciones(solicitudesVacacionesDTO, fechaInicio, fechaFin, idCiaEmpleado, empleado, iaPeriodoImputaciones);
+                }
+
+
+
+
+
+
+
+
+
                 log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID, userLoggedIn,
                         solicitudesVacacionesDTO.getIdSolicitudVacaciones());
                 vacationPeriodMailSender(solicitudesVacacionesDTO, MAIL_OPTION_VALIDATED, userUidCia, false);

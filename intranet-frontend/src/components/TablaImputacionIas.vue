@@ -33,6 +33,7 @@
         :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"
         id="tabla-principal"
+        :key="componenteKey"
     >
 
       <template v-slot:[`header.actividad`]="{header}">
@@ -427,6 +428,8 @@ export default {
       message: '',
       disableDay:false,
 
+      componenteKey: 0,
+
       rowsBeginning: null,
       indexItemSelected: null,
       proyectoSelected: null,
@@ -503,6 +506,15 @@ export default {
     }
   },
   methods: {
+    refrescarTabla(){
+        this.timer = setTimeout(() => {
+            this.forceRerender();
+        }, 100)
+      },
+    forceRerender() {
+      this.componenteKey += 1;
+    },
+
     activaSpinner() {
       this.dialogLoadSpinner = true
     },

@@ -959,6 +959,97 @@ export default {
             this.saveButton = true
           })
     },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    getIAsVacacionesPendientes() {
+      imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
+          .then((resultIA) => {
+
+            if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
+
+              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+              this.saveButton = true
+
+            } else {
+
+              this.estadoIA = resultIA.data.estadoImputacion.nombre;
+              resultIA.data.imputacionesProyectos.forEach((ia) => {
+
+
+                let proyecto = {...ia.proyecto}
+
+                if(proyecto.idProyecto==0){
+                proyecto.activities = this.proyecto0.activities
+                }
+
+                proyecto = this.addDefaultDayTime(proyecto, true, false)
+                proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
+                proyecto.actividad = ia.actividad
+
+                proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",")
+                proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",")
+                proyecto.dias[0].X.hora = ia.horas[4].toString().replace(".", ",")
+                proyecto.dias[0].J.hora = ia.horas[3].toString().replace(".", ",")
+                proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".", ",")
+                proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",")
+                proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",")
+                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
+
+                this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
+
+                this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
+
+                if (this.rows.length >= 2) {
+                  this.deleteEnabled = true
+                }
+                this.$forceUpdate()
+              })
+            }
+          })
+          .catch((error) => {
+            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+            this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+            this.rowsRechazadaBeginning = (JSON.parse(JSON.stringify({...this.proyecto0})))
+            this.saveButton = true
+          })
+    },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     getIAsRechazadas() {
 
       imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
@@ -1056,7 +1147,14 @@ export default {
                       if (this.estadoIA === ESTADO_RECHAZADA) {
                         this.getIAsRechazadas()
                       } else {
-                        this.getIAsPendientes()
+                        
+                          this.getIAsVacacionesPendientes()
+                       
+
+                        this.timer = setTimeout(() => {
+                          this.getIAsPendientes()
+                        }, 20000)
+                        
                       }
                     })
               })

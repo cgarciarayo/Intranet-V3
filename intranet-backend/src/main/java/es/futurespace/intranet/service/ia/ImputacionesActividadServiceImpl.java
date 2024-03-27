@@ -405,6 +405,69 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @Override
+    public IAPorSemanaDTO getIAVacacionesPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
+        try {
+            IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
+            IaPeriodoImputaciones periodoImputaciones =
+                    periodoImputacionesRepository.getImputationPeriodHolidayOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            if (null == periodoImputaciones) {
+                return null;
+            }
+            iaPorSemanaDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
+            iaPorSemanaDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion());
+
+            List<IaImputacionesProyectos> imputacionesProyectos =
+                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
+            IaImputacionesProyectosDTO iaImputacionesProyectosDTO;
+
+            List<IaImputacionesProyectosDTO> iaImputacionesProyectosDTOS = new ArrayList<>();
+            for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos) {
+                iaImputacionesProyectosDTO = new IaImputacionesProyectosDTO();
+                iaImputacionesProyectosDTO.setIdImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
+                iaImputacionesProyectosDTO.setActividad(imputacionProyecto.getTipoActividad());
+                iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
+                iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIDProyecto(imputacionProyecto.getIdProyecto()));
+                iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
+                iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+            }
+            iaPorSemanaDTO.setImputacionesProyectos(iaImputacionesProyectosDTOS);
+            return iaPorSemanaDTO;
+        } catch (Exception e) {
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            throw e;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public IAPorSemanaDTO getIARechazada(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) {
         try {
             log.info(fechaInicio);
