@@ -114,22 +114,16 @@ public class ImputacionesActividadController {
         return new ResponseEntity<>(iaSemanal, HttpStatus.OK);
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    /**
+     * Método que devuelve una lista de objetos del tipo "IAPorSemanaDTO" para conocer las vacaciones por semana.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idCiaEmpleado
+     * @return
+     * @throws IntranetException
+     */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<IAPorSemanaDTO> getIAVacacionesPorSemana(@RequestParam Date fechaInicio,
+    public List <IAPorSemanaDTO> getIAVacacionesPorSemana(@RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam Integer idCiaEmpleado) throws IntranetException {
 
@@ -146,26 +140,9 @@ public class ImputacionesActividadController {
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
 
         log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
-        IAPorSemanaDTO iaSemanal = imputacionesActividadService.getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
-        return new ResponseEntity<>(iaSemanal, HttpStatus.OK);
+        List <IAPorSemanaDTO> iaSemanal = imputacionesActividadService.getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
+        return iaSemanal;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     /**
      * GET /api/ia/ia-rechazada.

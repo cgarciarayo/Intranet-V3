@@ -53,7 +53,9 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1211,19 +1213,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudesVacacionesDTO.getEstadoVacaciones().setIdEstadoVacaciones(DISFRUTADA.getIdEstadoVacaciones());
                 solicitudesVacacionesDTO.setDescripcion(DISFRUTADA.getDescripcion());
 
-
-
-
-
-
-
-
-
-                /********************************************************************************************
-                 * Modificación: en este caso Disfrutada-Pendiente, también se guardan las horas, cosa
-                 * que antes no se hacía.
-                 *
-                 ********************************************************************************************/
+                /*****************************************************************************************************
+                 * Modificación: en este caso Disfrutada-Pendiente, también se guardan las horas, antes no se hacía. *
+                 *****************************************************************************************************/
 
                 List<VcPeriodosVacaciones> periodosVacacionesList = validacionesVacacionesDTO.getPeriodosVacaciones();
 
@@ -1250,14 +1242,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                     guardarIaImputaciones(solicitudesVacacionesDTO, fechaInicio, fechaFin, idCiaEmpleado, empleado, iaPeriodoImputaciones);
                 }
-
-
-
-
-
-
-
-
 
                 log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID, userLoggedIn,
                         solicitudesVacacionesDTO.getIdSolicitudVacaciones());
@@ -1326,7 +1310,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             //Jornada que tiene el empleado
             BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
-            if(jornadaEmpleado == null){
+            if (jornadaEmpleado == null) {
                 jornadaEmpleado = new BigDecimal(40);
             }
             int jornada = jornadaEmpleado.intValue();
@@ -1350,32 +1334,246 @@ public class VacacionesServiceImpl implements VacacionesService {
             //Uso de variables LocalDate para poder sumar días, previamente al envío a BBDD se cambian a sql.date
             LocalDate date = LocalDate.parse(fechaInicio.toString());
 
-            //Bucle para el rellenado de las tablas de IAs
-            for (int i = 0; i <= diffDays; i++) {
-                if (i == 0) { //Guardo el dia inicial
-                    iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                    imputacionesHorasRepository.save(iaImputacionesHoras);
-                } else { //Guardo los demás días
-                    //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
-                    IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
-                    iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                    iaImputacionesHoras2.setHorasImputadas(horasImputadas);
-                    iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
-                    iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                    iaImputacionesHoras2.setFechaModi(null);
-                    iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+            /*************************************************************************************************************************************
+             * Modificación: se realiza la comprobación de si se han cogido días sueltos de vacaciones ó días seguidos (periodo) mediante        *
+             * "diffDays". Se completa el array semana colocando las horas imputadas en el día que corresponda y los días restantes tendran      *
+             * el valor de cero horas. Para hacer esto, se comprueba a que día de la semana corresponden los días de vacaciones escogidos        *
+             * y el resto se rellena con ceros. Seguidamente, se guardarán todas las horas de la semana en la BBDD (iaImputacionesHoras),        *
+             * para ello primero se localiza el lunes para guardar las filas en orden, y posteriormente                                          *
+             * se guardan el resto de días en la tabla IA_IMPUTACIONES_HORAS.                                                                    *
+             *                                                                                                                                   *
+             * Días Sueltos de vacaciones---> línea 1366 a 1470.                                                                                 *
+             * Periodo de vacaciones ---> línea 1471 a 1594.                                                                                     *
+             *************************************************************************************************************************************/
+            if(diffDays == 0) //Caso de ----> Días Sueltos de Vacaciones.
+            {
+                ArrayList<Float> semana = new ArrayList<>();
+                semana.add((float) 0);//Lunes --> 1
+                semana.add((float) 0); //Martes
+                semana.add((float) 0); //Miércoles
+                semana.add((float) 0);//Juves
+                semana.add((float) 0); //Viernes
+                semana.add((float) 0);//Sabado
+                semana.add((float) 0);//Domingo --> 7
+
+                DayOfWeek dayIni = fIni.getDayOfWeek(); //Se comprueba a que día de la semana corresponde la fecha.
+                int diaInicial = dayIni.getValue();
+                DayOfWeek dayFin = fFin.getDayOfWeek();
+                dayFin.getValue();
+
+                for (int i = 0; i < semana.size(); i++) //Dia de Inicio.
+                {
+                    if (dayIni.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                    } else if (dayIni.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                    } else if (dayIni.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                    } else if (dayIni.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                    } else if (dayIni.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                    }
+                }
+                //if (fechaInicio.equals(fechaFin)) {
+                    for (int i = 0; i < semana.size(); i++) //Dia de Fin.
+                    {
+                        if (dayFin.getValue() == 1) {
+                            semana.set(0, horasImputadas);
+                        } else if (dayFin.getValue() == 2) {
+                            semana.set(1, horasImputadas);
+                        } else if (dayFin.getValue() == 3) {
+                            semana.set(2, horasImputadas);
+                        } else if (dayFin.getValue() == 4) {
+                            semana.set(3, horasImputadas);
+                        } else if (dayFin.getValue() == 5) {
+                            semana.set(4, horasImputadas);
+                        }
+                    }
+                //}
+
+                LocalDate lun = null;
+                for (int i = 0; i < semana.size(); i++) {
+                    if (i == 0) {     //Guardo el dia inicial (BUSCO EL LUNES A PARTIR DE LA FECHA DE INICIO). Si uno de los días
+                                     //seleccionado resulta ser lunes, se guardan las horas del empleado, en caso contrario, se busca el lunes
+                                    //y se pondría dicho dia con cero horas.
+
+                        IaImputacionesHoras iaImputacionesHorasLun = iaImputacionesHoras;
+                        iaImputacionesHorasLun.setHorasImputadas((float) 0);
+
+                        if (diaInicial == 1) {
+                            lun = fIni;
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            iaImputacionesHorasLun.setHorasImputadas(horasImputadas);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+
+                        } else if (diaInicial == 2) {
+                            lun = fIni.minusDays(1);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 3) {
+                            lun = fIni.minusDays(2);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 4) {
+                            lun = fIni.minusDays(3);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 5) {
+                            lun = fIni.minusDays(4);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        }
+                    } else { //Guardo el resto de días
+                            //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD.
+                        IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                        iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                        iaImputacionesHoras2.setHorasImputadas(semana.get(i));
+                        iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesHoras2.setFechaModi(null);
+                        iaImputacionesHoras2.setIdCiaUsuarioModi(null);
 
 
-                    LocalDate localdateFechaImputacion = date.plusDays(i); //Añado 1 dia
-                    Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
-                    iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
-                    int idImputacion = iaImputacionesHoras.getIdImputacion();
-                    idImputacion = idImputacion + i;
-                    iaImputacionesHoras2.setIdImputacion(idImputacion);
-                    imputacionesHorasRepository.save(iaImputacionesHoras2);
+                        LocalDate localdateFechaImputacion = lun.plusDays(i); //Añado 1 dia
+                        Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
+                        iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                        int idImputacion = iaImputacionesHoras.getIdImputacion();
+                        idImputacion = idImputacion + i;
+                        iaImputacionesHoras2.setIdImputacion(idImputacion);
+                        imputacionesHorasRepository.save(iaImputacionesHoras2);
+                    }
                 }
             }
+            else //Caso de ---> Periodo de Vacaciones.
+            {
+                ArrayList<Float> semana = new ArrayList<>();
+                semana.add((float) 0);//Lunes --> 1
+                semana.add((float) 0); //Martes
+                semana.add((float) 0); //Miércoles
+                semana.add((float) 0);//Juves
+                semana.add((float) 0); //Viernes
+                semana.add((float) 0);//Sabado
+                semana.add((float) 0);//Domingo --> 7
 
+                DayOfWeek dayIni = fIni.getDayOfWeek();
+                int diaInicial = dayIni.getValue();
+                DayOfWeek dayFin = fFin.getDayOfWeek();
+                dayFin.getValue();
+
+                int indiceInicio = 0;
+                int indiceFin = 0;
+
+                for(int i=0; i<semana.size(); i++) //Dia de Inicio.
+                {
+                    if (dayIni.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                        indiceInicio = 0;
+                    } else if (dayIni.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                        indiceInicio = 1;
+                    } else if (dayIni.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                        indiceInicio = 2;
+                    } else if (dayIni.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                        indiceInicio = 3;
+                    } else if (dayIni.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                        indiceInicio = 4;
+                    }
+                }
+                for (int i = 0; i < semana.size(); i++) //Dia de Fin.
+                {
+                    if (dayFin.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                        indiceFin = 0;
+                    } else if (dayFin.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                        indiceFin = 1;
+                    } else if (dayFin.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                        indiceFin = 2;
+                    } else if (dayFin.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                        indiceFin = 3;
+                    } else if (dayFin.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                        indiceFin = 4;
+                    }
+                }
+                for (int i = 0; i < semana.size(); i++) //Se rellenan los dias entre medias de Fecha Inicio y Fecha Fin.
+                {
+                    if((i>indiceInicio) && (i<indiceFin))
+                    {
+                        semana.set(i, horasImputadas);
+                    }
+                }
+
+                LocalDate lun = null;
+                for (int i = 0; i < semana.size(); i++)
+                {
+                    if (i == 0) {     //Guardo el dia inicial (BUSCO EL LUNES A PARTIR DE LA FECHA DE INICIO). Si uno de los días
+                                     //seleccionado resulta ser lunes, se guardan las horas del empleado, en caso contrario, se busca el lunes
+                                    //y se pondría dicho dia con cero horas.
+
+                        IaImputacionesHoras iaImputacionesHorasLun = iaImputacionesHoras;
+                        iaImputacionesHorasLun.setHorasImputadas((float) 0);
+
+                        if (diaInicial == 1) {
+                            lun = fIni;
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            iaImputacionesHorasLun.setHorasImputadas(horasImputadas);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+
+                        } else if (diaInicial == 2) {
+                            lun = fIni.minusDays(1);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 3) {
+                            lun = fIni.minusDays(2);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 4) {
+                            lun = fIni.minusDays(3);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 5) {
+                            lun = fIni.minusDays(4);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        }
+                    } else { //Guardo los demás días
+                            //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
+                        IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                        iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                        iaImputacionesHoras2.setHorasImputadas(semana.get(i));
+                        iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesHoras2.setFechaModi(null);
+                        iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+
+
+                        LocalDate localdateFechaImputacion = lun.plusDays(i); //Añado 1 dia
+                        Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
+                        iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                        int idImputacion = iaImputacionesHoras.getIdImputacion();
+                        idImputacion = idImputacion + i;
+                        iaImputacionesHoras2.setIdImputacion(idImputacion);
+                        imputacionesHorasRepository.save(iaImputacionesHoras2);
+                    }
+                }
+            }
             log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_ID, userLoggedIn,
                     solicitudesVacacionesDTO.getIdSolicitudVacaciones());
             vacationPeriodMailSender(solicitudesVacacionesDTO, MAIL_OPTION_VALIDATED, userUidCia, false);

@@ -116,12 +116,6 @@ function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-
-
-
-
-
-
 function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   return AXIOS({
     method: 'get',
@@ -137,11 +131,6 @@ function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
     }
   })
 }
-
-
-
-
-
 
 function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
   return AXIOS({
