@@ -52,6 +52,4 @@ public interface ProyectoService {
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
 
     ProyectoDTO createAndMigrateProyecto(ProyectoDTO proyectoDTO) throws IntranetException;
-
-    //void migrarHorasAProyectoHijo(Integer idProyectoPadre, Integer idProyectoHijo) throws IntranetException;
 }

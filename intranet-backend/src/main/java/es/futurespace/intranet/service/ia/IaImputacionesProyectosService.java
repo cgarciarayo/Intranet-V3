@@ -28,28 +28,4 @@ public class IaImputacionesProyectosService {
     /*public void deleteIAsProyectoPadre(Integer idProyectoPadre)  {
         imputacionesProyectosRepository.deleteIAsProyectoPadre(idProyectoPadre);
     }*/
-
-    /*@Transactional
-    public void migrarHorasAlProyectoHijo(Integer idProyectoPadre, Integer idProyectoHijo) throws IntranetException {
-        try {
-            // Obtener todas las imputaciones asociadas al proyecto padre
-            List<IaImputacionesProyectos> imputaciones = imputacionesProyectosRepository.findByProyectoId(idProyectoPadre);
-
-            // Verificar si hay imputaciones a migrar
-            if (imputaciones.isEmpty()) {
-                log.info("No se encontraron imputaciones para migrar del proyecto padre con ID: {}", idProyectoPadre);
-                return;
-            }
-
-            // Migrar cada imputación al proyecto hijo
-            for (IaImputacionesProyectos imputacion : imputaciones) {
-                imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(imputacion.getIdImputacionProyecto(), idProyectoHijo);
-            }
-
-            log.info("Se migraron todas las imputaciones del proyecto padre con ID: {} al proyecto hijo con ID: {}", idProyectoPadre, idProyectoHijo);
-        } catch (Exception e) {
-            log.error("Error al migrar imputaciones al proyecto hijo", e);
-            throw new IntranetException("Error al migrar horas al proyecto hijo: " + e.getMessage());
-        }
-    }*/
 }

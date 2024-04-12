@@ -121,7 +121,7 @@ function getNumDaysTeamWork(){
 }
 
 function createAndMigrateProyecto(projectData) {
-    console.log("Datos del proyecto recibidos:", projectData);
+    //console.log("Datos del proyecto recibidos:", projectData);
     
     if (!projectData || !projectData.idCliente) {
         //console.error('Faltan campos necesarios en los datos del proyecto');
