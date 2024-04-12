@@ -19,6 +19,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -29,7 +30,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
@@ -208,9 +208,9 @@ public class ProyectosController {
      * @param proyectosDTOList contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
+     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
+     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -544,6 +544,4 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
         return new ResponseEntity<>(numDaysToEditTeamWork,HttpStatus.OK);
     }
-
-
 }

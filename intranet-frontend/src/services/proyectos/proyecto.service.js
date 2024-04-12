@@ -9,7 +9,8 @@ export const proyectoService = {
     getSonProjects,
     retrieveProjectWorkTeamInfo,
     pasarActividad,
-    getNumDaysTeamWork
+    getNumDaysTeamWork,
+    createAndMigrateProyecto
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -25,7 +26,7 @@ function retrieveProjectInfo (idProyecto) {
 
 function retrieveProjectWorkTeamInfo (idProyecto) {
     return AXIOS({
-        method: 'get',
+        method: 'delete',
         url: '/api/proyectoEquipo/' + idProyecto,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -96,8 +97,6 @@ function getEmpleadosCanBeValidators () {
     })
 }
 
-
-
 // Get all Son projects
 function getSonProjects(idProyecto){
   return AXIOS({
@@ -120,3 +119,49 @@ function getNumDaysTeamWork(){
         }
     })
 }
+
+function createAndMigrateProyecto(projectData) {
+    console.log("Datos del proyecto recibidos:", projectData);
+    
+    if (!projectData || !projectData.idCliente) {
+        //console.error('Faltan campos necesarios en los datos del proyecto');
+        return Promise.reject('Datos del proyecto inválidos');
+    }
+
+    const postData = JSON.stringify({
+        idProyecto: projectData.idProyecto,
+        nombre: projectData.nombre,
+        fechaInicio: projectData.fechaInicio,
+        fechaFin: projectData.fechaFin,
+        fechaGarantia: projectData.fechaGarantia,
+        fechaArranqueProyecto: projectData.fechaArranqueProyecto,
+        lugar: projectData.lugar,
+        observaciones: projectData.observaciones,
+        idTipoProyecto: projectData.idTipoProyecto,
+        idProyectoPadre: projectData.idProyectoPadre,
+        idCliente: projectData.idCliente,
+        idCompania: projectData.idCompania,
+        idUnidadEjecucion: projectData.idUnidadEjecucion,
+        idCiaRT: projectData.idCiaRT,
+        idCiaSegundoRT: projectData.idCiaSegundoRT,
+        idCiaRC: projectData.idCiaRC,
+        idEstadoProyecto: projectData.idEstadoProyecto,
+        idTipoDesarrollo: projectData.idTipoDesarrollo,
+        idTipoGestorDocumental: projectData.idTipoGestorDocumental,
+        nombreProyectoPadre: projectData.nombreProyectoPadre,
+        
+        //proyectoPadre: projectData.proyectoPadre
+    });
+
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/create-and-migrate',
+        data: postData,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+

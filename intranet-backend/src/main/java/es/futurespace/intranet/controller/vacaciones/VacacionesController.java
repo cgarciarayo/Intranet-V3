@@ -44,12 +44,17 @@ import java.util.stream.Collectors;
 @RequestMapping(ApiConstants.VACACIONESCONTROLLER_PATH)
 @Log4j2
 public class VacacionesController {
-
+	
+	@Autowired
     private final VacacionesService vacacionesService;
+	
+	@Autowired
     private final CalendarioService calendarioService;
+	
+	@Autowired
     private final EmpleadosService empleadosService;
 
-    @Autowired
+    
     public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService,
                                 EmpleadosService empleadosService) {
         this.vacacionesService = vacacionesService;

@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
-
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -16,7 +16,6 @@ import java.util.List;
  * Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto
  */
 public interface ProyectoService {
-
     ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
     List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException;
@@ -38,7 +37,6 @@ public interface ProyectoService {
 
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
-
     List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
@@ -52,4 +50,8 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
 
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
+
+    ProyectoDTO createAndMigrateProyecto(ProyectoDTO proyectoDTO) throws IntranetException;
+
+    //void migrarHorasAProyectoHijo(Integer idProyectoPadre, Integer idProyectoHijo) throws IntranetException;
 }

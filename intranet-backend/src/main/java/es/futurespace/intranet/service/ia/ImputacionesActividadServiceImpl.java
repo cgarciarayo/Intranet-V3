@@ -16,7 +16,7 @@ import es.futurespace.intranet.excel.InformesProductividadExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
@@ -71,7 +71,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final CalendarioService calendarioService;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final EmpleadosRepository empleadosRepository;
     private final ValidadoresRepository validadoresRepository;
@@ -111,7 +111,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Autowired
     public ImputacionesActividadServiceImpl(CalendarioService calendarioService,
                                             PeriodoImputacionesRepository periodoImputacionesRepository,
-                                            ImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            IaImputacionesProyectosRepository imputacionesProyectosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository,
                                             EmpleadosRepository empleadosRepository,
                                             ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,

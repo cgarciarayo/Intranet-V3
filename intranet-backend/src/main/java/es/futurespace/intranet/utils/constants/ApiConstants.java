@@ -229,6 +229,13 @@ public class ApiConstants {
      */
     public static final String GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH = PATH + "tarjetas" + EMPLEADO + PATH + "{idCiaEmpleado}";
 
+    /////////////////////////////IA IMPUTACIONES PROYECTOS CONTROLLER///////////////////////////////
+    /**
+     * The constant IMPUTACIONESPROYECTOSCONTROLLER_PATH.
+     */
+    public static final String IMPUTACIONESPROYECTOSCONTROLLER_PATH = API_PATH + PATH + "imputacionesProyectos";
+
+
     /////////////////////////////IA IMPUTACIONES HORAS CONTROLLER///////////////////////////////
 
     /**

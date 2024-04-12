@@ -14,11 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Repository
 @Transactional
-public interface ImputacionesProyectosRepository extends JpaRepository<IaImputacionesProyectos, Integer> {
+public interface IaImputacionesProyectosRepository extends JpaRepository<IaImputacionesProyectos, Integer> {
 
     /**
      * Query para consultar las imputaciones de los empleados que pertenecen
@@ -477,5 +478,15 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     void updateIdImputacionProyecto(@Param("idEstado") Integer idEstado,
                                     @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
-
+    /**
+     * Cuenta el número de imputaciones asociadas directamente a un proyecto padre específico.
+     * Este método consulta en la base de datos y retorna el total de imputaciones que coinciden
+     * con el ID del proyecto padre proporcionado. Es útil para determinar si un proyecto padre
+     * tiene imputaciones asociadas antes de realizar operaciones que dependen de esta condición.
+     *
+     * @param idProyecto El ID del proyecto padre para el cual se quiere contar las imputaciones asociadas.
+     * @return La cantidad de imputaciones encontradas para el proyecto padre.
+     */
+    @Query("SELECT COUNT(ip) FROM IaImputacionesProyectos ip WHERE ip.idProyecto = :idProyecto")
+    long countByProyectoPadre(@Param("idProyecto") Integer idProyecto);
 }

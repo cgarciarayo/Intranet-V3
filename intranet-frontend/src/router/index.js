@@ -68,8 +68,6 @@ import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 
-
-
 Vue.use(VueRouter)
 
 function requireAuth (to, from, next){

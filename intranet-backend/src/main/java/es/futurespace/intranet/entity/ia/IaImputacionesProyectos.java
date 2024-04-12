@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -28,6 +29,7 @@ public class IaImputacionesProyectos implements Serializable {
     @JoinColumn(name = "idPeriodoImputacion", referencedColumnName = "idPeriodoImputacion", insertable = false, updatable = false)
     private IaPeriodoImputaciones periodoImputacion;
 
+    @Setter
     @Column(name = "idProyecto", nullable = false)
     private Integer idProyecto;
 
@@ -99,5 +101,9 @@ public class IaImputacionesProyectos implements Serializable {
         this.idProyecto = idProyecto;
         this.tipoActividad = tipoActividad;
         this.estadoImputacion = estadoImputacion;
+    }
+
+    public void setProyectoId(Integer idProyecto) {
+        this.idProyecto = idProyecto;
     }
 }

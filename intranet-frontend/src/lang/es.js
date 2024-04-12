@@ -445,7 +445,14 @@ const messages = {
     tNewPermission: "Alta de permiso",
     tEditPermission: "Edición de permiso",
     tOKPermissionValidated: "Solicitud de permiso validada correctamente",
+    tMigratedImputations: "Imputaciones migradas",
+    tImputationsEliminated: "Imputaciones eliminadas",
     lRegisterJustificationAlert: "Justificante subido correctamente",
+      // ====== IAs Proyecto Padre ===
+    lIasProyectoPadre: "El proyecto padre tiene IAs asociadas. Total de horas imputadas: {totalHoras}. ¿Deseas migrar las horas al proyecto hijo?",
+    lProjectCreatedAndHoursSuccessfullyMigrated: "Proyecto creado y horas migradas exitosamente.",
+    lAccusationsHaveBeenCorrectlyEliminated: "Las imputaciones han sido eliminadas correctamente.",
+   
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -627,6 +634,7 @@ const messages = {
     tCostEffectivenessState: 'Estados de rentabilidad',
     tCuenca: 'Cuenca',
     tCurrentAddress: 'Domicilio Habitual',
+    tConfirm: 'Confirmación',
     tDaysConsumed: 'Días consumidos',
     tDaysEnjoyed:'Días disfrutados',
     tDeactivateItem: 'Dar de baja el registro',
