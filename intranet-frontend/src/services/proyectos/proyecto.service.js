@@ -163,5 +163,3 @@ function createAndMigrateProyecto(projectData) {
         }
     })
 }
-
-

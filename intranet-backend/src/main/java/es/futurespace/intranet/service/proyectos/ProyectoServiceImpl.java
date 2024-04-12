@@ -34,6 +34,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
+import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -44,7 +45,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.mail.MessagingException;
-import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
@@ -63,6 +63,7 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
+@Data
 @Service
 @Log4j2
 @EnableScheduling
@@ -95,7 +96,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
     @Autowired
-    public ProyectoServiceImpl(EntityManager entityManager, EquiposTrabajoRepository equiposTrabajoRepository,
+    public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                EquiposTrabajoService equiposTrabajoService,
                                OfertasRepository ofertasRepository,

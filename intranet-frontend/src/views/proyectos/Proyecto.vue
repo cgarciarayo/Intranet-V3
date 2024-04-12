@@ -2493,7 +2493,6 @@ export default {
   },
   //Se migran las horas, el proyecto Padre será el indicado al crear el proyecto.
   createProjectAndMigrateHours() {
-  // Crea el proyecto y luego, si es exitoso, migra las horas.
     this.activarSpinner();
     proyectoService.createAndMigrateProyecto(this.proyectoDTO.proyecto)
     .then(() => {
