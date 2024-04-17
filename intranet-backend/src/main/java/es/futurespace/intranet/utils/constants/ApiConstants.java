@@ -782,7 +782,7 @@ public class ApiConstants {
     /**
      * The constant PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH.
      */
-    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto";
+    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto/create-and-migrate";
 
     /**
      * The constant PROYECTOCONTROLLER_CREARPROYECTOS_PATH.

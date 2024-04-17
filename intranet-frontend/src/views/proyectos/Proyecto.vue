@@ -2318,9 +2318,9 @@ export default {
             })
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
-          .then((result) => {
+        .then((result) => {
             if (result.data.length === 0) {
-              proyectoService.saveNewProject(this.proyectoDTO, false)
+              proyectoService.saveNewProject(this.proyectoDTO, false, false)
                 .then(() => {
                   this.$router.go(-1)
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2334,41 +2334,55 @@ export default {
                   this.desactivarSpinner()
                 })
             } else {
-              this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
-              this.$refs.modalDialog.popUpPromise()
-                .then((result) => {
-                  if (result.isConfirmed) {
-                    proyectoService.saveNewProject(this.proyectoDTO, true)
-                      .then(() => {
-                        this.$router.go(-1)
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                      })
-                      .catch(() => {
-                        this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                      })
-                      .finally(() => {
-                        this.desactivarSpinner()
-                      })
-                  }
-                  else {
-                    proyectoService.saveNewProject(this.proyectoDTO, false)
-                      .then(() => {
-                        this.$router.go(-1)
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
+              this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
+              .then(totalHoras => {
+                //this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
+                this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
+                this.$refs.modalDialog.popUpPromise()
+                  .then((result) => {
+                    if (result.isConfirmed) {
+                      proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                        .then(() => {
+                          this.$router.go(-1)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                      })
-                      .catch(() => {
-                        this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                      })
-                      .finally(() => {
-                        this.desactivarSpinner()
-                      })
-                  }
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                        })
+                        .catch(() => {
+                          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                        })
+                        .finally(() => {
+                          this.desactivarSpinner()
+                        })
+                    } else {
+                        console.log(JSON.stringify(this.proyectoDTO));
+
+                        proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                        .then(() => {
+                          this.$router.go(-1)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                        })
+                        .catch(() => {
+                          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                        })
+                        .finally(() => {
+                          this.desactivarSpinner()
+                        })
+                    }
+                  })
+              
                 })
-            }
+                .catch((error) => {
+                  // Manejo del error, si la promesa es rechazada
+                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                });
+
+            
+              }
           })
       }
     },
@@ -2378,8 +2392,8 @@ export default {
     },
     saveCreateProyect() {
       if (this.validate()) {
-        this.checkIAsAndProceed()
-        //this.save()
+        //this.checkIAsAndProceed()
+        this.save()
       }
     },
     validate() {
@@ -2447,83 +2461,6 @@ export default {
         .catch(error => {
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
         });
-    },
-    checkIAsAndProceed() {
-
-    // Verifica si el ID del proyecto padre está definido y no es nulo.
-    if (this.proyectoDTO.proyecto.idProyectoPadre) {
-      // Llama al servicio para verificar las IAs del proyecto padre.
-      imputacionesProyectosService.getComprobarIAsProyectoPadre(this.proyectoDTO.proyecto.idProyectoPadre)
-        .then(response => {
-          // Si hay IAs asociadas, muestra un diálogo de confirmación.
-          if (response.data === true) {
-
-            // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
-            this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
-            .then(totalHoras => {
-              // Muestra el diálogo de confirmación con el total de horas
-              this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), true, true);
-              this.$refs.modalDialog.popUpPromise()
-              .then(result => {
-                if (result.isConfirmed) {
-                  // Lógica para migrar las horas al proyecto hijo
-                  // Si el usuario confirma, procede con la lógica para migrar las IAs.
-                  this.createProjectAndMigrateHours();
-                } else {
-                  this.proceedWithProjectSave();
-                }
-              });
-            })
-            .catch((error) => {
-              // Manejo del error, si la promesa es rechazada
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-            });
-
-          } else {
-            // Si no hay IAs asociadas, procede con el guardado del proyecto directamente.
-            this.proceedWithProjectSave()
-          }
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-    } else {
-      this.proceedWithProjectSave()
-    }
-  },
-  //Se migran las horas, el proyecto Padre será el indicado al crear el proyecto.
-  createProjectAndMigrateHours() {
-    this.activarSpinner();
-    proyectoService.createAndMigrateProyecto(this.proyectoDTO.proyecto)
-    .then(() => {
-      this.$router.go(-1)
-        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-    }).catch((error) => {
-      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-    }).finally(() => {
-        this.desactivarSpinner()
-    })
-  },
-  // Método que procede con el guardado del proyecto.
-  proceedWithProjectSave() {
-    this.save()
-  },
-  deleteIAsProyectoPadre(){
-      imputacionesProyectosService.deleteIAsProyectoPadre(this.proyectoDTO.proyecto.idProyectoPadre)
-      .then(response => {
-        // Aquí puedes manejar la respuesta exitosa. Por ejemplo, mostrar un mensaje al usuario.
-        this.gestionAvisos('success', this.$t('tImputationsEliminated'), this.$t('lAccusationsHaveBeenCorrectlyEliminated'), false, false);
-
-        // Puedes llamar a otros métodos como seguir con el guardado del proyecto o actualizar la UI.
-        this.proceedWithProjectSave();    
-
-      })
-      .catch((error) => {
-        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-      });
     },
   },
   computed: {

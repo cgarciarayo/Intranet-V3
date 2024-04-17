@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
-import es.futurespace.intranet.dto.proyectos.ProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -121,7 +120,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.imputacionesHorasRepository = imputacionesHorasRepository;
     }
 
-
     /**
      * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
      * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser
@@ -178,7 +176,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
-
     public List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException{
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
@@ -212,46 +209,135 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
-            isolation = Isolation.SERIALIZABLE)
-    @Override
-    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO,Boolean pasarActivdad) throws IntranetException, MessagingException {
-        List<IaImputacionesProyectos> ias;
 
-        //Datos del proyecto
+
+    /**
+     * Crea un nuevo proyecto a partir de los datos proporcionados en el DTO de proyectos, aplicando
+     * lógicas específicas para la migración de imputaciones y la gestión de actividades de desarrollo.
+     * Este método asegura la correcta asignación de responsables y la validación de equipos de trabajo,
+     * manteniendo la integridad y coherencia de los datos a través de transacciones controladas.
+     *
+     * @param proyectosDTO Contiene la información del proyecto a crear, incluyendo validadores y equipos.
+     * @param pasarActivdad Indica si las actividades de desarrollo del producto del proyecto padre deben transferirse al hijo.
+     * @param migrarImputaciones Indica si las imputaciones del proyecto padre deben ser migradas al nuevo proyecto.
+     * @return ProyectosDTO con identificadores actualizados y listas de entidades relacionadas limpias.
+     * @throws IntranetException Si el DTO del proyecto es nulo o si falta información esencial del proyecto.
+     * @throws MessagingException Si ocurre un error durante el procesamiento que involucre operaciones de mensajería.
+     *
+     * Detalles de implementación:
+     * - Valida la información del proyecto utilizando 'validateProject'.
+     * - Crea y asigna responsables técnicos y comerciales al nuevo proyecto.
+     * - Si 'migrarImputaciones' es verdadero, migra las imputaciones del padre al hijo y luego elimina
+     *   las imputaciones originales del padre para evitar duplicidades y mantener la consistencia de los datos.
+     * - Si 'pasarActivdad' es verdadero, actualiza las actividades de desarrollo del producto asociadas al proyecto.
+     * - Limpia y actualiza las listas de validadores, pedidos, ofertas y equipos de trabajo en el DTO para reflejar el nuevo estado.
+     *
+     * Uso de transacciones:
+     * - Este método utiliza @Transactional para asegurar que todas las operaciones dentro del método sean parte de una transacción coherente.
+     *   Cualquier excepción resultará en un rollback, excepto las excepciones de tipo MessagingException.
+     * - La transacción está configurada con un nivel de aislamiento SERIALIZABLE, asegurando la integridad de los datos en entornos concurrentes.
+     */
+
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
+    @Override
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasarActivdad, Boolean migrarImputaciones) throws IntranetException, MessagingException {
+        if (proyectosDTO == null || proyectosDTO.getProyecto() == null) {
+            log.error("ProyectosDTO o su contenido proyecto está nulo");
+            throw new IntranetException("ProyectoDTO o su proyecto contenido está nulo");
+        }
+
+        Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
         validateProject(proyectosDTO);
         PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
-        proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        proyecto.setIdCiaUsuarioAlta(currentUserId);
 
-        //Validar responsables y validadores
         this.validateResponsableComercial(proyecto);
+
         if (proyectosDTO.getValidadores() != null) {
             this.validateResponsableTecnico(proyecto);
             validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
             equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
         }
-        // Guardar proyecto
+
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
-        ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
-        if(pasarActivdad.equals(true)) {
-                for (IaImputacionesProyectos iaImputacionesProyectos : ias) {
-                    imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(iaImputacionesProyectos.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+        if (!migrarImputaciones) {
+            proyectoCreado.setIdProyectoPadre(0);
+        } else if (proyectoCreado.getIdProyectoPadre() != null) {
+            migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
+            proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
+        }
+
+        if (pasarActivdad) {
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+            for (IaImputacionesProyectos ia : ias) {
+                imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
             }
         }
-        //Guardar Responsables y validadores
-        validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
-                proyectoCreado.getIdProyecto());
 
-        //Guardad equipo de trabajo
+        validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
+
         return proyectosDTO;
     }
+
+    private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
+        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
+        for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
+            IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
+            imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+
+            List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
+            for (IaImputacionesHoras horaPadre : horasPadre) {
+                IaImputacionesHoras nuevaHora = createNewImputationHour(horaPadre, nuevaImputacionProyecto.getIdImputacionProyecto(), currentUserId);
+                imputacionesHorasRepository.save(nuevaHora);
+                imputacionesHorasRepository.delete(horaPadre);
+            }
+            imputacionesProyectosRepository.delete(imputacionPadre);
+        }
+    }
+
+    /*private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
+        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
+        for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
+            IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
+            imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+
+            List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
+            for (IaImputacionesHoras horaPadre : horasPadre) {
+                IaImputacionesHoras nuevaHora = createNewImputationHour(horaPadre, nuevaImputacionProyecto.getIdImputacionProyecto(), currentUserId);
+                imputacionesHorasRepository.save(nuevaHora);
+            }
+        }
+    }*/
+
+    private IaImputacionesHoras createNewImputationHour(IaImputacionesHoras parentHour, Integer newImputationProjectId, Integer userId) {
+        IaImputacionesHoras newHour = new IaImputacionesHoras();
+        newHour.setIdImputacionProyecto(newImputationProjectId);
+        newHour.setFechaImputacion(parentHour.getFechaImputacion());
+        newHour.setHorasImputadas(parentHour.getHorasImputadas());
+        newHour.setIdCiaUsuarioAlta(userId);
+        return newHour;
+    }
+
+    private IaImputacionesProyectos createNewImputationProject(IaImputacionesProyectos parentImputation, Integer newProjectId, Integer currentUserId) {
+        IaImputacionesProyectos newImputationProject = new IaImputacionesProyectos();
+        newImputationProject.setProyectoId(newProjectId);
+        newImputationProject.setIdPeriodoImputacion(parentImputation.getIdPeriodoImputacion());
+        newImputationProject.setIdTipoActividad(parentImputation.getIdTipoActividad());
+        newImputationProject.setIdEstadoImputacion(parentImputation.getIdEstadoImputacion());
+        newImputationProject.setObservaciones(parentImputation.getObservaciones());
+        newImputationProject.setIdCiaValidador(parentImputation.getIdCiaValidador());
+        newImputationProject.setIdCiaUsuarioAlta(currentUserId);
+        return newImputationProject;
+    }
+
+
 
     @Override
     public List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre){
@@ -259,6 +345,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(idProyectoPadre);
         return ias;
     }
+
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
@@ -310,7 +397,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     emailService.avisoPL(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
                 }
             } catch (Exception e) {
-                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 throw new IntranetException(e);
             }
         }
@@ -326,6 +413,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
+
         try {
             validateProject(proyectosDTO);
             if (idProyecto == null) {
@@ -339,11 +427,13 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
+
             if(proyectoBeforeUpdate.getFechaGarantia() != null) {
                 LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
                 Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
                 LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
                 Date nuevaFechaGarantia = Date.valueOf(resultDate);
+
                 if(diferenciaFechaFin != 0) {
                     proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
                 }
@@ -399,7 +489,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 comprobarDocumentacion(proyectosDTO, proyecto);
             }
 
-
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
@@ -443,10 +532,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
         catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
+
     private Date formatString(String fecha) {
         if (fecha == null || fecha.isEmpty()) {
             return null;
@@ -1013,106 +1103,5 @@ public class ProyectoServiceImpl implements ProyectoService {
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
-    }
-
-
-    /**
-     * Crea un nuevo proyecto y migra las imputaciones de horas desde un proyecto padre especificado.
-     * Este método primero crea un nuevo proyecto basado en el DTO proporcionado, guarda el proyecto,
-     * y luego copia todas las imputaciones de proyectos y sus correspondientes horas del proyecto padre
-     * al nuevo proyecto creado.
-     *
-     * @param proyectoDTO El DTO del proyecto que contiene la información para crear el nuevo proyecto hijo.
-     * proyectoDTO.getIdProyectoPadre() El ID del proyecto padre del cual se migrarán las imputaciones.
-     * @return ProyectoDTO El DTO del proyecto recién creado con el ID de proyecto generado.
-     * @throws IntranetException Si ocurre cualquier problema durante el proceso de creación o migración.
-     */
-    @Transactional
-    public ProyectoDTO createAndMigrateProyecto(ProyectoDTO proyectoDTO) throws IntranetException {
-        try {
-            // Creación del nuevo proyecto
-            PrProyectos proyecto = new PrProyectos();
-            proyecto.setNombre(proyectoDTO.getNombre());
-
-            if (proyectoDTO.getFechaInicio() != null) {
-                proyecto.setFechaInicio(new java.sql.Date(proyectoDTO.getFechaInicio().getTime()));
-            }
-
-            if (proyectoDTO.getFechaFin() != null) {
-                proyecto.setFechaFin(new java.sql.Date(proyectoDTO.getFechaFin().getTime()));
-            }
-
-            if (proyectoDTO.getFechaGarantia() != null) {
-                proyecto.setFechaGarantia(new java.sql.Date(proyectoDTO.getFechaGarantia().getTime()));
-            }
-
-            if (proyectoDTO.getFechaArranqueProyecto() != null) {
-                proyecto.setFechaArranqueProyecto(new java.sql.Date(proyectoDTO.getFechaArranqueProyecto().getTime()));
-            }
-
-            setProjectDetails(proyecto, proyectoDTO);
-            Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
-            proyecto.setIdCiaUsuarioAlta(currentUserId);
-            PrProyectos savedProyecto = proyectoRepository.save(proyecto);
-            proyectoDTO.setIdProyecto(savedProyecto.getIdProyecto());
-
-            // Migración de imputaciones de proyectos y horas
-            migrateProjectImputations(proyectoDTO.getIdProyectoPadre(), savedProyecto.getIdProyecto(), currentUserId);
-
-            return proyectoDTO;
-        } catch (Exception e) {
-            throw new IntranetException(ErroresEnum.valueOf("No se pudo crear el proyecto y migrar horas: " + e.getMessage()), e);
-        }
-    }
-
-    private void setProjectDetails(PrProyectos proyecto, ProyectoDTO proyectoDTO) {
-        proyecto.setLugar(proyectoDTO.getLugar());
-        proyecto.setObservaciones(proyectoDTO.getObservaciones());
-        proyecto.setIdTipoProyecto(proyectoDTO.getIdTipoProyecto());
-        proyecto.setIdProyectoPadre(proyectoDTO.getIdProyectoPadre());
-        proyecto.setIdCliente(proyectoDTO.getIdCliente());
-        proyecto.setIdCompania(proyectoDTO.getIdCompania());
-        proyecto.setIdUnidadEjecucion(proyectoDTO.getIdUnidadEjecucion());
-        proyecto.setIdCiaRT(proyectoDTO.getIdCiaRT());
-        proyecto.setIdCiaSegundoRT(proyectoDTO.getIdCiaSegundoRT());
-        proyecto.setIdCiaRC(proyectoDTO.getIdCiaRC());
-        proyecto.setIdEstadoProyecto(proyectoDTO.getIdEstadoProyecto());
-        proyecto.setIdTipoDesarrollo(proyectoDTO.getIdTipoDesarrollo());
-        proyecto.setIdTipoGestorDocumental(proyectoDTO.getIdTipoGestorDocumental());
-    }
-
-    private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
-        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
-        for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
-            IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
-            imputacionesProyectosRepository.save(nuevaImputacionProyecto);
-
-            List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
-            for (IaImputacionesHoras horaPadre : horasPadre) {
-                IaImputacionesHoras nuevaHora = createNewImputationHour(horaPadre, nuevaImputacionProyecto.getIdImputacionProyecto(), currentUserId);
-                imputacionesHorasRepository.save(nuevaHora);
-            }
-        }
-    }
-
-    private IaImputacionesHoras createNewImputationHour(IaImputacionesHoras parentHour, Integer newImputationProjectId, Integer userId) {
-        IaImputacionesHoras newHour = new IaImputacionesHoras();
-        newHour.setIdImputacionProyecto(newImputationProjectId);
-        newHour.setFechaImputacion(parentHour.getFechaImputacion());
-        newHour.setHorasImputadas(parentHour.getHorasImputadas());
-        newHour.setIdCiaUsuarioAlta(userId);
-        return newHour;
-    }
-
-    private IaImputacionesProyectos createNewImputationProject(IaImputacionesProyectos parentImputation, Integer newProjectId, Integer currentUserId) {
-        IaImputacionesProyectos newImputationProject = new IaImputacionesProyectos();
-        newImputationProject.setProyectoId(newProjectId);
-        newImputationProject.setIdPeriodoImputacion(parentImputation.getIdPeriodoImputacion());
-        newImputationProject.setIdTipoActividad(parentImputation.getIdTipoActividad());
-        newImputationProject.setIdEstadoImputacion(parentImputation.getIdEstadoImputacion());
-        newImputationProject.setObservaciones(parentImputation.getObservaciones());
-        newImputationProject.setIdCiaValidador(parentImputation.getIdCiaValidador());
-        newImputationProject.setIdCiaUsuarioAlta(currentUserId);
-        return newImputationProject;
     }
 }

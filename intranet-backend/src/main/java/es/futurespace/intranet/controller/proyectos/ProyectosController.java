@@ -19,7 +19,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -164,28 +163,50 @@ public class ProyectosController {
     }
 
     /**
-     * POST /proyecto:
-     * Método que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * Endpoint para crear y potencialmente migrar un proyecto a partir de los datos proporcionados en el DTO.
+     * Este método está protegido con controles de acceso que requieren que el usuario autenticado tenga uno de los roles
+     * específicos para realizar esta operación. Admite la creación de un nuevo proyecto junto con la opción de migrar
+     * imputaciones y pasar actividades de desarrollo de producto desde un proyecto padre, según sea necesario.
      *
-     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
-     * @return responseEntity
+     * @param proyectosDTO DTO que contiene los datos del proyecto a crear.
+     * @param pasarActividad Indica si se deben transferir las actividades de desarrollo de producto del proyecto padre.
+     * @param migrarImputaciones Indica si se deben migrar las imputaciones del proyecto padre al nuevo proyecto.
+     * @return ResponseEntity<ProyectosDTO> Retorna un ResponseEntity con el ProyectosDTO creado y el estado HTTP apropiado.
+     * @throws IntranetException Si ocurre un error relacionado con la lógica interna del negocio.
+     * @throws MessagingException Si ocurre un error relacionado con operaciones de mensajería.
+     *
+     * Seguridad:
+     * - El acceso al método está controlado por @PreAuthorize que restringe el uso a los usuarios con roles
+     *   ADMIN, DIRECTOR, JEFE_PROYECTO, RESP_COMERCIAL o MANAGER.
+     *
+     * Detalles de implementación:
+     * - Se realiza una comprobación preliminar para asegurarse de que el usuario está correctamente autenticado.
+     * - Se registra la operación de creación usando datos del proyecto y el tipo de método HTTP usado.
+     * - En caso de éxito, retorna el proyecto creado junto con el status HTTP OK.
+     * - En caso de falla por una excepción de tipo IntranetException, se registra el error y se propaga la excepción.
+     *
+     * Uso de anotaciones:
+     * - @PreAuthorize: Garantiza que solo los usuarios con roles adecuados puedan ejecutar este método.
+     * - @PostMapping: Configura este método como un endpoint POST, adecuado para la creación de recursos.
+     * - @RequestBody: Indica que el parámetro proyectosDTO debe ser vinculado al cuerpo de la solicitud HTTP.
+     * - @RequestParam: Usa pasarActividad y migrarImputaciones como parámetros de la solicitud, no incluidos en el cuerpo principal.
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
+    //@PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DIRECTOR') or hasRole('ROLE_JEFE_PROYECTO') or hasRole('ROLE_RESP_COMERCIAL') or hasRole('ROLE_MANAGER')")
+    @PostMapping(value="/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO,Boolean pasarActividad) throws IntranetException, MessagingException {
+    public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones ) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO,userLoggedIn,RequestMethod.POST,proyectosDTO.getProyecto().getNombre());
-            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO,pasarActividad), HttpStatus.OK);
+            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO, pasarActividad, migrarImputaciones), HttpStatus.OK);
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-
     }
+
     /**
      * GET /proyecto:
      * Método que se utiliza para obtener las imputaciones con actividdd Desarrollo Proyecto/Productp

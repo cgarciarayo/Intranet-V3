@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Repository
@@ -112,6 +111,7 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idTipoActividad = 21 AND ia.idProyecto = :idProyecto AND ia.idProyecto <> 0")
     List<IaImputacionesProyectos> getImputacionesActividadDesarolloProducto(@Param("idProyecto") Integer idProyecto);
+
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
      * en un rango de fechas

@@ -44,22 +44,4 @@ public class IaImputacionesProyectosController {
         boolean exists = imputacionesProyectosService.existsByProyectoPadre(idProyectoPadre);
         return ResponseEntity.ok(exists);
     }
-
-    /*@DeleteMapping(value = "/imputacionesProyectos/eliminar/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> deleteIAsProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        imputacionesProyectosService.deleteIAsProyectoPadre(idProyectoPadre);
-        return ResponseEntity.ok().build();
-    }
-
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = "/imputacionesProyectos/migrarHoras/{idProyectoPadre}/{idProyectoHijo}",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> migrarHorasAlProyectoHijo(@PathVariable Integer idProyectoPadre, @PathVariable Integer idProyectoHijo) throws IntranetException{
-        imputacionesProyectosService.migrarHorasAlProyectoHijo(idProyectoPadre, idProyectoHijo);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }*/
 }
