@@ -2335,52 +2335,67 @@ export default {
                 })
             } else {
 
-              // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
-              this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
-              .then(totalHoras => {
-                //this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
-                this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
-                this.$refs.modalDialog.popUpPromise()
-                  .then((result) => {
-                    if (result.isConfirmed) {
-                      proyectoService.saveNewProject(this.proyectoDTO, true, true)
-                        .then(() => {
-                          this.$router.go(-1)
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              if (this.proyectoDTO.proyecto.idProyectoPadre==0){
+                  proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                    .then(() => {
+                      this.$router.go(-1)
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                        })
-                        .catch(() => {
-                          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                        })
-                        .finally(() => {
-                          this.desactivarSpinner()
-                        })
-                    } else {
-                        console.log(JSON.stringify(this.proyectoDTO));
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    })
+                    .catch(() => {
+                      this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                    }).finally(() => {
+                      this.desactivarSpinner()
+                    })
+              } else {
+                  // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
+                  this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
+                  .then(totalHoras => {
+                    //this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
+                    this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
+                    this.$refs.modalDialog.popUpPromise()
+                      .then((result) => {
+                        if (result.isConfirmed) {
+                          proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                            .then(() => {
+                              this.$router.go(-1)
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                        proyectoService.saveNewProject(this.proyectoDTO, false, false)
-                        .then(() => {
-                          this.$router.go(-1)
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                            })
+                            .catch(() => {
+                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                            })
+                            .finally(() => {
+                              this.desactivarSpinner()
+                            })
+                        } else {
+                            proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                            .then(() => {
+                              this.$router.go(-1)
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                        })
-                        .catch(() => {
-                          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                        })
-                        .finally(() => {
-                          this.desactivarSpinner()
-                        })
-                    }
-                  })
-              
-                })
-                .catch((error) => {
-                  // Manejo del error, si la promesa es rechazada
-                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-                });
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                            })
+                            .catch(() => {
+                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                            }).finally(() => {
+                              this.desactivarSpinner()
+                            })
+                        }
+                      }).finally(() => {
+                        this.desactivarSpinner()
+                      })
+                  
+                    })
+                    .catch((error) => {
+                      // Manejo del error, si la promesa es rechazada
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    });
 
+
+                  }
             
               }
           })

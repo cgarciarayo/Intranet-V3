@@ -298,7 +298,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 imputacionesHorasRepository.save(nuevaHora);
                 imputacionesHorasRepository.delete(horaPadre);
             }
-            imputacionesProyectosRepository.delete(imputacionPadre);
         }
     }
 
@@ -895,7 +894,16 @@ public class ProyectoServiceImpl implements ProyectoService {
         java.util.Date now = dateAux.getTime();
         PrProyectos proyectoAux;
 
-        if (idProyecto == null) {
+
+        proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
+        if (proyectoAux != null) {
+            log.error(LogConstants.LOG_NOMBRE_PROYECTO,
+                    SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
+            throw new IntranetException(PROJECT_ALREADY_EXISTS);
+        }
+
+
+        /*if (idProyecto == null) {
               // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
@@ -904,7 +912,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
 
-        }
+        }*/
 
 
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
