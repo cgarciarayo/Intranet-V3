@@ -185,7 +185,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT, @Param("idCiaSegundoRT") Integer idCiaSegundoRT,
                        @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
 
-
+    @Modifying
+    @Query(value = "UPDATE PrProyectos p SET p.idCiaUsuarioModi = :idCiaUsuarioModi" + " WHERE p.idProyecto = :idProyecto")
+    void updateIdCiaUsuarioModi(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,@Param("idProyecto") Integer idProyecto);
     @Modifying
     @Query(value="UPDATE PrProyectos p SET p.fechaGarantia=:fechaGarantia WHERE p.idProyecto = :idProyecto")
     void updateFechaGarantia(@Param("idProyecto") Integer idProyecto, @Param("fechaGarantia") Date fechaGarantia);
