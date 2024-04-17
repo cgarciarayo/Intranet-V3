@@ -302,20 +302,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
-    /*private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
-        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
-        for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
-            IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
-            imputacionesProyectosRepository.save(nuevaImputacionProyecto);
-
-            List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
-            for (IaImputacionesHoras horaPadre : horasPadre) {
-                IaImputacionesHoras nuevaHora = createNewImputationHour(horaPadre, nuevaImputacionProyecto.getIdImputacionProyecto(), currentUserId);
-                imputacionesHorasRepository.save(nuevaHora);
-            }
-        }
-    }*/
-
     private IaImputacionesHoras createNewImputationHour(IaImputacionesHoras parentHour, Integer newImputationProjectId, Integer userId) {
         IaImputacionesHoras newHour = new IaImputacionesHoras();
         newHour.setIdImputacionProyecto(newImputationProjectId);
