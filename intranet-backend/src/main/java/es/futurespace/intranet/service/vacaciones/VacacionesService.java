@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.*;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -15,6 +16,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
+import java.util.Objects;
 
 public interface VacacionesService {
 
@@ -70,6 +72,8 @@ public interface VacacionesService {
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
     ModelAndView getConsultaExcel(String originView, List<Integer> idEmpleadosList, List<Integer> idProyectos, List<Integer> idManagersList, Date fechaInicio, Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged) throws IntranetException;
+
+    ModelAndView getConsultaExcelVacacionesRestantes(List<VacacionesRestantesDTO> listaVacacionesRestantes, HttpServletResponse response, String userLogged) throws IntranetException;
 
     ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged) throws IntranetException;
 }
