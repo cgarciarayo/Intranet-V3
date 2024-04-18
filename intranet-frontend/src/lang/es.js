@@ -115,10 +115,13 @@ const messages = {
     lDeleteAlert: 'Operación de borrado realizada correctamente',
     lDeleteCalendarItem: '¿Desea eliminar el tipo de día "%1" de las fechas seleccionadas?',
     lDeleteDocument: '¿Desea eliminar este documento?',
-    lDeactivateItem: 'El documento antiguo se va a conservar en el servidor, pero no se podrá subir ficheros con el mismo nombre. ¿Desea dar de baja el registro?',
+    /*lDeactivateItem: 'El documento antiguo se va a conservar en el servidor, pero no se podrá subir ficheros con el mismo nombre. ¿Desea dar de baja el registro?',*/
+    lDeactivateItem: 'El documento se va a eliminar. ¿Desea dar de baja el registro?',
     lActivateItem: '¿Desea activar de nuevo este elemento?',
-    lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',
-    lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',
+    /*lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',*/
+    lEditOffert:'Si modifica el archivo, se perderá la oferta subida actualmente. ¿Desea editar la oferta?',
+    /*lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',*/
+    lEditOrder:'Si modifica el archivo, se perderá el pedido subido actualmente. ¿Desea editar el pedido?',
     lActivatingItem: 'Activando registro..',
     lDescriptionSpecialCondition: "Descripción condición especial",
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
@@ -256,6 +259,7 @@ const messages = {
     lOkAlertVacationValidate: 'Se enviará un correo notificando la validación al empleado',
     lOkAlertVacationReject: 'Se enviará un correo notificando el rechazo de la solicitud al empleado',
     lHours: 'Horas',
+    lTotalHours: 'Horas Totales',
     lHoursDesigner: 'Horas Designer',
     lHoursDeveloper: 'Horas Developer',
     lHoursDataAnalyst: 'Horas Analista de Datos',

@@ -48,6 +48,9 @@
               append-icon="mdi-text"
               :label="$t('lFilter')"
             ></v-text-field>
+            <v-btn @click="exportar" color="primary" class="ml-3 mb-4">{{
+              $t("Exportar")
+            }}</v-btn>
           </v-row>
           <v-row v-if="this.selectedTab === $t('lJustified')">
             <v-col cols="12" sm="3">
@@ -754,6 +757,7 @@ export default {
       user: {},
       requestRRHH: [],
       requestGeneral: [],
+      requestGeneralValidacion: [], /*Se ha creado otra "requestGeneral" para la exportacion del Excel.*/
       requestPendienteJust: [],
       requestDisfrutadas: [],
       rules: {
@@ -1075,7 +1079,9 @@ export default {
       solicitudesPermisosService
         .getAllRequest()
         .then((response) => {
+          console.log("RESPUESTA: "+ response);
           this.requestGeneral = response.data;
+          this.requestGeneralValidacion = response; /*Aquí se recoge la respuesta del GET para la información a exportar al Excel.*/
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1183,6 +1189,64 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       this.user = JSON.parse(this.$store.getters.user);
     },
+  
+
+    /**********************************************************************************
+     * Modificación: se ha creado este método para exportar la información de         *
+     * las tablas de cada pestaña de Validación de Permisos a un Excel. Se recorre    *
+     * la información que proporciona el GET para coger solo los datos que se         *
+     * muestran en la tabla y se forma una lista de objetos. Cada objeto estará       *
+     * formado por siete campos. Cada objeto será un permiso de la tabla. Una vez     *
+     * realizado esto, se hace un POST que será recogido en el back.                  *
+     * ********************************************************************************/
+
+    exportar(){
+        
+        //-----------PESTAÑAS-------------
+        //Pendientes de validar por RRHH
+        //Pendiente de validar
+        //Pendientes de justificar
+        //Justificado
+        //--------------------------------
+
+        let permisos = [];
+        let idCiaEmpleado = null;
+        let nombreEmpleado = null;
+        let nombre = null;
+        let fechaSolicitud = null;
+        let fechaInicio = null;
+        let fechaFin = null;
+        let estado = null;
+
+        for(let i=0; i<this.requestGeneralValidacion.data.length; i++)
+        {   
+          let permiso = {
+              "idCiaEmpleado": this.requestGeneralValidacion.data[i].empleado.idCiaEmpleado,
+              "nombreEmpleado": this.requestGeneralValidacion.data[i].nombreEmpleado,
+              "nombre": this.requestGeneralValidacion.data[i].permiso.nombre,
+              "fechaSolicitud": this.requestGeneralValidacion.data[i].fechaSolicitud,
+              "fechaInicio": this.requestGeneralValidacion.data[i].fechaInicio,
+              "fechaFin": this.requestGeneralValidacion.data[i].fechaFin,
+              "estado": this.requestGeneralValidacion.data[i].estado.estado
+            }
+
+            permisos.push(permiso);
+        }
+
+        solicitudesPermisosService.exportarPermisos(permisos).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'ValidacionPermisos.xlsx');
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+
   },
   computed: {
     pageTitle() {

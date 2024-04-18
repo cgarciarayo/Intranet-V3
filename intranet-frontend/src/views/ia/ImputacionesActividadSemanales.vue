@@ -908,7 +908,7 @@ export default {
 
                           proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
                           proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-
+                       
                           this.rows.push({ ...proyecto });
                           this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...proyecto })));
 

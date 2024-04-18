@@ -4,8 +4,7 @@
     <v-row v-if="!flagConsultaEmpleado" class="ml-7 pt-7">
       <div>
         <h3>
-          {{ infoGeneral.idProyecto }} - {{ infoGeneral.nombreProyecto }} - Cliente:
-          {{ infoGeneral.cliente }}
+          {{ infoGeneral.idProyecto }}       {{ infoGeneral.nombreProyecto }}             {{ infoGeneral.cliente }}
         </h3>
       </div>
     </v-row>
@@ -26,6 +25,10 @@
       <div class="mr-15" >
         <span class="Cancelada rounded pl-5 mr-2" ></span>
         {{ $t("lModificada") }}
+      </div>
+      <div class="mr-15" >
+        <span class="Horas_Totales rounded pl-5 mr-2" ></span>
+        {{ $t("lTotalHours") }}
       </div>
       <div class="mr-15" v-if="flagConsultaEmpleado">
         <span class="Diferencia_horas rounded pl-5 mr-2"></span>
@@ -231,7 +234,8 @@ export default {
         "Validada",
         "Rechazada",
         "Modificada",
-        "Diferencia_horas",
+        "Diferencia_horas",        
+        "Horas_Totales",
       ],
 
 
@@ -282,11 +286,13 @@ export default {
         case "Modificada":
           return 1
         case "Rechazada":
-          return 4
+          return 4 
         case "Validada":
           return 3
         case "Diferencia_horas":
           return 6
+        case "Horas_Totales":
+          return 2
       }
     },
     diferencia(index){

@@ -1,9 +1,13 @@
 package es.futurespace.intranet.service.permisos;
 
+import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
+import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -27,6 +31,12 @@ public interface PermisosService {
 
 
     CtTipoPermiso activarPermiso(Integer idPermiso) throws IntranetException;
+
+
+
+
+
+
 
 
 }

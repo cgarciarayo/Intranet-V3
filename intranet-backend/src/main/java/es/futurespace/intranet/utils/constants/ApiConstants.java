@@ -537,6 +537,16 @@ public class ApiConstants {
     public static final String PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO = PERMISOSCONTROLLER_PATH + "/solicitudesCalendario";
     public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/subirJustificante";
     public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/descargaJustificante";
+
+
+
+
+    public static final String PERMISOSCONTROLLER_EXPORTAR_PERMISOS = PERMISOSCONTROLLER_PATH + "/exportarPermisos";
+
+
+
+
+
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**

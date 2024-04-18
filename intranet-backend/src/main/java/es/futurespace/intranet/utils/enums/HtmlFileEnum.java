@@ -31,7 +31,15 @@ public enum HtmlFileEnum {
 
     CRON_VACACIONES_PENDIENTES_VALIDAR_RRHH,
     // ALARMAS
-    ALARMA_PROYECTO,
+
+
+
+    /*Modificación del nombre de la plantilla para los asuntos de los mensajes de alarma.*/
+    /*ALARMA_PROYECTO,*/
+    AVISO_INTRANET,
+
+
+
     // FICHAJES
     CRON_FICHAJES_CUT_OFF,
     CRON_FICHAJES_CUT_OFF_MANAGER,
