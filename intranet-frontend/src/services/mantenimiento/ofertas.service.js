@@ -20,6 +20,7 @@ function deleteOffers (idOferta) {
         }
     })
 }
+
 // executes the request to activate an existing offer
 function activateOffer (idOferta) {
 
