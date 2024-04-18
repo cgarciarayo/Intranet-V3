@@ -19,7 +19,7 @@
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination="true"
-                         :flag-filter-active="false"
+                         :flag-filter-active="true"
                          :filter-active-function="getEU"
                          :add-function="addItem">
     </componente-cabecera>

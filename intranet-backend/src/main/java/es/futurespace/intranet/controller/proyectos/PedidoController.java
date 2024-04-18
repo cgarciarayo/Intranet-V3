@@ -213,6 +213,7 @@ public class PedidoController {
         try {
             ObjectMapper mapper = new ObjectMapper();
             PedidoDTO pedido = mapper.readValue(pedidoDTO, PedidoDTO.class);
+
             log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getIdPedido());
             pedidosProyectoService.updatePedido(pedido, file, userLoggedIn);
             return new ResponseEntity<>(1, httpStatus);

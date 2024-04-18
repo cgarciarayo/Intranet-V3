@@ -1,0 +1,135 @@
+package es.futurespace.intranet.service.mantenimiento;
+
+import es.futurespace.intranet.dto.mantenimiento.LineasNegocioDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.LineasNegocioRepository;
+import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+
+/**
+ * Clase que implementa interfaz LineasNegocioService para la gestion de operaciones relativas a Unidades de Ejecucion
+ */
+@Service
+@Log4j2
+public class LineasNegocioServiceImpl implements LineasNegocioService {
+
+    private final AuthenticationFacade principal;
+
+    private final LineasNegocioRepository lineasNegocioRepository;
+
+    private final EmpleadosRepository empleadosRepository;
+
+    @Autowired
+    LineasNegocioServiceImpl(LineasNegocioRepository lineasNegocioRepository, EmpleadosRepository empleadosRepository, AuthenticationFacade principal) {
+        this.lineasNegocioRepository = lineasNegocioRepository;
+        this.empleadosRepository = empleadosRepository;
+        this.principal = principal;
+    }
+
+    /*
+     * Obtiene todas las líneas de negocio por unidad de ejecución
+     *
+     * @return ResponseEntity con status 200 (OK)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
+     */
+    public List<CtLineasNegocio> getAllLineasNegocio(Integer unidadEjecucion) {
+        List<CtLineasNegocio> listLineasNegocio;
+        try {
+            listLineasNegocio = lineasNegocioRepository.findAllByIdUnidadEjecucion(unidadEjecucion);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_GET_LINEASNEGOCIO,e.getMessage());
+            throw e;
+        }
+        return listLineasNegocio;
+    }
+
+    /*
+     * Obtiene todas las líneas de negocio
+     *
+     * @return ResponseEntity con status 200 (OK)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
+     */
+    @Override
+    public Page<LineasNegocioDTO> getAllByFilter(Pageable pageable, String userTextFilter, Boolean activo) {
+        if (activo) {
+            return lineasNegocioRepository.findAllByFilterActivos(pageable, userTextFilter);
+        } else {
+            return lineasNegocioRepository.findAllByFilter(pageable, userTextFilter);
+        }
+    }
+
+    /**
+     * Método para dar de baja una línea de negocio
+     *
+     * @param idLineasNegocio id de la línea de negocio a dar de baja
+     * @throws IntranetException en el caso de que no se pueda dar de baja la línea de negocio
+     */
+    @Override
+    public void deleteLineasNegocio(Integer idLineasNegocio) {
+        lineasNegocioRepository.deactivateById(idLineasNegocio);
+    }
+
+
+    /**
+     * Método para dar de alta de una Línea de negocio
+     *
+     * @param idLineasNegocio id de la línea de negocio a dar de baja
+     * @throws IntranetException en el caso de que no se pueda dar de baja la línea de negocio
+     */
+    @Override
+    public void activateLineasNegocio(Integer idLineasNegocio) {
+        lineasNegocioRepository.activateById(idLineasNegocio);
+    }
+
+    /**
+     * Método para dar de alta una nueva línea de negocio
+     *
+     * @param lineaNegocio Línea de negocio a insertar en Base de Datos
+     * @return la linea de negocio dada de alta
+     * @throws IntranetException en el caso de que no se pueda dar de alta
+     */
+    @Override
+    public CtLineasNegocio createLineaNegocio(CtLineasNegocio lineaNegocio) throws IntranetException {
+        // comprobar si ya existe una linea de negocio con el id dado
+        if (lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())) {
+            throw new IntranetException(ErroresEnum.LN_ALREADY_EXISTS);
+        }
+        //guardamos la nueva linea de negocio asignando como autor el usuario autenticado
+        //lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return lineasNegocioRepository.save(lineaNegocio);
+    }
+
+    /**
+     * Método para actualizar una línea de negocio
+     *
+     * @param lineaNegocio Línea de negocio a actualizar en Base de Datos
+     * @return Línea de negocio a actualizar
+     * @throws IntranetException en el caso de que no se pueda actualizar
+     */
+    @Override
+    public CtLineasNegocio updateLineaNegocio(CtLineasNegocio lineaNegocio) throws IntranetException {
+        // comprobar si no existe una linea de negocio con el id dado
+        if (!lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())) {
+            throw new IntranetException(ErroresEnum.LN_DOESNT_EXIST);
+        }
+        //guardamos la nueva línea de negocio asignando como autor el usuario autenticado
+        //lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return lineasNegocioRepository.save(lineaNegocio);
+    }
+
+}
+
+

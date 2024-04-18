@@ -274,7 +274,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
             }
         }
-
+        
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
@@ -458,9 +458,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                         proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                         proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                        proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
-                        proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
-                        proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(), proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+
+                proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin

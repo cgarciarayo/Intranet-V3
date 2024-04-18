@@ -12,6 +12,7 @@ export const solicitudesPermisosService = {
   cancelRequest,
   saveJustificante,
   downloadJustificante,
+  exportarPermisos
 };
 function getRequestEmpleado(idCiaEmpleado) {
   return AXIOS({
@@ -160,6 +161,19 @@ function downloadJustificante(idSolicitud) {
     params: {
       idSolicitud: idSolicitud,
     },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
+}
+
+function exportarPermisos(permisos) {
+  return AXIOS({
+    method: "post",
+    url: "api/permiso/exportarPermisos",
+    data: permisos,
+    responseType: 'blob',
     headers: {
       "Content-Type": "application/json",
       Authorization: sessionStorage.getItem("token"),

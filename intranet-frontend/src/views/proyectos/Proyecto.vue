@@ -778,6 +778,13 @@
           </v-form>
         </v-tabs-items>
         <v-row class="justificacion-botonera mr-6 my-3">
+          <v-btn
+              left
+              class="mr-3"
+              color="primary"
+              @click="saveCreateProyect"
+              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
+          >
           <v-btn left class="mr-3" color="primary" @click="saveCreateProyect"
             :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null">
             {{ $t("bSave") }}
@@ -792,8 +799,7 @@
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-
+import {lineasNegocioService} from '@/services/mantenimiento/lineasNegocio.service'
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import {imputacionesProyectosService} from '@/services/ia/imputacionesProyectos.service'
 import {imputacionesHorasService} from '@/services/ia/imputacionesHoras.service'
@@ -843,6 +849,9 @@ export default {
   data() {
     return {
       masPresupuesto: false,
+      showMoreBudgetOptions:false,
+      disabledSaveOffer:true,
+      disabledSaveOrder:true,
       rentabilidadKey: 0,
       //Avisos
       stringAviso: '',
@@ -966,6 +975,7 @@ export default {
           lugar: null,
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
+          idLineaNegocio: null,
           fechaGarantia: null,
           fechaArranqueProyecto: null,
           observaciones: null,
@@ -997,6 +1007,7 @@ export default {
       tiposProyecto: [],
       tiposGestionDocumental: [],
       unidadesEjecucion: [],
+      lineasNegocio: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
@@ -1006,7 +1017,7 @@ export default {
       //Variables de DATOS DE PROYECTOS HIJOS
       sonProject: [],
 
-      //Variables del ususairo loggeado
+      //Variables del usuario loggeado
       userLoggedInRoles: null,
       userLoggedInIdCia: null,
       roles: [],
@@ -1258,6 +1269,14 @@ export default {
     }
   },
   methods: {
+	  showMoreBudget(valor){
+		  this.showMoreBudgetOptions=valor;
+	  },
+    getLineasNegocio(unidadEjecucion) {
+      lineasNegocioService.getAllLineasNegocio(unidadEjecucion).then(response => {
+        this.lineasNegocio = response.data
+      })
+    },
     actualizarMasPresupuesto(valor) {
       this.masPresupuesto = valor;
     },
@@ -1464,14 +1483,21 @@ export default {
       }
     },
     estadosProyectoSinRentabilidadRC(proyecto){
-      const valueToRemove = this.estadosProyecto[3]; 
+
+      /****************************************************************************************************************
+       * En este método se encontró un error debido a que en el desplegable que muestra los estados de un proyecto    *
+       * no se mostraba correctamente el estado "pedido", había que seleccionar otro cualquiera para que se mostrara, *
+       * ahora al desplegar el combo se muestran todos los estados del diagrama de flujo correctamente.               *
+       ****************************************************************************************************************/
+
+      /*const valueToRemove = this.estadosProyecto[3]; 
       const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
       if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
           return estadosProyectoRcSinRentabilidad
       }
-      else{
-      return this.estadosProyecto
-      }
+      else{*/
+      return this.estadosProyecto /*Se devuelve directamente el array con todos los estados.*/
+      //}
     },
 
     saveClienteSelector(cliente) {
@@ -1528,6 +1554,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto,response.data.proyecto.idEstadoProyecto)
+            this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas
@@ -1884,6 +1911,9 @@ export default {
       this.autorOferta = null
     },
     createOffer() {
+      if(this.showMoreBudgetOptions==true && this.estadoOferta.idEstadoOferta==1){
+        this.disabledSaveOffer = false
+      }
       if (this.$refs.formOffer.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
@@ -2009,7 +2039,7 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
-          let idToDelete = item.idOferta
+          let idToDelete = item.idOferta          
 
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
@@ -2086,6 +2116,9 @@ export default {
       this.uriOrder = null
     },
     createOrder() {
+      if(this.showMoreBudgetOptions == true){
+        this.disabledSaveOrder = false;
+      }
       if (this.$refs.formOrder.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
@@ -2159,7 +2192,9 @@ export default {
       )
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if(result.isConfirmed){
-           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
+
+           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => { 
+            //pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
@@ -2277,7 +2312,7 @@ export default {
                 this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
                 return //Corto el método
 
-              } else {
+              } else {estadosOfertaService
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.rentabilidad.saveEjecuciones()
@@ -2294,15 +2329,29 @@ export default {
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
             .then(() => {        
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)  
+              this.$router.go(-1)                
             })
-            .catch((error) => {
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
+            .catch((error) => {                  
+
+              /***************************************************************************************************
+               * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+               * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+               * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+               * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+               * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+               ***************************************************************************************************/
+
+              this.getProjectInfo() /*Se obtiene la información del proyecto*/
+              
+              if(this.proyectoDTO.proyecto.idEstadoProyecto === 4){
 
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
               }
-              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto === 6 && 
+                      ((this.proyectoDTO.proyecto.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                      (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null))){
+
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('1928'), false, false)
               }
               else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                 this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),

@@ -34,6 +34,13 @@
                                   :total="imputacionesTotalesTodosLosProyectos[index]"
                                   :info-general="claves[index]">
       </ComponenteTablaConsultaIAs>
+
+      <ComponenteTablaConsultaIAs :headersFinal="headersF" 
+                                  :injected-items="value" 
+                                  :total="imputacionesTotalesTodosLosProyectos[index]"
+                                  :info-general="clavesTablaHorasTotales[index]">
+      </ComponenteTablaConsultaIAs>
+
     </v-col>
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="my-5 class_tables_responsive">
       <ComponenteTablaResponsivaConsultaIAs :data-table="value" 
@@ -98,6 +105,7 @@ export default {
       dataTable: [],
       sumasTotales: 0,
       claves:[],
+      clavesTablaHorasTotales: [],
       imputacionesTotalesTodosLosProyectos:[],
       total: {},
     };
@@ -217,6 +225,7 @@ export default {
       this.imputacionesTotalesTodosLosProyectos = []
       let array = Object.values(data)
       this.claves=[]
+      this.clavesTablaHorasTotales=[]
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
           const imputaciones=[]
@@ -259,8 +268,11 @@ export default {
           nombreProyecto: array[i][0].nombreProyecto,
           cliente: array[i][0].cliente
         }
-        
+        const infoTablaHorasTotales ={
+          titulo: "Horas Totales"
+        }        
         this.claves.push(infoGeneral)
+        this.clavesTablaHorasTotales.push(infoTablaHorasTotales)
         const imputacionTotalProyecto = {
           actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}
@@ -363,6 +375,50 @@ export default {
       }
       return header
     },
+
+    headersF() {
+      let header = []
+      let p = {
+        text: this.$t("lCode"),
+        value: "idCiaEmpleado",
+        width: "100",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(p)
+      let q = {
+        text: this.$t("lEmployee"),
+        value: "empleados",
+        width: "220",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(q)
+      let a = {
+        text: this.$t("lActivity"),
+        value: "actividad",
+        width: "220",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(a)
+
+      let s = {
+        text: this.$t("hTotal"),
+        value: "total",
+        width: "80",
+        class: ["headerTableColor", "pl-5"],
+        sortable: false,
+      };
+      header.push(s)
+      // Se recorre desde fecha inicio hasta fecha fin poniendo 1 y 0
+     
+      return header
+    },
+
   },
   created() {
     this.$watch(
@@ -371,6 +427,7 @@ export default {
         this.itemsTable = []
         this.sumasTotales = 0
         this.claves = []
+        this.clavesTablaHorasTotales = []
         this.imputacionesTotalesTodosLosProyectos = []
         this.total = {}
         this.$refs.componenteCabecera.selectedIdsEmployees = []

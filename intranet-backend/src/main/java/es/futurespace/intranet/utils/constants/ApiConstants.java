@@ -544,6 +544,16 @@ public class ApiConstants {
     public static final String PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO = PERMISOSCONTROLLER_PATH + "/solicitudesCalendario";
     public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/subirJustificante";
     public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/descargaJustificante";
+
+
+
+
+    public static final String PERMISOSCONTROLLER_EXPORTAR_PERMISOS = PERMISOSCONTROLLER_PATH + "/exportarPermisos";
+
+
+
+
+
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**
@@ -632,6 +642,8 @@ public class ApiConstants {
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
 
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH = PATH + "consultaVacacionesRestantes" + ORIGIN_VIEW;
+
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
@@ -646,6 +658,11 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EMPLEADO_IDCIA_PATH = PATH + "empleadoIdCia";
+
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
@@ -903,6 +920,22 @@ public class ApiConstants {
      * The constant UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH.
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH = PATH + "unidadesEjecucionActivar";
+
+    /////////////////////////////LINEAS EJECUCION CONTROLLER///////////////////////////////
+
+    public static final String LINEASNEGOCIOCONTROLLER_PATH = PATH + "lineasNegocio";
+
+    public static final String LINEASNEGOCIOCONTROLLER_GETLINEASNEGOCIO_PATH = PATH + "lineasNegocio/getLineasNegocio";
+
+    public static final String LINEASNEGOCIOCONTROLLER_GETALLLINEASNEGOCIO_PATH = PATH + "lineasNegocio/getAllLineasNegocio";
+
+    public static final String LINEASNEGOCIOCONTROLLER_DELETE_PATH = PATH + "lineasNegocio/delete";
+
+    public static final String LINEASNEGOCIOCONTROLLER_ACTIVATE_PATH = PATH + "lineasNegocio/activate";
+
+    public static final String LINEASNEGOCIOCONTROLLER_CREATE_PATH = PATH + "lineasNegocio/save";
+
+    public static final String LINEASNEGOCIOCONTROLLER_UPDATE_PATH = PATH + "lineasNegocio/update";
 
 /////////////////////////////UBICACIONES CONTROLLER///////////////////////////////
 

@@ -79,6 +79,14 @@ public class PrProyectos {
             referencedColumnName = "idUnidadEjecucion", insertable = false, updatable = false)
     private CtUnidadesEjecucion unidadEjecucion;
 
+    @Column(name = "idLineasNegocio")
+    private Integer idLineasNegocio;
+
+    @ManyToOne
+    @JoinColumn(name = "idLineasNegocio",
+            referencedColumnName = "idLineasNegocio", insertable = false, updatable = false)
+    private CtLineasNegocio lineasNegocio;
+
     @Column(name = "idCiaRT")
     private Integer idCiaRT;
 
@@ -144,5 +152,10 @@ public class PrProyectos {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.idCiaRT = idCiaRT;
+    }
+
+
+    public Integer getIdProyecto() {
+        return idProyecto;
     }
 }

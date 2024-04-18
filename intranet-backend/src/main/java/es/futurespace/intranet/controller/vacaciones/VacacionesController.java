@@ -1,5 +1,8 @@
 package es.futurespace.intranet.controller.vacaciones;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
@@ -32,9 +35,9 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
+import java.io.IOException;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -813,6 +816,49 @@ public class VacacionesController {
         try {
             return vacacionesService.getConsultaExcel(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado, proyectos,
                     response, userLogin);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Mëtodo que devuelve un archivo Excel con los datos de las vacaciones pendientes de disfrutar (pasadas, actuales
+     * y presentes) de los empleados asignados a un manager.
+     * @param itemVacacionesRestantes
+     * @param originView
+     * @param response
+     * @return
+     * @throws IntranetException
+     * @throws IOException
+     */
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView exportVacacionesRestantes(@RequestBody List<LinkedHashMap<String, String>> itemVacacionesRestantes,
+                                                  @PathVariable String originView,
+                                                  HttpServletResponse response) throws IntranetException, IOException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        List <VacacionesRestantesDTO> listaVacacionesRestantes = new ArrayList<VacacionesRestantesDTO>();
+
+        //Se recorre la lista de objetos tipo "HashMap" para con cada uno, formar un objeto del tipo "VacacionesRestantesDTO"...
+        //...y con estos nuevos objetos, se forma una lista para poder realizar el archivo Excel.
+
+        for(int i=0; i < itemVacacionesRestantes.size(); i++)
+        {
+            List<String> list = new ArrayList<String>(itemVacacionesRestantes.get(i).values());
+
+            VacacionesRestantesDTO vacacionesRestantesDTO = new VacacionesRestantesDTO(Integer.valueOf(list.get(0)),
+                                                                                        list.get(1),
+                                                                                        list.get(2),
+                                                                                        Integer.valueOf(list.get(3)),
+                                                                                        Integer.valueOf(list.get(4)), Integer.valueOf(list.get(5)));
+            listaVacacionesRestantes.add(vacacionesRestantesDTO);
+        }
+
+        try {
+            return vacacionesService.getConsultaExcelVacacionesRestantes(listaVacacionesRestantes, response, userLogin);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;

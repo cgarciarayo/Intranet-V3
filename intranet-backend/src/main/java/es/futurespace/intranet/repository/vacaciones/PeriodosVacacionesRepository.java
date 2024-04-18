@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -22,6 +24,12 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
     List<VcPeriodosVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+
+    //Optional<EmEmpleados> empleadoPorIdCia(Integer idCiaEmpleado);
+    @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+            "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
+    EmEmpleados empleadoPorIdCia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
     @Query("SELECT em FROM" +
             " VcPeriodosVacaciones em INNER JOIN VcSolicitudesVacaciones sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado)")

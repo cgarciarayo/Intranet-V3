@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmManager;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -281,9 +282,9 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      **/
     @Query(value = "SELECT ia.empleado.manager FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
             "AND ( :#{#idsManagers.isEmpty()} = true OR ia.empleado.idCiaManager IN (:idsManagers))")
-    Set<EmEmpleados> getManagersStatusValidations(@Param("fechaInicio") Date fechaInicio,
-                                                  @Param("fechaFin") Date fechaFin,
-                                                  @Param("idsManagers") List<Integer> idsManagers);
+    Set<EmManager> getManagersStatusValidations(@Param("fechaInicio") Date fechaInicio,
+                                                @Param("fechaFin") Date fechaFin,
+                                                @Param("idsManagers") List<Integer> idsManagers);
 
 
     /**

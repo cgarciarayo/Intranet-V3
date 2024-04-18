@@ -31,4 +31,79 @@ public class EmpleadoEquipoDTO {
 
     @NotNull
     private Integer dedicacion;
+
+
+
+
+    public Integer getIdCiaEmpleado() {
+        return idCiaEmpleado;
+    }
+
+    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
+        this.idCiaEmpleado = idCiaEmpleado;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getPrimerApellido() {
+        return primerApellido;
+    }
+
+    public void setPrimerApellido(String primerApellido) {
+        this.primerApellido = primerApellido;
+    }
+
+    public String getSegundoApellido() {
+        return segundoApellido;
+    }
+
+    public void setSegundoApellido(String segundoApellido) {
+        this.segundoApellido = segundoApellido;
+    }
+
+    public CtOficinas getOficina() {
+        return oficina;
+    }
+
+    public void setOficina(CtOficinas oficina) {
+        this.oficina = oficina;
+    }
+
+    public CtPuestos getPuesto() {
+        return puesto;
+    }
+
+    public void setPuesto(CtPuestos puesto) {
+        this.puesto = puesto;
+    }
+
+    public String getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public void setFechaInicio(String fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public String getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(String fechaFin) {
+        this.fechaFin = fechaFin;
+    }
+
+    public Integer getDedicacion() {
+        return dedicacion;
+    }
+
+    public void setDedicacion(Integer dedicacion) {
+        this.dedicacion = dedicacion;
+    }
 }
