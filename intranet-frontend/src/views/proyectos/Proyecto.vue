@@ -784,7 +784,7 @@
               color="primary"
               @click="saveCreateProyect"
               :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
-          >
+          />
           <v-btn left class="mr-3" color="primary" @click="saveCreateProyect"
             :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null">
             {{ $t("bSave") }}
