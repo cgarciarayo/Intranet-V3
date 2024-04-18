@@ -16,8 +16,7 @@ import java.util.List;
  * Esta clase es una interfaz para el servicio de Gestion de Proyectos GestionProyectosServiceImpl
  */
 public interface GestionProyectosService {
-    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
-            throws IntranetException;
+    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllActiveProjects();
 

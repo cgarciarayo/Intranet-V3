@@ -226,14 +226,12 @@ export default {
   },
 
   methods: {
-
     activaSpinner(){
       this.dialogLoadSpinner = true
     },
     desactivarSpinner(){
       this.dialogLoadSpinner = false
     },
-
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -282,7 +280,8 @@ export default {
           })
     },
     toggleFilterCheckbox() {
-      this.retrieveProyectos(this.optionsTable)
+      //this.retrieveProyectos(this.optionsTable)
+      this.retrieveProyectos()
     },
     updateFilter() {
       clearTimeout(this.timer)

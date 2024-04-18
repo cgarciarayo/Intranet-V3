@@ -220,8 +220,11 @@ const messages = {
     lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o País',
     lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
+    lFutureDays: "Dias proximo año",
     lJustified:'Justificado',
     lNoPermissionValidation: "No existen solicitudes de permisos para validar",
+    lPastDays:"Dias pasados",
+    lPresentDays: "Dias pendientes",
     lPermissionName: "Nombre del permiso",
     lPermissionType: "Tipo de permiso",
     lPermissionCondition: "Condición especial",
@@ -451,7 +454,14 @@ const messages = {
     tNewPermission: "Alta de permiso",
     tEditPermission: "Edición de permiso",
     tOKPermissionValidated: "Solicitud de permiso validada correctamente",
+    tMigratedImputations: "Imputaciones migradas",
+    tImputationsEliminated: "Imputaciones eliminadas",
     lRegisterJustificationAlert: "Justificante subido correctamente",
+      // ====== IAs Proyecto Padre ===
+    lIasProyectoPadre: "El proyecto padre tiene IAs asociadas. Total de horas imputadas: {totalHoras}. ¿Deseas migrar las horas al proyecto hijo?",
+    lProjectCreatedAndHoursSuccessfullyMigrated: "Proyecto creado y horas migradas exitosamente.",
+    lAccusationsHaveBeenCorrectlyEliminated: "Las imputaciones han sido eliminadas correctamente.",
+   
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -525,6 +535,10 @@ const messages = {
     lSignUp: 'Dando de alta registro...',
     lStartDate: 'Fecha de inicio',
     lState: 'Estado',
+    lStateDescription:'Descripción de estados:       \n' 
+    +'Válida: El número de horas imputado es adecuado.     \n' 
+    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n' 
+    +'No válida: El número de horas imputado no ha llegado al mínimo requerido por tanto no son aptas',
     lSubject: 'Asunto',
     lSubjectPlaceholder: 'Asunto del Email...',
     lSurname: 'Primer Apellido',
@@ -633,6 +647,7 @@ const messages = {
     tCostEffectivenessState: 'Estados de rentabilidad',
     tCuenca: 'Cuenca',
     tCurrentAddress: 'Domicilio Habitual',
+    tConfirm: 'Confirmación',
     tDaysConsumed: 'Días consumidos',
     tDaysEnjoyed:'Días disfrutados',
     tDeactivateItem: 'Dar de baja el registro',
@@ -937,7 +952,8 @@ const messages = {
     bDelete: 'Eliminar',
     bDisconnect: 'Desconexión',
     bEdit: 'Editar',
-    bExport: 'Exportar',
+    bExport: 'Exportar Periodo de Vacaciones',
+    bExportHolidays: 'Exportar Vacaciones Restantes',
     bLoad: 'Cargar',
     bLogin: 'Acceder',
     bNo: 'No',

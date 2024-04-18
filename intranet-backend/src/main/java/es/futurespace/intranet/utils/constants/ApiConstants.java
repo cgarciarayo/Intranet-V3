@@ -229,6 +229,13 @@ public class ApiConstants {
      */
     public static final String GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH = PATH + "tarjetas" + EMPLEADO + PATH + "{idCiaEmpleado}";
 
+    /////////////////////////////IA IMPUTACIONES PROYECTOS CONTROLLER///////////////////////////////
+    /**
+     * The constant IMPUTACIONESPROYECTOSCONTROLLER_PATH.
+     */
+    public static final String IMPUTACIONESPROYECTOSCONTROLLER_PATH = API_PATH + PATH + "imputacionesProyectos";
+
+
     /////////////////////////////IA IMPUTACIONES HORAS CONTROLLER///////////////////////////////
 
     /**
@@ -640,6 +647,8 @@ public class ApiConstants {
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
 
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH = PATH + "consultaVacacionesRestantes" + ORIGIN_VIEW;
+
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
@@ -654,6 +663,11 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EMPLEADO_IDCIA_PATH = PATH + "empleadoIdCia";
+
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
@@ -790,7 +804,7 @@ public class ApiConstants {
     /**
      * The constant PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH.
      */
-    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto";
+    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto/create-and-migrate";
 
     /**
      * The constant PROYECTOCONTROLLER_CREARPROYECTOS_PATH.

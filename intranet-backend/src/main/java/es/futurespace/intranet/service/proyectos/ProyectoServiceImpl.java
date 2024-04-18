@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -14,7 +15,8 @@ import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
@@ -31,6 +33,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
+import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -41,7 +44,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.mail.MessagingException;
-import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
@@ -60,6 +62,7 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
+@Data
 @Service
 @Log4j2
 @EnableScheduling
@@ -88,18 +91,18 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
     private final ValoresService valoresService;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
-
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
     @Autowired
-    public ProyectoServiceImpl(EntityManager entityManager, EquiposTrabajoRepository equiposTrabajoRepository,
+    public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                EquiposTrabajoService equiposTrabajoService,
                                OfertasRepository ofertasRepository,
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                               ValoresService valoresService, ImputacionesProyectosRepository imputacionesProyectosRepository) {
+                               ValoresService valoresService, IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -114,8 +117,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.valoresService = valoresService;
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
+        this.imputacionesHorasRepository = imputacionesHorasRepository;
     }
-
 
     /**
      * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
@@ -173,7 +176,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
-
     public List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException{
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
@@ -207,46 +209,120 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
-            isolation = Isolation.SERIALIZABLE)
-    @Override
-    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO,Boolean pasarActivdad) throws IntranetException, MessagingException {
-        List<IaImputacionesProyectos> ias;
 
-        //Datos del proyecto
+
+    /**
+     * Crea un nuevo proyecto a partir de los datos proporcionados en el DTO de proyectos, aplicando
+     * lógicas específicas para la migración de imputaciones y la gestión de actividades de desarrollo.
+     * Este método asegura la correcta asignación de responsables y la validación de equipos de trabajo,
+     * manteniendo la integridad y coherencia de los datos a través de transacciones controladas.
+     *
+     * @param proyectosDTO Contiene la información del proyecto a crear, incluyendo validadores y equipos.
+     * @param pasarActivdad Indica si las actividades de desarrollo del producto del proyecto padre deben transferirse al hijo.
+     * @param migrarImputaciones Indica si las imputaciones del proyecto padre deben ser migradas al nuevo proyecto.
+     * @return ProyectosDTO con identificadores actualizados y listas de entidades relacionadas limpias.
+     * @throws IntranetException Si el DTO del proyecto es nulo o si falta información esencial del proyecto.
+     * @throws MessagingException Si ocurre un error durante el procesamiento que involucre operaciones de mensajería.
+     *
+     * Detalles de implementación:
+     * - Valida la información del proyecto utilizando 'validateProject'.
+     * - Crea y asigna responsables técnicos y comerciales al nuevo proyecto.
+     * - Si 'migrarImputaciones' es verdadero, migra las imputaciones del padre al hijo y luego elimina
+     *   las imputaciones originales del padre para evitar duplicidades y mantener la consistencia de los datos.
+     * - Si 'pasarActivdad' es verdadero, actualiza las actividades de desarrollo del producto asociadas al proyecto.
+     * - Limpia y actualiza las listas de validadores, pedidos, ofertas y equipos de trabajo en el DTO para reflejar el nuevo estado.
+     *
+     * Uso de transacciones:
+     * - Este método utiliza @Transactional para asegurar que todas las operaciones dentro del método sean parte de una transacción coherente.
+     *   Cualquier excepción resultará en un rollback, excepto las excepciones de tipo MessagingException.
+     * - La transacción está configurada con un nivel de aislamiento SERIALIZABLE, asegurando la integridad de los datos en entornos concurrentes.
+     */
+
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
+    @Override
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasarActivdad, Boolean migrarImputaciones) throws IntranetException, MessagingException {
+        if (proyectosDTO == null || proyectosDTO.getProyecto() == null) {
+            log.error("ProyectosDTO o su contenido proyecto está nulo");
+            throw new IntranetException("ProyectoDTO o su proyecto contenido está nulo");
+        }
+
+        Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
         validateProject(proyectosDTO);
         PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
-        proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        proyecto.setIdCiaUsuarioAlta(currentUserId);
 
-        //Validar responsables y validadores
         this.validateResponsableComercial(proyecto);
+
         if (proyectosDTO.getValidadores() != null) {
             this.validateResponsableTecnico(proyecto);
             validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
             equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
         }
-        // Guardar proyecto
+
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
-        ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
-        if(pasarActivdad.equals(true)) {
-                for (IaImputacionesProyectos iaImputacionesProyectos : ias) {
-                    imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(iaImputacionesProyectos.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+        if (!migrarImputaciones) {
+            proyectoCreado.setIdProyectoPadre(0);
+        } else if (proyectoCreado.getIdProyectoPadre() != null) {
+            migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
+            proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
+        }
+
+        if (pasarActivdad) {
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+            for (IaImputacionesProyectos ia : ias) {
+                imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
             }
         }
-        //Guardar Responsables y validadores
-        validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
-                proyectoCreado.getIdProyecto());
-
-        //Guardar equipo de trabajo
+        
+        validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
+
         return proyectosDTO;
     }
+
+    private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
+        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
+        for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
+            IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
+            imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+
+            List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
+            for (IaImputacionesHoras horaPadre : horasPadre) {
+                IaImputacionesHoras nuevaHora = createNewImputationHour(horaPadre, nuevaImputacionProyecto.getIdImputacionProyecto(), currentUserId);
+                imputacionesHorasRepository.save(nuevaHora);
+                imputacionesHorasRepository.delete(horaPadre);
+            }
+        }
+    }
+
+    private IaImputacionesHoras createNewImputationHour(IaImputacionesHoras parentHour, Integer newImputationProjectId, Integer userId) {
+        IaImputacionesHoras newHour = new IaImputacionesHoras();
+        newHour.setIdImputacionProyecto(newImputationProjectId);
+        newHour.setFechaImputacion(parentHour.getFechaImputacion());
+        newHour.setHorasImputadas(parentHour.getHorasImputadas());
+        newHour.setIdCiaUsuarioAlta(userId);
+        return newHour;
+    }
+
+    private IaImputacionesProyectos createNewImputationProject(IaImputacionesProyectos parentImputation, Integer newProjectId, Integer currentUserId) {
+        IaImputacionesProyectos newImputationProject = new IaImputacionesProyectos();
+        newImputationProject.setProyectoId(newProjectId);
+        newImputationProject.setIdPeriodoImputacion(parentImputation.getIdPeriodoImputacion());
+        newImputationProject.setIdTipoActividad(parentImputation.getIdTipoActividad());
+        newImputationProject.setIdEstadoImputacion(parentImputation.getIdEstadoImputacion());
+        newImputationProject.setObservaciones(parentImputation.getObservaciones());
+        newImputationProject.setIdCiaValidador(parentImputation.getIdCiaValidador());
+        newImputationProject.setIdCiaUsuarioAlta(currentUserId);
+        return newImputationProject;
+    }
+
+
 
     @Override
     public List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre){
@@ -254,6 +330,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(idProyectoPadre);
         return ias;
     }
+
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
@@ -305,7 +382,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     emailService.avisoPL(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
                 }
             } catch (Exception e) {
-                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 throw new IntranetException(e);
             }
         }
@@ -321,6 +398,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
+
         try {
             validateProject(proyectosDTO);
             if (idProyecto == null) {
@@ -334,11 +412,13 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
+
             if(proyectoBeforeUpdate.getFechaGarantia() != null) {
                 LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
                 Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
                 LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
                 Date nuevaFechaGarantia = Date.valueOf(resultDate);
+
                 if(diferenciaFechaFin != 0) {
                     proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
                 }
@@ -396,7 +476,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
                 comprobarDocumentacion(proyectosDTO, proyecto);
             }
-
 
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
@@ -480,10 +559,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
         catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
+
     private Date formatString(String fecha) {
         if (fecha == null || fecha.isEmpty()) {
             return null;
@@ -856,7 +936,16 @@ public class ProyectoServiceImpl implements ProyectoService {
         java.util.Date now = dateAux.getTime();
         PrProyectos proyectoAux;
 
-        if (idProyecto == null) {
+
+        proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
+        if (proyectoAux != null) {
+            log.error(LogConstants.LOG_NOMBRE_PROYECTO,
+                    SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
+            throw new IntranetException(PROJECT_ALREADY_EXISTS);
+        }
+
+
+        /*if (idProyecto == null) {
               // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
@@ -865,7 +954,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
 
-        }
+        }*/
 
 
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
@@ -1051,5 +1140,4 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
-
 }

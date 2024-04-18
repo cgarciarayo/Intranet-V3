@@ -111,6 +111,15 @@ public class ImputacionesActividadController {
 
         log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
         IAPorSemanaDTO iaSemanal = imputacionesActividadService.getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+
+
+        /**** OJO A ESTO --> se consigue el "idImputacionProyecto" para poder pasarlo a "saveIA" *******************/
+        //iaSemanal.setIdPeriodoImputacion(iaSemanal.getImputacionesProyectos().get(0).getIdImputacionProyecto());
+        /**********************************************************************************************************/
+
+
+
         return new ResponseEntity<>(iaSemanal, HttpStatus.OK);
     }
 

@@ -13,7 +13,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.PermisosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
@@ -30,7 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -84,7 +83,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private final EmpleadosRepository empleadosRepository;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final EmpleadosService empleadosService;
 
     private final EquiposTrabajoService equiposTrabajoService;
@@ -95,7 +94,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                                         EmailService emailService, EmpleadosRepository empleadosRepository,
                                         PermisosRepository permisosRepository, PeriodoImputacionesRepository periodoImputacionesRepository,
                                         IaImputacionesHorasRepository imputacionesHorasRepository,
-                                        ImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
+                                        IaImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;

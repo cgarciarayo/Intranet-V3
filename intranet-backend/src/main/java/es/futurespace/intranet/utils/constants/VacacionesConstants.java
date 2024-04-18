@@ -22,6 +22,9 @@ public class VacacionesConstants {
     ///////////////////VacacionesServiceImpl/////////////////////////
     public static final String DATE_FORMAT_DDMMYYYY = "dd/MM/yyyy";
     public static final String PROYECTOS_VACACIONES = "proyectos";
+
+    public static final String VACACIONES_RESTANTES = "vacaciones restantes";
+
     public static final String MAIL_OPTION_SAVE = "save";
     public static final String MAIL_OPTION_CANCEL = "cancel";
     public static final String MAIL_OPTION_VALIDATED = "validated";

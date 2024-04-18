@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -26,8 +27,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<IaImputacionesHoras> obtenerHorasImputadasRentabilidad(@Param("idProyecto") Integer idProyecto);
 
     /**
-     * Obtiene las horas imputadas de un empleado en un proyecto
-     *
+     * Obtiene las horas imputadas de un empleado en un proyecto.
      * @param fechaInicio     fecha de inicio
      * @param fechaFin        fecha de fin
      * @param idTipoActividad tipo de actividad
@@ -35,11 +35,21 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idProyecto      identificador de proyecto
      * @return lista de imputaciones
      */
-    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
+    @Query("SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
+            "AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto")
+    List<IaImputacionesHoras> obtenerHorasImputadas(@Param("fechaInicio") Date fechaInicio,
+                                                    @Param("fechaFin") Date fechaFin,
+                                                    @Param("idTipoActividad") Integer idTipoActividad,
+                                                    @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                    @Param("idProyecto") Integer idProyecto);
+
+   /* @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
             "AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ih.imputacionProyecto.idProyecto = :idProyecto ")
-    List<IaImputacionesHoras> obtenerHorasImputadas(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+    List<IaImputacionesHoras> obtenerHorasImputadas(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);*/
 
     /**
      * Query para obtener las horas de un empleado en una imputación
@@ -117,10 +127,15 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idUnidadEjecucion una lista de los ids de las unidades de ejecución (opcional)
      * @return una lista con todas la imputaciones que cumplan con los parámetros.
      **/
+    /*@Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ( :#{#idProyecto.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto)) " +
+            "AND ( :#{#idUnidadEjecucion.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion)) ")*/
     @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
             "AND ( :#{#idProyecto.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto)) " +
             "AND ( :#{#idUnidadEjecucion.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion)) ")
+
     List<IaImputacionesHoras> obtenerImputacionesEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                           @Param("fechaInicio") Date fechaInicio,
                                                           @Param("fechaFin") Date fechaFin,
@@ -206,4 +221,26 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                                       @Param("fechaInicio") Date fechaInicio,
                                                       @Param("fechaFin") Date fechaFin);
 
+    /**
+     * Calcula la suma total de horas imputadas asociadas a un proyecto específico.
+     * Esta consulta une tres tablas: IA_IMPUTACIONES_HORAS, IA_IMPUTACIONES_PROYECTO, y PR_PROYECTOS,
+     * para sumar todas las horas imputadas que están directamente relacionadas con el id del proyecto proporcionado.
+     *
+     * @param idProyectoPadre El identificador del proyecto para el cual se desea sumar las horas imputadas.
+     * @return Un Optional que contiene la suma de todas las horas imputadas si existen registros, o un Optional vacío si no hay horas registradas.
+     */
+    @Query("SELECT SUM(ih.horasImputadas) FROM IaImputacionesHoras ih " +
+            "JOIN ih.imputacionProyecto ip " +
+            "JOIN ip.proyecto p " +
+            "WHERE p.idProyecto = :idProyecto")
+    Optional<Double> sumHorasByProyectoPadre(@Param("idProyecto") Integer idProyectoPadre);
+
+    /**
+     * Encuentra las horas imputadas asociadas a un ID de proyecto de imputación específico.
+     *
+     * @param idImputacionProyecto El ID del proyecto de imputación para buscar las horas imputadas.
+     * @return Una lista de objetos IaImputacionesHoras que contienen las horas imputadas.
+     */
+    @Query("SELECT ih FROM IaImputacionesHoras ih WHERE ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto")
+    List<IaImputacionesHoras> findByImputacionProyectoId(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 }

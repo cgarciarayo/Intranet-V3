@@ -332,8 +332,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
             acTarjetas.setIdCiaEmpleado(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-            acTarjetas.setIdUsuario(gestionTarjetasRepository.obtenerUltimoUsuarioGenerado() + 1);
+            try{
+                acTarjetas.setIdUsuario(gestionTarjetasRepository.obtenerUltimoUsuarioGenerado() + 1);
+            } catch (Exception ex){
+                acTarjetas.setIdUsuario(1);
+            }
+            acTarjetas.setAccesoAlmacen(false);
+            acTarjetas.setAccesoCPD(false);
 
             //Añade la tarjeta  a la raspberry indicada
             addCard2RaspBerry(Integer.toString(acTarjetas.getIdUsuario()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);

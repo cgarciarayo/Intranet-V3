@@ -2,21 +2,25 @@ package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.excel.ConsultaIAsEmpleadoExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.transaction.Transactional;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
@@ -30,17 +34,19 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
     /* Constantes de clase */
 
-
-    private final IaImputacionesHorasRepository imputacionesHorasRepository;
+    private final IaImputacionesHorasRepository iaImputacionesHorasRepository;
+    private final IaImputacionesProyectosRepository iaImputacionesProyectosRepository;
     private final ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView;
     private final CalendarioService calendarioService;
     private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    public IaImputacionesHorasServiceImpl(IaImputacionesHorasRepository imputacionesHorasRepository,
+    public IaImputacionesHorasServiceImpl(IaImputacionesHorasRepository iaImputacionesHorasRepository,
+                                          IaImputacionesProyectosRepository iaImputacionesProyectosRepository,
                                           ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView,
                                           CalendarioService calendarioService, EmpleadosRepository empleadosRepository) {
-        this.imputacionesHorasRepository = imputacionesHorasRepository;
+        this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
+        this.iaImputacionesProyectosRepository = iaImputacionesProyectosRepository;
         this.consultaIAsEmpleadoExcelView = consultaIAsEmpleadoExcelView;
         this.calendarioService = calendarioService;
         this.empleadosRepository = empleadosRepository;
@@ -56,7 +62,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<ImputacionesEmpleadoDTO> listIAsEmployee = new ArrayList<>();
         try {
-            List<IaImputacionesHoras> ias = imputacionesHorasRepository.obtenerImputacionesEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+            List<IaImputacionesHoras> ias = iaImputacionesHorasRepository.obtenerImputacionesEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
             for (IaImputacionesHoras ia : ias) {
 
                 ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
@@ -116,7 +122,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
      * @param fechaFin    fecha de fin del período de imputación
      * @return devuelve el idCia, nombre y apellidos de los empleados
      */
-
+    @Override
     public List<EmEmpleados> getEmpleadosSinImputacion(Integer idProyecto, String fechaInicio, String fechaFin) {
 
         LocalDate dateFechaInicio = LocalDate.parse(fechaInicio);
@@ -136,11 +142,11 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
         if (idProyecto != 0) {
             //Empleados período actual
-            empleadosPeriodoActual = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
+            empleadosPeriodoActual = iaImputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
             //Empleados último período
-            empleadosPeriodoAnterior = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
+            empleadosPeriodoAnterior = iaImputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
             //Empleados penúltimo período
-            empleadosPeriodoAnterior2 = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
+            empleadosPeriodoAnterior2 = iaImputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
             // Me quedo con los empleados que aparecen en el ultimo período y en el anterior
             empleadosPeriodoAnterior.retainAll(empleadosPeriodoAnterior2);
 
@@ -160,6 +166,26 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         } else {
             return Collections.emptyList();
         }
+    }
 
+    /**
+     * Calcula el total de horas imputadas para un proyecto específico y todos sus subproyectos.
+     * Este método utiliza una consulta en el repositorio para sumar todas las horas imputadas que están
+     * directamente relacionadas con el id del proyecto principal y sus subproyectos.
+     *
+     * @param idProyectoPadre El identificador del proyecto padre para el cual se desean calcular las horas imputadas.
+     * @return La suma de todas las horas imputadas a este proyecto y sus subproyectos.
+     * @throws IntranetException Si ocurre un error durante la consulta de la base de datos, se lanza una excepción con detalles del error.
+     */
+    @Override
+    public double getTotalHorasImputadasByProyectoPadre(Integer idProyectoPadre) throws IntranetException {
+        try {
+            // Intenta obtener la suma de todas las horas imputadas a los subproyectos del proyecto padre especificado.
+            return iaImputacionesHorasRepository.sumHorasByProyectoPadre(idProyectoPadre).orElse(0.0);
+        } catch (Exception e) {
+            // Registra el error y lanza una excepción personalizada con detalles del error.
+            log.error("Error al calcular el total de horas imputadas para el proyecto padre con ID: {}", idProyectoPadre, e);
+            throw new IntranetException("Error al calcular el total de horas imputadas para el proyecto padre. Causa: " + e.getMessage());
+        }
     }
 }

@@ -17,7 +17,7 @@ import es.futurespace.intranet.excel.InformesProductividadExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
@@ -72,7 +72,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final CalendarioService calendarioService;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final EmpleadosRepository empleadosRepository;
     private final ValidadoresRepository validadoresRepository;
@@ -112,7 +112,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Autowired
     public ImputacionesActividadServiceImpl(CalendarioService calendarioService,
                                             PeriodoImputacionesRepository periodoImputacionesRepository,
-                                            ImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            IaImputacionesProyectosRepository imputacionesProyectosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository,
                                             EmpleadosRepository empleadosRepository,
                                             ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,
@@ -742,10 +742,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    for (int j = 0; j < 7; j++) {
-                        imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(6 - j).getIdImputacion(),
-                                imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j),
-                                new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+                    if (idsImputacion.size() == 6) /***IF AÑADIDO PARA COMPROBAR EL TAMAÑO DE LA LISTA QUE LLEGA.***/
+                    {
+                        for (int j = 0; j < 7; j++) {
+                            imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(6 - j).getIdImputacion(),
+                                    imputacionActividadDTO.getImputaciones().get(i).getHoras().get(j),
+                                    new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+                        }
                     }
                 }
             }
@@ -753,6 +756,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if (controlVista == 0) {
                 enviarCorreoRTyManager(imputacionActividadDTO);
             }
+
+            if (controlVista == 1) { /***CONDICION PARA QUE AL MODIFICAR NUESTRAS PROPIAS IAs, SE ENVIE TAMBIEN EL CORREO. (PARA PRUEBAS)***/
+                enviarCorreoRTyManager(imputacionActividadDTO);
+            }
+
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
             return true;
         } catch (Exception e) {
@@ -839,7 +847,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
 
     /**
-     * Enviar correo r ty manager.
+     * Enviar correo rt y manager.
      *
      * @param imputacionActividadDTO the imputacion actividad dto
      * @throws IntranetException the intranet exception
@@ -914,6 +922,31 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         );
                     }
                 }
+
+
+
+                /*****************************************************************
+                 * Se ha añadido el siguiente "else" para poder enviar el email  *
+                 * cuando la IA es válida (los anteriores envíos son para los    *
+                 * casos en los que se rechaza). En principio solo debe recibir  *
+                 * el correo el Responsable Tëcnico, el Manager no.              *
+                 *****************************************************************/
+
+                else
+                {
+                    EmEmpleados responsableTecnico = proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico();
+                    log.info("Enviando correo a responsable técnico: " + responsableTecnico.getNombre() + ' ' + responsableTecnico.getPrimerApellido());
+                    emailService.emailAvisoManagerRtIAEditada(
+                            SecurityUtils.getCurrentUserLogin(),
+                            responsableTecnico,
+                            proyectosRepository.findProyectoById(imputacion.getIdProyecto()),
+                            imputacionActividadDTO.getFechaInicio().toString(),
+                            imputacionActividadDTO.getFechaFin().toString()
+                    );
+                }
+
+
+
                 }
             } catch (MessagingException e) {
                 log.error(e);

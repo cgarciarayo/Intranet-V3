@@ -70,8 +70,6 @@ import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
 
-
-
 Vue.use(VueRouter)
 
 function requireAuth (to, from, next){

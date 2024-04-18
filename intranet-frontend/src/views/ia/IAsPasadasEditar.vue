@@ -146,7 +146,7 @@
           </v-col>
           <v-col cols="12" sm="2">
           </v-col>
-          <v-col cols="12" sm="8" align="right">
+          <v-col cols="12" sm="8" aligned="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"

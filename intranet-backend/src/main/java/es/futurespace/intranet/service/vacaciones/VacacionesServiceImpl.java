@@ -15,9 +15,10 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.excel.ConsultaAdminVacacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaDiasVacacionesPasadasExcelView;
+import es.futurespace.intranet.excel.ConsultaVacacionesRestantesExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -73,6 +74,10 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = Constants.CONTENIDO_LITERAL;
+
+    private static final String VACACIONES_RESTANTES = Constants.VACACIONES_RESTANTES;
+
+
     private static final String CONTENT_DISPOSITION = Constants.CONTENT_DISPOSITION;
     private static final String ADMINISTRACION = Constants.ADMINISTRACION;
     private static final String DIRECTOR = Constants.DIRECTOR;
@@ -82,6 +87,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
     private static final String ESTADO = Constants.ESTADO;
     private static final String PROYECTOS = VacacionesConstants.PROYECTOS_VACACIONES;
+
     // Opciones del gestor de envio de correos de vacaciones
     private static final String MAIL_OPTION_SAVE = VacacionesConstants.MAIL_OPTION_SAVE;
     private static final String MAIL_OPTION_CANCEL = VacacionesConstants.MAIL_OPTION_CANCEL;
@@ -107,8 +113,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ProyectoRepository proyectoRepository;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
+
+    private final ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes;
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
 
@@ -119,8 +127,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
-                                 ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
+<<<<<<< HEAD
+                                 IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
                                  EmailService mailService) {
+=======
+                                 ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
+                                 EmailService mailService,ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes) {
+>>>>>>> develop
 
         this.mailService = mailService;
         this.empleadosService = empleadosService;
@@ -136,6 +149,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.consultaAdminVacaciones = consultaAdminVacaciones;
         this.consultaDiasVacacionesPasadas = consultaDiasVacacionesPasadas;
+        this.consultaVacacionesRestantes = consultaVacacionesRestantes;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -562,7 +576,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
-                solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
+                //solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
 
 
                 //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
@@ -1819,8 +1833,30 @@ public class VacacionesServiceImpl implements VacacionesService {
         if (proyectos != null) {
             mapaAuxiliar.put(PROYECTOS, proyectos);
         }
+
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsulta" + originView + FORMATO_EXCEL);
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+    }
+
+    /**
+     * Método que recibe la lista de empleados asignados a un manager junto a sus vacaciones pendientes, y devuelve
+     * el ModelAndView con el archivo Excel.
+     * @param listaVacacionesRestantes
+     * @param response
+     * @param userLogged
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public ModelAndView getConsultaExcelVacacionesRestantes(List<VacacionesRestantesDTO> listaVacacionesRestantes, HttpServletResponse response, String userLogged)
+            throws IntranetException {
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put(VACACIONES_RESTANTES, listaVacacionesRestantes);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsulta" + FORMATO_EXCEL);
+        return new ModelAndView(consultaVacacionesRestantes, mapaAuxiliar);
     }
 
     @Override
