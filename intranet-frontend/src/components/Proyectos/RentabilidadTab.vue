@@ -962,7 +962,11 @@ export default {
         this.userRoles.push(element.nombre);
       });
     },
-    isMonthPast(month){
+    /************************************************************************************
+     * Modificación: solo se pueden editar las columnas del mes actual y las de futuro. *
+     ************************************************************************************/
+    //---> ESTA ES LA FUNCION ORIGINAL:
+    /*isMonthPast(month){
       const today = new Date();
       const currentMonth = today.getMonth();
       const currentYear = today.getFullYear();
@@ -979,6 +983,38 @@ export default {
       const dateCheck = currentYear+'-'+num
       const comparar = new Date(dateCheck);
       comparar.setMonth(comparar.getMonth()+2);
+      return comparar < today;
+    },*/
+    isMonthPast(month){
+      const today = new Date();
+      const currentDay = today.getDate();
+      const currentMonth = today.getMonth();
+      const currentYear = today.getFullYear();
+      const currentDate = currentYear+'-'+currentMonth+'-'+currentDay;
+
+      let partes = month.split('-');
+      let dia = currentDay;
+      let mes = parseInt(partes[1])+1;
+      let numD = parseInt(dia);
+      let numM = parseInt(mes);
+
+      if (numD<10){
+        numD = '0' + dia
+      }
+      else{
+        numD = dia
+      }
+
+      if (numM<10){
+        numM = '0' + mes
+      }
+      else{
+        numM = mes
+      }
+      const dateCheck = parseInt(partes[0])+'-'+numM+'-'+numD
+      const comparar = new Date(dateCheck);
+      //comparar.setMonth(comparar.getMonth()+2);
+      console.log("OJOOOOOOOO ------> "+ comparar < today);
       return comparar < today;
     },
   },

@@ -16,6 +16,8 @@ export const consultasRentabilidadService = {
   exportDistribucionMensualIngresos,
   deleteRentabilidadEjecucionMonth,
   getRentabilidadProyecto,
+  saveEjecucionesPlanning,
+  getEjecucionesByIdProyectoPlanning
 }
 
 
@@ -104,6 +106,23 @@ function getEjecucionesByIdProyecto(idProyecto){
   })
 }
 
+
+
+
+function getEjecucionesByIdProyectoPlanning(idProyecto){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/planning' + idProyecto,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
+
+
 function getEstadosOfertaByIdProyecto(idProyecto){
   return AXIOS({
     method: 'get',
@@ -134,6 +153,18 @@ function saveEjecuciones(idProyecto, rentabilidadProyectoDTO){
   return AXIOS({
     method: 'put',
     url: '/api/rentabilidad/' + idProyecto,
+    data: rentabilidadProyectoDTO,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function saveEjecucionesPlanning(idProyecto, rentabilidadProyectoDTO){
+  return AXIOS({
+    method: 'put',
+    url: '/api/rentabilidad/planning/' + idProyecto,
     data: rentabilidadProyectoDTO,
     headers: {
       'Content-Type': 'application/json',

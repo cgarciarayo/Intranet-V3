@@ -52,4 +52,28 @@ public class TipoRentabilidadController {
         }
 
     }
+
+
+
+
+
+    @GetMapping(value = ApiConstants.TIPORENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtTipoCalculoRentabilidadDTO>> getAllTipoCalculoRentabilidadPlanning(@PathVariable Integer idProyecto)
+            throws IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+        try {
+            log.info(LogConstants.LOG_GET_ALLTIPORENTABILIDAD,userLogin, RequestMethod.GET);
+            return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad(idProyecto));
+        }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
+    }
+
+
+
+
+
 }
