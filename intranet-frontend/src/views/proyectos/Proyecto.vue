@@ -2352,7 +2352,6 @@ export default {
                   // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
                   this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
                   .then(totalHoras => {
-                    //this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
                     this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
                     this.$refs.modalDialog.popUpPromise()
                       .then((result) => {

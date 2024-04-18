@@ -191,7 +191,6 @@ public class ProyectosController {
      * - @RequestBody: Indica que el parámetro proyectosDTO debe ser vinculado al cuerpo de la solicitud HTTP.
      * - @RequestParam: Usa pasarActividad y migrarImputaciones como parámetros de la solicitud, no incluidos en el cuerpo principal.
      */
-    //@PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DIRECTOR') or hasRole('ROLE_JEFE_PROYECTO') or hasRole('ROLE_RESP_COMERCIAL') or hasRole('ROLE_MANAGER')")
     @PostMapping(value="/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
