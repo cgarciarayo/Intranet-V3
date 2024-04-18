@@ -127,13 +127,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
-<<<<<<< HEAD
                                  IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService) {
-=======
-                                 ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService,ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes) {
->>>>>>> develop
+                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes) {
+
 
         this.mailService = mailService;
         this.empleadosService = empleadosService;
