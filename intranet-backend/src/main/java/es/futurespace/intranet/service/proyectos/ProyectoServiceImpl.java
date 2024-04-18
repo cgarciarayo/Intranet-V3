@@ -402,8 +402,47 @@ public class ProyectoServiceImpl implements ProyectoService {
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
             //Empleados equipo de trabajo
-            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
 
+            /******************************************************************************
+             * Modificación: se han realizado las modificaciones para que se pueda        *
+             * añadir un empleado que ya estaba en el equipo del proyecto pero con        *
+             * un nuevo periodo de trabajo. Se comparan dos tablas (idCia antiguos con    *
+             * idCia nuevos), y recorriendo la de los antiguos pero con la longitud de    *
+             * la de los nuevos, se consiguen únicamente las nuevas tuplas que se han     *
+             * añadido desde el formulario.                                               *
+             ******************************************************************************/
+
+            List<PrEquiposTrabajo> equiposTrabajos = equiposTrabajoRepository.findById(idProyecto);
+            List<Integer> idCiaEmpleadosAntiguos = new ArrayList<Integer>();
+
+            for(int i=0; i<equiposTrabajos.size(); i++) //Relleno Antiguos
+            {
+                idCiaEmpleadosAntiguos.add(equiposTrabajos.get(i).getIdCiaEmpleado());
+            }
+
+            List<EmpleadoEquipoDTO> empleadosNuevos = proyectosDTO.getEmpleadosEquipo();
+            List<Integer> idCiaEmpleados = new ArrayList<Integer>();
+
+            for(int i=0; i<empleadosNuevos.size(); i++) //Relleno Nuevos
+            {
+                idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
+            }
+
+            List<EmpleadoEquipoDTO> emple = new ArrayList<EmpleadoEquipoDTO>();
+
+            for(int i=idCiaEmpleadosAntiguos.size(); i < idCiaEmpleados.size(); i++) //Repetidos
+            {
+                emple.add(empleadosNuevos.get(i));
+            }
+
+            if(emple != null) //CASO AÑADIR
+            {
+                equiposTrabajoService.nuevoPeriodoEmpleadoEquipoTrabajo(empleadosNuevos, emple , idProyecto);
+            }
+            else { //CASO EDITAR
+
+                equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
+            }
             for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
                 Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
                 Date fechaFinNueva = proyecto.getFechaFin();

@@ -359,7 +359,14 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name)
         .then(() => {
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          let vacationRequestsList = vacacionesService.getVacationRequest(idCiaEmpleado)
+          let vacationRequest = vacationRequestsList[vacationRequestsList.length - 1]
+          if(vacationRequest.getCorreoCodError == 1){
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lHolidaysEmailError'), false, false)
+          }
+          else{
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          }
           this.selectedDatesList = []
           this.dialogLoadSpinner = false
           this.updateParent()//this.isCalendarLoaded = false
@@ -372,7 +379,7 @@ export default {
           this.updateParent()//this.isCalendarLoaded = false
         })
       globalThis.isDaySelectedPast = undefined
-    },//Metodo que guarda la solicitud de vacaciones
+    }, // Método que guarda la solicitud de vacaciones
 
     getUserIdCia() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado

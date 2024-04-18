@@ -712,7 +712,7 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
         .then(() => {
-
+          
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.selectedDatesList = []
           this.fetchVacationRequests(idCiaEmpleado)

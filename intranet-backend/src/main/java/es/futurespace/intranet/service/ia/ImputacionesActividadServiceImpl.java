@@ -405,6 +405,60 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /**
+     * Método que devuelve una lista del tipo "IAPorSemanaDTO" mediante su fecha de inicio, de fin y del id del empleado.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idCiaEmpleado
+     * @return
+     */
+    @Override
+    public List<IAPorSemanaDTO> getIAVacacionesPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
+        try {
+            List<IAPorSemanaDTO> iaPorSemanaDTO = new ArrayList<>();
+            List<IaPeriodoImputaciones> periodoImputaciones =
+                    periodoImputacionesRepository.getImputationPeriodHolidayOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+
+            if (null == periodoImputaciones)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < periodoImputaciones.size(); i++)
+            {
+                IAPorSemanaDTO iaPorSemanaDTOobjeto = new IAPorSemanaDTO();
+                iaPorSemanaDTOobjeto.setIdPeriodoImputacion(periodoImputaciones.get(i).getIdPeriodoImputacion());
+                iaPorSemanaDTOobjeto.setEstadoImputacion(periodoImputaciones.get(i).getEstadoImputacion());
+
+                iaPorSemanaDTO.add(iaPorSemanaDTOobjeto);
+
+                List<IaImputacionesProyectos> imputacionesProyectos =
+                        imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.get(i).getIdPeriodoImputacion());
+
+                IaImputacionesProyectosDTO iaImputacionesProyectosDTO;
+
+                List<IaImputacionesProyectosDTO> iaImputacionesProyectosDTOS = new ArrayList<>();
+
+                for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos)
+                {
+                    iaImputacionesProyectosDTO = new IaImputacionesProyectosDTO();
+                    iaImputacionesProyectosDTO.setIdImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
+                    iaImputacionesProyectosDTO.setActividad(imputacionProyecto.getTipoActividad());
+                    iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
+                    iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIDProyecto(imputacionProyecto.getIdProyecto()));
+                    iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
+                    iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+                }
+
+                iaPorSemanaDTO.get(i).setImputacionesProyectos(iaImputacionesProyectosDTOS);
+            }
+            return iaPorSemanaDTO;
+        } catch (Exception e) {
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            throw e;
+        }
+    }
+
     public IAPorSemanaDTO getIARechazada(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) {
         try {
             log.info(fechaInicio);

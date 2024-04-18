@@ -254,6 +254,11 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH = PATH + "ia-por-semana";
 
     /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH = PATH + "ia-vacaciones-por-semana";
+
+    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH = PATH + "ia-rechazada";
@@ -805,6 +810,11 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
      */
     public static final String PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH = PATH + "proyecto/getAllActiveProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH = PATH + "proyecto/exportarEquipoTrabajo";
 
     /**
      * The constant PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH.
