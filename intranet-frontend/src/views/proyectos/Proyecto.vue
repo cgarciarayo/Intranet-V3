@@ -2398,7 +2398,7 @@ export default {
                       this.desactivarSpinner()
                     })
               } else {
-                  // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
+                  //Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación.
                   this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
                   .then(totalHoras => {
                     this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
@@ -2438,7 +2438,6 @@ export default {
                   
                     })
                     .catch((error) => {
-                      // Manejo del error, si la promesa es rechazada
                       this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
                     });
 

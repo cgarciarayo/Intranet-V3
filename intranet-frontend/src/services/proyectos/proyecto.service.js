@@ -103,8 +103,6 @@ function getNumDaysTeamWork(){
 }
 
 function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones) {
-    console.log("Datos completos del proyecto recibidos:", JSON.stringify([panelProyectoDTO]));
-
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/create-and-migrate',
