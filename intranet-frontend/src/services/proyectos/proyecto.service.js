@@ -45,27 +45,10 @@ function retrieveProjectInfoIA (idProyecto) {
     })
 }
 
-function saveNewProject (panelProyectoDTO,pasarActividad) {
-    return AXIOS({
-        method: 'post',
-        url: '/api/proyecto',
-        data: panelProyectoDTO,
-        params:{
-            pasarActividad:pasarActividad,
-        },
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
 function pasarActividad (idProyectoPadre) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyecto',
-        params:{
-            idProyectoPadre:idProyectoPadre,
-        },
+        url: `/api/proyecto/${idProyectoPadre}`,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -96,8 +79,6 @@ function getEmpleadosCanBeValidators () {
     })
 }
 
-
-
 // Get all Son projects
 function getSonProjects(idProyecto){
   return AXIOS({
@@ -114,6 +95,22 @@ function getNumDaysTeamWork(){
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getDaysTeamWork',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/create-and-migrate',
+        data: JSON.stringify(panelProyectoDTO),
+        params: {
+            pasarActividad: pasarActividad,
+            migrarImputaciones: migrarImputaciones
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
