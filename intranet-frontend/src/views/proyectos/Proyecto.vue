@@ -761,6 +761,9 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
+                  <v-btn class="mr-3" right color="primary" @click="exportarEquipoTrabajo"
+                  >{{ $t("bExportTeam") }}
+                  </v-btn>
                   <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
                   >{{ $t("bAddWorkTeam") }}
                   </v-btn>
@@ -3046,6 +3049,64 @@ export default {
         this.showRent = true
       }
     },
+
+    /*************************************************************************************************
+     * Modificación: se ha realizado este método para exportar la información del equipo de trabajo  *
+     * asignado a un proyecto a un archivo Excel.                                                    *
+     * ***********************************************************************************************/
+    
+     exportarEquipoTrabajo(){
+      let equipoTrabajo = [];
+
+        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
+        {   
+          let oficina = {
+                "idOficina": this.proyectoDTO.empleadosEquipo[i].oficina.idOficina,
+                "nombre": this.proyectoDTO.empleadosEquipo[i].oficina.nombre
+          }
+          let puesto = {
+            "idPuesto": this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto,
+            "nombre": this.proyectoDTO.empleadosEquipo[i].puesto.nombre,
+            "conRentabilidad": this.proyectoDTO.empleadosEquipo[i].puesto.conRentabilidad,
+            "periodo": this.proyectoDTO.empleadosEquipo[i].puesto.periodo,
+            "fechaAlta": this.proyectoDTO.empleadosEquipo[i].puesto.fechaAlta,
+            "idCiaUsuarioAlta": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
+            "fechaModi": this.proyectoDTO.empleadosEquipo[i].puesto.fechaModi,
+            "idCiaUsuarioModi": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioModi,
+            "fechaBaja": this.proyectoDTO.empleadosEquipo[i].puesto.fechaBaja,
+            "costeHora": this.proyectoDTO.empleadosEquipo[i].puesto.costeHora,
+            "idCiaUsuarioBaja": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioBaja
+          }
+          let empleadoEquipoTrabajo = {
+              "idEquipoTrabajo": null,
+              "idCiaEmpleado": this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado,
+              "nombre": this.proyectoDTO.empleadosEquipo[i].nombre,
+              "primerApellido": this.proyectoDTO.empleadosEquipo[i].primerApellido,
+              "segundoApellido": this.proyectoDTO.empleadosEquipo[i].segundoApellido,
+              "oficina": oficina,
+              "puesto": puesto,
+              "fechaInicio": this.proyectoDTO.empleadosEquipo[i].fechaInicio,
+              "fechaFin": this.proyectoDTO.empleadosEquipo[i].fechaFin,
+              "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion
+            }
+
+            equipoTrabajo.push(empleadoEquipoTrabajo);
+        }
+
+        proyectoService.exportWorkteam(equipoTrabajo).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'EquipoTrabajo.xlsx');
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+
     fetchTotalHorasImputadas(idProyectoPadre) {
       return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre)
         .then(response => {

@@ -953,6 +953,7 @@ const messages = {
     bDisconnect: 'Desconexión',
     bEdit: 'Editar',
     bExport: 'Exportar Periodo de Vacaciones',
+    bExportTeam: 'Exportar Equipo de Trabajo',
     bExportHolidays: 'Exportar Vacaciones Restantes',
     bLoad: 'Cargar',
     bLogin: 'Acceder',
