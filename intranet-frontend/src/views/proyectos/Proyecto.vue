@@ -2930,41 +2930,60 @@ export default {
                   // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
                   this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
                   .then(totalHoras => {
-                    this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
-                    this.$refs.modalDialog.popUpPromise()
-                      .then((result) => {
-                        if (result.isConfirmed) {
-                          proyectoService.saveNewProject(this.proyectoDTO, true, true)
-                            .then(() => {
-                              this.$router.go(-1)
-                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    if (totalHoras=='0' || totalHoras==0){
+                        this.activarSpinner()
+                        proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                        .then(() => {
+                          this.$router.go(-1)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                            })
-                            .catch(() => {
-                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                            })
-                            .finally(() => {
-                              this.desactivarSpinner()
-                            })
-                        } else {
-                            proyectoService.saveNewProject(this.proyectoDTO, false, false)
-                            .then(() => {
-                              this.$router.go(-1)
-                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                        })
+                        .catch(() => {
+                          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                        }).finally(() => {
+                          this.desactivarSpinner()
+                        })
+                    } else {
+                      this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
+                      this.$refs.modalDialog.popUpPromise()
+                        .then((result) => {
+                          if (result.isConfirmed) {
+                            this.activarSpinner()
+                            proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                              .then(() => {
 
-                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                            })
-                            .catch(() => {
-                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-                            }).finally(() => {
-                              this.desactivarSpinner()
-                            })
-                        }
-                      }).finally(() => {
-                        this.desactivarSpinner()
-                      })
-                  
+                                this.$router.go(-1)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                              })
+                              .catch(() => {
+                                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                              })
+                              .finally(() => {
+                                this.desactivarSpinner()
+                              })
+                          } else {
+                              this.activarSpinner()
+                              proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                              .then(() => {
+                                this.$router.go(-1)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                              })
+                              .catch(() => {
+                                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                              }).finally(() => {
+                                this.desactivarSpinner()
+                              })
+                          }
+                        })
+
+                    }
+
+                      this.desactivarSpinner()
                     })
                     .catch((error) => {
                       // Manejo del error, si la promesa es rechazada
