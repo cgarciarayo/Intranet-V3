@@ -114,7 +114,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             AcFichajes ultimoFichajeOnline;
             List <AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                     idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
-            ultimoFichajeOnline = ultimosFichajesOnline.get(0);
+            ultimoFichajeOnline = ultimosFichajesOnline.isEmpty() ? null : ultimosFichajesOnline.get(0);
             if (ultimoFichajeOnline == null) {
                 return acFichajesRepository.save(acFichajes);
             }
