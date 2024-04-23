@@ -106,22 +106,16 @@ function getEjecucionesByIdProyecto(idProyecto){
   })
 }
 
-
-
-
 function getEjecucionesByIdProyectoPlanning(idProyecto){
   return AXIOS({
     method: 'get',
-    url: '/api/rentabilidad/planning' + idProyecto,
+    url: '/api/rentabilidad/planning/' + idProyecto,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
 }
-
-
-
 
 function getEstadosOfertaByIdProyecto(idProyecto){
   return AXIOS({

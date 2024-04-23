@@ -177,30 +177,26 @@ public class RentabilidadController {
 
     }
 
-
-
-
-
-
-
+    /**
+     * Mëtodo GET que obtiene la rentabilidad para la pestaña planning de un proyecto.
+     * @param idProyecto
+     * @return
+     * @throws IntranetException
+     */
     @Transactional(rollbackFor = Exception.class)
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyectoPlanning(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
-            return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
+            return ResponseEntity.ok(rentabilidadService.obtenerRentabilidadPlanning(idProyecto));
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
     }
-
-
-
-
 
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -218,15 +214,13 @@ public class RentabilidadController {
 
     }
 
-
-
-
-
-
-
-
-
-
+    /**
+     * Método PUT que actualiza la planning de un proyecto.
+     * @param idProyecto
+     * @param rentabilidad
+     * @return
+     * @throws IntranetException
+     */
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarPlanningProyecto(@PathVariable Integer idProyecto,
@@ -242,16 +236,6 @@ public class RentabilidadController {
         }
 
     }
-
-
-
-
-
-
-
-
-
-
 
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)

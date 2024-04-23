@@ -2833,15 +2833,20 @@ export default {
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
 
-        /***************************************************************************************
-         * Modificacion: se realiza el mismo procedimiento para la nueva pestaña de "Planning" *
-         ***************************************************************************************/
+         /***************************************************************************************
+         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
+         * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
+         * se hacen cambios en rentabilidad, no se modificará la planning.                      *
+         ****************************************************************************************/
+
+        /** Guardando datos de planning.. **/
+
          if ((typeof this.$refs.planning) != 'undefined') {
           // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
           if(typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined'){            
             this.message = this.$t("lSavingProfitability");
 
-            /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
             if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
                 (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                     this.roles.includes("ROLE_JEFE_PROYECTO") ||
@@ -2871,24 +2876,25 @@ export default {
          * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
-        /*if ((typeof this.$refs.rentabilidad) != 'undefined') {
-           Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+
+        if ((typeof this.$refs.rentabilidad) != 'undefined') {
+           //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
           if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined'){            
             this.message = this.$t("lSavingProfitability");
 
-             ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
+             //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
             if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
                 (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                     this.roles.includes("ROLE_JEFE_PROYECTO") ||
                     this.roles.includes("ROLE_DIRECTOR") ||
                     this.roles.includes("ROLE_ADMIN"))) {
 
-              Guardado de los grados de ejecución
-              En el caso de que no se cumpla que la suma del grado de avance sea 100...
+              //Guardado de los grados de ejecución
+              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
               if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
                 this.desactivarSpinner()
                 this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                return Corto el método
+                return //Corto el método
 
               } else {estadosOfertaService
                 this.message = this.$t("lSavingProfitability");
@@ -2899,7 +2905,7 @@ export default {
             }
 
           }
-        }*/
+        }
 
         this.message = this.$t("lSavingProject");
 

@@ -962,29 +962,11 @@ export default {
         this.userRoles.push(element.nombre);
       });
     },
-    /************************************************************************************
-     * Modificación: solo se pueden editar las columnas del mes actual y las de futuro. *
-     ************************************************************************************/
-    //---> ESTA ES LA FUNCION ORIGINAL:
-    /*isMonthPast(month){
-      const today = new Date();
-      const currentMonth = today.getMonth();
-      const currentYear = today.getFullYear();
-      const currentDate = currentYear+'-'+currentMonth;
-      let partes = month.split('-');
-      let mes = partes[1];
-      let num = parseInt(mes);
-      if (num<10){
-        num = '0' + mes
-      }
-      else{
-        num = mes
-      }
-      const dateCheck = currentYear+'-'+num
-      const comparar = new Date(dateCheck);
-      comparar.setMonth(comparar.getMonth()+2);
-      return comparar < today;
-    },*/
+
+    /************************************************************************************************
+     * Modificación: en rentabilidad, solo se pueden editar las columnas del mes actual en adelante.*
+     ************************************************************************************************/
+
     isMonthPast(month){
       const today = new Date();
       const currentDay = today.getDate();
@@ -998,11 +980,14 @@ export default {
       let numD = parseInt(dia);
       let numM = parseInt(mes);
 
+      //Nota ---> se suma uno al dia para que permita editar la columna del mes actual,
+      //ya que se estaria comparando el "dia actual" con el "dia actual mas uno",
+      //por lo que se estaria por encima del umbral (dicho umbral es "today").
       if (numD<10){
-        numD = '0' + dia
+        numD = '0' + dia + 1
       }
       else{
-        numD = dia
+        numD = dia + 1 
       }
 
       if (numM<10){
@@ -1013,8 +998,7 @@ export default {
       }
       const dateCheck = parseInt(partes[0])+'-'+numM+'-'+numD
       const comparar = new Date(dateCheck);
-      //comparar.setMonth(comparar.getMonth()+2);
-      console.log("OJOOOOOOOO ------> "+ comparar < today);
+
       return comparar < today;
     },
   },

@@ -53,10 +53,12 @@ public class TipoRentabilidadController {
 
     }
 
-
-
-
-
+    /**
+     * Devuelve todos los tipos de desarrollo segun el filtro de entrada para la pestaña planning.
+     * @param idProyecto
+     * @return
+     * @throws IntranetException
+     */
     @GetMapping(value = ApiConstants.TIPORENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTipoCalculoRentabilidadDTO>> getAllTipoCalculoRentabilidadPlanning(@PathVariable Integer idProyecto)
             throws IntranetException {
@@ -71,9 +73,4 @@ public class TipoRentabilidadController {
         }
 
     }
-
-
-
-
-
 }

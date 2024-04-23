@@ -43,6 +43,10 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
     @Query(value = "DELETE FROM RtPlanning re WHERE re.idProyecto = :idProyecto AND re.mes > :fecha")
     void deleteAllAfterDate(@Param("idProyecto") Integer idProyecto, @Param("fecha") Date fecha);
 
+    @Modifying
+    @Query(value = "DELETE FROM RtPlanning re WHERE re.idProyecto = :idProyecto")
+    void deleteAll(@Param("idProyecto") Integer idProyecto);
+
     /**
      * Método para obtener las ejecuciones de un proyecto para un determinado tipo de rentabilidad
      *
