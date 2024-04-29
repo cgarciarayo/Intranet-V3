@@ -166,16 +166,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Pageable primerElemento = PageRequest.of(0, 1);
             List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia, primerElemento);
-            lastFichaje = lastFichajes.get(0);
-
-            if (lastFichaje == null) {
+            if(lastFichajes.isEmpty()){ //primera conexion
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
                 log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
                 return null;
+            } else {
+                lastFichaje = lastFichajes.get(0);
+                return lastFichaje;
             }
-
-            return lastFichaje;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
