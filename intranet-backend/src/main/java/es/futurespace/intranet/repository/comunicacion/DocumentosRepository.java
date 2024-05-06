@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -20,8 +20,10 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos, Intege
 
     /* Obtiene todos los documentos subidos a Comunicación/Documentos teniendo en cuenta
      la sede a la que perteneces el empleado, para mostrarlos en la pantalla Home */
-    @Query(value = "SELECT d FROM CmDocumentos d WHERE d.idOficina in (0,:idOficina)" +
-            " ORDER BY d.nombre")
+    @Query(value = """
+            SELECT d FROM CmDocumentos d WHERE d.idOficina in (0,:idOficina)\
+             ORDER BY d.nombre\
+            """)
     List<CmDocumentos> getAllDocumentsHome(@Param("idOficina") Integer idOficina);
 
     // Obtiene la url de un documento por oficina y nombre de documento
@@ -29,9 +31,11 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos, Intege
     List<String> getUrlByNameAndIdOficina(@Param("idOficina") Integer idOficina, @Param("nombre") String nombre);
 
     @Modifying
-    @Query(value = "UPDATE CmDocumentos d SET d.nombre = :nombre, d.idOficina = :idOficina, d.url = :url," +
-            "d.fechaPublicacion = :fechaPublicacion, d.idCiaUsuarioModi = :idCiaEmpleado " +
-            "WHERE d.idDocumento = :idDocumento ")
+    @Query(value = """
+            UPDATE CmDocumentos d SET d.nombre = :nombre, d.idOficina = :idOficina, d.url = :url,\
+            d.fechaPublicacion = :fechaPublicacion, d.idCiaUsuarioModi = :idCiaEmpleado \
+            WHERE d.idDocumento = :idDocumento \
+            """)
     void updateDocument(@Param("idDocumento") Integer idDocumento,
                         @Param("nombre") String nombre,
                         @Param("idOficina") Integer idOficina,

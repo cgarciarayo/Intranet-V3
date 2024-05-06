@@ -34,7 +34,6 @@ import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -42,9 +41,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.transaction.Transactional;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
@@ -92,7 +91,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
 
 
-    @Autowired
     public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, SolicitudesVacacionesRepository solicitudesVacacionesRepository, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, @Lazy VacacionesService vacacionesService, PeriodosVacacionesRepository periodosVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
@@ -543,8 +541,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
 
-        log.info("-Empleado {}, " +
-                        " diasConsumidos=[{}]   ",
+        log.info("""
+                        -Empleado {}, \
+                         diasConsumidos=[{}]   \
+                        """,
                 empleado.getIdCiaEmpleado()
                 ,diasConsumidos);
 

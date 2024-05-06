@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 
@@ -19,8 +19,10 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     List<CtPuestos> findAll();
 
     //Query para obtener los puestos activos, aquellos que no están dados de baja
-    @Query(value = "SELECT p FROM CtPuestos p" +
-            " WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
+    @Query(value = """
+            SELECT p FROM CtPuestos p\
+             WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC\
+            """)
     List<CtPuestos> findAllActive();
 
     @Query(value = "SELECT p FROM CtPuestos p ORDER BY p.nombre ASC")
@@ -29,8 +31,10 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     /*@Query(nativeQuery = true, value = "SELECT costeHora FROM CT_PUESTOS_H " +
             "WHERE idPuesto = :id AND costeHora IS NOT NULL AND periodo = :periodo ORDER BY fechaModi DESC LIMIT 1")
     double findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo);*/
-    @Query("SELECT pu.costeHora FROM CtPuestos pu " +
-            "WHERE pu.idPuesto = :id AND pu.costeHora IS NOT NULL AND pu.periodo = :periodo ORDER BY pu.fechaModi DESC")
+    @Query("""
+            SELECT pu.costeHora FROM CtPuestos pu \
+            WHERE pu.idPuesto = :id AND pu.costeHora IS NOT NULL AND pu.periodo = :periodo ORDER BY pu.fechaModi DESC\
+            """)
     List <Double> findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo, Pageable primerElemento);
 
     boolean existsByNombre(String nombre);

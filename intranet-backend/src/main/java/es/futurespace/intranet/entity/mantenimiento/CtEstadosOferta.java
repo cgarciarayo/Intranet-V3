@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -13,12 +13,12 @@ public class CtEstadosOferta {
 
     @Id
     @Column(name = "idEstadoOferta")
-    @Type(type = "integer")
+    
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoOferta;
 
     @Column(name = "nombre", length = 50, nullable = false)
-    @Type(type = "string")
+    
     private String nombre;
 
     @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
@@ -26,7 +26,7 @@ public class CtEstadosOferta {
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
-    @Type(type = "integer")
+    
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi",insertable = false,updatable = false)
@@ -34,7 +34,7 @@ public class CtEstadosOferta {
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)
-    @Type(type = "integer")
+    
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaBaja")
@@ -42,7 +42,7 @@ public class CtEstadosOferta {
     private Date fechaBaja;
 
     @Column(name = "idCiaUsuarioBaja", length = 11)
-    @Type(type = "integer")
+    
     private Integer idCiaUsuarioBaja;
 }
 

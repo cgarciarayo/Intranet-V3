@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -16,7 +16,7 @@ public class CtCompromisos {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCompromiso;
 
-    @Type(type = "string")
+    
     @Column(name = "nombre", length = 30, nullable = false)
     private String nombre;
 

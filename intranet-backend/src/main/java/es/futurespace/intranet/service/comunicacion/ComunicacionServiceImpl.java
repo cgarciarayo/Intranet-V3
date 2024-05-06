@@ -15,7 +15,6 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
@@ -34,7 +33,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private final DocumentosRepository documentosRepository;
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public ComunicacionServiceImpl(AuthenticationFacade principal,
                                    VideosRepository videosRepository,
                                    DocumentosRepository documentosRepository,

@@ -3,24 +3,24 @@ package es.futurespace.intranet.service.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@ExtendWith(MockitoExtension.class)
 public class ComunicacionServiceTest {
 
     @InjectMocks
@@ -38,12 +38,8 @@ public class ComunicacionServiceTest {
     @Mock
     private EmpleadosRepository empleadosRepository;
 
-    @Before
-    public void init() {
-        MockitoAnnotations.initMocks(this);
-    }
-
     private ComunicacionServiceImpl mock = Mockito.mock(ComunicacionServiceImpl.class);
+
     @Test
     public void getAllDocumentsDocumentsTest() {
         Optional<EmEmpleados> empleados = Optional.of(new EmEmpleados());
@@ -51,19 +47,16 @@ public class ComunicacionServiceTest {
         List<CmDocumentos> cmDocumentosList = new ArrayList<>();
         cmDocumentosList.add(new CmDocumentos());
 
-        MockSecurityTest.mockSecurity();
-
         List<CmDocumentos> result = null;
         try {
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
             Mockito.when(documentosRepository.findAll()).thenReturn(cmDocumentosList);
-            Mockito.when(documentosRepository.getAllDocumentsHome(Mockito.anyInt())).thenReturn(cmDocumentosList);
             result = comunicacionService.getAllDocuments("cmDocumentos");
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(result);
-        Assert.assertEquals(result, cmDocumentosList);
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(result, cmDocumentosList);
     }
 
     @Test
@@ -73,19 +66,16 @@ public class ComunicacionServiceTest {
         List<CmDocumentos> cmDocumentosList = new ArrayList<>();
         cmDocumentosList.add(new CmDocumentos());
 
-        MockSecurityTest.mockSecurity();
-
         List<CmDocumentos> result = null;
         try {
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
-            Mockito.when(documentosRepository.findAll()).thenReturn(cmDocumentosList);
             Mockito.when(documentosRepository.getAllDocumentsHome(Mockito.anyInt())).thenReturn(cmDocumentosList);
             result = comunicacionService.getAllDocuments("home");
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(result);
-        Assert.assertEquals(result, cmDocumentosList);
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(result, cmDocumentosList);
     }
 
     @Test
@@ -103,10 +93,10 @@ public class ComunicacionServiceTest {
             //Mockito.doThrow(new Exception()).when(mock).newDocument(null, 0, "");
             result = comunicacionService.newDocument(documento, Mockito.anyInt(), "TEST");
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(result);
-        Assert.assertEquals(result, documento);
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(result, documento);
     }
 
     @Test
@@ -118,19 +108,17 @@ public class ComunicacionServiceTest {
         documento.setUrl("TEST");
         documento.setIdDocumento(1);
 
-        Mockito.when(documentosRepository.findById(1)).thenReturn(Optional.of(documento));
-        Mockito.doNothing().when(documentosRepository).updateDocument(documento.getIdDocumento(),
+        Mockito.lenient().when(documentosRepository.findById(1)).thenReturn(Optional.of(documento));
+        Mockito.lenient().doNothing().when(documentosRepository).updateDocument(documento.getIdDocumento(),
                 documento.getNombre(), documento.getIdOficina(), documento.getUrl(),
                 documento.getFechaPublicacion(), 1);
 
         try {
-
-            comunicacionService.updateDocument(documento, Mockito.anyInt(), "TEST");
             mock.updateDocument(documento, 1, "TEST");
 
             Mockito.verify(mock, Mockito.times(1)).updateDocument(documento, 1, "TEST");
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
     }
 }

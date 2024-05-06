@@ -5,19 +5,22 @@ import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class ValoresControllerTest {
     @InjectMocks
     private ValoresController valoresController;
@@ -25,14 +28,8 @@ public class ValoresControllerTest {
     @Mock
     private ValoresService valoresService;
 
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
-
     @Test
     public void testGetAllValores() {
-        MockSecurityTest.mockSecurity();
         ResponseEntity<List<CtValores>> result1 = null;
         ResponseEntity<List<CtValores>> result2 = null;
 
@@ -46,18 +43,17 @@ public class ValoresControllerTest {
             result1 = valoresController.getAllValores(true);
             result2 = valoresController.getAllValores(false);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertNotNull(result1.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertNotNull(result1.getBody());
 
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertNotNull(result2.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assertions.assertNotNull(result2.getBody());
     }
 
     @Test
     public void testUpdateValores() {
-        MockSecurityTest.mockSecurity();
 
         ResponseEntity<CtValores> result = null;
         CtValores valores = new CtValores();
@@ -65,19 +61,17 @@ public class ValoresControllerTest {
 
         try {
             Mockito.when(valoresService.updateValores(Mockito.any(CtValores.class))).thenReturn(valores);
-            Mockito.when(valoresService.findValoresByIdValores(Mockito.any())).thenReturn(valores);
             result = valoresController.updateValores(valores);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
     public void testGetValores() {
-        MockSecurityTest.mockSecurity();
 
         ResponseEntity<CtValores> result = null;
         CtValores valores = new CtValores();
@@ -87,11 +81,11 @@ public class ValoresControllerTest {
             Mockito.when(valoresService.findValoresByIdValores(Mockito.any())).thenReturn(valores);
             result = valoresController.getValores(0);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
 }

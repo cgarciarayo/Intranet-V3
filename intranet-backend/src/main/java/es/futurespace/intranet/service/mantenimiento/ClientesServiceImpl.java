@@ -16,7 +16,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -43,7 +42,6 @@ public class ClientesServiceImpl implements ClientesService {
     private final ProyectoRepository proyectoRepository;
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public ClientesServiceImpl(AuthenticationFacade principal, ClienteRepository clienteRepository,
                                ProyectoRepository proyectoRepository,
                                EmpleadosRepository empleadosRepository) {

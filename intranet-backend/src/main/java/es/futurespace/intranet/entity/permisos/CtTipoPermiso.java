@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.permisos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
 

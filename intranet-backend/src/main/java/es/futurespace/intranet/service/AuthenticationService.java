@@ -8,7 +8,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -44,7 +43,6 @@ public class AuthenticationService {
      * @param authenticationManager la instancia del gestor de autenticación
      * @param sessionRegistry       la instancia del registro de sesiones
      */
-    @Autowired
     public AuthenticationService(AuthenticationManager authenticationManager,
                                  SessionRegistry sessionRegistry,
                                  UserDetailsMapper userDetailsMapper) {

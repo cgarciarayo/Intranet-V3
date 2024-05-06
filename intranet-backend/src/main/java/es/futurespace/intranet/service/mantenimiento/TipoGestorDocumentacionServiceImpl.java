@@ -6,7 +6,6 @@ import es.futurespace.intranet.repository.mantenimiento.TipoGestorDocumentacionR
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,7 +18,6 @@ public class TipoGestorDocumentacionServiceImpl implements TipoGestorDocumentaci
 
     private final TipoGestorDocumentacionRepository tipoGestorDocumentacionRepository;
 
-    @Autowired
     TipoGestorDocumentacionServiceImpl(TipoGestorDocumentacionRepository tipoGestorDocumentacionRepository) {
         this.tipoGestorDocumentacionRepository = tipoGestorDocumentacionRepository;
     }

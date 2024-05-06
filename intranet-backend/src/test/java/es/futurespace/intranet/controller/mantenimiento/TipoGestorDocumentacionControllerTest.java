@@ -4,19 +4,22 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposGestorDocumentacion;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoGestorDocumentacionService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class TipoGestorDocumentacionControllerTest {
 
     @InjectMocks
@@ -24,11 +27,6 @@ public class TipoGestorDocumentacionControllerTest {
 
     @Mock
     private TipoGestorDocumentacionService tipoGestorDocumentacionService;
-
-    @Before
-    public void init() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetAllTiposGestorDocumentacion() {
@@ -42,11 +40,11 @@ public class TipoGestorDocumentacionControllerTest {
                     .thenReturn(ctTiposGestorDocumentacionArrayList);
             result=tipoGestorDocumentacionController.getAllTiposGestorDocumentacion();
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 }

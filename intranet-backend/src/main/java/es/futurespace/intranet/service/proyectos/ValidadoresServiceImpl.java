@@ -14,11 +14,10 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.mail.MessagingException;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -44,7 +43,6 @@ public class ValidadoresServiceImpl implements ValidadoresService {
 
     private final EmailService emailService;
 
-    @Autowired
     public ValidadoresServiceImpl(ValidadoresRepository validadoresRepository, ProyectoRepository proyectoRepository,
                                   EmpleadosRepository empleadosRepository,
                                   RolesEmpleadoRepository rolesEmpleadoRepository,

@@ -43,8 +43,8 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import javax.mail.MessagingException;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -936,16 +936,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         java.util.Date now = dateAux.getTime();
         PrProyectos proyectoAux;
 
-
-        proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
-        if (proyectoAux != null) {
-            log.error(LogConstants.LOG_NOMBRE_PROYECTO,
-                    SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
-            throw new IntranetException(PROJECT_ALREADY_EXISTS);
-        }
-
-
-        /*if (idProyecto == null) {
+        if (idProyecto == null) {
               // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
@@ -954,8 +945,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
 
-        }*/
-
+        }
 
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
             log.error(LogConstants.LOG_FATHER_PROJECT,

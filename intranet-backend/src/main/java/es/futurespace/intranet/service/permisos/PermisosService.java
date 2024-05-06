@@ -7,7 +7,7 @@ import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**

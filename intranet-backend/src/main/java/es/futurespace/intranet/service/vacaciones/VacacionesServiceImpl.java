@@ -38,7 +38,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -49,9 +48,9 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
@@ -120,7 +119,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
 
-    @Autowired
     public VacacionesServiceImpl(EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
@@ -331,7 +329,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             Optional<VcSolicitudesVacaciones> response = solicitudesVacacionesRepository.findById(idSolicitudVacaciones);
 
-            if (!response.isPresent()) {
+            if (response.isEmpty()) {
                 log.error(LogConstants.LOG_SOLICITUD_VACACIONES_ID_NOT_NULL,
                         userLoggedIn, idSolicitudVacaciones, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);

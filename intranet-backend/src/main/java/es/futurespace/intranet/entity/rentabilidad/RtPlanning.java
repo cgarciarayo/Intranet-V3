@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -36,7 +36,7 @@ public class RtPlanning {
     @Column(name = "mes")
     private java.sql.Date mes; //TODO: SQL DATE!
 
-    @Column(name = "valor", scale = 9, precision = 2)
+    @Column(name = "valor", precision = 2)
     private Double valor;
 
     @Column(name = "fechaAlta")

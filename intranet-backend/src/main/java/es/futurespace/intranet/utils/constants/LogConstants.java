@@ -74,8 +74,10 @@ public class LogConstants {
 
     //EmDatosServiceImpl
     public static final String LOG_ERROR_INICIO_FALLIDO = "*****  [{}]Numero de inicios de sesion fallidos: {}  *****";
-    public static final String LOG_ERROR_BLOQUEO_CUENTA = "***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
-            "por superar el numero de inicios de sesión permitidos *****";
+    public static final String LOG_ERROR_BLOQUEO_CUENTA = """
+            ***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} \
+            por superar el numero de inicios de sesión permitidos *****\
+            """;
     public static final String LOG_ERROR_CONTADOR_FALLOS = "***** [{}] El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}";
     public static final String LOG_ERROR_USER_NOT_EXIST = "[{}] El usuario {} no existe en la base de datos: {}";
     public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
@@ -225,8 +227,10 @@ public class LogConstants {
     public static final String LOG_VACATION_DAYS = "[{}] Number of vacation days must be an integer between [0-99] current is {}. Throwing {}";
     public static final String LOG_NOT_UPDATE_VACATION = "[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}";
     public static final String LOG_NOT_SET_EXPIRATION = "[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}";
-    public static final String LOG_NOT_UPDATE_EXPIRATION = "[{}] Cannot update expiration date when current expiration date has past. " +
-            "Current expiration date: {}, Current Date {}. Throwing {}";
+    public static final String LOG_NOT_UPDATE_EXPIRATION = """
+            [{}] Cannot update expiration date when current expiration date has past. \
+            Current expiration date: {}, Current Date {}. Throwing {}\
+            """;
     public static final String LOG_WORKDAY_NULL = "[{}] Workday type is null. Throwing {}";
     public static final String LOG_WORKDAY_HOURS = "[{}] Workday hours must be between 0 and 24, given is {}. Throwing {}";
     public static final String LOG_WORKDAY_INVALID = "[{}] Invalid workday name \"{}\". Throwing {}";
@@ -440,10 +444,14 @@ public class LogConstants {
     public static final String LOG_CRON = "[{}] CRON - State changed to FINALIZADO";
     public static final String LOG_CRON_GUARANTEE = "[{}] CRON - State changed to GARANTIA";
     public static final String LOG_CRON2 = "[{}] CRON - setProjectFinalState";
-    public static final String PROJECT_NOT_EXIST = "[{}] - Project with id: {} does not exist. Can not get " +
-            "its validators";
-    public static final String VALIDATION_NOT_PASSED_CORRECTLY = "[{}] - Validation of validators for project with id:{} " +
-            "has not been passed correctly";
+    public static final String PROJECT_NOT_EXIST = """
+            [{}] - Project with id: {} does not exist. Can not get \
+            its validators\
+            """;
+    public static final String VALIDATION_NOT_PASSED_CORRECTLY = """
+            [{}] - Validation of validators for project with id:{} \
+            has not been passed correctly\
+            """;
     public static final String VALIDATIONPROJECT = "[{}] - Getting validators for project with id: {}";
     public static final String VALIDATIONPROJECT2 = "[{}] - Validators gotten correctly for project {}";
     public static final String VALIDATIONPROJECT3 = "[{}] - List of validators to save for project with id: {} is empty, any validator will be register";

@@ -16,9 +16,7 @@ import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.*;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import org.junit.jupiter.api.Assertions;
 
 /**
  * This helper class can be used to unit test the get/set methods of JavaBean-style Value Objects.
@@ -75,10 +73,10 @@ public class JavaBeanTester {
                         final Object expectedValue = value;
                         final Object actualValue = getter.invoke(bean);
 
-                        assertEquals(String.format(Constants.FALLO_TEST_PROPIEDAD, prop.getName()), expectedValue, actualValue);
+                        Assertions.assertEquals(expectedValue, actualValue, Constants.FALLO_TEST_PROPIEDAD.formatted(prop.getName()));
 
                     } catch (Exception ex) {
-                        fail(String.format(Constants.EXCEPCION_TEST_PROPIEDAD, prop.getName(), ex));
+                        Assertions.fail(Constants.EXCEPCION_TEST_PROPIEDAD.formatted(prop.getName(), ex));
                     }
                 }
             }
@@ -154,7 +152,7 @@ public class JavaBeanTester {
             // Add your own rules here
 
         } else {
-            fail("Unable to build an instance of class " + clazz.getName() + ", please add some code to the "
+            Assertions.fail("Unable to build an instance of class " + clazz.getName() + ", please add some code to the "
                     + JavaBeanTester.class.getName() + " class to do this.");
             return null; // for the compiler
         }

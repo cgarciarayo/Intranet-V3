@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
@@ -39,18 +39,24 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param userTextFilter
      * @return
      */
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND" +
-            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+             (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND\
+             (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleado(Pageable pageable,
                                           @Param("userTextFilter") String userTextFilter);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
-            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE \
+             (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivos(Pageable pageable);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+            """)
     Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleado(Pageable pageable,
                                                                   @Param("userTextFilter") String userTextFilter);
 
@@ -63,18 +69,24 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param userTextFilter
      * @return
      */
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND" +
-            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND\
+             (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleadoByIdCiaList(Pageable pageable,
                                                                   @Param("userTextFilter") String userTextFilter, @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
-            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE \
+             (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE) AND e.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByIdCiaList(Pageable pageable, @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND e.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND e.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleadoByIdCiaList(Pageable pageable,
                                                            @Param("userTextFilter") String userTextFilter,
                                                                       @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
@@ -89,29 +101,37 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaManager
      * @return
      */
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND" +
-            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)" +
-            "AND e.idCiaManager =:idCiaManager")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND\
+            (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            AND e.idCiaManager =:idCiaManager\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(Pageable pageable,
                                                                   @Param("userTextFilter") String userTextFilter,
                                                                             @Param("idCiaManager") Integer idCiaManager);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
-            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)" +
-            " AND e.idCiaManager =:idCiaManager")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE \
+             (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+             AND e.idCiaManager =:idCiaManager\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByManager(Pageable pageable,
                                                     @Param("idCiaManager") Integer idCiaManager);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)" +
-            " AND e.idCiaManager =:idCiaManager")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+             AND e.idCiaManager =:idCiaManager\
+            """)
     Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(Pageable pageable,
                                                                      @Param("userTextFilter") String userTextFilter,
                                                                      @Param("idCiaManager") Integer idCiaManager);
 
-    @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaManager =:idCiaManager " +
-            "AND e.idCiaManager =:idCiaManager")
+    @Query(value="""
+            SELECT e FROM EmEmpleados e WHERE e.idCiaManager =:idCiaManager \
+            AND e.idCiaManager =:idCiaManager\
+            """)
     Page<EmEmpleados> getEmEmpleadosByManager(Pageable pageable, @Param("idCiaManager") Integer idCiaManager);
 
     /**
@@ -120,8 +140,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @return
      */
 
-    @Query(value = "SELECT DISTINCT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) AND " +
-            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value = """
+            SELECT DISTINCT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) AND \
+            (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     List<Integer> getIdCiaEmpleadosActiveListByRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT )")
@@ -135,32 +157,44 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) ORDER BY e.idCiaEmpleado ")
     List<Integer> getIdCiaEmpleadosListByIdCiaValidador(@Param("idCiaValidador") Integer idCiaValidador);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+            """)
     Page<EmEmpleados> getEmpleadosByRTAndNombreAndIdCiaEmpleadoAndApellidos(Pageable page, @Param("idCiaRT") Integer idCiaRT, @Param("userTextFilter") String userTExtFilter);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) AND " +
-            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) AND \
+            (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByRT(Pageable page, @Param("idCiaRT") Integer idCiaRT);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter% ) AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter% ) AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByRTAndNombreAndIdCiaEmpleadoAndApellidos(Pageable page, @Param("idCiaRT") Integer idCiaRT, @Param("userTextFilter") String userTExtFilter);
 
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC )")
     Page<EmEmpleados> getEmpleadosByRC(Pageable page, @Param("idCiaRC") Integer idCiaRC);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) and" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) and\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+            """)
     Page<EmEmpleados> getEmpleadosByRCAndNombreAndIdCiaEmpleadoAndApellidos(Pageable page, @Param("idCiaRC") Integer idCiaRC, @Param("userTextFilter") String userTExtFilter);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) " +
-            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) \
+            AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByRC(Pageable page, @Param("idCiaRC") Integer idCiaRC);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) and" +
-            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) and\
+            (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%) AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
+            """)
     Page<EmEmpleados> getEmpleadosActivosByRCAndNombreAndIdCiaEmpleadoAndApellidos(Pageable page, @Param("idCiaRC") Integer idCiaRC, @Param("userTextFilter") String userTExtFilter);
 
 
@@ -234,8 +268,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> getAllActiveEmployeesByIdCia(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
 
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado limitada a unos campos
-    @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+    @Query("""
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) \
+            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
+            """)
     List<EmEmpleados> getAllActiveEmployeesByIdCiaLimited(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
 
     // Obtiene la lista de empleados filtrando por idCiaEmpleado
@@ -246,31 +282,39 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta
     (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+            FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
+            """)
     List<EmEmpleados> getAllActiveEmployeesLimited();
 
     /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta */
-    @Query(value = "SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
-            "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
-            "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
-            "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones)" +
-            "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, \
+            e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, \
+            e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, \
+            e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones)\
+            FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
+            """)
     List<EmEmpleados> getAllActiveEmployeesLimitedViewEmpleados();
 
     /* Obtiene la lista de empleados activos e inactivos (capados) en el momento de la consulta */
-    @Query(value = "SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
-            "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
-            "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
-            "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones) FROM EmEmpleados e")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, \
+            e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, \
+            e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, \
+            e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones) FROM EmEmpleados e\
+            """)
     List<EmEmpleados> getAllEmployeesLimited();
 
     /* Obtiene una lista de empleados activos (capados*) en un rango de fechas
      (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            "FROM EmEmpleados e WHERE e.fechaAltaCia <= :fechaFin AND (e.fechaBajaCia IS NULL" +
-            " OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+            FROM EmEmpleados e WHERE e.fechaAltaCia <= :fechaFin AND (e.fechaBajaCia IS NULL\
+             OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))\
+            """)
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin);
 
@@ -289,20 +333,25 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     /* Obtiene un empleado (capado*) a través de su id Cia
      (*)Los datos que contiene el empleado son: idCia, nombre, apellidos e email
      */
-    @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
+    @Query(value = """
+            Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+            FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado \
+            """)
     EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Actualiza los datos de un empleado
     @Modifying
-    @Query(value = "UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales," +
-            " e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre," +
-            " e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.idUnidadEjecucion = :idUnidadEjecucion, e.email = :email," +
-            " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
-            " e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado," +
-            " e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente, e.diasSobreesfuerzo = :diasSobreesfuerzo," +
-            " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.diasVacacionesTotal = :diasVacacionesTotales, e.idCiaUsuarioModi = :idCiaUsuarioModi," +
-            "e.accesoCPD = :accesoCPD, e.accesoAlmacen = :accesoAlmacen" + " WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales,\
+             e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre,\
+             e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.idUnidadEjecucion = :idUnidadEjecucion, e.email = :email,\
+             e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones,\
+             e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado,\
+             e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente, e.diasSobreesfuerzo = :diasSobreesfuerzo,\
+             e.diasVacacionesFuturo = :diasVacacionesFuturo, e.diasVacacionesTotal = :diasVacacionesTotales, e.idCiaUsuarioModi = :idCiaUsuarioModi,\
+            e.accesoCPD = :accesoCPD, e.accesoAlmacen = :accesoAlmacen\
+             WHERE e.idCiaEmpleado = :idCiaEmpleado\
+            """)
     void updateEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                         @Param("tarjeta") String tarjeta,
                         @Param("accesoCPD") boolean accesoCPD,
@@ -329,14 +378,18 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     // Actualiza los dias de sobreesfuerzo del empleado
     @Modifying
-    @Query(value = "UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, " +
-            "em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, \
+            em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
+            """)
     Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Actualiza el idCiaManager del empleado
     @Modifying
-    @Query(value = "UPDATE EmEmpleados em SET em.idCiaManager = :idCiaManager, em.fechaModi = :fechaModi, " +
-            "em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            UPDATE EmEmpleados em SET em.idCiaManager = :idCiaManager, em.fechaModi = :fechaModi, \
+            em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
+            """)
     Integer updateIdCiaManagerEmpleado(@Param("idCiaManager") Integer idCiaManager, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
@@ -372,16 +425,20 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> getAllRTsFromActiveProjects();
 
     //Obtiene solo los idCia de los empleados asignados a un determinado manager
-    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)" +
-            " AND e.fechaBajaCia is NULL " +
-            "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=CURRENT_DATE)" +
-            " ORDER BY e.idCiaManager")
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)\
+             AND e.fechaBajaCia is NULL \
+            OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=CURRENT_DATE)\
+             ORDER BY e.idCiaManager\
+            """)
     List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
     // Obtiene el número de empleados asignados a un manager, como parámetro necesita el idCiaEmpleado del empleado que
     //es manager
-    @Query(value = "SELECT count(e) FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager " +
-            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)")
+    @Query(value = """
+            SELECT count(e) FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager \
+            AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)\
+            """)
     Integer countEmployeesAssigned2Manager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
@@ -409,8 +466,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     // Obtiene una lista de empleados en función del id del puesto
-    @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
+    @Query("""
+            SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+             FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado\
+            """)
     List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
     @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
@@ -422,15 +481,19 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     /* Obtiene una lista de empleados (capados*) a partir del idRol indicado
      (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
      */
-    @Query("SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
-            " AND (ea.idRol = :idRol) AND " +
-            "(e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)" +
-            " ORDER BY e.idCiaEmpleado ")
+    @Query("""
+            SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)\
+             AND (ea.idRol = :idRol) AND \
+            (e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+             ORDER BY e.idCiaEmpleado \
+            """)
     Page<EmEmpleados> findPageEmpleadosWithIdRol(@Param("idRol") Integer idRol, Pageable pageable,
                                                  @Param("userTextFilter") String userTextFilter);
 
-    @Query("SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
-            " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
+    @Query("""
+            SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)\
+             AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado \
+            """)
     List<EmEmpleados> findListEmpleadosWithIdRol(@Param("idRol") Integer idRol);
 
     // Obtiene la lista de empleados que no contiene el idRol indicado y que no tengan el puesto
@@ -469,22 +532,28 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Integer findOverexertionVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
 
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado, e.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE e.idCiaEmpleado = :idEmpleadoCia\
+            """)
     void updatePastVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
                                         @Param("diasVacacionesPasado") Integer diasVacacionesPasado,
                                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente, e.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE e.idCiaEmpleado = :idEmpleadoCia\
+            """)
     void updatePresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
                                            @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
                                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasSobreesfuerzo =:diasSobreesfuerzo, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasSobreesfuerzo =:diasSobreesfuerzo, e.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE e.idCiaEmpleado = :idEmpleadoCia\
+            """)
     void updateOverexertionDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
                                         @Param("diasSobreesfuerzo") Integer diasSobreesfuerzo,
                                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
@@ -492,9 +561,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // Establece el contador de diasVacacionesPasado a 0 a todos los empleado que tengan dias de vacaciones del año anterio
     // y ademas esos dias caduquen (flag vacacionesPasadoNoCaducan false)
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesTotal = e.diasVacacionesTotal-e.diasVacacionesPasado, " +
-            "e.diasVacacionesPasado = 0, e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
-            "WHERE e.diasVacacionesPasado > 0 AND e.vacacionesPasadoNoCaducan = false AND e.fechaBajaCia IS null")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesTotal = e.diasVacacionesTotal-e.diasVacacionesPasado, \
+            e.diasVacacionesPasado = 0, e.idCiaUsuarioModi = :idCiaUsuarioModi  \
+            WHERE e.diasVacacionesPasado > 0 AND e.vacacionesPasadoNoCaducan = false AND e.fechaBajaCia IS null\
+            """)
     void resetPastVacationDaysCounterAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     /**
@@ -502,8 +573,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaUsuarioModi id cia del usuario que realiza la modificacion
      */
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado = e.diasVacacionesPresente, e.diasVacacionesPresente = 0, " +
-            "e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesPasado = e.diasVacacionesPresente, e.diasVacacionesPresente = 0, \
+            e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null\
+            """)
     void movePastVacationDaysCounterToPresentInAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     /**
@@ -511,8 +584,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaUsuarioModi id cia del usuario que realiza la modificacion
      */
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente = e.diasVacacionesFuturo, e.diasVacacionesFuturo=0, " +
-            "e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesPresente = e.diasVacacionesFuturo, e.diasVacacionesFuturo=0, \
+            e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null\
+            """)
     void movePresentVacationDaysFromFutureDaysInAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     /**
@@ -529,19 +604,23 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaUsuarioModi id cia del usuario que realiza la modificacion
      */
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.diasVacacionesTotal = e.diasVacacionesPresente + e.diasVacacionesPasado, " +
-            "e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null")
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesTotal = e.diasVacacionesPresente + e.diasVacacionesPasado, \
+            e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.fechaBajaCia IS null\
+            """)
     void setTotalVacationDaysInAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     // Actualiza los contadores de vacaciones de todos los empelados en año nuevo
     @Modifying
-    @Query("UPDATE EmEmpleados e SET " +
-            "e.diasVacacionesPasado = e.diasVacacionesPresente, " +
-            "e.diasVacacionesPresente = e.diasVacacionesFuturo, " +
-            "e.diasVacacionesFuturo = 0, " +
-            "e.diasVacacionesTotal = e.diasVacacionesPasado + e.diasVacacionesPresente + e.diasSobreesfuerzo, " +
-            "e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
-            "WHERE e.fechaBajaCia IS null")
+    @Query("""
+            UPDATE EmEmpleados e SET \
+            e.diasVacacionesPasado = e.diasVacacionesPresente, \
+            e.diasVacacionesPresente = e.diasVacacionesFuturo, \
+            e.diasVacacionesFuturo = 0, \
+            e.diasVacacionesTotal = e.diasVacacionesPasado + e.diasVacacionesPresente + e.diasSobreesfuerzo, \
+            e.idCiaUsuarioModi = :idCiaUsuarioModi  \
+            WHERE e.fechaBajaCia IS null\
+            """)
     void updateVacationDaysCountersNewYear(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Query("SELECT e FROM EmEmpleados e WHERE :fechaInicio <= e.fechaBajaCia AND e.fechaBajaCia <= :fechaFin")
@@ -550,35 +629,47 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
-            "ORDER BY e.idCiaManager")
+    @Query("""
+            SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)\
+            ORDER BY e.idCiaManager\
+            """)
     List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
 
-    @Query("SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
-            "ORDER BY e.idCiaManager")
+    @Query("""
+            SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) \
+            from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)\
+            ORDER BY e.idCiaManager\
+            """)
     List<EmEmpleados> findEmpleadoByIdCiaManagerLimited(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
-    @Query(value = "SELECT DISTINCT e.idCiaManager FROM EmEmpleados e WHERE e.idCiaManager IS NOT NULL " +
-            "AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
-            "ORDER BY e.idCiaManager")
+    @Query(value = """
+            SELECT DISTINCT e.idCiaManager FROM EmEmpleados e WHERE e.idCiaManager IS NOT NULL \
+            AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)\
+            ORDER BY e.idCiaManager\
+            """)
     List<Integer> findAllIdCiaManagersActive();
 
 
     ///////////////////////////////////////////// Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
-    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
-            "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))")
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN \
+            (SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))\
+            """)
     List<Integer> findIdsCiaEmpleadosfromWorkTeamByIdProject(@Param("idProyectos") List<Integer> idProyectos);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
-            "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))")
+    @Query(value = """
+            SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN \
+            (SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))\
+            """)
     List<EmEmpleados> findEmpleadosfromWorkTeamByIdProject(@Param("idProyectos") List<Integer> idProyectos);
 
-    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager AND e.fechaBajaCia is NULL " +
-            "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager AND e.fechaBajaCia is NULL \
+            OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)\
+            """)
     List<Integer> findIdCiaEmpleadoByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
 
@@ -627,8 +718,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaRtsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RTs
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)"
-            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRtsByRol)")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)\
+            FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRtsByRol)\
+            """)
     List<EmEmpleados> getAllRts(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
 
     /**
@@ -637,28 +730,38 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @param idCiaRcsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RCs
      */
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)"
-            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRcsByRol)")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)\
+            FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRcsByRol)\
+            """)
     List<EmEmpleados> getAllRcs(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
 
-    @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados as e " +
-            "WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados as e \
+            WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
+            """)
     List<Integer> getAllIdCiaEmpleadoActive();
 
     //Obtiene el nombre y apellidos de un empleado por su idCia
-    @Query(value = "Select new EmEmpleados(e.nombre, e.primerApellido, e.segundoApellido) " +
-            "from EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            Select new EmEmpleados(e.nombre, e.primerApellido, e.segundoApellido) \
+            from EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado\
+            """)
     EmEmpleados getEmployeeNameByidCia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-            "FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+            FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado\
+            """)
     EmEmpleados getEmployeeByidCia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query("SELECT e.idPuesto FROM EmEmpleados e WHERE e.idCiaEmpleado=:idCiaEmpleado")
     Integer findTipoCategoria(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(nativeQuery = true, value = "SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual " +
-            "AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1")
+    @Query(nativeQuery = true, value = """
+            SELECT idPuesto FROM EM_EMPLEADOS_H WHERE idCiaEmpleado=:idCiaEmpleado AND idPuesto <> :puestoActual \
+            AND fechaModi >= :fechaIa ORDER BY fechaModi ASC LIMIT 1\
+            """)
     Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
 
 }

@@ -15,12 +15,11 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.transaction.Transactional;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
@@ -40,7 +39,6 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
     private final CalendarioService calendarioService;
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public IaImputacionesHorasServiceImpl(IaImputacionesHorasRepository iaImputacionesHorasRepository,
                                           IaImputacionesProyectosRepository iaImputacionesProyectosRepository,
                                           ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView,

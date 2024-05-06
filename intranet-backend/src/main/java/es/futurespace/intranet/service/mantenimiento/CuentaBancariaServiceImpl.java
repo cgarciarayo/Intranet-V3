@@ -11,7 +11,6 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -39,7 +38,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
     private final EmailService emailService;
 
-    @Autowired
     public CuentaBancariaServiceImpl(AuthenticationFacade principal, EmailService emailService, EmpleadosRepository empleadosRepository) {
         this.principal = principal;
         this.emailService = emailService;

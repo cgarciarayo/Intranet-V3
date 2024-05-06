@@ -35,15 +35,14 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -109,7 +108,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @param consultaIAsEstadoValidacionesExcelView the consulta i as estado validaciones excel view
      * @param emailService                           the email service
      */
-    @Autowired
     public ImputacionesActividadServiceImpl(CalendarioService calendarioService,
                                             PeriodoImputacionesRepository periodoImputacionesRepository,
                                             IaImputacionesProyectosRepository imputacionesProyectosRepository,

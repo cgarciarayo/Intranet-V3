@@ -5,8 +5,8 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 @Entity
@@ -15,29 +15,29 @@ import java.util.Date;
 public class CoCompania {
 
     @Id
-    @Type(type = "integer")
+    
     @Column(name = "IdCompania", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCompania;
 
     @NotNull
-    @Type(type = "string")
+    
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    @Type(type = "string")
+    
     @Column(name = "cif", length = 9)
     private String cif;
 
-    @Type(type = "string")
+    
     @Column(name = "direccion", length = 100)
     private String direccion;
 
-    @Type(type = "string")
+    
     @Column(name = "localidad", length = 30)
     private String localidad;
 
-    @Type(type = "string")
+    
     @Column(name = "codigoPostal", length = 5)
     private String codigoPostal;
 
@@ -49,19 +49,19 @@ public class CoCompania {
     @JoinColumn(name = "pais")
     private CtPaises pais;
 
-    @Type(type = "string")
+    
     @Column(name = "telefono1", length = 12)
     private String telefono1;
 
-    @Type(type = "string")
+    
     @Column(name = "telefono2", length = 12)
     private String telefono2;
 
-    @Type(type = "string")
+    
     @Column(name = "fax", length = 12)
     private String fax;
 
-    @Type(type = "string")
+    
     @Column(name = "web", length = 100)
     private String web;
 
@@ -74,7 +74,7 @@ public class CoCompania {
     private Date fechaAlta;
 
     @NotNull
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
@@ -82,7 +82,7 @@ public class CoCompania {
     @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 

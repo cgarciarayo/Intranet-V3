@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
@@ -43,8 +43,10 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
      * @param idCiaManager Identificador del mánager
      * @return Lista de solicitudes
      */
-    @Query(value = "SELECT s from PmSolicitudPermiso as s WHERE s.idEstado=1 AND " +
-            "s.empleado.idCiaManager = :idCiaManager")
+    @Query(value = """
+            SELECT s from PmSolicitudPermiso as s WHERE s.idEstado=1 AND \
+            s.empleado.idCiaManager = :idCiaManager\
+            """)
     List<PmSolicitudPermiso> getPermisosPendientesDeValidarPorManagerByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
 

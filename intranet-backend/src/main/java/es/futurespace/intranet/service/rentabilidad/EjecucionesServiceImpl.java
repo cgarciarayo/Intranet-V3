@@ -15,7 +15,6 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +46,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
 
 
-    @Autowired
     public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository,
                                   ProyectoRepository proyectoRepository,
                                   RtEstadosRentabilidadRepository estadosRentabilidadRepository,

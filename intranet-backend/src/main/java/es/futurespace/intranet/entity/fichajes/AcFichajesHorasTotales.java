@@ -4,7 +4,7 @@ package es.futurespace.intranet.entity.fichajes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosFichajeHorasTotales;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity

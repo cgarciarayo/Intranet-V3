@@ -7,19 +7,22 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class CalendarioTest {
 
     @InjectMocks
@@ -27,11 +30,6 @@ public class CalendarioTest {
 
     @Mock
     CalendarioService calendarioService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void getCalendarByOfficeAndYearTest(){
@@ -43,11 +41,11 @@ public class CalendarioTest {
             Mockito.when(calendarioService.getCalendarByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(calendariosList);
             result=calendarioController.getCalendarByOfficeAndYear(0,0);
          } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -61,10 +59,10 @@ public class CalendarioTest {
             Mockito.when(calendarioService.getWorkdayTypesByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(caTiposJornadas);
             result=calendarioController.getWorkdayTypesByIdOfficeAndYear(0,0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -77,10 +75,10 @@ public class CalendarioTest {
             Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(caCalendariosVacaciones);
             result = calendarioController.getVacationsDataByIdOfficeAndYear(0,0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -94,12 +92,12 @@ public class CalendarioTest {
             Mockito.when(calendarioService.saveOrUpdateWorkdayTypes(Mockito.any())).thenReturn(caTiposJornadas);
             result=calendarioController.updateWorkdayTypes(caTiposJornadas);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 
@@ -113,10 +111,10 @@ public class CalendarioTest {
             Mockito.when(calendarioService.saveOrUpdateVacationData(Mockito.any())).thenReturn(caCalendariosVacaciones);
             result = calendarioController.updateVacationData(caCalendariosVacaciones);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -135,12 +133,12 @@ public class CalendarioTest {
             Mockito.when(calendarioService.saveOrUpdateVacationData(Mockito.any())).thenReturn(datosVacaciones);
             result = calendarioController.updateWorkdayTypesAndVacationData(tiposJornadaDatosVacacionesDTO);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -154,12 +152,12 @@ public class CalendarioTest {
             Mockito.when(calendarioService.saveOrUpdateCalendar(Mockito.any())).thenReturn(calendariosList);
             result = calendarioController.updateCalendar(calendariosList);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
 //    @Test
@@ -202,13 +200,13 @@ public class CalendarioTest {
                     thenReturn(calendariosList);
             result=calendarioController.getCalendarsByEmployeeAndDates(0, fecha1,fecha2);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -227,9 +225,9 @@ public class CalendarioTest {
             Mockito.when(calendarioService.findWorkingDaysBetweenDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(0);
             result =calendarioController.findWorkingDaysBetweenDates(fecha1,fecha2,0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

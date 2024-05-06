@@ -21,7 +21,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -30,7 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -59,7 +58,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private final EmpleadosService empleadosService;
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
@@ -480,7 +478,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Integer> auxIdList = new ArrayList<>();
 
-        if (idList.isEmpty()) {
+        if (idList == null || idList.isEmpty()) {
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
             for (EmEmpleados e : empleadosList) {
                 auxIdList.add(e.getIdCiaEmpleado());

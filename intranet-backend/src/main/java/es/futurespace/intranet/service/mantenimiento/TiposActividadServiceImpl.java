@@ -6,7 +6,6 @@ import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     private final TiposActividadRepository tiposActividadRepository;
 
-    @Autowired
     public TiposActividadServiceImpl(TiposActividadRepository tiposActividadRepository, AuthenticationFacade principal) {
         this.tiposActividadRepository = tiposActividadRepository;
         this.principal = principal;

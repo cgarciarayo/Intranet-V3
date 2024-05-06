@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 @Repository
@@ -18,9 +18,11 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
 
     @Transactional
     @Modifying
-    @Query(value = "UPDATE VcSolicitudesVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones," +
-            " vc.idCiaUsuarioModi = :idCiaUserModi " +
-            " WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones AND vc.idProyecto IN (:idProyectos)")
+    @Query(value = """
+            UPDATE VcSolicitudesVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones,\
+             vc.idCiaUsuarioModi = :idCiaUserModi \
+             WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones AND vc.idProyecto IN (:idProyectos)\
+            """)
     void updateStateByIdSolicitudVacacionesAndIdProyectos(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
                                                           @Param("idProyectos") List<Integer> idProyectos,
                                                           @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
@@ -33,14 +35,18 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      * @param idSolicitudVacaciones el id de la solicitud en cuestión
      * @return VcSolicitudesVacacionesProyecto
      */
-    @Query("SELECT vcp FROM VcSolicitudesVacacionesProyecto vcp " +
-            "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones=13 AND vcp.idCiaUsuarioModi is not null")
+    @Query("""
+            SELECT vcp FROM VcSolicitudesVacacionesProyecto vcp \
+            WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones=13 AND vcp.idCiaUsuarioModi is not null\
+            """)
     VcSolicitudesVacacionesProyecto findByidSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
-    @Query("SELECT p FROM PrProyectos p " +
-            "WHERE p.idProyecto IN (" +
-            "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp " +
-            "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones )")
+    @Query("""
+            SELECT p FROM PrProyectos p \
+            WHERE p.idProyecto IN (\
+            SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp \
+            WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones )\
+            """)
     List<PrProyectos> getProjectsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     /**
@@ -59,10 +65,12 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      * @param idSolicitudVacaciones2 el id de la solicitud 2
      * @return los códigos de los proyectos que hay en común en las 2 solicitudes
      */
-    @Query("SELECT DISTINCT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp WHERE " +
-            "vsp.idSolicitudVacaciones = :idSolicitudVacaciones1 AND (vsp.idProyecto IN (" +
-            "SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE " +
-            "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones2))")
+    @Query("""
+            SELECT DISTINCT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp WHERE \
+            vsp.idSolicitudVacaciones = :idSolicitudVacaciones1 AND (vsp.idProyecto IN (\
+            SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE \
+            vsp2.idSolicitudVacaciones = :idSolicitudVacaciones2))\
+            """)
     List<Integer> findIdProyectosComunEntre2Solicitudes(@Param("idSolicitudVacaciones1") Integer idSolicitudVacaciones1,
                                                         @Param("idSolicitudVacaciones2") Integer idSolicitudVacaciones2);
 

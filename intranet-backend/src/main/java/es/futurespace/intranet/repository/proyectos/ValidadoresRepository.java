@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 
@@ -46,8 +46,10 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
     @Modifying
-    @Query("UPDATE PrValidadores v SET v.fechaFin = CURRENT_DATE WHERE v.idProyecto = :idProyecto " +
-            "AND v.idCiaEmpleado = :idCiaEmpleado AND v.fechaFin IS NULL")
+    @Query("""
+            UPDATE PrValidadores v SET v.fechaFin = CURRENT_DATE WHERE v.idProyecto = :idProyecto \
+            AND v.idCiaEmpleado = :idCiaEmpleado AND v.fechaFin IS NULL\
+            """)
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
 

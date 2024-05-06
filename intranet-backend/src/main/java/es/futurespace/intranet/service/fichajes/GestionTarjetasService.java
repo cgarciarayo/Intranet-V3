@@ -10,7 +10,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.json.simple.parser.ParseException;
 import org.springframework.http.ResponseEntity;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.Date;
 import java.util.List;
 

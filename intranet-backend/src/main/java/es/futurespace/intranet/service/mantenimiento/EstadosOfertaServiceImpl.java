@@ -5,7 +5,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -17,7 +16,6 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     private final AuthenticationFacade principal;
     private final EstadoOfertaRepository estadoOfertaRepository;
 
-    @Autowired
     public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository, AuthenticationFacade principal) {
         this.estadoOfertaRepository = estadoOfertaRepository;
         this.principal = principal;

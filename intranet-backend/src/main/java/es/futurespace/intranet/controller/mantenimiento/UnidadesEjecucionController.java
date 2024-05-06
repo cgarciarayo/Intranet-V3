@@ -11,7 +11,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -32,7 +31,6 @@ public class UnidadesEjecucionController {
 
     private final UnidadesEjecucionService unidadesEjecucionService;
 
-    @Autowired
     public UnidadesEjecucionController(UnidadesEjecucionService unidadesEjecucionService) {
         this.unidadesEjecucionService = unidadesEjecucionService;
     }
@@ -84,7 +82,7 @@ public class UnidadesEjecucionController {
     public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
             Pageable pageable,
             Boolean activos,
-            @RequestParam(value = "userTextFilter", required = false,
+            @RequestParam(required = false,
                     defaultValue = "") String userTextFilter)
             throws IntranetException {
 

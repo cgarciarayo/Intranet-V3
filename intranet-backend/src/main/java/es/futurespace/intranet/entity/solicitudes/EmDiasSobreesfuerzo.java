@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.solicitudes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.sql.Timestamp;
 

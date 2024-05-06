@@ -25,7 +25,6 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -40,7 +39,7 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
@@ -69,7 +68,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private final AcFichajesErroneosRepository fichajesErroneosRepository;
     private final AcFichajesExternosRepository fichajesExternosRepository;
 
-    @Autowired
     public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository,
                                       AcMantenimientoFichajesRepository mantenimientoFichajesRepository,
                                       EmpleadosRepository empleadosRepository,
@@ -684,7 +682,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info(LogConstants.LOG_INFO_REMOVE_CARD, procedencia, idEmpleado,
                 numTarjeta);
         String uri;
-        String params = String.format("{ \"idEmpleado\" : \"%s\", \"numTarjeta\" : \"%s\"}", idEmpleado, numTarjeta);
+        String params = "{ \"idEmpleado\" : \"%s\", \"numTarjeta\" : \"%s\"}".formatted(idEmpleado, numTarjeta);
 
         String paramsMD5 = getMd5(params);
 
