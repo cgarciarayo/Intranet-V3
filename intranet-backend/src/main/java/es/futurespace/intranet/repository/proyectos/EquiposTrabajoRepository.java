@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -39,8 +39,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT DISTINCT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
     List<EmEmpleados> getEmployeesByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
 
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado " +
-            "and pe.idProyecto = :idProyecto")
+    @Query(value = """
+            SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
+            and pe.idProyecto = :idProyecto\
+            """)
     PrEquiposTrabajo findByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("idProyecto") Integer idProyecto);
 

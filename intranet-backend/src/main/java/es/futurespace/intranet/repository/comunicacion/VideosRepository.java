@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -38,9 +38,11 @@ public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
      * @param userUidCia userUidCia
      */
     @Modifying
-    @Query(value = "UPDATE CmVideos v SET v.nombre = :nombre, v.descripcion = :descripcion, " +
-            "v.url = :url, v.fechaPublicacion = :fechaPublicacion, v.idTipoVideo = :idTipoVideo, v.idCiaUsuarioModi = :userUidCia " +
-            "WHERE v.idVideo = :idVideo ")
+    @Query(value = """
+            UPDATE CmVideos v SET v.nombre = :nombre, v.descripcion = :descripcion, \
+            v.url = :url, v.fechaPublicacion = :fechaPublicacion, v.idTipoVideo = :idTipoVideo, v.idCiaUsuarioModi = :userUidCia \
+            WHERE v.idVideo = :idVideo \
+            """)
     void actualizarVideo(@Param("idVideo") Integer idVideo,
                          @Param("nombre") String nombre,
                          @Param("descripcion") String descripcion,

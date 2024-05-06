@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.vacaciones;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity
@@ -17,10 +17,10 @@ public class CtEstadosVacaciones implements Serializable {
     private Integer idEstadoVacaciones;
 
     @Column(name = "estado", length = 20)
-    @Type(type = "string")
+    
     private String estado;
 
     @Column(name = "descripcion", length = 60)
-    @Type(type = "string")
+    
     private String descripcion;
 }

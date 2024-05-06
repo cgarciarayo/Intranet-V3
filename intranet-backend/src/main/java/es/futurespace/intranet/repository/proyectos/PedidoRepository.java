@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -19,8 +19,10 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioModi, p.empleadoAlta, p.fechaBaja) " +
-            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
+    @Query(value = """
+            SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioModi, p.empleadoAlta, p.fechaBaja) \
+            FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL\
+            """)
     List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")

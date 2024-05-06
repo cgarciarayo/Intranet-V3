@@ -28,7 +28,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -78,7 +77,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param tipoCalculoRentabilidadRepository Repositorio de tipo cálculo rentabilidad
      * @param rtEstadosRentabilidadRepository   Repositorio de estados de rentabilidad
      */
-    @Autowired
     public RentabilidadServiceImpl(EstadosRentabilidadService estadosRentabilidadService,
                                    EjecucionesService ejecucionesService,
                                    EquiposTrabajoRepository equiposTrabajoRepository, EjecucionesRepository ejecucionesRepository,
@@ -240,7 +238,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                         .filter(ejecucion -> Objects.equals(ejecucion.getIdEjecucion(), ej.getIdEjecucion()))
                                         .findAny();
                                 RtEjecuciones ejecucion = rtEjecucionesOpt.orElseGet(RtEjecuciones::new);
-                                    if (!rtEjecucionesOpt.isPresent()) {
+                                    if (rtEjecucionesOpt.isEmpty()) {
                                         ejecucion.setIdProyecto(idProyecto);
                                         ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
                                         ejecucion.setMes(new java.sql.Date(ej.getMes().getTime()));
@@ -526,7 +524,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 .findFirst();
 
                         RtEjecuciones distribucionIngresosMes = distribucionIngresosMesOpt.orElseGet(RtEjecuciones::new);
-                        if (!distribucionIngresosMesOpt.isPresent()) {
+                        if (distribucionIngresosMesOpt.isEmpty()) {
                             distribucionIngresosMes.setIdProyecto(gradoAvanceMes.getIdProyecto());
                             distribucionIngresosMes.setIdTipoCalculoRentabilidad(2);
                             distribucionIngresosMes.setMes(gradoAvanceMes.getMes());
@@ -592,7 +590,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                     .findFirst();
 
                             RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                            if (!ejecucionAntiguaOpt.isPresent()) {
+                            if (ejecucionAntiguaOpt.isEmpty()) {
                                 ejecucion.setIdProyecto(idProyecto);
                                 ejecucion.setIdTipoCalculoRentabilidad(tipoRentabilidad.getKey());
                                 ejecucion.setMes(new java.sql.Date(mes.getKey().getTime()));
@@ -644,7 +642,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .reduce(0, Double::sum);
 
                     RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                    if (!ejecucionAntiguaOpt.isPresent()) {
+                    if (ejecucionAntiguaOpt.isEmpty()) {
                         ejecucion.setIdProyecto(idProyecto);
                         ejecucion.setIdTipoCalculoRentabilidad(3);
                         ejecucion.setMes(entry.getKey());
@@ -708,7 +706,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .reduce(0, Double::sum);
 
                     RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                    if (!ejecucionAntiguaOpt.isPresent()) {
+                    if (ejecucionAntiguaOpt.isEmpty()) {
                         ejecucion.setIdProyecto(idProyecto);
                         ejecucion.setIdTipoCalculoRentabilidad(9);
                         ejecucion.setMes(entry.getKey());
@@ -753,7 +751,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .findFirst();
 
                     RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                    if (!ejecucionAntiguaOpt.isPresent()) {
+                    if (ejecucionAntiguaOpt.isEmpty()) {
                         ejecucion.setIdProyecto(idProyecto);
                         ejecucion.setIdTipoCalculoRentabilidad(10);
                         ejecucion.setMes(ej.getMes());
@@ -798,7 +796,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             .findFirst();
 
                     RtEjecuciones ejecucion = ejecucionAntiguaOpt.orElseGet(RtEjecuciones::new);
-                    if (!ejecucionAntiguaOpt.isPresent()) {
+                    if (ejecucionAntiguaOpt.isEmpty()) {
                         ejecucion.setIdProyecto(idProyecto);
                         ejecucion.setIdTipoCalculoRentabilidad(11);
                         ejecucion.setMes(ej.getMes());

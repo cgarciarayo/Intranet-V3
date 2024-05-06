@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -16,17 +16,21 @@ import java.util.List;
 public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
 
 
-    @Query(value = "SELECT s FROM CtSectores s where s.fechaBaja IS NULL or s.fechaBaja < current_date AND " +
-            "s.idCiaUsuarioBaja is NULL order by s.idSector")
+    @Query(value = """
+            SELECT s FROM CtSectores s where s.fechaBaja IS NULL or s.fechaBaja < current_date AND \
+            s.idCiaUsuarioBaja is NULL order by s.idSector\
+            """)
     List<CtSectores> findAllActive();
 
 
     // Método que actualiza el nombre de un sector y el idCiaUsuarioModi
     @Modifying
     @Transactional
-    @Query(value = "UPDATE CtSectores ct SET ct.nombre = :nombre, " +
-            "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE ct.idSector = :idSector")
+    @Query(value = """
+            UPDATE CtSectores ct SET ct.nombre = :nombre, \
+            ct.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE ct.idSector = :idSector\
+            """)
     void updateSector(@Param("idSector") Integer idSector,
                       @Param("nombre") String nombre,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
@@ -34,9 +38,11 @@ public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
     // Método que actualiza la fecha de baja de un sector y el idCiaUsuarioBaja
     @Modifying
     @Transactional
-    @Query(value = "UPDATE CtSectores ct SET ct.fechaBaja = :fechaBaja, " +
-            "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
-            "WHERE ct.idSector = :idSector")
+    @Query(value = """
+            UPDATE CtSectores ct SET ct.fechaBaja = :fechaBaja, \
+            ct.idCiaUsuarioBaja = :idCiaUsuarioBaja \
+            WHERE ct.idSector = :idSector\
+            """)
     void dischargeSector(@Param("idSector") Integer idSector,
                          @Param("fechaBaja") Date fechaBaja,
                          @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);

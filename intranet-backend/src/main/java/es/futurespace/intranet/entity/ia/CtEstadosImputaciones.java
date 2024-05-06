@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.ia;
 
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "CT_ESTADOS_IMPUTACIONES")

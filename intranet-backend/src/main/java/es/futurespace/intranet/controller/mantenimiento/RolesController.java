@@ -9,7 +9,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -30,7 +29,6 @@ public class RolesController {
 
     private final RolesService rolesService;
 
-    @Autowired
     public RolesController(RolesService rolesService) {
         this.rolesService = rolesService;
     }
@@ -46,7 +44,7 @@ public class RolesController {
      */
     @GetMapping(value = "/rolesEmpleadosWithIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmpleadosDTO>> getAllRolesEmpleados(String userTextFilter, Pageable pageable, @RequestParam("idRol") Integer idRol) throws IntranetException {
+    public ResponseEntity<Page<EmpleadosDTO>> getAllRolesEmpleados(String userTextFilter, Pageable pageable, @RequestParam Integer idRol) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_GET_ALL_EMPLEADO_WITH_ROLE,userLoggedIn,RequestMethod.GET,idRol);
@@ -69,7 +67,7 @@ public class RolesController {
      */
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+    public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam Integer idCiaEmpleado) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_GET_ALL_ROLES_FROM_EMPLEADO,userLoggedIn,RequestMethod.GET,idCiaEmpleado);
@@ -91,7 +89,7 @@ public class RolesController {
      */
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) throws IntranetException {
+    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam Integer idRol) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_GET_ALL_WITH_NO_ROL,userLoggedIn,RequestMethod.GET,idRol);

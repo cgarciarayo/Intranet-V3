@@ -6,23 +6,27 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 
 @Transactional
 public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendariosVacaciones, Integer> {
 
     @Modifying
-    @Query("UPDATE CaCalendariosVacaciones vc " +
-            "SET vc.diasVacaciones = :diasVacaciones " +
-            "WHERE vc.periodoAplicacion = :periodoAplicacion ")
+    @Query("""
+            UPDATE CaCalendariosVacaciones vc \
+            SET vc.diasVacaciones = :diasVacaciones \
+            WHERE vc.periodoAplicacion = :periodoAplicacion \
+            """)
     void updateVacationDaysByYear(@Param("periodoAplicacion") Integer periodoAplicacion,
                                   @Param("diasVacaciones") Integer diasVacaciones);
 
     @Modifying
-    @Query("UPDATE CaCalendariosVacaciones vc " +
-            "SET vc.fechaCaducidad = :fechaCaducidad " +
-            "WHERE vc.periodoAplicacion = :periodoAplicacion ")
+    @Query("""
+            UPDATE CaCalendariosVacaciones vc \
+            SET vc.fechaCaducidad = :fechaCaducidad \
+            WHERE vc.periodoAplicacion = :periodoAplicacion \
+            """)
     void updateExpirationDateByYear(@Param("periodoAplicacion") Integer periodoAplicacion,
                                     @Param("fechaCaducidad") Date fechaCaducidad);
 
@@ -36,8 +40,10 @@ public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendar
 
 
 
-    @Query("SELECT ca FROM CaCalendariosVacaciones ca " +
-            "WHERE ca.periodoAplicacion = :periodoAplicacion")
+    @Query("""
+            SELECT ca FROM CaCalendariosVacaciones ca \
+            WHERE ca.periodoAplicacion = :periodoAplicacion\
+            """)
     CaCalendariosVacaciones getCalendariosVacacionesPorAnio(@Param("periodoAplicacion") Integer periodoAplicacion);
 
 }

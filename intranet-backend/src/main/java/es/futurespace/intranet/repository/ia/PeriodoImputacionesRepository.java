@@ -28,9 +28,11 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin      fecha con la que se determina el último día
      * @return periodo de imputaciones correspondiente.
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia " +
-            "WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            " AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia \
+            WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+             AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            """)
     IaPeriodoImputaciones getImputationPeriodOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                         @Param("fechaInicio") Date fechaInicio,
                                                                         @Param("fechaFin") Date fechaFin);
@@ -43,9 +45,11 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin
      * @return
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia " +
-            "WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            " AND (ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = 'Vacaciones')")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia \
+            WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+             AND (ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = 'Vacaciones')\
+            """)
     List <IaPeriodoImputaciones> getImputationPeriodHolidayOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                         @Param("fechaInicio") Date fechaInicio,
                                                                         @Param("fechaFin") Date fechaFin);
@@ -58,8 +62,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin      fecha con la que se determina el último día
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idCiaEmpleado" +
-            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    @Query(value = """
+            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idCiaEmpleado\
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            """)
     List<Integer> getImputationsOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                            @Param("fechaInicio") Date fechaInicio,
                                                            @Param("fechaFin") Date fechaFin);
@@ -72,8 +78,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin      fecha con la que se determina el último día
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN (:idCiaEmpleado)" +
-            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    @Query(value = """
+            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN (:idCiaEmpleado)\
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            """)
     List<Integer> getImputationsOnDateRangeByIdCiaEmpleados(@Param("idCiaEmpleado") List<Integer> idCiaEmpleado,
                                                             @Param("fechaInicio") Date fechaInicio,
                                                             @Param("fechaFin") Date fechaFin);
@@ -86,8 +94,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin       fecha con la que se determina el último día
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado" +
-            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado\
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            """)
     List<IaPeriodoImputaciones> getImputationsOnDateRangeByIdsCiaEmpleado(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
                                                                           @Param("fechaInicio") Date fechaInicio,
                                                                           @Param("fechaFin") Date fechaFin);
@@ -100,8 +110,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin       fecha con la que se determina el último día
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado" +
-            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC")
+    @Query(value = """
+            SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado\
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC\
+            """)
     List<Integer> getEmpleadosWhoImputedOnDateRanged(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
                                                      @Param("fechaInicio") Date fechaInicio,
                                                      @Param("fechaFin") Date fechaFin);
@@ -113,8 +125,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin    fecha con la que se determina el último día
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE " +
-            " ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC")
+    @Query(value = """
+            SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE \
+             ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC\
+            """)
     List<Integer> getEmpleadosWhoImputedOnDateRangedNoEmpleados(@Param("fechaInicio") Date fechaInicio,
                                                                 @Param("fechaFin") Date fechaFin);
 
@@ -126,8 +140,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @return Número de registros actualizados
      */
     @Modifying
-    @Query(value = "UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones")
+    @Query(value = """
+            UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE\
+             ia.idPeriodoImputacion = :idPeriodoImputaciones\
+            """)
     Integer updateIdEstado(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones,
                            @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
@@ -155,8 +171,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param idEstadoImputacion estado de la imputación
      * @return lista con los registros obtenidos
      **/
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND " +
-            "ia.idEstadoImputacion = :idEstadoImputacion")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND \
+            ia.idEstadoImputacion = :idEstadoImputacion\
+            """)
     List<IaPeriodoImputaciones> getAllIaPeriodoImputacionesEstadosFromAdmin(
             @Param("fechaInicio") Date fechaInicio,
             @Param("fechaFin") Date fechaFin,
@@ -171,9 +189,11 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param estado      id del estado
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idEmpleados" +
-            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado" +
-            " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idEmpleados\
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado\
+             ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC\
+            """)
     List<IaPeriodoImputaciones> getEstadosImputacionesEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
             Date fechaFin, @Param("estado") List<Integer> estado, @Param("idEmpleados") List<Integer> idEmpleados);
 
@@ -185,17 +205,21 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param estado      id del estado
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE " +
-            " ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado" +
-            " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE \
+             ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado\
+             ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC\
+            """)
     List<IaPeriodoImputaciones> getEstadosImputacionesAllEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
             Date fechaFin, @Param("estado") List<Integer> estado);
 
     /**
      * Consultar las imputaciones de un empleado dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones
      **/
-    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = :observaciones")
+    @Query(value = """
+            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+            AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = :observaciones\
+            """)
     Integer getIdPeriodoImputacion(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                    @Param("fechaInicio") Date fechaInicio,
                                    @Param("fechaFin") Date fechaFin,
@@ -210,9 +234,11 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaInicio fecha donde iniciamos la búsqueda
      * @param fechaFin    fecha donde acaba la búsqueda
      **/
-    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto IN (:idProyectosRT)")
+    @Query(value = """
+            SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE \
+            ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin \
+            AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto IN (:idProyectosRT)\
+            """)
     List<Integer> getIdPeriodoImputacionByDatesAndState(@Param("fechaInicio") Date fechaInicio,
                                                         @Param("fechaFin") Date fechaFin,
                                                         @Param("idEstadoImputacion") Integer idEstadoImputacion,
@@ -221,29 +247,35 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
     /**
      * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado para el proyecto 0
      **/
-    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
-            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value = """
+            SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE \
+            ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin \
+            AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto \
+            AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     List<Integer> getIdPeriodoImputacionByDatesAndStateAndEmpleado(@Param("fechaInicio") Date fechaInicio,
                                                                    @Param("fechaFin") Date fechaFin,
                                                                    @Param("idEstadoImputacion") Integer idEstadoImputacion,
                                                                    @Param("idProyecto") Integer idProyecto,
                                                                    @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
-            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value = """
+            SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE \
+            ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio \
+            AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto \
+            AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     List<Integer> getIdPeriodoImputacionByFIniAndStateAndEmpleado(@Param("fechaInicio") Date fechaInicio,
                                                                   @Param("idEstadoImputacion") Integer idEstadoImputacion,
                                                                   @Param("idProyecto") Integer idProyecto,
                                                                   @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.idEstadoImputacion IN (:idEstadoImputacion) AND ia.imputacionProyecto.idProyecto = :idProyecto " +
-            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    @Query(value = """
+            SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE \
+            ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin \
+            AND ia.imputacionProyecto.idEstadoImputacion IN (:idEstadoImputacion) AND ia.imputacionProyecto.idProyecto = :idProyecto \
+            AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)\
+            """)
     List<Integer> getIdPeriodoImputacionByDatesAndStatesAndEmpleado(@Param("fechaInicio") Date fechaInicio,
                                                                     @Param("fechaFin") Date fechaFin,
                                                                     @Param("idEstadoImputacion") List<Integer> idEstadoImputacion,
@@ -271,18 +303,22 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param idEstadoImputacion  id del estado de la imputación
      */
     @Modifying
-    @Query(value = "UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputacion")
+    @Query(value = """
+            UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE\
+             ia.idPeriodoImputacion = :idPeriodoImputacion\
+            """)
     Integer validatePeriodoById(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                 @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
     /**
      * Consultar todas las imputaciones de un empleado en un periodo determinado
      **/
-    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO (ia.idPeriodoImputacion, " +
-            "ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin, ia.estadoImputacion, ia.idEstadoImputacion, ia.observaciones, " +
-            "ia.idCiaValidador, ia.empleado.nombre, ia.empleado.primerApellido, ia.empleado.segundoApellido)" +
-            " FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion ")
+    @Query(value = """
+            SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO (ia.idPeriodoImputacion, \
+            ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin, ia.estadoImputacion, ia.idEstadoImputacion, ia.observaciones, \
+            ia.idCiaValidador, ia.empleado.nombre, ia.empleado.primerApellido, ia.empleado.segundoApellido)\
+             FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion \
+            """)
     ValidacionIAsPeriodosDTO getIaPeriodByIdPeriodoImputacion(@Param("idPeriodoImputacion") Integer idPeriodoImputacion);
 
     ////////////////  CONSULTAS PARA ESTADO VALIDACIONES MANAGERS ///////////
@@ -295,8 +331,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsManagers este parámetro es opcional, es una lista de ids de los managers que queremos conultar
      **/
-    @Query(value = "SELECT ia.empleado.manager FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
-            "AND ( :#{#idsManagers.isEmpty()} = true OR ia.empleado.idCiaManager IN (:idsManagers))")
+    @Query(value = """
+            SELECT ia.empleado.manager FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin \
+            AND ( :#{#idsManagers.isEmpty()} = true OR ia.empleado.idCiaManager IN (:idsManagers))\
+            """)
     Set<EmManager> getManagersStatusValidations(@Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin,
                                                 @Param("idsManagers") List<Integer> idsManagers);
@@ -309,8 +347,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin     fecha donde acaba la búsqueda
      * @param idCiaManager id del manager a consultar
      **/
-    @Query(value = "SELECT ia.empleado FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio " +
-            "AND ia.fechaFin <= :fechaFin AND ia.empleado.idCiaManager = :idCiaManager")
+    @Query(value = """
+            SELECT ia.empleado FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio \
+            AND ia.fechaFin <= :fechaFin AND ia.empleado.idCiaManager = :idCiaManager\
+            """)
     Set<EmEmpleados> getIdCiaEmpleadoPeriodoImputacion(@Param("fechaInicio") Date fechaInicio,
                                                        @Param("fechaFin") Date fechaFin,
                                                        @Param("idCiaManager") Integer idCiaManager);
@@ -323,8 +363,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param idCiaEmpleado id del empleado a consultar
      **/
 
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio " +
-            "AND ia.fechaFin <= :fechaFin AND ia.idCiaEmpleado = :idCiaEmpleado ORDER BY ia.fechaInicio")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio \
+            AND ia.fechaFin <= :fechaFin AND ia.idCiaEmpleado = :idCiaEmpleado ORDER BY ia.fechaInicio\
+            """)
     List<IaPeriodoImputaciones> getPeriodoByEmpleado(@Param("fechaInicio") Date fechaInicio,
                                                      @Param("fechaFin") Date fechaFin,
                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -341,8 +383,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                 @Param("fechaFin") Date fechaFin);
 
 
-    @Query("SELECT DISTINCT ip.periodoImputacion.fechaInicio, ip.periodoImputacion.fechaFin FROM IaImputacionesProyectos ip WHERE ip.periodoImputacion.fechaInicio >= :fechaInicio AND " +
-            "ip.periodoImputacion.fechaFin <= :fechaFin AND ip.idProyecto IN (:proyectos) AND ip.idEstadoImputacion IN (:estadosImputacion) ORDER BY ip.periodoImputacion.fechaInicio")
+    @Query("""
+            SELECT DISTINCT ip.periodoImputacion.fechaInicio, ip.periodoImputacion.fechaFin FROM IaImputacionesProyectos ip WHERE ip.periodoImputacion.fechaInicio >= :fechaInicio AND \
+            ip.periodoImputacion.fechaFin <= :fechaFin AND ip.idProyecto IN (:proyectos) AND ip.idEstadoImputacion IN (:estadosImputacion) ORDER BY ip.periodoImputacion.fechaInicio\
+            """)
     List<List<java.sql.Date>> findPeriodosImputacionByFechaAndEstadoAndProyecto(@Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin") Date fechaFin,
                                                                            @Param("estadosImputacion") List<Integer> estadosImputacion,

@@ -13,7 +13,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -46,7 +45,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private final ProyectoRepository proyectoRepository;
 
-    @Autowired
     public PedidosProyectoServiceImpl(PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -105,7 +103,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public Resource descargaFicheroPedido(Integer idPedido,  String userLoggedIn) throws IntranetException{
         Optional<PrPedidos> pedido = pedidoRepository.findById(idPedido);
 
-        if(!pedido.isPresent()){
+        if(pedido.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
@@ -184,7 +182,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(pedido.getIdPedido());
 
-        if (!pedidosOptional.isPresent()){
+        if (pedidosOptional.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
@@ -256,7 +254,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(idPedido);
 
-        if (!pedidosOptional.isPresent()){
+        if (pedidosOptional.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
@@ -294,7 +292,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
             log.info(LogConstants.LOG_PEDIDO7, userLoggedIn,id);
-            PrPedidos prPedidos = pedidoRepository.getOne(id);
+            PrPedidos prPedidos = pedidoRepository.getById(id);
             return prPedidos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

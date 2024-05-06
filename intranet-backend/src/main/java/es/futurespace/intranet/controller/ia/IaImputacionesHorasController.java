@@ -10,7 +10,6 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
 
@@ -29,7 +28,6 @@ public class IaImputacionesHorasController {
 
     private final IaImputacionesHorasService imputacionesHorasService;
 
-    @Autowired
     public IaImputacionesHorasController(IaImputacionesHorasService imputacionesHorasService) {
         this.imputacionesHorasService = imputacionesHorasService;
     }

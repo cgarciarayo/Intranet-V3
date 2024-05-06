@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -12,12 +12,12 @@ import java.util.Date;
 public class CtEstadosProyecto {
 
     @Id
-    @Type(type = "integer")
+    
     @Column(name = "idEstadoProyecto", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoProyecto;
 
-    @Type(type = "string")
+    
     @Column(name = "nombre", length = 50,nullable = false)
     private String nombre;
 

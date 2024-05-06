@@ -24,13 +24,12 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.RentabilidadConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.*;
@@ -67,7 +66,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private static final String RT_NAMES = Constants.RT_NAMES;
     private static final String PRO_NAMES = RentabilidadConstants.PRO_NAMES;
 
-    @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,

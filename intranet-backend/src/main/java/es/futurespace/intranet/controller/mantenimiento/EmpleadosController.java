@@ -13,7 +13,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -22,7 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +35,6 @@ public class EmpleadosController {
 
     private final EmpleadosService empleadosService;
 
-    @Autowired
     public EmpleadosController(EmpleadosService empleadosService) {
         this.empleadosService = empleadosService;
     }
@@ -84,7 +82,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(value = "userTextFilter", required = false, defaultValue = "")
+    public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(required = false, defaultValue = "")
     String userTextFilter, Boolean activos) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -105,7 +103,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/getSelectorEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleadosSelector(Pageable page,
-                                                                                 @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
+                                                                                 @RequestParam(required = false, defaultValue = "") String userTextFilter,
                                                                                  @RequestParam Boolean activos,
                                                                                  @RequestParam(required = false) String originView,
                                                                                  @RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {

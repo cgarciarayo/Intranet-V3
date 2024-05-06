@@ -5,7 +5,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -18,7 +17,6 @@ public class TipoClienteServiceImpl implements TipoClienteService {
     private final AuthenticationFacade principal;
     private final TipoClienteRepository tipoClienteRepository;
 
-    @Autowired
     public TipoClienteServiceImpl(TipoClienteRepository tipoClienteRepository, AuthenticationFacade principal) {
         this.tipoClienteRepository = tipoClienteRepository;
         this.principal = principal;

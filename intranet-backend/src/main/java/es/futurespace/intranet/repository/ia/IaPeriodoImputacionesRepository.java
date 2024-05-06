@@ -23,8 +23,10 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * @param idEstadoImputacion identificador de estado de imputación
      * @return lista de imputaciones
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion in (:idEstadoImputacion)")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+            AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion in (:idEstadoImputacion)\
+            """)
     List<IaPeriodoImputaciones> obtenerImputacionesPorRangoFechasEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                         @Param("fechaInicio") Date fechaInicio,
                                                                         @Param("fechaFin") Date fechaFin,
@@ -38,8 +40,10 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * @param fechaFin fecha de fin
      * @return lista de imputaciones
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+            AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin\
+            """)
     List<IaPeriodoImputaciones> obtenerImputacionesPorRangoFechas(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                   @Param("fechaInicio") Date fechaInicio,
                                                                   @Param("fechaFin") Date fechaFin);
@@ -51,8 +55,10 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * @param idEstadoImputacion identificador de estado
      * @return lista de imputaciones
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.idEstadoImputacion in (:idEstadoImputacion)")
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+            AND ia.idEstadoImputacion in (:idEstadoImputacion)\
+            """)
     List<IaPeriodoImputaciones> obtenerImputacionesPorIdEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                @Param("idEstadoImputacion") List<Integer> idEstadoImputacion);
 

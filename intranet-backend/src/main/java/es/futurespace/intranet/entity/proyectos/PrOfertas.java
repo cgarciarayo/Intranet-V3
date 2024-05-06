@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -57,7 +57,6 @@ public class PrOfertas {
             referencedColumnName = "idEstadoOferta", insertable = false, updatable = false)
     private CtEstadosOferta estadoOferta;
 
-    @Type(type = "big_decimal")
     @Column(name = "importe", precision = 12, scale = 3)
     private BigDecimal importe;
 

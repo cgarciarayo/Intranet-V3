@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -43,16 +43,20 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
      * Obtiene la lista de tarjetas de usuarios externos activos en el momento de la consulta
      * @return lista de tarjetas
      */
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND " +
-            "(t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
+    @Query("""
+            SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND \
+            (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)\
+            """)
     List<AcTarjetas> obtenerTarjetasUsuariosExternosActivos();
 
     /**
      * Obtiene la lista de tarjetas de empleados activos en el momento de la consulta
      * @return lista de tarjetas
      */
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND " +
-            "(t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
+    @Query("""
+            SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND \
+            (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)\
+            """)
     List<AcTarjetas> obtenerTarjetasEmpleadosActivos();
 
     /**
@@ -64,7 +68,7 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
     /*@Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = 0",
             nativeQuery = true)
     List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();*/
-    @Query("SELECT a FROM AcTarjetas a WHERE a.fechaBajaTarjeta < CURRENT_TIMESTAMP AND a.tipoTarjeta = "+ TarjetasConstants.TIPO_TARJETA_0)
+    @Query("SELECT a FROM AcTarjetas a WHERE a.fechaBajaTarjeta < CURRENT_TIMESTAMP AND a.tipoTarjeta = '"+ TarjetasConstants.TIPO_TARJETA_0+"'")
     List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();
 
     /**
@@ -74,8 +78,10 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
     /*@Query(value = "SELECT act.* FROM AC_TARJETAS as act INNER JOIN EM_EMPLEADOS as em " +
             "on act.idCiaEmpleado=em.idCiaEmpleado WHERE fechaBajaCia < CURRENT_DATE", nativeQuery = true)
     List<AcTarjetas> obtenerTarjetasEmpleadosBaja();*/
-    @Query("SELECT act FROM AcTarjetas act INNER JOIN EmEmpleados em " +
-            "on act.idCiaEmpleado=em.idCiaEmpleado WHERE em.fechaBajaCia < CURRENT_DATE")
+    @Query("""
+            SELECT act FROM AcTarjetas act INNER JOIN EmEmpleados em \
+            on act.idCiaEmpleado=em.idCiaEmpleado WHERE em.fechaBajaCia < CURRENT_DATE\
+            """)
     List<AcTarjetas> obtenerTarjetasEmpleadosBaja();
 
     /**
@@ -86,18 +92,26 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
     Integer obtenerUltimoUsuarioGenerado();
 
     @Modifying
-    @Query(value = "UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, " +
-            "t.idCiaUsuarioModi=:idCiaUsuarioModi," + "t.fechaBajaTarjeta=:fechaBajaTarjeta" +
-            " WHERE t.idUsuario = :idUsuario")
+    @Query(value = """
+            UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, \
+            t.idCiaUsuarioModi=:idCiaUsuarioModi,\
+            t.fechaBajaTarjeta=:fechaBajaTarjeta\
+             WHERE t.idUsuario = :idUsuario\
+            """)
     void actualizarTarjetaUsuarioExterno(@Param("idUsuario") Integer idUsuario, @Param("tipoTarjeta") String tipoTarjeta,
                                          @Param("descripcion") String descipcion, @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
                                          @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
-    @Query(value = "UPDATE AcTarjetas t SET t.tarjeta = :tarjeta, t.descripcion = :descripcion, " +
-            "t.fechaAltaTarjeta=:fechaAltaTarjeta," + "t.idCiaUsuarioModi=:idCiaUsuarioModi," +
-            "t.procedencia=:procedencia," + "t.accesoCPD=:accesoCPD," + "t.accesoAlmacen=:accesoAlmacen" +
-            " WHERE t.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            UPDATE AcTarjetas t SET t.tarjeta = :tarjeta, t.descripcion = :descripcion, \
+            t.fechaAltaTarjeta=:fechaAltaTarjeta,\
+            t.idCiaUsuarioModi=:idCiaUsuarioModi,\
+            t.procedencia=:procedencia,\
+            t.accesoCPD=:accesoCPD,\
+            t.accesoAlmacen=:accesoAlmacen\
+             WHERE t.idCiaEmpleado = :idCiaEmpleado\
+            """)
     void actualizarTajetaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tarjeta") String tarjeta,
                                   @Param("descripcion") String descipcion, @Param("fechaAltaTarjeta") Date fechaAltaTarjeta,
                                   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia,

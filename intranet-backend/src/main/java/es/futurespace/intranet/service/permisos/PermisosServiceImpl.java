@@ -14,12 +14,11 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -35,7 +34,6 @@ public class PermisosServiceImpl implements PermisosService {
 
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
 
-    @Autowired
     public PermisosServiceImpl(PermisosRepository permisosRepository, SolicitudesPermisosRepository solicitudesPermisosRepository) {
         this.permisosRepository = permisosRepository;
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;

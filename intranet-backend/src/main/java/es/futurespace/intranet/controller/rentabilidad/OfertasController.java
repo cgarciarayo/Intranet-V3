@@ -12,7 +12,6 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
@@ -38,7 +37,6 @@ public class OfertasController {
     private final OfertasService ofertasService;
 
 
-    @Autowired
     public OfertasController(OfertasService ofertasService) {
         this.ofertasService = ofertasService;
     }
@@ -141,7 +139,7 @@ public class OfertasController {
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> altaOfertas(@RequestParam("ofertaDTO") String oferta,
-                                                 @RequestParam("file") MultipartFile file) throws IntranetException {
+                                                 @RequestParam MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
@@ -168,7 +166,7 @@ public class OfertasController {
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> updateOferta(@RequestParam("ofertaDTO") String oferta,
-                                                  @RequestParam(value = "file",required = false) MultipartFile file) throws IntranetException {
+                                                  @RequestParam(required = false) MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
@@ -193,7 +191,7 @@ public class OfertasController {
      */
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTIVAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> activarOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+    public ResponseEntity<Integer> activarOferta(@RequestParam Integer idOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);

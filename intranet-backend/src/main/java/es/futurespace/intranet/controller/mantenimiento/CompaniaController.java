@@ -13,7 +13,6 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -31,7 +30,6 @@ public class CompaniaController {
 
     private final CompaniaService companiaService;
 
-    @Autowired
     public CompaniaController(CompaniaService companiaService) {
         this.companiaService = companiaService;
     }
@@ -51,7 +49,7 @@ public class CompaniaController {
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
-                                                                @RequestParam(value = "userTextFilter", required = false,
+                                                                @RequestParam(required = false,
                                                                         defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -93,7 +91,7 @@ public class CompaniaController {
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable,
-                                                                    @RequestParam(value = "userTextFilter", required = false,
+                                                                    @RequestParam(required = false,
                                                                             defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();

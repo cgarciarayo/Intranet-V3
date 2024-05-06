@@ -4,19 +4,22 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class TipoClienteControllerTest {
 
     @InjectMocks
@@ -24,11 +27,6 @@ public class TipoClienteControllerTest {
 
     @Mock
     private TipoClienteService tipoClienteService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     private CtTiposCliente mockCtTiposCliente() {
         CtTiposCliente ctTiposCliente = new CtTiposCliente();
@@ -43,17 +41,15 @@ public class TipoClienteControllerTest {
 
         try {
             Mockito.when(tipoClienteService.createTipoCliente(Mockito.any())).thenReturn(mockCtTiposCliente());
-            Mockito.when(tipoClienteService.getTipoClienteByName(Mockito.any()))
-                    .thenReturn(mockCtTiposCliente());
 
             response = tipoClienteController.createTipoCliente(new CtTiposCliente());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }  catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(response);
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertNotNull(response);
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
 
@@ -69,18 +65,17 @@ public class TipoClienteControllerTest {
 
             result = tipoClienteController.updateTipoCliente(new CtTiposCliente());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
     public void testGetAlltipoCliente() {
-      MockSecurityTest.mockSecurity();
 
         ResponseEntity<List<CtTiposCliente>> result = null;
 
@@ -88,20 +83,19 @@ public class TipoClienteControllerTest {
         ctTiposClienteList.add(mockCtTiposCliente());
 
         try {
-            Mockito.when(tipoClienteService.getAllTipoCliente())
+            Mockito.when(tipoClienteService.getTiposClienteActivos())
                     .thenReturn(ctTiposClienteList);
 
             result = tipoClienteController.getAllTipoCliente(true);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
 
     @Test
     public void testGetTipoCliente() {
-        MockSecurityTest.mockSecurity();
 
         ResponseEntity<CtTiposCliente> result = null;
 
@@ -113,12 +107,12 @@ public class TipoClienteControllerTest {
 
             result = tipoClienteController.getTipoCliente(idTipoCliente);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -135,12 +129,12 @@ public class TipoClienteControllerTest {
 
             result = tipoClienteController.bajaTipoCliente(idTipoCliente);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -157,10 +151,10 @@ public class TipoClienteControllerTest {
 
             result = tipoClienteController.activarTiposCliente(tiposCliente);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

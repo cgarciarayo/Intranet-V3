@@ -8,7 +8,6 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -29,7 +28,6 @@ public class PuestosServiceImpl implements PuestosService {
 
     private final EmpleadosService empleadosService;
 
-    @Autowired
     public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService,
                               AuthenticationFacade principal) {
         this.puestosRepository = puestosRepository;

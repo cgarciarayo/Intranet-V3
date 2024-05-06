@@ -4,8 +4,8 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 
-import javax.mail.MessagingException;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public interface ValidadoresService {

@@ -76,8 +76,10 @@ public enum ErroresEnum {
     NOT_PROJECTS_FOUNDS("1303", "No se han encontrado proyectos que cumplan los filtros de busqueda"),
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304", "Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
     PROJECT_OFERTA_GENERAL_ERROR("1305", "Se ha encontrado un error durante el guardado de las ofertas"),
-    PROJECT_OFERTA_LOGGED_USER_ERROR("1306", "Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-            " perteneciente al proyecto. Error EmEmpleados logeado"),
+    PROJECT_OFERTA_LOGGED_USER_ERROR("1306", """
+            Error durante el guardado de la oferta. No ha sido posible guardar la oferta\
+             perteneciente al proyecto. Error EmEmpleados logeado\
+            """),
     N_OFERTA_NOT_NULL("1308", "NOferta no puede ser nulo"),
     N_VERSION_NOT_NULL("1309", "NVersion no puede ser nulo"),
     N_REVISION_NOT_NULL("1310", "NRevision no puede ser nulo"),
@@ -269,8 +271,10 @@ public enum ErroresEnum {
     PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED("1696", "Sell Probability above 100%"),
 
     //Selector de empleados (1700-1709)
-    PL_DOES_NOT_EXIST_EMPLOYEES("1700", "No se han encontrado empleados en su equipo de trabajo o puede que no" +
-            "esté asignado a un proyecto como responsable técnico"),
+    PL_DOES_NOT_EXIST_EMPLOYEES("1700", """
+            No se han encontrado empleados en su equipo de trabajo o puede que no\
+            esté asignado a un proyecto como responsable técnico\
+            """),
 
     MANAGER_DOES_NOT_EXIST_EMPLOYEES("1701", "No eres mánager de ningún empleado"),
     THERE_ARE_NOT_EMPLOYEES("1702", "No hay empleados para esta consulta"),

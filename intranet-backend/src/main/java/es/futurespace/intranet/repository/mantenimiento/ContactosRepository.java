@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
@@ -67,8 +67,10 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
             " WHERE CAST(co.idContacto as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC"
             , nativeQuery = true)
     Page<CtContactos> getContactos(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT co FROM CtContactos co " +
-            "WHERE CONCAT(co.idContacto, '') LIKE %:userTextFilter% OR co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
+    @Query("""
+            SELECT co FROM CtContactos co \
+            WHERE CONCAT(co.idContacto, '') LIKE %:userTextFilter% OR co.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC\
+            """)
     Page<CtContactos> getContactos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
 

@@ -8,7 +8,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.List;
 
 public class MockMailSender implements MailSender {

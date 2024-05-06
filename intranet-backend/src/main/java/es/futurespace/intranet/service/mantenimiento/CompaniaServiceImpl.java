@@ -12,7 +12,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.codehaus.plexus.util.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -30,7 +29,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private final CompaniaRepository companiaRepository;
 
-    @Autowired
     public CompaniaServiceImpl(CompaniaRepository companiaRepository) {
         this.companiaRepository = companiaRepository;
     }

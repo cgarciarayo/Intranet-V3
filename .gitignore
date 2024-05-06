@@ -26,6 +26,7 @@ pnpm-debug.log*
 *.sw?
 *.iml
 
+intranet-backend/.settings/
 intranet-backend/target
 intranet-backend/src/main/resources/public/
 intranet-backend/intranet-backend.iml

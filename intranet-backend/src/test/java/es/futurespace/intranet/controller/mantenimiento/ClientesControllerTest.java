@@ -5,13 +5,15 @@ import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class ClientesControllerTest {
 
     @InjectMocks
@@ -29,11 +32,6 @@ public class ClientesControllerTest {
 
     @Mock
     private ClientesService clientesService;
-
-    @Before
-    public void init() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetClientsPageable() {
@@ -51,10 +49,10 @@ public class ClientesControllerTest {
                     .thenReturn(clientesPage);
             result = clientesController.getClientsPageable(pageable, "Clientes");
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
 
     }
 
@@ -72,11 +70,11 @@ public class ClientesControllerTest {
                     .thenReturn(clienteLimitedDTOArrayList);
             result = clientesController.getAllClientesInClientesLimitedDTO();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertFalse(result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertFalse(result.getBody().isEmpty());
     }
     @Test
     public void testGetClientesByRTDTO() {
@@ -96,15 +94,13 @@ public class ClientesControllerTest {
             throw new RuntimeException(e);
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
 
     @Test
     public void testGetClientesLimitedFromProjectsForCurrentUser() {
-
-        MockSecurityTest.mockSecurity();
 
         ResponseEntity<List<ClienteLimitedDTO>> result1, result2 = null;
         ClienteLimitedDTO clienteLimitedDTO = new ClienteLimitedDTO();
@@ -122,11 +118,11 @@ public class ClientesControllerTest {
             throw new RuntimeException(e);
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertFalse(result1.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertFalse(result1.getBody().isEmpty());
 
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertFalse(result2.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assertions.assertFalse(result2.getBody().isEmpty());
     }
 
     @Test
@@ -144,10 +140,10 @@ public class ClientesControllerTest {
 
             result = clientesController.createCliente(new ClClientes());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(result);
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -164,10 +160,10 @@ public class ClientesControllerTest {
 
             result = clientesController.updateCliente(clientes);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

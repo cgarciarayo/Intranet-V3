@@ -14,7 +14,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -41,7 +40,6 @@ public class RolesServiceImpl implements RolesService {
 
     private final ProyectoRepository proyectoRepository;
 
-    @Autowired
     public RolesServiceImpl(RolesEmpleadoRepository rolesEmpleadoRepository, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
         this.empleadosRepository = empleadosRepository;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;

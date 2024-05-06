@@ -1,40 +1,36 @@
 package es.futurespace.intranet.config;
 
-import es.futurespace.intranet.security.NoAuthenticationProvider;
 import es.futurespace.intranet.security.UserDetailsMapper;
 import es.futurespace.intranet.security.XAuthTokenFilter;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.core.support.BaseLdapPathContextSource;
+import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.config.annotation.ObjectPostProcessor;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import java.util.Arrays;
-import java.util.Collections;
 
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
 @Profile("!" + Constants.SPRING_PROFILE_NO_AUTH)
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
@@ -86,7 +82,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${guest-users.in-memory.rrhh-admin.password}")
     private String rrhhAdminPassword;
 
-    @Autowired
     public SecurityConfig(UserDetailsMapper userDetailsMapper) {
         this.userDetailsMapper = userDetailsMapper;
     }
@@ -97,101 +92,63 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
      * @param http el configurador de seguridad http
      * @throws Exception si se produce un error
      */
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .csrf().disable()
-                .authorizeRequests()
-                // estas solicitudes tienen libre acceso
-                .antMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
-                // cualquier otra solicitud requiere autenticación
-                .anyRequest().authenticated();
+                .sessionManagement(management -> management
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable())
+                .authorizeRequests(requests -> requests
+                        // estas solicitudes tienen libre acceso
+                        .requestMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
+                        // cualquier otra solicitud requiere autenticación
+                        .anyRequest().authenticated());
 
         http
                 .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
                 .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
                         UsernamePasswordAuthenticationFilter.class);
+        return http.build();
     }
 
-    @Override
-    public void configure(AuthenticationManagerBuilder auth) throws Exception {
-        // inicializamos la autenticación en memoria para usuarios de prueba en entornos que no sean de producción
-        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_PRODUCTION)) {
-            auth.inMemoryAuthentication()
-                    .withUser(firstStandardUsername)
-                    .password(passwordEncoder().encode(firstStandardPassword))
-                    .roles(AuthoritiesConstants.USER)
-                    .and()
-                    .withUser(secondStandardUsername)
-                    .password(passwordEncoder().encode(secondStandardPassword))
-                    .roles(AuthoritiesConstants.USER)
-                    .and()
-                    .withUser(plUsername)
-                    .password(passwordEncoder().encode(plPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.PROJECT_LEADER)
-                    .and()
-                    .withUser(validatorUsername)
-                    .password(passwordEncoder().encode(validatorPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.VALIDADOR)
-                    .and()
-                    .withUser(rcUsername)
-                    .password(passwordEncoder().encode(rcPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.RESPONSABLE_COMERCIAL)
-                    .and()
-                    .withUser(directorUsername)
-                    .password(passwordEncoder().encode(directorPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.DIRECTOR, AuthoritiesConstants.MANAGER)
-                    .and()
-                    .withUser(rrhhAdminUsername)
-                    .password(passwordEncoder().encode(rrhhAdminPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.RRHH_ADMIN);
-        }
-
-        // si estamos en desarrollo, no utilizamos el LDAP, utilizamos un provider que autentique siempre
-        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_NO_LDAP)) {
-            log.info("Configuring LDAP authentication");
-            auth
-                    .ldapAuthentication()
-                    .contextSource()
-                    .url(ldapUrl + "/" + ldapBaseDN)
-                    .managerDn(ldapManagerDN)
-                    .managerPassword(ldapManagerPass)
-                    .and()
-                    .userSearchFilter(userSearchFilter)
-                    .userDetailsContextMapper(userDetailsMapper);
-        } else {
-            auth.authenticationProvider(fakeAuthenticationProvider());
-        }
-
-        auth.objectPostProcessor(new ObjectPostProcessor<Object>() {
-            @Override
-            public <O> O postProcess(O object) {
-                ProviderManager providerManager = (ProviderManager) object;
-                if (providerManager.getProviders().size()>1){
-                    Collections.swap(providerManager.getProviders(), 0, 1);
-                }
-
-                return object;
-            }
-        });
-    }
 
     @Bean
-    public AuthenticationProvider fakeAuthenticationProvider() {
-        return new NoAuthenticationProvider();
-    }
+    public AuthenticationManager authManager(BaseLdapPathContextSource source, AuthenticationManagerBuilder authBuilder) throws Exception {
+        log.info("Configuring LDAP authentication");
 
-    @Bean
-    @Override
-    public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
+        LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(source);
+        factory.setUserSearchFilter(userSearchFilter);
+        factory.setUserDetailsContextMapper(userDetailsMapper);
+
+        return factory.createAuthenticationManager();
+
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    @Bean
+    LdapTemplate ldapTemplate() {
+        return new LdapTemplate(contextSource());
+    }
+
+    @Bean
+    public LdapContextSource contextSource() {
+        LdapContextSource ldapContextSource = new LdapContextSource();
+        ldapContextSource.setUrl(ldapUrl);
+        ldapContextSource.setBase(ldapBaseDN);
+        ldapContextSource.setUserDn(ldapManagerDN);
+        ldapContextSource.setPassword(ldapManagerPass);
+        ldapContextSource.afterPropertiesSet();
+        return ldapContextSource;
+    }
+
+    @Bean
+    public SecurityEvaluationContextExtension securityEvaluationContextExtension() {
+        return new SecurityEvaluationContextExtension();
+    }
+
+
 }

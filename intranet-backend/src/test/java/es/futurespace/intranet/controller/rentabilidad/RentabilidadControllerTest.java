@@ -9,26 +9,29 @@ import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import static org.springframework.http.HttpStatus.OK;
 
+@ExtendWith(MockitoExtension.class)
 public class RentabilidadControllerTest {
 
     @InjectMocks
@@ -40,11 +43,6 @@ public class RentabilidadControllerTest {
     EjecucionesService ejecucionesService;
     @Mock
     EstadosRentabilidadService estadosRentabilidadService;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetByDinamicQuery() {
@@ -67,7 +65,7 @@ public class RentabilidadControllerTest {
                     StringUtils.EMPTY,
                     fechaInicioSql,
                     fechaFinSql,
-                    new Integer(0),
+                    Integer.valueOf(0),
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
@@ -75,9 +73,9 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>()
             );
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
@@ -113,7 +111,7 @@ public class RentabilidadControllerTest {
                     StringUtils.EMPTY,
                     fechaInicioSql,
                     fechaFinSql,
-                    new Integer(0),
+                    Integer.valueOf(0),
                     new ArrayList<>(),
                     new ArrayList<>(),
                     new ArrayList<>(),
@@ -122,9 +120,9 @@ public class RentabilidadControllerTest {
                     httpServletResponse
             );
 
-            Assert.assertEquals(OK, response.getStatus());
+            Assertions.assertEquals(OK, response.getStatus());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
 
@@ -161,22 +159,21 @@ public class RentabilidadControllerTest {
                     new ArrayList<String>(),
                     httpServletResponse);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(OK, response.getStatus());
+        Assertions.assertEquals(OK, response.getStatus());
 
     }
 
     @Test
     public void testGetEjecucionesByIdProyecto() {
-        MockSecurityTest.mockSecurity();
         ResponseEntity<List<ProyectoEjecucionDTO>> response = null;
         List<ProyectoEjecucionDTO> result = new ArrayList<>();
 
         Mockito.when(ejecucionesService.getEjecucionesByIdProyecto(Mockito.anyInt()))
                 .thenReturn(result);
         response = rentabilidadController.getEjecucionesByIdProyecto(0);
-        Assert.assertEquals(OK, response.getStatusCode());
+        Assertions.assertEquals(OK, response.getStatusCode());
     }
 
 //    @Test
@@ -244,10 +241,10 @@ public class RentabilidadControllerTest {
                     httpServletResponse
             );
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(OK, response.getStatus());
+        Assertions.assertEquals(OK, response.getStatus());
     }
 
     @Test
@@ -271,9 +268,9 @@ public class RentabilidadControllerTest {
             response = rentabilidadController.getCalidad(date1Sql,
                     date2Sql, new ArrayList<>(), new ArrayList<>());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(OK, response.getStatusCode());
+        Assertions.assertEquals(OK, response.getStatusCode());
     }
 }

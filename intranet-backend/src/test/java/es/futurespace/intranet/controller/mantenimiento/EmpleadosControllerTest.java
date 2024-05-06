@@ -13,13 +13,15 @@ import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -28,11 +30,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class EmpleadosControllerTest {
 
     @InjectMocks
@@ -43,11 +46,6 @@ public class EmpleadosControllerTest {
 
     @Mock
     AuthenticationFacade principal;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     private static EmEmpleados mockEmEmpleados() {
         CtOficinas ctOficinas = new CtOficinas();
@@ -71,11 +69,11 @@ public class EmpleadosControllerTest {
 
             result = empleadosController.getLoggedInEmployee();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -96,8 +94,8 @@ public class EmpleadosControllerTest {
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -123,11 +121,11 @@ public class EmpleadosControllerTest {
                     StringUtils.EMPTY, 0);
 
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody().getContent());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody().getContent());
 
     }
 
@@ -142,10 +140,10 @@ public class EmpleadosControllerTest {
                     .thenReturn(empleado);
             result = empleadosController.getEmpleadosByIdCia(0);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
     }
 
 
@@ -163,10 +161,10 @@ public class EmpleadosControllerTest {
 
             result = empleadosController.newEmployee(new EmEmpleados());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -183,10 +181,10 @@ public class EmpleadosControllerTest {
 
             result = empleadosController.updateEmployee(new EmEmpleados());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -204,11 +202,11 @@ public class EmpleadosControllerTest {
 
             result = empleadosController.updateIdCiaManagerEmployee(0, 1);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -231,8 +229,8 @@ public class EmpleadosControllerTest {
             throw new RuntimeException(e);
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -249,10 +247,10 @@ public class EmpleadosControllerTest {
         try {
             result = empleadosController.getEmpleadosByPuestoTamSdm();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
 
     }
@@ -277,11 +275,11 @@ public class EmpleadosControllerTest {
         try {
             result = empleadosController.getEmpleadoWithRol(roleUser.intValue());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -301,13 +299,13 @@ public class EmpleadosControllerTest {
             result1 = empleadosController.getAllManagers(true);
             result2 = empleadosController.getAllManagers(false);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(!result1.getBody().isEmpty());
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(!result2.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertTrue(!result1.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assertions.assertTrue(!result2.getBody().isEmpty());
     }
 
     @Test
@@ -326,8 +324,8 @@ public class EmpleadosControllerTest {
             throw new RuntimeException(e);
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -344,11 +342,11 @@ public class EmpleadosControllerTest {
                     .thenReturn(empleadoList);
             result = empleadosController.getEmployeesByRTList(idManagers);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -369,10 +367,10 @@ public class EmpleadosControllerTest {
                     response);
 
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatus());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatus());
     }
 
     @Test
@@ -382,11 +380,11 @@ public class EmpleadosControllerTest {
         try {
             result = empleadosController.getRts();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -397,11 +395,11 @@ public class EmpleadosControllerTest {
         try {
             result = empleadosController.getRcs();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
 }

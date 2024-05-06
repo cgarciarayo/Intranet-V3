@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -37,8 +37,10 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idTipoFichaje el id del tipo de fichaje
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
-            "AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    @Query(value = """
+            SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia \
+            AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1\
+            """, nativeQuery = true)
     AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
     /*
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
@@ -102,7 +104,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoFichaje();*/
-    @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
-    List <AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
+    @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia.idProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
+    List<AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
 
 }

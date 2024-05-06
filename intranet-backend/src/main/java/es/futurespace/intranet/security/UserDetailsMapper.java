@@ -1,12 +1,10 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
@@ -29,7 +27,6 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
     private final EmpleadosRepository empleadosRepository;
     private final SessionRegistry sessionRegistry;
 
-    @Autowired
     public UserDetailsMapper(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
         this.empleadosRepository = empleadosRepository;
         this.sessionRegistry = sessionRegistry;
@@ -39,7 +36,7 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
         // construimos el email
         Optional<EmEmpleados> userOptional = empleadosRepository.findByEmailAndFechaBajaCiaNull(username + "@futurespace.es");
         // si no se encuentra al empleado, devolver un usuario sin roles
-        if (!userOptional.isPresent()) {
+        if (userOptional.isEmpty()) {
             return new AuthenticatedUser(null, null, null, Collections.emptyList(), null);
         }
         // se busca el usuario en el registro de sesión que no esté expirado

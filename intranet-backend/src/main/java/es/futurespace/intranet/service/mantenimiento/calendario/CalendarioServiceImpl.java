@@ -19,7 +19,6 @@ import es.futurespace.intranet.utils.constants.CalendarioConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -47,7 +46,6 @@ public class CalendarioServiceImpl implements CalendarioService {
     private final TiposDiaRepository tiposDiaRepository;
 
 
-    @Autowired
     public CalendarioServiceImpl(CalendarioRepository calendarioRepository,
                                  TiposJornadasRepository tiposJornadasRepository,
                                  CalendarioVacacionesRepository vacacionesDatosGeneralesRepository,
