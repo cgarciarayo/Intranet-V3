@@ -595,6 +595,27 @@
                 </div>
               </v-card>
             </v-tab-item>
+              <!--          Pestaña de Planning-->
+             <v-tab-item v-if="showRent">
+              <planning
+                  :key="rentabilidadKey"
+                  :masPresupuesto="masPresupuesto"
+                  @actualizarMasPresupuesto="actualizarMasPresupuesto"
+                  @showMoreBudget="showMoreBudget"
+                  ref="planning"
+                  class="rounded-xl"
+                  :tab-item-planning="true"
+                  :proyecto="proyectoDTO"
+                  @addPresupuesto="addPresupuesto"
+              />
+              <p>
+              <v-row>
+        <v-col cols="auto" class="ml-4"><span
+            class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('lMessageRentabilidad') }}
+        </v-col>
+      </v-row>
+    </p>
+          </v-tab-item>
             <!-- Pestaña de Responsables-->
             <v-tab-item>
             <v-card flat class="rounded-xl" color="background3">
@@ -1343,6 +1364,7 @@ import {ofertasService} from "@/services/mantenimiento/ofertas.service";
 import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/RentabilidadTab";
+import planning from "@/components/Proyectos/PlanningTab";
 import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
@@ -1365,6 +1387,7 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
+    planning,
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
@@ -1409,6 +1432,7 @@ export default {
       empleadoAdmin: null,
       tabItems: [  
         this.$t("tProyectData"),
+        this.$t("tPlanning"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
         this.$t("tProyectCostEffectiveness"),
@@ -2819,18 +2843,56 @@ export default {
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
 
+         /***************************************************************************************
+         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
+         * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
+         * se hacen cambios en rentabilidad, no se modificará la planning.                      *
+         ****************************************************************************************/
+
+        /** Guardando datos de planning.. **/
+
+         if ((typeof this.$refs.planning) != 'undefined') {
+          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+          if(typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined'){            
+            this.message = this.$t("lSavingProfitability");
+
+            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
+
+              //Guardado de los grados de ejecución
+              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+              if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
+                this.desactivarSpinner()
+                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                return //Corto el método
+
+              } else {estadosOfertaService
+                this.message = this.$t("lSavingProfitability");
+                this.activarSpinner()
+                this.$refs.planning.saveEjecuciones()
+              }
+            }
+
+          }
+        }
+
         /** Guardando datos de rentabilidad.. **/
         /**
          * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
          * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
+
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
-          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+           //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
           if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined'){            
             this.message = this.$t("lSavingProfitability");
 
-            /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+             //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
             if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
                 (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                     this.roles.includes("ROLE_JEFE_PROYECTO") ||
@@ -2989,9 +3051,9 @@ export default {
       this.clearValidations()
     },
     saveCreateProyect() {
-      if (this.validate()) {
+      //if (this.validate()) {
         this.save()
-      }
+      //}
     },
     validate() {
       return this.$refs.form.validate()

@@ -12,9 +12,15 @@ public interface RentabilidadService {
 
     ProyectoRentabilidadDTO obtenerRentabilidad(Integer idProyecto) throws IntranetException;
 
+    ProyectoRentabilidadDTO obtenerRentabilidadPlanning(Integer idProyecto) throws IntranetException;
+
     ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto) throws IntranetException;
 
+    ProyectoRentabilidadDTO generarDTORentabilidadPlanning(Integer idProyecto) throws IntranetException;
+
     ProyectoRentabilidadDTO actualizarRentabilidad(Integer idProyecto, ProyectoRentabilidadDTO rentabilidad) throws IntranetException;
+
+    ProyectoRentabilidadDTO actualizarPlanning(Integer idProyecto, ProyectoRentabilidadDTO rentabilidad) throws IntranetException;
 
     List<RtEjecuciones> generarEjecucionesVacias(Integer idProyecto) throws IntranetException;
 

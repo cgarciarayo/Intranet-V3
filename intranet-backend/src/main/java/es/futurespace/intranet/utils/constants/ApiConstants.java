@@ -685,6 +685,14 @@ public class ApiConstants {
      */
     public static final String RENTABILIDADCONTROLLER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "{idProyecto}";
 
+
+
+
+    public static final String RENTABILIDADCONTROLLER_PLAN_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "plann/" + "{idProyecto}";
+    public static final String RENTABILIDADCONTROLLER_PLANNING_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "planning" + PATH + "{idProyecto}";
+
+
+
     /**
      * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
      */
@@ -1039,6 +1047,19 @@ public class ApiConstants {
      * The constant TIPORENTABILIDADCONTROLLER_PATH.
      */
     public static final String TIPORENTABILIDADCONTROLLER_PATH = PATH + "tipoRentabilidad/{idProyecto}";
+
+
+
+
+
+
+
+    public static final String TIPORENTABILIDADCONTROLLER_PLANNING_PATH = PATH + "tipoRentabilidad/planning/{idProyecto}";
+
+
+
+
+
 
 
     /////////////////////////////TIPO CLIENTE CONTROLLER///////////////////////////////
