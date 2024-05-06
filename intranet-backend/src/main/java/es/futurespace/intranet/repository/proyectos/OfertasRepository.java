@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -18,9 +18,11 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Query("Select f FROM PrOfertas f WHERE f.idProyecto = :idProyecto AND f.fechaBaja IS NULL")
     List<PrOfertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
-    @Query("Select new PrOfertas(f.idOferta, f.idResponsableComercial, f.empleadoResponsableComercial, f.numeroOferta, " +
-            "f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe, f.autor, f.fechaBaja) FROM PrOfertas f " +
-            "WHERE f.idProyecto = :idProyecto")
+    @Query("""
+            Select new PrOfertas(f.idOferta, f.idResponsableComercial, f.empleadoResponsableComercial, f.numeroOferta, \
+            f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe, f.autor, f.fechaBaja) FROM PrOfertas f \
+            WHERE f.idProyecto = :idProyecto\
+            """)
     List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto AND o.fechaBaja IS NULL order by o.fechaModi DESC, o.fechaAlta DESC")
@@ -61,8 +63,10 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
     @Transactional
     @Modifying
-    @Query(value = "UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
-            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.idOferta=:idOferta")
+    @Query(value = """
+            UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, \
+            o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor, o.idCiaUsuarioModi=:idCiaUsuarioModi WHERE o.idOferta=:idOferta\
+            """)
     void editarOferta(@Param("idOferta") Integer idOferta, @Param("numeroVersion") Integer numeroVersion, @Param("numeroRevision") Integer numeroRevision,
                       @Param("url") String url, @Param("idEstadoOferta") Integer idEstadoOferta,
                       @Param("idResponsableComercial") Integer idResponsableComercial, @Param("autor") String autor, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);

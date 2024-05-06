@@ -1,4 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
+
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
@@ -19,20 +20,19 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
-import java.math.BigInteger;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -66,7 +66,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
-    @Autowired
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
                                        OfertasRepository ofertasRepository, PedidoRepository pedidoRepository,
                                        ConsultaProyectosExcelView consultaProyectosExcelView,
@@ -143,9 +142,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         try {
             StringBuilder queryBuilder = new StringBuilder();
 
-            queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
-                    "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
-                    "p.idEstadoProyecto=ep.idEstadoProyecto");
+            queryBuilder.append("""
+                    SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on \
+                    p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on \
+                    p.idEstadoProyecto=ep.idEstadoProyecto\
+                    """);
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
@@ -775,7 +776,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     private long getResultsNumber(String queryAux) {
         Query query = entityManager.createNativeQuery("SELECT COUNT(*) FROM (" + queryAux + ") AS total;");
-        return ((BigInteger) query.getSingleResult()).longValue();
+        return ((Long) query.getSingleResult());
     }
 
 
@@ -1008,9 +1009,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             StringBuilder queryBuilder = new StringBuilder();
 
-            queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
-                    "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
-                    "p.idEstadoProyecto=ep.idEstadoProyecto ");
+            queryBuilder.append("""
+                    SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on \
+                    p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on \
+                    p.idEstadoProyecto=ep.idEstadoProyecto \
+                    """);
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);

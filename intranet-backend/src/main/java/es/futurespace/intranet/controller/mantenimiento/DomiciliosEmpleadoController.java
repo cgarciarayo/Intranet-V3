@@ -9,7 +9,6 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,7 +30,6 @@ DomiciliosEmpleadoController {
 
     private final DomicilioEmpleadoService domicilioEmpleadoService;
 
-    @Autowired
     public DomiciliosEmpleadoController(DomicilioEmpleadoService domicilioEmpleadoService) {
         this.domicilioEmpleadoService = domicilioEmpleadoService;
     }

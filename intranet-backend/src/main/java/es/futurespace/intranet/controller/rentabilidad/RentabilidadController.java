@@ -14,7 +14,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
 
@@ -43,7 +42,6 @@ public class RentabilidadController {
 
     private final PuestosService puestosService;
 
-    @Autowired
     public RentabilidadController(RentabilidadService rentabilidadService,
                                   EstadosRentabilidadService estadosRentabilidadService,
                                   EjecucionesService ejecucionesService, ProyectoService proyectoService,

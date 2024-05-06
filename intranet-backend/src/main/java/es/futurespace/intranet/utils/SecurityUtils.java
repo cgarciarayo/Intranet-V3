@@ -22,7 +22,7 @@ import org.springframework.util.StringUtils;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -134,9 +134,9 @@ public final class SecurityUtils {
         // if the signature matches
         if (Objects.equals(signature, signatureToMatch)) {
             // if the user details is an instance of the custom implementation
-            if (userDetails instanceof AuthenticatedUser) {
+            if (userDetails instanceof AuthenticatedUser user) {
                 // validate the fingerprint
-                return Objects.equals(signature, ((AuthenticatedUser) userDetails).getFingerprint());
+                return Objects.equals(signature, user.getFingerprint());
             }
             // otherwise return true, the token is valid anyway
             return true;

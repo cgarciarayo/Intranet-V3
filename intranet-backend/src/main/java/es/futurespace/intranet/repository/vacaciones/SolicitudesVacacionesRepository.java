@@ -17,36 +17,51 @@ import java.util.List;
 @Transactional
 public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicitudesVacaciones, Integer> {
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)")
+    @Query(value = """
+            SELECT sv FROM VcSolicitudesVacaciones sv \
+            WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)\
+            """)
     VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
-    @Query("SELECT sv FROM" +
-            " VcSolicitudesVacaciones sv " + "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query("""
+            SELECT sv FROM\
+             VcSolicitudesVacaciones sv \
+            WHERE(sv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     List<VcSolicitudesVacaciones> findSolicitudesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT sv FROM VcSolicitudesVacaciones sv \
+            WHERE(sv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     VcSolicitudesVacaciones findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Modifying
-    @Query(value = "UPDATE VcSolicitudesVacaciones sv SET sv.idCiaEmpleado = :idCiaEmpleado, sv.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "sv.descripcion= :descripcion," + "sv.diasPasadoConsumidos= :diasPasadoConsumidos," + "sv.diasPresenteConsumidos= :diasPresenteConsumidos" +
-            " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+    @Query(value = """
+            UPDATE VcSolicitudesVacaciones sv SET sv.idCiaEmpleado = :idCiaEmpleado, sv.idEstadoVacaciones = :idEstadoVacaciones, \
+            sv.descripcion= :descripcion,\
+            sv.diasPasadoConsumidos= :diasPasadoConsumidos,\
+            sv.diasPresenteConsumidos= :diasPresenteConsumidos\
+             WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones\
+            """)
     void updateVacationRequest(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                @Param("idEstadoVacaciones") Integer idEstadoVacaciones, @Param("descripcion") String descripcion,
                                @Param("diasPasadoConsumidos") Integer diasPasadoConsumidos, @Param("diasPresenteConsumidos") Integer diasPresenteConsumidos);
 
     @Modifying
-    @Query(value = "UPDATE VcSolicitudesVacaciones sv SET sv.correoCodError = :correoCodError"  +
-            " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+    @Query(value = """
+            UPDATE VcSolicitudesVacaciones sv SET sv.correoCodError = :correoCodError\
+             WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones\
+            """)
     void updateVacationRequestCorreoCodError(@Param("correoCodError") Integer correoCodError, @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
-            "sv.idSolicitudVacaciones IN (" +
-            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
-            "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
-            ")")
+    @Query(value = """
+            SELECT sv FROM VcSolicitudesVacaciones sv \
+            WHERE sv.idCiaEmpleado = :idCiaEmpleado AND \
+            sv.idSolicitudVacaciones IN (\
+            SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv \
+            WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin\
+            )\
+            """)
     List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodo(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                       @Param("fechaInicio") java.sql.Date fechaInicio,
                                                                       @Param("fechaFin") java.sql.Date fechaFin);
@@ -62,13 +77,15 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     /*"SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
             "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp " +
             "WHERE(vp.idProyecto IN (SELECT DISTINCT p.idProyecto FROM PrProyectos  as p WHERE p.idCiaRT = :idCiaEmpleado)))*/
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
-            "sv.estadoVacaciones.estado = :estado AND " +
-            "sv.idSolicitudVacaciones IN (" +
-            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
-            "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
-            ")")
+    @Query(value = """
+            SELECT sv FROM VcSolicitudesVacaciones sv \
+            WHERE sv.idCiaEmpleado = :idCiaEmpleado AND \
+            sv.estadoVacaciones.estado = :estado AND \
+            sv.idSolicitudVacaciones IN (\
+            SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv \
+            WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin\
+            )\
+            """)
     List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodoAndEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                                @Param("fechaInicio") java.sql.Date fechaInicio,
                                                                                @Param("fechaFin") java.sql.Date fechaFin,
@@ -126,9 +143,11 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * @param descripcion           la nueva descripción
      */
     @Modifying
-    @Query("UPDATE VcSolicitudesVacaciones sv SET sv.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "sv.descripcion= :descripcion, sv.idCiaUsuarioModi = :idCiaUsuario" +
-            " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+    @Query("""
+            UPDATE VcSolicitudesVacaciones sv SET sv.idEstadoVacaciones = :idEstadoVacaciones, \
+            sv.descripcion= :descripcion, sv.idCiaUsuarioModi = :idCiaUsuario\
+             WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones\
+            """)
     void updateVacationStateAndDescription(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
                                            @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                            @Param("descripcion") String descripcion,
@@ -136,11 +155,13 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
     @Modifying
     @Transactional
-    @Query(value = "UPDATE VcSolicitudesVacaciones vc SET " +
-            "vc.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "vc.idCiaUsuarioModi = :idCiaUsuarioModi, " +
-            "vc.descripcion = :descripcion " +
-            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
+    @Query(value = """
+            UPDATE VcSolicitudesVacaciones vc SET \
+            vc.idEstadoVacaciones = :idEstadoVacaciones, \
+            vc.idCiaUsuarioModi = :idCiaUsuarioModi, \
+            vc.descripcion = :descripcion \
+            WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones\
+            """)
     void updateEstadoVacaciones(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
                                 @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,

@@ -9,13 +9,12 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -33,7 +32,6 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     private final EmpleadosRepository empleadosRepository;
     private final EmailService emailService;
 
-    @Autowired
     public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository,
                                   EmpleadosRepository empleadosRepository, EmailService emailService) {
         this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;

@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "CT_TIPOS_CALCULO_RENTABILIDAD")

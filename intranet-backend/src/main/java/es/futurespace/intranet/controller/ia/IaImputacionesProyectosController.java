@@ -6,7 +6,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 public class IaImputacionesProyectosController {
     private final IaImputacionesProyectosService imputacionesProyectosService;
 
-    @Autowired
     public IaImputacionesProyectosController(IaImputacionesProyectosService imputacionesProyectosService) {
         this.imputacionesProyectosService = imputacionesProyectosService;
     }

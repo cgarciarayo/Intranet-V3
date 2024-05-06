@@ -7,19 +7,21 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -29,6 +31,7 @@ import java.util.List;
 /**
  * Clase de test encargada de reproducir el comportamiento de FichajeController
  */
+@ExtendWith(MockitoExtension.class)
 public class FichajeControllerTest {
 
     @InjectMocks
@@ -36,10 +39,6 @@ public class FichajeControllerTest {
 
     @Mock
     private FichajeOnlineService fichajeOnlineService;
-
-    @Before
-    public void init(){ MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void newAcFichajesRegisterTest(){
@@ -54,12 +53,12 @@ public class FichajeControllerTest {
             Mockito.when(fichajeOnlineService.setNewFichajeOnline(Mockito.any(), Mockito.anyString())).thenReturn(acFichajes);
             result = fichajesController.newAcFichajesRegister(tipoFichaje);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
 
     }
@@ -75,10 +74,10 @@ public class FichajeControllerTest {
             Mockito.when(fichajeOnlineService.getLastConnexion(Mockito.any(),Mockito.anyInt())).thenReturn(acFichajes);
             result = fichajesController.checkConnectionState();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -94,11 +93,11 @@ public class FichajeControllerTest {
         try{
             result=fichajesController.getDatabaseCurrentTimestamp();
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -110,10 +109,10 @@ public class FichajeControllerTest {
             Mockito.when(fichajeOnlineService.getLastConnectionDateByType(Mockito.any(),Mockito.anyInt(),Mockito.any())).thenReturn(lastfichaje);
             result = fichajesController.lastSignInByType(Integer.valueOf(0));
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -126,7 +125,7 @@ public class FichajeControllerTest {
         try {
             Mockito.when(fichajeOnlineService.getTimesPause(Mockito.anyInt())).thenReturn(tiemposPausa);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
         ResponseEntity<List<Date>> result=null;
@@ -134,11 +133,11 @@ public class FichajeControllerTest {
         try{
             result=fichajesController.tiemposPausa();
         } catch (IntranetException e){
-            Assert.fail(e.getLocalizedMessage());
+            Assertions.fail(e.getLocalizedMessage());
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 
@@ -163,9 +162,9 @@ public class FichajeControllerTest {
                     fechaFin
             );
 
-            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
 
@@ -187,10 +186,10 @@ public class FichajeControllerTest {
             Mockito.when(fichajeOnlineService.getAllFichajesErroneosByFechas(Mockito.any(),Mockito.any(),Mockito.anyString())).thenReturn(acFichajesErroneos);
             result =fichajesController.getAllFichajesErroneos(fecha1,fecha2);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 
@@ -223,9 +222,9 @@ public class FichajeControllerTest {
                     fechaFin,
                     Mockito.mock(HttpServletResponse.class)
             );
-            Assert.assertEquals(HttpStatus.OK, response.getStatus());
+            Assertions.assertEquals(HttpStatus.OK, response.getStatus());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
     }
 
@@ -247,10 +246,10 @@ public class FichajeControllerTest {
             Mockito.when(fichajeOnlineService.getAllHorasTotalesByFechasAndId(Mockito.any(),Mockito.any(),Mockito.anyList(),Mockito.any(),Mockito.any())).thenReturn(acFichajesHorasTotalesDTOS);
             result = fichajesController.getAllHorasTotalesByIdCia(data1,fecha1,fecha2,true);
         }catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -282,10 +281,10 @@ public class FichajeControllerTest {
                     mockResponse
             );
         } catch (IntranetException e) {
-            Assert.fail(e.getLocalizedMessage());
+            Assertions.fail(e.getLocalizedMessage());
         }
 
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
 
     }
 }

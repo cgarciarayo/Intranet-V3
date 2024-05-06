@@ -16,13 +16,12 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -52,7 +51,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private final EmailService emailService;
 
-    @Autowired
     public EquiposTrabajoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
                                      ProyectoRepository proyectoRepository,
                                      EmpleadosRepository empleadosRepository,
@@ -336,7 +334,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
-        if (!empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isPresent()) {
+        if (empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isEmpty()) {
             log.error(LogConstants.LOG_ERROR_VALIDATEIDCIAEMPLEADO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);

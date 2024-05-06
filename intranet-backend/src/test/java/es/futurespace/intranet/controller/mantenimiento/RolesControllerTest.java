@@ -8,13 +8,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -26,16 +28,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class RolesControllerTest{
     @InjectMocks
     private RolesController rolesController;
 
     @Mock
     private RolesService rolesService;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this); }
 
     /**
      * Mock EmpleadosDTO
@@ -65,10 +64,10 @@ public class RolesControllerTest{
 
             result = rolesController.getAllRolesEmpleados(StringUtils.EMPTY, pageable, 0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
     @Test
     public void testGetRolesFrom() {
@@ -84,10 +83,10 @@ public class RolesControllerTest{
 
             result = rolesController.getRolesFrom(Integer.valueOf(0));
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
     @Test
     public void testGetAllRolesEmpleadosExcept() {
@@ -107,10 +106,10 @@ public class RolesControllerTest{
                     .thenReturn(empleadosDTOList);
             result = rolesController.getAllRolesEmpleadosExcept(roleUser.intValue());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
     @Test
     public void testAssignRoleToEmpleados() {
@@ -126,16 +125,16 @@ public class RolesControllerTest{
         List<Integer> empleadosIdCiasList =Arrays.asList(0);
 
         try {
-            Mockito.when(rolesService.addRolesToAnEmpleado(
+            Mockito.when(rolesService.addRoleToEmpleados(
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any()))
                     .thenReturn(rolesEmpleadoList);
             result=rolesController.assignRoleToEmpleados(8,empleadosIdCiasList);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
 
     }
     @Test
@@ -161,8 +160,8 @@ public class RolesControllerTest{
             } catch (IntranetException e) {
                 throw new RuntimeException(e);
             }
-            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-            Assert.assertTrue(!result.getBody().isEmpty());
+            Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+            Assertions.assertTrue(!result.getBody().isEmpty());
         }
     @Test
     public void testDeleteRolesFromAnEmpleado() {
@@ -175,8 +174,8 @@ public class RolesControllerTest{
                     Mockito.any());
             result=rolesController.deleteRolesFromAnEmpleado(8,idRolesList);
     }catch(IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 }

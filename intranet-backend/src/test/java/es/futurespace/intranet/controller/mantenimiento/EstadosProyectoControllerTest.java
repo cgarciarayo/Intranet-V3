@@ -4,13 +4,15 @@ import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.EstadosProyectoServiceImpl;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +25,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+@ExtendWith(MockitoExtension.class)
 public class EstadosProyectoControllerTest {
 
     @InjectMocks
@@ -30,11 +33,6 @@ public class EstadosProyectoControllerTest {
 
     @Mock
     private EstadosProyectoServiceImpl estadosProyectoService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     /**
      * Mock CtEstadosProyecto
@@ -49,7 +47,6 @@ public class EstadosProyectoControllerTest {
 
     @Test
     public void testGetAllEstadosProyecto() {
-        MockSecurityTest.mockSecurity();
         Pageable pageable = PageRequest.of(0, 1);
         Page<CtEstadosProyecto> result1 = null;
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
@@ -63,10 +60,10 @@ public class EstadosProyectoControllerTest {
 
             result1 = estadosProyectoController.getAllEstadosProyecto(pageable,true);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertFalse(result1.isEmpty());
+        Assertions.assertFalse(result1.isEmpty());
     }
 
     @Test
@@ -83,11 +80,11 @@ public class EstadosProyectoControllerTest {
 
             result1 = estadosProyectoController.getEstadosProyectoForActiveProjectsOrAllProjects(false);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertFalse(Objects.requireNonNull(result1.getBody()).isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertFalse(Objects.requireNonNull(result1.getBody()).isEmpty());
     }
 
     @Test
@@ -102,10 +99,10 @@ public class EstadosProyectoControllerTest {
 
             result = estadosProyectoController.createEstadosProyecto(ctEstadosProyecto);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -120,11 +117,11 @@ public class EstadosProyectoControllerTest {
 
             result = estadosProyectoController.actualizarEstadoProyecto(ctEstadosProyecto);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -139,12 +136,12 @@ public class EstadosProyectoControllerTest {
 
             result =  estadosProyectoController.darDeBajaEstadoProyecto(0);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
 
     }
     @Test
@@ -161,10 +158,10 @@ public class EstadosProyectoControllerTest {
 
             result = estadosProyectoController.activarEstadosProyecto(estadosProyecto);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

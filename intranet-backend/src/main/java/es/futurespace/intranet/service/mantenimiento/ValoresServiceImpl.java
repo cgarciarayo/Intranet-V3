@@ -7,7 +7,6 @@ import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
@@ -23,7 +22,6 @@ public class ValoresServiceImpl implements ValoresService {
 
     private final ValoresRepository valoresRepository;
 
-    @Autowired
     public ValoresServiceImpl(ValoresRepository valoresRepository, AuthenticationFacade principal) {
         this.valoresRepository = valoresRepository;
         this.principal = principal;

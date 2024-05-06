@@ -10,7 +10,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -31,7 +30,6 @@ public class ClientesController {
 
     private final ClientesService clientesService;
 
-    @Autowired
     public ClientesController(ClientesService clientesService) {
         this.clientesService = clientesService;
     }
@@ -50,7 +48,7 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
-                                                               @RequestParam(value = "userTextFilter", required = false,
+                                                               @RequestParam(required = false,
                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();

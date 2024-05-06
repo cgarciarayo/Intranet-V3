@@ -6,7 +6,6 @@ import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -41,7 +40,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      *
      * @param sessionRegistry la instancia del registro de sesiones
      */
-    @Autowired
     public UserDetailsServiceImpl(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
         this.empleadosRepository = empleadosRepository;
         this.sessionRegistry = sessionRegistry;
@@ -60,7 +58,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         // construimos el email
         Optional<EmEmpleados> userOptional = empleadosRepository.findByEmailAndFechaBajaCiaNull(login + "@futurespace.es");
         // si no se encuentra al empleado, devolver un usuario sin roles
-        if (!userOptional.isPresent()) {
+        if (userOptional.isEmpty()) {
             return new AuthenticatedUser(null, login.toLowerCase(), login.toLowerCase(), Collections.emptyList(), null);
         }
         // se busca el usuario en el registro de sesión que no esté expirado

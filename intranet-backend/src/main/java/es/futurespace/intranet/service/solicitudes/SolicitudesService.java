@@ -5,7 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.List;
 
 public interface SolicitudesService {

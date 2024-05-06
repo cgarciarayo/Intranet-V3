@@ -11,9 +11,9 @@ import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
 import java.util.Objects;

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -16,15 +16,19 @@ import java.util.List;
 public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integer> {
 
 
-    @Query("SELECT ca FROM CaCalendarios ca " +
-            "WHERE ca.tipoJornada.periodoAplicacion = :periodo " +
-            "AND ca.tipoJornada.idOficina = :idOficina")
+    @Query("""
+            SELECT ca FROM CaCalendarios ca \
+            WHERE ca.tipoJornada.periodoAplicacion = :periodo \
+            AND ca.tipoJornada.idOficina = :idOficina\
+            """)
     List<CaCalendarios> findCalendarByIdOfficeAndYear(@Param("idOficina") Integer idOficina, @Param("periodo") Integer periodo);
 
     @Modifying
-    @Query("UPDATE CaCalendarios ca " +
-            "SET ca.idTipoDia = :idTipoDia, ca.idTipoJornada = :idTipoJornada, ca.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE ca.fechaCalendario = :fechaCalendario")
+    @Query("""
+            UPDATE CaCalendarios ca \
+            SET ca.idTipoDia = :idTipoDia, ca.idTipoJornada = :idTipoJornada, ca.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE ca.fechaCalendario = :fechaCalendario\
+            """)
     void updateByDate(@Param("fechaCalendario") Date fechaCalendario,
                       @Param("idTipoDia") Integer idTipoDia,
                       @Param("idTipoJornada") Integer idTipoJornada,
@@ -39,8 +43,10 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     void deleteByDateAndIdTipoJornada(@Param("fechaCalendario") Date fechaCalendario,
                                   @Param("idTipoJornada") Integer idTipoJornada);
 
-    @Query("SELECT COUNT (ca) FROM CaCalendarios ca WHERE ca.idTipoDia IS NULL" +
-            " AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
+    @Query("""
+            SELECT COUNT (ca) FROM CaCalendarios ca WHERE ca.idTipoDia IS NULL\
+             AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)\
+            """)
     Integer findWorkingDaysBetweenDates(@Param("fechaInicio") java.sql.Date fechaInicio,
                                         @Param("fechaFin") java.sql.Date fechaFin);
 
@@ -51,20 +57,26 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     /**
      * Este método devuelve los calendarios de una oficina dentro de un rango de fechas
      **/
-    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
-            "ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin")
+    @Query(value = """
+            SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND \
+            ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin\
+            """)
     List<CaCalendarios> getCalendarsByOfficeAndPeriod(@Param("idOficina") Integer idOficina, @Param("fechaInicio") Date fechaInicio,
                                                       @Param("fechaFin") Date fechaFin);
 
 
-    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
-            "ca.fechaCalendario =:fechaCalendario")
+    @Query(value = """
+            SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND \
+            ca.fechaCalendario =:fechaCalendario\
+            """)
     CaCalendarios findCalendarByOfficeAndDate(@Param("idOficina") Integer idOficina,
                                               @Param("fechaCalendario") Date fechaCalendario);
 
 
-    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
-            "ca.fechaCalendario =:fechaCalendario")
+    @Query(value = """
+            SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND \
+            ca.fechaCalendario =:fechaCalendario\
+            """)
     List<CaCalendarios> findCalendarListByOfficeAndDate(@Param("idOficina") Integer idOficina,
                                               @Param("fechaCalendario") Date fechaCalendario);
 

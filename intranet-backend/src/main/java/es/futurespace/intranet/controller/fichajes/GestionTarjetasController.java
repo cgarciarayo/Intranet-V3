@@ -11,7 +11,6 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +27,6 @@ public class GestionTarjetasController {
 
     private final GestionTarjetasService gestionTarjetasService;
 
-    @Autowired
     public GestionTarjetasController(GestionTarjetasService gestionTarjetasService) {
         this.gestionTarjetasService = gestionTarjetasService;
     }

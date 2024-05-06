@@ -1,28 +1,22 @@
 package es.futurespace.intranet.controller.permisos;
-import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.PermisosService;
-import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import io.swagger.models.auth.In;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 
@@ -39,7 +33,6 @@ public class PermisosController {
     private final PermisosService permisosService;
 
 
-    @Autowired
     public PermisosController(PermisosService permisosService) {
         this.permisosService = permisosService;
     }

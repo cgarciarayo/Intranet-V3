@@ -14,14 +14,13 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.CalendarioConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -38,7 +37,6 @@ public class CalendarioController {
     private final CalendarioService calendarioService;
 
 
-    @Autowired
     public CalendarioController(CalendarioService calendarioService, CalendarioServiceImpl calendarioServiceImpl) {
         this.calendarioService = calendarioService;
 
@@ -55,8 +53,8 @@ public class CalendarioController {
     @ResponseBody
     @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CaCalendarios>> getCalendarByOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
-                                                                          @RequestParam("periodo") Integer periodo) throws IntranetException {
+    public ResponseEntity<List<CaCalendarios>> getCalendarByOfficeAndYear(@RequestParam Integer idOficina,
+                                                                          @RequestParam Integer periodo) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -85,7 +83,7 @@ public class CalendarioController {
     @ResponseBody
     @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERLISTACALENDARIOPORTIPOJORNADA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CaTiposJornadas>> getWorkdayTypesByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
+    public ResponseEntity<List<CaTiposJornadas>> getWorkdayTypesByIdOfficeAndYear(@RequestParam Integer idOficina,
                                                                                   @RequestParam("periodo") Integer periodoAplicacion) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -115,8 +113,8 @@ public class CalendarioController {
     @ResponseBody
     @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERCALENDARIODATOSVACACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CaCalendariosVacaciones> getVacationsDataByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
-                                                                                     @RequestParam("periodo") Integer periodo) throws IntranetException {
+    public ResponseEntity<CaCalendariosVacaciones> getVacationsDataByIdOfficeAndYear(@RequestParam Integer idOficina,
+                                                                                     @RequestParam Integer periodo) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
@@ -279,9 +277,9 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERCALENDARIOEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<CaCalendarios>> getCalendarsByEmployeeAndDates(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
-                                                                       @RequestParam("fechaInicio") Date fechaInicio,
-                                                                       @RequestParam("fechaFin") Date fechaFin) throws Exception {
+    ResponseEntity<List<CaCalendarios>> getCalendarsByEmployeeAndDates(@RequestParam Integer idCiaEmpleado,
+                                                                       @RequestParam Date fechaInicio,
+                                                                       @RequestParam Date fechaFin) throws Exception {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -307,9 +305,9 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERFESTIVOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam("fechaInicio") Date fechaInicio,
-                                                        @RequestParam("fechaFin") Date fechaFin,
-                                                        @RequestParam("idOficina") Integer idOficina) throws IntranetException {
+    ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam Date fechaInicio,
+                                                        @RequestParam Date fechaFin,
+                                                        @RequestParam Integer idOficina) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);

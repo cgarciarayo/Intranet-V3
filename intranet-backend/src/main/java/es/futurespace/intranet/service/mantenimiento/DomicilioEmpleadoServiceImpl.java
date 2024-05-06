@@ -6,12 +6,11 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.email.EmailService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -25,7 +24,6 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
     private final EmpleadosRepository empleadosRepository;
 
 
-    @Autowired
     public DomicilioEmpleadoServiceImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository) {
         this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
         this.emailService = emailService;

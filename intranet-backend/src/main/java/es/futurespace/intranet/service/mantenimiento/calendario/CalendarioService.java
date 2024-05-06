@@ -6,7 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 

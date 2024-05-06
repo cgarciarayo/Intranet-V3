@@ -13,7 +13,6 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -36,7 +35,6 @@ public class LineasNegocioController {
 
     private final LineasNegocioService lineasNegocioService;
 
-    @Autowired
     public LineasNegocioController(LineasNegocioService lineasNegocioService) {
         this.lineasNegocioService = lineasNegocioService;
     }
@@ -50,7 +48,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_GETLINEASNEGOCIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtLineasNegocio>> getAllLineasNegocio(@RequestParam("unidadEjecucion") Integer unidadEjecucion)
+    public ResponseEntity<List<CtLineasNegocio>> getAllLineasNegocio(@RequestParam Integer unidadEjecucion)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -72,9 +70,9 @@ public class LineasNegocioController {
      */
     @GetMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_GETALLLINEASNEGOCIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<LineasNegocioDTO>> getAllByFilter(Pageable pageable,
-                                                                 @RequestParam(value = "userTextFilter", required = false,
+                                                                 @RequestParam(required = false,
                                                                 defaultValue = "") String userTextFilter,
-                                                                 @RequestParam(value = "activo") Boolean activo)
+                                                                 @RequestParam Boolean activo)
                                                         throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

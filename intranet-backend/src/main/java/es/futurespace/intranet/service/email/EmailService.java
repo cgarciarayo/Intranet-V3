@@ -19,12 +19,11 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.RouterEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -42,7 +41,6 @@ public class EmailService {
     private final ValidadoresRepository validadoresRepository;
     private static final String url = "notification.url";
 
-    @Autowired
     public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env, ValidadoresRepository validadoresRepository) {
         this.mailSender = mailSender;
         this.env = env;

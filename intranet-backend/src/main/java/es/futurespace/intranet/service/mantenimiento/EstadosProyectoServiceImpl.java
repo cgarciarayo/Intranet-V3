@@ -9,7 +9,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
 import es.futurespace.intranet.utils.enums.RolesEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     private final RolesService rolesService;
 
 
-    @Autowired
     public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository, AuthenticationFacade principal, RolesService rolesService) {
         this.estadosProyectoRepository = estadosProyectoRepository;
         this.principal = principal;

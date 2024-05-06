@@ -6,19 +6,22 @@ import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class GestionTarjetasControllerTest{
 
     @InjectMocks
@@ -26,11 +29,6 @@ public class GestionTarjetasControllerTest{
 
     @Mock
     GestionTarjetasService gestionTarjetasService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetAllActiveEmployeeCards() {
@@ -43,10 +41,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.getAllActiveEmployeeCards()).thenReturn(acTarjetas);
             result=gestionTarjetasController.getAllActiveEmployeeCards();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -60,10 +58,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.getAllCardsFromRaspberrys()).thenReturn(tarjetasControlAccesoDTOS);
             result = gestionTarjetasController.getAllCardsFromRaspberrys();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -77,10 +75,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.getAllActiveExternalUserCards()).thenReturn(acTarjetasDTOS);
             result=gestionTarjetasController.getAllActiveExternalUserCards();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -95,10 +93,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.createTemporaryEmployeeCard(Mockito.any())).thenReturn(acTarjetas);
             result=gestionTarjetasController.createTemporaryEmployeeCard(new AcTarjetas());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -112,10 +110,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.createExternalUserCard(Mockito.any())).thenReturn(acTarjetas);
             result=gestionTarjetasController.createExternalUserCard(new AcTarjetas());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -130,10 +128,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.updateExternalUserCard(Mockito.any())).thenReturn(acTarjetas);
             result = gestionTarjetasController.updateExternalUserCard(new AcTarjetas());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -149,10 +147,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.updateEmployeeCard(Mockito.any())).thenReturn(acTarjetas);
             result = gestionTarjetasController.updateEmployeeCard(new AcTarjetas());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -166,10 +164,10 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.deleteCardForExternalUser(Mockito.anyInt(),Mockito.any())).thenReturn(acTarjetas);
             result = gestionTarjetasController.deleteTarjetasUsuarioExterno(id);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertNull(result.getBody());
     }
 
     @Test
@@ -183,9 +181,9 @@ public class GestionTarjetasControllerTest{
             Mockito.when(gestionTarjetasService.deleteCardForEmployee(Mockito.anyInt(),Mockito.any())).thenReturn(acTarjetas);
             result=gestionTarjetasController.deleteTarjetasEmpleados(id);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertNull(result.getBody());
     }
 }

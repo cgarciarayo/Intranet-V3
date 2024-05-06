@@ -7,7 +7,6 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -20,7 +19,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
     private final TipoProyectoRepository tipoProyectoRepository;
 
-    @Autowired
     public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository, AuthenticationFacade principal) {
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.principal = principal;

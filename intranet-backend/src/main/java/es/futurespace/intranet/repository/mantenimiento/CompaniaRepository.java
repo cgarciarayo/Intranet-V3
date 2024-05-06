@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 
 @Repository
@@ -20,22 +20,28 @@ import java.util.Date;
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
 
-    @Query(value = "SELECT co FROM CoCompania co WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% and " +
-            "co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null " +
-            "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
+    @Query(value = """
+            SELECT co FROM CoCompania co WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% and \
+            co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null \
+            or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC\
+            """)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-    @Query(value = "SELECT co FROM CoCompania co" +
-            " WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
-            "or co.cif LIKE %:userTextFilter% or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC")
+    @Query(value = """
+            SELECT co FROM CoCompania co\
+             WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% \
+            or co.cif LIKE %:userTextFilter% or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC\
+            """)
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     @Modifying
-    @Query(value = "UPDATE CoCompania co SET " +
-            "co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, " +
-            "co.codigoPostal=:codigoPostal, co.provincia=:provincia, co.pais=:pais, " +
-            "co.telefono1=:telefono1, co.telefono2=:telefono2, co.fax=:fax, co.web=:web, " +
-            "co.sector=:idSector,co.fechaModi=:fechaModi,co.idCiaUsuarioAlta=:idCiaUsuarioAlta,co.idCiaUsuarioModi=:idCiaUsuarioModi WHERE co.idCompania=:idCompania")
+    @Query(value = """
+            UPDATE CoCompania co SET \
+            co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, \
+            co.codigoPostal=:codigoPostal, co.provincia=:provincia, co.pais=:pais, \
+            co.telefono1=:telefono1, co.telefono2=:telefono2, co.fax=:fax, co.web=:web, \
+            co.sector=:idSector,co.fechaModi=:fechaModi,co.idCiaUsuarioAlta=:idCiaUsuarioAlta,co.idCiaUsuarioModi=:idCiaUsuarioModi WHERE co.idCompania=:idCompania\
+            """)
     void updateCompania(@Param("idCompania") Integer idCompania,
                         @Param("nombre") String nombre,
                         @Param("cif") String cif,

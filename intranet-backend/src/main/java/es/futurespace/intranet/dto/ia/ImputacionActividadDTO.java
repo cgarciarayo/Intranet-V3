@@ -3,7 +3,7 @@ package es.futurespace.intranet.dto.ia;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
 

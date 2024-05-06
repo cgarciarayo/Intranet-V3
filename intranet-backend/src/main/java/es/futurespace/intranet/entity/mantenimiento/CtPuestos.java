@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -40,7 +40,7 @@ public class CtPuestos implements Serializable {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    @Column(name = "costeHora", precision = 12, scale = 3)
+    @Column(name = "costeHora", precision = 12)
     private Double costeHora;
 
     @Column(name = "idCiaUsuarioBaja")

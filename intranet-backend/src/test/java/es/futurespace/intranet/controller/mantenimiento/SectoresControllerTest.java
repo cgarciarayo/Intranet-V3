@@ -4,19 +4,22 @@ import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class SectoresControllerTest{
 
     @InjectMocks
@@ -24,11 +27,6 @@ public class SectoresControllerTest{
 
     @Mock
     private SectoresService sectoresService;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     /**
      * Mock CtSectores
@@ -54,10 +52,10 @@ public class SectoresControllerTest{
 
             result = sectoresController.getAllSectores(true);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertFalse(result.isEmpty());
+        Assertions.assertFalse(result.isEmpty());
     }
 
     @Test
@@ -74,10 +72,10 @@ public class SectoresControllerTest{
 
             result = sectoresController.getSector(idSector);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
     @Test
     public void testCreateSector() {
@@ -93,12 +91,12 @@ public class SectoresControllerTest{
 
             result = sectoresController.createSector(new CtSectores());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -111,13 +109,13 @@ public class SectoresControllerTest{
                     .thenReturn(mockCtSectores());
             result = sectoresController.updateSector(mockCtSectores());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
     @Test
@@ -135,9 +133,9 @@ public class SectoresControllerTest{
 
             result = sectoresController.deleteSector(id);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -154,10 +152,10 @@ public class SectoresControllerTest{
 
             result = sectoresController.activarSector(ctSectores);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

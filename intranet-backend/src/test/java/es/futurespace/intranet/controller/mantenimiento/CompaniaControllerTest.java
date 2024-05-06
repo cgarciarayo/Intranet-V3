@@ -6,13 +6,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,17 +25,13 @@ import org.springframework.http.ResponseEntity;
 import java.util.Arrays;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class CompaniaControllerTest {
     @InjectMocks
     private CompaniaController companiaController;
 
     @Mock
     private CompaniaService companiaService;
-
-    @Before
-    public void init() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetCompaniaPageable() {
@@ -52,11 +50,11 @@ public class CompaniaControllerTest {
 
             result = companiaController.getCompaniaPageable(pageable, StringUtils.EMPTY,true);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody().getContent());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody().getContent());
     }
 
     @Test
@@ -75,11 +73,11 @@ public class CompaniaControllerTest {
                     .thenReturn(companiaPage);
             result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody().getContent());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody().getContent());
     }
 
     @Test
@@ -93,11 +91,11 @@ public class CompaniaControllerTest {
             Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
             result = companiaController.getCompaniaDTOPageable();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -113,10 +111,10 @@ public class CompaniaControllerTest {
                     .thenReturn(compania);
             result = companiaController.updateCompania(compania);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -132,10 +130,10 @@ public class CompaniaControllerTest {
                     .thenReturn(compania);
             result = companiaController.createCompania(compania);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -149,9 +147,9 @@ public class CompaniaControllerTest {
                     thenReturn(compania);
             result = companiaController.bajaCompania(0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
     }
 
 
@@ -166,10 +164,10 @@ public class CompaniaControllerTest {
                     thenReturn(compania);
             result=companiaController.activarCompania(compania);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 }

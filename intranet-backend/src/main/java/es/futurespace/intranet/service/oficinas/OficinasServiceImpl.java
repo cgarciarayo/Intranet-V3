@@ -5,7 +5,6 @@ import es.futurespace.intranet.repository.oficinas.OficinasRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -17,7 +16,6 @@ public class OficinasServiceImpl implements OficinasService {
 
     private final OficinasRepository oficinasRepository;
 
-    @Autowired
     public OficinasServiceImpl(OficinasRepository oficinasRepository) {
         this.oficinasRepository = oficinasRepository;
     }

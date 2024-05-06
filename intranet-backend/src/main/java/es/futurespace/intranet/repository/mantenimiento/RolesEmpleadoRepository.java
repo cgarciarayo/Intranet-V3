@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
@@ -25,8 +25,10 @@ public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, 
 
     List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
 
-    @Query(value = "SELECT er.idRol FROM EmRolesEmpleado er " +
-            "WHERE er.idCiaEmpleado = :idCiaEmpleado")
+    @Query(value = """
+            SELECT er.idRol FROM EmRolesEmpleado er \
+            WHERE er.idCiaEmpleado = :idCiaEmpleado\
+            """)
     List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = "+ EmpleadoConstants.ROL_JEFE_PROYECTO +"")

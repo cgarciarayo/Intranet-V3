@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity
@@ -32,7 +32,7 @@ public class VcSolicitudesVacaciones implements Serializable {
     @JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleado;
 
-    @Type(type = "string")
+    
     @Column(name = "descripcion", length = 300)
     private String descripcion;
 
@@ -52,18 +52,18 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Column(name = "fechaAlta",updatable = false,nullable = false,insertable = false)
     private java.util.Date fechaAlta;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi",updatable = false,nullable = false,insertable = false)
     private java.util.Date fechaModi;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Type(type = "integer")
+    
     @Column(name = "correoCodError")
     private Integer correoCodError;
 }

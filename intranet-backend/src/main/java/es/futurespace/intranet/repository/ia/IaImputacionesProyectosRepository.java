@@ -28,8 +28,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList\
+            """)
     List<IaImputacionesProyectos> getIAsByExecutionUnit(@Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList,
                                                         @Param("fechaInicio") Date fechaInicio,
                                                         @Param("fechaFin") Date fechaFin);
@@ -42,8 +44,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin    fecha de fin de la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.proyecto.idCiaRT IN :idRTList")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.proyecto.idCiaRT IN :idRTList\
+            """)
     List<IaImputacionesProyectos> getIAsByIdsRT(@Param("idRTList") List<Integer> idRTList,
                                                 @Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin);
@@ -56,8 +60,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaInicio    fecha de inicio de la consulta
      * @param fechaFin       fecha de fin de la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad ")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad \
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQuery(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                     @Param("fechaInicio") Date fechaInicio,
                                                                     @Param("fechaFin") Date fechaFin);
@@ -71,9 +77,11 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaFin              fecha de fin de la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList " +
-            "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList \
+            ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                                  @Param("fechaInicio") Date fechaInicio,
                                                                                  @Param("fechaFin") Date fechaFin,
@@ -88,17 +96,21 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaFin       fecha de fin de la consulta
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
-            "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList \
+            ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin") Date fechaFin,
                                                                            @Param("idProyectoList") List<Integer> idProyectoList);
 
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.idProyecto IN :idProyectoList " +
-            "ORDER BY ia.idProyecto")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.idProyecto IN :idProyectoList \
+            ORDER BY ia.idProyecto\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAdmin(
                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin") Date fechaFin,
@@ -122,18 +134,21 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
-            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad" +
-            "")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList \
+            AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                                            @Param("fechaFin") Date fechaFin,
                                                                                            @Param("idProyectoList") List<Integer> idProyectoList,
                                                                                            @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
 
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryAdmin(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                          @Param("fechaInicio") Date fechaInicio,
                                                                          @Param("fechaFin") Date fechaFin);
@@ -145,8 +160,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaInicio   fecha de inicio de la consulta
      * @param fechaFin      fecha de fin de la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
-            "AND ia.periodoImputacion.empleado.idCiaManager IN :idManagerList ")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.empleado.idCiaManager IN :idManagerList \
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestByIdsManager(@Param("idManagerList") List<Integer> idManagerList,
                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin") Date fechaFin);
@@ -163,12 +180,14 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      **/
 
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
-            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
-            "AND ia.proyecto.idCiaRT = :idCiaEmpleado " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
-            "AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto \
+            from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) \
+            AND ia.proyecto.idCiaRT = :idCiaEmpleado \
+            AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) \
+            AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) \
+            AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestByIdRT(@Param("fechaInicio") Date fechaInicio,
                                                                      @Param("fechaFin") Date fechaFin,
                                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -187,12 +206,14 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      **/
 
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
-            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
-            "AND ia.idProyecto IN (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)" +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
-            "AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto \
+            from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) \
+            AND ia.idProyecto IN (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) \
+            AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) \
+            AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))\
+            """)
     List<IaImputacionesProyectos> getActivityAllocationRequestByValidador(@Param("fechaInicio") Date fechaInicio,
                                                                           @Param("fechaFin") Date fechaFin,
                                                                           @Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -206,8 +227,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idPeriodoImputaciones id de IaPeriodoImputaciones
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT new IaImputacionesProyectos(ia.idImputacionProyecto, ia.idProyecto, ia.tipoActividad, ia.estadoImputacion) FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones")
+    @Query(value = """
+            SELECT new IaImputacionesProyectos(ia.idImputacionProyecto, ia.idProyecto, ia.tipoActividad, ia.estadoImputacion) FROM IaImputacionesProyectos ia WHERE\
+             ia.idPeriodoImputacion = :idPeriodoImputaciones\
+            """)
     List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputaciones(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
@@ -216,8 +239,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idPeriodoImputaciones id de IaPeriodoImputaciones
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT new IaImputacionesProyectos(ia.idImputacionProyecto, ia.idProyecto, ia.idTipoActividad, ia.estadoImputacion) FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones")
+    @Query(value = """
+            SELECT new IaImputacionesProyectos(ia.idImputacionProyecto, ia.idProyecto, ia.idTipoActividad, ia.estadoImputacion) FROM IaImputacionesProyectos ia WHERE\
+             ia.idPeriodoImputacion = :idPeriodoImputaciones\
+            """)
     List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputacion(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
@@ -228,10 +253,12 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idTipoActividad     id del tipo de actividad
      * @return imputación al proyecto.
      */
-    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia " +
-            "WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
-            "AND ia.idProyecto = :idProyecto " +
-            "AND ia.idTipoActividad = :idTipoActividad")
+    @Query(value = """
+            SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia \
+            WHERE ia.idPeriodoImputacion = :idPeriodoImputacion \
+            AND ia.idProyecto = :idProyecto \
+            AND ia.idTipoActividad = :idTipoActividad\
+            """)
     Integer getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                                                        @Param("idProyecto") Integer idProyecto,
                                                                        @Param("idTipoActividad") Integer idTipoActividad);
@@ -243,8 +270,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idsProyectos           lista de ids de proyectos
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE\
+             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion\
+            """)
     List<IaImputacionesProyectos> getImputedProjectsByPeriodosImputacionesAndProjects(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
                                                                                       @Param("idsProyectos") List<Integer> idsProyectos,
                                                                                       @Param("idsTiposActividad") List<Integer> idsTiposActividad);
@@ -255,8 +284,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idsPeriodoImputaciones lista de id de IaPeriodoImputaciones
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE\
+             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion\
+            """)
     List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
                                                                              @Param("idsTiposActividad") List<Integer> idsTiposActividad);
 
@@ -278,8 +309,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @return número con los registros actualizados.
      */
     @Modifying
-    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idTipoActividad = :idTipoActividad, ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idImputacionProyecto = :idImputacionProyecto")
+    @Query(value = """
+            UPDATE IaImputacionesProyectos ia SET ia.idTipoActividad = :idTipoActividad, ia.idEstadoImputacion = :idEstadoImputacion WHERE\
+             ia.idImputacionProyecto = :idImputacionProyecto\
+            """)
     Integer updateTipoActividad(@Param("idImputacionProyecto") Integer idImputacionProyecto,
                                 @Param("idTipoActividad") Integer idTipoActividad,
                                 @Param("idEstadoImputacion") Integer idEstadoImputacion);
@@ -301,8 +334,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @return número con los registros borrados.
      */
     @Modifying
-    @Query(value = "DELETE FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto NOT IN :idImputacionProyecto " +
-            "AND ia.idPeriodoImputacion = :idPeriodoImputacion")
+    @Query(value = """
+            DELETE FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto NOT IN :idImputacionProyecto \
+            AND ia.idPeriodoImputacion = :idPeriodoImputacion\
+            """)
     Integer deleteImputaciones(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                @Param("idPeriodoImputacion") Integer idPeriodoImputacion);
 
@@ -310,8 +345,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     /**
      * Consultar el id de la imputacion de un empleado a un proyecto dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones
      **/
-    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
-            "AND ia.idProyecto >= :idProyecto AND ia.idTipoActividad <= :idTipoActividad AND ia.idEstadoImputacion = :idEstadoImputacion")
+    @Query(value = """
+            SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion \
+            AND ia.idProyecto >= :idProyecto AND ia.idTipoActividad <= :idTipoActividad AND ia.idEstadoImputacion = :idEstadoImputacion\
+            """)
     Integer getIdImputacionProyecto(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                     @Param("idProyecto") Integer idProyecto,
                                     @Param("idTipoActividad") Integer idTipoActividad,
@@ -340,12 +377,14 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idsUnits      una lista de ids de las unidades de ejecución a consultar
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      **/
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
-            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
-            "AND ia.proyecto.idCiaRC = :idCiaEmpleado " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
-            "AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto \
+            from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) \
+            AND ia.proyecto.idCiaRC = :idCiaEmpleado \
+            AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) \
+            AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) \
+            AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))\
+            """)
     List<IaImputacionesProyectos> getIAsByRC(@Param("fechaInicio") Date fechaInicio,
                                              @Param("fechaFin") Date fechaFin,
                                              @Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -357,8 +396,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     /**
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
-    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectosRT) AND ia.idEstadoImputacion = :idEstadoImputacion")
+    @Query(value = """
+            SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) \
+            AND ia.idProyecto IN (:idProyectosRT) AND ia.idEstadoImputacion = :idEstadoImputacion\
+            """)
     List<Integer> getIdImputacionProyectoByProyectosAndIdImputacion(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
                                                                     @Param("idProyectosRT") List<Integer> idProyectosRT,
                                                                     @Param("idEstadoImputacion") Integer idEstadoImputacion);
@@ -375,8 +416,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     /**
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación sin importar el estado de la imputacion
      **/
-    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectos)")
+    @Query(value = """
+            SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) \
+            AND ia.idProyecto IN (:idProyectos)\
+            """)
     List<Integer> getIdImputacionProyectoByProyectos(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
                                                      @Param("idProyectos") List<Integer> idProyectos);
 
@@ -403,8 +446,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param idEstadoImputacion   id del estado de la imputación
      */
     @Modifying
-    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion, " +
-            "ia.observaciones = :comentario WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    @Query(value = """
+            UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion, \
+            ia.observaciones = :comentario WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)\
+            """)
     Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                            @Param("idEstadoImputacion") Integer idEstadoImputacion,
                                            @Param("comentario") String comentario);
@@ -425,9 +470,11 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     /**
      * Consultar todas las imputaciones de un empleado en un periodo determinado
      **/
-    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO(ia.idProyecto, ia.idPeriodoImputacion, ia.proyecto.nombre" +
-            ", ia.idTipoActividad, ia.tipoActividad, ia.idEstadoImputacion, ia.estadoImputacion, ia.observaciones, ia.idCiaValidador)" +
-            " FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto ")
+    @Query(value = """
+            SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO(ia.idProyecto, ia.idPeriodoImputacion, ia.proyecto.nombre\
+            , ia.idTipoActividad, ia.tipoActividad, ia.idEstadoImputacion, ia.estadoImputacion, ia.observaciones, ia.idCiaValidador)\
+             FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto \
+            """)
     ValidacionIAsProyectosDTO getIaProjectByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
 
@@ -440,9 +487,11 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsRT       un parámetro opcional con la lista de los ids de los RT
      **/
-    @Query(value = "SELECT ia.proyecto.responsableTecnico FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ( :#{#idsRT.isEmpty()} = true OR ia.proyecto.idCiaRT IN (:idsRT)) ")
+    @Query(value = """
+            SELECT ia.proyecto.responsableTecnico FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio \
+            AND ia.periodoImputacion.fechaFin <= :fechaFin \
+            AND ( :#{#idsRT.isEmpty()} = true OR ia.proyecto.idCiaRT IN (:idsRT)) \
+            """)
     Set<EmEmpleados> getRTs(@Param("fechaInicio") Date fechaInicio,
                             @Param("fechaFin") Date fechaFin,
                             @Param("idsRT") List<Integer> idsRT);
@@ -454,8 +503,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idCiaRT     el id del RT a consultar
      **/
-    @Query(value = "SELECT ia.proyecto FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.proyecto.idCiaRT = :idCiaRT")
+    @Query(value = """
+            SELECT ia.proyecto FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio \
+            AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.proyecto.idCiaRT = :idCiaRT\
+            """)
     Set<PrProyectos> getProyectos(@Param("fechaInicio") Date fechaInicio,
                                   @Param("fechaFin") Date fechaFin,
                                   @Param("idCiaRT") Integer idCiaRT);
@@ -467,8 +518,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idProyecto  el id del proyecto a consultar
      **/
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.idProyecto = :idProyecto ORDER BY ia.periodoImputacion.fechaInicio ASC")
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio \
+            AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.idProyecto = :idProyecto ORDER BY ia.periodoImputacion.fechaInicio ASC\
+            """)
     List<IaImputacionesProyectos> getImputacionesProyecto(@Param("fechaInicio") Date fechaInicio,
                                                           @Param("fechaFin") Date fechaFin,
                                                           @Param("idProyecto") Integer idProyecto);

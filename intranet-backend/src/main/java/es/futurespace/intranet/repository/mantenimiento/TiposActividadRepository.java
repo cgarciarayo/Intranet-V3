@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -31,8 +31,10 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectosEstadoPropuesta();
 
     // Obtiene una lista de tipos de actividad activos para un rango de fechas
-    @Query(value = "SELECT ta from CtTiposActividad ta WHERE ta.fechaAlta <= :fechaFin AND (ta.fechaBaja IS NULL" +
-            " OR (ta.fechaBaja BETWEEN :fechaInicio AND :fechaFin))")
+    @Query(value = """
+            SELECT ta from CtTiposActividad ta WHERE ta.fechaAlta <= :fechaFin AND (ta.fechaBaja IS NULL\
+             OR (ta.fechaBaja BETWEEN :fechaInicio AND :fechaFin))\
+            """)
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(@Param("fechaInicio") Date fechaInicio,
                                                                 @Param("fechaFin") Date fechaFin);
 

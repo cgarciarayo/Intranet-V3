@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "VC_SOLICITUDES_VACACIONES_PROYECTO")
@@ -43,14 +43,14 @@ public class VcSolicitudesVacacionesProyecto {
     @Column(name = "fechaAlta", nullable = false, insertable = false,updatable = false)
     private java.util.Date fechaAlta;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     private java.util.Date fechaModi;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 }

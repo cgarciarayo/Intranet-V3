@@ -32,11 +32,13 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                 nativeQuery = true)
     Page<PrProyectos> findActiveProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                          @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "((p.fechaGarantia >= current_date ) OR " +
-            "(p.fechaGarantia IS NULL AND p.fechaFin >= current_date)) AND " +
-            "(CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
+            ((p.fechaGarantia >= current_date ) OR \
+            (p.fechaGarantia IS NULL AND p.fechaFin >= current_date)) AND \
+            (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)\
+            """)
     Page<PrProyectos> findActiveProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                          @Param("userTextFilter") String userTextFilter);
 
@@ -47,10 +49,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "(p.fechaGarantia is null and p.fechaFin>= current_date))",
             nativeQuery = true)
     Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "((p.fechaGarantia >= current_date ) OR " +
-            "(p.fechaGarantia is null and p.fechaFin>= current_date))")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
+            ((p.fechaGarantia >= current_date ) OR \
+            (p.fechaGarantia is null and p.fechaFin>= current_date))\
+            """)
     Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
@@ -59,10 +63,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "(p.fechaGarantia is null and p.fechaFin>= current_date))",
             nativeQuery = true)
     List<PrProyectos> findActiveProjectsByEmployee( @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "((p.fechaGarantia >= current_date ) OR " +
-            "(p.fechaGarantia is null and p.fechaFin>= current_date))")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
+            ((p.fechaGarantia >= current_date ) OR \
+            (p.fechaGarantia is null and p.fechaFin>= current_date))\
+            """)
     List<PrProyectos> findActiveProjectsByEmployee( @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
@@ -71,14 +77,18 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     nativeQuery = true)
     Page<PrProyectos> findAllProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
+            CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%\
+            """)
     Page<PrProyectos> findAllProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("userTextFilter") String userTextFilter);
 
-    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     Page<PrProyectos> findAllProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     //-------------------------------------------------------------------------//
@@ -110,8 +120,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaEmpleado el código del empleado
      * @return una lista con los ids de los proyectos
      */
-    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT p FROM PrProyectos as p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
@@ -120,8 +132,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaEmpleado el código del empleado
      * @return una lista con los ids de los proyectos
      */
-    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     List<Integer> findIdProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
@@ -130,8 +144,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaEmpleado el código del empleado
      * @return una lista con los ids de los proyectos
      */
-    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)\
+            """)
     List<PrProyectos> findProyectosByManager(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
@@ -140,8 +156,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaEmpleado el código del empleado
      * @return una lista con los ids de los proyectos
      */
-    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query(value = """
+            SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
@@ -150,11 +168,13 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaRC id cia del responsable.
      * @return lista de proyectos
      */
-    @Query(value = "select p " +
-            "from PrProyectos p " +
-            "where p.idCiaRC = :idCiaRC " +
-            "and ((p.fechaGarantia >= current_date )" +
-            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    @Query(value = """
+            select p \
+            from PrProyectos p \
+            where p.idCiaRC = :idCiaRC \
+            and ((p.fechaGarantia >= current_date )\
+            or (p.fechaGarantia is null and p.fechaFin>= current_date))\
+            """)
     Optional<List<PrProyectos>> getProjectsByRC(@Param("idCiaRC") Integer idCiaRC);
 
     /**
@@ -163,20 +183,37 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaRT id cia del responsable.
      * @return lista de proyectos
      */
-    @Query(value = "select p " +
-            "from PrProyectos p " +
-            "where p.idCiaRT = :idCiaRT " +
-            "and ((p.fechaGarantia >= current_date )" +
-            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    @Query(value = """
+            select p \
+            from PrProyectos p \
+            where p.idCiaRT = :idCiaRT \
+            and ((p.fechaGarantia >= current_date )\
+            or (p.fechaGarantia is null and p.fechaFin>= current_date))\
+            """)
     Optional<List<PrProyectos>> getProjectsByRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Modifying
-    @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
-            "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar," + "p.idTipoProyecto=:idTipoProyecto," +
-            "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," + "p.idLineasNegocio=:idLineasNegocio," +
-            "p.idProyectoPadre=:idProyectoPadre," + "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," + "p.fechaGarantia=:fechaGarantia," +
-            "p.idTipoGestorDocumental=:idTipoGestorDocumental," + "p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT," + "p.idCiaSegundoRT=:idCiaSegundoRT," +
-            "p.idCiaRC=:idCiaRC," + "p.idCompania=:idCompania," + "p.fechaArranqueProyecto=:fechaArranqueProyecto" + " WHERE p.idProyecto = :idProyecto")
+    @Query(value = """
+            UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, \
+            p.idEstadoProyecto=:idEstadoProyecto,\
+            p.lugar=:lugar,\
+            p.idTipoProyecto=:idTipoProyecto,\
+            p.idTipoDesarrollo=:idTipoDesarrollo,\
+            p.idUnidadEjecucion=:idUnidadEjecucion,\
+            p.idLineasNegocio=:idLineasNegocio,\
+            p.idProyectoPadre=:idProyectoPadre,\
+            p.fechaInicio=:fechaInicio,\
+            p.fechaFin=:fechaFin,\
+            p.fechaGarantia=:fechaGarantia,\
+            p.idTipoGestorDocumental=:idTipoGestorDocumental,\
+            p.observaciones=:observaciones,\
+            p.idCiaRT=:idCiaRT,\
+            p.idCiaSegundoRT=:idCiaSegundoRT,\
+            p.idCiaRC=:idCiaRC,\
+            p.idCompania=:idCompania,\
+            p.fechaArranqueProyecto=:fechaArranqueProyecto\
+             WHERE p.idProyecto = :idProyecto\
+            """)
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
@@ -198,9 +235,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
 
-    @Query(value = "select p " +
-            "from PrProyectos p " +
-            "where p.idProyectoPadre = :idProyecto ")
+    @Query(value = """
+            select p \
+            from PrProyectos p \
+            where p.idProyectoPadre = :idProyecto \
+            """)
     List<PrProyectos> getProyectosHijosCompletos(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto=:idProyecto")
@@ -227,14 +266,18 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado AND ISNULL(pv.fechaFin)",
             nativeQuery = true)
     List<Integer> findIdProyectosWhereEmployeeIsRTOrValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT DISTINCT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaEmpleado OR " +
-            "p.idProyecto IN (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado AND pv.fechaFin IS NULL)")
+    @Query("""
+            SELECT DISTINCT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaEmpleado OR \
+            p.idProyecto IN (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado AND pv.fechaFin IS NULL)\
+            """)
     List<Integer> findIdProyectosWhereEmployeeIsRTOrValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     ////////////////////////////////////////// Querys para obtener proyectos padre\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Devuelve una lista con todos los proyectos padre en objetos PrProyectos con solo los parámetros necesarios
-    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
-            "FROM PrProyectos as pr_aux)")
+    @Query("""
+            SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) \
+            FROM PrProyectos as pr_aux)\
+            """)
     List<PrProyectos> getAllParentProjectsLimited();
 
     //Devuelve una lista con todos los proyectos padre de los proyectos que hay activos
@@ -265,12 +308,14 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idCiaEmpleado el código del empleado en cuestión
      * @return una lista de proyectos
      */
-    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
-            "FROM PrProyectos as pr_aux  " +
-            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
-            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
-            "WHERE (pr_aux.idCiaRT = :idCiaEmpleado OR pr_aux.idCiaRC = :idCiaEmpleado OR " +
-            "ue.idCiaDirector = :idCiaEmpleado OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    @Query("""
+            SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)\
+            FROM PrProyectos as pr_aux  \
+            INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente \
+            INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion \
+            WHERE (pr_aux.idCiaRT = :idCiaEmpleado OR pr_aux.idCiaRC = :idCiaEmpleado OR \
+            ue.idCiaDirector = :idCiaEmpleado OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))\
+            """)
     List<PrProyectos> getAllParentProjectsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -278,9 +323,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     /* Obtiene los ids de proyectos que se encuentran activos para un rango de fechas y que pertenezcan
  a las unidades de ejecución indicadas
  */
-    @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)" +
-            " AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))" +
-            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))")
+    @Query(value = """
+            SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)\
+             AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))\
+             OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))\
+            """)
     List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio") Date fechaInicio,
                                                                    @Param("fechaFin") Date fechaFin,
                                                                    @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);
@@ -306,9 +353,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param idsRT       lista con los ids de los responsables técnicos
      * @return la lista de los proyectos
      **/
-    @Query(value = "SELECT p FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR p.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsRT.isEmpty()} = true OR p.idCiaRT IN (:idsRT)) ")
+    @Query(value = """
+            SELECT p FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin \
+            AND ( :#{#idsProjects.isEmpty()} = true OR p.idProyecto IN (:idsProjects)) \
+            AND ( :#{#idsRT.isEmpty()} = true OR p.idCiaRT IN (:idsRT)) \
+            """)
     List<PrProyectos> getProyectosCalidad(@Param("fechaInicio") Date fechaInicio,
                                           @Param("fechaFin") Date fechaFin,
                                           @Param("idsProjects") List<Integer> idsProjects,
@@ -324,8 +373,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     /*@Query(value = "SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
             "THEN 'true' ELSE 'false' END AS tienePedido ", nativeQuery = true)
     Boolean pedido(@Param("idProyecto") Integer idProyecto);*/
-    @Query("SELECT CASE WHEN EXISTS (SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto) " +
-            "THEN TRUE ELSE FALSE END FROM PrProyectos pp ")
+    @Query("""
+            SELECT CASE WHEN EXISTS (SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto) \
+            THEN TRUE ELSE FALSE END FROM PrProyectos pp \
+            """)
     Boolean pedido(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT new PrProyectos(p.idProyecto, p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
@@ -385,9 +436,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "p.idCiaRT=:idCiaEmpleado", nativeQuery = true)
     Page<PrProyectos> findAllProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE  " +
-            "CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% AND " +
-            "p.idCiaRT=:idCiaEmpleado")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE  \
+            CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% AND \
+            p.idCiaRT=:idCiaEmpleado\
+            """)
     Page<PrProyectos> findAllProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
@@ -405,9 +458,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ")", nativeQuery = true)
     Page<PrProyectos> findActiveProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaEmpleado " +
-            "AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaEmpleado \
+            AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND \
+            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)\
+            """)
     Page<PrProyectos> findActiveProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
@@ -427,8 +482,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)", nativeQuery = true)
     Page<PrProyectos> findAllProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado " +
-            "AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado \
+            AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)\
+            """)
     Page<PrProyectos> findAllProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
@@ -445,9 +502,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             nativeQuery = true)
     Page<PrProyectos> findActiveProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado " +
-            "AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado \
+            AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND \
+            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)\
+            """)
     Page<PrProyectos> findActiveProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
@@ -461,8 +520,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
             "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
     Page<PrProyectos> findAllProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    @Query("""
+            SELECT p FROM PrProyectos as p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            """)
     Page<PrProyectos> findAllProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
@@ -470,9 +531,11 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)", nativeQuery = true)
     Page<PrProyectos> findAllProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                        @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)" +
-            "AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)\
+            AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)\
+            """)
     Page<PrProyectos> findAllProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                        @Param("userTextFilter") String userTextFilter);
 

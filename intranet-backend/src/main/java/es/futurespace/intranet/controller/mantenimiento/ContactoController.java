@@ -12,7 +12,6 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -33,7 +32,6 @@ public class ContactoController {
 
     private final ContactosService contactosService;
 
-    @Autowired
     public ContactoController(ContactosService contactosService) {
         this.contactosService = contactosService;
     }
@@ -106,7 +104,7 @@ public class ContactoController {
      */
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtContactos>> getContactos(Pageable pageable,
-                                                          @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter) throws IntranetException {
+                                                          @RequestParam(required = false, defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
@@ -159,8 +157,8 @@ public class ContactoController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
-                                              @RequestParam("idCliente") Integer idCliente) throws IntranetException {
+    public ResponseEntity<Void> bajaContactos(@RequestParam Integer idContacto,
+                                              @RequestParam Integer idCliente) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);

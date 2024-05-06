@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.proyectos;
 
 import lombok.Data;
 
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 import java.io.Serializable;
 
 @Embeddable

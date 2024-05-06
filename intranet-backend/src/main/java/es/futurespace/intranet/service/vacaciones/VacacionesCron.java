@@ -14,12 +14,11 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -40,7 +39,6 @@ class VacacionesCron {
     private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
     private final VacacionesService vacacionesService;
 
-    @Autowired
     public VacacionesCron(EmailService emailService, SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                           CalendarioService calendarioService, EmpleadosRepository empleadosRepository,
                           PeriodosVacacionesRepository periodosVacacionesRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository, VacacionesService vacacionesService) {

@@ -12,7 +12,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -48,7 +47,6 @@ public class OfertasServiceImpl implements OfertasService {
 
     private final ProyectoRepository proyectoRepository;
 
-    @Autowired
     public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository) {
         this.ofertasRepository = ofertasRepository;
         this.proyectoRepository = proyectoRepository;
@@ -161,7 +159,7 @@ public class OfertasServiceImpl implements OfertasService {
 
         Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(oferta.getIdOferta());
 
-        if(!ofertasOptional.isPresent()){
+        if(ofertasOptional.isEmpty()){
             throw new IntranetException(OFFER_NOT_FOUND);
         }
 
@@ -219,7 +217,7 @@ public class OfertasServiceImpl implements OfertasService {
                 // Recuperamos una oferta
                 Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(idOferta);
 
-                if(!ofertasOptional.isPresent()){
+                if(ofertasOptional.isEmpty()){
                     throw new IntranetException(OFFER_NOT_FOUND);
                 }
 
@@ -324,7 +322,7 @@ public class OfertasServiceImpl implements OfertasService {
     public Resource descargaFicheroDeOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
         Optional<PrOfertas> oferta = ofertasRepository.findById(idOferta);
 
-        if(!oferta.isPresent()){
+        if(oferta.isEmpty()){
             throw new IntranetException(OFFER_NOT_FOUND);
         }
 

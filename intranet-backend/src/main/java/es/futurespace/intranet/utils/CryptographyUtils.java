@@ -124,11 +124,11 @@ public class CryptographyUtils {
     }
 
     public static String base64(byte[] bytes) {
-        return new String(Base64.encodeBase64(bytes));
+        return new String(Base64.encodeBase64(bytes, false));
     }
 
     public static byte[] base64(String str) {
-        return Base64.decodeBase64(str.getBytes());
+        return Base64.decodeBase64(str);
     }
 
     public static String hex(byte[] bytes) {
