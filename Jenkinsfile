@@ -164,6 +164,7 @@ pipeline {
                 stage('Git') {
                     steps {
                         sh 'git --version'
+                        sh 'echo hola mundo'
                     }
                 }
                 stage('Maven') {
