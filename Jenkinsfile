@@ -135,8 +135,6 @@ pipeline {
                 script{
                     // set build description with selected options
                     def description = "${SRC_BRANCH} - ${DEPLOY_SERVER_ALIAS}"
-                    def javaVersion = sh(script: 'java -version 2>&1 | grep version | awk \'{print $NF}\'', returnStdout: true).trim()
-                    echo "La versión de Java en la máquina de Jenkins es: ${javaVersion}"
                     if (env.PUBLISH_ARTEFACT != "true"){
                         description += " - No Publish"
                     }
