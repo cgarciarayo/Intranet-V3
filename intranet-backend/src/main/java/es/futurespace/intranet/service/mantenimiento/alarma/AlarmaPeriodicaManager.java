@@ -289,13 +289,13 @@ public class AlarmaPeriodicaManager {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[0])) {// If the email doesnt exist in the map, we create a new entry, and put the project in the template
+                if (!map.containsKey(row[6])) {// If the email doesnt exist in the map, we create a new entry, and put the project in the template
                     cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {// If the email does exist we just put another project in its template
-                    cabecera = map.get(row[0].toString());
+                    cabecera = map.get(row[6].toString());
                 }
                 cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[0].toString(), cabecera);
+                map.put(row[6].toString(), cabecera);
                 //We go through the entire map, and for each mail
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
@@ -329,14 +329,14 @@ public class AlarmaPeriodicaManager {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[0])) {
+                if (!map.containsKey(row[6])) {
                     cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     cabecera = cabecera.replace(AlarmaConstants.PERIODO, sFechaTotal);
                 } else {
-                    cabecera = map.get(row[0].toString());
+                    cabecera = map.get(row[6].toString());
                 }
                 cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[0].toString(), cabecera);
+                map.put(row[6].toString(), cabecera);
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
@@ -397,13 +397,13 @@ public class AlarmaPeriodicaManager {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 //Obtención del nombre del proyecto
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[0])) {
+                if (!map.containsKey(row[6])) {
                     cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {
-                    cabecera = map.get(row[0].toString());
+                    cabecera = map.get(row[6].toString());
                 }
                 cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[0].toString(), cabecera);
+                map.put(row[6].toString(), cabecera);
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
@@ -431,12 +431,12 @@ public class AlarmaPeriodicaManager {
 
         String cabecera;
         String mensaje = alarma.getPlantilla();
-        if (!map.containsKey(row[0].toString()))
+        if (!map.containsKey(row[6].toString()))
             cabecera = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
         else
-            cabecera = map.get(row[0].toString());
+            cabecera = map.get(row[6].toString());
         cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-        map.put(row[0].toString(), cabecera);
+        map.put(row[6].toString(), cabecera);
         if (resultList.indexOf(row) == (resultList.size() - 1)) {
             sendEmailsWithProyectos(map, alarma);
         }
@@ -552,15 +552,15 @@ public class AlarmaPeriodicaManager {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[0])) {
+                if (!map.containsKey(row[6])) {
                     cabecera = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     cabecera = cabecera.replace(AlarmaConstants.DIAS, dias);
                 } else {
-                    cabecera = map.get(row[0].toString());
+                    cabecera = map.get(row[6].toString());
                 }
                 cabecera = cabecera.replace(AlarmaConstants.PROYECTOS,
                         Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[0].toString(), cabecera);
+                map.put(row[6].toString(), cabecera);
                 sendEmailsWithProyectos(map, alarma);
             } else
                 log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
@@ -584,13 +584,13 @@ public class AlarmaPeriodicaManager {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[1] + " " + row[2] + " " + row[3];
                 nombreProyecto = row[5] + " - " + row[4];
-                if (!map.containsKey(row[0])) {
+                if (!map.containsKey(row[6])) {
                     mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 } else {
-                    mensaje = map.get(row[0]);
+                    mensaje = map.get(row[6]);
                 }
                 mensaje = mensaje.replace(AlarmaConstants.PROYECTOS, nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[0].toString(), mensaje);
+                map.put(row[6].toString(), mensaje);
                 sendEmailsWithProyectos(map, alarma);
             } else
                 log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
