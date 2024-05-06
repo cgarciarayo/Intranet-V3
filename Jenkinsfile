@@ -164,6 +164,8 @@ pipeline {
                 stage('Git') {
                     steps {
                         sh 'git --version'
+                        sh 'echo JAVA_HOME is ${JAVA_HOME}'
+                        sh 'echo java -version'
                     }
                 }
                 stage('Maven') {
@@ -186,8 +188,6 @@ pipeline {
                 //sh("git clone https://${username}:${password}@${SRC_URL_PROJECT} .")
                 retry(5) {
                     sh("git checkout -b project origin/${SRC_BRANCH}")
-                    sh 'echo JAVA_HOME is ${JAVA_HOME}'
-                    sh 'echo java -version'
                 }
                 script {
                     env.GIT_COMMIT_ID = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
