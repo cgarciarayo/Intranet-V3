@@ -439,8 +439,8 @@ BEGIN
             costeHora        = OLD.costeHora,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -550,8 +550,8 @@ BEGIN
         nombre           = OLD.nombre,
         fechaAlta        = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi        = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+        fechaModi        = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi,
         fechaBaja        = NEW.fechaBaja,
         idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
 END;
@@ -694,8 +694,8 @@ BEGIN
             nombre           = OLD.nombre,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja,
             fechaBaja        = NEW.fechaBaja;
     END;
@@ -1012,8 +1012,8 @@ BEGIN
             fechaBajaTarjeta=OLD.fechaBajaTarjeta,
             fechaAlta = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi= CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+            fechaModi= OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi;
     END;
 END;
 
@@ -1128,8 +1128,8 @@ BEGIN
         procedencia      = OLD.procedencia,
         fechaAlta        = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi        = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+        fechaModi        = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi,
         fechaBaja        = NEW.fechaBaja,
         idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
 END;
@@ -1224,8 +1224,8 @@ BEGIN
             tipoAlarma       = OLD.tipoAlarma,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -1354,8 +1354,8 @@ BEGIN
         idTipoDia = OLD.idTipoDia,
         fechaAlta = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+        fechaModi = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi;
 END;
 
 create index fk_ca_tipos_jornadas_em_empleados_idCiaUsuarioAlta_idx
@@ -1416,8 +1416,8 @@ BEGIN
         idOficina = OLD.idOficina,
         fechaAlta = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+        fechaModi = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi;
 END;
 
 create table CM_DOCUMENTOS
@@ -1611,8 +1611,8 @@ BEGIN
             nombre           = OLD.nombre,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi= CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi= OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -1684,8 +1684,8 @@ BEGIN
             nombre           = OLD.nombre,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -1774,8 +1774,8 @@ BEGIN
         probabilidad          = OLD.probabilidad,
         fechaAlta             = OLD.fechaAlta,
         idCiaUsuarioAlta      = OLD.idCiaUsuarioAlta,
-        fechaModi             = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi      = NEW.idCiaUsuarioModi,
+        fechaModi             = OLD.fechaModi,
+        idCiaUsuarioModi      = OLD.idCiaUsuarioModi,
         fechaBaja             = NEW.fechaBaja,
         idCiaUsuarioBaja      = NEW.idCiaUsuarioBaja;
 END;
@@ -1887,8 +1887,8 @@ BEGIN
         nombre           = OLD.nombre,
         fechaAlta        = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi        = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+        fechaModi        = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi,
         fechaBaja        = NEW.fechaBaja,
         idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
 END;
@@ -2050,8 +2050,8 @@ BEGIN
         exCliente           = OLD.exCliente,
         fechaAlta           = OLD.fechaAlta,
         idCiaUsuarioAlta    = OLD.idCiaUsuarioAlta,
-        fechaModi           = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi    = NEW.idCiaUsuarioModi;
+        fechaModi           = OLD.fechaModi,
+        idCiaUsuarioModi    = OLD.idCiaUsuarioModi;
 END;
 
 create table CT_CONTACTOS
@@ -2159,8 +2159,8 @@ BEGIN
             nombre           = OLD.nombre,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -2242,8 +2242,8 @@ BEGIN
             nombre           = OLD.nombre,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi= CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi,
             fechaBaja        = NEW.fechaBaja,
             idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
     END;
@@ -2343,8 +2343,8 @@ BEGIN
             idCiaPM           = OLD.idCiaPM,
             fechaAlta         = OLD.fechaAlta,
             idCiaUsuarioAlta  = OLD.idCiaUsuarioAlta,
-            fechaModi         = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi  = NEW.idCiaUsuarioModi,
+            fechaModi         = OLD.fechaModi,
+            idCiaUsuarioModi  = OLD.idCiaUsuarioModi,
             fechaBaja         = NEW.fechaBaja,
             idCiaUsuarioBaja  = NEW.idCiaUsuarioBaja;
     END;
@@ -2425,8 +2425,8 @@ BEGIN
             valor            = OLD.valor,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-            fechaModi        = CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+            fechaModi        = OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi;
     END;
 END;
 
@@ -2540,8 +2540,8 @@ BEGIN
             idTipoDomicilio=OLD.idTipoDomicilio,
             fechaAlta        = OLD.fechaAlta,
             idCiaUsuarioAlta = NEW.idCiaUsuarioAlta,
-            fechaModi= CURRENT_TIMESTAMP(),
-            idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+            fechaModi= OLD.fechaModi,
+            idCiaUsuarioModi = OLD.idCiaUsuarioModi;
     END;
 END;
 
@@ -2649,7 +2649,7 @@ BEGIN
         fechaAlta                 = OLD.fechaAlta,
         idCiaUsuarioAlta          = OLD.idCiaUsuarioAlta,
         fechaModi                 = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi          = NEW.idCiaUsuarioModi,
+        idCiaUsuarioModi          = OLD.idCiaUsuarioModi,
         fechaBaja                 = NEW.fechaBaja,
         idCiaUsuarioBaja          = NEW.idCiaUsuarioBaja;
 END;
@@ -3081,8 +3081,8 @@ BEGIN
         justificacion    = OLD.justificacion,
         idEstado         = OLD.idEstado,
         fechaAlta        = OLD.fechaAlta,
-        fechaModi= CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+        fechaModi= OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi;
 END;
 
 create table IA_IMPUTACIONES_PROYECTO
@@ -3160,8 +3160,8 @@ BEGIN
         idEstadoImputacion   = OLD.idEstadoImputacion,
         observaciones        = OLD.observaciones,
         idCiaValidador       = OLD.idCiaValidador,
-        fechaModi            = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi     = NEW.idCiaUsuarioModi,
+        fechaModi            = OLD.fechaModi,
+        idCiaUsuarioModi     = OLD.idCiaUsuarioModi,
         fechaAlta            = OLD.fechaAlta,
         idCiaUsuarioAlta     = OLD.idCiaUsuarioAlta;
 END;
@@ -3249,8 +3249,8 @@ BEGIN
         fechaFin=OLD.fechaFin,
         dedicacion=OLD.dedicacion,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi        = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+        fechaModi        = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi;
 END;
 
 create table PR_OFERTAS
@@ -3343,8 +3343,8 @@ BEGIN
         importe                = OLD.importe,
         fechaAlta              = OLD.fechaAlta,
         idCiaUsuarioAlta       = OLD.idCiaUsuarioAlta,
-        fechaModi              = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi       = NEW.idCiaUsuarioModi,
+        fechaModi              = OLD.fechaModi,
+        idCiaUsuarioModi       = OLD.idCiaUsuarioModi,
         fechaBaja              = NEW.fechaBaja;
 END;
 
@@ -3425,8 +3425,8 @@ BEGIN
         idProyecto       = OLD.idProyecto,
         fechaAlta        = OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi        = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi,
+        fechaModi        = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi,
         fechaBaja        = NEW.fechaBaja,
         idCiaUsuarioBaja = NEW.idCiaUsuarioBaja;
 END;
@@ -3546,8 +3546,8 @@ BEGIN
         idTipoGestorDocumental= OLD.idTipoGestorDocumental,
         fechaAlta             = OLD.fechaAlta,
         idCiaUsuarioAlta      = OLD.idCiaUsuarioAlta,
-        fechaModi             = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi      = NEW.idCiaUsuarioModi;
+        fechaModi             = OLD.fechaModi,
+        idCiaUsuarioModi      = OLD.idCiaUsuarioModi;
 END;
 
 create table PR_PROYECTOS_H
@@ -3659,8 +3659,8 @@ BEGIN
         fechaFin=OLD.fechaFin,
         fechaAlta=OLD.fechaAlta,
         idCiaUsuarioAlta = OLD.idCiaUsuarioAlta,
-        fechaModi = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi = NEW.idCiaUsuarioModi;
+        fechaModi = OLD.fechaModi,
+        idCiaUsuarioModi = OLD.idCiaUsuarioModi;
 END;
 
 create table PR_VALIDADORES_H
@@ -3934,8 +3934,8 @@ BEGIN
         diasPresenteConsumidos = OLD.diasPresenteConsumidos,
         fechaAlta              = OLD.fechaAlta,
         idCiaUsuarioAlta       = OLD.idCiaUsuarioAlta,
-        fechaModi              = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi       = NEW.idCiaUsuarioModi;
+        fechaModi              = OLD.fechaModi,
+        idCiaUsuarioModi       = OLD.idCiaUsuarioModi;
 END;
 
 create table VC_SOLICITUDES_VACACIONES_H
@@ -4023,8 +4023,8 @@ BEGIN
         idEstadoVacaciones            = OLD.idEstadoVacaciones,
         fechaAlta                     = OLD.fechaAlta,
         idCiaUsuarioAlta              = OLD.idCiaUsuarioAlta,
-        fechaModi                     = CURRENT_TIMESTAMP(),
-        idCiaUsuarioModi              = NEW.idCiaUsuarioModi;
+        fechaModi                     = OLD.fechaModi,
+        idCiaUsuarioModi              = OLD.idCiaUsuarioModi;
 END;
 
 create table VC_SOLICITUDES_VACACIONES_PROYECTO_H

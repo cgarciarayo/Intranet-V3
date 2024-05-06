@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -9,9 +10,10 @@ import es.futurespace.intranet.entity.mantenimiento.EmManager;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.PermisosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
@@ -28,13 +30,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
+import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -44,10 +47,7 @@ import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -83,7 +83,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private final EmpleadosRepository empleadosRepository;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final EmpleadosService empleadosService;
 
     private final EquiposTrabajoService equiposTrabajoService;
@@ -94,7 +94,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                                         EmailService emailService, EmpleadosRepository empleadosRepository,
                                         PermisosRepository permisosRepository, PeriodoImputacionesRepository periodoImputacionesRepository,
                                         IaImputacionesHorasRepository imputacionesHorasRepository,
-                                        ImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
+                                        IaImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;
@@ -1093,6 +1093,26 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
+
+    public ModelAndView getPermisosExcel(List<ValidacionPermisosDTO> listaPermisos, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
+
+        try
+        {
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaPermisos);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"consultaProyectos.xlsx\"");
+            PermisosExcelView permisosExcelView = new PermisosExcelView();
+
+            return new ModelAndView(permisosExcelView, mapaAuxiliar);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 

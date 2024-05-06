@@ -169,7 +169,7 @@ export default {
           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
           this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido, pageOptions)
     },
-    getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
+    getProjects(filterActive, UE, code, name, originProject, startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
       if(pageOptions == undefined){
         this.optionsTable.page = 1

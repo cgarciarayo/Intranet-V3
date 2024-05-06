@@ -9,7 +9,8 @@ export const proyectoService = {
     getSonProjects,
     retrieveProjectWorkTeamInfo,
     pasarActividad,
-    getNumDaysTeamWork
+    getNumDaysTeamWork,
+    exportWorkteam
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -45,27 +46,10 @@ function retrieveProjectInfoIA (idProyecto) {
     })
 }
 
-function saveNewProject (panelProyectoDTO,pasarActividad) {
-    return AXIOS({
-        method: 'post',
-        url: '/api/proyecto',
-        data: panelProyectoDTO,
-        params:{
-            pasarActividad:pasarActividad,
-        },
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
 function pasarActividad (idProyectoPadre) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyecto',
-        params:{
-            idProyectoPadre:idProyectoPadre,
-        },
+        url: `/api/proyecto/${idProyectoPadre}`,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -96,8 +80,6 @@ function getEmpleadosCanBeValidators () {
     })
 }
 
-
-
 // Get all Son projects
 function getSonProjects(idProyecto){
   return AXIOS({
@@ -119,4 +101,33 @@ function getNumDaysTeamWork(){
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/create-and-migrate',
+        data: JSON.stringify(panelProyectoDTO),
+        params: {
+            pasarActividad: pasarActividad,
+            migrarImputaciones: migrarImputaciones
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportWorkteam(workteam){
+    return AXIOS({
+        method: "post",
+        url: "/api/proyecto/exportarEquipoTrabajo",
+        data: workteam,
+        responseType: 'blob',
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: sessionStorage.getItem("token"),
+        },
+      });
 }

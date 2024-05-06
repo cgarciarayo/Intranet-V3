@@ -884,6 +884,37 @@ public class EmailService {
                 new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
+
+
+    /**
+     *
+     * Envío de correos para el caso de IAs válidas tras edición en Intranet.
+     *
+     * @param trId
+     * @param emp
+     * @param proyecto
+     * @param fechaInicio
+     * @param fechaFin
+     * @throws MessagingException
+     */
+    public void emailAvisoManagerRtIAEditada(String trId, EmEmpleados emp, PrProyectos proyecto,
+                                             String fechaInicio, String fechaFin) throws MessagingException {
+
+        List<String> to = Collections.singletonList(emp.getEmail());
+        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
+        String urlEntorno = env.getProperty(url);
+        String path;
+        if (proyecto.getIdProyecto() == 0) {
+            path = urlEntorno + RouterEnum.validacionIAsManager;
+        } else {
+            path = urlEntorno + RouterEnum.validacionVacacionesPL;
+        }
+        enviarCorreo(to, null, null, trId,
+                new TagIAValidadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+    }
+
+
+
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA), emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_RESICENSE_UPDATE, trId, to);

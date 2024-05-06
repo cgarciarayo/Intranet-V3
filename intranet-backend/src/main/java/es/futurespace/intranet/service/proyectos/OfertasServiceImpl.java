@@ -198,7 +198,7 @@ public class OfertasServiceImpl implements OfertasService {
             if (file != null){
                 ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
                 if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
-                    //Se eliminar el fichero antiguo en caso de que se haya generado un fichero nuevo
+                    //Se elimina el fichero antiguo en caso de que se haya generado un fichero nuevo
                     ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
                 }
             }
@@ -211,7 +211,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public Integer bajaOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
+    public Integer bajaOferta(Integer idOferta,String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         try {
             // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -223,15 +223,29 @@ public class OfertasServiceImpl implements OfertasService {
                     throw new IntranetException(OFFER_NOT_FOUND);
                 }
 
-                PrOfertas oferta = ofertasOptional.get();
-                log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
+                PrOfertas ofert = ofertasOptional.get();
+                log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, ofert.getFechaBaja());
 
                 try {
-                    log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
+                    log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, ofert.getUrl());
                     ofertasRepository.darDeBajaOfertaPorId(idOferta);
-                    log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
+
+
+
+                    /***********************************************************************************************
+                     * Modificación: ya no se requiere que el archivo del documento antiguo que se ha borrado de   *
+                     * la BBDD, permanezca guardado en el sistema de archivos, por lo que se consigue el path      *
+                     * y se elimina con "deleteFichero"                                                            *
+                     ***********************************************************************************************/
+
+                    Path oldPath = Paths.get(ofert.getUrl());
+                    ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+
+
+
+                    log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, ofert.getUrl());
                 } catch (Exception e) {
-                    log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
+                    log.error(LogConstants.LOG_BORRAR_OFERTA3, idOferta, e.getMessage());
                     throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
                 }
             }

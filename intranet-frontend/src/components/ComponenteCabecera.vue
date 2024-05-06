@@ -751,6 +751,14 @@
                color="primary"
                @click="exportExcel">{{ $t('bExport') }}
         </v-btn>
+        <v-btn v-if="exportFunctionHolidays" :disabled="(flagFinalMonth && !filterFinalMonth
+                                                || flagFinalDate && !filterFinalDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+               class="mb-4 ml-3" right
+               append-icon="el-icon-document"
+               color="primary"
+               @click="exportExcelHolidays">{{ $t('bExportHolidays') }}
+        </v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="ml-3 mb-4">{{ $t('bAdd') }}</v-btn>
         <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="ml-3 mb-4 long-button">
           {{ $t('bAddTemporaryCard') }}
@@ -915,6 +923,7 @@ export default {
     searchFunction: {type: Function},
     calculateFunction: {type: Function},
     exportFunction: {type: Function},
+    exportFunctionHolidays: {type: Function},
     consultFunction: {type: Function},
     flagSearch: {type: Boolean},
     flagSearchWithPagination: {type: Boolean},
@@ -1341,6 +1350,12 @@ export default {
      */
     exportExcel() {
       this.exportFunction()
+    },
+    /**
+     * Exporta a excel
+     */
+     exportExcelHolidays() {
+      this.exportFunctionHolidays()
     },
     /**
      *

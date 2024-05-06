@@ -48,6 +48,10 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
 
+    //Vacaciones
+    public static final String VACACIONES_RESTANTES = "vacaciones";
+
+
     //Cifrado
     public static final String CIFRADO_BYTES = "AES";
     public static final String CIFRADO_BYTES2 = "SHA-1";

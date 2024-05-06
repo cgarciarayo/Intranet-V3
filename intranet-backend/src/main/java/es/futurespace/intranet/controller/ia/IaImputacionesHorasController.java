@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -79,4 +80,14 @@ public class IaImputacionesHorasController {
         }
     }
 
+    @GetMapping(value = "/totalHorasImputadas/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Double> getTotalHorasImputadasByProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
+        try {
+            double totalHoras = imputacionesHorasService.getTotalHorasImputadasByProyectoPadre(idProyectoPadre);
+            return ResponseEntity.ok(totalHoras);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.valueOf("Error al obtener el total de horas imputadas por proyecto padre"), e);
+        }
+    }
 }

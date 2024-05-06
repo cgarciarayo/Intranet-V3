@@ -1,5 +1,8 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -9,6 +12,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
@@ -30,11 +34,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -45,13 +49,16 @@ public class ProyectosController {
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
 
+    private final EquiposTrabajoService equiposTrabajoService;
+
     @Value("${project.teamWork.days.edition}")
     private String numDaysToEditTeamWork;
 
     @Autowired
-    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService) {
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService, EquiposTrabajoService equiposTrabajoService) {
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
+        this.equiposTrabajoService = equiposTrabajoService;
     }
 
     /**
@@ -168,28 +175,49 @@ public class ProyectosController {
     }
 
     /**
-     * POST /proyecto:
-     * Método que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * Endpoint para crear y potencialmente migrar un proyecto a partir de los datos proporcionados en el DTO.
+     * Este método está protegido con controles de acceso que requieren que el usuario autenticado tenga uno de los roles
+     * específicos para realizar esta operación. Admite la creación de un nuevo proyecto junto con la opción de migrar
+     * imputaciones y pasar actividades de desarrollo de producto desde un proyecto padre, según sea necesario.
      *
-     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
-     * @return responseEntity
+     * @param proyectosDTO DTO que contiene los datos del proyecto a crear.
+     * @param pasarActividad Indica si se deben transferir las actividades de desarrollo de producto del proyecto padre.
+     * @param migrarImputaciones Indica si se deben migrar las imputaciones del proyecto padre al nuevo proyecto.
+     * @return ResponseEntity<ProyectosDTO> Retorna un ResponseEntity con el ProyectosDTO creado y el estado HTTP apropiado.
+     * @throws IntranetException Si ocurre un error relacionado con la lógica interna del negocio.
+     * @throws MessagingException Si ocurre un error relacionado con operaciones de mensajería.
+     *
+     * Seguridad:
+     * - El acceso al método está controlado por @PreAuthorize que restringe el uso a los usuarios con roles
+     *   ADMIN, DIRECTOR, JEFE_PROYECTO, RESP_COMERCIAL o MANAGER.
+     *
+     * Detalles de implementación:
+     * - Se realiza una comprobación preliminar para asegurarse de que el usuario está correctamente autenticado.
+     * - Se registra la operación de creación usando datos del proyecto y el tipo de método HTTP usado.
+     * - En caso de éxito, retorna el proyecto creado junto con el status HTTP OK.
+     * - En caso de falla por una excepción de tipo IntranetException, se registra el error y se propaga la excepción.
+     *
+     * Uso de anotaciones:
+     * - @PreAuthorize: Garantiza que solo los usuarios con roles adecuados puedan ejecutar este método.
+     * - @PostMapping: Configura este método como un endpoint POST, adecuado para la creación de recursos.
+     * - @RequestBody: Indica que el parámetro proyectosDTO debe ser vinculado al cuerpo de la solicitud HTTP.
+     * - @RequestParam: Usa pasarActividad y migrarImputaciones como parámetros de la solicitud, no incluidos en el cuerpo principal.
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DIRECTOR') or hasRole('ROLE_JEFE_PROYECTO') or hasRole('ROLE_RESP_COMERCIAL') or hasRole('ROLE_MANAGER')")
+    @PostMapping(value="/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO,Boolean pasarActividad) throws IntranetException, MessagingException {
+    public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones ) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO,userLoggedIn,RequestMethod.POST,proyectosDTO.getProyecto().getNombre());
-            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO,pasarActividad), HttpStatus.OK);
+            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO, pasarActividad, migrarImputaciones), HttpStatus.OK);
         }catch (IntranetException e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-
     }
+
     /**
      * GET /proyecto:
      * Método que se utiliza para obtener las imputaciones con actividdd Desarrollo Proyecto/Productp
@@ -212,9 +240,9 @@ public class ProyectosController {
      * @param proyectosDTOList contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
+     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
+     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -384,6 +412,39 @@ public class ProyectosController {
         }
     }
 
+    /**
+     * Método POST que recibe la información del equipo de trabajo de un proyecto para exportarlo a un archivo Excel.
+     * @param equipoTrabajoJson
+     * @param response
+     * @return
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<EmpleadoEquipoDTO>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        for (Object empleadoEquipoTrabajo: equipoTrabajoJson)
+        {
+            equipoTrabajo.add(mapper.convertValue(empleadoEquipoTrabajo, EmpleadoEquipoDTO.class));
+        }
+
+        try {
+            ModelAndView modelAndView = equiposTrabajoService.getEquipoTrabajoExcel(equipoTrabajo, response);
+            modelAndView.setStatus(HttpStatus.OK);
+
+            return modelAndView;
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
 
     /**
      * Método que devuelve una lista de ids de los proyectos asociados a un RT
@@ -548,6 +609,4 @@ public class ProyectosController {
         ValidationUtils.comprobarLoginUsuario(userLogged);
         return new ResponseEntity<>(numDaysToEditTeamWork,HttpStatus.OK);
     }
-
-
 }

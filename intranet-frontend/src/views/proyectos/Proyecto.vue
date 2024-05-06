@@ -35,8 +35,13 @@
               hide-slider
               background-color="background1"
               active-class="active-tab"
-          >
-            <template v-for="(n,i) in tabItems">
+          />
+          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1"
+            active-class="active-tab">
+            <v-tab v-for="(tab, index) in tabItems" :key="`tab-${index}`" class="mr-8" :disabled="disabledTabs[index]">
+            {{ tab }}
+            </v-tab>
+            <!--<template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
@@ -62,7 +67,7 @@
                   <span> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
-            </template>
+            </template>-->
           </v-tabs>
         </template>
 
@@ -297,8 +302,9 @@
                           :item-text="(item) => item.nombre"
                           item-value="idUnidadEjecucion"
                           :rules="[rules.val.required]"
-                          @change="(value) => getLineasNegocio(value)"
+                         @change="(value) => getLineasNegocio(value)"
                       >
+
                       <template v-slot:label>
                               <div>
                                 {{ $t('lEU') }}
@@ -308,7 +314,7 @@
                       </v-autocomplete>
                     </v-col>
                     <!-- Línea de negocio -->
-                    <v-col cols="12" md="3">
+                    <!--<v-col cols="12" md="3">
                       <v-autocomplete
                           outlined
                           class="text-field-class"
@@ -326,7 +332,7 @@
                           </div>
                         </template>
                       </v-autocomplete>
-                    </v-col>
+                    </v-col>-->
                   </v-row>
                   <v-row>
                     <!--id padre-->
@@ -776,6 +782,9 @@
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
+                  <v-btn class="mr-3" right color="primary" @click="exportarEquipoTrabajo"
+                  >{{ $t("bExportTeam") }}
+                  </v-btn>
                   <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
                   >{{ $t("bAddWorkTeam") }}
                   </v-btn>
@@ -1338,9 +1347,10 @@
 </template>
 
 <script>
+import {proyectoService} from '@/services/proyectos/proyecto.service'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {lineasNegocioService} from '@/services/mantenimiento/lineasNegocio.service'
-import {proyectoService} from '@/services/proyectos/proyecto.service'
+import {imputacionesHorasService} from '@/services/ia/imputacionesHoras.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
@@ -2582,7 +2592,7 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
-          let idToDelete = item.idOferta
+          let idToDelete = item.idOferta          
 
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
@@ -2896,7 +2906,7 @@ export default {
                 this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
                 return //Corto el método
 
-              } else {estadosOfertaService
+              } else {
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.rentabilidad.saveEjecuciones()
@@ -2966,46 +2976,74 @@ export default {
             .finally(() => {
               this.desactivarSpinner()
             })
-          }
-          else {
-            this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
-        this.$refs.modalDialog.popUpPromise()
-        .then((result) => {
-          if (result.isConfirmed) {
-            proyectoService.saveNewProject(this.proyectoDTO,true)
-            .then(() => {
-              this.$router.go(-1)
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          } else {
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-          }
-          else{
-            proyectoService.saveNewProject(this.proyectoDTO,false)
-            .then(() => {
-              this.$router.go(-1)
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            if (this.proyectoDTO.proyecto.idProyectoPadre==0){
+                  proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                    .then(() => {
+                      this.$router.go(-1)
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-          }
-        })
-          }
-        })
-      
-      
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    })
+                    .catch(() => {
+                      this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                    }).finally(() => {
+                      this.desactivarSpinner()
+                    })
+              } else {
+                  // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
+                  this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
+                  .then(totalHoras => {
+                    this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
+                    this.$refs.modalDialog.popUpPromise()
+                      .then((result) => {
+                        if (result.isConfirmed) {
+                          proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                            .then(() => {
+                              this.$router.go(-1)
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                            })
+                            .catch(() => {
+                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                            })
+                            .finally(() => {
+                              this.desactivarSpinner()
+                            })
+                        } else {
+                            proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                            .then(() => {
+                              this.$router.go(-1)
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+
+                              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                            })
+                            .catch(() => {
+                              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                            }).finally(() => {
+                              this.desactivarSpinner()
+                            })
+                        }
+                      }).finally(() => {
+                        this.desactivarSpinner()
+                      })
+                  
+                    })
+                    .catch((error) => {
+                      // Manejo del error, si la promesa es rechazada
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    });
+
+
+          
+
+
+                  }
+            
+              }
+          })
       }
     },
     cancel() {
@@ -3073,7 +3111,74 @@ export default {
         this.showRent = true
       }
     },
-  
+
+    /*************************************************************************************************
+     * Modificación: se ha realizado este método para exportar la información del equipo de trabajo  *
+     * asignado a un proyecto a un archivo Excel.                                                    *
+     * ***********************************************************************************************/
+    
+     exportarEquipoTrabajo(){
+      let equipoTrabajo = [];
+
+        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
+        {   
+          let oficina = {
+                "idOficina": this.proyectoDTO.empleadosEquipo[i].oficina.idOficina,
+                "nombre": this.proyectoDTO.empleadosEquipo[i].oficina.nombre
+          }
+          let puesto = {
+            "idPuesto": this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto,
+            "nombre": this.proyectoDTO.empleadosEquipo[i].puesto.nombre,
+            "conRentabilidad": this.proyectoDTO.empleadosEquipo[i].puesto.conRentabilidad,
+            "periodo": this.proyectoDTO.empleadosEquipo[i].puesto.periodo,
+            "fechaAlta": this.proyectoDTO.empleadosEquipo[i].puesto.fechaAlta,
+            "idCiaUsuarioAlta": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
+            "fechaModi": this.proyectoDTO.empleadosEquipo[i].puesto.fechaModi,
+            "idCiaUsuarioModi": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioModi,
+            "fechaBaja": this.proyectoDTO.empleadosEquipo[i].puesto.fechaBaja,
+            "costeHora": this.proyectoDTO.empleadosEquipo[i].puesto.costeHora,
+            "idCiaUsuarioBaja": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioBaja
+          }
+          let empleadoEquipoTrabajo = {
+              "idEquipoTrabajo": null,
+              "idCiaEmpleado": this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado,
+              "nombre": this.proyectoDTO.empleadosEquipo[i].nombre,
+              "primerApellido": this.proyectoDTO.empleadosEquipo[i].primerApellido,
+              "segundoApellido": this.proyectoDTO.empleadosEquipo[i].segundoApellido,
+              "oficina": oficina,
+              "puesto": puesto,
+              "fechaInicio": this.proyectoDTO.empleadosEquipo[i].fechaInicio,
+              "fechaFin": this.proyectoDTO.empleadosEquipo[i].fechaFin,
+              "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion
+            }
+
+            equipoTrabajo.push(empleadoEquipoTrabajo);
+        }
+
+        proyectoService.exportWorkteam(equipoTrabajo).then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'EquipoTrabajo.xlsx');
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+
+    fetchTotalHorasImputadas(idProyectoPadre) {
+      return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre)
+        .then(response => {
+          // Asume que la respuesta tiene el total directamente
+          return response.data;
+        })
+        .catch(error => {
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+        });
+    },
   },
   computed: {
 

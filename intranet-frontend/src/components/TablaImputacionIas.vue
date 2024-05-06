@@ -33,6 +33,7 @@
         :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"
         id="tabla-principal"
+        :key="componenteKey"
     >
 
       <template v-slot:[`header.actividad`]="{header}">
@@ -44,13 +45,14 @@
       <template v-slot:[`item.idProyecto`]="{ item }">
         <td :class="{'iaRechazada': item.idEstado===4}">
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
+                        :disabled="item.desplegableDeshabilitado==1"
                         solo flat background-color="transparent" value="0"
                         min="0"
                         class="text-field-class inputCode pl-0 mr-3"
                         @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                         @blur="verificarProyecto(item, rows.indexOf(item))">
             <template v-slot:append>
-              <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))">
+              <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))" :disabled="item.desplegableDeshabilitado==1">
                 mdi-pencil
               </v-icon>
             </template>
@@ -72,6 +74,7 @@
               v-model="item.actividad"
               :items="item.activities"
               :item-disabled="activitiesDisabled"
+              :disabled="item.desplegableDeshabilitado == 1"
               item-text="nombre"
               @input="verificarImputacion(item)"
               return-object class="inputActivity desplegable"
@@ -427,6 +430,8 @@ export default {
       message: '',
       disableDay:false,
 
+      componenteKey: 0,
+
       rowsBeginning: null,
       indexItemSelected: null,
       proyectoSelected: null,
@@ -503,6 +508,15 @@ export default {
     }
   },
   methods: {
+    refrescarTabla(){
+        this.timer = setTimeout(() => {
+            this.forceRerender();
+        }, 100)
+      },
+    forceRerender() {
+      this.componenteKey += 1;
+    },
+
     activaSpinner() {
       this.dialogLoadSpinner = true
     },

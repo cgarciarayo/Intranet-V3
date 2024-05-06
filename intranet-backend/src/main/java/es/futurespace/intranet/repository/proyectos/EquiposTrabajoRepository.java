@@ -60,4 +60,15 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado" )
     List<PrEquiposTrabajo> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
+
+
+
+
+
+    // ---------> AQUI PROBAR A HACER UN INSERT DESDE EL ELSE DE LA 105 DE EQUIPOTRABAJOSERVICEIMPL
+    //@Query(value = "INSERT into PrEquiposTrabajo pe (pe.fechaInicio, pe.fechaFin, pe.idCiaEmpleado, pe.idProyecto")
+    //void insertNuevoPeriodoEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
 }

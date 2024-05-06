@@ -229,6 +229,13 @@ public class ApiConstants {
      */
     public static final String GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH = PATH + "tarjetas" + EMPLEADO + PATH + "{idCiaEmpleado}";
 
+    /////////////////////////////IA IMPUTACIONES PROYECTOS CONTROLLER///////////////////////////////
+    /**
+     * The constant IMPUTACIONESPROYECTOSCONTROLLER_PATH.
+     */
+    public static final String IMPUTACIONESPROYECTOSCONTROLLER_PATH = API_PATH + PATH + "imputacionesProyectos";
+
+
     /////////////////////////////IA IMPUTACIONES HORAS CONTROLLER///////////////////////////////
 
     /**
@@ -252,6 +259,11 @@ public class ApiConstants {
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH.
      */
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH = PATH + "ia-por-semana";
+
+    /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH = PATH + "ia-vacaciones-por-semana";
 
     /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH.
@@ -537,6 +549,16 @@ public class ApiConstants {
     public static final String PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO = PERMISOSCONTROLLER_PATH + "/solicitudesCalendario";
     public static final String PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/subirJustificante";
     public static final String PERMISOSCONTROLLER_DESCARGAJUSTIFICANTE = PERMISOSCONTROLLER_PATH + "/descargaJustificante";
+
+
+
+
+    public static final String PERMISOSCONTROLLER_EXPORTAR_PERMISOS = PERMISOSCONTROLLER_PATH + "/exportarPermisos";
+
+
+
+
+
     /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**
@@ -625,6 +647,8 @@ public class ApiConstants {
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = PATH + "consulta" + ORIGIN_VIEW;
 
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH = PATH + "consultaVacacionesRestantes" + ORIGIN_VIEW;
+
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
@@ -639,6 +663,11 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH = VACACIONESCONTROLLER_OBTENERCONSULTA_VACACIONES_RESTANTES_PATH + EXPORTAR_INFORME;
+
+    public static final String VACACIONESCONTROLLER_EMPLEADO_IDCIA_PATH = PATH + "empleadoIdCia";
+
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
@@ -783,7 +812,7 @@ public class ApiConstants {
     /**
      * The constant PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH.
      */
-    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto";
+    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = PATH + "proyecto/create-and-migrate";
 
     /**
      * The constant PROYECTOCONTROLLER_CREARPROYECTOS_PATH.
@@ -803,6 +832,11 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
      */
     public static final String PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH = PATH + "proyecto/getAllActiveProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH = PATH + "proyecto/exportarEquipoTrabajo";
 
     /**
      * The constant PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH.

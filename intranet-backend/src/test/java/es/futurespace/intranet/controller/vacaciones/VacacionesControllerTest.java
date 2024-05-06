@@ -122,7 +122,7 @@ public class VacacionesControllerTest {
 
         try {
             Mockito.when(vacacionesService.saveUserVacationPeriods(Mockito.any(), Mockito.any(),Mockito.any()))
-                    .thenReturn(vacacionesList);
+                    .thenReturn((List<VcPeriodosVacaciones>) vacacionesList);
             response = vacacionesController.createVacationRequests(diasSolicitados, 3017,"vista");
         } catch (IntranetException e) {
             Assert.fail();

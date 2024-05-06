@@ -24,6 +24,7 @@ export const vacacionesService = {
     getOverlaps,
     getProyectosRt,
     getSolicitudVacacionesEmpleadoValidadas,
+    exportVacacionesRestantes,
     solicitudesVacacionesByManager
 }
 function saveVacationRequests(fechasSeleccionadas, idCiaEmpleado,vista) {
@@ -320,6 +321,20 @@ function exportConsultaDiasVacacionesPasadas(idCiaEmpleado, idEmpleadosList, idR
         responseType: 'blob',
         headers: {
             'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportVacacionesRestantes(listaVacacionesRestantes, originView){
+    return AXIOS({
+        method: 'post',
+        url: '/api/vacaciones/consultaVacacionesRestantes/' + originView + '/exportarInforme',
+        data: listaVacacionesRestantes,
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
