@@ -114,7 +114,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             AcFichajes ultimoFichajeOnline;
             List <AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                     idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
-            ultimoFichajeOnline = ultimosFichajesOnline.get(0);
+            ultimoFichajeOnline = ultimosFichajesOnline.isEmpty() ? null : ultimosFichajesOnline.get(0);
             if (ultimoFichajeOnline == null) {
                 return acFichajesRepository.save(acFichajes);
             }
@@ -166,16 +166,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Pageable primerElemento = PageRequest.of(0, 1);
             List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia, primerElemento);
-            lastFichaje = lastFichajes.get(0);
-
-            if (lastFichaje == null) {
+            if(lastFichajes.isEmpty()){ //primera conexion
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
                 log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
                 return null;
+            } else {
+                lastFichaje = lastFichajes.get(0);
+                return lastFichaje;
             }
-
-            return lastFichaje;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -258,7 +257,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         // En el caso de que se haya desconecado en el dia
         if(!horasDesconexionDelDia.isEmpty() && primeraHoraConexion != null){
             /* En el caso de que la primera conexión sea posterior a la ultima desconexión se devolverá un valor mayor que 0
-            * en el caso contrario, menos. En caso de que sean igual, un 0.*/
+             * en el caso contrario, menos. En caso de que sean igual, un 0.*/
 
             Integer comparacion = primeraHoraConexion.compareTo(ultimaHoraDesconexion);
             if (comparacion < 0) {
