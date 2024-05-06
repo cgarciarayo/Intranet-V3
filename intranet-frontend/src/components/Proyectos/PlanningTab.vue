@@ -1,0 +1,1061 @@
+<template>
+  <div class="mb-16">
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+    />
+    <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
+      <v-row id="rentabilidad-estados" class="px-12">
+        <v-col xs="12" sm="6" md="2" class="px-6">
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
+          <v-text-field v-if="showRentFechaFin"
+              type="number"
+              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
+              v-model="estadosRentabilidadInit.rentabilidadFechaFin"
+              :label="$t('lCostEffectivenessDateEnd')"
+              readonly
+              outlined
+              append-icon="mdi-percent"
+              filled
+              flat
+          />
+        </v-col>
+        <v-col xs="16" sm="8" md="2" class="px-6">
+        </v-col>
+      </v-row>
+      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
+        <v-col cols="12" md="2" class="px-6" >
+        <v-btn
+              left
+              class="mr-3"
+              color="primary"
+              @click="moreBudgetBtn()"
+          >
+            {{ $t('bMoreBudget') }}
+          </v-btn>
+        </v-col>
+      <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
+     
+        <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
+          <v-text-field
+             class="text-field-class"
+            v-model="moreBudget.presupuesto"
+            outlined
+            :label="$t('lBudget')"
+            append-icon="mdi-currency-eur"
+          />
+        </v-col>
+        <v-col  v-if="showMoreBudgetOptions" cols="12"  md="2" class="px-6" >
+          <v-menu
+            class="px-4 ma-4"
+            ref="fechaGarantia"
+            v-model="moreBudget.fechaFinDialog"
+            :close-on-content-click="false"
+            :nude-right="40"
+            transition="scale-transition"
+            offset-y
+            min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
+                :label="$t('lEndDate')"
+                persistent-hint
+                append-icon="mdi-calendar-month-outline"
+                @click:append="on.click"
+                readonly
+                v-bind="attrs"
+                v-on="on"
+              ></v-text-field>
+            </template>
+              <v-date-picker
+                v-model="moreBudget.fechaFin"
+                locale="es-ES"
+                @input="moreBudget.fechaFinDialog = false"
+                :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
+                width="300"
+                first-day-of-week="1"
+              ></v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12"  md="2"  v-if="showMoreBudgetOptions"  class="px-6" >
+          <v-btn
+              left
+              class="mr-3"
+              color="primary"
+              @click="checkBudget()"
+          >
+            {{ $t('bAccept') }}
+          </v-btn>
+        </v-col>
+  
+        
+      </v-row>
+      <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
+      <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
+        <v-data-table
+            :key="tablaEjecuciones"
+            :headers="headersEjecucion"
+            :items="itemsEjecucion"
+            :hide-default-footer="true"
+            disable-pagination
+            disable-sort
+            :class="{ rentabilidadTable: true, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
+        >
+          <template v-slot:body="{ items, headers }">
+            <tbody>
+              <tr v-for="(item, idx) in items" :key="idx">
+                <td v-for="(header, key) in headers" :key="key">
+                  <div class="d-flex align-center" >
+                    <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
+                      <template v-slot:activator="{ on }">
+                        <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
+                          <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
+                        </v-btn>
+                      </template>
+                      <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
+                      <span v-else>{{ 'Costes de infraestructura, mercadería, guardias ,etc.' }}</span>
+                    </v-tooltip>
+                  </div>
+                  <v-text-field
+                      :rules="[ruleCell(item[header.value].cellValue)]"
+                      :readonly="itemFijo(item[header.value].cellValue)"
+                      v-model="item[header.value].cellValue"
+                      :outlined="isOutlined(header)"
+                      :class="{ boldCell: !isOutlined(header)}"
+                      :solo="!isOutlined(header)"
+                      :disabled= "isMonthPast(header.value)"
+                      @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
+                      flat
+                      dense
+                      :suffix="getSuffix(item, header)"
+                      @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
+                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                  >
+                  </v-text-field>
+                </td>
+              </tr>
+            </tbody>
+          </template>
+        </v-data-table>
+      </v-row>
+    </v-card>
+  </div>
+</template>
+<script>
+
+
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {tipoRentabilidadService} from "@/services/mantenimiento/tiposRentabilidad.service";
+import numberHandlers from "@/mixins/numberHandlers";
+import dialogAvisos from "@/components/Avisos/Dialog"
+import LoadSpinner from "@/components/LoadSpinner";
+import {proyectoService} from '@/services/proyectos/proyecto.service'
+import dateFormatting from "../../mixins/dateFormatting";
+
+
+export default {
+  name: 'RentabilidadTab',
+  components: {
+    LoadSpinner,
+    dialogAvisos
+  },
+  mixins: [numberHandlers, dateFormatting],
+  props: {
+    proyecto: Object
+  },
+  data() {
+    return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
+      buttonAccpetOrReject: false,
+
+      tiposRentabilidad: [],
+      estadoRentabilidad: {},
+      ejecuciones: null,
+      showRentFechaFin: false,
+
+      itemsRentabilidad: [
+        'Grado de avance',
+        'Distribución de ingresos',
+        'Horas PL',
+        'Horas Designer',
+        'Horas Developer',
+        'Horas Analista de Datos',
+        'Horas Analista Junior de Datos',
+        'Horas Analista de Inteligencia',
+        'Horas Analista Junior de Inteligencia',
+        'Horas Becario',
+        'Horas otros',
+        'Horas total',
+        'Otros costes',
+        'Coste total',
+        'Margen bruto',
+        '% Rentabilidad',
+      ],
+
+      headersEjecucion: [],
+      itemsEjecucion: [{ showTooltip: false }],
+      progressValue: 0,
+      loading: true,
+
+      puestos: [],
+
+      message: "",
+      dialogLoadSpinner: false,
+      masPresupuesto: false,
+      showMoreBudget: false,
+      showMoreBudgetOptions: false,
+      moreBudget: {
+        presupuesto: null,
+        fechaFin: null,
+        fechaFinDialog: null,
+      },
+      user: null,
+      userRoles: [],
+
+      estadosRentabilidadInit: {
+        valorOferta: 0,
+        rentabilidadInicial: 0,
+        rentabilidadMinimaObjetivo: 0,
+        rentabilidadActualFinal: 0,
+        rentabilidadFechaFin: 0,
+      },
+
+      tablaEjecuciones: 0,
+    };
+  },
+  computed: {
+    isDark() {
+      return this.$vuetify.theme.dark;
+    },
+    isAvanceOver100() {
+      return this.itemsEjecucion[0].total.cellValue !== 100;
+    },
+
+    actualFinalStatus() {
+      if (
+        this.estadosRentabilidadInit.rentabilidadActualFinal <=
+        this.estadosRentabilidadInit.rentabilidadInicial -
+          this.estadosRentabilidadInit.rentabilidadInicial * 0.2
+      )
+        return "dangerColor";
+      else if (
+        this.estadosRentabilidadInit.rentabilidadActualFinal <=
+        this.estadosRentabilidadInit.rentabilidadInicial -
+          this.estadosRentabilidadInit.rentabilidadInicial * 0.1
+      )
+        return "warnColor";
+      else return "successColor";
+    },
+    finFinalStatus() {
+      if (
+        this.estadosRentabilidadInit.rentabilidadFechaFin <=
+        this.estadosRentabilidadInit.rentabilidadInicial -
+          this.estadosRentabilidadInit.rentabilidadInicial * 0.2
+      )
+        return "dangerColor";
+      else if (
+        this.estadosRentabilidadInit.rentabilidadFechaFin <=
+        this.estadosRentabilidadInit.rentabilidadInicial -
+          this.estadosRentabilidadInit.rentabilidadInicial * 0.1
+      )
+        return "warnColor";
+      else return "successColor";
+    },
+  },
+  watch: {
+    estadosRentabilidadInit: {
+      handler(val) {
+        Object.assign(this.estadoRentabilidad, val);
+      },
+      deep: true,
+    },
+  },
+  methods: {
+	  moreBudgetBtn(){
+		  this.showMoreBudgetOptions = !this.showMoreBudgetOptions
+		  if(this.showMoreBudgetOptions===true){
+			  this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("Si añade presupuesto al proyecto, tendrá que añadir los nuevos documentos de Oferta y Pedido"), false, false)
+		  }
+		  this.$emit('showMoreBudget', this.showMoreBudgetOptions)
+	  },
+    ruleCell(cellValue){
+      if(this.itemsRentabilidad.includes(cellValue) ){
+          return true
+      }
+      else{
+          let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
+          let decimal = decimalRule.test(cellValue)
+
+          if(decimal){
+            return true
+          }
+          else{
+            return this.$t('lNumeric')
+          }
+      }
+    },
+    itemFijo(cellValue){
+      if(this.itemsRentabilidad.includes(cellValue) ){
+          return true
+      }
+      else{
+          return false
+      }
+    },
+    proveDataStringToNumber(data) {
+      let stringAux = data;
+      let stringNumber = this.stringToNumber(data);
+      if (!isNaN(stringNumber)) {
+        return stringNumber;
+      } else {
+        return stringAux;
+      }
+    },
+    activarSpinner() {
+      this.dialogLoadSpinner = true;
+    },
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false;
+    },
+    onlyForCurrency($event, item) {
+        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 8)) {
+            $event.preventDefault();
+            }
+    },
+    onlyForCurrencyMenos($event, item) {
+      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+        }
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+    },
+    getSuffix(item, header) {
+      if (
+        header.value !== "name" &&
+        item[header.value].cellValue !== "" &&
+        (item.name.cellValue === "Distribución de ingresos" ||
+          item.name.cellValue === "Otros costes" ||
+          item.name.cellValue === "Coste total" ||
+          item.name.cellValue === "Margen bruto")
+      )
+        return "€";
+      else if (
+        header.value !== "name" &&
+        item[header.value].cellValue !== "" &&
+        (item.name.cellValue === "% Rentabilidad" ||
+          item.name.cellValue === "Grado de avance")
+      )
+        return "%";
+      else return null;
+    },
+    roundDecimals(number) {
+      if (!isNaN(number) && number % 1 !== 0) {
+        number = number.toFixed(2);
+      }
+      return number;
+    },
+    /**
+     * Maps
+     */
+    mapHeadersEjecucion() {
+      this.headersEjecucion.push({
+        text: "",
+        value: "name",
+        class: "header-description",
+        width: "370px",
+      });
+      let headerTotales = {
+        text: "Total Proyecto",
+        value: "total",
+        width: "180",
+      };
+      let monthNames = [
+        "ene.",
+        "feb.",
+        "mar.",
+        "abr.",
+        "may.",
+        "jun.",
+        "jul.",
+        "ago.",
+        "sep.",
+        "oct.",
+        "nov.",
+        "dic.",
+      ];
+      let headerNames = Object.keys(this.ejecuciones)
+        .map((month) => new Date(month))
+        .sort((a, b) => a - b);
+      for (let name of headerNames) {
+        let header = {
+          text: name.getFullYear() + " " + monthNames[name.getMonth()],
+          value: name.getFullYear() + "-" + name.getMonth(),
+          width: "140",
+          align: "right",
+        };
+        this.headersEjecucion.push(header);
+      }
+      this.headersEjecucion.push(headerTotales);
+    },
+    mapItemsEjecucion() {
+      let items = [];
+      const tipos = this.tiposRentabilidad
+        .sort((a, b) => (a.prioridad > b.prioridad ? 1 : -1))
+        .map((x) => x.descripcion);
+      for (let tipo of tipos) {
+        items.push({
+          idRow: tipos.indexOf(tipo) + 1,
+          name: {
+            cellValue: tipo,
+            id: null,
+            isEditable: false,
+          },
+        });
+      }
+      for (let month in this.ejecuciones) {
+        for (let cell of this.ejecuciones[month]) {
+          for (let row of items) {
+            if (row.name.cellValue === cell.descripcion) {
+              let isEditable = cell.editable;
+              if (cell.descripcion === "Grado de avance") {
+                isEditable =
+                  this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true;
+              }
+              const date = new Date(month);
+              items[items.indexOf(row)][
+                date.getFullYear() + "-" + date.getMonth()
+              ] = {
+                cellValue: cell.valor
+                  ? this.numberToString(this.roundDecimals(+cell.valor))
+                  : 0,
+                id: +cell.idEjecucion,
+                isEditable: isEditable,
+                idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad,
+              };
+            }
+          }
+        }
+      }
+      for (let tipo of tipos) {
+        for (let row of items) {
+          if (row.name.cellValue === tipo) {
+            items[items.indexOf(row)].total = {
+              cellValue: this.roundDecimals(+row.cellValue),
+              id: +row.idEjecucion,
+              isEditable: false,
+            };
+          }
+        }
+      }
+      this.itemsEjecucion = items;
+    },
+    /**
+     * Cell configuration
+     */
+    isOutlined(header) {
+      return header.value !== "name" && header.value !== "total";
+    },
+    getInputType(header) {
+      if (header.value === "name") return "text";
+      else return "number";
+    },
+    /**
+     * Updates
+     */
+    updateTable(item, header) {
+      for (let month in this.ejecuciones) {
+        for (let cell of this.ejecuciones[month]) {
+          if (cell.idEjecucion === item[header.value].id && cell.editable)
+            cell.valor = this.numberToString(item[header.value].cellValue);
+        }
+      }
+
+      // actualización de los valores computados tras cambio
+      this.updateGradoAvance();
+      this.updateDistribucion();
+      this.updateHoras(header);
+      this.updateCostes(header);
+      this.updateMargenes(header);
+      this.updatePorcentajeRentabilidad(header);
+      // ...para actualizar el último
+      this.updateTotals();
+    },
+    updatePorcentajeRentabilidad(header) {
+      if (this.itemsEjecucion.length > 0) {
+        if (!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== "") {
+          if(this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) ===0 ){
+              this.itemsEjecucion[15][header.value].cellValue=0
+          }else{
+            this.itemsEjecucion[15][header.value].cellValue = this.roundDecimals(
+            (this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue) / this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue)) * 100)
+          }
+        }
+      }
+   
+      
+    },
+    updateDistribucion() {
+      for (let month in this.ejecuciones) {
+        if (month !== "Total Proyecto") {
+          const date = new Date(month);
+          if (
+            this.itemsEjecucion[1][date.getFullYear() + "-" + date.getMonth()]
+              .cellValue !== ""
+          ) {
+            this.itemsEjecucion[1][
+              date.getFullYear() + "-" + date.getMonth()
+            ].cellValue = this.numberToString(
+              (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+                this.itemsEjecucion[0][
+                  date.getFullYear() + "-" + date.getMonth()
+                ].cellValue) /
+                100
+            );
+          }
+        }
+      }
+    },
+    updateGradoAvance() {
+      for (let month in this.ejecuciones) {
+        if (month !== "Total Proyecto") {
+          const date = new Date(month);
+          this.itemsEjecucion[1][
+            date.getFullYear() + "-" + date.getMonth()
+          ].cellValue = this.itemsEjecucion[0].cellValue;
+          this.ejecuciones[month][0].valor = this.stringToNumber(
+            this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()]
+              .cellValue
+          );
+          this.ejecuciones[month][0].editable = true;
+        }
+      }
+    },
+    updateHoras(header) {
+      if (this.itemsEjecucion.length > 0) {
+        let totalSum = 0;
+        for (let item of this.itemsEjecucion) {
+          if (item.idRow >= 3 && item.idRow <= 11) {
+            let value = null;
+            if (!isNaN(this.stringToNumber(item[header.value].cellValue))) {
+              value = this.stringToNumber(item[header.value].cellValue);
+            }
+            totalSum += +value;
+          }
+        }
+        if (totalSum !== 0) {
+          this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(
+            +totalSum
+          );
+          this.itemsEjecucion[11][header.value].cellValue = this.numberToString(
+            this.itemsEjecucion[11][header.value].cellValue
+          );
+        }
+      }
+    },
+    updateCostes(header) {
+      if (this.itemsEjecucion.length > 0) {
+        let totalSum = 0;
+        for (let item of this.itemsEjecucion) {
+          let value = 0;
+          if (item.idRow >= 3 && item.idRow <= 11) {
+            value = this.calculaCosteEmpleado(
+              this.stringToNumber(item[header.value].cellValue),
+              item[header.value].idTipoCalculoRentabilidad
+            );
+          } else if (item.idRow === 13) {
+            value = this.stringToNumber(item[header.value].cellValue);
+          }
+          if (!isNaN(value)) {
+            totalSum += +value;
+          }
+        }
+        if (this.itemsEjecucion[13][header.value].cellValue !== "Coste total") {
+          this.itemsEjecucion[13][header.value].cellValue = this.numberToString(
+            this.roundDecimals(+totalSum)
+          );
+        }
+      }
+    },
+    calculaCosteEmpleado(horasPuesto, idTipoCalculoRent) {
+      if (!isNaN(horasPuesto) && idTipoCalculoRent !== undefined) {
+        const puesto = this.puestos.find(
+          (element) => element.idTipoCalculoRent === idTipoCalculoRent
+        );
+        if (typeof horasPuesto == "string") {
+          horasPuesto = this.stringToNumber(horasPuesto);
+        }
+        if (puesto.puesto !== null) {
+          return this.roundDecimals(puesto.costeHora * horasPuesto);
+        }
+      }
+    },
+    updateMargenes(header) {
+      if (this.itemsEjecucion.length > 0) {
+        if (
+          !isNaN(
+            this.stringToNumber(this.itemsEjecucion[13][header.value].cellValue)
+          )
+        ) {
+          let value =
+            this.stringToNumber(
+              this.itemsEjecucion[1][header.value].cellValue
+            ) -
+            this.stringToNumber(
+              this.itemsEjecucion[13][header.value].cellValue
+            );
+          this.itemsEjecucion[14][header.value].cellValue = this.numberToString(
+            this.roundDecimals(value)
+          );
+        }
+      }
+    },
+    updateAllMargenes() {
+      for (let month in this.ejecuciones) {
+        if (month !== "Total Proyecto") {
+          const date = new Date(month);
+          if (
+            this.itemsEjecucion[14][date.getFullYear() + "-" + date.getMonth()]
+              .cellValue !== ""
+          ) {
+            let value =
+              this.stringToNumber(
+                this.itemsEjecucion[1][
+                  date.getFullYear() + "-" + date.getMonth()
+                ].cellValue
+              ) -
+              this.stringToNumber(
+                this.itemsEjecucion[13][
+                  date.getFullYear() + "-" + date.getMonth()
+                ].cellValue
+              );
+            this.itemsEjecucion[14][
+              date.getFullYear() + "-" + date.getMonth()
+            ].cellValue = this.numberToString(this.roundDecimals(value));
+          }
+        }
+      }
+    },
+    updatePorcentajes() {
+      for (let month in this.ejecuciones) {
+        if (month !== "Total Proyecto") {
+          const date = new Date(month);
+          if (
+            this.itemsEjecucion[15][date.getFullYear() + "-" + date.getMonth()]
+              .cellValue !== ""
+          ) {
+            let value = this.roundDecimals(
+              (this.stringToNumber(
+                this.itemsEjecucion[14][
+                  date.getFullYear() + "-" + date.getMonth()
+                ].cellValue
+              ) /
+                this.stringToNumber(
+                  this.itemsEjecucion[1][
+                    date.getFullYear() + "-" + date.getMonth()
+                  ].cellValue
+                )) *
+                100
+            );
+            if (!isNaN(value)) {
+              this.itemsEjecucion[15][
+                date.getFullYear() + "-" + date.getMonth()
+              ].cellValue = this.numberToString(value);
+            }
+          }
+        }
+      }
+    },
+    costeHora(idx) {
+      if (this.puestos[idx] && this.puestos[idx].idPuesto !== null) {
+        return `El coste por hora es de ${this.puestos[idx].costeHora}€`;
+      } else {
+        return "No hay coste/hora";
+      }
+    },
+
+    updateTotals() {
+  if (this.itemsEjecucion.length > 0) {
+    for (let item of this.itemsEjecucion) {
+      let totalSum = 0;
+      let nMonths = 0;
+      // Porcentajes de rentabilidad
+      if (item.idRow == 16) {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            if (item[prop].cellValue !== "") {
+              nMonths++;
+              let value = this.stringToNumber(item[prop].cellValue);
+              totalSum += +value;
+            }
+          }
+        }
+        totalSum = totalSum / nMonths;
+        this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum);
+      } else {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            let value = this.stringToNumber(item[prop].cellValue);
+            totalSum += +value;
+          }
+        }
+      }
+
+      // Cambio NaN a 0 en la columna de totales
+      if (isNaN(totalSum)) {
+        totalSum = 0;
+      }
+
+      this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
+    }
+  }
+
+  
+    },
+    actualizarRentabilidadMinimaObjetivo(val) {
+      this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
+    },
+    saveEjecuciones() {
+      let rentabilidadProyectoDTO = {};
+      if (this.estadoRentabilidad !== null) {
+        rentabilidadProyectoDTO["estadoRentabilidad"] = this.estadoRentabilidad;
+        rentabilidadProyectoDTO["ejecuciones"] = this.ejecuciones;
+      } else {
+        rentabilidadProyectoDTO["estadoRentabilidad"] =
+          this.estadosRentabilidadInit;
+        rentabilidadProyectoDTO["ejecuciones"] = null;
+      }
+
+      rentabilidadProyectoDTO.estadoRentabilidad.valorOferta =
+        this.stringToNumber(
+          rentabilidadProyectoDTO.estadoRentabilidad.valorOferta
+        );
+
+      consultasRentabilidadService
+        .saveEjecucionesPlanning(
+          this.proyecto.proyecto.idProyecto,
+          rentabilidadProyectoDTO
+        )
+        .then((data) => {})
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+    getProjectInfo() {
+      proyectoService
+        .retrieveProjectInfo(this.proyecto.proyecto.idProyecto)
+        .then((response) => {
+          this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto);
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+    rentabilidadFechaFin(idEstadoProyecto) {
+      if (idEstadoProyecto == 351) {
+        this.showRentFechaFin = true;
+        //Proyectos con rentabilidad Tipo proyecto = cliente
+      } else {
+        this.ShowRentFechaFin = false;
+      }
+    },
+    saveMoreBudget() {
+      this.showMoreBudgetOptions=false
+      this.masPresupuesto=true
+      this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
+      if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
+        if (this.moreBudget.presupuesto != null) {
+          //Se guarda el presupuesto
+          this.estadoRentabilidad.valorOferta = this.numberToString(
+            parseFloat(
+              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
+            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
+          );
+          this.estadosRentabilidadInit.valorOferta = this.numberToString(
+            parseFloat(
+              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
+            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
+          );
+
+          //Se guarda la fecha inicio y la fecha de garantía
+          if (this.moreBudget.fechaFin != null) {
+            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin);
+            const fechaGarantiaInicial = new Date(
+              this.proyecto.proyecto.fechaGarantia
+            );
+
+            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+
+            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+
+            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
+            const fechaGarantiaFinal = new Date(
+              fechaFinFinal.getTime() + diferenciaDiasMs
+            );
+
+            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal
+              .toISOString()
+              .toString(0, 10);
+          }
+
+          this.gestionAvisos(
+            "success",
+            this.$t("tOkAlert"),
+            this.$t("lBudgetOk"),
+            false,
+            false
+          );
+        }
+      }
+    },
+    checkBudget() {
+      if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
+        if (this.moreBudget.presupuesto != null) {
+          // Si la nueva fecha fin es anterior a la fecha fin anterior, se lanza un warning
+          if (
+            this.moreBudget.fechaFin != null &&
+            new Date(this.moreBudget.fechaFin) <
+              new Date(this.proyecto.proyecto.fechaFin)
+          ) {
+            this.gestionAvisos(
+              "warning",
+              this.$t("tWarning"),
+              this.$t("tWarningWarrantyDate") +
+                this.moreBudget.fechaFin +
+                this.$t("tWarningWarrantyDate2"),
+              false,
+              true
+            );
+            this.$refs.modalDialog.popUpPromise().then((result) => {
+              if (result.isConfirmed) {
+                this.saveMoreBudget();
+              }
+            });
+          } else {
+            this.saveMoreBudget();
+          }
+        } else {
+          this.gestionAvisos(
+            "warning",
+            this.$t("tWarning"),
+            this.$t("tWarningNoMoreOffer"),
+            false,
+            false
+          );
+        }
+      } else {
+        this.gestionAvisos(
+          "warning",
+          this.$t("tWarning"),
+          this.$t("tWarningNoOffer"),
+          false,
+          false
+        );
+      }
+    },
+
+    getLoggedInRoles() {
+      this.user = JSON.parse(this.$store.getters.user);
+      if (
+        this.$route.params.originView === "rrhh" ||
+        this.$route.params.originView === "responsableComercial"
+      ) {
+        this.showMoreBudget = true;
+      } else {
+        this.showMoreBudget = false;
+      }
+      this.user.roles.forEach((element) => {
+        this.userRoles.push(element.nombre);
+      });
+    },
+
+    /*************************************************************************************************
+     * Modificación: en planning, solo se pueden editar las columnas del mes actual en adelante.     *
+     *************************************************************************************************/
+    isMonthPast(month){
+      const today = new Date();
+      const currentDay = today.getDate();
+      const currentMonth = today.getMonth();
+      const currentYear = today.getFullYear();
+      const currentDate = currentYear+'-'+currentMonth+'-'+currentDay;
+
+      let partes = month.split('-');
+      let dia = currentDay;
+      let mes = parseInt(partes[1])+1;
+      let numD = parseInt(dia);
+      let numM = parseInt(mes);
+
+      //Nota ---> se suma uno al dia para que permita editar la columna del mes actual,
+      //ya que se estaria comparando el "dia actual" con el "dia actual mas uno",
+      //por lo que se estaria por encima del umbral (dicho umbral es "today").
+      if (numD<10){
+        numD = '0' + dia + 1
+      }
+      else{
+        numD = dia + 1
+      }
+
+      if (numM<10){
+        numM = '0' + mes
+      }
+      else{
+        numM = mes
+      }
+      const dateCheck = parseInt(partes[0])+'-'+numM+'-'+numD
+      const comparar = new Date(dateCheck);
+
+      return comparar < today;
+    },
+  },
+  mounted() {
+    //this.loading = true;
+    this.activarSpinner();
+    this.getProjectInfo();
+    this.getLoggedInRoles();
+    this.message = this.$t("lPlanningProgress");
+    this.progressValue = 10;
+
+    tipoRentabilidadService
+      .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
+      .then((response) => {
+        this.tiposRentabilidad = response.data;
+
+        this.progressValue = 60;
+
+        consultasRentabilidadService
+          .getEjecucionesByIdProyectoPlanning(this.proyecto.proyecto.idProyecto)
+          .then((response) => {
+            // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
+            if (response.data === "") {
+              return Promise.reject(
+                new Error("El proyecto no tiene valor de oferta")
+              );
+            }
+
+            this.ejecuciones = response.data.ejecuciones;
+            this.estadoRentabilidad = response.data.estadoRentabilidad;
+
+            if (this.estadoRentabilidad !== null) {
+              this.estadoRentabilidad.valorOferta = this.numberToString(
+                this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
+              );
+              this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(
+                response.data.estadoRentabilidad.rentabilidadInicial
+              );
+              this.estadoRentabilidad.rentabilidadMinimaObjetivo =
+                this.roundDecimals(
+                  response.data.estadoRentabilidad.rentabilidadMinimaObjetivo
+                );
+              this.estadoRentabilidad.rentabilidadActualFinal =
+                this.roundDecimals(
+                  response.data.estadoRentabilidad.rentabilidadActualFinal
+                );
+              this.estadoRentabilidad.rentabilidadFechaFin = this.roundDecimals(
+                response.data.estadoRentabilidad.rentabilidadFechaFin
+              );
+
+              this.estadosRentabilidadInit.valorOferta =
+                this.estadoRentabilidad.valorOferta;
+              this.estadosRentabilidadInit.rentabilidadInicial =
+                this.estadoRentabilidad.rentabilidadInicial;
+              this.estadosRentabilidadInit.rentabilidadMinimaObjetivo =
+                this.estadoRentabilidad.rentabilidadMinimaObjetivo;
+              this.estadosRentabilidadInit.rentabilidadActualFinal =
+                this.estadoRentabilidad.rentabilidadActualFinal;
+              this.estadosRentabilidadInit.rentabilidadFechaFin =
+                this.estadoRentabilidad.rentabilidadFechaFin;
+
+              this.progressValue = 90;
+
+              // mapeamos headers e items desde data
+              this.mapHeadersEjecucion();
+              this.mapItemsEjecucion();
+
+              this.progressValue = 100;
+            }
+            this.desactivarSpinner();
+            this.updateTotals();
+          })
+          .catch((error) => {
+            this.desactivarSpinner();
+            if (typeof error.response == "undefined") {
+              this.gestionAvisos(
+                "warning",
+                this.$t("tWarning"),
+                error.toString().substring(7),
+                false,
+                false
+              );
+            } else {
+              this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["errorKey"]) +
+                  this.$t("tErrorRentabiliad"),
+                false,
+                false
+              );
+            }
+            //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
+          .finally(() => {
+            this.desactivarSpinner();
+            this.tablaEjecuciones++;
+          });
+      });
+
+    tipoRentabilidadService
+      .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
+      .then((response) => {
+        this.puestos = response.data;
+      });
+  },
+};
+</script>

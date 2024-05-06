@@ -962,23 +962,43 @@ export default {
         this.userRoles.push(element.nombre);
       });
     },
+
+    /************************************************************************************************
+     * Modificación: en rentabilidad, solo se pueden editar las columnas del mes actual en adelante.*
+     ************************************************************************************************/
+
     isMonthPast(month){
       const today = new Date();
+      const currentDay = today.getDate();
       const currentMonth = today.getMonth();
       const currentYear = today.getFullYear();
-      const currentDate = currentYear+'-'+currentMonth;
+      const currentDate = currentYear+'-'+currentMonth+'-'+currentDay;
+
       let partes = month.split('-');
-      let mes = partes[1];
-      let num = parseInt(mes);
-      if (num<10){
-        num = '0' + mes
+      let dia = currentDay;
+      let mes = parseInt(partes[1])+1;
+      let numD = parseInt(dia);
+      let numM = parseInt(mes);
+
+      //Nota ---> se suma uno al dia para que permita editar la columna del mes actual,
+      //ya que se estaria comparando el "dia actual" con el "dia actual mas uno",
+      //por lo que se estaria por encima del umbral (dicho umbral es "today").
+      if (numD<10){
+        numD = '0' + dia + 1
       }
       else{
-        num = mes
+        numD = dia + 1 
       }
-      const dateCheck = currentYear+'-'+num
+
+      if (numM<10){
+        numM = '0' + mes
+      }
+      else{
+        numM = mes
+      }
+      const dateCheck = parseInt(partes[0])+'-'+numM+'-'+numD
       const comparar = new Date(dateCheck);
-      comparar.setMonth(comparar.getMonth()+2);
+
       return comparar < today;
     },
   },
