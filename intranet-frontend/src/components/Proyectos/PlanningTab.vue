@@ -936,7 +936,7 @@ export default {
       //ya que se estaria comparando el "dia actual" con el "dia actual mas uno",
       //por lo que se estaria por encima del umbral (dicho umbral es "today").
       if (numD<10){
-        numD = '0' + dia + 1
+        numD = numD + 1;
       }
       else{
         numD = dia + 1
