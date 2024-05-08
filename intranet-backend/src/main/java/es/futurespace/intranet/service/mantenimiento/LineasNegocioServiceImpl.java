@@ -123,6 +123,7 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
         if (!lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())) {
             throw new IntranetException(ErroresEnum.LN_DOESNT_EXIST);
         }
+
         //guardamos la nueva línea de negocio asignando como autor el usuario autenticado
         //lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
         return lineasNegocioRepository.save(lineaNegocio);
