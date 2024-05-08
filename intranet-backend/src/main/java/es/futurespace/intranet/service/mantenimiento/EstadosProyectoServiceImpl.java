@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
@@ -132,15 +133,50 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto estadosProyecto) throws IntranetException {
         CtEstadosProyecto oldEstadosProyecto = estadosProyectoRepository.findById(estadosProyecto.getIdEstadoProyecto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND));
+
+        /********************************************************************************************************************
+         * Modificacion: se ha modificado lo mismo que en el caso de los estados de las ofertas (también en Mantenimiento), *
+         * cada vez que se introduzca el mismo nombre que ya estaba, no se mostrará ningun mensaje de error, dicho          *
+         * mensaje solo se mostrará cuando se introduzca un nombre ya existente en BBDD y que no sea el mismo que estaba.   *
+         ********************************************************************************************************************/
+
+        List<CtEstadosProyecto> listaEstadosProyecto = estadosProyectoRepository.findAll();
+
+        if(oldEstadosProyecto.getNombre().equalsIgnoreCase(estadosProyecto.getNombre())) //Mismo nombre.
+        {
+            oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
+            oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        }
+        else //Dos casos a considerar.
+        {
+            for(int i=0; i < listaEstadosProyecto.size(); i++)
+            {
+                //Si el nombre introducido ya existe, se mostrará el mensaje de error...
+                if(listaEstadosProyecto.get(i).getNombre().equalsIgnoreCase(estadosProyecto.getNombre()))
+                {
+                    throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
+                }
+                else //...si no existe, entonces se guardará.
+                {
+                    oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
+                    oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+                }
+            }
+        }
+        //Se actualiza el objeto en BBDD.
+        return estadosProyectoRepository.save(oldEstadosProyecto);
+
+
+
         // comprobar que el nuevo nombre no existiese anteriormente
-        if (estadosProyectoRepository.existsByNombre(estadosProyecto.getNombre())) {
+        /*if (estadosProyectoRepository.existsByNombre(estadosProyecto.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
         }
         oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
         // insertamos el usuario que le está realizando la modificación
         oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos
-        return estadosProyectoRepository.save(oldEstadosProyecto);
+        return estadosProyectoRepository.save(oldEstadosProyecto);*/
     }
 
     /**
