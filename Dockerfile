@@ -3,7 +3,7 @@
 #
 # Build stage
 #
-FROM maven:3.9.6-eclipse-temurin-17-focal AS build
+FROM maven:3.8.1-jdk-8-slim AS build
 # Install Future certificate - Nexus and Sonar
 COPY deploy/CA_FUTURE.crt $JAVA_HOME/jre/lib/security
 RUN cd $JAVA_HOME/jre/lib/security \
@@ -30,7 +30,7 @@ COPY --from=build intranet-backend/target /target
 #
 # Package stage
 #
-FROM eclipse-temurin:17.0.11_9-jre-alpine
+FROM eclipse-temurin:8u372-b07-jre-alpine
 # declare variables with default values (build-args will replace it)
 ARG ARG_GIT_COMMIT=0
 ARG ARG_GIT_BRANCH=master
