@@ -701,7 +701,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 iaImputacionesHoras.setHorasImputadas(horasImputadas);
                 imputacionesHorasRepository.save(iaImputacionesHoras);
             } catch (Exception e) {
-                log.error(e.getMessage(), e.getStackTrace());
+                log.error(e.getMessage() + "\n" + Arrays.toString(e.getStackTrace()));
                 throw e;
             }
         }
