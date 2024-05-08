@@ -89,15 +89,53 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+
+        /********************************************************************************
+         * Modificacion: se ha cambiado que cuando el usuario pulse en guardar sin      *
+         * haber editado el nombre, es decir, es el mismo que ya se mostraba, no        *
+         * salte ningun error. El error solo se mostrará cuando en el mismo caso        *
+         * de editar, se introduzca un nuevo nombre y este ya exista, entonces          *
+         * al ser un cambio efectivo, ahí si que se debe mostrar un mensaje de error.   *
+         ********************************************************************************/
+
+        List<CtEstadosOferta> listaEstadosOferta = estadoOfertaRepository.findAll();
+
+        if(oldEstadosOferta.getNombre().equalsIgnoreCase(estadoOferta.getNombre())) //Mismo nombre.
+        {
+            oldEstadosOferta.setNombre(estadoOferta.getNombre());
+            oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        }
+        else //Dos casos a considerar.
+        {
+            for(int i=0; i < listaEstadosOferta.size(); i++)
+            {
+                //Si el nombre introducido ya existe, se mostrará el mensaje de error...
+                if(listaEstadosOferta.get(i).getNombre().equalsIgnoreCase(estadoOferta.getNombre()))
+                {
+                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
+                }
+                else //...si no existe, entonces se guardará.
+                {
+                    oldEstadosOferta.setNombre(estadoOferta.getNombre());
+                    oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+                }
+            }
+        }
+        //Se actualiza el objeto en BBDD.
+        return estadoOfertaRepository.save(oldEstadosOferta);
+
+
+
+
+        //comprobar que el nuevo nombre no existiese anteriormente
+        /*if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
         }
         oldEstadosOferta.setNombre(estadoOferta.getNombre());
         // insertamos el usuario que le está realizando la modificación
         oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos
-        return estadoOfertaRepository.save(oldEstadosOferta);
+        return estadoOfertaRepository.save(oldEstadosOferta);*/
     }
 
     /**
