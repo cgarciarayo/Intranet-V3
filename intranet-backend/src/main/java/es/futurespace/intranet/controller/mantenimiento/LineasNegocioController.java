@@ -179,7 +179,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 500 (Internal Server Error) si la linea de negocio no se pudo crear
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_UPDATE_PATH,
+    @PutMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_UPDATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtLineasNegocio> updateLineaNegocio(@RequestBody CtLineasNegocio lineaNegocio)
             throws IntranetException {
