@@ -845,6 +845,7 @@
                 :rules="[
                   editedItem.conRentabilidad === false ||
                   rules.validations.noNegativeValue,
+                  rules.checkComma
                 ]"
                 :label="$t('lCostpHour')"
                 :placeholder="$t('lRequiredPlaceholder')"
@@ -1307,6 +1308,13 @@ export default {
             !value ||
             (value && value.length <= 500) ||
             this.$t("lMaxLengthDefault")
+          );
+        },
+        checkComma: (value) => {
+          return (
+            !value ||
+            (value && !value.includes(",")) ||
+            this.$t("lCommaNotAllowed")
           );
         },
       },

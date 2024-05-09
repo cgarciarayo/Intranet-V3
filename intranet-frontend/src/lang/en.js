@@ -256,6 +256,7 @@ const messages = {
   lMaxHoursPerDay: 'Max number of hours is ',
   lMaxLengthAbbreviation: 'Maximum length 4 characters',
   lMaxLengthDefault: 'Maximum length',
+  lCommaNotAllowed: 'Decimals must be separated by a dot',
   lMartenityPaternityPermissions: 'Maternity/paternity permits',
   lMartenityPaternityPermissionsDescription: 'Days off corresponding to the birth of a new child. Ex. Maternity leave, accumulation of sick leave and breastfeeding period, paternity leave.',
   lMarriagePermit: 'Marriage permit',
