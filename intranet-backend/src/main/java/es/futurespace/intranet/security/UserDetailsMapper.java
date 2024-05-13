@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.ldap.userdetails.UserDetailsContextMapper;
 import org.springframework.stereotype.Component;
 
+import java.sql.Date;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,12 +34,18 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
     }
 
     public AuthenticatedUser loadByUsername(String username) {
-        // construimos el email
-        Optional<EmEmpleados> userOptional = empleadosRepository.findByEmailAndFechaBajaCiaNull(username + "@futurespace.es");
-        // si no se encuentra al empleado, devolver un usuario sin roles
-        if (userOptional.isEmpty()) {
+        // Construimos el email
+        Optional<EmEmpleados> userOptional = empleadosRepository.findByEmail(username + "@futurespace.es");
+
+        Date fechaActual = new Date(new java.util.Date().getTime());
+        // Si no se encuentra al empleado o si su fecha de baja no es nula y es menor al dia de hoy, devolver un usuario sin roles
+        if (userOptional.isEmpty() ||
+           (userOptional.get().getFechaBajaCia() != null &&
+           (userOptional.get().getFechaBajaCia().getTime() + 86400000) < fechaActual.getTime())) {
             return new AuthenticatedUser(null, null, null, Collections.emptyList(), null);
         }
+        // ,
+
         // se busca el usuario en el registro de sesión que no esté expirado
         Optional<AuthenticatedUser> userImplOptional = this.sessionRegistry.getAllPrincipals().stream()
                 .map(AuthenticatedUser.class::cast)
