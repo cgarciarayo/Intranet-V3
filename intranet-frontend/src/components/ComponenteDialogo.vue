@@ -844,10 +844,11 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
+                  rules.validations.required,
+                  rules.checkComma,
                   rules.validations.noNegativeValue,
                 ]"
                 :label="$t('lCostpHour')"
-                :placeholder="$t('lRequiredPlaceholder')"
               >
               </v-text-field>
             </v-col>
@@ -858,10 +859,10 @@
                 class="text-field-class"
                 v-model="editedItem.periodo"
                 :rules="[
-                  editedItem.conRentabilidad === false ||
                     rules.validations.required,
                     rules.validations.noNegativeValue,
                 ]"
+                :placeholder="$t('lRequiredPlaceholder')"
                 :label="$t('lPeriod')"
               >
               </v-text-field>
@@ -1307,6 +1308,13 @@ export default {
             !value ||
             (value && value.length <= 500) ||
             this.$t("lMaxLengthDefault")
+          );
+        },
+        checkComma: (value) => {
+          return (
+            !value ||
+            (value && !/,/.test(value)) ||
+            this.$t("lCommaNotAllowed")
           );
         },
       },
