@@ -21,6 +21,7 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
     <componente-dialogo ref="componenteDialogo"
+                        :key="componentKey"
                         :ancho="ancho"
                         :cerrar="close"
                         :dialogo="dialogSave"
@@ -66,6 +67,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo cliente.
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -201,6 +203,16 @@ export default {
   },
 
   methods: {
+
+    /**********************************************************************************************************
+     * Modificacion: el método "forceRerender" se utiliza para refrescar el formulario de dar de alta un      *
+     * nuevo cliente, ya que al intentar guardar un cliente con un CIF existente, al volver a entrar en       *
+     * este formulario, los campos obligatorios se mostraban de partida en rojo. Al refrescar el formulario,  *
+     * se ha solucionado este problema.                                                                       *
+     **********************************************************************************************************/
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -317,6 +329,8 @@ export default {
           })
     },
     saveCliente(editedItem) {
+      this.forceRerender() //Se invoca el refresco cuando se guarda, así se evita que los campos obligatorios se muestren de partida en rojo
+                          //al volver a entrar en el formulario.
       this.editedItem = editedItem
       this.message = this.$t('lOnlySaving')
       this.activaSpinner()

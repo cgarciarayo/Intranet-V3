@@ -335,6 +335,7 @@ const messages = {
     lMaxHoursPerDay: 'El número máximo de horas es ',
     lMaxLengthAbbreviation: 'Longitud máxima 4 caracteres',
     lMaxLengthDefault: 'Longitud máxima alcanzada',
+    lCommaNotAllowed: 'Los decimales deben ser separados por punto',
     lMinValue: 'Valor mínimo 0',
     lMartenityPaternityPermissions: 'Permisos por maternidad/paternidad',
     lMartenityPaternityPermissionsDescription: 'Días libres correspondientes por el nacimiento de un nuevo hijo. Ej. Permiso a la maternidad, acumulación de baja y periodo de lactancia, permiso de partenidad.',

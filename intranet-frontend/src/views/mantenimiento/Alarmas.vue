@@ -680,7 +680,7 @@ export default {
 
         horasAux = Number.parseInt(element.fechaInicio.slice(11, 13))
         minutosAux = Number.parseInt(element.fechaInicio.slice(14, 16))
-        element.tiempoInicio = (horasAux < 10 ? "0" + (horasAux + 1) : (horasAux + 1)) + ":" + (minutosAux < 10 ? "0" + minutosAux : minutosAux)
+        element.tiempoInicio = (horasAux < 10 ? "0" + (horasAux + 2) : (horasAux + 2)) + ":" + (minutosAux < 10 ? "0" + minutosAux : minutosAux)
         element.fechaInicio = element.fechaInicio ? element.fechaInicio.split('T')[0] : null
       }
     },
@@ -776,10 +776,6 @@ export default {
 
       //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
 
-
-
-
-      
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
 
