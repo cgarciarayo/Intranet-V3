@@ -531,7 +531,7 @@
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>         
-        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo' }">
+        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo', params: { originView: 'manager' } }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
