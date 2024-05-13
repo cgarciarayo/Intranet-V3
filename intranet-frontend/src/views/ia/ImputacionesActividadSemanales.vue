@@ -1834,7 +1834,7 @@ export default {
               // aquellos dias cuyos fechas sean mayores a la fechaBajaCia del empleado
 
               for(let i=0;i<this.fechasActual.length;i++){
-                if(this.fechasActual[i]>=this.empleado.fechaBajaCia){
+                if(this.fechasActual[i]>this.empleado.fechaBajaCia){
                   if(i==0){
                     proyecto.dias[0].L.deshabilitado= true;
                     continue;
