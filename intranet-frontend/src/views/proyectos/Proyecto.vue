@@ -3066,7 +3066,7 @@ export default {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
         this.creatingProject = true
-        this.disabledTabs = [false, false, true, true, true]
+        this.disabledTabs = [false, true, false, true, true, true]
       }
     },
     dateNow() {
@@ -3220,6 +3220,7 @@ export default {
     } else {
       this.createProyectDefaultValue()
     }
+
     this.getAdminUser()
     this.getDefaultCompany()
     this.getEU()
