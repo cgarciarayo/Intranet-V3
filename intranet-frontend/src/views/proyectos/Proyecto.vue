@@ -35,13 +35,8 @@
               hide-slider
               background-color="background1"
               active-class="active-tab"
-          />
-          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1"
-            active-class="active-tab">
-            <v-tab v-for="(tab, index) in tabItems" :key="`tab-${index}`" class="mr-8" :disabled="disabledTabs[index]">
-            {{ tab }}
-            </v-tab>
-            <!--<template v-for="(n,i) in tabItems">
+          >
+            <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
@@ -67,8 +62,8 @@
                   <span> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
-            </template>-->
-          </v-tabs>
+            </template>
+          </v-tabs> 
         </template>
 
         <v-tabs-items v-model="tabs" class="mt-5">
@@ -314,7 +309,7 @@
                       </v-autocomplete>
                     </v-col>
                     <!-- Línea de negocio -->
-                    <!--<v-col cols="12" md="3">
+                    <v-col cols="12" md="3">
                       <v-autocomplete
                           outlined
                           class="text-field-class"
@@ -332,7 +327,7 @@
                           </div>
                         </template>
                       </v-autocomplete>
-                    </v-col>-->
+                    </v-col>
                   </v-row>
                   <v-row>
                     <!--id padre-->
