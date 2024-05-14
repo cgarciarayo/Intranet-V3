@@ -590,7 +590,7 @@
                 </div>
               </v-card>
             </v-tab-item>
-              <!--          Pestaña de Planning-->
+              <!-- Pestaña de Planning-->
              <v-tab-item v-if="showRent">
               <planning
                   :key="rentabilidadKey"
@@ -1064,7 +1064,7 @@
                 </v-dialog>
               </v-card>
             </v-tab-item>
-            <!--          Pestaña de Rentabilidad-->
+            <!-- Pestaña de Rentabilidad-->
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
@@ -3091,17 +3091,18 @@ export default {
     },
     verificarSiTieneRentabilidad(idTipoProyecto,idEstadoProyecto) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 351  && idEstadoProyecto !== 352) {
+      if (idTipoProyecto !== 3 && idTipoProyecto !==1) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
-        this.tabItems = [this.$t("tProyectData"),
+        this.tabItems = [
+          this.$t("tProyectData"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
-        //Proyectos con rentabilidad Tipo proyecto = cliente
-    
+
+        //Proyectos con rentabilidad Tipo proyecto = cliente o inversión
       } else{
         this.showRent = true
       }
