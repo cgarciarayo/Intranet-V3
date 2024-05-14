@@ -317,13 +317,11 @@
                           :items="lineasNegocio"
                           :item-text="(item) => item.lineaNegocio"
                           item-value="idLineaNegocio"
-                          :rules="[rules.val.required]"
                           :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
                       >
                         <template v-slot:label>
                           <div>
                             {{ $t('lBL') }}
-                            <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-autocomplete>
