@@ -954,7 +954,7 @@ const messages = {
     bDelete: 'Eliminar',
     bDisconnect: 'Desconexión',
     bEdit: 'Editar',
-    bExport: 'Exportar Periodo de Vacaciones',
+    bExport: 'Exportar Información a Excel',
     bExportTeam: 'Exportar Equipo de Trabajo',
     bExportHolidays: 'Exportar Vacaciones Restantes',
     bLoad: 'Cargar',
