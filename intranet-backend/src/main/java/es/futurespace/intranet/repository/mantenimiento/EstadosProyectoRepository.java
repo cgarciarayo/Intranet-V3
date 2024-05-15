@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,4 +35,11 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     List<CtEstadosProyecto>  findAllEstadosProyecto(@Param("ids") Integer... estados);
 
     boolean existsByNombre(String nombre);
+
+    /**
+     * Query para conseguir todos los estados de los proyectos.
+     * @return
+     */
+    @Query(value = "SELECT td FROM CtEstadosProyecto td ORDER BY td.nombre ASC")
+    List<CtEstadosProyecto> findAll();
 }
