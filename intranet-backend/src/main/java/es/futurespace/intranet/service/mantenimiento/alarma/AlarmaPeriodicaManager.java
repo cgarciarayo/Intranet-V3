@@ -151,17 +151,27 @@ public class AlarmaPeriodicaManager {
                 long tiempoDormido = (diff > 0) ? periodoEnMilis - (diff % periodoEnMilis) : abs(diff);
                 log.debug(LogConstants.LOG_ALARMA_ACTIVE,Constants.USER_LOGGED, alarma.getNombre());
 
-                while (alarma.getFechaBaja() == null) {
+                /******************************************************************************************************
+                 * Modificación: se ha modificado el bucle "while" con un "if-else" debido a que se producian envios  *
+                 * masivos de emails mientras la alarma en cuestión estuviera activa, ahora envía todos los emails    *
+                 * una vez a cada usuario, y como el hilo pasa a modo sleep, ya no se envian más remesas de correos.  *
+                 ******************************************************************************************************/
+
+                //while (alarma.getFechaBaja() == null) {
+                if(alarma.getEstado() == true){
                     await(tiempoDormido, alarma); // We put to sleep the thread
                     arrancarHiloAlarmaDetalle(alarma, periodoEnMilis);
-                    log.info("Tiempo dormido: {}",tiempoDormido);
+                    log.info("Tiempo dormido: {}", tiempoDormido);
                 }// End of the outer while, we repeat until alarm is discharged or terminated
+                else {
+                    await(tiempoDormido, alarma);
+                }
             }
         }.start();
     }
 
     private void arrancarHiloAlarmaDetalle(AlAlarmas alarma, long periodoEnMilis) {
-        while (Boolean.TRUE.equals(alarma.getEstado())) {
+        if/*while*/(Boolean.TRUE.equals(alarma.getEstado())) { // ---> Aquí también se modifica "while" por "if" por lo explicado anteriormente.
             String consultaStr = alarma.getConsulta();
             log.info(LogConstants.LOG_EJEC_QUERY,alarma.getNombre(),consultaStr);
 
