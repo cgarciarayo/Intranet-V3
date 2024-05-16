@@ -3018,8 +3018,12 @@ export default {
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                               })
-                              .catch(() => {
-                                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                              .catch((error) => {
+                                if(error.response.data.errorKey == '9999'){
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e9999'), false, false)
+                                } else {
+                                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                                }
                               })
                               .finally(() => {
                                 this.desactivarSpinner()
