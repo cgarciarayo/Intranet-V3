@@ -35,7 +35,7 @@ export default new Vuetify({
                 iconColor: '#026FC1',
                 socialMediaIconColor:'#1B1B1B',
                 barTool: '#FFFFFF',
-                barColor: '#001021',
+                barColor: '#FFFFFF',
                 background1:'#F3F7FB',
                 background2:'#F6F6F6',
                 background3: '#FFFFFF',
