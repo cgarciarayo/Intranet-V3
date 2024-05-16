@@ -380,12 +380,9 @@ export default {
           // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
           // "Number", "RegExp" y "String"
       }
-      this.$emit('save', this.selectedProyecto).catch((error) => {
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-      this.afterSelectionProyecto = this.selectedProyecto
 
+      this.$emit('save', this.selectedProyecto)
+      this.afterSelectionProyecto = this.selectedProyecto
     },
   },
 
