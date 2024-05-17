@@ -26,7 +26,7 @@ public class NoSecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .headers(headers -> headers.disable())
-                .authorizeRequests(requests -> requests
+                .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/").permitAll())
                 .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class);
         return http.build();
