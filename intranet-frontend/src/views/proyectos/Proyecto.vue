@@ -35,13 +35,8 @@
               hide-slider
               background-color="background1"
               active-class="active-tab"
-          />
-          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1"
-            active-class="active-tab">
-            <v-tab v-for="(tab, index) in tabItems" :key="`tab-${index}`" class="mr-8" :disabled="disabledTabs[index]">
-            {{ tab }}
-            </v-tab>
-            <!--<template v-for="(n,i) in tabItems">
+          >
+            <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
@@ -67,8 +62,8 @@
                   <span> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
-            </template>-->
-          </v-tabs>
+            </template>
+          </v-tabs> 
         </template>
 
         <v-tabs-items v-model="tabs" class="mt-5">
@@ -314,7 +309,7 @@
                       </v-autocomplete>
                     </v-col>
                     <!-- Línea de negocio -->
-                    <!--<v-col cols="12" md="3">
+                    <v-col cols="12" md="3">
                       <v-autocomplete
                           outlined
                           class="text-field-class"
@@ -322,17 +317,15 @@
                           :items="lineasNegocio"
                           :item-text="(item) => item.lineaNegocio"
                           item-value="idLineaNegocio"
-                          :rules="[rules.val.required]"
                           :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null"
                       >
                         <template v-slot:label>
                           <div>
                             {{ $t('lBL') }}
-                            <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-autocomplete>
-                    </v-col>-->
+                    </v-col>
                   </v-row>
                   <v-row>
                     <!--id padre-->
@@ -595,7 +588,7 @@
                 </div>
               </v-card>
             </v-tab-item>
-              <!--          Pestaña de Planning-->
+              <!-- Pestaña de Planning-->
              <v-tab-item v-if="showRent">
               <planning
                   :key="rentabilidadKey"
@@ -1069,7 +1062,7 @@
                 </v-dialog>
               </v-card>
             </v-tab-item>
-            <!--          Pestaña de Rentabilidad-->
+            <!-- Pestaña de Rentabilidad-->
             <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
@@ -3023,8 +3016,12 @@ export default {
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                               })
-                              .catch(() => {
-                                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                              .catch((error) => {
+                                if(error.response.data.errorKey == '9999'){
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e9999'), false, false)
+                                } else {
+                                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
+                                }
                               })
                               .finally(() => {
                                 this.desactivarSpinner()
@@ -3090,7 +3087,7 @@ export default {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
         this.creatingProject = true
-        this.disabledTabs = [false, false, true, true, true]
+        this.disabledTabs = [false, true, false, true, true, true]
       }
     },
     dateNow() {
@@ -3115,17 +3112,18 @@ export default {
     },
     verificarSiTieneRentabilidad(idTipoProyecto,idEstadoProyecto) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 351  && idEstadoProyecto !== 352) {
+      if (idTipoProyecto !== 3 && idTipoProyecto !==1) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
-        this.tabItems = [this.$t("tProyectData"),
+        this.tabItems = [
+          this.$t("tProyectData"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
-        //Proyectos con rentabilidad Tipo proyecto = cliente
-    
+
+        //Proyectos con rentabilidad Tipo proyecto = cliente o inversión
       } else{
         this.showRent = true
       }
@@ -3244,6 +3242,7 @@ export default {
     } else {
       this.createProyectDefaultValue()
     }
+
     this.getAdminUser()
     this.getDefaultCompany()
     this.getEU()
