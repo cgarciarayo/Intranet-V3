@@ -1384,6 +1384,14 @@ public class ApiConstants {
      */
     public static final String COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH = PATH + "companiaAll";
 
+
+
+
+    public static final String COMPANIACONTROLLER_OBTENERCOMPANIAS_PATH = PATH + "companias";
+
+
+
+
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH.
      */

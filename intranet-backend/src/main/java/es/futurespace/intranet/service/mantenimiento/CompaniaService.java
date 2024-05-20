@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 public interface CompaniaService {
 
     Page<CoCompania> getCompaniaPageable(Pageable pageable, String userTextFilter) throws IntranetException;
@@ -16,5 +17,4 @@ public interface CompaniaService {
     CoCompania bajaCompania(Integer idCompania, String userLoggedIn) throws IntranetException;
     CoCompania activarCompania(CoCompania compania, String userLoggedIn) throws IntranetException;
     Page<CoCompania> getAllCompanias(Pageable pageable,String userTextFilter) throws IntranetException;
-
 }
