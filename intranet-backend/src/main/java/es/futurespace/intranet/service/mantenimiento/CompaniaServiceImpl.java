@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -135,7 +136,7 @@ public class CompaniaServiceImpl implements CompaniaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             // Valida los campos de la compañia
-            validateCompania(compania);
+            validateCompaniaUpdate(compania);
             compania.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             // Actualiza los campos de la compañia
             companiaRepository.updateCompania(compania.getIdCompania(), compania.getNombre(), compania.getCif(),
@@ -213,6 +214,7 @@ public class CompaniaServiceImpl implements CompaniaService {
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
         CoCompania companiaAux;
+        boolean existeCif = false;
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
@@ -222,15 +224,104 @@ public class CompaniaServiceImpl implements CompaniaService {
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
             companiaAux = companiaRepository.findByNombreLike(nombre);
-            if (companiaAux != null && !compania.getIdCompania().equals(companiaAux.getIdCompania())) {
-                log.error(LogConstants.LOG_COMPANIA_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        companiaAux.getNombre(),
-                        companiaAux.getIdCompania(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+
+            /*******************************************************************
+             * Modificación: se consiguen todos los cif para comprobar si el   *
+             * cif introducido existe, hecho esto, se comprueba si existe      *
+             * junto con el nombre también introducido. En el caso de que      *
+             * "companiaAux" sea null, es que el nombre no existe en BBDD,     *
+             * por lo que se ha tratado la excepción para que no salte         *
+             * un "NullPointerException".                                      *
+             *******************************************************************/
+
+            List<String> cif = companiaRepository.getAllCif();
+
+            for(int i=0; i<cif.size(); i++)
+            {
+                if(existeCif == false)
+                {
+                    existeCif = compania.getCif().equals(cif.get(i));
+                }
             }
 
+            if(companiaAux != null || existeCif == true){
+                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+            }
+        }
+    }
+
+    /**
+     * Método para comprobar nombre y cif de la compañia que se va a editar.
+     * @param compania
+     * @throws IntranetException
+     */
+    private void validateCompaniaUpdate(CoCompania compania) throws IntranetException {
+        String nombre = compania.getNombre();
+        CoCompania companiaAux;
+        boolean existeCif = false;
+        boolean existeNombre = false;
+
+        // Validación nombre
+        if (StringUtils.isBlank(nombre)) {
+            log.error(LogConstants.LOG_NOMBRE_COMPANIA_NOTNULL,
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        } else { // Check nombre not exist already
+            companiaAux = companiaRepository.findByNombreLike(nombre);
+
+            /****************************************************************
+             * Modificación: se consiguen la lista de cif y nombres de las  *
+             * compañias, si al buscar por nombre, "companiaAux" es null,   *
+             * quiere decir que no existe, por lo tanto, se puede guardar.  *
+             * En caso contrario, se comprobará cif y nombre introducidos   *
+             * con los de la BBDD. Si "existeNombre" o "existeCif" son      *
+             * true, entonces saltará la excepción.                         *
+             ****************************************************************/
+
+            List<String> cif = companiaRepository.getAllCif();
+
+            if(companiaAux == null)
+            {
+                existeCif = false;
+            }
+            else if(companiaAux.getCif().equals(compania.getCif()))
+            {
+                existeCif = false;
+            }
+            else
+            {
+                for (int i = 0; i < cif.size(); i++) {
+                    if (existeCif == false)
+                    {
+                        existeCif = compania.getCif().equals(cif.get(i));
+                    }
+                }
+            }
+
+            List<String> nombres = companiaRepository.getAllNames();
+
+            if(companiaAux == null)
+            {
+                existeNombre = false;
+            }
+            else if(companiaAux.getNombre().equals(compania.getNombre()))
+            {
+                existeNombre = false;
+            }
+            else
+            {
+                for (int i = 0; i < nombres.size(); i++) {
+                    if (existeNombre == false)
+                    {
+                        existeNombre = compania.getNombre().equals(nombres.get(i));
+                    }
+                }
+            }
+
+            if(existeNombre == true|| existeCif == true){
+                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+            }
         }
     }
 

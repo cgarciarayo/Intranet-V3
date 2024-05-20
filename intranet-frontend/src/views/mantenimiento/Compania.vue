@@ -33,7 +33,8 @@
                         :flagCompania="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key="componentKey">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
@@ -71,6 +72,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -181,6 +183,15 @@ export default {
     }
   },
   methods: {
+
+    /***********************************************************************************************************
+     * Modificación: el método "forceRerender" se utiliza para refrescar el formulario de dar de alta, debido  *
+     * a que tras intentar guardar una compañia ya existente, al volver a entrar se mostraban en rojo los      * 
+     * campos obligatorios.                                                                                    *
+     ***********************************************************************************************************/
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -322,6 +333,7 @@ export default {
           })
     },
     saveCompania(editedItem) {
+      this.forceRerender(); //Se refresca el formulario para que no se muestren campos obligatorios en rojo al volver a entrar.
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activaSpinner()
@@ -334,7 +346,8 @@ export default {
             })
             .catch((error) => {
               this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlertCompania'), //Se ha modificado el texto de aviso en el caso de...
+                                                                         //...intentar guardar una compañia ya existente.
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
