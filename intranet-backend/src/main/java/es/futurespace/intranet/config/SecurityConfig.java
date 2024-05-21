@@ -87,41 +87,64 @@ public class SecurityConfig {
     }
 
     /**
+     * Maneja errores que ocurren durante la configuración de la cadena de filtros de seguridad.
+     * Los constructores permiten especificar un mensaje de error y la causa.
+     */
+    public static class SecurityException extends Exception {
+        // llama al constructor de la clase base (Exception) que toma un String como argumento
+        public SecurityException(String message) {
+            super(message);
+        }
+
+        // llama al constructor de la clase base (Exception) que acepta tanto un String como un Throwable
+        // establece tanto el mensaje de error como la causa proporcionando ayuda en la depuración al mostrar la causa original del error
+        public SecurityException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    /**
      * Configurar el {@link HttpSecurity} para activar la seguridad
      *
      * @param http el configurador de seguridad http
-     * @throws Exception si se produce un error
+     * @throws SecurityException si se produce un error
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .sessionManagement(management -> management
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(requests -> requests
-                        // estas solicitudes tienen libre acceso
-                        .requestMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
-                        // cualquier otra solicitud requiere autenticación
-                        .anyRequest().authenticated());
+    public SecurityFilterChain filterChain(HttpSecurity http) throws SecurityException {
+        try {
+            http
+                    .sessionManagement(management -> management
+                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .csrf(csrf -> csrf.disable())
+                    .authorizeHttpRequests(requests -> requests
+                            // estas solicitudes tienen libre acceso
+                            .requestMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
+                            // cualquier otra solicitud requiere autenticación
+                            .anyRequest().authenticated());
 
-        http
-                .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
-                        UsernamePasswordAuthenticationFilter.class);
-        return http.build();
+            http
+                    .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
+                            UsernamePasswordAuthenticationFilter.class);
+            return http.build();
+        } catch (Exception e) {
+            throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);
+        }
     }
 
-
     @Bean
-    public AuthenticationManager authManager(BaseLdapPathContextSource source, AuthenticationManagerBuilder authBuilder) throws Exception {
+    public AuthenticationManager authManager(BaseLdapPathContextSource source, AuthenticationManagerBuilder authBuilder) throws SecurityException {
         log.info("Configuring LDAP authentication");
 
-        LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(source);
-        factory.setUserSearchFilter(userSearchFilter);
-        factory.setUserDetailsContextMapper(userDetailsMapper);
+        try {
+            LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(source);
+            factory.setUserSearchFilter(userSearchFilter);
+            factory.setUserDetailsContextMapper(userDetailsMapper);
 
-        return factory.createAuthenticationManager();
-
+            return factory.createAuthenticationManager();
+        } catch (Exception e) {
+            throw new SecurityException("Error al configurar el gestor de autenticación LDAP.", e);
+        }
     }
 
     @Bean
