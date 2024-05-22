@@ -27,7 +27,8 @@
                         :dialogo="dialogSave"
                         :flagValor="true"
                         @guardarDatos="saveItemConfirm"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key="componentKey">
     </componente-dialogo>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -61,6 +62,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -145,6 +147,15 @@ export default {
     }
   },
   methods: {
+
+    /**************************************************************************************
+     * Modificación: se ha añadido el método "forceRerender" para refrescar el formulario *
+     * y que no se muestren de partida los campos obligatorios en rojo                    *
+     **************************************************************************************/
+
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -274,11 +285,27 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+
+              /*****************************************************************************
+               * Modificación: se ha tenido en cuenta que el campo "valor" no puede tener  *
+               * mas de diez dígitos, por lo que se mostrará un aviso cada vez que el      *
+               * usuario introduzca más dígitos de lo debido.                              *
+               *****************************************************************************/
+
+              if(this.editedItem.valor.length >= 10)
+              {
+                this.gestionAvisos('error', this.$t('tErrorValores'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              }
+              else //Se mantiene el aviso genérico para otro tipo de errores.
+              {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+              }
             })
             .finally(() => {
               this.desactivarSpinner()
+              this.forceRerender() //Se refresca el formulario para que no se muestren campos obligatorios en rojo.
             })
       }
     },
