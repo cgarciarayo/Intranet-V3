@@ -1035,6 +1035,7 @@ export default {
   },
   computed: {
     isDark() {
+      document.documentElement.style.setProperty('--list-item-title-color', this.$vuetify.theme.dark? 'white' : 'black');
       return this.$vuetify.theme.dark;
     },
   },
@@ -1051,6 +1052,7 @@ export default {
 <style lang="scss">
 .v-list-item__title {
   font-size: 14px !important;
+  color: var(--list-item-title-color)!important;
 }
 .v-list-group__header__append-icon {
   min-width: 0 !important;

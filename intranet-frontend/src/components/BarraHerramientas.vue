@@ -162,6 +162,7 @@ export default {
   },
   computed:{
     isDarkTheme(){
+      document.documentElement.style.setProperty('--list-item-icon-color', this.$vuetify.theme.dark? 'white' : 'black');
       return this.$vuetify.theme.dark
     },
   },
@@ -298,7 +299,8 @@ export default {
   min-width: 0 !important;
 }
 .v-list-item__icon i {
-  color: white !important;
+  //color: white !important;
+  color: var(--list-item-icon-color)!important;
 }
 
 .v-list--dense .v-list-item .v-list-item__title{
