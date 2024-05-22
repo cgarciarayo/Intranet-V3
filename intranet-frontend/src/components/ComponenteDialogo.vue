@@ -173,7 +173,7 @@
                 outlined
                 v-model.trim="editedItem.cif"
                 :rules="
-                  !flagCompania
+                  flagCompania
                     ? [rules.validations.cif, rules.validations.required]
                     : [rules.validations.cif]
                 "

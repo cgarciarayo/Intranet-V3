@@ -342,6 +342,7 @@ export default {
             .then(() => {
               this.retrieveCompanias()
               this.resetearEditedItem()
+              this.buscarInformacion(null) //Para que se muestre de nuevo la tabla completa.
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
