@@ -14,25 +14,46 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
 import java.util.Date;
+import java.util.List;
 
 @Repository
 @Transactional
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
+    /*******************************************************************************************************
+     * Modificación: se han modificado las Query "findCoCompaniaPageable" y "findAllCoCompaniaPageable",   *
+     * además, se han añadido dos nuevas --> "getAllCif" y "getAllNames"                                   *
+     *******************************************************************************************************/
 
-    @Query(value = """
+    /*@Query(value = """
             SELECT co FROM CoCompania co WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% and \
             co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null \
             or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC\
             """)
+    Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
+    @Query(value = """
+            SELECT co FROM CoCompania co WHERE co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or 
+                                               co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or
+                                               co.cif LIKE %:userTextFilter% and co.fechaBaja is null ORDER BY co.nombre ASC
+            """)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-    @Query(value = """
+    /*@Query(value = """
             SELECT co FROM CoCompania co\
              WHERE CAST(co.idCompania as string ) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% \
             or co.cif LIKE %:userTextFilter% or co.sector.nombre LIKE %:userTextFilter% ORDER BY co.nombre ASC\
             """)
+    Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
+    @Query(value = """
+            SELECT co FROM CoCompania co WHERE co.fechaBaja is null ORDER BY co.nombre ASC\
+            """)
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query("SELECT co.cif FROM CoCompania co WHERE co.fechaBaja is null")
+    List<String> getAllCif();
+
+    @Query("SELECT co.nombre FROM CoCompania co WHERE co.fechaBaja is null")
+    List<String> getAllNames();
 
     @Modifying
     @Query(value = """

@@ -16,16 +16,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
-@Controller
+@RestController
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
 public class FichajesController {
@@ -127,7 +125,7 @@ public class FichajesController {
      */
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
+
     public ResponseEntity<Date> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -152,7 +150,7 @@ public class FichajesController {
 
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
+
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -248,7 +246,7 @@ public class FichajesController {
         try {
             List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
             log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, userLogged,RequestMethod.POST,
-                    fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
+                    fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).toList());
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
         } catch (IntranetException e) {
@@ -256,6 +254,7 @@ public class FichajesController {
             throw e;
         }
     }
+
 
     /********************FUNCIONES CONSULTAS DE HORAS TOTALES********************************/
     /**

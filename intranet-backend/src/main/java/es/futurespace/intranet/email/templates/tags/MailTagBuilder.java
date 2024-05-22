@@ -1,6 +1,7 @@
 package es.futurespace.intranet.email.templates.tags;
 
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
+import lombok.Getter;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,10 +12,12 @@ public abstract class MailTagBuilder {
 
     private static final Pattern p = Pattern.compile("%(\\w+)%");
     final Map<String, String> tags = new HashMap<>();
-    private final HtmlFileEnum HTML_FILE_ENUM;
 
-    protected MailTagBuilder(HtmlFileEnum HTML_FILE_ENUM) {
-        this.HTML_FILE_ENUM = HTML_FILE_ENUM;
+    @Getter
+    private final HtmlFileEnum htmlFileEnum;
+
+    protected MailTagBuilder(HtmlFileEnum htmlFileEnum) {
+        this.htmlFileEnum = htmlFileEnum;
     }
 
     public String replaceTags(String text) {
@@ -30,10 +33,6 @@ public abstract class MailTagBuilder {
             text = sb.toString();
         }
         return text;
-    }
-
-    public HtmlFileEnum getHTML_FILE_ENUM() {
-        return HTML_FILE_ENUM;
     }
 
     public Map<String, String> getMap()
