@@ -4,6 +4,7 @@
       v-model="dialogo"
       persistent
       :max-width="ancho"
+      :key="componentKey"
       @click:outside="cerrarDialogo"
     >
       <v-form ref="form">
@@ -1237,6 +1238,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       // Fechas
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
@@ -1327,6 +1329,9 @@ export default {
     };
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
@@ -1346,6 +1351,7 @@ export default {
       this.search = "";
       this.$refs.form.reset();
       this.cerrar();
+      this.forceRerender();
     },
     /**
      * Metodo que valida los requisitos
