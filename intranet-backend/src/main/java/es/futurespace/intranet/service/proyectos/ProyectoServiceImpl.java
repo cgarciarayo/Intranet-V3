@@ -287,7 +287,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
-        List<IaImputacionesProyectos> imputacionesPadre = proyectoRepository.findByProyectoId(idProyectoPadre);
+        List<IaImputacionesProyectos> imputacionesPadre = imputacionesProyectosRepository.findAllByProyectoId(idProyectoPadre);
         for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
             IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
             imputacionesProyectosRepository.save(nuevaImputacionProyecto);
