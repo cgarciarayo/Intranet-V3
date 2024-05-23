@@ -119,6 +119,7 @@ public class SecurityConfig {
             http
                     .sessionManagement(management -> management
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .csrf(csrf -> csrf.disable())
                     .authorizeHttpRequests(requests -> requests
                             // estas solicitudes tienen libre acceso
                             .requestMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
