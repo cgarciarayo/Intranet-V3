@@ -122,6 +122,7 @@ const messages = {
   lDifferentCalculatedHours: 'Different calculated hours',
   lDirector: 'Director',
   lDisabledTabNewProyect: 'This tab can be accessed after the project is created',
+  lDisabledProposedProjectState: 'This tab can be accessed if the project state is not proposed',
   lDisease: 'Disease',
   lDiseaseDescription: 'Hours of absence from work for any of the causes contained in the Workers\' Statute or in our conciliation measures.',
   lDoc: 'Write name, office, date or url to filter',

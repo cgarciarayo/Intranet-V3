@@ -37,14 +37,15 @@
               active-class="active-tab"
           >
             <template v-for="(n,i) in tabItems">
+              <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
               <div :key="n" style="height: 100%">
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" style="height: 100%">
+                    <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
                       <v-tab
                           class="mr-8"
                           style="height: 100%"
-                          :disabled="disabledTabs[i]"
+                          :disabled="((i==1) || (i==4)) ? disablePlanningAndRenting : disabledTabs[i]"
                       >
                         {{ n }}
                       </v-tab>
@@ -59,7 +60,8 @@
                       </v-tab>
                     </div>
                   </template>
-                  <span> {{ $t('lDisabledTabNewProyect') }} </span>
+                  <span v-if="((i==1) || (i==4)) && disablePlanningAndRenting">{{$t('lDisabledProposedProjectState')}}</span>
+                  <span v-else> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
             </template>
@@ -3231,7 +3233,11 @@ export default {
             p => !toSearch.toLowerCase().includes(p)) : ' ')
 
       })
-    }
+    },
+
+    disablePlanningAndRenting() {
+      return this.idProyecto === null || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA
+    },
   },
   mounted() {
     if (this.$route.params.originView === 'rentabilidad')
