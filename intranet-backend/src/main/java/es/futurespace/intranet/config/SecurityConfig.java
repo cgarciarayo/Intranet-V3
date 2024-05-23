@@ -105,6 +105,10 @@ public class SecurityConfig {
 
     /**
      * Configurar el {@link HttpSecurity} para activar la seguridad
+     * Retirado ".csrf(csrf -> csrf.disable())" con el objeto de que
+     * Spring Security aplique su comportamiento csrf predeterminado
+     * La configuración predeterminada de CSRF en Spring Security está habilitada
+     * y protege automáticamente contra ataques de CSRF en solicitudes que cambian el estado.
      *
      * @param http el configurador de seguridad http
      * @throws SecurityException si se produce un error

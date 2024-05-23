@@ -153,6 +153,7 @@ const messages = {
     lDifferentCalculatedHours: 'Diferencia de horas calculadas',
     lDirector: 'Director',
     lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
+    lDisabledProposedProjectState: 'Esta pestaña es accesible después de crear el proyecto y en estado distinto a propuesta',
     lDisease: 'Enfermedad',
     lDiseaseDescription: 'Horas de ausencia al trabajo por alguna de las causas que se contemplan en el Estatuto de los Trabajadores o en nuestras medidas de conciliación.',
     lDoc: 'Para filtrar escriba el nombre, oficina, fecha o url',
