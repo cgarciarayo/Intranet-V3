@@ -542,4 +542,16 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      */
     @Query("SELECT COUNT(ip) FROM IaImputacionesProyectos ip WHERE ip.idProyecto = :idProyecto")
     long countByProyectoPadre(@Param("idProyecto") Integer idProyecto);
+
+
+    /**
+     * Recupera todas las imputaciones de proyectos asociadas a un ID de proyecto específico.
+     * Este método realiza una consulta a la base de datos para obtener todas las instancias de imputaciones realizadas en el contexto de un proyecto determinado, identificado por su ID único.
+     * Las imputaciones de proyectos son registros que detallan las horas trabajadas, entre otros datos, relacionadas con un proyecto específico.
+     *
+     * @param idProyecto El identificador único del proyecto para el cual se desean recuperar las imputaciones. Debe ser un valor entero positivo que corresponda a un proyecto existente en la base de datos.
+     * @return Una lista de objetos {@link IaImputacionesProyectos}, cada uno representando una imputación de proyecto asociada al ID de proyecto proporcionado. Si no existen imputaciones para el proyecto especificado, se devuelve una lista vacía.
+     */
+    @Query("SELECT ip FROM IaImputacionesProyectos ip WHERE ip.proyecto.idProyecto = :idProyecto")
+    List<IaImputacionesProyectos> findAllByProyectoId(@Param("idProyecto") Integer idProyecto);
 }
