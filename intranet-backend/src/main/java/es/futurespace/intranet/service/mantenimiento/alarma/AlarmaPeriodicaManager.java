@@ -146,10 +146,21 @@ public class AlarmaPeriodicaManager {
 
         new Thread(alarma.getIdAlarma().toString()) {
 
+            /**
+             * Verificacion de periodoEnMilis si es igual a cero antes de realizar cualquier operacion que involucre periodoEnMilis,
+             * Si es cero, registramos un error y asignamos un valor de respaldo a tiempoDormido usando abs(diff).
+             */
             @Override
             public void run() {
-                long tiempoDormido = (diff > 0) ? periodoEnMilis - (diff % periodoEnMilis) : abs(diff);
-                log.debug(LogConstants.LOG_ALARMA_ACTIVE,Constants.USER_LOGGED, alarma.getNombre());
+                long tiempoDormido;
+                if (periodoEnMilis == 0) {
+                    tiempoDormido = abs(diff); // Usamos un valor de respaldo en caso de que periodoEnMilis sea cero
+                } else {
+                    // Solo realizamos la operación (diff % periodoEnMilis) si periodoEnMilis no es cero, lo cual evita la división por cero.
+                    tiempoDormido = (diff > 0) ? periodoEnMilis - (diff % periodoEnMilis) : abs(diff);
+                }
+
+                log.debug(LogConstants.LOG_ALARMA_ACTIVE, Constants.USER_LOGGED, alarma.getNombre());
 
                 /******************************************************************************************************
                  * Modificación: se ha modificado el bucle "while" con un "if-else" debido a que se producian envios  *

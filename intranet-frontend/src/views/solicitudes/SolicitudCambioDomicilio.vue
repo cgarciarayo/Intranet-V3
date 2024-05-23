@@ -282,6 +282,7 @@
                           :max="editedProvisonal.fechaFin"
                           full-width
                           locale="es-ES"
+                          clearable=true
                       >
                       </v-date-picker>
                     </v-menu>
@@ -316,6 +317,7 @@
                           :min="editedProvisonal.fechaInicio"
                           full-width
                           locale="es-ES"
+                          clearable=true
                       >
                       </v-date-picker>
                     </v-menu>
@@ -328,6 +330,7 @@
       </v-tabs-items>
 
       <v-row class="mt-1 justificacion-botonera">
+        <v-btn class="mr-2" color="primary" @click="resetAmbos">{{ $t('bReset') }}</v-btn>
         <v-btn class="mr-2" color="primary" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
     </v-card>
@@ -478,7 +481,7 @@ export default {
     },
     showDomHabitual() {
       this.resetDomProvisional()
-      this.$refs.formDomProvisional.reset()
+      //this.$refs.formDomProvisional.reset()
       /*
       if (JSON.stringify(this.editedProvisonal) !== JSON.stringify(this.domProvisional)  && this.$refs.formDomProvisional.validate()) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
@@ -499,7 +502,7 @@ export default {
     },
     showDomProvisional() {
       this.resetDomHabitual()
-      this.$refs.formDomHabitual.reset()
+      //this.$refs.formDomHabitual.reset()
       /*
       if (JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual) && this.$refs.formDomHabitual.validate()) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
@@ -566,6 +569,8 @@ export default {
     },
 
     saveDomicilio(domicilio) {
+      console.log(domicilio)
+      console.log(domicilio.idCiaEmpleado)
       this.message = this.$t('lOnlySaving')
       this.activaSpinner()
       if (domicilio.idCiaEmpleado === null) {
@@ -603,12 +608,20 @@ export default {
 
 
     },
+    resetAmbos(){
+      this.resetDomHabitual()
+      this.resetDomProvisional()
+    },
     resetDomHabitual() {
       for (let i in this.editedHabitual) {
         delete this.editedHabitual[i]
       }
       this.editedHabitual.idDomicilio = this.domHabitual.idDomicilio
       this.editedHabitual.idTipoDomicilio = this.domHabitual.idTipoDomicilio
+      
+      if(this.domHabitual.direccion === null){
+        this.editedHabitual.idCiaEmpleado = null
+      }
       this.$refs.formDomHabitual.reset()
     },
     resetDomProvisional() {
@@ -617,7 +630,15 @@ export default {
       }
       this.editedProvisonal.idDomicilio = this.domProvisional.idDomicilio
       this.editedProvisonal.idTipoDomicilio = this.domProvisional.idTipoDomicilio
-      this.$refs.formDomProvisional.reset()
+      
+      if(this.domProvisional.direccion === null){
+        this.editedProvisonal.idCiaEmpleado = null
+      }
+
+      //console.log(typeof this.$refs.formDomProvisional)
+      if (this.$refs.formDomProvisional !== undefined) {
+        this.$refs.formDomProvisional.reset()
+      }
     }
   },
 

@@ -694,6 +694,7 @@ const messages = {
     tErrorProject: 'El proyecto con el código',
     tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
     tErrorAlert: 'Error',
+    tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
     tErrorAlertCompania: 'El nombre o el cif de la compañia ya existe',
     tErrorRentabiliad: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',

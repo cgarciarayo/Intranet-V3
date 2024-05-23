@@ -223,13 +223,13 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.deleteItemConfirm()
+              this.editedItem = Object.assign({}, item) //Se cogen los datos del registro solo cuando se confirme el borrado...
+              this.deleteItemConfirm()                 //...así se evita que el formulario aparezca relleno al entrar en "Alta". 
             } else if (result.isDismissed) {
               this.closeDelete()
             }
@@ -342,6 +342,7 @@ export default {
             .then(() => {
               this.retrieveCompanias()
               this.resetearEditedItem()
+              this.buscarInformacion(null) //Para que se muestre de nuevo la tabla completa.
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
