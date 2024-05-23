@@ -2234,7 +2234,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
     private List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> devolverVacacionesEmpleado (String estado, List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) throws IntranetException{
-
+        if(estado == null){
+            estado = "";
+        }
         if(estado.isEmpty() || estado.equals("Todos")){
             return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
         }
