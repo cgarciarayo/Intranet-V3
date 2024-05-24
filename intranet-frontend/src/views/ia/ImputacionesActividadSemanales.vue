@@ -1478,7 +1478,7 @@ export default {
       let diaSemanal = []
       //Objeto dias referente a la semana
       let dias = {
-        L: { hora: '', tipoJornada: '',deshabilitado:false},
+        L: { hora: '', tipoJornada: '',deshabilitado:false },
         M: { hora: '', tipoJornada: '',deshabilitado:false },
         X: { hora: '', tipoJornada: '',deshabilitado:false },
         J: { hora: '', tipoJornada: '',deshabilitado:false },
@@ -1744,8 +1744,7 @@ export default {
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
         .then((resultIA) => {
           this.desactivaSpinner()
-
-           
+          
           if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
 
@@ -1794,7 +1793,79 @@ export default {
               proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",")
               proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",")
               proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
+              
+              // Hacemos un bucle para recorrer los días de la semana y deshabilitar 
+              // aquellos dias cuyos fechas sean menor a la fechaAltaCia del empleado
 
+              for(let i=0;i<this.fechasActual.length;i++){
+                if(this.fechasActual[i]<this.empleado.fechaAltaCia){
+                  if(i==0){
+                    proyecto.dias[0].L.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==1){
+                    proyecto.dias[0].M.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==2){
+                    proyecto.dias[0].X.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==3){
+                    proyecto.dias[0].J.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==4){
+                    proyecto.dias[0].V.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==5){
+                    proyecto.dias[0].S.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==6){
+                    proyecto.dias[0].D.deshabilitado= true;
+                    continue;
+                  }
+                }  
+              }
+
+              // Hacemos un bucle para recorrer los días de la semana y deshabilitar 
+              // aquellos dias cuyos fechas sean mayores a la fechaBajaCia del empleado
+
+              for(let i=0;i<this.fechasActual.length;i++){
+                if(this.fechasActual[i]>this.empleado.fechaBajaCia){
+                  if(i==0){
+                    proyecto.dias[0].L.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==1){
+                    proyecto.dias[0].M.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==2){
+                    proyecto.dias[0].X.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==3){
+                    proyecto.dias[0].J.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==4){
+                    proyecto.dias[0].V.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==5){
+                    proyecto.dias[0].S.deshabilitado= true;
+                    continue;
+                  }
+                  if(i==6){
+                    proyecto.dias[0].D.deshabilitado= true;
+                    continue;
+                  }
+                }  
+              }
+              
 
               proyecto = this.cargaDiasFestivos(proyecto)
 
@@ -1806,7 +1877,7 @@ export default {
               }
               this.$forceUpdate()
             })
-
+            
           }
           this.desactivaSpinner()
         })

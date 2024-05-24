@@ -324,6 +324,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // Obtiene un empleado por su idCia
     Optional<EmEmpleados> findByIdCiaEmpleado(Integer idCiaEmpleado);
 
+    // Obtiene un empleado por su email
+    Optional<EmEmpleados> findByEmail(String email);
+
     Optional<EmEmpleados> findByEmailAndFechaBajaCiaNull(String email);
 
     //Obtiene una lista de empleados por su idCiaManager
