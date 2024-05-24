@@ -171,6 +171,7 @@ export default {
 
       if (this.$refs.form.validate()) {
         //activamos el LoadSpinner
+        this.activarSpinner()
         this.message = this.$t('lPerformingSearch')
 
         this.loading = true
