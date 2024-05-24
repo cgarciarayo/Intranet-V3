@@ -82,6 +82,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         // insertamos el usuario que la está realizando la modificación
         oldTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         oldTipoCliente.setNombre(tipoCliente.getNombre());
+        oldTipoCliente.setFechaModi(new Date(System.currentTimeMillis()));
         // actualizamos el objeto en base de datos
         return tipoClienteRepository.save(oldTipoCliente);
     }

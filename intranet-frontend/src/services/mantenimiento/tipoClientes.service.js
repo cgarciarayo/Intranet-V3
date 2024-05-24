@@ -61,7 +61,7 @@ function activateTipoCliente (tipoCliente) {
 function updateTipoCliente (tipoCliente) {
   return AXIOS({
     method: 'put',
-    url: '/api/tiposCliente/',
+    url: '/api/tiposCliente',
     data: JSON.stringify({ idTipoCliente: tipoCliente.idTipoCliente, nombre: tipoCliente.nombre }),
     headers: {
       'Content-Type': 'application/json',
