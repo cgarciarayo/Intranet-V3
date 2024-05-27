@@ -34,6 +34,7 @@ public class IntranetProperties {
     private final Swagger swagger = new Swagger();
     private final Metrics metrics = new Metrics();
     private final CorsConfiguration cors = new CorsConfiguration();
+    //Añado la declaración de esta propiedad en este punto, y al tener la anotación del getter se generara su metodo get
     private final Logging logging = new Logging();
 
 
@@ -52,7 +53,7 @@ public class IntranetProperties {
 
         @Getter
         @Setter
-        public static class HttpCache {
+        public static class HttpCache {//cambio el nombre de cache a httpcache para que no existan dos clases con el mismo nombre
             private int timeToLiveInDays = 1461;
         }
     }
