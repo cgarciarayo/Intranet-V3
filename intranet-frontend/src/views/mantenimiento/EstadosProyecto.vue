@@ -179,6 +179,7 @@ export default {
             if (result.isConfirmed) {
               this.editedItem = Object.assign({}, item) //Modificación: para que no aparezca el formulario pre-rellenado, solo se...
               this.deleteItemConfirm()                 //...cogen los datos cuando se confirma el borrado.
+              
             } else if (result.isDismissed) {
               this.closeDelete()
             }
