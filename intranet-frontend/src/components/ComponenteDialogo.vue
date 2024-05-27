@@ -226,7 +226,7 @@
                 :rules="
                   !flagCompania && !flagContacto
                     ? [rules.validations.required]
-                    : ''
+                    : []
                 "
                 append-icon="mdi-map-marker-outline"
                 @change="
@@ -254,7 +254,7 @@
                 item-text="nombre"
                 v-model="editedItem.provincia"
                 :items="provincias"
-                :rules="editedItem.pais == null || editedItem.pais.idPais !== 79 ? '' : [rules.validations.required]"
+                :rules="editedItem.pais == null || editedItem.pais.idPais !== 79 ? []                                                             : [rules.validations.required]"
                 :label="$t('lProvince')"
                 append-icon="mdi-map-marker-outline"
                 :disabled="
@@ -264,7 +264,7 @@
                   editedItem.pais == null || editedItem.pais.idPais !== 79
                 "
                 return-object
-              >
+              >      
               </v-autocomplete>
             </v-col>
             <v-col
