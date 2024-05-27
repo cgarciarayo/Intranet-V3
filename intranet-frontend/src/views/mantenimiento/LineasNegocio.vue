@@ -192,13 +192,13 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.deleteItemConfirm()
+              this.editedItem = Object.assign({}, item) //Modificación: para que no aparezca el formulario pre-rellenado, solo se...
+              this.deleteItemConfirm()                 //...cogen los datos cuando se confirma el borrado.
             } else if (result.isDismissed) {
               this.closeDelete()
             }
