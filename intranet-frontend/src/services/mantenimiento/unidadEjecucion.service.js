@@ -102,7 +102,7 @@ function activateUnidadEjecucion (unidadEjecucion) {
 function addEU (eu) {
   return AXIOS({
     method: 'post',
-    url: '/api/unidadesEjecucion/',
+    url: '/api/unidadesEjecucion',
     data: JSON.stringify({ nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
     headers: {
       'Content-Type': 'application/json',
@@ -115,7 +115,7 @@ function addEU (eu) {
 function updateEU (eu) {
   return AXIOS({
     method: 'put',
-    url: '/api/unidadesEjecucion/',
+    url: '/api/unidadesEjecucion',
     data: JSON.stringify({ idUnidadEjecucion: eu.idUnidadEjecucion, nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
     headers: {
       'Content-Type': 'application/json',
