@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
  * Properties are configured in the application.yml file.
  * </p>
  */
-
+//
 @Getter
 @Component
 @Configuration
