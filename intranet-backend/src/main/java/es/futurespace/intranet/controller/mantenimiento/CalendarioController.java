@@ -37,7 +37,7 @@ public class CalendarioController {
     private final CalendarioService calendarioService;
 
 
-    public CalendarioController(CalendarioService calendarioService, CalendarioServiceImpl calendarioServiceImpl) {
+    public CalendarioController(CalendarioService calendarioService) {
         this.calendarioService = calendarioService;
 
     }
