@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
@@ -18,7 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import jakarta.servlet.http.HttpServletResponse;
@@ -208,7 +209,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
 
@@ -239,7 +240,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') ")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
 

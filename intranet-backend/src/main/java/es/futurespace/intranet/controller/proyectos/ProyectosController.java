@@ -1,7 +1,8 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRoleLessValidator;
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
@@ -15,7 +16,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
-import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -30,7 +30,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -125,10 +124,7 @@ public class ProyectosController {
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-    @PreAuthorize("""
-            hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')\
-            OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')\
-            """)
+    @HasManagementRoleLessValidator
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
@@ -156,10 +152,7 @@ public class ProyectosController {
      * @return responseEntity
      * @throws IntranetException
      */
-    @PreAuthorize("""
-            hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')\
-            OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')\
-            """)
+    @HasManagementRoleLessValidator
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -190,7 +183,7 @@ public class ProyectosController {
      * @throws MessagingException Si ocurre un error relacionado con operaciones de mensajería.
      *
      * Seguridad:
-     * - El acceso al método está controlado por @PreAuthorize que restringe el uso a los usuarios con roles
+     * - El acceso al método está controlado por @HasManagementRoleLessValidator que restringe el uso a los usuarios con roles
      *   ADMIN, DIRECTOR, JEFE_PROYECTO, RESP_COMERCIAL o MANAGER.
      *
      * Detalles de implementación:
@@ -200,12 +193,12 @@ public class ProyectosController {
      * - En caso de falla por una excepción de tipo IntranetException, se registra el error y se propaga la excepción.
      *
      * Uso de anotaciones:
-     * - @PreAuthorize: Garantiza que solo los usuarios con roles adecuados puedan ejecutar este método.
+     * - @HasManagementRoleLessValidator: Garantiza que solo los usuarios con roles adecuados puedan ejecutar este método.
      * - @PostMapping: Configura este método como un endpoint POST, adecuado para la creación de recursos.
      * - @RequestBody: Indica que el parámetro proyectosDTO debe ser vinculado al cuerpo de la solicitud HTTP.
      * - @RequestParam: Usa pasarActividad y migrarImputaciones como parámetros de la solicitud, no incluidos en el cuerpo principal.
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_DIRECTOR') or hasRole('ROLE_JEFE_PROYECTO') or hasRole('ROLE_RESP_COMERCIAL') or hasRole('ROLE_MANAGER')")
+    @HasManagementRoleLessValidator
     @PostMapping(value="/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones ) throws IntranetException, MessagingException {
@@ -242,10 +235,7 @@ public class ProyectosController {
      * @param proyectosDTOList contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-     @PreAuthorize("""
-            hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')\
-            OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')\
-            """)
+     @HasManagementRoleLessValidator
      @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
@@ -396,10 +386,7 @@ public class ProyectosController {
         }
     }
 
-    @PreAuthorize("""
-            hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')\
-            OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')\
-            """)
+    @HasManagementRole
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen) throws IntranetException {

@@ -68,12 +68,32 @@ public class SecurityAnnotations {
     @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasAnyRole('"
             + AuthoritiesConstants.RRHH_ADMIN + "','"
+            + AuthoritiesConstants.VALIDADOR + "','"
+            + AuthoritiesConstants.PROJECT_LEADER + "')")
+    public @interface IsAdminOrValidatorOrPL {
+    }
+
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.RRHH_ADMIN + "','"
             + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
             + AuthoritiesConstants.PROJECT_LEADER + "','"
             + AuthoritiesConstants.MANAGER + "','"
             + AuthoritiesConstants.DIRECTOR + "','"
             + AuthoritiesConstants.VALIDADOR + "')")
     public @interface HasManagementRole {
+    }
+
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.RRHH_ADMIN + "','"
+            + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
+            + AuthoritiesConstants.PROJECT_LEADER + "','"
+            + AuthoritiesConstants.MANAGER + "','"
+            + AuthoritiesConstants.DIRECTOR + "')")
+    public @interface HasManagementRoleLessValidator {
     }
 
     @Target(ElementType.METHOD)
