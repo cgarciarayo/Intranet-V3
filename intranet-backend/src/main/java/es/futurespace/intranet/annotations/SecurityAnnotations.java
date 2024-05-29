@@ -88,4 +88,14 @@ public class SecurityAnnotations {
             + AuthoritiesConstants.MANAGER + "')")
     public @interface HasAdminOrLeadershipRole  {
     }
+
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.RRHH_ADMIN + "','"
+            + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
+            + AuthoritiesConstants.PROJECT_LEADER
+            + AuthoritiesConstants.DIRECTOR + "')")
+    public @interface HasAdminOrExecutiveRole  {
+    }
 }
