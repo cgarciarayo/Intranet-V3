@@ -54,14 +54,14 @@ public class SecurityAnnotations {
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "','"
-            + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     public @interface IsAdminOrManager {
     }
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "','"
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.RRHH_ADMIN + "','"
             + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
             + AuthoritiesConstants.PROJECT_LEADER + "','"
             + AuthoritiesConstants.MANAGER + "','"
@@ -72,7 +72,8 @@ public class SecurityAnnotations {
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.PROJECT_LEADER + "','"
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.PROJECT_LEADER + "','"
             + AuthoritiesConstants.MANAGER + "','"
             + AuthoritiesConstants.VALIDADOR + "')")
     public @interface HasSupervisoryRole {
