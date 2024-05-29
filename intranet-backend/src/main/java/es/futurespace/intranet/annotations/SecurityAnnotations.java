@@ -8,6 +8,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * En esta clase se definen una serie de anotaciones que agrupan roles de usuario, los roles
+ * estos roles estan definidos en la clase AuthoritiesConstants
+ */
 public class SecurityAnnotations {
 
     @Target(ElementType.METHOD)
