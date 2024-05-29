@@ -60,6 +60,12 @@ public class SecurityAnnotations {
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    public @interface IsAdminOrUser {
+    }
+
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasAnyRole('"
             + AuthoritiesConstants.RRHH_ADMIN + "','"
             + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"

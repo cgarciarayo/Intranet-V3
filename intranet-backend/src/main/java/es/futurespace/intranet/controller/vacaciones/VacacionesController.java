@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.vacaciones;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrUser;
 import es.futurespace.intranet.annotations.SecurityAnnotations.HasAdminOrLeadershipRole;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -227,7 +228,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se
      * pudieron crear las solicitudes
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    @IsAdminOrUser
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
