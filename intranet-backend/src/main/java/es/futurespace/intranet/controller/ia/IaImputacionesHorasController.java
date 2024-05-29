@@ -1,19 +1,18 @@
 package es.futurespace.intranet.controller.ia;
 
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -52,12 +51,7 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "','"
-            + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
-            + AuthoritiesConstants.PROJECT_LEADER + "','"
-            + AuthoritiesConstants.MANAGER + "','"
-            + AuthoritiesConstants.DIRECTOR + "','"
-            + AuthoritiesConstants.VALIDADOR + "')")
+    @HasManagementRole
     @PostMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,
