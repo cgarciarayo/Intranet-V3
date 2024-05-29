@@ -2352,7 +2352,6 @@ export default {
                 return //Corto el método
 
               } else {
-                estadosOfertaService
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.planning.saveEjecuciones()
