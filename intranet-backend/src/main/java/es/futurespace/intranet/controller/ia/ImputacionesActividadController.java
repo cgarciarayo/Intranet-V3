@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
@@ -22,7 +23,6 @@ import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +33,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -487,7 +486,7 @@ public class ImputacionesActividadController {
      * @param response      El response entity
      * @return The modelAndView of the Excel
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARESTADOVALIDACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,

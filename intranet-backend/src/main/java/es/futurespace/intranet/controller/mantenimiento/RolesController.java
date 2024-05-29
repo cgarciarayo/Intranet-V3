@@ -1,12 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -14,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -110,7 +109,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) throws IntranetException {
@@ -134,7 +133,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) throws IntranetException {
@@ -159,7 +158,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @DeleteMapping(value = ApiConstants.ROLESCONTROLLER_BORRARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) throws IntranetException {

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
@@ -7,7 +8,6 @@ import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -16,7 +16,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -127,7 +126,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente)
@@ -155,7 +154,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente)

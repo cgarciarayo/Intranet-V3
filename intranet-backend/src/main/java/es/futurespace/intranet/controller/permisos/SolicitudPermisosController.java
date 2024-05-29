@@ -1,11 +1,10 @@
 package es.futurespace.intranet.controller.permisos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
@@ -13,7 +12,6 @@ import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -24,15 +22,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -80,7 +75,7 @@ public class SolicitudPermisosController {
      * @return Lista de permisos
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesRRHH() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -124,7 +119,7 @@ public class SolicitudPermisosController {
      * @return Lista de solicitudes
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsRRHHAdmin
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam Integer idEmpleado, @RequestParam Integer year) throws IntranetException {
 
