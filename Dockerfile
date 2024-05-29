@@ -2,11 +2,10 @@
 
 #
 # Build stage
-#
-FROM maven:3.8.1-jdk-8-slim AS build
+FROM maven:3.8.5-openjdk-17-slim AS build
 # Install Future certificate - Nexus and Sonar
-COPY deploy/CA_FUTURE.crt $JAVA_HOME/jre/lib/security
-RUN cd $JAVA_HOME/jre/lib/security \
+COPY deploy/CA_FUTURE.crt $JAVA_HOME/lib/security
+RUN cd $JAVA_HOME/lib/security \
     && keytool -keystore cacerts -storepass changeit -noprompt -trustcacerts -importcert -alias futurecert -file CA_FUTURE.crt
 RUN mkdir -p //.m2
 COPY deploy/mvn_settings.xml /root/.m2/settings.xml
@@ -30,7 +29,7 @@ COPY --from=build intranet-backend/target /target
 #
 # Package stage
 #
-FROM eclipse-temurin:8u372-b07-jre-alpine
+FROM eclipse-temurin:17.0.11_9-jre-alpine
 # declare variables with default values (build-args will replace it)
 ARG ARG_GIT_COMMIT=0
 ARG ARG_GIT_BRANCH=master
