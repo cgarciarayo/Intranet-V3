@@ -2352,10 +2352,6 @@ export default {
                 return //Corto el método
 
               } else {
-<<<<<<< Updated upstream
-                estadosOfertaService
-=======
->>>>>>> Stashed changes
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
                 this.$refs.planning.saveEjecuciones()
