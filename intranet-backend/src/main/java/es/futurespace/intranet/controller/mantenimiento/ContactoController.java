@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
@@ -45,7 +45,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -75,7 +75,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -154,7 +154,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           * o alguna validacion lo lanza
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam Integer idContacto,
                                               @RequestParam Integer idCliente) throws IntranetException {

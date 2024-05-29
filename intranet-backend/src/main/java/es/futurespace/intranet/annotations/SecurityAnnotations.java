@@ -13,7 +13,7 @@ public class SecurityAnnotations {
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    public @interface IsRRHHAdmin {
+    public @interface IsAdmin {
     }
 
     @Target(ElementType.METHOD)

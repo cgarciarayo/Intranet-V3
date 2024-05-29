@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
 import es.futurespace.intranet.annotations.SecurityAnnotations.HasSupervisoryRole;
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
@@ -486,7 +486,7 @@ public class ImputacionesActividadController {
      * @param response      El response entity
      * @return The modelAndView of the Excel
      **/
-    @IsRRHHAdmin
+    @IsAdmin
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARESTADOVALIDACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,

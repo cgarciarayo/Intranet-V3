@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
@@ -126,7 +126,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente)
@@ -154,7 +154,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente)

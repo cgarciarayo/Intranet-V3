@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
+import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
@@ -36,7 +36,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta loggeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -74,7 +74,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está loggeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -111,7 +111,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el tipo de desarrollo
      */
-    @IsRRHHAdmin
+    @IsAdmin
     @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -125,7 +125,7 @@ public class TipoDesarrolloController {
         }
     }
 
-    @IsRRHHAdmin
+    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> activarTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
