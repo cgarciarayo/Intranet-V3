@@ -123,12 +123,9 @@
                   </v-col>
                   <!-- Campo de fecha de inicio-->
 
-                  <!-- CAMBIOS PARA RESOLUCION DE LA PRIMERA PARTE DE LA INCIDENCIA 916-->
-                  <!-- EN LAS LINEAS 138-142 se han realizado los siguientes cambios: el v-model de la línea 142 se ha eliminado por ser
-                  innecesario, ya que se puede manejar el valor directamente en ":value" con "editedAlarm.fechaInicio", y en la
-                  línea 140, se ha cambiado el valor de ":value" por el que realmente se modifica para guardarlo en la BBDD
-                  (editedAlarm.fechaInicio))-->
-
+                  <!-- Modificación: -->
+                  <!-- En la línea 137, se ha cambiado el valor de ":value" por el que realmente se modifica para guardarlo en la BBDD
+                  (editedAlarm.fechaInicio)) y en la línea 139 se ha vuelto a añadir el el v-model para evitar el campo en rojo al guardar.-->
 
                   <v-col cols="12" md="4">
                     <v-menu class="px-4 ma-4" v-model="modalDate"
@@ -139,7 +136,7 @@
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
                                       :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"
                                       :rules="[rules.val.required]"
-                                     
+                                      v-model="editedAlarm.fechaInicio"
                                       v-bind="attrs" v-on="on">
                               <template v-slot:label>
                                 <div>
@@ -690,6 +687,21 @@ export default {
         this.editedAlarm.plantilla = this.plantillaPeriodic
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
+      }
+
+      /*****************************************************************************************************
+       * Modificación: se ha añadido un mensaje de error en el caso de que se intente guardar con campos   *
+       * obligatorios vacíos en el formulario de la alarma.                                                *
+       *****************************************************************************************************/
+
+      else{
+        this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlarmasAdd"),
+                this.$t(""),
+                false,
+                false
+            );
       }
       this.getAlarms(this.filterActive)
     },
