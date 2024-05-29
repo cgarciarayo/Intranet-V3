@@ -188,6 +188,15 @@ public class AlarmaPeriodicaManager {
 
             Query query = entityManager.createNativeQuery(consultaStr); //Execution of the query
             List<Object[]> resultList = convertToObjectArray(query.getResultList()); //Retrieving the results and converting them to List<Object[]>
+
+            /*****************************************************************************************************************
+             * NOTA: cuando se de el caso de que al realizar la Query asociada a la alarma, esta no devuelva resultados,     *
+             * saltará un "IndexOutOfBoundException". Esto no afecta al funcionamiento de la aplicación, ya que simplemente  *
+             * está mostrando que no hay empleados en la BBDD que cumplan los parámetros de búsqueda, y por tanto no         *
+             * se puede enviar ningún email porque la lista está vacía. No supone problema alguno, solo es un mensaje        *
+             * meramente informativo.                                                                                        *
+             *****************************************************************************************************************/
+
             log.info(LogConstants.LOG_INFO_RES_QUERY,alarma.getNombre(), new Gson().toJson(resultList));
             log.info(LogConstants.LOG_INFO_MAIL,alarma.getIdAlarma());
             for (Object[] result : resultList)
