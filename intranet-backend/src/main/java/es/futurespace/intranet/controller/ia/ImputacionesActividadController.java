@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasSupervisoryRole;
 import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
@@ -634,9 +635,7 @@ public class ImputacionesActividadController {
      * @return lista de pares fechaInicio fechaFin
      * @throws IntranetException
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.PROJECT_LEADER + "','"
-            + AuthoritiesConstants.MANAGER + "','"
-            + AuthoritiesConstants.VALIDADOR + "')")
+    @HasSupervisoryRole
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<Date>>> getPeriodsWithIas(@RequestParam java.sql.Date fechaInicio,
                                                                               @RequestParam java.sql.Date fechaFin,
