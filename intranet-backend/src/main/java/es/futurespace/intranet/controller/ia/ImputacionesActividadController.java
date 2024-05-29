@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
 import es.futurespace.intranet.annotations.SecurityAnnotations.HasSupervisoryRole;
 import es.futurespace.intranet.annotations.SecurityAnnotations.IsRRHHAdmin;
 import es.futurespace.intranet.dto.ia.*;
@@ -448,9 +449,7 @@ public class ImputacionesActividadController {
      * @param response              El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
-            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')")
+    @HasManagementRole
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsExcel(@PathVariable String originView,

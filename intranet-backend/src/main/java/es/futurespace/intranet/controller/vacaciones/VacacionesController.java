@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.annotations.SecurityAnnotations.HasAdminOrLeadershipRole;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
@@ -797,8 +795,7 @@ public class VacacionesController {
      * @param response        El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @HasAdminOrLeadershipRole
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@PathVariable String originView,
                                          @RequestParam(required = false) List<Integer> idEmpleadosList,

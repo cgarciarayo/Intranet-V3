@@ -78,4 +78,14 @@ public class SecurityAnnotations {
             + AuthoritiesConstants.VALIDADOR + "')")
     public @interface HasSupervisoryRole {
     }
+
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAnyRole('"
+            + AuthoritiesConstants.RRHH_ADMIN + "','"
+            + AuthoritiesConstants.DIRECTOR + "','"
+            + AuthoritiesConstants.PROJECT_LEADER
+            + AuthoritiesConstants.MANAGER + "')")
+    public @interface HasAdminOrLeadershipRole  {
+    }
 }
