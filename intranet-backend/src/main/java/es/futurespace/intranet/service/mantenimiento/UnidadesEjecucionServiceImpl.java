@@ -11,8 +11,10 @@ import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 
+import io.jsonwebtoken.lang.Strings;
 import lombok.extern.log4j.Log4j2;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -76,7 +78,15 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         if (!unidadEjecucion.getNombre().equals(oldUnidadEjecucion.getNombre()) && unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
-        PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
+        //PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
+        /**************************
+         * ANTES SE COPIABAN SOLO LAS PROPIEDADES QUE ERAN NULL.
+         * ESTO PROBOCABA QUE NO SE PUDIERA BORRAR EL PM.
+         * SE HA CAMBIADO PARA QUE SE COPIEN MANUALMENTE LAS TRES PROPIEDADES: NOMBRE, DIRECTOR Y PM
+         **************************/
+        oldUnidadEjecucion.setNombre(unidadEjecucion.getNombre());
+        oldUnidadEjecucion.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
+        oldUnidadEjecucion.setIdCiaPM(unidadEjecucion.getIdCiaPM());
         // insertamos última fecha de modificación y el usuario que la está realizando
         oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos
