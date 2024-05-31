@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.IntranetException;
@@ -8,7 +9,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -16,7 +16,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,7 +43,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecución ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecución no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion)
@@ -115,7 +114,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
@@ -175,7 +174,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) throws IntranetException {
@@ -202,7 +201,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> activarUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
 
