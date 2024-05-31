@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;

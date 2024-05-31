@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrUser;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrUser;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.IntranetException;

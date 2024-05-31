@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRole;
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;

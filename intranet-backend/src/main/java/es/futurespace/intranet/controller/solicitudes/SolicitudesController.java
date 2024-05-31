@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.solicitudes;
 
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrManager;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrManager;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;

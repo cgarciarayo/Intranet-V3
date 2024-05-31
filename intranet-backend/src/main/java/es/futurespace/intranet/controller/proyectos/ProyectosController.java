@@ -1,8 +1,8 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRoleLessValidator;
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRoleLessValidator;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRole;
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;

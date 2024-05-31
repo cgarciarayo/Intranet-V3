@@ -1,8 +1,8 @@
 package es.futurespace.intranet.controller.ia;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasManagementRole;
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasSupervisoryRole;
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasSupervisoryRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
@@ -28,7 +28,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;

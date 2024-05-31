@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;

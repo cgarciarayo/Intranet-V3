@@ -1,9 +1,9 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrValidatorOrPL;
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrManager;
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdminOrUser;
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasAdminOrLeadershipRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrValidatorOrPL;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrManager;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrUser;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasAdminOrLeadershipRole;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;

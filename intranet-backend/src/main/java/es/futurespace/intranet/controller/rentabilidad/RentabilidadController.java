@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.HasAdminOrExecutiveRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasAdminOrExecutiveRole;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.IntranetException;

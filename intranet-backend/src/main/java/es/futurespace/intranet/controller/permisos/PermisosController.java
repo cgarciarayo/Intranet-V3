@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.permisos;
 
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;

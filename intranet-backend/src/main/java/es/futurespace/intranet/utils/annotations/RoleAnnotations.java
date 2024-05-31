@@ -1,4 +1,4 @@
-package es.futurespace.intranet.annotations;
+package es.futurespace.intranet.utils.annotations;
 
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -9,10 +9,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * En esta clase se definen una serie de anotaciones que agrupan roles de usuario, los roles
- * estos roles estan definidos en la clase AuthoritiesConstants
+ * En esta clase se definen una serie de anotaciones que agrupan roles de usuario, los nombre de los roles
+ * estan definidos en la clase AuthoritiesConstants
  */
-public class SecurityAnnotations {
+public class RoleAnnotations {
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)

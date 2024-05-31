@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.permisos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import es.futurespace.intranet.annotations.SecurityAnnotations.IsAdmin;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
