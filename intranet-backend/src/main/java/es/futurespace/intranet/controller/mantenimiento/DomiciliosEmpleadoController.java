@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrUser;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
@@ -13,7 +14,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -89,7 +89,7 @@ DomiciliosEmpleadoController {
     /**
      * crea un nuevo domicilio
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
+    @IsAdminOrUser
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
@@ -111,7 +111,7 @@ DomiciliosEmpleadoController {
     /**
      * actualiza un domicilio
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
+    @IsAdminOrUser
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {

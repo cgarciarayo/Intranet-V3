@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
@@ -8,7 +9,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -17,7 +17,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,7 +45,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -76,7 +75,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -155,7 +154,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           * o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam Integer idContacto,
                                               @RequestParam Integer idCliente) throws IntranetException {

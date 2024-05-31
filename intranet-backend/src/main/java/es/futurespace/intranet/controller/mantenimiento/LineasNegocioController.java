@@ -1,16 +1,14 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.mantenimiento.LineasNegocioDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
-import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
-import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.LineasNegocioService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -18,7 +16,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -93,7 +90,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_DELETE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteLineasNegocio(@RequestParam Integer id) throws IntranetException {
@@ -122,7 +119,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_ACTIVATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> activateLineasNegocio(@RequestParam Integer id) throws IntranetException {
@@ -150,7 +147,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request) si la linea de negocio ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la linea de negocio no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_CREATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtLineasNegocio> createLineaNegocio(@RequestBody CtLineasNegocio lineaNegocio)
@@ -178,7 +175,7 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request) si la linea de negocio ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la linea de negocio no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @IsAdmin
     @PutMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_UPDATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtLineasNegocio> updateLineaNegocio(@RequestBody CtLineasNegocio lineaNegocio)
