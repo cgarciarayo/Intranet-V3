@@ -115,20 +115,23 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws SecurityException {
+        //Devuelve la instancia del bean del tipo AuthenticationConfig
+        AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
         try {
+
             http
                     .sessionManagement(management -> management
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .csrf(csrf -> csrf.disable())
                     .authorizeHttpRequests(requests -> requests
                             // estas solicitudes tienen libre acceso
-                            .requestMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
+                            .requestMatchers(config.getIgnoredPaths()).permitAll()
                             // cualquier otra solicitud requiere autenticación
                             .anyRequest().authenticated());
 
             http
                     .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
+                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
                             UsernamePasswordAuthenticationFilter.class);
             return http.build();
         } catch (Exception e) {
