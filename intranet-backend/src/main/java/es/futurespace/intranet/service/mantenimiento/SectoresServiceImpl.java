@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
@@ -78,19 +79,25 @@ public class SectoresServiceImpl implements SectoresService {
 
             String nombre = ctSectores.getNombre();
             //Se comprueba que no exista uno con el mismo nombre
-            if(sectoresRepository.existsByNombre(ctSectores.getNombre())){
+            if(sectoresRepository.existsByNombreAndFechaBajaNull(ctSectores.getNombre())){
                 throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
             }
+            if(sectoresRepository.existsByNombreAndFechaBajaNotNull(ctSectores.getNombre())){
+                CtSectores sectorExistente = sectoresRepository.findByNombre(ctSectores.getNombre());
+                sectoresRepository.dischargeSector(sectorExistente.getIdSector(),null,null);
+                ctSectores.setIdSector(sectorExistente.getIdSector());
+                ctSectores.setIdCiaUsuarioModi(sectorExistente.getIdCiaUsuarioModi());
+            }
+            else {
+                //añadimos el usuario creación al objeto
+                ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                ctSectores = sectoresRepository.save(ctSectores);
 
-            //añadimos el usuario creación al objeto
-            ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ctSectores = sectoresRepository.save(ctSectores);
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    nombre);
-
+                log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
+                        userLoggedIn,
+                        RequestMethod.POST, userLoggedIn,
+                        nombre);
+            }
             return ctSectores;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

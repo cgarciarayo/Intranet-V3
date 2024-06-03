@@ -96,6 +96,7 @@ public class SectoresController {
             log.info(LogConstants.LOG_CREATE_SECTOR, userLoggedIn, RequestMethod.POST, nuevoSector);
 
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
+            boolean yaExiste = false;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtSectores.class.getName(),
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {

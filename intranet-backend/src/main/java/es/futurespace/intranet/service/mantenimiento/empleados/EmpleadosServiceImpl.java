@@ -393,17 +393,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                  * BBDD (if línea 399 e if línea 434). Se ha realizado esta modificación      *
                  * porque siempre borraba y actualizaba los números de las tarjetas.          *
                  ******************************************************************************/
+                if(empleadoSinActualizar.getTarjeta() != null) {
+                    if (!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) //Solo borrará si se ha cambiado el número de la tarjeta.
+                    {
+                        actualizarTarjetaRaspberry = true;
 
-                if(!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) //Solo borrará si se ha cambiado el número de la tarjeta.
-                {
-                    actualizarTarjetaRaspberry = true;
-
-                    if (empleadoSinActualizar.getTarjeta() != null) {
                         try {
                             gestionTarjetasService.deleteCardForEmployee(empleadoSinActualizar.getIdCiaEmpleado(), userLoggedIn);
 
                             if (empleado.getIdOficina() == 1) {
-
                                 gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
                             } else {
                                 gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
@@ -412,6 +410,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         } catch (Exception e) {
                             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                         }
+
                     }
                 }
                 List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
