@@ -50,17 +50,4 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
     CtPuestos findByNombre(String nombre);
 
-    // Método que actualiza la fecha de baja de un sector y el idCiaUsuarioBaja
-    @Modifying
-    @Transactional
-    @Query(value = """
-            UPDATE CtPuestos p SET p.fechaBaja = :fechaBaja, \
-            p.idCiaUsuarioBaja = :idCiaUsuarioBaja \
-            WHERE p.idPuesto = :idPuesto\
-            """)
-    void updatePuesto(@Param("idPuesto") Integer idPuesto,
-
-                         @Param("fechaBaja") Date fechaBaja,
-                         @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
-
 }
