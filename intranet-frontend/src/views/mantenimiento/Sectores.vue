@@ -30,7 +30,7 @@
                         :itemPorDefecto="defaultSector"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="textValidation">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -55,6 +55,8 @@ export default {
   },
   data() {
     return {
+      //Validación
+      textValidation:false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -135,6 +137,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      this.textValidation = true
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
@@ -249,6 +252,7 @@ export default {
       this.editedItem = editedItem
       this.activaSpinner()
       this.message = this.$t('lSaving')
+      this.textValidation = false
        if(this.editedIndex===-1){
         sectoresService.addSector(this.editedItem)
             .then(() => {
