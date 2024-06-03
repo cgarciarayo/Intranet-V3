@@ -69,7 +69,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
@@ -84,7 +83,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrEquiposTrabajo>> getEquipoDeTrabajoProyecto(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
@@ -106,7 +104,6 @@ public class ProyectosController {
     public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET,idProyecto);
@@ -129,7 +126,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_PROYECTO, userLoggedIn, RequestMethod.PUT,idProyecto);
@@ -158,7 +154,6 @@ public class ProyectosController {
     @ResponseBody
     public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_PROYECTOS, userLoggedIn, RequestMethod.PUT,proyectosDTOList.size());
@@ -203,7 +198,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones ) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO,userLoggedIn,RequestMethod.POST,proyectosDTO.getProyecto().getNombre());
             return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO, pasarActividad, migrarImputaciones), HttpStatus.OK);
@@ -223,8 +217,6 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre) throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         List<IaImputacionesProyectos> ias= proyectoService.pasarActividadDesarrolloProyectoHijo(idProyectoPadre);
         return new ResponseEntity<>(ias, HttpStatus.OK);
     }
@@ -240,7 +232,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST,proyectosDTOList.size());
@@ -268,10 +259,7 @@ public class ProyectosController {
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
             Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
-
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             solicitudListaProyectosDTO.setPageable(pageable);
@@ -301,9 +289,7 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getParentProjectsOfProjects(
             @Param("fromActiveProjects") boolean fromActiveProjects) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PARENT_PROYECTS_OF_PARENTS,userLogged,RequestMethod.GET,fromActiveProjects);
@@ -319,10 +305,6 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException {
-
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
-
         log.info(LogConstants.LOG_GET_ALLPROYECTOSACTIVOS, SecurityUtils.getCurrentUserLogin());
         return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
     }
@@ -354,9 +336,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosCanBeValidators() throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
@@ -373,9 +353,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET,idProyecto);
@@ -390,9 +368,7 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_CONSULTAS_EXCEL,userLoggedIn,RequestMethod.POST,vistaOrigen);
@@ -415,9 +391,7 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<EmpleadoEquipoDTO>();
         ObjectMapper mapper = new ObjectMapper();
@@ -447,9 +421,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSBRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
@@ -469,9 +441,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSUE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
@@ -491,9 +461,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);
@@ -513,9 +481,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
@@ -535,9 +501,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSVALIDADOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAVALIDADOR, userLogged, idCiaValidador);
@@ -559,9 +523,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAMANAGER, userLogged, idCiaManager);
@@ -582,9 +544,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOs_BYPROYECT,userLogged,RequestMethod.GET,projectsIds);
@@ -598,8 +558,6 @@ public class ProyectosController {
 
     @GetMapping(value=ApiConstants.PROYECTOCONTROLLER_OBTENERNUMDAYS_EQUIPOTRABAJO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> getNumDaysToEditTeamWork() throws IntranetException{
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         return new ResponseEntity<>(numDaysToEditTeamWork,HttpStatus.OK);
     }
 }

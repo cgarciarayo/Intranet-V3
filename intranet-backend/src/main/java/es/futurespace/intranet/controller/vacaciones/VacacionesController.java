@@ -90,8 +90,6 @@ public class VacacionesController {
             userIdOffice = empleado.getIdOficina();
         }
 
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
         try {
             log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET,year,idCiaEmpleado);
 
@@ -143,7 +141,6 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()
@@ -185,7 +182,6 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()
@@ -234,7 +230,7 @@ public class VacacionesController {
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try{
             Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST,userLoggedIn,RequestMethod.POST,idCiaEmpleado);
@@ -271,7 +267,6 @@ public class VacacionesController {
             userUidCia = idCiaEmpleado;
         }
 
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CANCEL_VACACIONESREQUESTID,
@@ -310,7 +305,6 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_PLVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
@@ -341,7 +335,6 @@ public class VacacionesController {
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_TEAMWORKVACATIONS, userLogin, RequestMethod.GET);
@@ -372,7 +365,6 @@ public class VacacionesController {
             @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET,idSolicitud);
@@ -400,7 +392,6 @@ public class VacacionesController {
             @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET, idSolicitud);
@@ -427,7 +418,6 @@ public class VacacionesController {
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
@@ -456,7 +446,6 @@ public class VacacionesController {
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
@@ -485,7 +474,6 @@ public class VacacionesController {
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
@@ -515,7 +503,6 @@ public class VacacionesController {
     public ResponseEntity<List<PeriodosVacacionesDTO>> getSolicitudesVacacionesEmpleadosPorManager() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
@@ -549,7 +536,6 @@ public class VacacionesController {
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_PUT_PLRESPONSETOVALIDATION, userLogin, RequestMethod.PUT,respuestaValidacionSolicitudesDTO.getIdSolicitud());
@@ -586,7 +572,6 @@ public class VacacionesController {
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_PUT_MANAGERRESPONSETOVALIDATION, userLogin, RequestMethod.GET,respuestaValidacionSolicitudesDTO.getIdSolicitud());
@@ -621,7 +606,6 @@ public class VacacionesController {
             @RequestParam Integer idEstadoVacaciones) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLogin, RequestMethod.GET,
@@ -656,7 +640,6 @@ public class VacacionesController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLogin, RequestMethod.GET,
@@ -684,7 +667,6 @@ public class VacacionesController {
 
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, userLogin, RequestMethod.PUT,idSolicitudVacaciones);
@@ -729,7 +711,6 @@ public class VacacionesController {
             @RequestParam(required = false) String estado) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,originView);
@@ -759,7 +740,6 @@ public class VacacionesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,idCiaEmpleado);
         List<ValidacionesVacacionesDTO> result = vacacionesService.getVacacionesValidadasEmpleado();
@@ -772,7 +752,6 @@ public class VacacionesController {
                                                                           @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_PASTVACATIONSDAYSQUERYADMIN, userLogin, RequestMethod.GET);
@@ -810,7 +789,6 @@ public class VacacionesController {
                                          HttpServletResponse response) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             return vacacionesService.getConsultaExcel(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado, proyectos,
@@ -837,7 +815,6 @@ public class VacacionesController {
                                                   HttpServletResponse response) throws IntranetException, IOException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         List <VacacionesRestantesDTO> listaVacacionesRestantes = new ArrayList<VacacionesRestantesDTO>();
 
@@ -872,7 +849,6 @@ public class VacacionesController {
                                                               HttpServletResponse response) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response,

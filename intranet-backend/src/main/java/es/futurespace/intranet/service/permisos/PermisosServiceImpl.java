@@ -48,7 +48,6 @@ public class PermisosServiceImpl implements PermisosService {
      */
     public List<TipoPermisoDTO> getAllPermisos() throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             //Obtengo todos los permisos
             List<CtTipoPermiso> permisos = permisosRepository.findAll();

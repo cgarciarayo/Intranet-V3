@@ -40,7 +40,6 @@ public class UbicacionesController {
     public ResponseEntity<UbicacionesDTO> getUbicaciones() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLUBICACIONES, userLogin, RequestMethod.GET);
