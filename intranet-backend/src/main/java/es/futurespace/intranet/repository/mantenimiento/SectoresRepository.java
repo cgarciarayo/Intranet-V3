@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -48,4 +49,15 @@ public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
                          @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
     boolean existsByNombre(String nombre);
+
+    @Query(value = """
+            SELECT count(s)>0 FROM CtSectores s where s.fechaBaja IS NULL AND s.nombre = :nombre """)
+    boolean existsByNombreAndFechaBajaNull(String nombre);
+
+    @Query(value = """
+            SELECT count(s)>0 FROM CtSectores s where s.fechaBaja IS NOT NULL AND s.nombre = :nombre """)
+    boolean existsByNombreAndFechaBajaNotNull(String nombre);
+
+
+    CtSectores findByNombre(String nombre);
 }
