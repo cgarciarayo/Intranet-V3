@@ -56,7 +56,23 @@ public class ClientesController {
 
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS,userLogin,RequestMethod.GET);
-            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
+
+            /*************************************************************************************************************
+             * Modificación: se han diferenciado los dos casos posibles, para ello se comprueba si "userTextFilter" es   *
+             * una cadena vacía (recordar que "userTextFilter" recoge lo introducido en la barra de búsqueda), es decir, *
+             * si se ha utilizado o no el buscador. En el caso de se una cadena vacía, se está en el caso de mostrar     *
+             * todos los clientes.                                                                                       *
+             *************************************************************************************************************/
+
+            Page<ClClientes> clientes;
+
+            if(!userTextFilter.isEmpty()){
+                clientes = clientesService.getClientsPageable(pageable, userTextFilter);
+            } else {
+                clientes = clientesService.getAllClientsPageable(pageable);
+            }
+
+            //Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
             return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
