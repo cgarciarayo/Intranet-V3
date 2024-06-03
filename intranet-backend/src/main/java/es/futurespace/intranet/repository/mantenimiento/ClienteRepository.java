@@ -8,6 +8,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.utils.constants.ProyectosConstants;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,13 +39,42 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
             "LEFT OUTER JOIN CT_SECTORES s ON cl.idSector= s.idSector WHERE CAST(cl.idCliente as CHAR) LIKE %:userTextFilter% " +
             "or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or ct.nombre LIKE %:userTextFilter% " +
             "or s.nombre LIKE %:userTextFilter% ORDER BY cl.nombre ASC", nativeQuery = true)*/
-    @Query(value = """
+
+    /**
+     * Consulta para obtener el cliente cuando se hace uso del buscador (se puede buscar por nombre o cif).
+     * @param pageable
+     * @param userTextFilter
+     * @return
+     */
+    /*@Query(value = """
             SELECT cl FROM ClClientes cl WHERE CAST(cl.idCliente as string) LIKE %:userTextFilter% \
             or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or cl.tipoCliente.nombre LIKE %:userTextFilter% \
             or cl.sector.nombre LIKE %:userTextFilter% ORDER BY cl.nombre ASC\
+            """)*/
+    @Query(value = """
+            SELECT cl FROM ClClientes cl WHERE cl.nombre LIKE %:userTextFilter% or 
+                                               cl.cif LIKE %:userTextFilter% ORDER BY cl.nombre ASC
             """)
     Page<ClClientes> findClientesPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
+    /**
+     * Consulta que obtiene todos los clientes para poder mostrarlos.
+     * @param pageable
+     * @return
+     */
+    @Query(value = """
+            SELECT cl FROM ClClientes cl WHERE cl.nombre is not null ORDER BY cl.nombre ASC\
+            """)
+    Page<ClClientes> findAllClientesPageable(Pageable pageable);
+
+    /**
+     * Consulta que devuelve el numero total de clientes en la tabla CL_CLIENTES.
+     * @return
+     */
+    @Query(value = """
+            SELECT COUNT (cl) FROM ClClientes cl\
+            """)
+    Integer numberClients();
 
     //Actualiza los datos de un cliente
     @Modifying

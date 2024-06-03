@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
@@ -49,6 +50,49 @@ public class ClientesServiceImpl implements ClientesService {
         this.clienteRepository = clienteRepository;
         this.proyectoRepository = proyectoRepository;
         this.empleadosRepository = empleadosRepository;
+    }
+
+    /**
+     * Método que obtiene todos los clientes para poder mostrarlos.
+     * @param pageable
+     * @return PageImpl
+     * @throws IntranetException
+     */
+    @Override
+    public Page<ClClientes> getAllClientsPageable(Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Page<ClClientes> clientes;
+        Pageable pag;
+
+        /*****************************************************************************************************
+         * Modificación: el problema de recalcular el número de páginas dependiendo del número de clientes   *
+         * seleccionado por página, surgía al estar en las últimas páginas y recalcular a un intervalo       *
+         * más pequeño de estas con menos clientes por página. La solución que se ha adoptado es que         *
+         * cada vez que ocurra ese caso, se devuelva siempre la primera página.                              *
+         *****************************************************************************************************/
+
+        try {
+
+            int totalClientesBBDD = clienteRepository.numberClients(); //Numero total de clientes en BBDD.
+            int clientesPorPagina = pageable.getPageSize(); //Cuantos clientes se han seleccionado por página en la web.
+            int pagTotales = totalClientesBBDD/clientesPorPagina; //Cuantas páginas hay que mostrar para el nº de clientes.
+
+            if(pageable.getPageNumber() > pagTotales) //Si la página en la que se estaba, es mayor que el total de páginas al recalcular...
+            {
+                pag = pageable.first(); //...se muestra la primera página.
+                clientes = clienteRepository.findAllClientesPageable(pag);
+                return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pag, clientes.getTotalElements());
+            }
+            else
+            {
+                clientes = clienteRepository.findAllClientesPageable(pageable);
+                return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pageable, clientes.getTotalElements());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 
     /**

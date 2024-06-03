@@ -41,6 +41,7 @@
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
                                    @updateData="retrieveClientes"
+                                   :key="componentKey"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -276,6 +277,7 @@ export default {
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter: this.userTextFilter,
         }
+        this.forceRerender() //Se refresca la parte de abajo del formulario al pulsar el aspa del buscador para resetear el nº de página.
       }
       this.elements = []
 

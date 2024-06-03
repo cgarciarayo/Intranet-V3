@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,4 +48,6 @@ public interface ClientesService {
     List<ClienteLimitedDTO> getClientesByRT(Integer idCiaRT) throws IntranetException;
 
     List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
+
+    Page<ClClientes> getAllClientsPageable(Pageable pageable) throws IntranetException;
 }
