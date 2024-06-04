@@ -487,7 +487,11 @@ export default {
     };
   },
   methods: {
-    activatePermission(item) {
+    //metodo para resetear la validación del dialogo
+    resetValidation () {
+      this.$refs.form.resetValidation()
+    },
+      activatePermission(item) {
       this.gestionAvisos(
         "question",
         this.$t("tActivateItem"),
@@ -557,9 +561,11 @@ export default {
         if (this.editedIndex > -1) {
           //si ya existe
           this.updatePermission(this.editedItem);
+          
         } else {
           this.savePermission(this.editedItem);
         }
+        this.$refs.form.resetValidation();
         this.closeDialog();
       }
     },
@@ -649,6 +655,7 @@ export default {
           (this.editedItem.descCondicionEspecial = ""));
     },
     savePermission(editedItem) {
+      
       this.message = this.$t("lSaving");
       this.activeSpinner();
       this.editedItem = editedItem;
@@ -683,9 +690,11 @@ export default {
         })
         .finally(() => {
           this.desactiveSpinner();
+          this.resetValidation();
         });
     },
     updatePermission(editedItem) {
+     
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
@@ -717,6 +726,7 @@ export default {
         })
         .finally(() => {
           this.desactiveSpinner();
+          this.resetValidation();
         });
     },
 
