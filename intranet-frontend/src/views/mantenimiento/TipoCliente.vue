@@ -33,7 +33,7 @@
       :itemPorDefecto="defaultTypeClient"
       @guardarDatos="saveItemConfirm"
       :titulo="itemDialogTitle"
-      :flagNombre="true"
+      :flagNombre="nameValidation"
     >
     </componente-dialogo>
     <componente-tabla
@@ -64,6 +64,8 @@ export default {
   },
   data() {
     return {
+      //Validación
+      nameValidation: false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: "",
@@ -152,6 +154,7 @@ export default {
       this.search = search;
     },
     addItem() {
+      this.nameValidation = true;
       this.nuevo = true;
       this.editItem(this.editedItem);
     },
@@ -300,6 +303,7 @@ export default {
         });
     },
     addTipoCliente(editedItem) {
+      this.nameValidation = false;
       this.editedItem = editedItem;
       this.activaSpinner();
       this.message = this.$t("lOnlySaving");

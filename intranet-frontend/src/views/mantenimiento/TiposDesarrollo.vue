@@ -30,7 +30,7 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="nameValidation">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
                       :call-edit="editItem"
@@ -56,6 +56,7 @@ export default {
   },
   data() {
     return {
+      nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -133,6 +134,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      this.nameValidation = true;
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
@@ -228,6 +230,7 @@ export default {
           })
     },
     addTipoDesarrollo(editedItem) {
+      this.nameValidation = false;
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activaSpinner()

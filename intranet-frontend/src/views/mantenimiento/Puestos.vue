@@ -31,7 +31,7 @@
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
                         :flagPuestos="true"
-                        :flagNombre="true">
+                        :flagNombre="nameValidation">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -56,6 +56,7 @@ export default {
   },
   data() {
     return {
+      nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -164,6 +165,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      this.nameValidation = true;
       this.nuevo = false
       if (item.conRentabilidad) {
         this.profitUpdate = true
@@ -303,6 +305,7 @@ export default {
           })
     },
     crearPuesto(editedItem) {
+      this.nameValidation = false;
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem
