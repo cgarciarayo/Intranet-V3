@@ -487,6 +487,7 @@ export default {
     };
   },
   methods: {
+    //metodo para resetear la validación del dialogo
     resetValidation () {
       this.$refs.form.resetValidation()
     },
