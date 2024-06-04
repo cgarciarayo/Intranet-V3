@@ -33,7 +33,7 @@
       :itemPorDefecto="defaultTypeClient"
       @guardarDatos="saveItemConfirm"
       :titulo="itemDialogTitle"
-      :flagNombre="true"
+      :flagNombre="nombreValidation"
     >
     </componente-dialogo>
     <componente-tabla
@@ -52,7 +52,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from "../../components/ComponenteDialogo.vue";
+import ComponenteDialogo from "@/components/ComponenteDialogo.vue";
 
 export default {
   components: {
@@ -78,6 +78,7 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      nombreValidation:false,
       filtroActivo: true,
       nuevo: false,
       elements: [],
@@ -156,6 +157,7 @@ export default {
       this.editItem(this.editedItem);
     },
     editItem(item) {
+      this.nombreValidation=true
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item);
@@ -303,6 +305,7 @@ export default {
       this.editedItem = editedItem;
       this.activaSpinner();
       this.message = this.$t("lOnlySaving");
+      this.nombreValidation=false
       if (this.editedIndex === -1) {
         tipoclientesService
           .createTipoCliente(this.editedItem)

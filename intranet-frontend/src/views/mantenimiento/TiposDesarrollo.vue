@@ -30,7 +30,7 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="nombreValidation">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
                       :call-edit="editItem"
@@ -44,7 +44,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -70,6 +70,7 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      nombreValidation:false,
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -133,6 +134,7 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
+      this.nombreValidation=true
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
@@ -230,6 +232,7 @@ export default {
     addTipoDesarrollo(editedItem) {
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
+      this.nombreValidation=false
       this.activaSpinner()
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)

@@ -30,8 +30,8 @@
                         :directores="directores"
                         :directorPlaceholder="directorPlaceholder"
                         :itemPorDefecto="defaultUE"
-                        :flagNombre="true"
-                        :flagUE="true"
+                        :flagNombre="nombreValidation"
+                        :flagUE="UEValidation"
                         @guardarDatos="saveItemConfirm"
                         :productManagers="productManagers"
                         :pmPlaceholder="pmPlaceholder"
@@ -56,7 +56,7 @@ import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -82,6 +82,9 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+
+      nombreValidation:false,
+      UEValidation:false,
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -194,6 +197,8 @@ export default {
     },
     editItem(item) {
       this.nuevo = false
+      this.nombreValidation=true
+      this.UEValidation=true
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
@@ -286,6 +291,8 @@ export default {
     },
     saveEU(editedItem) {
       this.message = this.$t('lSaving')
+      this.nombreValidation=false
+      this.UEValidation=false
       this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedIndex === -1) {
