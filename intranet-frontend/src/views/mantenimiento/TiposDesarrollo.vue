@@ -44,7 +44,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -71,6 +71,7 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      nombreValidation:false,
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -233,6 +234,7 @@ export default {
       this.nameValidation = false;
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
+      this.nombreValidation=false
       this.activaSpinner()
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)

@@ -30,8 +30,8 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagPuestos="true"
-                        :flagNombre="nameValidation">
+                        :flagPuestos="puestosValidation"
+                        :flagNombre="nombreValidation">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -44,7 +44,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -71,6 +71,8 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      nombreValidation:false,//booleano para la aparición o reseteo de los inputs
+      puestosValidation:false,//booleano para la aparición o reseteo de los inputs
       nuevo: false,
       filterActive: true,
       profitUpdate: false,
@@ -165,7 +167,8 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem(item) {
-      this.nameValidation = true;
+      this.puestosValidation=true
+      this.nombreValidation=true
       this.nuevo = false
       if (item.conRentabilidad) {
         this.profitUpdate = true
@@ -307,6 +310,8 @@ export default {
     crearPuesto(editedItem) {
       this.nameValidation = false;
       this.message = this.$t('lSaving')
+      this.puestosValidation=false
+      this.nombreValidation=false
       this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedItem.idPuesto === -1) {
