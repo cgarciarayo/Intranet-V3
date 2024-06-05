@@ -80,7 +80,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-      nombreValidation:false,
       filtroActivo: true,
       nuevo: false,
       elements: [],
@@ -155,12 +154,11 @@ export default {
       this.search = search;
     },
     addItem() {
-      this.nameValidation = true;
       this.nuevo = true;
       this.editItem(this.editedItem);
     },
     editItem(item) {
-      this.nombreValidation=true
+      this.nameValidation = true;
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item);
