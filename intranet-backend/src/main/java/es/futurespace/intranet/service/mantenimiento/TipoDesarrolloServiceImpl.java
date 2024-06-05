@@ -106,7 +106,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     public CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND));
-        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
+        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && !oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
             throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
         }
         PropertyUtils.copyNonNullProperties(tipoDesarrollo, oldTipoDesarrollo);
