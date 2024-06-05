@@ -124,7 +124,7 @@ public class PuestosServiceImpl implements PuestosService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
         // comprobar que el nuevo nombre no existiese anteriormente
-        if (puesto.getNombre().equals(oldPuesto.getNombre()) && puestosRepository.existsByNombre(puesto.getNombre())) {
+        if (!puesto.getNombre().equals(oldPuesto.getNombre()) && puestosRepository.existsByNombre(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
         // insertamos el usuario que está realizando la modificación
