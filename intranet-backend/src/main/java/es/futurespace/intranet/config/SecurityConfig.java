@@ -82,6 +82,7 @@ public class SecurityConfig {
     @Value("${guest-users.in-memory.rrhh-admin.password}")
     private String rrhhAdminPassword;
 
+
     public SecurityConfig(UserDetailsMapper userDetailsMapper) {
         this.userDetailsMapper = userDetailsMapper;
     }

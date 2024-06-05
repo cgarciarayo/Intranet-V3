@@ -59,7 +59,6 @@ public final class SecurityUtils {
      */
     static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
 
-
     private SecurityUtils() {
     }
 

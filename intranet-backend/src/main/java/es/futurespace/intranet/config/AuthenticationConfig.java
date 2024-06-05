@@ -25,7 +25,6 @@ public class AuthenticationConfig {
      * Implemento la notación @Getter y  @Setter para que sea Lombok el encargo de la creación de los getters y setters correspondientes.
      */
 
-
     /**
      * La clave secreta que se utilizará para el cálculo de las fichas
      */
