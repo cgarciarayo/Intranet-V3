@@ -56,6 +56,7 @@ export default {
   },
   data() {
     return {
+      nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -307,6 +308,7 @@ export default {
           })
     },
     crearPuesto(editedItem) {
+      this.nameValidation = false;
       this.message = this.$t('lSaving')
       this.puestosValidation=false
       this.nombreValidation=false
