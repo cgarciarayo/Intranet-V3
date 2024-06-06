@@ -604,6 +604,7 @@
                   width="300"
                   locale="es-ES"
                   first-day-of-week="1"
+                  @change="emitFechaAltaCia"
                 >
                 </v-date-picker>
               </v-menu>
@@ -1188,6 +1189,7 @@ export default {
   },
   mixins: [dateFormatting],
   props: {
+    //declarar una var tipo fecha tipo string, le damos el valor de la fecha que coge en el calendario y nos la llevamos a empleados .vue
     ancho: { type: String },
     cerrar: { type: Function },
     dialogo: { type: Boolean },
@@ -1418,6 +1420,10 @@ export default {
       this.tituloDiasVacacionesSobreesfuerzo= this.$t("lPendingOverexertionDays")+ " " + year;
       this.tituloDiasVacacionesFuturas = this.$t("lPendingDays") + " " + nextYear;
     },
+    // Emite el evento  'update-fecha-alta-cia' cuando el usuario selecciona una fecha  con el valor de la fecha actualizada
+    emitFechaAltaCia() {
+      this.$emit('update-fecha-alta-cia', this.editedItem.fechaAltaCia);
+    }
   },
   watch: {
     diasVacacionesPresente(newValue) {
@@ -1425,6 +1431,10 @@ export default {
         this.editedItem.diasVacacionesPresente = newValue;
       }
     },
+    //Observa cualquier cambio y actualiza editedItem.fechaAltaCia 
+    'editedItem.fechaAltaCia': function(newVal) {
+      this.editedItem.fechaAltaCia = newVal;
+    }
   },
   computed: {
     isDark() {

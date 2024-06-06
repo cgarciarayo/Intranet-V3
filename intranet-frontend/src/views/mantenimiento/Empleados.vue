@@ -20,6 +20,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent">
     </dialog-avisos>
+    <!--@update-fecha-alta-cia... Escucha el evento update-fecha-alta-cia emitido por el componente dialogo y llama al metodo handleFechaAltaCiaUpdate -->
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho" 
                         :cerrar="close" employees
@@ -34,7 +35,12 @@
                         :oficinas="offices"
                         :puestos="positions"
                         :unidadesEjecucion="units"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :fecha-alta-cia="editedItem.fechaAltaCia"
+                        @update-fecha-alta-cia="handleFechaAltaCiaUpdate"
+                        :key="componentKey"
+                        >
+                 
     </componente-dialogo>
 
     <ComponenteTablaPaginacionBack :headers="headers"
@@ -85,6 +91,8 @@ export default {
   },
   data () {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo empleado.
+
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -153,6 +161,10 @@ export default {
     },
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
+
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -261,21 +273,32 @@ export default {
       }
       this.close()
     },
+    
     addItem () {
+      this.forceRerender() //Se refresca el formulario al pulsar alta de empleado 
       this.nuevo = true
-      this.calculaDiasVacaciones()
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
+     
       this.revisarCPDAlmacenDesactivado()
     },
-    calculaDiasVacaciones(){
-      let today = new Date()
+    // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
+    handleFechaAltaCiaUpdate(nuevaFechaAlta) {
+      this.editedItem.fechaAltaCia = nuevaFechaAlta;
+      if(this.nuevo){//Si se da de alta a un nuevo empleado llamamos a calcular los dias de vacaciones que le corresponden según la fecha de alta
+        this.calculaDiasVacaciones(nuevaFechaAlta);
+      }
+    },
+    //Calcula el numero de dias de vacaciones que le correspondan 
+    calculaDiasVacaciones(nuevaFechaAlta){
+      let fAlta = new Date(nuevaFechaAlta)
       //Numero de días medio por año menos el dia del año
-      const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(today))
+      const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(fAlta))
       //Numero de vacaciones medio por mes * díasRestantes / Número de días medio por mes
       this.diasVacacionesCalculadas = Math.trunc((numDiasVacacionesMedioPorMes * diasRestantes)/numDiasMedioPorMes)
     },
+    
     /*Función que devuelve el día del año , por ejemplo en caso de que se le pase el 31 de Diciembre
      en caso de que el año tenga 365 días, devolverá 365 */
     getDayOfYear(date) {
