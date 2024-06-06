@@ -210,12 +210,12 @@
           </v-row>
           <v-row>
             <!--Nombre del permiso-->
+            <!-- :disabled="editPermission" -->
             <v-col cols="12" sm="6">
               <v-text-field
                 v-model="editedItem.nombre"
                 class="text-field-class"
                 outlined
-                :disabled="editPermission"
                 append-icon="mdi-text"
                 :rules="[rules.val.required, rules.val.notEmptyText]"
               >
@@ -240,13 +240,14 @@
           </v-row>
           <v-row>
             <!--Actividad-->
+            <!-- :disabled="editPermission" -->
             <v-col cols="12" sm="6">
               <v-autocomplete
                 outlined
                 class="v-selector-class"
                 append-icon="mdi-text"
                 :label="$t('lActivityToAplicate')"
-                :disabled="editPermission"
+                
                 :items="activities.map((e) => e.nombre)"
                 :rules="[rules.val.required]"
                 v-model="editedItem.idActividad"
@@ -260,9 +261,10 @@
               </v-autocomplete>
             </v-col>
             <!--Check permiso por horas-->
+            <!-- :disabled="editPermission" -->
             <v-col cols="12" sm="3">
               <v-checkbox
-                :disabled="editPermission"
+                
                 @change="permissionsByHour"
                 v-model="editedItem.casoPorHoras"
                 class="my-0"
@@ -274,7 +276,7 @@
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model.trim="editedItem.dias"
-                :disabled="hourCondition || editPermission"
+                :disabled="hourCondition || false"
                 outlined
                 class="text-field-class"
                 type="number"
@@ -300,21 +302,23 @@
           <div v-if="!editedItem.casoPorHoras">
             <v-row>
               <!--Condicion especial-->
+              <!-- :disabled="editPermission" -->
               <v-col cols="12" sm="3">
                 <v-checkbox
                   @change="allowSpecialCondition"
                   v-model="editedItem.condicionEspecial"
                   class="my-0"
                   :label="$t('lPermissionCondition')"
-                  :disabled="editPermission"
+                  
                 >
                 </v-checkbox>
               </v-col>
               <!--Numero de dias especial-->
+              <!-- :disabled="disableSpecialCondition || editPermission" -->
               <v-col cols="12" sm="3">
                 <v-text-field
                   v-model="editedItem.diasExtra"
-                  :disabled="disableSpecialCondition || editPermission"
+                  :disabled="disableSpecialCondition || false" 
                   outlined
                   :rules="
                     disableSpecialCondition
@@ -557,10 +561,13 @@ export default {
         if (this.editedIndex > -1) {
           //si ya existe
           this.updatePermission(this.editedItem);
+          
         } else {
           this.savePermission(this.editedItem);
         }
+        
         this.closeDialog();
+        this.resetValidation();
       }
     },
     editItem(item) {
@@ -588,7 +595,7 @@ export default {
     closeDialog() {
       this.editedIndex = -1;
       this.dialog = false;
-      this.$refs.form.resetValidation();
+      this.resetValidation();
     },
     getActivities() {
       tipoActividadService.retrieveActivitiesPermission().then((response) => {
@@ -628,6 +635,9 @@ export default {
     validar() {
       return this.$refs.form.validate();
     },
+    resetValidation(){
+      this.$refs.form.resetValidation();
+    },
     getArrayNumPages(value) {
       let range = (start, stop, step) =>
         Array.from(
@@ -649,6 +659,7 @@ export default {
           (this.editedItem.descCondicionEspecial = ""));
     },
     savePermission(editedItem) {
+      
       this.message = this.$t("lSaving");
       this.activeSpinner();
       this.editedItem = editedItem;
@@ -670,7 +681,6 @@ export default {
             false,
             false
           );
-          this.$refs.form.resetValidation();
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -683,9 +693,11 @@ export default {
         })
         .finally(() => {
           this.desactiveSpinner();
+          this.resetValidation();
         });
     },
     updatePermission(editedItem) {
+     
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
@@ -717,6 +729,7 @@ export default {
         })
         .finally(() => {
           this.desactiveSpinner();
+          this.resetValidation();
         });
     },
 
