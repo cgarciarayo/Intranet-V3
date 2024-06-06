@@ -30,7 +30,8 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="nameValidation">
+                        :key="componentKey"
+                        :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
                       :call-edit="editItem"
@@ -56,7 +57,7 @@ export default {
   },
   data() {
     return {
-      nameValidation : false,
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -71,7 +72,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-      nombreValidation:false,
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -111,6 +111,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -133,9 +136,9 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
-      this.nameValidation = true;
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
@@ -231,10 +234,8 @@ export default {
           })
     },
     addTipoDesarrollo(editedItem) {
-      this.nameValidation = false;
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
-      this.nombreValidation=false
       this.activaSpinner()
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
