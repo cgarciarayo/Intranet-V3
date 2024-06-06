@@ -174,9 +174,8 @@
                 outlined
                 v-model.trim="editedItem.cif"
                 :rules="
-                  flagCompania
-                    ? [rules.validations.cif, rules.validations.required]
-                    : [rules.validations.cif]
+                    [rules.validations.cif, 
+                    rules.validations.required]
                 "
                 append-icon="mdi-smart-card-outline"
                 type="text"
