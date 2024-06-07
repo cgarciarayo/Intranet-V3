@@ -572,6 +572,7 @@
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
+               
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -605,6 +606,7 @@
                   locale="es-ES"
                   first-day-of-week="1"
                   @change="emitFechaAltaCia"
+                  :disabled="!isEditable" 
                 >
                 </v-date-picker>
               </v-menu>
@@ -1216,6 +1218,7 @@ export default {
     diasVacacionesPasadas: {type: Number, default: null},
     diasSobreesfuerzo: {type: Number, default: null},
     diasVacacionesFuturo: {type: Number, default: null},
+    isEditable: {type: Boolean,default: true},
 
 
     // Flags

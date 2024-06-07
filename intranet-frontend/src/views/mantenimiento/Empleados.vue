@@ -39,6 +39,7 @@
                         :fecha-alta-cia="editedItem.fechaAltaCia"
                         @update-fecha-alta-cia="handleFechaAltaCiaUpdate"
                         :key="componentKey"
+                        :is-editable="isEditable"
                         >
                  
     </componente-dialogo>
@@ -121,6 +122,7 @@ export default {
       editedIndex: -1,
       editedItem: {},
       employees: [],
+      isEditable: true,
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
       filterActive: true,
@@ -161,6 +163,8 @@ export default {
     },
   },
   methods: {
+    /**
+     * Incrementa la clave del componente (`componentKey`)  para reiniciar su estado o forzar una actualización.**/
     forceRerender() {
       this.componentKey += 1;  
     },
@@ -277,6 +281,7 @@ export default {
     addItem () {
       this.forceRerender() //Se refresca el formulario al pulsar alta de empleado 
       this.nuevo = true
+      this.isEditable=true
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
@@ -286,9 +291,9 @@ export default {
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
       this.editedItem.fechaAltaCia = nuevaFechaAlta;
-      if(this.nuevo){//Si se da de alta a un nuevo empleado llamamos a calcular los dias de vacaciones que le corresponden según la fecha de alta
-        this.calculaDiasVacaciones(nuevaFechaAlta);
-      }
+      //console.log(nuevaFechaAlta)
+      this.calculaDiasVacaciones(nuevaFechaAlta);
+      
     },
     //Calcula el numero de dias de vacaciones que le correspondan 
     calculaDiasVacaciones(nuevaFechaAlta){
@@ -307,11 +312,29 @@ export default {
       const diffInDays = diffInMilliseconds / (1000 * 60 * 60 * 24);
       return Math.ceil(diffInDays);
     },
+    /**
+     * Determina si la fecha de alta es hoy o en el futuro 
+     * para que la edición de la fecha de alta solo pueda ser para fechas posteriores o igual a la actual.
+     */
+    updateEditability(fechaAltaCia) {
+      let fAlta = new Date(fechaAltaCia);
+      let hoy = new Date();
+      fAlta.setHours(0, 0, 0, 0);
+      hoy.setHours(0, 0, 0, 0);
+      if (fAlta >= hoy) {
+        this.isEditable = true;
+      } else {
+        this.isEditable = false;
+      }
+    },
     editItem (item) {
       if(!this.nuevo){
         this.editedIndex = this.employees.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
+      
+      // Llama al método para actualizar la editabilidad
+      this.updateEditability(this.editedItem.fechaAltaCia);
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
