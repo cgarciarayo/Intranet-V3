@@ -790,8 +790,9 @@
 
     <empleado-selector v-if="flagSelectorEmployee" ref="employeesSelector"
                        :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                       :singleSelection="(flagSingleSelection)" @cancel="dialogEmpleadoSelector = false"
+                       :singleSelection="(flagSingleSelection)" @cancel="dialogEmpleadoSelector = false; selectorId += 1"
                        @save="saveEmpleadoSelector"
+                       :key="selectorId"
                        class="elevation-2">
     </empleado-selector>
     <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
@@ -1004,6 +1005,7 @@ export default {
       desglose: false,
       searchFinal: this.search,
       //Empleados
+      selectorId: 0,
       empDisabled: false,
       employeesNames: [],
       selectedIdsEmployees: [],
@@ -1525,6 +1527,7 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
+      this.selectorId += 1;
       this.selectedIdsEmployees = [];
       this.employeesNames = [];
       this.selectedEmpleados = empleados;
