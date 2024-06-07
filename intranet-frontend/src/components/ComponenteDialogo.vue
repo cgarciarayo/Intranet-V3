@@ -1190,7 +1190,6 @@ export default {
   },
   mixins: [dateFormatting],
   props: {
-    //declarar una var tipo fecha tipo string, le damos el valor de la fecha que coge en el calendario y nos la llevamos a empleados .vue
     ancho: { type: String },
     cerrar: { type: Function },
     dialogo: { type: Boolean },
