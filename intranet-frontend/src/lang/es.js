@@ -300,7 +300,7 @@ const messages = {
     lMonthOctober: 'Octubre',
     lMonthNovember: 'Noviembre',
     lMonthDecember: 'Diciembre',
-    lInformDeleteActivity: '¡Su imputación ha sido eliminada con éxito!',
+    lInformDeleteActivity: '¡Su imputación ha sido eliminada con éxito! Recuerde guardar los cambios para que se elimine permanentemente',
     lInformCancelDeleteActivity: 'Ha cancelado la operación de eliminar imputación',
     lIntranetCard: 'Tarjeta Intranet',
     lInternalTraining: 'Formación interna',
