@@ -2446,7 +2446,9 @@ export default {
             if (result.data.length === 0) {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
-                  this.$router.go(-1)
+                  setTimeout(()=>{
+                    this.$router.go(-1)
+                  },1000)
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2462,7 +2464,9 @@ export default {
               if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
-                    this.$router.go(-1)
+                    setTimeout(()=>{
+                      this.$router.go(-1)
+                    },1000)
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2480,7 +2484,9 @@ export default {
                       this.activarSpinner()
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
-                          this.$router.go(-1)
+                          setTimeout(()=>{
+                            this.$router.go(-1)
+                          },1000)
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2498,8 +2504,9 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
-
-                                this.$router.go(-1)
+                                setTimeout(()=>{
+                                  this.$router.go(-1)
+                                },1000)
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2518,7 +2525,9 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
-                                this.$router.go(-1)
+                                setTimeout(()=>{
+                                  this.$router.go(-1)
+                                },1000)
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
