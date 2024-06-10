@@ -30,6 +30,7 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
+                        :key="componentKey"
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
@@ -44,7 +45,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -56,6 +57,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -109,6 +111,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -131,6 +136,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false

@@ -3,11 +3,14 @@ package es.futurespace.intranet.repository.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
+
+import java.util.Date;
 import java.util.List;
 
 
@@ -38,5 +41,13 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     List <Double> findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo, Pageable primerElemento);
 
     boolean existsByNombre(String nombre);
+
+    @Query(value = "SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NULL AND p.nombre = :nombre")
+    boolean existsByNombreAndFechaBajaNull(String nombre);
+
+    @Query(value = "SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NOT NULL AND p.nombre = :nombre")
+    boolean existsByNombreAndFechaBajaNotNull(String nombre);
+
+    CtPuestos findByNombre(String nombre);
 
 }

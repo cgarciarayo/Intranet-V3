@@ -20,6 +20,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent">
     </dialog-avisos>
+    <!--@update-fecha-alta-cia... Escucha el evento update-fecha-alta-cia emitido por el componente dialogo y llama al metodo handleFechaAltaCiaUpdate -->
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho" 
                         :cerrar="close" employees
@@ -34,7 +35,13 @@
                         :oficinas="offices"
                         :puestos="positions"
                         :unidadesEjecucion="units"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :fecha-alta-cia="editedItem.fechaAltaCia"
+                        @update-fecha-alta-cia="handleFechaAltaCiaUpdate"
+                        :key="componentKey"
+                        :is-editable="isEditable"
+                        >
+                 
     </componente-dialogo>
 
     <ComponenteTablaPaginacionBack :headers="headers"
@@ -85,6 +92,8 @@ export default {
   },
   data () {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo empleado.
+
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -113,6 +122,7 @@ export default {
       editedIndex: -1,
       editedItem: {},
       employees: [],
+      isEditable: true,
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
       filterActive: true,
@@ -153,6 +163,12 @@ export default {
     },
   },
   methods: {
+    /**
+     * Incrementa la clave del componente (`componentKey`)  para reiniciar su estado o forzar una actualización.**/
+    forceRerender() {
+      this.componentKey += 1;  
+    },
+
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -261,21 +277,33 @@ export default {
       }
       this.close()
     },
+    
     addItem () {
+      this.forceRerender() //Se refresca el formulario al pulsar alta de empleado 
       this.nuevo = true
-      this.calculaDiasVacaciones()
+      this.isEditable=true
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
+     
       this.revisarCPDAlmacenDesactivado()
     },
-    calculaDiasVacaciones(){
-      let today = new Date()
+    // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
+    handleFechaAltaCiaUpdate(nuevaFechaAlta) {
+      this.editedItem.fechaAltaCia = nuevaFechaAlta;
+      //console.log(nuevaFechaAlta)
+      this.calculaDiasVacaciones(nuevaFechaAlta);
+      
+    },
+    //Calcula el numero de dias de vacaciones que le correspondan 
+    calculaDiasVacaciones(nuevaFechaAlta){
+      let fAlta = new Date(nuevaFechaAlta)
       //Numero de días medio por año menos el dia del año
-      const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(today))
+      const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(fAlta))
       //Numero de vacaciones medio por mes * díasRestantes / Número de días medio por mes
       this.diasVacacionesCalculadas = Math.trunc((numDiasVacacionesMedioPorMes * diasRestantes)/numDiasMedioPorMes)
     },
+    
     /*Función que devuelve el día del año , por ejemplo en caso de que se le pase el 31 de Diciembre
      en caso de que el año tenga 365 días, devolverá 365 */
     getDayOfYear(date) {
@@ -284,11 +312,29 @@ export default {
       const diffInDays = diffInMilliseconds / (1000 * 60 * 60 * 24);
       return Math.ceil(diffInDays);
     },
+    /**
+     * Determina si la fecha de alta es hoy o en el futuro 
+     * para que la edición de la fecha de alta solo pueda ser para fechas posteriores o igual a la actual.
+     */
+    updateEditability(fechaAltaCia) {
+      let fAlta = new Date(fechaAltaCia);
+      let hoy = new Date();
+      fAlta.setHours(0, 0, 0, 0);
+      hoy.setHours(0, 0, 0, 0);
+      if (fAlta >= hoy) {
+        this.isEditable = true;
+      } else {
+        this.isEditable = false;
+      }
+    },
     editItem (item) {
       if(!this.nuevo){
         this.editedIndex = this.employees.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
+      
+      // Llama al método para actualizar la editabilidad
+      this.updateEditability(this.editedItem.fechaAltaCia);
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex

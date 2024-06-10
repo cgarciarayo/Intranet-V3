@@ -30,7 +30,9 @@
                         :itemPorDefecto="defaultActivity"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key="componentKey"
+                        >
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -43,7 +45,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -55,6 +57,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo tipo actividad.
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -108,6 +111,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -130,9 +136,11 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false
+
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
@@ -263,6 +271,7 @@ export default {
     },
     activateTipoActividad(item) {
       this.message = this.$t('lActivatingItem')
+      
       this.activaSpinner()
       tipoActividadService.activateTipoActividad(item)
           .then(() => {

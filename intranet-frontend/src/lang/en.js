@@ -227,6 +227,7 @@ const messages = {
   lMonthOctober: 'October',
   lMonthNovember: 'November',
   lMonthDecember: 'December',
+  lInformDeleteActivity: 'Your imputation has been successfully removed! Remember to save your changes so that it is permanently deleted',
   lIntranetCard: 'Intranet Card',
   lInternalTraining: 'Internal training',
   lInternalTrainingDescription: 'Hours dedicated to training as long as the trainer/speaker who teaches is an employee of Future Space. Ex. Formation of the Strategic Training Plan (trainers and assistants), technical talks on Fridays.',

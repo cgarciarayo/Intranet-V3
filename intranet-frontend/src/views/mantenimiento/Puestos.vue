@@ -31,7 +31,8 @@
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
                         :flagPuestos="true"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key="componentKey">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -44,7 +45,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -56,6 +57,8 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo puesto.
+      nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -140,6 +143,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() { //Metodo que sirve para resetear el dialog
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -162,6 +168,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()//Se refresca el formulario.
     },
     editItem(item) {
       this.nuevo = false
@@ -303,6 +310,7 @@ export default {
           })
     },
     crearPuesto(editedItem) {
+      this.nameValidation = false;
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem

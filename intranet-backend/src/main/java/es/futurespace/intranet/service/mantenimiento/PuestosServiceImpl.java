@@ -89,12 +89,25 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos createPuesto(CtPuestos puesto) throws IntranetException {
         // comprobar si ya existe el puesto
-        if (puestosRepository.existsByNombre(puesto.getNombre())) {
+        if (puestosRepository.existsByNombreAndFechaBajaNull(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
-        // guardamos el nuevo puesto asignando como autor el usuario autenticado
-        puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return puestosRepository.save(puesto);
+        if (puestosRepository.existsByNombreAndFechaBajaNotNull(puesto.getNombre())) {
+            CtPuestos puestoExistente = puestosRepository.findByNombre(puesto.getNombre());
+            puestoExistente.setFechaBaja(null);
+            puestoExistente.setIdCiaUsuarioBaja(null);
+            puestoExistente.setPeriodo(puesto.getPeriodo());
+            if(puesto.getCosteHora() !=null){
+                puestoExistente.setCosteHora(puesto.getCosteHora());
+            }
+            puesto = puestosRepository.save(puestoExistente);
+        }
+        else {
+            // guardamos el nuevo puesto asignando como autor el usuario autenticado
+            puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            puesto = puestosRepository.save(puesto);
+        }
+        return puesto;
     }
 
     /**
@@ -111,7 +124,7 @@ public class PuestosServiceImpl implements PuestosService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
         // comprobar que el nuevo nombre no existiese anteriormente
-        if (!puesto.getNombre().equals(oldPuesto.getNombre()) && puestosRepository.existsByNombre(puesto.getNombre())) {
+        if (puesto.getNombre().equals(oldPuesto.getNombre()) && puestosRepository.existsByNombre(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
         // insertamos el usuario que está realizando la modificación

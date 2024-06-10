@@ -30,6 +30,7 @@
                         :itemPorDefecto="defaultSector"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
+                        :key="componentKey"
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
@@ -55,6 +56,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -110,6 +112,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -133,6 +138,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender();
     },
     editItem(item) {
       this.nuevo = false
