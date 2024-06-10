@@ -85,10 +85,6 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(required = false, defaultValue = "")
     String userTextFilter, Boolean activos) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
@@ -108,9 +104,7 @@ public class EmpleadosController {
                                                                                  @RequestParam Boolean activos,
                                                                                  @RequestParam(required = false) String originView,
                                                                                  @RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESELECTOR, userLoggedIn,RequestMethod.GET);
@@ -133,9 +127,8 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEEWITHPOSITIONIDCIA,userLoggedIn, RequestMethod.GET, idCia);
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
@@ -157,9 +150,8 @@ public class EmpleadosController {
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> newEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             String nuevoEmpleado = empleado.getNombre() + ' ' + empleado.getPrimerApellido();
             log.info(LogConstants.LOG_NEW_EMPLOYEE, userLoggedIn, RequestMethod.POST, nuevoEmpleado);
@@ -185,9 +177,7 @@ public class EmpleadosController {
     @DeleteMapping(value = ApiConstants.EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaEmpleado(@PathVariable Integer id) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -212,9 +202,7 @@ public class EmpleadosController {
     @IsAdmin
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, empleado.getIdCiaEmpleado());
@@ -243,9 +231,7 @@ public class EmpleadosController {
     @IsAdmin
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
@@ -275,9 +261,8 @@ public class EmpleadosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuesto(@RequestParam Integer idPuesto)
             throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -303,7 +288,6 @@ public class EmpleadosController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET," 15 & 21");
 
@@ -330,7 +314,6 @@ public class EmpleadosController {
     public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
@@ -359,7 +342,6 @@ public class EmpleadosController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_ALLMANAGERS, userLoggedIn, RequestMethod.GET);
@@ -387,7 +369,6 @@ public class EmpleadosController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER, userLoggedIn, RequestMethod.GET, idCiaManagers);
@@ -412,7 +393,6 @@ public class EmpleadosController {
     public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEESBYRT, userLoggedIn, RequestMethod.GET, idRTList);
@@ -436,7 +416,6 @@ public class EmpleadosController {
     public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER,userLoggedIn,RequestMethod.POST,idManager);
@@ -462,7 +441,6 @@ public class EmpleadosController {
                                                          HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_EXPORT_EMPLOYEESTOEXCEL, userLoggedIn, RequestMethod.POST, idsEmpleadosManager);
@@ -488,7 +466,6 @@ public class EmpleadosController {
     public ResponseEntity<List<EmEmpleados>> getRts() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         Integer userLoggedIdCia=SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_RTS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
@@ -509,7 +486,6 @@ public class EmpleadosController {
     public ResponseEntity<List<EmEmpleados>> getRcs() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         Integer userLoggedIdCia=SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_RCS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
@@ -530,7 +506,6 @@ public class EmpleadosController {
     public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado, java.sql.Date fechaBajaCia) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR,userLoggedIn,RequestMethod.GET,idEmpleado);

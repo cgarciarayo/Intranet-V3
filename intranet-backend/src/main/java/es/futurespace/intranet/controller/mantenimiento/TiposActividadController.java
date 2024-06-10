@@ -45,7 +45,6 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST,ctTiposActividad.getNombre());
@@ -73,7 +72,6 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST,ctTiposActividad.getIdTipoActividad());
@@ -99,7 +97,6 @@ public class TiposActividadController {
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_TIPOACTIVIDADID, userLoggedIn, RequestMethod.DELETE, idTipoActividad);
@@ -170,7 +167,6 @@ public class TiposActividadController {
     @ResponseBody
     public List<CtTiposActividad> getAllTipoActividadIA() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_ALLTIPOACTIVIDAD, userLoggedIn, RequestMethod.GET);
         return tiposActividadService.getAllTipoActividad(false);
@@ -188,7 +184,6 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> getTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_TIPOACTIVIDAD, userLoggedIn, RequestMethod.GET, idTipoActividad);
@@ -205,7 +200,6 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> activarTipoActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT,tipoActividad.getIdTipoActividad());
@@ -222,7 +216,7 @@ public class TiposActividadController {
     public ResponseEntity<List<CtTiposActividad>> getAllActiveActivityTypesOnDateRange(@RequestParam Date fechaInicio,
                                                                                        @RequestParam Date fechaFin) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE, userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
             List<CtTiposActividad> tiposActividad = tiposActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
@@ -236,7 +230,7 @@ public class TiposActividadController {
 @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllTipoPermisoActivity() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             List<CtTiposActividad> actividadPermisos=tiposActividadService.getAllTipoPermisoActivity();
             return new ResponseEntity<>(actividadPermisos,HttpStatus.OK);

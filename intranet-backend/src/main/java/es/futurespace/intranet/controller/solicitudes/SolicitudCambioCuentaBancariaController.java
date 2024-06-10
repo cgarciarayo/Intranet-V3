@@ -85,13 +85,12 @@ public class SolicitudCambioCuentaBancariaController {
     public ResponseEntity<String> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, userLoggedIn, RequestMethod.POST);
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
 

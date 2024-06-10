@@ -37,7 +37,7 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_CREATE_TIPOPROYECTO,userLoggedIn,RequestMethod.POST,tiposProyecto.getNombre());
             return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
@@ -76,7 +76,7 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_TIPOPROYECTO,userLoggedIn,RequestMethod.PUT,tiposProyecto.getIdTipoProyecto());
             return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));
@@ -112,7 +112,7 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> bajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_BAJA_TIPOPROYECTO,userLoggedIn,RequestMethod.DELETE,idTipoProyecto);
             return ResponseEntity.ok(tiposProyectoService.bajaTipoProyectos(idTipoProyecto));

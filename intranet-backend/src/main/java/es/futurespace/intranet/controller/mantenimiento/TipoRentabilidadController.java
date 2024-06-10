@@ -40,7 +40,7 @@ public class TipoRentabilidadController {
     public ResponseEntity<List<CtTipoCalculoRentabilidadDTO>> getAllTipoCalculoRentabilidad(@PathVariable Integer idProyecto)
             throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_GET_ALLTIPORENTABILIDAD,userLogin, RequestMethod.GET);
             return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad(idProyecto));
@@ -61,7 +61,7 @@ public class TipoRentabilidadController {
     public ResponseEntity<List<CtTipoCalculoRentabilidadDTO>> getAllTipoCalculoRentabilidadPlanning(@PathVariable Integer idProyecto)
             throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_GET_ALLTIPORENTABILIDAD,userLogin, RequestMethod.GET);
             return ResponseEntity.ok(tipoRentabilidadService.getAllTipoCalculoRentabilidad(idProyecto));
