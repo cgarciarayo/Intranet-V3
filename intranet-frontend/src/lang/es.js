@@ -31,6 +31,7 @@ const messages = {
     lAlarmType: 'Tipo de Alarma',
     lAccountNumber: 'Nº Cuenta',
     lDaysNumber: 'Nº Días',
+    lHoursNumber: 'Nº Horas',
     lAll: 'Todas',
     lFile: 'Archivo',
     lGood: 'Buena',
@@ -130,7 +131,7 @@ const messages = {
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
-    
+
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
