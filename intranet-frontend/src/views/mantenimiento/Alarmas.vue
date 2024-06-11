@@ -368,6 +368,7 @@ export default {
   data() {
 
     return {
+      fieldKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -685,6 +686,9 @@ export default {
     savePeriodicAlarm() {
       if (this.$refs.periodicForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaPeriodic
+        if (!this.editAlarm) {
+          this.plantillaPeriodic = ""; // Solo limpiar cuando estás creando una nueva alarma
+        }
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
@@ -708,6 +712,9 @@ export default {
     saveEventAlarm() {
       if (this.$refs.eventForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaEvent
+        if (!this.editAlarm) {
+          this.plantillaEvent = ""; // Solo limpiar cuando estás creando una nueva alarma
+        }
         this.editedAlarm.tipoAlarma = false
         this.editItemConfirm()
       }
@@ -784,6 +791,7 @@ export default {
       let date = new Date(this.editedAlarm.fechaInicio + "T" + this.editedAlarm.tiempoInicio + ":00") //Se concatenan ambos con cero segundos.
 
       console.log(date)
+      console.log(this.editedAlarm);
       this.editedAlarm.fechaInicio = date
 
       //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
@@ -795,7 +803,7 @@ export default {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
               this.getAlarms(this.filterActive)
-              this.openCloseDialog()
+              this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
             .catch((error) => {
@@ -809,7 +817,7 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then(() => {
-              this.openCloseDialog()
+              this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
@@ -817,7 +825,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
-              this.desactivarSpinner()
+              this.desactivarSpinner();
             })
       }
     },
@@ -825,6 +833,7 @@ export default {
      * Metodo que valida los requisitos al crear una alarma
      * @returns {*}
      */
+    
     validate() {
       return this.editedAlarm.tipoAlarma ? this.$refs.formPeriodic.validate() : this.$refs.formEvent.validate();
     },
