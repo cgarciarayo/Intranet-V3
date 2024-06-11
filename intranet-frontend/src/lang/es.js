@@ -132,6 +132,7 @@ const messages = {
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
 
+    
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',

@@ -1,9 +1,14 @@
 <template>
   <div class="vista-mantenimiento">
     <!--Spinner-->
-    <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message"></load-spinner>
+    <load-spinner 
+      :dialogLoadSpinner="dialogLoadSpinner" 
+      :message="message"></load-spinner>
     <!--Dialogo de avisos-->
-    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
+    <dialog-avisos ref="modalDialog" 
+      :string="stringAviso" 
+      :title="titleAviso" 
+      :flag-button-yes-or-no="buttonYesOrNo"
       :icon="icon"></dialog-avisos>
 
     <!--Cabecera-->
@@ -15,14 +20,22 @@
       </v-row>
       <v-row class="pt-0">
         <v-col cols="12">
-          <v-text-field clearable outlined v-model="permissionSearched" class="text-field-class ml-3"
-            append-icon="mdi-form-select" :label="$t('lFilerPermisos')" />
+          <v-text-field 
+            clearable outlined 
+            v-model="permissionSearched" 
+            class="text-field-class ml-3"
+            append-icon="mdi-form-select" 
+            :label="$t('lFilerPermisos')" />
         </v-col>
       </v-row>
       <v-row class="pt-0">
         <!--Filtro de permisos activos-->
         <v-col cols="12" sm="3">
-          <v-checkbox class="mt-n1 mb-8 ml-2 mr-8" v-model="filterActive" hide-details :label="$t('lSeeActive')"
+          <v-checkbox 
+            class="mt-n1 mb-8 ml-2 mr-8" 
+            v-model="filterActive" 
+            hide-details 
+            :label="$t('lSeeActive')"
             @change="getPermissions"></v-checkbox>
         </v-col>
       </v-row>
@@ -51,10 +64,20 @@
         </v-row>
       </v-row>
       <!--Tabla-->
-      <v-data-table :search="permissionSearched" @page-count="pageOptions.pageCount = $event"
-        :header-props="{ sortIcon: null }" :items-per-page="pageOptions.itemsPerPage" :disable-sort="true"
-        :items="permissions" :headers="headers" hide-default-footer fixed-header class="elevation-0 table mt-3 mb-3"
-        :loading-text="$t('lLoading')" :options.sync="pageOptions" :no-data-text="this.$t('tNoDataAvailable')" :class="{
+      <v-data-table 
+        :search="permissionSearched" 
+        @page-count="pageOptions.pageCount = $event"
+        :header-props="{ sortIcon: null }" 
+        :items-per-page="pageOptions.itemsPerPage" 
+        :disable-sort="true"
+        :items="permissions"
+        :headers="headers" 
+        hide-default-footer fixed-header 
+        class="elevation-0 table mt-3 mb-3"
+        :loading-text="$t('lLoading')" 
+        :options.sync="pageOptions" 
+        :no-data-text="this.$t('tNoDataAvailable')"
+         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
           scrollBarHorizontal1_dark: isDark,
@@ -101,7 +124,8 @@
             </v-list>
           </v-menu>
         </template>
-        <template v-slot:[`item.condicionEspecial`]="{ item }">
+        <template 
+          v-slot:[`item.condicionEspecial`]="{ item }">
           {{ item.condicionEspecial == true ? (item = "Si") : (item = "No") }}
         </template>
       </v-data-table>
@@ -111,12 +135,18 @@
         <v-col cols="auto">
           <v-row class="ml-2">
             <p class="mb-0 mt-3 pr-0">{{ this.$t("lRowsPerPage") }}</p>
-            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0"
+            <v-select 
+              v-model="pageOptions.itemsPerPage" 
+              :items="itemsPerPageList" 
+              class="px-3 mx-3 mt-2 py-0"
               style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination">
-          <v-pagination v-model="pageOptions.page" :length="pageOptions.pageCount" :total-visible="5"
+          <v-pagination 
+            v-model="pageOptions.page" 
+            :length="pageOptions.pageCount" 
+            :total-visible="5"
             class="mt-n2"></v-pagination>
         </v-col>
         <v-col cols="auto" md="auto" class="mr-0">
@@ -130,7 +160,11 @@
     </v-card>
 
     <!--DIALOGO para dar de alta permiso-->
-    <v-dialog :max-width="width" @click:outside="closeDialog" v-model="dialog" persistent :key="componentKey">
+    <v-dialog 
+      :max-width="width" 
+      @click:outside="closeDialog" 
+      v-model="dialog" persistent 
+      :key="componentKey">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-8">
           <!--Título-->
@@ -140,7 +174,10 @@
           <v-row>
             <!--Nombre del permiso-->
             <v-col cols="12" sm="6">
-              <v-text-field v-model="editedItem.nombre" class="text-field-class" outlined append-icon="mdi-text"
+              <v-text-field 
+                v-model="editedItem.nombre" 
+                class="text-field-class" 
+                outlined append-icon="mdi-text"
                 :rules="[rules.val.required, rules.val.notEmptyText]">
                 <template v-slot:label>
                   <div>
@@ -152,14 +189,20 @@
             </v-col>
             <!--Descripcion-->
             <v-col cols="12" sm="6">
-              <v-textarea v-model="editedItem.descripcion" outlined class="text-field-class" :label="$t('lDescription')"
+              <v-textarea 
+                v-model="editedItem.descripcion" 
+                outlined class="text-field-class" 
+                :label="$t('lDescription')"
                 rows="1"></v-textarea>
             </v-col>
           </v-row>
           <v-row>
             <!--Actividad-->
             <v-col cols="12" sm="6">
-              <v-autocomplete outlined class="v-selector-class" append-icon="mdi-text" :label="$t('lActivityToAplicate')"
+              <v-autocomplete 
+                outlined class="v-selector-class" 
+                append-icon="mdi-text" 
+                :label="$t('lActivityToAplicate')"
                 :items="activities.map((e) => e.nombre)" :rules="[rules.val.required]" v-model="editedItem.idActividad">
                 <template v-slot:label>
                   <div>
@@ -171,14 +214,24 @@
             </v-col>
             <!--Check permiso por horas-->
             <v-col cols="12" sm="3">
-              <v-checkbox @change="permissionsByHour" v-model="editedItem.casoPorHoras" class="my-0"
+              <v-checkbox 
+                @change="permissionsByHour" 
+                v-model="editedItem.casoPorHoras"
+                class="my-0"
                 :label="$t('lPermissionHours')">
               </v-checkbox>
             </v-col>
             <!--Numero de dias-->
             <v-col cols="12" sm="3">
-              <v-text-field v-model.trim="editedItem.dias" :disabled="disableDays || false" outlined
-                class="text-field-class" type="number" append-icon="mdi-calendar-month" min="0" max="99"
+              <v-text-field 
+                v-model.trim="editedItem.dias" 
+                :disabled="disableDays || false" 
+                outlined
+                class="text-field-class" 
+                type="number" 
+                append-icon="mdi-calendar-month" 
+                min="0"
+                max="99"
                 :label="daysOrHoursLabel" :rules="disableDays
                   ? []
                   : [rules.val.required, rules.val.numeric, rules.maxLength2]
@@ -196,13 +249,20 @@
             <v-row>
               <!--Condicion especial-->
               <v-col cols="12" sm="3">
-                <v-checkbox @change="allowSpecialCondition" v-model="editedItem.condicionEspecial" class="my-0"
+                <v-checkbox 
+                  @change="allowSpecialCondition" 
+                  v-model="editedItem.condicionEspecial" 
+                  class="my-0"
                   :label="$t('lPermissionCondition')">
                 </v-checkbox>
               </v-col>
               <!--Numero de dias especial-->
               <v-col cols="12" sm="3">
-                <v-text-field v-model="editedItem.diasExtra" :disabled="disableSpecialCondition || false" outlined :rules="disableSpecialCondition
+                <v-text-field 
+                  v-model="editedItem.diasExtra" 
+                  :disabled="disableSpecialCondition || false"
+                  outlined 
+                 :rules="disableSpecialCondition
                   ? []
                   : [
                     rules.val.required,
@@ -214,8 +274,13 @@
               </v-col>
               <!--Descripción dias especiales-->
               <v-col cols="12" sm="6">
-                <v-textarea v-model="editedItem.descCondicionEspecial" :disabled="disableSpecialCondition" outlined
-                  class="text-field-class" :label="$t('lDescriptionSpecialCondition')" rows="1"></v-textarea>
+                <v-textarea 
+                  v-model="editedItem.descCondicionEspecial" 
+                  :disabled="disableSpecialCondition" 
+                  outlined
+                  class="text-field-class" 
+                  :label="$t('lDescriptionSpecialCondition')" 
+                  rows="1"></v-textarea>
               </v-col>
             </v-row>
           </div>
