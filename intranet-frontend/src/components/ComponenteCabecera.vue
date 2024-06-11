@@ -27,6 +27,11 @@
                       :label="$t('lFilterCompania')" 
                       @input="buscarInformacion(searchFinal)"></v-text-field>
       </v-row>
+      <v-row v-if="flagSearchWithPaginationName">
+              <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilter')"
+                            @input="buscarInformacion(searchFinal)"></v-text-field>
+      </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
           <h3 style="font-weight: bold;" class="mr-2"
@@ -928,6 +933,7 @@ export default {
     consultFunction: {type: Function},
     flagSearch: {type: Boolean},
     flagSearchWithPagination: {type: Boolean},
+    flagSearchWithPaginationName: {type: Boolean},
     flagFilterActive: {type: Boolean},
     flagFilterOnlyActive: {type: Boolean},
     flagSelector: {type: Boolean},

@@ -18,7 +18,7 @@
                          :page-title="pageTitle"
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination="true"
+                         :flag-search-with-pagination-name="true"
                          :flag-filter-active="true"
                          :filter-active-function="getEU"
                          :add-function="addItem">
