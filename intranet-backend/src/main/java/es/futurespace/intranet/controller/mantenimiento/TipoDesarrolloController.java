@@ -40,7 +40,7 @@ public class TipoDesarrolloController {
     @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_CREATE_TIPODESARROLLO,userLoggedIn,RequestMethod.POST, tipoDesarrollo.getNombre());
             return ResponseEntity.ok(tipoDesarrolloService.createTipoDesarrollo(tipoDesarrollo));
@@ -78,7 +78,7 @@ public class TipoDesarrolloController {
     @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_TIPODESARROLLO,userLoggedIn,RequestMethod.PUT,tipoDesarrollo.getIdTipoDesarrollo());
             return ResponseEntity.ok(tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrollo));
@@ -115,7 +115,7 @@ public class TipoDesarrolloController {
     @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_BAJA_TIPODESARROLLO,userLoggedIn,RequestMethod.PUT,idTipoDesarrollo);
             return ResponseEntity.ok(tipoDesarrolloService.bajaTipoDesarrollo(idTipoDesarrollo));
@@ -129,7 +129,7 @@ public class TipoDesarrolloController {
     @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> activarTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_ACTIVATE_TIPODESARROLLO,userLoggedIn,RequestMethod.PUT,tipoDesarrollo.getIdTipoDesarrollo());
             return ResponseEntity.ok(tipoDesarrolloService.activarTipoDesarrollo(tipoDesarrollo));

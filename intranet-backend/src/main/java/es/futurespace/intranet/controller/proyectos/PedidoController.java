@@ -59,7 +59,6 @@ public class PedidoController {
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET,idPedido);
             PrPedidos prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
@@ -82,7 +81,6 @@ public class PedidoController {
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET,idProyecto);
             List<PrPedidos> prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
@@ -104,7 +102,6 @@ public class PedidoController {
     public ResponseEntity<Integer> setBajaPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_BAJA_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
@@ -128,7 +125,6 @@ public class PedidoController {
                                                   @RequestParam MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             ObjectMapper mapper = new ObjectMapper();
@@ -156,7 +152,6 @@ public class PedidoController {
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         Resource resource = pedidosProyectoService.descargaFicheroPedido(idPedido, SecurityUtils.getCurrentUserLogin());
 
@@ -237,7 +232,6 @@ public class PedidoController {
     public ResponseEntity<Integer> activarPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);

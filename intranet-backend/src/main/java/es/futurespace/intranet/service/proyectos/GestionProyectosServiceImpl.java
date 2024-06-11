@@ -247,6 +247,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             query.setMaxResults(solicitudListaProyectosDTO.getPageable().getPageSize());
 
             List<PrProyectos> data = query.getResultList();
+            boolean rt = true;
 
             for (PrProyectos proyecto : data) {
                 proyecto.getIdEstadoProyecto();
@@ -258,17 +259,33 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 proyecto.setUnidadEjecucion(null);
                 proyecto.setResponsableComercial(null);
                 EmEmpleados empleadoRt = new EmEmpleados();
-                empleadoRt.setIdEmpleado(proyecto.getResponsableTecnico().getIdEmpleado());
-                empleadoRt.setNombre(proyecto.getResponsableTecnico().getNombre());
-                empleadoRt.setPrimerApellido(proyecto.getResponsableTecnico().getPrimerApellido());
-                empleadoRt.setSegundoApellido(proyecto.getResponsableTecnico().getSegundoApellido());
-                proyecto.setResponsableTecnico(empleadoRt);
-                proyecto.setTipoProyecto(null);
-                proyecto.setTipoDesarrollo(null);
-                proyecto.setTipoGestorDocumental(null);
-                proyectosList.add(proyecto);
-            }
 
+                /********************************************************************************************
+                 * Modificación: si el proyecto tiene RT nulo, se pasará al siguiente proyecto a mostrar,   *
+                 * así se evita el error de no poder mostrar una página de la tabla.                        *
+                 * Este error sucede con proyectos muy antiguos en los que los RT son empleados que ya no   *
+                 * están en la empresa (la fecha de baja es distinta de null y además el puesto está vacío).*
+                 ********************************************************************************************/
+
+                if(proyecto.getResponsableTecnico()==null)
+                {
+                    rt = false;
+                }
+                else
+                {
+                    rt = true;
+
+                    empleadoRt.setIdEmpleado(proyecto.getResponsableTecnico().getIdEmpleado());
+                    empleadoRt.setNombre(proyecto.getResponsableTecnico().getNombre());
+                    empleadoRt.setPrimerApellido(proyecto.getResponsableTecnico().getPrimerApellido());
+                    empleadoRt.setSegundoApellido(proyecto.getResponsableTecnico().getSegundoApellido());
+                    proyecto.setResponsableTecnico(empleadoRt);
+                    proyecto.setTipoProyecto(null);
+                    proyecto.setTipoDesarrollo(null);
+                    proyecto.setTipoGestorDocumental(null);
+                    proyectosList.add(proyecto);
+                }
+            }
 
             if (!proyectosList.isEmpty()) {
                 resultsNumber = getResultsNumber(queryBuilder.toString());
