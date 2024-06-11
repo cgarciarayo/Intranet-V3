@@ -50,8 +50,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     private final EstadosRentabilidadService estadosRentabilidadService;
 
-    private final EjecucionesService ejecucionesService;
-
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
     private final EjecucionesRepository ejecucionesRepository;
@@ -70,15 +68,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     /**
      * Instancia un nuevo servicio de rentabilidad
-     *  @param estadosRentabilidadService        Servicio de estados de rentabilidad
-     * @param ejecucionesService                Servicio de ejecuciones
+     * @param estadosRentabilidadService        Servicio de estados de rentabilidad
      * @param equiposTrabajoRepository
      * @param ejecucionesRepository             Repositorio de ejecuciones
      * @param tipoCalculoRentabilidadRepository Repositorio de tipo cálculo rentabilidad
      * @param rtEstadosRentabilidadRepository   Repositorio de estados de rentabilidad
      */
     public RentabilidadServiceImpl(EstadosRentabilidadService estadosRentabilidadService,
-                                   EjecucionesService ejecucionesService,
                                    EquiposTrabajoRepository equiposTrabajoRepository, EjecucionesRepository ejecucionesRepository,
                                    PlanningRepository planningRepository,
                                    TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository,
@@ -89,7 +85,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                    EmpleadosRepository empleadosRepository) {
 
         this.estadosRentabilidadService = estadosRentabilidadService;
-        this.ejecucionesService = ejecucionesService;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.ejecucionesRepository = ejecucionesRepository;
         this.planningRepository = planningRepository;
@@ -144,6 +139,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 })
                 .collect(Collectors.groupingBy(ProyectoEjecucionDTO::getMes));
 
+        return getProyectoRentabilidadDTO(estadosRentabilidad, ejecucionesDTO);
+    }
+
+    private static ProyectoRentabilidadDTO getProyectoRentabilidadDTO(EstadoRentabilidadDTO estadosRentabilidad, Map<Date, List<ProyectoEjecucionDTO>> ejecucionesDTO) {
         ProyectoEstadoRentabilidadDTO estadoRentabilidadDTO = new ProyectoEstadoRentabilidadDTO();
         if (estadosRentabilidad.getRentabilidadInicial() != null) {
             estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial());
@@ -164,7 +163,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         ProyectoRentabilidadDTO rentabilidad = new ProyectoRentabilidadDTO();
         rentabilidad.setEstadoRentabilidad(estadoRentabilidadDTO);
         rentabilidad.setEjecuciones(ejecucionesDTO);
-
         return rentabilidad;
     }
 
@@ -195,28 +193,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 })
                 .collect(Collectors.groupingBy(ProyectoEjecucionDTO::getMes));
 
-        ProyectoEstadoRentabilidadDTO estadoRentabilidadDTO = new ProyectoEstadoRentabilidadDTO();
-        if (estadosRentabilidad.getRentabilidadInicial() != null) {
-            estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial());
-        }
-        if (estadosRentabilidad.getRentabilidadMinimaObjetivo() != null) {
-            estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo());
-        }
-        if (estadosRentabilidad.getValorOferta() != null) {
-            //estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
-            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta());
-        }
-        if (estadosRentabilidad.getRentabilidadActualFinal() != null) {
-            estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal());
-        }
-        if (estadosRentabilidad.getRentabilidadFechaFin() != null) {
-            estadoRentabilidadDTO.setRentabilidadFechaFin(estadosRentabilidad.getRentabilidadFechaFin());
-        }
-        ProyectoRentabilidadDTO rentabilidad = new ProyectoRentabilidadDTO();
-        rentabilidad.setEstadoRentabilidad(estadoRentabilidadDTO);
-        rentabilidad.setEjecuciones(ejecucionesDTO);
-
-        return rentabilidad;
+        return getProyectoRentabilidadDTO(estadosRentabilidad, ejecucionesDTO);
     }
 
     @Transactional(rollbackFor = Exception.class)

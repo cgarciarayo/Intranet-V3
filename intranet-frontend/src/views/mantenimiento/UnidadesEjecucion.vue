@@ -18,7 +18,7 @@
                          :page-title="pageTitle"
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination="true"
+                         :flag-search-with-pagination-name="true"
                          :flag-filter-active="true"
                          :filter-active-function="getEU"
                          :add-function="addItem">
@@ -30,12 +30,13 @@
                         :directores="directores"
                         :directorPlaceholder="directorPlaceholder"
                         :itemPorDefecto="defaultUE"
-                        :flagNombre="nombreValidation"
-                        :flagUE="UEValidation"
+                        :flagNombre="true"
+                        :flagUE="true"
                         @guardarDatos="saveItemConfirm"
                         :productManagers="productManagers"
                         :pmPlaceholder="pmPlaceholder"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key="componentKey">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
@@ -68,6 +69,7 @@ export default {
   },
   data() {
     return {
+      componentKey:0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo unidad de ejecucion.
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -82,9 +84,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-
-      nombreValidation:false,
-      UEValidation:false,
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -168,6 +167,9 @@ export default {
     this.getDirectores()
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.getEU()
@@ -194,11 +196,11 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender() 
     },
     editItem(item) {
       this.nuevo = false
-      this.nombreValidation=true
-      this.UEValidation=true
+
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
@@ -291,8 +293,7 @@ export default {
     },
     saveEU(editedItem) {
       this.message = this.$t('lSaving')
-      this.nombreValidation=false
-      this.UEValidation=false
+
       this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedIndex === -1) {

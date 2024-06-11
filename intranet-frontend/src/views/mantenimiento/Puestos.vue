@@ -30,8 +30,9 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagPuestos="puestosValidation"
-                        :flagNombre="nombreValidation">
+                        :flagPuestos="true"
+                        :flagNombre="true"
+                        :key="componentKey">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -56,6 +57,8 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo puesto.
+      nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -70,8 +73,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-      nombreValidation:false,//booleano para la aparición o reseteo de los inputs
-      puestosValidation:false,//booleano para la aparición o reseteo de los inputs
       nuevo: false,
       filterActive: true,
       profitUpdate: false,
@@ -142,6 +143,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() { //Metodo que sirve para resetear el dialog
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -164,10 +168,9 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()//Se refresca el formulario.
     },
     editItem(item) {
-      this.puestosValidation=true
-      this.nombreValidation=true
       this.nuevo = false
       if (item.conRentabilidad) {
         this.profitUpdate = true
@@ -307,9 +310,8 @@ export default {
           })
     },
     crearPuesto(editedItem) {
+      this.nameValidation = false;
       this.message = this.$t('lSaving')
-      this.puestosValidation=false
-      this.nombreValidation=false
       this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedItem.idPuesto === -1) {

@@ -33,7 +33,6 @@ public class OficinasController {
     public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
             List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);

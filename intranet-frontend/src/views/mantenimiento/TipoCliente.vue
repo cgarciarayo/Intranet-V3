@@ -33,7 +33,8 @@
       :itemPorDefecto="defaultTypeClient"
       @guardarDatos="saveItemConfirm"
       :titulo="itemDialogTitle"
-      :flagNombre="nombreValidation"
+      :key="componentKey"
+      :flagNombre="true"
     >
     </componente-dialogo>
     <componente-tabla
@@ -64,6 +65,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: "",
@@ -78,7 +80,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-      nombreValidation:false,
       filtroActivo: true,
       nuevo: false,
       elements: [],
@@ -134,6 +135,9 @@ export default {
     };
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -155,9 +159,9 @@ export default {
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
+      this.forceRerender();
     },
     editItem(item) {
-      this.nombreValidation=true
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item);
@@ -305,7 +309,6 @@ export default {
       this.editedItem = editedItem;
       this.activaSpinner();
       this.message = this.$t("lOnlySaving");
-      this.nombreValidation=false
       if (this.editedIndex === -1) {
         tipoclientesService
           .createTipoCliente(this.editedItem)
