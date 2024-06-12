@@ -80,7 +80,7 @@
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined
                                   v-model.trim="editedAlarm.periodicidad"
-                                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
+                                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumeroPeriodicidad]"
                                   type="number"
                     >
                      <template v-slot:label>
@@ -459,6 +459,9 @@ export default {
         minNumero: (value) => {
           return (value && value >= 0) || this.$t("lMinValue")
         },
+        minNumeroPeriodicidad: (value) => {
+          return (value && value > 0 ) || this.$t("lMinValuePeriodicidad")
+        },
         maxLengthAsunto: (value) => {
           return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
         }
@@ -697,20 +700,13 @@ export default {
       else{
         this.gestionAvisos(
                 "error",
-                this.$t("tErrorAlarmasAdd"),
-                this.$t(""),
+                this.$t("tErrorAlert"),
+                this.$t("tErrorCamposAlarmas"),
                 false,
                 false
             );
       }
       this.getAlarms(this.filterActive)
-    },
-    saveEventAlarm() {
-      if (this.$refs.eventForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaEvent
-        this.editedAlarm.tipoAlarma = false
-        this.editItemConfirm()
-      }
     },
 
     /**
