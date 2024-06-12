@@ -709,6 +709,18 @@ export default {
       this.getAlarms(this.filterActive)
     },
 
+    saveEventAlarm() {
+      if (this.$refs.eventForm.validate()) {
+        this.editedAlarm.plantilla = this.plantillaEvent
+        if (!this.editAlarm) {
+          this.plantillaEvent = ""; // Solo limpiar cuando estás creando una nueva alarma
+        }
+        this.editedAlarm.tipoAlarma = false
+        this.editItemConfirm()
+      }
+    },
+
+
     /**
      * Metodo que resetea las validaciones
      */
