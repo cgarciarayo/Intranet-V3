@@ -726,7 +726,10 @@ export default {
                   if (this.rows[index].actividad !== null) {
                     result.data.proyecto.actividad = this.rows[index].actividad
                   }
-                  result.data.proyecto.activities = this.proyectoOriginal.activities
+                  //result.data.proyecto.activities = this.proyectoOriginal.activities //Sale desplegable de Proyecto 0 (1 segundo)
+                  //result.data.proyecto.activities = this.proyecto.activities //Error en consola. Desplegable bien
+                  //result.data.proyecto.activities = result.data.activities  //Sin error en consola. Desplegable bien (muestra Data no available un segundo y se refresca)
+                  result.data.proyecto.activities = result.data.proyecto.activities //Sin error en consola. Desplegable bien (muestra Data no available un segundo y se refresca)
                   result.data.proyecto.idEstado = 2;
 
                   this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
@@ -734,7 +737,7 @@ export default {
                   if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
-                    this.setProjectTextField(item,index)
+                    //this.setProjectTextField(item,index)
                   }
                   else {
                     this.rows.splice(
