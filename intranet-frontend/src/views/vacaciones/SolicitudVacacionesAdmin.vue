@@ -487,17 +487,20 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
         .then(() => {
+          console.log("Hola")
+          this.isCalendarLoaded = false
+          this.dialogLoadSpinner = false
+          console.log(this.dialogLoadSpinner);
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.selectedDatesList = []
           this.fetchVacationRequests(idCiaEmpleado)
           this.fetchUserVacationData(idCiaEmpleado)
           this.fetchVacationCalendar(idCiaEmpleado)
-          this.isCalendarLoaded = false
-          this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          console.log("Error")
+          /*this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)*/
           this.selectedDatesList = []
           this.fetchVacationRequests(idCiaEmpleado)
           this.fetchUserVacationData(idCiaEmpleado)
