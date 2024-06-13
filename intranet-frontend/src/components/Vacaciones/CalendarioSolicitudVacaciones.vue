@@ -353,33 +353,41 @@ export default {
       this.selectedDatesList = []
       this.updateParent()
     }, //Metodo que cancela la solicitud de vacaciones
-    saveVacationRequests(idCiaEmpleado) {
-      if (this.selectedDatesList.length === 0) return
-      this.dialogLoadSpinner = true
-      this.message = 'Procesando solicitud de vacaciones'
-      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name)
-        .then(() => {
-          let vacationRequestsList = vacacionesService.getVacationRequest(idCiaEmpleado)
-          let vacationRequest = vacationRequestsList[vacationRequestsList.length - 1]
-          if(vacationRequest.getCorreoCodError == 1){
-            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lHolidaysEmailError'), false, false)
-          }
-          else{
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          }
-          this.selectedDatesList = []
-          this.dialogLoadSpinner = false
-          this.updateParent()//this.isCalendarLoaded = false
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-          this.selectedDatesList = []
-          this.dialogLoadSpinner = false
-          this.updateParent()//this.isCalendarLoaded = false
-        })
-      globalThis.isDaySelectedPast = undefined
-    }, // Método que guarda la solicitud de vacaciones
+    async saveVacationRequests(idCiaEmpleado) {
+    if (this.selectedDatesList.length === 0) return;
+    
+    this.dialogLoadSpinner = true;
+    this.message = 'Procesando solicitud de vacaciones';
+    
+    try {
+        await vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name);
+        
+        const response = await vacacionesService.getVacationRequest(idCiaEmpleado);
+        
+        const vacationRequestsList = response.data;
+        const vacationRequest = vacationRequestsList[vacationRequestsList.length - 1];
+        
+        if (vacationRequest.getCorreoCodError === 1) {
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lHolidaysEmailError'), false, false);
+        } else {
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false);
+        }
+        
+        this.selectedDatesList = [];
+    } catch (error) {        
+        const errorMessage = error.response && error.response.headers && error.response.headers["errorKey"]
+            ? this.$t('e' + error.response.headers["errorKey"])
+            : this.$t('tErrorAlert');
+        
+        this.gestionAvisos('error', this.$t('tErrorAlert'), errorMessage, false, false);
+        this.selectedDatesList = [];
+    } finally {
+        this.dialogLoadSpinner = false;
+        this.updateParent(); // this.isCalendarLoaded = false
+    }
+    
+    globalThis.isDaySelectedPast = undefined;
+    },
 
     getUserIdCia() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
