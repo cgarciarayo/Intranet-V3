@@ -1092,7 +1092,7 @@
                 class="text-field-class"
                 outlined
                 v-model.trim="editedItem.tipo"
-                :rules="[rules.validations.required]"
+                :rules="[rules.validations.required, rules.validations.numeric]"
                 append-icon="mdi-numeric"
                 type="text"
               >
@@ -1126,7 +1126,7 @@
                 class="text-field-class"
                 outlined
                 v-model.trim="editedItem.valor"
-                :rules="[rules.validations.required]"
+                :rules="[rules.validations.required, rules.validations.numeric]"
                 append-icon="mdi-numeric"
                 type="text"
               >
