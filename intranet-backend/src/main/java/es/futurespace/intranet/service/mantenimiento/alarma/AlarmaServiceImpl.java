@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 @Service
@@ -19,6 +20,11 @@ public class AlarmaServiceImpl implements AlarmaService {
     private final AuthenticationFacade principal;
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
+
+    private String [] tiposNoPermitidos = new String[]{"INSERT","INTO","ON","VALUES","UPDATE","SET",
+                                                       "DELETE","REPLACE","CREATE","BEGIN",
+                                                       "END","ALTER","TABLE","ADD","DROP","COLUMN","MODIFY",
+                                                       "CHANGE","CHOOSE","START","TRANSACTION","COMMIT","DATABASE"};
 
     public AlarmaServiceImpl(AlarmasRepository alarmasRepository, AlarmaPeriodicaManager alarmaPeriodicaManager,
                              AuthenticationFacade principal) {
@@ -36,12 +42,36 @@ public class AlarmaServiceImpl implements AlarmaService {
      */
     @Override
     public AlAlarmas createAlarma(AlAlarmas alarma) throws IntranetException {
-        // comprobar si ya existe un objeto con el nombre dado
-        if (alarmasRepository.existsByNombre(alarma.getNombre())) {
-            throw new IntranetException(ErroresEnum.ALARM_ALREADY_EXISTS);
+
+        /**********************************************************************************************
+         * Modificación: no se permitirá el guardado de una consulta con los literales definidos en   *
+         * línea 24 cómo "tiposNoPermitidos", por lo que se ha optado por comprobar si el campo       *
+         * consulta contiene alguno de estos. De ser así, saltará una excepción, en caso contrario    *
+         * se guardará la alarma con normalidad.                                                      *
+         **********************************************************************************************/
+
+        boolean error = false;
+        String consul = alarma.getConsulta();
+
+        for (String noPermitido : tiposNoPermitidos)
+        {
+            if(consul.toUpperCase().contains(noPermitido)) //Se comprueba en mayúsculas.
+            {
+                error = true;
+                alarma = null;
+                throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+            }
         }
-        // guardamos el nuevo objeto asignando como autor el usuario autenticado
-        alarma.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+
+        if(error == false)
+        {
+            // comprobar si ya existe un objeto con el nombre dado
+            if (alarmasRepository.existsByNombre(alarma.getNombre())) {
+                throw new IntranetException(ErroresEnum.ALARM_ALREADY_EXISTS);
+            }
+            // guardamos el nuevo objeto asignando como autor el usuario autenticado
+            alarma.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        }
         return alarmasRepository.save(alarma);
     }
 
@@ -52,12 +82,37 @@ public class AlarmaServiceImpl implements AlarmaService {
 
     @Override
     public AlAlarmas updateAlarma(AlAlarmas alarma) throws IntranetException {
-        AlAlarmas oldAlarma = alarmasRepository.findById(alarma.getIdAlarma())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
-        // copiar las propiedades que no son nulas
-        PropertyUtils.copyNonNullProperties(alarma, oldAlarma);
-        // actualizar usuario que ha modificado la alarma
-        oldAlarma.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
+        /**********************************************************************************************
+         * Modificación: no se permitirá la edición de una consulta con los literales definidos en    *
+         * línea 24 cómo "tiposNoPermitidos", por lo que se ha optado por comprobar si el campo       *
+         * consulta contiene alguno de estos. De ser así, saltará una excepción, en caso contrario    *
+         * se editará la alarma con normalidad.                                                       *
+         **********************************************************************************************/
+
+        AlAlarmas oldAlarma = null;
+        boolean error = false;
+        String consul = alarma.getConsulta();
+
+        for (String noPermitido : tiposNoPermitidos)
+        {
+            if(consul.toUpperCase().contains(noPermitido) )
+            {
+                error = true;
+                oldAlarma = null;
+                throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+            }
+        }
+
+        if(error == false)
+        {
+            oldAlarma = alarmasRepository.findById(alarma.getIdAlarma())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+            // copiar las propiedades que no son nulas
+            PropertyUtils.copyNonNullProperties(alarma, oldAlarma);
+            // actualizar usuario que ha modificado la alarma
+            oldAlarma.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        }
         // y devolvemos la alarma actualizada
         return modificarAlarma(oldAlarma);
     }
