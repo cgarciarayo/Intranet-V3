@@ -158,7 +158,7 @@
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
                 type="text"
-                :rules="[rules.maxLength40, rules.validations.emailFuture]"
+                :rules="[rules.maxLength40, rules.validations.email, rules.validations.emailFuture]"
               >
               <template v-slot:label>
                               <div>
