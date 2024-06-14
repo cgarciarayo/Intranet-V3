@@ -803,7 +803,8 @@ export default {
 
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
-
+      if (!this.editedAlarm.columnasEmail || this.editedAlarm.columnasEmail == "")
+        this.editedAlarm.columnasEmail = "0";
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
