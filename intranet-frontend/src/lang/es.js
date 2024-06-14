@@ -166,6 +166,7 @@ const messages = {
     lEmail: 'Email',
     lEmailColumn: 'Columna del Email',
     lEmailRequired: 'Email requerido',
+    lEmailFutureRequired: 'Email de futurespace requerido',
     lEmailSent: 'Email Enviado Correctamente',
     lEmailTemplate: 'Plantilla del E-mail',
     lEmployees: 'Empleados',
