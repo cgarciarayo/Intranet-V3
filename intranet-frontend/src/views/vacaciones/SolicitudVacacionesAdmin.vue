@@ -272,11 +272,9 @@ export default {
               this.isVacationRequestListLoaded = true
               this.dialogLoadSpinner = false
             } catch (e) {
-              console.log(e)
             }
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
@@ -291,12 +289,10 @@ export default {
               this.isVacationRequestListLoaded = true
               this.dialogLoadSpinner = false
             } catch (e) {
-              console.log(e)
             }
           })
           .catch((error) => {
-            console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
+             this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
