@@ -729,6 +729,7 @@ const messages = {
     tImputationReject: 'Rechazo de Imputación',
     tImputationOtherProjects: 'Imputación a otros proyectos',
     tChangeAddressRequest: 'Solicitud de Cambio de Domicilio',
+    tAlarmaErrorConsExist: 'Alarma Existente o Consulta No Permitida',
     tIAsAdmin: 'IAs Administración',
     tIAsPasadas: 'IAs Pasadas',
     tInfoAlert: 'Info',
