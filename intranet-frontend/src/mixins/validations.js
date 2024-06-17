@@ -160,7 +160,7 @@ const validations = {
     web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
     noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
     noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
-       
+    requiredWithZero: value => value !== null && value !== undefined && value !== '' || i18n.t('lRequired')   
 
 }
 
