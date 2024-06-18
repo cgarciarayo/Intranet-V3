@@ -812,9 +812,8 @@ export default {
               this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -826,9 +825,8 @@ export default {
               this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".         
+                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
             })
             .finally(() => {
               this.desactivarSpinner();

@@ -158,7 +158,7 @@
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
                 type="text"
-                :rules="[rules.maxLength40, rules.validations.emailFuture]"
+                :rules="[rules.maxLength40, rules.validations.email, rules.validations.emailFuture]"
               >
               <template v-slot:label>
                               <div>
@@ -838,6 +838,7 @@
               >
               </v-text-field>
             </v-col>
+
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field
                 outlined
@@ -847,14 +848,20 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                  rules.validations.required,
+                  rules.validations.requiredWithZero,
                   rules.checkComma,
-                  rules.validations.noNegativeValue,
-                ]"
-                :label="$t('lCostpHour')"
+                  rules.numPositivo,
+                ]"               
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lCostpHour') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+              </template>
               </v-text-field>
             </v-col>
+            
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field
                 outlined
@@ -862,12 +869,18 @@
                 class="text-field-class"
                 v-model="editedItem.periodo"
                 :rules="[
-                    rules.validations.required,
-                    rules.validations.noNegativeValue,
+                  rules.validations.required,
+                  rules.checkComma,
+                  rules.numPositivo,
                 ]"
                 :placeholder="$t('lRequiredPlaceholder')"
-                :label="$t('lPeriod')"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lPeriod') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+              </template>
               </v-text-field>
             </v-col>
 
@@ -1321,6 +1334,15 @@ export default {
             (value && !/,/.test(value)) ||
             this.$t("lCommaNotAllowed")
           );
+        },
+        numPositivo: value => {
+          if (isNaN(value)) {
+            return this.$t('lNumeric');
+          }
+          if (Number(value) < 0) {
+            return this.$t('lNoNegativeValue');
+          }
+          return(true)
         },
       },
       search: "",
