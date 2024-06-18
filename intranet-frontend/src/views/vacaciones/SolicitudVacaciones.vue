@@ -177,60 +177,47 @@ export default {
       // Activamos el LoadSpinner
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
-      if (this.selectEstado === "Pendiente PL") this.idEstadoVacaciones = 10
-      if (this.selectEstado === "Pendiente Manager") this.idEstadoVacaciones = 11
-      if (this.selectEstado === "Pendiente RRHH") this.idEstadoVacaciones = 12
-      if (this.selectEstado === "Rechazada PL") this.idEstadoVacaciones = 13;
-      if (this.selectEstado === "Rechazada Manager") this.idEstadoVacaciones = 14;
-      if (this.selectEstado === "Rechazada RRHH") this.idEstadoVacaciones = 15;
-      if (this.selectEstado === "Validada") this.idEstadoVacaciones = 16;
-      if (this.selectEstado === "Cancelada") this.idEstadoVacaciones = 17;
-      if (this.selectEstado === "Disfrutada") this.idEstadoVacaciones = 18;
-      if (this.selectEstado === "Disfrutada/Pendiente") this.idEstadoVacaciones = 19;
-      if (this.selectEstado === "") this.idEstadoVacaciones == null
-      if (typeof this.selectEstado === "undefined") this.selectEstadoVacaciones === ""
-      this.dialogLoadSpinner = true
-      if (this.selectEstado !== "undefined") {
 
+      const estados = {
+        "Pendiente PL": 10,
+        "Pendiente Manager": 11,
+        "Pendiente RRHH": 12,
+        "Rechazada PL": 13,
+        "Rechazada Manager": 14,
+        "Rechazada RRHH": 15,
+        "Validada": 16,
+        "Cancelada": 17,
+        "Disfrutada": 18,
+        "Disfrutada/Pendiente": 19
+      };
+
+      this.idEstadoVacaciones = estados[this.selectEstado] || null;
+
+      if (typeof this.selectEstado === "undefined") this.selectEstado = "";
+
+      this.dialogLoadSpinner = true;
+
+      const handleResponse = (response) => {
+        this.vacationRequestsList = response.data;
+        this.isVacationRequestListLoaded = true;
+        this.dialogLoadSpinner = false;
+      };
+
+      const handleError = (error) => {
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.$t('e' + error.response.headers["errorKey"]), false, false);
+        this.dialogLoadSpinner = false;
+      };
+
+      if (this.idEstadoVacaciones !== null) {
         vacacionesService.getVacationRequestEstado(this.idCiaEmpleado, this.idEstadoVacaciones)
-          .then((response) => {
-            try {
-              this.vacationRequestsList = []
-              this.vacationRequestsList = response.data
-              this.calculateDays()
-              this.isVacationRequestListLoaded = true
-              this.dialogLoadSpinner = false
-            } catch (e) {
-              console.log(e)
-            }
-          })
-          .catch((error) => {
-            console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-      }
-      if (this.selectEstado === null) {
-
+          .then(handleResponse)
+          .catch(handleError);
+      } else {
         vacacionesService.getVacationRequest(this.idCiaEmpleado)
-          .then((response) => {
-            try {
-              this.vacationRequestsList = []
-              this.vacationRequestsList = response.data
-              this.calculateDays()
-              this.isVacationRequestListLoaded = true
-              this.dialogLoadSpinner = false
-            } catch (e) {
-              console.log(e)
-            }
-          })
-          .catch((error) => {
-            console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+          .then(handleResponse)
+          .catch(handleError);
       }
-
     },
     obtenerMaxDate() {
       empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
@@ -598,7 +585,6 @@ export default {
           }
         })
         .catch((error) => {
-          console.log(error)
           this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -712,7 +698,6 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
         .then(() => {
-          
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.selectedDatesList = []
           this.fetchVacationRequests(idCiaEmpleado)
