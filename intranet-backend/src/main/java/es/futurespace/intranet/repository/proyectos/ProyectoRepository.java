@@ -95,6 +95,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
     PrProyectos findProyectoByNombre(@Param("nombre") String nombre);
 
+    @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM PrProyectos p WHERE p.idProyectoPadre = :id")
+    boolean checkIdPadre(@Param("id") Integer id);
+
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);
 

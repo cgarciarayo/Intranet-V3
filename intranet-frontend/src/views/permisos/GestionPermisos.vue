@@ -285,7 +285,7 @@
             </v-row>
           </div>
           <v-row class="justificacion-botonera mr-1">
-            <v-btn class="mr-5 ml-3" color="primary" @click="save">
+            <v-btn class="mr-5 ml-3" color="primary" @click="save" :disabled="!isFormValid">
               {{ $t("bSave") }}
             </v-btn>
             <v-btn :class="{
@@ -785,6 +785,12 @@ export default {
   },
 
   computed: {
+    //Validación para que el formulario no deje pulsar el botón de Guardar hasta que no esten los campos obligatorios
+    isFormValid() {
+      return this.editedItem.nombre &&
+             this.editedItem.idActividad &&
+             this.editedItem.dias > 0;
+    },
     pageTitle() {
       return this.$route.meta.title;
     },

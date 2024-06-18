@@ -240,7 +240,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="isValidForm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -322,7 +322,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled="isValidForm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -843,6 +843,14 @@ export default {
     },
   },
   computed: {
+    isValidForm(){
+      if (!this.editedAlarm.tipoAlarma){
+        return !this.editedAlarm.nombre || !this.editedAlarm.descripcion || !this.editedAlarm.asunto
+      }
+      return !this.editedAlarm.nombre || !this.editedAlarm.tipoNotificacion || !this.editedAlarm.periodicidad 
+      || !this.editedAlarm.columnasEmail || !this.editedAlarm.fechaInicio || !this.editedAlarm.tiempoInicio
+      || !this.editedAlarm.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto;
+    },
     itemDialogTitle() {
       return this.editedAlarm.tipoAlarma
           ? this.$t("tEditPeriodicAlarm")

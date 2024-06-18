@@ -1153,7 +1153,7 @@
             </v-col>
           </v-row>
           <v-row class="justificacion-botonera mr-1">
-            <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{
+            <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()" :disabled="isValidForm">{{
               $t("bSave")
             }}</v-btn>
             <v-btn
@@ -1460,6 +1460,58 @@ export default {
     }
   },
   computed: {
+    isValidForm(){
+      if(this.flagCompania || this.flagContacto || this.flagCliente){
+        if (!this.flagCompania && !this.flagContacto){
+          return !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif;
+        }
+        else if (this.flagContacto){
+          return !this.editedItem.telefono1 || !this.editedItem.departamento || !this.editedItem.cargo
+        }
+        return !this.editedItem.cif;
+      }
+      else if (this.flagVideo || this.flagDocumento){
+        if (this.flagDocumento){
+          return !this.editedItem.url
+        }
+        return !this.fechaPublicacionFormateada || !this.editedItem.idTipoVideo || !this.editedItem.descripcion || !this.editedItem.url
+      }
+      else if (this.flagApellidos){
+        if (!this.flagContacto && !this.flagEmpleado){
+          return !this.editedItem.primerApellido || !this.editedItem.segundoApellido
+        }
+        return !this.editedItem.primerApellido
+      }
+      else if (this.flagEmailGenerico){
+        return !this.editedItem.email
+      }
+      else if (this.flagEmailFuture){
+        return !this.editedItem.email
+      }
+      else if (this.flagEmpleado){
+        return !this.editedItem.idCiaEmpleado || !this.editedItem.idOficina || !this.idUnidadEjecucion || !this.idPuesto
+        || !this.editedItem.horasSemanales || !this.editedItem.idCiaManager
+      }
+      else if (this.flagPuestos && this.flagNombre){
+        return !this.editedItem.costeHora || !this.editedItem.periodo ||!this.editedItem.nombre
+      }
+      else if (this.flagUE && this.flagNombre){
+        return !this.editedItem.idCiaDirector || !this.editedItem.nombre
+      }
+      else if (this.flagLN){
+        return !this.editedItem.lineaNegocio || !this.editedItem.idUnidadEjecucion
+      }
+      else if (this.flagValor){
+        return !this.editedItem.descripcion || !this.editedItem.tipo || !this.editedItem.clave || !this.editedItem.valor
+      }
+      else if(this.flagNombre){
+        return !this.editedItem.nombre
+      }
+      else if (this.flagProbabilidad){
+        return !this.editedItem.probabilidad
+      }
+      return false;
+    },
     isDark() {
       return this.$vuetify.theme.dark;
     },
