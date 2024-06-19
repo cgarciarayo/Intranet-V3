@@ -476,7 +476,6 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
         .then(() => {
-          console.log("Hola")
           this.isCalendarLoaded = false
           this.dialogLoadSpinner = false
           console.log(this.dialogLoadSpinner);
