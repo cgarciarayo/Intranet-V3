@@ -212,7 +212,9 @@ const COMES_FROM_IAS_ADMINISTRACION = 2
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
 const ESTADO_VALIDADA = "Validada"
-
+const ESTADO_COMPLETADA= "Completada"
+const ESTADO_MODIFICADA="Modificada"
+//Añado constantes para tener en cuenta todos los estados de las ias
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave(to, from, next) {
@@ -923,16 +925,15 @@ export default {
           .then((resultIA) => {
 
             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
-
+            
               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
               this.saveButton = true
-
+             
             } else {
 
               this.estadoIA = resultIA.data.estadoImputacion.nombre;
               resultIA.data.imputacionesProyectos.forEach((ia) => {
-
 
                 let proyecto = {...ia.proyecto}
 
@@ -946,6 +947,7 @@ export default {
                   proyecto.activities=["Desarrollo del Proyecto/Producto"]
                 }
 
+             
                 proyecto = this.addDefaultDayTime(proyecto, true, false)
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                 proyecto.actividad = ia.actividad
@@ -962,7 +964,7 @@ export default {
                 this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
 
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
-
+    
                 if (this.rows.length >= 2) {
                   this.deleteEnabled = true
                 }
@@ -1129,10 +1131,12 @@ export default {
 
       imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultRechazada) => {
-            if (resultRechazada.data.length === 0) {
+            if (resultRechazada.data.length === 0||resultRechazada.data.imputacionesProyectos.length === 0) {
               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
               this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+        
             } else {
+            
               this.estadoIA = resultRechazada.data.estadoImputacion.nombre
               resultRechazada.data.imputacionesProyectos.forEach((ia) => {
                     let proyecto = {...ia.proyecto}
@@ -1147,11 +1151,11 @@ export default {
                 else{
                   proyecto.activities=["Desarrollo del Proyecto/Producto"]
                 }
-
+                    
                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
-
+                
                     proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",")
                     proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",")
                     proyecto.dias[0].X.hora = ia.horas[4].toString().replace(".", ",")
@@ -1171,6 +1175,12 @@ export default {
                   }
               )
             }
+          }).catch((error) => {
+            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+            this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+            this.rowsRechazadaBeginning = (JSON.parse(JSON.stringify({...this.proyecto0})))
+            this.saveButton = true
           })
     }
   },
@@ -1180,7 +1190,7 @@ export default {
     this.activaSpinner()
 
     this.selectedIA = this.$route.params;
-
+    
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
       fechas[0] = new Date(date.setDate(date.getDate() - date.getDay() + (date.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
@@ -1209,7 +1219,7 @@ export default {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
-
+         
           tipoActividadService.retrieveActivitiesProyecto0(true)
               .then((resultActivities) => {
                 this.proyecto0.activities = resultActivities.data
@@ -1218,14 +1228,20 @@ export default {
                     .then((resultCalendario) => {
                       this.calendario = resultCalendario
                       this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, false)
-
+               
                       if (this.estadoIA === ESTADO_RECHAZADA) {
-                        this.getIAsRechazadas()
-                      } else {                        
-                        this.getIAsVacacionesPendientes()          
-                    }
+                        this.getIAsRechazadas();
+                        /**Modificacion: añado esta comprobación y llamo al método getIasPendientes para que los datos correspondientes a la ia a editar aparezcan. */
+                      } else if(this.estadoIA === ESTADO_PENDIENTE||this.estadoIA === ESTADO_COMPLETADA ||this.estadoIA === ESTADO_VALIDADA ||this.estadoIA === ESTADO_MODIFICADA){
+                        this.getIAsPendientes();    
+                      }
+                      else {                        
+                       this.getIAsVacacionesPendientes() 
+                      }
+                     
                     })
               })
+             
         })
         .finally(() => {
           this.desactivaSpinner()
