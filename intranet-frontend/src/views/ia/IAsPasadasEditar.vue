@@ -940,7 +940,7 @@ export default {
                 proyecto.activities = this.proyecto0.activities
                 }
                 else if(proyecto.idEstadoProyecto==3){
-                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                  proyecto.activities=["Actividad Comercial/Preventa"]
                 }
                 else{
                   proyecto.activities=["Desarrollo del Proyecto/Producto"]
@@ -1142,12 +1142,12 @@ export default {
                 proyecto.activities = this.proyecto0.activities
                 }
                 else if(proyecto.idEstadoProyecto==3){
-                  proyecto.activities=["Desarrollo del Proyecto/Producto","Actividad Comercial/Preventa"]
+                  proyecto.activities=["Actividad Comercial/Preventa"]
                 }
                 else{
                   proyecto.activities=["Desarrollo del Proyecto/Producto"]
                 }
-
+      
                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
