@@ -30,7 +30,9 @@
                         :itemPorDefecto="defaultActivity"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="nombreValidation">
+                        :flagNombre="true"
+                        :key="componentKey"
+                        >
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -55,6 +57,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo tipo actividad.
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -69,7 +72,6 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-      nombreValidation:false,
       nuevo: false,
       filterActive: true,
       elements: [],
@@ -109,6 +111,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -131,9 +136,9 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
-      this.nombreValidation=true
       this.nuevo = false
 
       if (!this.nuevo) {
@@ -232,7 +237,6 @@ export default {
       this.editedItem = editedItem
       this.activaSpinner()
       this.message = this.$t('lOnlySaving')
-      this.nombreValidation=false
       if (this.editedIndex === -1) {
         tipoActividadService.addActivity(this.editedItem)
             .then(() => {

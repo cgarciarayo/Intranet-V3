@@ -42,7 +42,6 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_ESTADOOFERTA,userLoggedIn,RequestMethod.POST);
@@ -88,7 +87,6 @@ public class EstadosOfertaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT,estadoOferta.getIdEstadoOferta());
@@ -145,7 +143,6 @@ public class EstadosOfertaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_BAJA_ESTADOOFERTA,userLoggedIn,RequestMethod.PUT,idEstadoOferta);
@@ -163,7 +160,6 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> activarEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);

@@ -740,7 +740,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    if (idsImputacion.size() == 6) /***IF AÑADIDO PARA COMPROBAR EL TAMAÑO DE LA LISTA QUE LLEGA.***/
+                    if (idsImputacion.size() == 7) /***IF AÑADIDO PARA COMPROBAR EL TAMAÑO DE LA LISTA QUE LLEGA.***/
                     {
                         for (int j = 0; j < 7; j++) {
                             imputacionesHorasRepository.actualizarHorasImputadas(idsImputacion.get(6 - j).getIdImputacion(),

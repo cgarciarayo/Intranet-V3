@@ -51,7 +51,6 @@ public class ClientesController {
                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS,userLogin,RequestMethod.GET);
@@ -89,7 +88,7 @@ public class ClientesController {
     public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
@@ -110,7 +109,6 @@ public class ClientesController {
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
@@ -149,7 +147,6 @@ public class ClientesController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
@@ -177,7 +174,6 @@ public class ClientesController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);

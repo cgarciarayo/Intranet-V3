@@ -36,9 +36,6 @@ public class IaImputacionesProyectosController {
     /* IMPUTACIONESPROYECTOSCONTROLLER_PATH */
     @GetMapping(value = "/imputacionesProyectos/existen/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> existImputacionesByProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         boolean exists = imputacionesProyectosService.existsByProyectoPadre(idProyectoPadre);
         return ResponseEntity.ok(exists);
     }

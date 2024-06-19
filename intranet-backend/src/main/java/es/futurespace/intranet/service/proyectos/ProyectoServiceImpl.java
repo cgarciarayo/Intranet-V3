@@ -258,7 +258,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
             equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
         }
-
+        PrProyectos parentProject = proyectoRepository.getProyectoById(proyecto.getIdProyectoPadre());
+        if (parentProject.getIdProyecto() != 0 && proyectoRepository.checkIdPadre(parentProject.getIdProyecto())){
+            log.error("El padre del proyecto ya tiene un hijo");
+            throw new IntranetException("El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0");
+        }
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
         if (!migrarImputaciones) {
@@ -274,7 +278,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
             }
         }
-        
+
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 

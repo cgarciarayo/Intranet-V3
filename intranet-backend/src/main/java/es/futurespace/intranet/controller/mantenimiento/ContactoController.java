@@ -50,7 +50,6 @@ public class ContactoController {
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLogin, RequestMethod.POST);
@@ -80,7 +79,6 @@ public class ContactoController {
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogin, RequestMethod.POST,ctContactos.getIdContacto());
@@ -106,7 +104,7 @@ public class ContactoController {
                                                           @RequestParam(required = false, defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         Page<CtContactos> contactos;
         try {
             log.info(LogConstants.LOG_GET_CTCONTACTOS_TEXTFILTER,userLogin,RequestMethod.GET,userTextFilter);
@@ -132,7 +130,6 @@ public class ContactoController {
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_CTCONTACTOS, userLogin, RequestMethod.GET, id);
@@ -158,9 +155,7 @@ public class ContactoController {
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam Integer idContacto,
                                               @RequestParam Integer idCliente) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_DELETE_CONTACTOSID, userLogin, RequestMethod.DELETE, idContacto);
