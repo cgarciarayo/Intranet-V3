@@ -97,7 +97,6 @@ public class LineasNegocioController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         try {
             log.info(LogConstants.LOG_DELETE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.deleteLineasNegocio(id);
@@ -126,7 +125,6 @@ public class LineasNegocioController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         try {
             log.info(LogConstants.LOG_ACTIVATE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.activateLineasNegocio(id);
