@@ -154,7 +154,7 @@ export default {
       }
     },
     addItem() {
-      this.$router.push('/intranet/gestionProyectos/proyecto/');
+      this.$router.push('/intranet/gestionProyectos/proyecto');
     },
     editItem(item) {
       this.editedIndex = this.projectsItems.indexOf(item)
@@ -367,6 +367,7 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
+            console.log(error.response);
             this.gestionAvisos('error',this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false )
           })
