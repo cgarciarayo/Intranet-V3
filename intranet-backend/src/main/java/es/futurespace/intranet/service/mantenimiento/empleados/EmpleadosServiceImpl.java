@@ -527,23 +527,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
 
-
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
-        /*
-        if(empleado.isVacacionesPasadoNoCaducan()== true){
-            diasVacacionesPasado= empleado.getDiasVacacionesPasado();
-        }
-        else if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
-            if(empleado.getDiasVacacionesPasado() != null){
-                diasVacacionesPasado = empleado.getDiasVacacionesPasado();
-            }else {
-                diasVacacionesPasado = 0;
-            }
-        }
-        */
-
-        //Alternativa al if de arriba
-        // empieza a añadir
         if (empleado.isVacacionesPasadoNoCaducan()) {
             diasVacacionesPasado = empleado.getDiasVacacionesPasado();
         } else {
@@ -552,7 +536,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 diasVacacionesPasado = Optional.ofNullable(empleado.getDiasVacacionesPasado()).orElse(0);
             }
         }
-        //termina a añadir
+
 
         log.info("""
                         -Empleado {}, \
