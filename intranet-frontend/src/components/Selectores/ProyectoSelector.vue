@@ -355,6 +355,7 @@ export default {
     },
     cancel() {
       this.$emit('cancel')
+      this.search = null;
       this.selectedProyecto = this.afterSelectionProyecto
     },
     /**Almacena los elementos traídos desde el hijo */
