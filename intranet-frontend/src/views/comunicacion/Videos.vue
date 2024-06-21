@@ -30,7 +30,8 @@
                       :flagNombre="true"
                       @guardarDatos="actionSelection"
                       :tiposVideo="tiposVideo"
-                      :titulo="itemDialogTitle">
+                      :titulo="itemDialogTitle"
+                      :key="componentKey">
   </componente-dialogo>
   <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                     :call-delete="deleteItem"></componente-tabla>
@@ -58,6 +59,7 @@ export default {
   },
   data () {
     return {
+      componentKey : 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -118,6 +120,9 @@ export default {
     },
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -165,6 +170,7 @@ export default {
     addItem () {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender();
     },
     editItem (item) {
       this.nuevo = false
