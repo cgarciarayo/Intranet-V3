@@ -41,7 +41,6 @@
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
                                    @updateData="retrieveClientes"
-                                   :key="componentKey"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
