@@ -17,21 +17,31 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
 @Profile("!" + Constants.SPRING_PROFILE_NO_AUTH)
 public class SecurityConfig {
-
+    private static final String LOGIN_URL = "/authentication";
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
@@ -40,7 +50,7 @@ public class SecurityConfig {
     private final UserDetailsMapper userDetailsMapper;
 
     @Value("${spring.profiles.active:}")
-    private String activeProfiles;
+    private String activeProfile;
     @Value("${spring.ldap.urls}")
     private String ldapUrl;
     @Value("${spring.ldap.base}")
@@ -82,7 +92,6 @@ public class SecurityConfig {
     @Value("${guest-users.in-memory.rrhh-admin.password}")
     private String rrhhAdminPassword;
 
-
     public SecurityConfig(UserDetailsMapper userDetailsMapper) {
         this.userDetailsMapper = userDetailsMapper;
     }
@@ -104,36 +113,36 @@ public class SecurityConfig {
         }
     }
 
-    /**
-     * Configurar el {@link HttpSecurity} para activar la seguridad
-     * Retirado ".csrf(csrf -> csrf.disable())" con el objeto de que
-     * Spring Security aplique su comportamiento csrf predeterminado
-     * La configuración predeterminada de CSRF en Spring Security está habilitada
-     * y protege automáticamente contra ataques de CSRF en solicitudes que cambian el estado.
-     *
-     * @param http el configurador de seguridad http
-     * @throws SecurityException si se produce un error
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws SecurityException {
-        //Devuelve la instancia del bean del tipo AuthenticationConfig
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
+
         try {
-
             http
-                    .sessionManagement(management -> management
-                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .csrf(csrf -> csrf.disable())
-                    .authorizeHttpRequests(requests -> requests
-                            // estas solicitudes tienen libre acceso
+                    .cors(withDefaults())
+                    .csrf(AbstractHttpConfigurer::disable)
+                    .headers(headers -> headers.cacheControl(HeadersConfigurer.CacheControlConfig::disable))
+                    .sessionManagement(session -> session
+                            .invalidSessionUrl(LOGIN_URL)
+                            .sessionFixation().migrateSession()
+                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                            .maximumSessions(1)
+                            .expiredUrl(LOGIN_URL))
+                    .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                             .requestMatchers(config.getIgnoredPaths()).permitAll()
-                            // cualquier otra solicitud requiere autenticación
-                            .anyRequest().authenticated());
-
-            http
-                    .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+                            .anyRequest().authenticated())
                     .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
-                            UsernamePasswordAuthenticationFilter.class);
+                            UsernamePasswordAuthenticationFilter.class)
+                    .formLogin(form -> form
+                    .loginPage(LOGIN_URL)
+                    .defaultSuccessUrl("/inicio", true)
+                    .permitAll());
+                    /*.logout(logout -> logout
+                            .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
+                            .logoutSuccessUrl(LOGIN_URL)
+                            .deleteCookies("JSESSIONID")
+                            .invalidateHttpSession(true));*/
+
             return http.build();
         } catch (Exception e) {
             throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);
@@ -181,5 +190,18 @@ public class SecurityConfig {
         return new SecurityEvaluationContextExtension();
     }
 
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        //Para permitir todos los orígenes
+        //configuration.setAllowedOrigins(List.of("*"));
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.future.es/"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
+        configuration.setAllowCredentials(true);
 
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
 }

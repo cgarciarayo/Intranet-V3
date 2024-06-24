@@ -1,4 +1,4 @@
-package es.futurespace.intranet.config;
+/*package es.futurespace.intranet.config;
 
 import lombok.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -25,4 +25,4 @@ public class CorsFilter extends OncePerRequestFilter {
         }
     }
 
-}
+}*/
