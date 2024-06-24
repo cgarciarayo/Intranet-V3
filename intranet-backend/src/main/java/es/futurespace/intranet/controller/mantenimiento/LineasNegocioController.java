@@ -49,7 +49,6 @@ public class LineasNegocioController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_LINEASNEGOCIO, userLoggedIn, RequestMethod.GET);
 
@@ -73,7 +72,6 @@ public class LineasNegocioController {
                                                         throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_LINEASNEGOCIO, userLoggedIn, RequestMethod.GET, userTextFilter);
 
@@ -96,7 +94,6 @@ public class LineasNegocioController {
     public ResponseEntity<Void> deleteLineasNegocio(@RequestParam Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_DELETE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.deleteLineasNegocio(id);
@@ -124,7 +121,6 @@ public class LineasNegocioController {
     public ResponseEntity<Void> activateLineasNegocio(@RequestParam Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_ACTIVATE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.activateLineasNegocio(id);
@@ -152,7 +148,6 @@ public class LineasNegocioController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
         try {
             log.info(LogConstants.LOG_CREATE_LINEASNEGOCIO,userLogin,RequestMethod.POST,lineaNegocio.getLineaNegocio());
             CtLineasNegocio retrievedLineaNegocio = lineasNegocioService.createLineaNegocio(lineaNegocio);
@@ -180,7 +175,6 @@ public class LineasNegocioController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
         try {
             log.info(LogConstants.LOG_UPDATE_LINEASNEGOCIO,userLogin,RequestMethod.POST,lineaNegocio.getLineaNegocio());
             CtLineasNegocio retrievedLineaNegocio = lineasNegocioService.updateLineaNegocio(lineaNegocio);
