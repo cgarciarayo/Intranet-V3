@@ -1,7 +1,7 @@
 <template>
   <div>
     <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-filter-active="false"
-      @datosParaBuscar="buscarInformacion" :filter-active-function="getEmployees" :flag-search-with-pagination="true"
+      @datosParaBuscar="buscarInformacion" :filter-active-function="getEmployees" :flag-search-with-pagination-cia-code="true"
       :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
