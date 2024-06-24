@@ -144,7 +144,7 @@ const validations = {
     alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
-    emailFuture: value => emailFuture.test(value) || i18n.t('lEmailRequired'),
+    emailFuture: value => emailFuture.test(value) || i18n.t('lEmailFutureRequired'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
@@ -160,7 +160,7 @@ const validations = {
     web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
     noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
     noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
-       
+    requiredWithZero: value => value !== null && value !== undefined && value !== '' || i18n.t('lRequired')   
 
 }
 

@@ -1,12 +1,17 @@
+# Ignore OS generated files
 .DS_Store
+
+# Dependency directories
 node_modules
+
+# Build directories
 /dist
 
+# Test directories
 /tests/e2e/videos/
 /tests/e2e/screenshots/
 
-
-# local env files
+# Local env files
 .env.local
 .env.*.local
 
@@ -16,18 +21,26 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Editor directories and files
-.idea
-.vscode
+# IDE and editor directories and files
+.idea/
+.vscode/
 *.suo
-*.ntvs*git add
+*.ntvs*
 *.njsproj
 *.sln
 *.sw?
 *.iml
 
+# Eclipse specific files
+intranet-backend/.classpath
+intranet-backend/.project
 intranet-backend/.settings/
-intranet-backend/target
-intranet-backend/src/main/resources/public/
+intranet-backend/.factorypath
+
+# IntelliJ IDEA specific files
 intranet-backend/intranet-backend.iml
 intranet-frontend/intranet-frontend.iml
+
+# Build output directories
+intranet-backend/target
+intranet-backend/src/main/resources/public/

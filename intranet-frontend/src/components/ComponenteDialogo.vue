@@ -158,7 +158,7 @@
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
                 type="text"
-                :rules="[rules.maxLength40, rules.validations.emailFuture]"
+                :rules="[rules.maxLength40, rules.validations.email, rules.validations.emailFuture]"
               >
               <template v-slot:label>
                               <div>
@@ -571,6 +571,7 @@
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
+               
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -603,6 +604,8 @@
                   width="300"
                   locale="es-ES"
                   first-day-of-week="1"
+                  @change="emitFechaAltaCia"
+                  :disabled="!isEditable" 
                 >
                 </v-date-picker>
               </v-menu>
@@ -835,6 +838,7 @@
               >
               </v-text-field>
             </v-col>
+
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field
                 outlined
@@ -844,14 +848,20 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                  rules.validations.required,
+                  rules.validations.requiredWithZero,
                   rules.checkComma,
-                  rules.validations.noNegativeValue,
-                ]"
-                :label="$t('lCostpHour')"
+                  rules.numPositivo,
+                ]"               
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lCostpHour') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+              </template>
               </v-text-field>
             </v-col>
+            
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field
                 outlined
@@ -859,12 +869,18 @@
                 class="text-field-class"
                 v-model="editedItem.periodo"
                 :rules="[
-                    rules.validations.required,
-                    rules.validations.noNegativeValue,
+                  rules.validations.required,
+                  rules.checkComma,
+                  rules.numPositivo,
                 ]"
                 :placeholder="$t('lRequiredPlaceholder')"
-                :label="$t('lPeriod')"
               >
+              <template v-slot:label>
+                                <div>
+                                  {{ $t('lPeriod') }} 
+                                  <span class="red-text">*</span>
+                                </div>
+              </template>
               </v-text-field>
             </v-col>
 
@@ -1089,7 +1105,7 @@
                 class="text-field-class"
                 outlined
                 v-model.trim="editedItem.tipo"
-                :rules="[rules.validations.required]"
+                :rules="[rules.validations.required, rules.validations.numeric]"
                 append-icon="mdi-numeric"
                 type="text"
               >
@@ -1123,7 +1139,7 @@
                 class="text-field-class"
                 outlined
                 v-model.trim="editedItem.valor"
-                :rules="[rules.validations.required]"
+                :rules="[rules.validations.required, rules.validations.numeric]"
                 append-icon="mdi-numeric"
                 type="text"
               >
@@ -1137,7 +1153,7 @@
             </v-col>
           </v-row>
           <v-row class="justificacion-botonera mr-1">
-            <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{
+            <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()" :disabled="isValidForm">{{
               $t("bSave")
             }}</v-btn>
             <v-btn
@@ -1214,6 +1230,7 @@ export default {
     diasVacacionesPasadas: {type: Number, default: null},
     diasSobreesfuerzo: {type: Number, default: null},
     diasVacacionesFuturo: {type: Number, default: null},
+    isEditable: {type: Boolean,default: true},
 
 
     // Flags
@@ -1319,6 +1336,15 @@ export default {
             this.$t("lCommaNotAllowed")
           );
         },
+        numPositivo: value => {
+          if (isNaN(value)) {
+            return this.$t('lNumeric');
+          }
+          if (Number(value) < 0) {
+            return this.$t('lNoNegativeValue');
+          }
+          return(true)
+        },
       },
       search: "",
       tituloDiasVacacionesPresente: "",
@@ -1418,6 +1444,10 @@ export default {
       this.tituloDiasVacacionesSobreesfuerzo= this.$t("lPendingOverexertionDays")+ " " + year;
       this.tituloDiasVacacionesFuturas = this.$t("lPendingDays") + " " + nextYear;
     },
+    // Emite el evento  'update-fecha-alta-cia' cuando el usuario selecciona una fecha  con el valor de la fecha actualizada
+    emitFechaAltaCia() {
+      this.$emit('update-fecha-alta-cia', this.editedItem.fechaAltaCia);
+    }
   },
   watch: {
     diasVacacionesPresente(newValue) {
@@ -1425,8 +1455,64 @@ export default {
         this.editedItem.diasVacacionesPresente = newValue;
       }
     },
+    //Observa cualquier cambio y actualiza editedItem.fechaAltaCia 
+    'editedItem.fechaAltaCia': function(newVal) {
+      this.editedItem.fechaAltaCia = newVal;
+    }
   },
   computed: {
+    isValidForm(){
+      if(this.flagCompania || this.flagContacto || this.flagCliente){
+        if (!this.flagCompania && !this.flagContacto){
+          return !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif;
+        }
+        else if (this.flagContacto){
+          return !this.editedItem.telefono1 || !this.editedItem.departamento || !this.editedItem.cargo
+        }
+        return !this.editedItem.cif;
+      }
+      else if (this.flagVideo || this.flagDocumento){
+        if (this.flagDocumento){
+          return !this.editedItem.url
+        }
+        return !this.fechaPublicacionFormateada || !this.editedItem.idTipoVideo || !this.editedItem.descripcion || !this.editedItem.url
+      }
+      else if (this.flagApellidos){
+        if (!this.flagContacto && !this.flagEmpleado){
+          return !this.editedItem.primerApellido || !this.editedItem.segundoApellido
+        }
+        return !this.editedItem.primerApellido
+      }
+      else if (this.flagEmailGenerico){
+        return !this.editedItem.email
+      }
+      else if (this.flagEmailFuture){
+        return !this.editedItem.email
+      }
+      else if (this.flagEmpleado){
+        return !this.editedItem.idCiaEmpleado || !this.editedItem.idOficina || !this.idUnidadEjecucion || !this.idPuesto
+        || !this.editedItem.horasSemanales || !this.editedItem.idCiaManager
+      }
+      else if (this.flagPuestos && this.flagNombre){
+        return !this.editedItem.costeHora || !this.editedItem.periodo ||!this.editedItem.nombre
+      }
+      else if (this.flagUE && this.flagNombre){
+        return !this.editedItem.idCiaDirector || !this.editedItem.nombre
+      }
+      else if (this.flagLN){
+        return !this.editedItem.lineaNegocio || !this.editedItem.idUnidadEjecucion
+      }
+      else if (this.flagValor){
+        return !this.editedItem.descripcion || !this.editedItem.tipo || !this.editedItem.clave || !this.editedItem.valor
+      }
+      else if(this.flagNombre){
+        return !this.editedItem.nombre
+      }
+      else if (this.flagProbabilidad){
+        return !this.editedItem.probabilidad
+      }
+      return false;
+    },
     isDark() {
       return this.$vuetify.theme.dark;
     },

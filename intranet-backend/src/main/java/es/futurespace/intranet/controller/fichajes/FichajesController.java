@@ -52,7 +52,6 @@ public class FichajesController {
     public ResponseEntity<AcFichajes> newAcFichajesRegister(@PathVariable String tipoFichaje) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn,RequestMethod.PUT, tipoFichaje);
@@ -74,7 +73,6 @@ public class FichajesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> checkConnectionState() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn,RequestMethod.GET);
         AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), 0);
@@ -93,7 +91,6 @@ public class FichajesController {
     public ResponseEntity<Date> getDatabaseCurrentTimestamp() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_CHECK_DATABASE_TS,userLoggedIn,RequestMethod.GET);
         Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
@@ -105,7 +102,6 @@ public class FichajesController {
     public ResponseEntity<Long> getConnectionTimestamp() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_CHECK_CONNECTION_TS,userLoggedIn,RequestMethod.GET);
         Long tiempoConexion = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
@@ -128,7 +124,6 @@ public class FichajesController {
     public ResponseEntity<Date> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn,RequestMethod.GET);
@@ -153,7 +148,6 @@ public class FichajesController {
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA,userLoggedIn,RequestMethod.GET);
@@ -183,7 +177,6 @@ public class FichajesController {
                                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET, listaIds);
@@ -211,7 +204,6 @@ public class FichajesController {
                                                                            @RequestParam java.sql.Date fechaFin) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_ERRONEO, userLogged, RequestMethod.GET);
@@ -271,7 +263,6 @@ public class FichajesController {
                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
                                                                                      @RequestParam Boolean desglose) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET,listaIds);

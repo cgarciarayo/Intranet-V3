@@ -78,7 +78,6 @@ public class RentabilidadController {
                                                                                                                 @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProject(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects,
@@ -119,7 +118,6 @@ public class RentabilidadController {
                                              HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERY, userLoggedIn, RequestMethod.POST);
@@ -145,7 +143,6 @@ public class RentabilidadController {
                                                 HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLoggedIn, RequestMethod.POST);
@@ -162,7 +159,7 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyecto(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        
         try {
             log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
             return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
@@ -183,7 +180,7 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyectoPlanning(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+        
         try {
             log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
             return ResponseEntity.ok(rentabilidadService.obtenerRentabilidadPlanning(idProyecto));
@@ -199,7 +196,6 @@ public class RentabilidadController {
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto,
                                                                                   @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_UPDATE_RENTABILIDAD_PROYECTO ,userLoggedIn,RequestMethod.PUT,idProyecto);
             return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
@@ -222,7 +218,6 @@ public class RentabilidadController {
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarPlanningProyecto(@PathVariable Integer idProyecto,
                                                                               @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_UPDATE_RENTABILIDAD_PROYECTO ,userLoggedIn,RequestMethod.PUT,idProyecto);
             return ResponseEntity.ok(rentabilidadService.actualizarPlanning(idProyecto, rentabilidad));
@@ -238,7 +233,6 @@ public class RentabilidadController {
     public ResponseEntity<Double> obtenerCosteHoraPuesto(@PathVariable Integer idProyecto, @PathVariable Integer idPuesto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
 
         ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
@@ -274,9 +268,6 @@ public class RentabilidadController {
                                                                                 @RequestParam(required = false) List<Integer> idsCostumers,
                                                                                 @RequestParam Boolean filterActive) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
@@ -303,7 +294,6 @@ public class RentabilidadController {
                                                 HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
@@ -325,10 +315,6 @@ public class RentabilidadController {
                                                        @RequestParam Date fechaFin,
                                                        @RequestParam(required = false) List<Integer> idsProjects,
                                                        @RequestParam(required = false) List<Integer> idsRT) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }

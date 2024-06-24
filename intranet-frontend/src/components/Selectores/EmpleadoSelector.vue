@@ -56,6 +56,7 @@
             :total-pages="optionsTable.totalPages"
             :elements="elements"
             :headers="headers"
+            :key="componenteKey"
             @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
@@ -140,6 +141,7 @@ export default {
   },
   data() {
     return {
+      componenteKey: 0,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -249,6 +251,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+        this.componenteKey += 1;
+      },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -276,12 +281,35 @@ export default {
 
       }, 500)
     },
+
+    /***************************************************************************
+     * Modificación: se añade al objeto "pageOptions" una nueva variable para  *
+     * poder diferenciar el caso de pulsar el desplegable de cuantos registros *
+     * se quieren mostrar por página, del de cambiar de página en los números  *
+     * que se muestran abajo. No ha hecho falta refresar el formulario.        *
+     ***************************************************************************/
+
     retrieveEmpleados: function (pageOptions) {
       this.elements = []
       this.loadingData = true
       if (pageOptions !== undefined) {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        if(pageOptions.numPag == true) //Cambiar de página.
+        {
+          this.optionsTable.page = pageOptions.page
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        else if (pageOptions.numPag == false) //Desplegable para items por página.
+        {
+          this.optionsTable.page = pageOptions.page
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        else
+        {
+          this.optionsTable.page = 1
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        //this.forceRerender();
+
       } else {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 5
@@ -289,7 +317,6 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-
 
       if (this.$route.name !== GESTION_PROYECTOS) {
 

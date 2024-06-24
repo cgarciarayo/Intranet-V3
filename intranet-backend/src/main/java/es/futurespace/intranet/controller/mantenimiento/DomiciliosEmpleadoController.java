@@ -39,10 +39,6 @@ DomiciliosEmpleadoController {
      **/
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
-
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
         List<EmDomiciliosEmpleado> domicilios = domicilioEmpleadoService.getAll();
         return new ResponseEntity<>(domicilios, HttpStatus.OK);
     }
@@ -52,9 +48,8 @@ DomiciliosEmpleadoController {
      **/
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
@@ -72,9 +67,8 @@ DomiciliosEmpleadoController {
      **/
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
             log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
@@ -93,9 +87,7 @@ DomiciliosEmpleadoController {
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -115,9 +107,7 @@ DomiciliosEmpleadoController {
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_DOMICILIO,userLogin,RequestMethod.PUT, DomiciliosEmpleadoController.class.getSimpleName());

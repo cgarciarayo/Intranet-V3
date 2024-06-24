@@ -691,7 +691,7 @@ export default {
         element.parentElement.className = 'day bold'
       }
       if (isDateSelected) {
-        element.parentElement.style.backgroundColor = '#001021'
+        element.parentElement.style.backgroundColor = 'rgb(7, 16, 33, 0.6)'
         element.parentElement.className = 'day bold disabled'
       }
       if (isDateWeekend) {

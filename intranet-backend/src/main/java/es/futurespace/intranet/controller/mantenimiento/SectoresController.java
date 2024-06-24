@@ -43,7 +43,6 @@ public class SectoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         return sectoresService.getAllSectores(userLoggedIn, filterActive);
     }
 
@@ -59,9 +58,7 @@ public class SectoresController {
     @GetMapping(value = ApiConstants.SECTORESCONTROLLER_OBTENERSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> getSector(@PathVariable Integer idSector) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_SECTOR,userLoggedIn,RequestMethod.GET,idSector);
@@ -87,9 +84,7 @@ public class SectoresController {
     @PostMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             String nuevoSector = ctSectores.getNombre();
@@ -118,9 +113,7 @@ public class SectoresController {
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             String idSectorUpdate = ctSectores.getIdSector().toString();
@@ -137,9 +130,7 @@ public class SectoresController {
 
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ACTIVAR_SECTORES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> activarSector(@RequestBody CtSectores ctSectores) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT,ctSectores.getIdSector());
@@ -164,9 +155,7 @@ public class SectoresController {
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteSector(@PathVariable Integer idSector) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.PUT, idSector);

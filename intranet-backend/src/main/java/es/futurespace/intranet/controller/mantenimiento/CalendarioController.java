@@ -57,7 +57,6 @@ public class CalendarioController {
                                                                           @RequestParam Integer periodo) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_CALENDARBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
@@ -86,11 +85,9 @@ public class CalendarioController {
     public ResponseEntity<List<CaTiposJornadas>> getWorkdayTypesByIdOfficeAndYear(@RequestParam Integer idOficina,
                                                                                   @RequestParam("periodo") Integer periodoAplicacion) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_WORKDAYBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
-
 
             List<CaTiposJornadas> result = calendarioService.getWorkdayTypesByIdOfficeAndYear(idOficina, periodoAplicacion);
             return ResponseEntity.ok()
@@ -116,7 +113,6 @@ public class CalendarioController {
     public ResponseEntity<CaCalendariosVacaciones> getVacationsDataByIdOfficeAndYear(@RequestParam Integer idOficina,
                                                                                      @RequestParam Integer periodo) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_EXPIRATIONBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
@@ -145,7 +141,6 @@ public class CalendarioController {
     public ResponseEntity<List<CaTiposJornadas>> updateWorkdayTypes(@RequestBody List<CaTiposJornadas> tiposJornadasList) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_WORKDAYTYPES, userLogin, RequestMethod.PUT);
@@ -173,7 +168,6 @@ public class CalendarioController {
     public ResponseEntity<CaCalendariosVacaciones> updateVacationData(@RequestBody CaCalendariosVacaciones datosVacaciones) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS, userLogin, RequestMethod.PUT);
@@ -192,7 +186,6 @@ public class CalendarioController {
     public ResponseEntity<TiposJornadaDatosVacacionesDTO> updateWorkdayTypesAndVacationData(@RequestBody TiposJornadaDatosVacacionesDTO dto) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS, userLogin, RequestMethod.PUT);
@@ -227,7 +220,7 @@ public class CalendarioController {
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_UPDATE_CALENDARDAYS,userLogin,RequestMethod.PUT);
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
@@ -251,9 +244,7 @@ public class CalendarioController {
     @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> deleteCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
@@ -280,9 +271,7 @@ public class CalendarioController {
     ResponseEntity<List<CaCalendarios>> getCalendarsByEmployeeAndDates(@RequestParam Integer idCiaEmpleado,
                                                                        @RequestParam Date fechaInicio,
                                                                        @RequestParam Date fechaFin) throws Exception {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_CALENDARBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
@@ -308,9 +297,7 @@ public class CalendarioController {
     ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam Date fechaInicio,
                                                         @RequestParam Date fechaFin,
                                                         @RequestParam Integer idOficina) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_FESTIVESBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
@@ -326,8 +313,6 @@ public class CalendarioController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCalendariosVacacionesPorAnio(@PathVariable Integer periodoAplicacion) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
         try {
             log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
 
@@ -337,8 +322,4 @@ public class CalendarioController {
 
         }
     }
-
-
-
-
 }

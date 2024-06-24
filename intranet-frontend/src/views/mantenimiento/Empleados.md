@@ -70,7 +70,9 @@ Con el resultado de cada acción (alta o modificación) se mostrará un mensaje 
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | checksCPDAlmacenDisabled | Elemento que almacena si los checks de acceso CPD y acceso Almacén están deshabilitados o no (lo están solo si esta seleccionada la oficina de Madrid) | boolean | true/false | true
-
+| isEditable | Boolean que indica si los campos del componente hijo son editables | boolean | true/false      | true    |
+| componentKey | Clave para forzar la renderización del componente hijo | int     | number| 0|
+| fechaAltaCia | La fecha de alta del empleado  
 
 
 
@@ -94,6 +96,11 @@ Con el resultado de cada acción (alta o modificación) se mostrará un mensaje 
 | newEmployee | Método para dar de alta un empleado | Objeto con los datos del empleado |
 | updateEmployee | Método para actualizar los datos de un empleado | Objeto con los datos del empleado |
 | onChangeOffice | Método que es llamado cuando se cambia el campo de Oficina en el modal para dar de alta o editar empleado. Sirve para decidir si se dejan activos los check de acceso almacén y CPD o no|
+| forceRerender | Método que incrementa la clave del componente para forzar una nueva renderización del componente hijo. | |
+| handleFechaAltaCiaUpdate | Método que maneja el evento `update-fecha-alta-cia` para actualizar `fechaAltaCia` en el estado del componente padre. | `newDate`: la nueva fecha de alta |
+| updateEditability | Método que determina si `isEditable` debe ser `true` o `false` basándose en la fecha de alta `fechaAltaCia`. | `fechaAltaCia`: fecha de alta del empleado |
+| calculaDiasVacaciones   | Calcula el número de días de vacaciones basado en la fecha de alta          | `nuevaFechaAlta`: fecha de alta del empleado |
+| getDayOfYear            | Devuelve el día del año de la fecha proporcionada    
 
 ## Computed
 | Computed Name | Description | Parameters |

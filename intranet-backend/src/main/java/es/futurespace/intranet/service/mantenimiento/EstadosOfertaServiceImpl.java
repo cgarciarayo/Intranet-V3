@@ -96,9 +96,28 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
          * salte ningun error. El error solo se mostrará cuando en el mismo caso        *
          * de editar, se introduzca un nuevo nombre y este ya exista, entonces          *
          * al ser un cambio efectivo, ahí si que se debe mostrar un mensaje de error.   *
+         * Se ha simplificado y combinado los dos métodos anteriores para añadir la     *
+         * funcionalidad y además corregir un error respecto a la lectura de repetidos  *
          ********************************************************************************/
 
-        List<CtEstadosOferta> listaEstadosOferta = estadoOfertaRepository.findAll();
+        //Nuevo método
+
+        if (!oldEstadosOferta.getNombre().equalsIgnoreCase(estadoOferta.getNombre())) {
+            // Verificar si el nuevo nombre ya existe
+            if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
+            }
+        }
+
+        oldEstadosOferta.setNombre(estadoOferta.getNombre());
+        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        return estadoOfertaRepository.save(oldEstadosOferta);
+
+
+
+        //Método anterior
+
+        /*List<CtEstadosOferta> listaEstadosOferta = estadoOfertaRepository.findAll();
 
         if(oldEstadosOferta.getNombre().equalsIgnoreCase(estadoOferta.getNombre())) //Mismo nombre.
         {
@@ -123,9 +142,10 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         }
         //Se actualiza el objeto en BBDD.
         return estadoOfertaRepository.save(oldEstadosOferta);
+        */
 
 
-
+        //Método mas viejo
 
         //comprobar que el nuevo nombre no existiese anteriormente
         /*if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {

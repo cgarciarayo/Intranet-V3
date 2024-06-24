@@ -60,8 +60,6 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
             String nombre = documento.getNombre();
             log.info(LOG_NEW_DOCUMENT, userLoggedIn, RequestMethod.POST, nombre);
 
@@ -92,8 +90,6 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
             Integer idDocument = documento.getIdDocumento();
             log.info(LOG_UPDATE_DOCUMENT_ID, userLoggedIn, RequestMethod.POST, idDocument);
 
@@ -121,7 +117,6 @@ public class ComunicacionController {
     public ResponseEntity<Void> deleteDocument(@RequestParam Integer idDocumento) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_DELETE_DOCUMENT_ID, userLoggedIn, getClass().getSimpleName(),
@@ -138,9 +133,6 @@ public class ComunicacionController {
 
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERURLDOCUMENTOS_PATH)
     public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (idOficina == null) idOficina=1;
         String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
         return new ResponseEntity<>(url, HttpStatus.OK);
@@ -159,10 +151,6 @@ public class ComunicacionController {
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_VIDEOS_PATH)
     public ResponseEntity<List<CmVideos>> getAllVideos(String vistaOrigen, Integer idTipoVideo) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         List<CmVideos> cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
         return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
     }
@@ -181,7 +169,6 @@ public class ComunicacionController {
     public ResponseEntity<CmVideos> newVideo(@RequestBody CmVideos video) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             String nombre = video.getNombre();
@@ -209,9 +196,7 @@ public class ComunicacionController {
     @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARVIDEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmVideos> updateVideo(@RequestBody CmVideos video) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             Integer idVideo = video.getIdVideo();
@@ -238,9 +223,7 @@ public class ComunicacionController {
      */
     @DeleteMapping(value = ApiConstants.COMUNICACIONCONTROLLER_BORRARVIDEOS_PATH)
     public ResponseEntity<Void> deleteVideo(@RequestParam Integer idVideo) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_DELETE_VIDEO_ID, userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
@@ -261,9 +244,8 @@ public class ComunicacionController {
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH)
     public ResponseEntity<List<CtTiposVideo>> getTiposVideo() throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LOG_GET_VIDEOS,userLoggedIn,getClass().getSimpleName(),RequestMethod.GET);
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();

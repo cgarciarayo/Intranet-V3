@@ -80,7 +80,7 @@
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined
                                   v-model.trim="editedAlarm.periodicidad"
-                                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
+                                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumeroPeriodicidad]"
                                   type="number"
                     >
                      <template v-slot:label>
@@ -240,7 +240,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="isValidForm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -322,7 +322,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled="isValidForm">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -368,6 +368,7 @@ export default {
   data() {
 
     return {
+      fieldKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -458,6 +459,9 @@ export default {
         },
         minNumero: (value) => {
           return (value && value >= 0) || this.$t("lMinValue")
+        },
+        minNumeroPeriodicidad: (value) => {
+          return (value && value > 0 ) || this.$t("lMinValuePeriodicidad")
         },
         maxLengthAsunto: (value) => {
           return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
@@ -685,6 +689,9 @@ export default {
     savePeriodicAlarm() {
       if (this.$refs.periodicForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaPeriodic
+        if (!this.editAlarm) {
+          this.plantillaPeriodic = ""; // Solo limpiar cuando estás creando una nueva alarma
+        }
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
@@ -697,21 +704,26 @@ export default {
       else{
         this.gestionAvisos(
                 "error",
-                this.$t("tErrorAlarmasAdd"),
-                this.$t(""),
+                this.$t("tErrorAlert"),
+                this.$t("tErrorCamposAlarmas"),
                 false,
                 false
             );
       }
       this.getAlarms(this.filterActive)
     },
+
     saveEventAlarm() {
       if (this.$refs.eventForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaEvent
+        if (!this.editAlarm) {
+          this.plantillaEvent = ""; // Solo limpiar cuando estás creando una nueva alarma
+        }
         this.editedAlarm.tipoAlarma = false
         this.editItemConfirm()
       }
     },
+
 
     /**
      * Metodo que resetea las validaciones
@@ -784,23 +796,24 @@ export default {
       let date = new Date(this.editedAlarm.fechaInicio + "T" + this.editedAlarm.tiempoInicio + ":00") //Se concatenan ambos con cero segundos.
 
       console.log(date)
+      console.log(this.editedAlarm);
       this.editedAlarm.fechaInicio = date
 
       //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
 
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
-
+      if (!this.editedAlarm.columnasEmail || this.editedAlarm.columnasEmail == "")
+        this.editedAlarm.columnasEmail = "0";
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
               this.getAlarms(this.filterActive)
-              this.openCloseDialog()
+              this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -809,15 +822,14 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then(() => {
-              this.openCloseDialog()
+              this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".         
+                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
             })
             .finally(() => {
-              this.desactivarSpinner()
+              this.desactivarSpinner();
             })
       }
     },
@@ -825,11 +837,20 @@ export default {
      * Metodo que valida los requisitos al crear una alarma
      * @returns {*}
      */
+    
     validate() {
       return this.editedAlarm.tipoAlarma ? this.$refs.formPeriodic.validate() : this.$refs.formEvent.validate();
     },
   },
   computed: {
+    isValidForm(){
+      if (!this.editedAlarm.tipoAlarma){
+        return !this.editedAlarm.nombre || !this.editedAlarm.descripcion || !this.editedAlarm.asunto
+      }
+      return !this.editedAlarm.nombre || !this.editedAlarm.tipoNotificacion || !this.editedAlarm.periodicidad 
+      || !this.editedAlarm.columnasEmail || !this.editedAlarm.fechaInicio || !this.editedAlarm.tiempoInicio
+      || !this.editedAlarm.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto;
+    },
     itemDialogTitle() {
       return this.editedAlarm.tipoAlarma
           ? this.$t("tEditPeriodicAlarm")

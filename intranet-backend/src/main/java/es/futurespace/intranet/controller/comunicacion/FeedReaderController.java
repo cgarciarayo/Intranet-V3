@@ -46,7 +46,7 @@ public class FeedReaderController {
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable,
                                                                 @RequestParam(required = false) String category) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             Page<RssPosts> posts;
             if (pageable.getPageNumber() == 0) {
@@ -67,7 +67,7 @@ public class FeedReaderController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RssPosts>> getPublicBlogPosts() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             return new ResponseEntity<>(feedReaderService.readEventosYNoticias(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
         } catch (Exception e) {
