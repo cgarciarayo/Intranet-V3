@@ -20,7 +20,7 @@
       </template>
       <template v-slot:[`item.idProyecto`]="{ item }">
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
-          <!-- @blur="verificarProyecto(item, rows.indexOf(item))"> -->
+         
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
             :disabled="item.desplegableDeshabilitado == 1" solo flat background-color="transparent" value="0" min="0"
             class="text-field-class inputCode pl-0 mr-3"
@@ -42,11 +42,11 @@
       <template v-slot:[`item.actividad`]="{ item }">
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
           <v-select solo flat background-color="transparent" v-model="item.actividad" :items="item.activities"
-            :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado == 1" item-text="nombre"
-            @input="verificarImputacion(item)" return-object class="inputActivity desplegable"
-            :label="$t('lSelectActivity')" autowidth :menu-props="{ bottom: true, offsetY: true }"
-            :error="item.actividadNull" @change="item.actividadNull = false; checkActivityNotNull();"
-            append-icon="mdi-triangle-small-down">
+          :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado == 1"
+            item-text="nombre" @input="handleActivityChange(item, rows.indexOf(item))" return-object
+            class="inputActivity desplegable" :label="$t('lSelectActivity')" autowidth
+            :menu-props="{ bottom: true, offsetY: true }" :error="item.actividadNull"
+            @change="item.actividadNull = false; checkActivityNotNull();" append-icon="mdi-triangle-small-down">
           </v-select>
         </td>
       </template>
@@ -286,11 +286,12 @@ import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 
 
 
-const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
+const ID_TIPO_ACTIVIDAD_DESARROLLO = 21
+const ID_TIPO_ACTIVIDAD_COMERCIAL = 20
 const VACACIONES_ID = 1
 const FIESTAS_OFICIALES_ID = 2
 const DIAS_FUTURE_ID = 13
-const ID_ESTADO_PROYECTO_PROPUESTA =3
+const ID_ESTADO_PROYECTO_PROPUESTA = 3
 
 export default {
   name: "TablaImputacionIas",
@@ -409,55 +410,48 @@ export default {
     }
   },
   methods: {
-    // refrescarTabla(){
-    //     this.timer = setTimeout(() => {
-    //         this.forceRerender();
-    //     }, 100)
-    //   },
-    // forceRerender() {
-    //   this.componenteKey += 1;
-    // },
-
+  
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
     desactivaSpinner() {
       this.dialogLoadSpinner = false
     },
-    verificarImputacion(item) {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        this.imputacionDuplicada(item)
-      }, 500)
-    },
-    verificarProyecto(item, index) {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        this.setProjectTextField(item, index)
-      }, 1000)
+     // Metodo que maneja el cambio de actividad, invoca la lógica de actualización de proyecto
+    handleActivityChange(item, index) {
+      this.setProjectTextField(item, index)
     },
 
-    verificarFechasCierreProyecto(proyecto) {
+     // Verifica si un proyecto está activo basándose en su fecha de cierre y garantía
+    projectIsActive(proyecto) {
 
-      var currentDate = new Date()
-      var fechaCierreInput = new Date(proyecto.fechaFin)
-      var fechaGarantiaInput = new Date(proyecto.fechaGarantia)
+      var currentDate = new Date();
+      var fechaCierreInput = new Date(proyecto.fechaFin);
+      var fechaGarantiaInput = proyecto.fechaGarantia ? new Date(proyecto.fechaGarantia) : null;
 
-      //Dejamos que se puedan introducir datos hasta el martes siguiente al cierre
-      fechaCierreInput.setDate(fechaCierreInput.getDate() + (((2 + 7 - fechaCierreInput.getDay()) % 7) || 7));
-      fechaGarantiaInput.setDate(fechaGarantiaInput.getDate() + (((2 + 7 - fechaGarantiaInput.getDay()) % 7) || 7));
+      // Ajusta currentDate a las 00:00 del día actual para la comparación
+      currentDate.setHours(0, 0, 0, 0);
 
-      currentDate.setHours(0, 0, 0, 0) //Fecha actual, hora 00:00 del día actual
-      const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
-      currentDate = new Date(currentDate.getTime() - (offset * 60 * 1000))
-
-      //Comprueba que estuviese activo esta semana o la anterior
-      if ((currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null)) {
-        return true
+      // Ajustamos las fechas de cierre y garantia (si existen) para que 
+      // se puedan introducir datos hasta el martes siguiente al cierre
+      if (fechaCierreInput) {
+        fechaCierreInput.setDate(fechaCierreInput.getDate() + (2 + (7 - fechaCierreInput.getDay())) % 7);
       }
-      else return false
-    },
 
+      if (fechaGarantiaInput) {
+        fechaGarantiaInput.setDate(fechaGarantiaInput.getDate() + (2 + (7 - fechaGarantiaInput.getDay())) % 7);
+      }
+
+      // Comprueba si las fechas ajustadas no son anteriores a la fecha actual. Si la fecha de garantia es null no la comprueba
+      if (fechaCierreInput && currentDate < fechaCierreInput) {
+        if (!fechaGarantiaInput || (fechaGarantiaInput && currentDate < fechaGarantiaInput)) {
+          return true;
+        }
+      }
+
+      return false;
+    },
+  // Devuelve una lista de proyectos seleccionados con actividad
     proyectosSeleccionadosConActividad() {
       let proyectosSelected = []
       this.rows.forEach(pr => {
@@ -474,6 +468,8 @@ export default {
       })
       return proyectosSelected
     },
+
+     // Devuelve una cadena JSON con la imputación seleccionada
     imputacionSeleccionada(item) {
 
       if (item.actividad == undefined) {
@@ -503,6 +499,7 @@ export default {
         this.$refs.modalDialog.popUp()
       }
     },
+    //Verifica que en todos los registros la actividad y las horas no sean nulas y que estas  sumen correctamente
     checkActivityNotNull() {
       let isNotNull = true
       let sumaFila = 0
@@ -527,22 +524,27 @@ export default {
       }
       return isNotNull
     },
+    // Devuelve un período de fechas formateado
     getPeriodo() {
       if (this.periodoFinal != null && this.periodoInicial != null) {
         return '(' + this.periodoInicial.split('-').reverse().join('.') + ' - '
           + this.periodoFinal.split('-').reverse().join('.') + ')'
       }
     },
-    //Selectores de proyectos
+    // Asigna el ID del proyecto al campo de entrada
     setIdProyectoInput(id) {
       this.idProyectoInput = id
 
     },
+     // Verifica si una imputación ya existe en la lista de proyectos
     imputacionDuplicada(item) {
 
       let proyectosSelected = this.proyectosSeleccionadosConActividad()
 
       let imputacionSeleccionada = this.imputacionSeleccionada(item)
+
+      console.log(proyectosSelected)
+     // console.log(imputacionSeleccionada)
 
       //Borro el último proy que se ha introducido
       proyectosSelected.splice(this.rows.indexOf(item), 1)
@@ -570,23 +572,35 @@ export default {
 
     // Actualiza o reemplaza la información del proyecto
     async updateOrReplaceProject(item, index) {
-      if (this.imputacionDuplicada(item, index)) {
+    // Verifica si la imputación seleccionada ya está duplicada en la tabla.
+    if (this.imputacionDuplicada(item, index)) {
+        // Si está duplicada, muestra un aviso de error.
         this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false);
+        // Cambia el ID del proyecto a 0 
         this.rows[this.rows.indexOf(item)].idProyecto = 0;
-      } else {
+        
+        this.handleProjectZero(item);
+    } else {
+        // Intenta obtener la información del proyecto desde el servicio remoto.
         try {
-          const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
-          if (result.data) {
-            this.handleProjectData(item, index, result.data.proyecto);
-          } else {
-            this.rows[this.rows.indexOf(item)].idProyecto = this.idProyectoInput;
-          }
+            // Llama a la función asíncrona para obtener la información del proyecto.
+            const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
+
+            // Si el resultado contiene datos del proyecto, maneja dichos datos.
+            if (result.data) {
+                this.handleProjectData(item, index, result.data.proyecto);
+            } else {
+                // Si no se obtuvieron datos válidos, restaura el ID del proyecto anterior.
+                this.rows[this.rows.indexOf(item)].idProyecto = this.idProyectoInput;
+            }
         } catch (error) {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);
-          this.rows[this.rows.indexOf(item)].idProyecto = this.idProyectoInput;
+    
+            this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);
+          
+            this.rows[this.rows.indexOf(item)].idProyecto = this.idProyectoInput;
         }
-      }
-    },
+    }
+},
 
     // Maneja los datos del proyecto recuperados de la API
     handleProjectData(item, index, proyecto) {
@@ -599,11 +613,12 @@ export default {
       }
 
       this.diasAuxiliar = this.rows[this.rows.indexOf(item)]?.dias[0];
+      //Si el proyecto no esta activo, salta un error y resetea el registro al proyecto 0
+      if (!this.projectIsActive(proyecto)) {
 
-      if (this.verificarFechasCierreProyecto(proyecto)) {
         this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false);
         item.idProyecto = 0;
-        this.handleProjectZero(item);  // Llamar a handleProjectZero en caso de error
+        this.handleProjectZero(item);  // Llama a handleProjectZero en caso de error
       } else {
         this.rows.splice(
           this.rows.indexOf(item),
@@ -612,7 +627,7 @@ export default {
         );
       }
     },
-      // Método principal simplificado
+    // Método principal simplificado
     async setProjectTextField(item, index) {
       this.idProyectoInput = this.validateProjectId(item.idProyecto);
 
@@ -621,9 +636,10 @@ export default {
       } else {
         await this.updateOrReplaceProject(item, index);
       }
-    
+
 
     },
+    
     saveProyectoSelector(item) {
       this.message = this.$t('lUpdating')
       this.activaSpinner()
@@ -632,6 +648,7 @@ export default {
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
       item.idProyecto = parseInt(item[0].idProyecto)
+      var proyecto = { ...item[0] }
 
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
@@ -639,6 +656,11 @@ export default {
           1,
           this.addDefaultDayTime({ ...this.proyectoOriginal }, true, true)
         );
+      }//Comprueba que el proyecto todavía activo
+      else if (!this.projectIsActive(proyecto)) {
+        this.desactivaSpinner();
+        this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false);
+        item.idProyecto = 0;
       }
       else {
 
@@ -655,8 +677,8 @@ export default {
           this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false)
           this.rows[this.indexItemSelected].idProyecto = 0
         } else {
-          proyectoService.retrieveProjectInfo(item.idProyecto).then(
-            (result) => {
+          proyectoService.retrieveProjectInfo(item.idProyecto)
+        .then(result => {
               if (result.data) {
                 result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
                 if (this.rows[this.indexItemSelected].actividad !== null) {
@@ -677,10 +699,11 @@ export default {
                 item.idProyecto = this.idProyectoInput
 
               }
-            }, (reason) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
-              item.idProyecto = this.idProyectoInput
             })
+        .catch(() => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);
+          item.idProyecto = this.idProyectoInput;
+        });
         }
 
       }
@@ -693,7 +716,7 @@ export default {
       this.dialogProyectoSelector = true
     },
     activitiesDisabled(item) {
-      let disabled = false
+      let disabled=false
       let actividadesSeleccionadasP0 = []
       let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0
       imputacionesProyecto0.forEach((i) => {
@@ -707,9 +730,9 @@ export default {
         }
       })
       return disabled
+
     },
-    controlDisabledDays(item) {
-    },
+
     sumaFila(item) {
       item.sumaFila = (
         parseFloat((item.L.hora).toString().replace(",", ".")) + parseFloat((item.M.hora).toString().replace(",", ".")) +
@@ -944,14 +967,23 @@ export default {
                 }
                 else {
                   item.activities = resultActivities.data
+
                 }
               })
           })
       } else if (item.idEstadoProyecto == ID_ESTADO_PROYECTO_PROPUESTA) {
-            item.activities = ["Actividad Comercial/Preventa"]
-       
+        tipoActividadService.retrieveActivitiesProyectoEstado(true)
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+
+          })
+
+
       } else {
-            item.activities = ["Desarrollo del Proyecto/Producto"]
+        tipoActividadService.retrieveActivitiesProyecto(true)
+          .then((resultActivities) => {
+            item.activities = resultActivities.data
+          })
       }
 
       let diaSemanal = []
@@ -1019,11 +1051,11 @@ export default {
 
       return item
     },
-  
-  created() {
-    this.rowsBeginning = this.rows
+
+    created() {
+      this.rowsBeginning = this.rows
+    }
   }
-}
 }
 </script>
 

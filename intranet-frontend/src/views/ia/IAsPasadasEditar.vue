@@ -73,8 +73,16 @@
           <v-col cols="12" sm="8" align="right" >
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada()">
+                <v-btn color="secondary"
+                 tile 
+                 fab
+                  small
+                  elevation="0"
+                  class="mx-2 btn-reporte-ias"
+                  v-bind="attrs"
+                  v-on="on" 
+                  :disabled="saveButtonRechazada"
+                  @click="saveIARechazada()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
@@ -82,8 +90,15 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" @click="addRowRechazada()">
+                <v-btn color="secondary" 
+                tile
+                fab 
+                small
+                elevation="0"
+                class="mx-2 btn-reporte-ias"
+                v-bind="attrs"
+                v-on="on"
+                @click="addRowRechazada()">
                   <v-icon>mdi-plus</v-icon>
                 </v-btn>
               </template>
@@ -769,6 +784,7 @@ export default {
       return item
     },
     addRow() {
+     
       this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
       this.deleteEnabled = true
     },
