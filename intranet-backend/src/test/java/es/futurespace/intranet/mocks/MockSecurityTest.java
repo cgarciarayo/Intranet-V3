@@ -23,14 +23,14 @@ public class MockSecurityTest {
         List<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
 
-        AuthenticatedUser user = new AuthenticatedUser(0,"user", "pass", authorities, "");
+        AuthenticatedUser user = new AuthenticatedUser(0, "user", "pass", authorities, "");
 
         Authentication authentication = Mockito.mock(Authentication.class);
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         SecurityContextHolder.setContext(securityContext);
 
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        Mockito.when(authentication.getPrincipal()).thenReturn(user);
+        Mockito.lenient().when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.lenient().when(authentication.getPrincipal()).thenReturn(user);
     }
 
     /**
