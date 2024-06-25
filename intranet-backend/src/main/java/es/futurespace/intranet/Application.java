@@ -39,9 +39,8 @@ public class Application {
 
         log.info("Command line arguments: {}", Arrays.toString(args));
 
-        // Run the app!
         Environment env = SpringApplication.run(Application.class, args).getEnvironment();
-        // check if ssl is enabled
+
         String protocol = "http";
         if (Objects.equals(env.getProperty("server.ssl.enabled"), "true")) {
             protocol = "https";
@@ -71,9 +70,7 @@ public class Application {
 
     @PostConstruct
     public void setup() {
-        // get current TimeZone using getTimeZone method of Calendar class
         TimeZone timeZone = Calendar.getInstance().getTimeZone();
-        // Setting Spring Boot SetTimeZone
         TimeZone.setDefault(TimeZone.getTimeZone(timeZone.getID()));
 
         log.info("Set {} as time zone by default", timeZone.getID());

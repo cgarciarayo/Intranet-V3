@@ -118,9 +118,16 @@ public class SecurityConfig {
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
 
         try {
+            if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
+                http.csrf(AbstractHttpConfigurer::disable);
+                log.info("Deshabilitar CSRF en otros entornos [{}]", activeProfile);
+            } else {
+                http.csrf(withDefaults());
+                log.info("Habilitar CSRF en producción y preproducción [{}]", activeProfile);
+            }
+
             http
                     .cors(withDefaults())
-                    .csrf(AbstractHttpConfigurer::disable)
                     .headers(headers -> headers.cacheControl(HeadersConfigurer.CacheControlConfig::disable))
                     .sessionManagement(session -> session
                             .invalidSessionUrl(LOGIN_URL)
@@ -128,7 +135,7 @@ public class SecurityConfig {
                             .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                             .maximumSessions(1)
                             .expiredUrl(LOGIN_URL))
-                    .authorizeHttpRequests(authorizeRequests -> authorizeRequests
+                    .authorizeHttpRequests(authorize -> authorize
                             .requestMatchers(config.getIgnoredPaths()).permitAll()
                             .anyRequest().authenticated())
                     .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
@@ -195,7 +202,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         //Para permitir todos los orígenes
         //configuration.setAllowedOrigins(List.of("*"));
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.future.es/"));
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
         configuration.setAllowCredentials(true);
