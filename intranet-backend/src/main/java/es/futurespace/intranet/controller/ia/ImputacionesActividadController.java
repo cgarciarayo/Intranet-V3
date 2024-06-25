@@ -327,14 +327,18 @@ public class ImputacionesActividadController {
                                                                                   @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false) List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                                                  @RequestParam(required = false) List<Integer> lineasNegocio,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false) List<Integer> idsTiposActividad) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return new ResponseEntity<>(informes, HttpStatus.OK);
     }
@@ -345,16 +349,20 @@ public class ImputacionesActividadController {
                                                     @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false) List<Integer> idsProyectos,
                                                     @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                    @RequestParam(required = false) List<Integer> lineasNegocio,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false) List<Integer> idsTiposActividad,
                                                     HttpServletResponse response) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
     }

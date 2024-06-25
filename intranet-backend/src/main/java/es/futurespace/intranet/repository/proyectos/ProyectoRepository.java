@@ -323,14 +323,51 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     /* Obtiene los ids de proyectos que se encuentran activos para un rango de fechas y que pertenezcan
  a las unidades de ejecución indicadas
  */
-    @Query(value = """
+    /*@Query(value = """
             SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)\
              AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))\
              OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))\
             """)
     List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio") Date fechaInicio,
                                                                    @Param("fechaFin") Date fechaFin,
+                                                                   @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);*/
+
+
+    /**
+     * Consulta para obtener los Proyectos en un rango de fechas y filtrados por UE y LN.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idsUnidadesEjecucion
+     * @param lineasNegocio
+     * @return
+     */
+    @Query(value = """
+            SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)\
+             AND p.idLineasNegocio in (:lineasNegocio) AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))\
+             OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))\
+            """)
+    List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin,
+                                                                   @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion,
+                                                                   @Param("lineasNegocio")List<Integer> lineasNegocio);
+
+    /**
+     * Consulta para obtener los Proyectos en un rango de fechas y filtrados solo por UE.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idsUnidadesEjecucion
+     * @return
+     */
+    @Query(value = """
+            SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)\
+             AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))\
+             OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))\
+            """)
+    List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitIdLnNull(@Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin,
                                                                    @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);
+
+
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     @Query(value = "SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
