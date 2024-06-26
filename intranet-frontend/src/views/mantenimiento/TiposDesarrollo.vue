@@ -234,7 +234,14 @@ export default {
           })
     },
     addTipoDesarrollo(editedItem) {
-      this.editedItem = editedItem
+
+      /*************************************************************************************
+       * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
+       * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
+       *************************************************************************************/
+
+      this.editedItem.nombre = editedItem.nombre;
+
       this.message = this.$t('lSaving')
       this.activaSpinner()
       if (this.editedItem.idTipoDesarrollo === -1) {

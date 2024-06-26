@@ -277,6 +277,9 @@ export default {
     },
     confirmExport(){
       this.getDataChild()
+      this.searchVariableByCode = this.searchVariableByCode === null? '' : this.searchVariableByCode;
+      this.searchVariableByName = this.searchVariableByName === null? '' : this.searchVariableByName;
+      this.proyectosPadreSelectedIds = this.proyectosPadreSelectedIds === null? '' : this.proyectosPadreSelectedIds;
       if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
           this.rtsSelectedIds.toString().length == 0 &&
           this.rcsSelectedIds.toString().length == 0 &&
