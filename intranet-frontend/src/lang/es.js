@@ -1462,6 +1462,7 @@ const messages = {
     e1605: 'Alarma ya existente',
     e1606: 'Hilo de alarma no encontrado',
     e1607: 'La fecha de la alarma no puede ser inferior a la fecha actual',
+    e1608: 'Tipo de consulta no permitida',
     // ====== Calendario (1610 - 1619) ======
     e1610: 'La oficina seleccionada no es valida',
     e1611: 'El año seleccionado no es valido',

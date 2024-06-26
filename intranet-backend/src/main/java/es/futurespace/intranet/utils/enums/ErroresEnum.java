@@ -207,9 +207,9 @@ public enum ErroresEnum {
     ALARM_NOT_FOUND_TO_UPDATE("1603", "Alarma a actualizar no encontrada"),
     ALARM_NOT_FOUND_TO_DELETE("1604", "Alarma a borrar no encontrada"),
     ALARM_ALREADY_EXISTS("1605", "Alarma ya existente"),
-    ALARM_INSERT_UPDATE_ERROR("1605", "Tipo de consulta no permitida"),
     ALARM_THREAD_NOT_FOUND("1606", "Hilo de alarma no encontrado"),
     INVALID_ALARM_DATE("1607", "La fecha de la alarma no puede ser inferior a la fecha actual"),
+    ALARM_INSERT_UPDATE_ERROR("1608", "Tipo de consulta no permitida"),
 
     //Calendario (1610 - 1619)
     INVALID_OFFICE("1610", "Invalid office"),

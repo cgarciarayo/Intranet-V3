@@ -21,7 +21,7 @@ public class AlarmaServiceImpl implements AlarmaService {
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
 
-    private String [] tiposNoPermitidos = new String[]{"INSERT","INTO","ON","VALUES","UPDATE","SET",
+    private String [] tiposNoPermitidos = new String[]{"INSERT","INTO","VALUES","UPDATE","SET",
                                                        "DELETE","REPLACE","CREATE","BEGIN",
                                                        "END","ALTER","TABLE","ADD","DROP","COLUMN","MODIFY",
                                                        "CHANGE","CHOOSE","START","TRANSACTION","COMMIT","DATABASE"};
@@ -55,7 +55,7 @@ public class AlarmaServiceImpl implements AlarmaService {
 
         for (String noPermitido : tiposNoPermitidos)
         {
-            if(consul.toUpperCase().contains(noPermitido)) //Se comprueba en mayúsculas.
+            if(consul.toUpperCase().contains(" " + noPermitido) || consul.toUpperCase().contains(noPermitido + " ")) //Se comprueba en mayúsculas.
             {
                 error = true;
                 alarma = null;
@@ -96,10 +96,11 @@ public class AlarmaServiceImpl implements AlarmaService {
 
         for (String noPermitido : tiposNoPermitidos)
         {
-            if(consul.toUpperCase().contains(noPermitido) )
+            if(consul.toUpperCase().contains(" " + noPermitido) || consul.toUpperCase().contains(noPermitido + " "))
             {
                 error = true;
                 oldAlarma = null;
+                log.info(noPermitido);
                 throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
             }
         }
