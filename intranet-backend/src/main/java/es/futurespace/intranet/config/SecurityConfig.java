@@ -17,7 +17,6 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,13 +25,11 @@ import org.springframework.security.data.repository.query.SecurityEvaluationCont
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
-import java.util.List;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -126,31 +123,30 @@ public class SecurityConfig {
                 log.info("Habilitar CSRF en producción y preproducción [{}]", activeProfile);
             }
 
-            http
-                    .cors(withDefaults())
-                    .headers(headers -> headers.cacheControl(HeadersConfigurer.CacheControlConfig::disable))
-                    .sessionManagement(session -> session
-                            .invalidSessionUrl(LOGIN_URL)
-                            .sessionFixation().migrateSession()
-                            .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                            .maximumSessions(1)
-                            .expiredUrl(LOGIN_URL))
-                    .authorizeHttpRequests(authorize -> authorize
-                            .requestMatchers(config.getIgnoredPaths()).permitAll()
-                            .anyRequest().authenticated())
-                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
-                            UsernamePasswordAuthenticationFilter.class)
-                    .formLogin(form -> form
-                    .loginPage(LOGIN_URL)
-                    .defaultSuccessUrl("/inicio", true)
-                    .permitAll());
-                    /*.logout(logout -> logout
-                            .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
-                            .logoutSuccessUrl(LOGIN_URL)
-                            .deleteCookies("JSESSIONID")
-                            .invalidateHttpSession(true));*/
+                http
+                        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .authorizeHttpRequests(authorize -> authorize
+                                .requestMatchers(LOGIN_URL).permitAll()
+                                .requestMatchers("/api/authentication").permitAll()
+                                .requestMatchers("/intranet/**").permitAll()
+                                .requestMatchers("/api/**").authenticated()
+                                .requestMatchers("/api/comunicacion/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/fichajes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers("/api/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/oficinas/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/permisos/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers("/api/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers("/api/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers("/api/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .anyRequest().authenticated())
+                        .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
+                                UsernamePasswordAuthenticationFilter.class);
 
-            return http.build();
+                return http.build();
+
         } catch (Exception e) {
             throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);
         }
@@ -199,16 +195,15 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        //Para permitir todos los orígenes
-        //configuration.setAllowedOrigins(List.of("*"));
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
-        configuration.setAllowCredentials(true);
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token"));
+        config.setMaxAge(3600L); // 1 hora
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 }

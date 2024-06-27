@@ -24,7 +24,6 @@
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0" >
             <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
-                <!-- login alerts/errors -->
                 <div class="mt-10 mb-8">
                     <v-row class="justify-center px-6">
                     <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
@@ -37,7 +36,6 @@
                     </v-alert>
                   </v-row>
                 </div>  
-                <!-- login form -->
                 <v-row class="justify-center px-6">
                   <v-text-field
                       autofocus
@@ -75,15 +73,6 @@
                   </v-col>
                 </v-row>
               </v-card-actions>
-              <!-- <v-card class="ma-0 pa-0 transparent" flat>
-                <v-card-actions class="px-0">
-                  <v-row justify="center" class="px-3">
-                    <v-col cols="12" sm="5" class="px-3">
-                      <div style="color: white">{{$t("login.report")}}</div>
-                    </v-col>
-                  </v-row>
-                </v-card-actions>
-              </v-card> -->
             </v-card>
           </v-form>
         </div>

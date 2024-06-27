@@ -14,15 +14,8 @@ import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
 @Profile(Constants.SPRING_PROFILE_NO_AUTH)
-public class NoSecurityConfig {*/
-
-    /**
-     * Configurar el {@link HttpSecurity} para desactivar la seguridad
-     *
-     * @param http el configurador de seguridad http
-     * @throws Exception si se produce un error
-     */
-    /*@Bean
+public class NoSecurityConfig {
+    @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .headers(headers -> headers.disable())

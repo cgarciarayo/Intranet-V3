@@ -39,7 +39,6 @@ import Compromisos from '@/views/mantenimiento/Compromisos'
 import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
 import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
-import LineasNegocio from '@/views/mantenimiento/LineasNegocio.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
 import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
@@ -74,7 +73,7 @@ Vue.use(VueRouter)
 
 function requireAuth (to, from, next){
     if(!store.getters.token){
-       next('/')
+        next('/')
     }else{
         next()
     }
@@ -314,12 +313,6 @@ const routes = [
                 component: GestionProyectos,
                 meta: {requiresAuth: true, title: i18n.t('tGestionProyectos')}
             },
-            // {
-            //     path: '/intranet/gestionProyectos/proyecto/:id/:rent',
-            //     name: 'proyecto',
-            //     component: Proyecto,
-            //     meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
-            // },
             {
                 path: '/intranet/gestionProyectos/proyecto/:originView/:id',
                 name: 'proyecto',

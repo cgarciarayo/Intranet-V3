@@ -2,7 +2,12 @@ import {AUTH_LOGOUT, REFRESH_TOKEN} from '@/store/actions/auth'
 import axios from 'axios'
 import store from '@/store'
 
-export const AXIOS = axios.create({})
+export const AXIOS = axios.create({
+    baseURL: 'http://localhost:8080',
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
 
 AXIOS.interceptors.request.use((config) => {
     // if access token exists
@@ -13,14 +18,35 @@ AXIOS.interceptors.request.use((config) => {
     }
     return config
 }, (error) => {
-
     error.headers['errorKey'] = error.data.errorKey
     error.headers['httpStatus'] = error.data.httpStatus
     error.headers['message'] = error.data.message
     return Promise.reject(error)
-})
+});
 
 AXIOS.interceptors.response.use((response) => {
+    // Si se proporciona un nuevo token, actualizar el token en Vuex
+    if (response.headers['x-auth-token-renewed']) {
+        store.commit(REFRESH_TOKEN, response.headers['x-auth-token-renewed']);
+    }
+    return response;
+}, (error) => {
+    if (!error.response) {
+        console.error('Error: ', error.message);
+        return Promise.reject(error);
+    }
+    console.error('Error Status: ', error.response.status);
+
+    // Si el error es de autenticación y no es una solicitud de autenticación, cerrar sesión
+    if (!error.config.url.includes('auth') && (error.response.status === 401 || error.response.status === 403)) {
+        store.dispatch(AUTH_LOGOUT, true);
+    }
+
+    return Promise.reject(error);
+});
+
+
+/*AXIOS.interceptors.response.use((response) => {
         // if a new token is given
         if (response.headers['x-auth-token-renewed']) {
             // update the token
@@ -55,4 +81,4 @@ AXIOS.interceptors.response.use((response) => {
             // for other errors, reject the response
             return Promise.reject(error)
         }
-    })
+    })*/

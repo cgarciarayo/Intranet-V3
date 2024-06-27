@@ -1,4 +1,4 @@
-package es.futurespace.intranet.security;
+/*package es.futurespace.intranet.security;
 
 import org.springframework.http.HttpMethod;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -9,14 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-/**
- * Filtro de cors para todas las solicitudes
- */
 public class CorsFilter extends OncePerRequestFilter {
-    /**
-     * El mismo contrato que para {@code doFilter}, pero con la garantía de que sólo se invoca una vez por solicitud dentro de un único
-     * hilo de solicitud.
-     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         // set the allowed origins (open for all origins)
@@ -36,4 +29,4 @@ public class CorsFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         }
     }
-}
+}*/
