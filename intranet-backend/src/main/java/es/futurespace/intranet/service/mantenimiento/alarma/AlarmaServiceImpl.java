@@ -21,10 +21,12 @@ public class AlarmaServiceImpl implements AlarmaService {
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
 
-    private String [] tiposNoPermitidos = new String[]{"INSERT","INTO","VALUES","UPDATE","SET",
-                                                       "DELETE","REPLACE","CREATE","BEGIN",
-                                                       "END","ALTER","TABLE","ADD","DROP","COLUMN","MODIFY",
-                                                       "CHANGE","CHOOSE","START","TRANSACTION","COMMIT","DATABASE"};
+    // Terminos de SQL que pueden modificar de alguna manera las tablas
+    // El termino ADD tiene espacios antes y despues para asegurar que es una palabra suelta, y no esta contenido en otra
+    private String [] tiposNoPermitidos = new String[]{"INSERT","UPDATE","SET",
+                                                       "DELETE","REPLACE","CREATE",
+                                                       "ALTER"," ADD ","DROP","MODIFY",
+                                                       "CHANGE","COMMIT"};
 
     public AlarmaServiceImpl(AlarmasRepository alarmasRepository, AlarmaPeriodicaManager alarmaPeriodicaManager,
                              AuthenticationFacade principal) {
@@ -55,7 +57,7 @@ public class AlarmaServiceImpl implements AlarmaService {
 
         for (String noPermitido : tiposNoPermitidos)
         {
-            if(consul.toUpperCase().contains(" " + noPermitido) || consul.toUpperCase().contains(noPermitido + " ")) //Se comprueba en mayúsculas.
+            if(consul.toUpperCase().contains(noPermitido)) //Se comprueba en mayúsculas.
             {
                 error = true;
                 alarma = null;
@@ -96,7 +98,7 @@ public class AlarmaServiceImpl implements AlarmaService {
 
         for (String noPermitido : tiposNoPermitidos)
         {
-            if(consul.toUpperCase().contains(" " + noPermitido) || consul.toUpperCase().contains(noPermitido + " "))
+            if(consul.toUpperCase().contains(noPermitido))
             {
                 error = true;
                 oldAlarma = null;
