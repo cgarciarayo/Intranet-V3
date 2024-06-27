@@ -111,7 +111,7 @@ export default {
       selectedProyectoId: [],
       selectedProjects: [],
       // Array que guarda la información con los empleados y sus vacaciones
-      empleadosVacaciones: null,
+      empleadosVacaciones: [],
       // String para filtro de búsqueda
       search: '',
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
