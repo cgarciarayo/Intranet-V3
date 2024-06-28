@@ -25,6 +25,7 @@ import org.springframework.security.data.repository.query.SecurityEvaluationCont
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -39,6 +40,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @Profile("!" + Constants.SPRING_PROFILE_NO_AUTH)
 public class SecurityConfig {
     private static final String LOGIN_URL = "/authentication";
+    private static final String API_PATH = "/api";
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
@@ -127,23 +129,31 @@ public class SecurityConfig {
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
-                                .requestMatchers("/api"+LOGIN_URL).permitAll()
-                                .requestMatchers("/api/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/comunicacion/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/fichajes/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers("/api/mantenimiento/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/oficinas/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/permisos/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers("/api/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers("/api/solicitudes/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers("/api/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+LOGIN_URL).permitAll()
+                                .requestMatchers(API_PATH+"/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+                                .requestMatchers(API_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(API_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                                 .anyRequest().authenticated())
                         .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
-                                UsernamePasswordAuthenticationFilter.class);
+                                UsernamePasswordAuthenticationFilter.class)
+                        .formLogin(form -> form
+                            .loginPage(LOGIN_URL)
+                            .defaultSuccessUrl("/inicio", true)
+                            .permitAll())
+                        .logout(logout -> logout
+                            .logoutRequestMatcher(new AntPathRequestMatcher("/auth/logout"))
+                            .logoutSuccessUrl(API_PATH+LOGIN_URL)
+                            .invalidateHttpSession(true));
 
-                return http.build();
+            return http.build();
 
         } catch (Exception e) {
             throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);

@@ -39,7 +39,6 @@ public class TiposActividadController {
      * @return el ResponseEntity con estado 201 (Creado) y con el cuerpo del nuevo tipo de actividad, o con estado
      * 400 (Bad Request) si el tipoActividad ya tiene un ID
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
@@ -66,7 +65,6 @@ public class TiposActividadController {
      * 400 (Bad Request) si el tipoActividad no es válido, o con estado 500 (Internal Server Error) si el CtTiposActividad no
      * puede ser actualizado
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
@@ -91,7 +89,6 @@ public class TiposActividadController {
      * @param idTipoActividad el id de tiposEmpleado para setear la fechaBaja
      * @return el ResponseEntity con estado 200 (OK)
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
@@ -195,7 +192,6 @@ public class TiposActividadController {
         }
     }
 
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposActividad> activarTipoActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
 
@@ -227,7 +223,7 @@ public class TiposActividadController {
         }
     }
 
-@GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllTipoPermisoActivity() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 

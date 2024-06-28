@@ -88,7 +88,6 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_DELETE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteLineasNegocio(@RequestParam Integer id) throws IntranetException {
@@ -115,7 +114,6 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_ACTIVATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> activateLineasNegocio(@RequestParam Integer id) throws IntranetException {
@@ -141,7 +139,6 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request) si la linea de negocio ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la linea de negocio no se pudo crear
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_CREATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtLineasNegocio> createLineaNegocio(@RequestBody CtLineasNegocio lineaNegocio)
@@ -169,7 +166,6 @@ public class LineasNegocioController {
      * ResponseEntity con status 400 (Bad Request) si la linea de negocio ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la linea de negocio no se pudo crear
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.LINEASNEGOCIOCONTROLLER_UPDATE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtLineasNegocio> updateLineaNegocio(@RequestBody CtLineasNegocio lineaNegocio)
@@ -187,5 +183,4 @@ public class LineasNegocioController {
             throw e;
         }
     }
-
 }

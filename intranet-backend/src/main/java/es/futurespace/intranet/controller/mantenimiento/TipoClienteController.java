@@ -1,11 +1,9 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -37,7 +35,6 @@ public class TipoClienteController {
      * new tipoCliente, or with status 400 (Bad Request) if the
      * tipoCliente has already an ID
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -61,7 +58,6 @@ public class TipoClienteController {
      * is not valid, or with status 500 (Internal Server Error) if the
      * tipoCliente couldn´t be updated
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
@@ -106,7 +102,6 @@ public class TipoClienteController {
         return ResponseEntity.ok(tipoClienteService.getTipoClienteById(idTipoCliente));
     }
 
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> activarTiposCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -126,7 +121,6 @@ public class TipoClienteController {
      * @param idTipoCliente the id of the tipoCliente to delete
      * @return the ResponseEntity with status 200 (OK)
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {

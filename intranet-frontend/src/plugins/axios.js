@@ -3,10 +3,7 @@ import axios from 'axios'
 import store from '@/store'
 
 export const AXIOS = axios.create({
-    baseURL: 'http://localhost:8080',
-    headers: {
-        'Content-Type': 'application/json'
-    }
+
 });
 
 AXIOS.interceptors.request.use((config) => {
