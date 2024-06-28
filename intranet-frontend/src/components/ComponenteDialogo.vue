@@ -184,6 +184,7 @@
                                 <div>
                                   {{ $t('lCif') }} 
                                   <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
+                                  <span class="red-text">*</span>
                                 </div>
                 </template>
               </v-text-field>
