@@ -133,7 +133,8 @@
                             transition="scale-transition" offset-y min-width="auto">
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field outlined
-                                      class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
+                                      class="text-field-class" append-icon="mdi-calendar" 
+                                      @click:append="on.click" readonly clearable
                                       :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"
                                       :rules="[rules.val.required]"
                                       v-model="editedAlarm.fechaInicio"
