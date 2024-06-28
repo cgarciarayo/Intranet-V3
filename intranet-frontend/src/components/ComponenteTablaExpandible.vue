@@ -376,10 +376,7 @@ export default {
       return range(1, value, 1);
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount != 1;
     },
   },computed:{
     isDark(){
@@ -389,6 +386,4 @@ export default {
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

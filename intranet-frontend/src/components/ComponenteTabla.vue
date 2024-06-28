@@ -1058,11 +1058,6 @@
             :tooltipText="item.url"
             textMaxLength="25"
           ></tooltip-tabla>
-          <!--<tooltip-tabla
-            v-if="flagOfertas"
-            :tooltipText="getLastURLITEM(item.url)"
-            textMaxLength="25"
-          ></tooltip-tabla>-->
            <a v-if="flagOfertas" @click="downloadOffer(item.idOferta)" style="cursor: pointer">
            {{ getLastURLItem(item.url) }}
            </a>
@@ -1540,9 +1535,6 @@
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
-        <!-- <template v-if="flagVacacionesPasadas"  #[`item.empleado`]="{ item }">
-          {{ item.empleado }}
-        </template> -->
         <!-- actions to menu for redirect -->
         <template v-if="redirect" #[`item.actions`]="{ item }">
           <v-icon

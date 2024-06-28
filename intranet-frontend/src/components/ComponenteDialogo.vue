@@ -1360,7 +1360,6 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
-       // this.cerrarDialogo();
       }
     },
     onlyForCurrency($event, item) {

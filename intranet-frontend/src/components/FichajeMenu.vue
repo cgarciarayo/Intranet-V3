@@ -16,13 +16,6 @@
     <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto" max-height="400px" max-width="350px" :class="{SigningScrollBarDark: isDark, SigningScrollBarLight: !isDark}">
 
         <v-list dense color="barTool">
-          <!-- <v-list-item>
-            <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="green" input-value="false" inset dense class="pa-0" v-model="conectado" disabled>
-            </v-switch>
-          </v-list-item> -->
-
-          <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
               <v-avatar v-if="estadoFichaje === 0" size=20 color="green darken-2" ></v-avatar>
@@ -317,10 +310,7 @@ getFormatTimeElapsedConnection() {
   let tiempoAux2 = new Date();
 
   let diffDateTime = this.currentDateTime - this.horaConexion;
-  let diffDateTimePausa = this.horaPausa - this.horaConexion;
   let diff = this.currentDateTime - this.horaPausa
- // let tiempoPausaAnterior = this.tiempoConexionString;
- // let diff= this.currentDateTime - this.horaConexion + this.horaPausa 
 
   tiempoAux.setTime(0);
   tiempoAux.setHours(0);
@@ -355,8 +345,7 @@ getFormatTimeElapsedConnection() {
       }else{
         this.horaConexionString = this.horaConexion
       }
-    }else {
-      if (this.estadoFichaje === 1) {
+    }else if (this.estadoFichaje === 1) {
         this.tiempoConexionString = tiempoAuxPausa.getHours() + "h " + tiempoAuxPausa.getMinutes() + "m " +
         tiempoAuxPausa.getSeconds() + "s";
         if(this.horaConexion){
@@ -368,17 +357,12 @@ getFormatTimeElapsedConnection() {
       else {
         this.tiempoConexionString = tiempoAux.getHours() + "h " + tiempoAux.getMinutes() + "m " +
         tiempoAux.getSeconds() + "s";
-        /*
-        this.tiempoConexionString = (tiempoAux.getHours()-tiempoAux2.getHours()) + "h " + (tiempoAux.getMinutes()-tiempoAux2.getMinutes()) + "m " +
-          (tiempoAux.getSeconds()-tiempoAux2.getSeconds()) + "s";
-          */
         if(this.horaConexion){
           this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
         }else{
           this.horaConexionString = this.horaConexion
         }
       }
-    }
   }
 },
     togglePaused() {

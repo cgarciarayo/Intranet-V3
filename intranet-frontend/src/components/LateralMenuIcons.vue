@@ -118,19 +118,6 @@
       </v-list-item>
     </v-list-group>
 
-    <!-- Mantenme informado
-    <v-list-group style="color:white" no-action>
-      <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor"
-            >mdi-text-box</v-icon
-          ></v-list-item-icon
-        >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
-          $t("menu.news.title")
-        }}</v-list-item-title>
-      </template> -->
-
     <!-- Recursos humanos -->
     <v-list-group style="color: white" no-action>
       <template v-slot:activator>
@@ -176,7 +163,6 @@
       </v-list-item>
 
       <!-- Trae a un amigo -->
-      <!-- <v-list-item :href="traeteAUnAmigo" target="_blank">  -->
       <v-list-item @click="linkToDocumentNoOfi('Traete')" target="_blank">
         <v-list-item-title style="color: white">{{
           $t("menu.rrhh.comeWithFriend")
@@ -243,21 +229,6 @@
       </div>
     </v-list-item>
     <v-list-item-group>
-      <!-- Teambuilding
-      <v-list-item style="color:white" link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-puzzle-outline</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.teamBuilding") }}</v-list-item-title>
-      </v-list-item> -->
-      <!-- RSC
-      <v-list-item style="color:white"  link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-earth</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.rsc") }}</v-list-item-title>
-      </v-list-item> -->
-      <!-- Innovación
-      <v-list-item style="color:white" group link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-flask-outline</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.innovation") }}</v-list-item-title>
-      </v-list-item> -->
       <!-- Comunicación -->
       <v-list-group style="color: white" no-action>
         <template v-slot:activator>
@@ -270,9 +241,6 @@
             >{{ $t("menu.dividers.communication.title") }}</v-list-item-title
           >
         </template>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{  $t("menu.dividers.communication.liveOnAir") }}</v-list-item-title>
-        </v-list-item> -->
 
         <!--Logotipos-->
         <v-list-item @click="linkToDocumentNoOfi('Logotipos')" target="_blank">
@@ -298,12 +266,6 @@
             $t("menu.dividers.communication.templates")
           }}</v-list-item-title>
         </v-list-item>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.communication.icons") }}</v-list-item-title>
-        </v-list-item> -->
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.communication.journalist") }}</v-list-item-title>
-        </v-list-item> -->
       </v-list-group>
       <!-- Eventos -->
       <v-list-item @click="linkToDocumentNoOfi('FutureB')" target="_blank">
@@ -331,9 +293,6 @@
             >{{ $t("menu.dividers.training.title") }}</v-list-item-title
           >
         </template>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
-        </v-list-item> -->
         <v-list-item @click="linkToDocumentNoOfi('CursosO')" target="_blank">
           <v-list-item-title style="color: white">{{
             $t("menu.dividers.training.courses")
@@ -345,12 +304,6 @@
             $t("menu.dividers.training.request")
           }}</v-list-item-title>
         </v-list-item>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.courses") }}</v-list-item-title>
-        </v-list-item> -->
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.ourKnolege") }}</v-list-item-title>
-        </v-list-item> -->
       </v-list-group>
     </v-list-item-group>
 
@@ -370,11 +323,6 @@
         >
       </div>
     </v-list-item>
-    <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA
-    <v-list-item link>
-      <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-help-circle-outline</v-icon></v-list-item-icon>
-      <v-list-item-title class="pl-3" style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
-    </v-list-item> -->
     <!-- Project Leader -->
     <v-list-group style="color: white" no-action v-if="isPL">
       <template v-slot:activator>
@@ -647,6 +595,11 @@
             $t("menu.others.administrationRrhh.employeeManager")
           }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'EmpleadosEquipo' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.employeeWorkteam")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -696,6 +649,11 @@
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'PLEmpleadosEquipo' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.PLEmployeeWorkteam")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
@@ -742,12 +700,6 @@
             $t("menu.others.administrationRrhh.consults.projects")
           }}</v-list-item-title>
         </v-list-item>
-        <!--COMENTADO PARA OCULTARLO
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.qualityProject")
-          }}</v-list-item-title>
-        </v-list-item>-->
         
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
           <v-list-item-title style="color:white">{{
@@ -814,10 +766,7 @@
           $t("menu.others.maintenance.company")
         }}</v-list-item-title>
       </v-list-item>
-      <!--COMENTADO PARA OCULTARLO-->
-      <!--<v-list-item link :to="{ name: 'compromisos' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
-      </v-list-item>-->
+      
       <v-list-item-group v-if="isAdmin || isComunicacion">
         <v-list-group style="color: white" sub-group no-action>
           <template v-slot:activator>
@@ -837,10 +786,7 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <!--COMENTADO PARA OCULTAR-->
-      <!--<v-list-item link :to="{ name: 'contactos' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>-->
+      
       <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.offertStatus")
@@ -856,10 +802,7 @@
             $t("menu.others.maintenance.businessLines")
           }}</v-list-item-title>
       </v-list-item>
-      <!--COMENTADO PARA OCULTAR-->
-      <!--<v-list-item link:to="{ name: 'probabilidadesVenta' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
-      </v-list-item>-->
+      
       <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.stalls")

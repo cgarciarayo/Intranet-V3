@@ -50,6 +50,8 @@ import GestionProyectos from '@/views/proyectos/GestionProyectos'
 import Alarmas from '@/views/mantenimiento/Alarmas'
 import Compañia from '@/views/mantenimiento/Compania'
 import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
+import EmpleadosEquipo from "@/views/mantenimiento/EmpleadosEquipo";
+import PLEmpleadosEquipo from "@/views/mantenimiento/PLEmpleadosEquipo";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
@@ -314,6 +316,7 @@ const routes = [
                 component: GestionProyectos,
                 meta: {requiresAuth: true, title: i18n.t('tGestionProyectos')}
             },
+            
             // {
             //     path: '/intranet/gestionProyectos/proyecto/:id/:rent',
             //     name: 'proyecto',
@@ -478,6 +481,20 @@ const routes = [
                 component: EmpleadosManager,
                 beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager')}
+            },
+            {
+                path: '/intranet/mantenimiento/empleadosEquipo',
+                name: 'EmpleadosEquipo',
+                component: EmpleadosEquipo,
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosEquipo')}
+            },
+            {
+                path: '/intranet/mantenimiento/plEmpleadosEquipo',
+                name: 'PLEmpleadosEquipo',
+                component: PLEmpleadosEquipo,
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoPLEmpleadosEquipo')}
             },
             {
                 path: '/intranet/mantenimiento/tipoProyecto',

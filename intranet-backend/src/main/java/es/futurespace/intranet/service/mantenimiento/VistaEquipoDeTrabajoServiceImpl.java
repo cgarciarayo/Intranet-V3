@@ -1,0 +1,117 @@
+package es.futurespace.intranet.service.mantenimiento;
+
+import es.futurespace.intranet.dto.mantenimiento.EquipoDeTrabajoEmpleadoDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.VistaEquipoDeTrabajoExcelView;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.VistaEquiposDeTrabajoRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.Data;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
+
+import java.sql.Date;
+import java.util.*;
+
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+
+@Data
+@Service
+@Log4j2
+public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoService{
+
+    private final ProyectoRepository proyectoRepository;
+    private final VistaEquiposDeTrabajoRepository equipoDeTrabajoRepository;
+    private final EmpleadosRepository empleadosRepository;
+
+    public VistaEquipoDeTrabajoServiceImpl(ProyectoRepository proyectoRepository,VistaEquiposDeTrabajoRepository equipoDeTrabajoRepository,EmpleadosRepository empleadosRepository) {
+        this.proyectoRepository = proyectoRepository;
+        this.equipoDeTrabajoRepository = equipoDeTrabajoRepository;
+        this.empleadosRepository=empleadosRepository;
+    }
+
+    @Override
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+
+        List<EquipoDeTrabajoEmpleadoDTO> empleadosEquiposDeTrabajoDTO;
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo;
+        if(fechaInicio == null && fechaFin == null ){
+            return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(idCiaEmpleado);
+        }
+        if(fechaInicio != null && fechaFin == null){
+            return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(idCiaEmpleado,fechaInicio);
+        }
+        return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(idCiaEmpleado,fechaInicio,fechaFin);
+    }
+
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(Integer idCiaEmpleado){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findByIdCiaEmpleado(idCiaEmpleado);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(Integer idCiaEmpleado, Date fechaInicio){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findEquiposTrabajoByEmpleadoAndFechaInicio(idCiaEmpleado, fechaInicio);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(Integer idCiaEmpleado,Date fechaInicio,Date fechaFin){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
+                findEquiposTrabajoByEmpleadoAndFechasInicioFin(idCiaEmpleado, fechaInicio, fechaFin);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+    public List<EquipoDeTrabajoEmpleadoDTO> EquiposDeTrabajoEmpleadoMapper(List<PrEquiposTrabajo> empleadosEquiposDeTrabajo){
+        List<EquipoDeTrabajoEmpleadoDTO> empleadosEquiposDeTrabajoDTO = new ArrayList<>();
+
+        for (PrEquiposTrabajo equipo : empleadosEquiposDeTrabajo){
+            EquipoDeTrabajoEmpleadoDTO equipoDeTrabajoEmpleadoDTO = new EquipoDeTrabajoEmpleadoDTO();
+            PrProyectos proyecto = proyectoRepository.getProyectoById(equipo.getIdProyecto());
+            Optional<EmEmpleados> proyectLeader = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT());
+            equipoDeTrabajoEmpleadoDTO.setDedicacion(equipo.getDedicacion());
+            equipoDeTrabajoEmpleadoDTO.setIdProyecto(equipo.getIdProyecto());
+            equipoDeTrabajoEmpleadoDTO.setNombreProyecto(proyecto.getNombre());
+            //Meter EM_EMPLEADOS PARA BUSCAR EL NOMBRE DEL PL POR SU IDCIA
+            equipoDeTrabajoEmpleadoDTO.setProyectLeaderProyecto(proyectLeader.get().getNombre()+ " " +
+                                                                proyectLeader.get().getPrimerApellido() + " " +
+                                                                proyectLeader.get().getSegundoApellido());
+            equipoDeTrabajoEmpleadoDTO.setFechaInicio(proyecto.getFechaInicio());
+            equipoDeTrabajoEmpleadoDTO.setFechaFin(proyecto.getFechaFin());
+            empleadosEquiposDeTrabajoDTO.add(equipoDeTrabajoEmpleadoDTO);
+        }
+        return empleadosEquiposDeTrabajoDTO;
+    }
+    public ModelAndView getEquipoTrabajoExcel(List<EquipoDeTrabajoEmpleadoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
+
+        try
+        {
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, equipoTrabajo);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"EquipoTrabajo.xlsx\"");
+            VistaEquipoDeTrabajoExcelView equipoTrabajoExcelView = new VistaEquipoDeTrabajoExcelView();
+
+            return new ModelAndView(equipoTrabajoExcelView, mapaAuxiliar);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+}
