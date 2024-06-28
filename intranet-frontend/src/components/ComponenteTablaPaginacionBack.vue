@@ -126,6 +126,12 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+        <template v-slot:[`item.email`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.email"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
         <template v-slot:[`item.fullName`]="{ item }">
           <tooltip-tabla v-if="item.tooltip != null"
                          :tooltipText= "item.tooltip">

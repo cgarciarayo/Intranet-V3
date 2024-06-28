@@ -83,6 +83,7 @@ export default {
       buttonAccpetOrReject: false,
 
       nuevo: false,
+      alta: false,
       elements: [],
       sectores: [],
       tiposCliente: [],
@@ -236,13 +237,22 @@ export default {
     },
     addItem() {
       this.nuevo = true
+      this.alta = true // ---> Se utiliza para diferenciar "Alta" de "Editar".
       this.editItem(this.editedItem)
     },
     editItem(item) {
       this.nuevo = false
-      if (!this.nuevo) {
+      if (!this.nuevo && this.alta == false) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
+      }
+      else if(this.alta == true) //Solo si se está en el caso "Alta", se comprobará el campo TAM/SDM.
+      {
+        if((item.nombre == null)|(item.email = null)|(item.cif == null)|(item.pais == null)|(item.codigoPostal == null)|(item.localidad == null))
+        {
+              item.empleadoTAM = null; //Campo "empleadoTAM" a null para que no aparezca relleno al volver a entrar.
+              this.alta = false
+        }
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
