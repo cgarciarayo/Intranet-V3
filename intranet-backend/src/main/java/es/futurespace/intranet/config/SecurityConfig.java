@@ -127,10 +127,8 @@ public class SecurityConfig {
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
-                                .requestMatchers(LOGIN_URL).permitAll()
-                                .requestMatchers("/api/authentication").permitAll()
-                                .requestMatchers("/intranet/**").permitAll()
-                                .requestMatchers("/api/**").authenticated()
+                                .requestMatchers("/api"+LOGIN_URL).permitAll()
+                                .requestMatchers("/api/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers("/api/comunicacion/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers("/api/fichajes/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers("/api/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
