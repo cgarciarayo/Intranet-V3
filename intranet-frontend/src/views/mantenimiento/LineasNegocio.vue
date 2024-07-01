@@ -32,7 +32,9 @@
                         :flagLN="true"
                         :unidades-ejecucion="unidadesEjecucion"
                         @guardarDatos="saveItemConfirm"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key = "componentKey"
+                        >
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
@@ -66,6 +68,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -165,6 +168,9 @@ export default {
     this.getUnidadesEjecucion()
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     getUnidadesEjecucion() {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {
@@ -201,6 +207,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
