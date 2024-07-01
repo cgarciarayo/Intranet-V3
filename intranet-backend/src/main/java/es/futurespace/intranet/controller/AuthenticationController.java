@@ -25,11 +25,10 @@ public class AuthenticationController {
 
     @PostMapping("/authentication")
     public Token login(@RequestBody UsernamePasswordDTO usernamePasswordDTO) throws IntranetException {
-        log.info("Datos de login: {}", usernamePasswordDTO);
         return authenticationService.authenticate(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getPassword());
     }
 
-    @GetMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();

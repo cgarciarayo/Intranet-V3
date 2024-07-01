@@ -9,9 +9,9 @@ import {
     REFRESH_TOKEN,
     SET_ERROR
 } from '@/store/actions/auth'
-import {authService} from '@/services/auth.service'
+import { authService } from '@/services/auth.service'
 import router from '@/router'
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
 
 /**
@@ -24,7 +24,7 @@ const state = {
     loginError: null,
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
-    idAdmin : false,
+    idAdmin: false,
     justLoggedIn: false
 }
 
@@ -45,96 +45,74 @@ const getters = {
  * Actions for auth
  */
 const actions = {
-    /**
-     * Executes the login of an user
-     */
-    [AUTH_REQUEST]({commit, state, dispatch}, data) {
-        return new Promise((resolve, reject) => {
-            commit(AUTH_ERROR, null)
-            authService.authenticate(data.username, data.password)
-                .then(response => {
-                    sessionStorage.setItem('token', response.data.token)
-                    // sessionStorage.setItem('refreshToken', response.headers.refreshtoken)
-                    // commit the success auth
-                    commit(AUTH_SUCCESS, response.data)
-                    empleadosService.getUserLoggedIn().then((user) => {
-                        sessionStorage.setItem('user', JSON.stringify(user.data))
-                        // commit the success auth
-                        commit(AUTH_SUCCESS, response.data)
-                        resolve(response)
-                        // and move to the home view
+    [AUTH_REQUEST]: async ({ commit, dispatch }, data) => {
+        try {
+            commit(AUTH_ERROR, null);
+            const response = await authService.authenticate(data.username, data.password);
+            sessionStorage.setItem('token', response.data.token);
+            commit(AUTH_SUCCESS, response.data);
 
-                        if(sessionStorage.getItem('urlDestination') !== '/intranet/inicio' &&
-                            sessionStorage.getItem('urlDestination') !== 'undefined'){
-                            router.push(sessionStorage.getItem('urlDestination')).then()
-                        }
-                        else{
-                            router.push('/intranet/inicio').then()
-                        }
-                    })
-                    commit('setJustLoggedIn', true);
-                })
-                .catch(error => {
-                    commit(AUTH_ERROR, error.response.data.error)
-                    sessionStorage.removeItem('token')
-                    reject(error)
-                })
-        })
+            const user = await empleadosService.getUserLoggedIn();
+            sessionStorage.setItem('user', JSON.stringify(user.data));
+            commit(AUTH_SUCCESS, response.data);
+
+            let destination = sessionStorage.getItem('urlDestination');
+            if (destination && destination !== '/intranet/inicio' && destination !== 'undefined') {
+                await router.push(destination);
+            } else {
+                await router.push('/intranet/inicio');
+            }
+
+            commit('setJustLoggedIn', true);
+        } catch (error) {
+            commit(AUTH_ERROR, error.response.data.error);
+            sessionStorage.removeItem('token');
+            throw error;  // Para que el componente que llama pueda manejar el rechazo también.
+        }
     },
 
     /**
      * Executes the logout action
      */
-    [AUTH_LOGOUT]({dispatch, commit, getters}, expired) {
-        if(!state.justLoggedIn){
+    [AUTH_LOGOUT]({ dispatch, commit, getters }, expired) {
+        if (!state.justLoggedIn) {
             commit('activateSesionDialog', expired)
         }
-        dispatch(CLEAR_TOKEN)
-        dispatch(CLEAR_USER)
-        commit('setJustLoggedIn', false);
-        //router.push({name: 'Login', params: {expired: expired}}).then()
-        // invoke the user service to execute the logout
-        /*    authService.logout()
-              .then(() => {
-                // clear the tokens
-                dispatch(CLEAR_TOKEN)
-                // Clear user
-                dispatch(CLEAR_USER)
-                // and move to the login view, marking the expired or not (the double !! is to force to be a boolean)
-                router.push({ name: 'login', params: { expired: expired } }).then()
-              })
-              .catch(error => {
-                console.error('An error occurs during logout', error)
-              })*/
+        authService.logout().then(() => {
+            dispatch(CLEAR_TOKEN)
+            dispatch(CLEAR_USER)
+            commit('setJustLoggedIn', false)
+            if (router.currentRoute.name !== 'Login') {
+                router.push({ name: 'Login', params: { expired: expired } }).then()
+            }
+        }).catch(error => {
+            console.error('An error occurs during logout', error)
+        })
     },
 
     /**
      * Removes the access token
      */
-    [CLEAR_TOKEN]({commit}) {
-        // remove the item from the sessionStorage
+    [CLEAR_TOKEN]({ commit }) {
         sessionStorage.removeItem('token')
-        //sessionStorage.removeItem('refreshToken')
     },
 
     /**
      * Removes user
      */
-    [CLEAR_USER]({commit}) {
-        // remove the item from the sessionStorage
+    [CLEAR_USER]({ commit }) {
         sessionStorage.removeItem('user')
     },
 
     /**
      * Cleans the login errors
      */
-    [CLEAR_ERRORS]({commit}) {
+    [CLEAR_ERRORS]({ commit }) {
         commit(AUTH_ERROR, null)
     },
 
     // Set login error
-
-    [SET_ERROR]({commit}, data) {
+    [SET_ERROR]({ commit }, data) {
         commit(AUTH_ERROR, data)
     },
 }
@@ -156,8 +134,8 @@ const mutations = {
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    //updates the expiredSessionDialog
-    activateSesionDialog(state, value){
+    // updates the expiredSessionDialog
+    activateSesionDialog(state, value) {
         state.expiredSessionDialog = value
     },
     setJustLoggedIn(state, value) {

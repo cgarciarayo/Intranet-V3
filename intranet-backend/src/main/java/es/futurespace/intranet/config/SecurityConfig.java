@@ -119,10 +119,10 @@ public class SecurityConfig {
         try {
             if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
                 http.csrf(AbstractHttpConfigurer::disable);
-                log.info("Deshabilitar CSRF en otros entornos [{}]", activeProfile);
+                log.info("Deshabilitar CSRF en otros entornos: [{}]", activeProfile);
             } else {
                 http.csrf(withDefaults());
-                log.info("Habilitar CSRF en producción y preproducción [{}]", activeProfile);
+                log.info("Habilitar CSRF en producción y preproducción: [{}]", activeProfile);
             }
 
                 http
@@ -130,7 +130,10 @@ public class SecurityConfig {
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers(API_PATH+LOGIN_URL).permitAll()
-                                .requestMatchers(API_PATH+"/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+                                .requestMatchers("error/**").permitAll()
+                                .requestMatchers(API_PATH+"/communication/**").permitAll()
+                                .requestMatchers(API_PATH+"/fichajesOnline/**").permitAll()
+                                .requestMatchers(API_PATH+"/feedreader/**").permitAll()
                                 .requestMatchers(API_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers(API_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers(API_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
@@ -146,11 +149,12 @@ public class SecurityConfig {
                                 UsernamePasswordAuthenticationFilter.class)
                         .formLogin(form -> form
                             .loginPage(LOGIN_URL)
-                            .defaultSuccessUrl("/inicio", true)
+                            .defaultSuccessUrl("/intranet/inicio", true)
                             .permitAll())
                         .logout(logout -> logout
-                            .logoutRequestMatcher(new AntPathRequestMatcher("/auth/logout"))
+                            .logoutUrl("/logout")
                             .logoutSuccessUrl(API_PATH+LOGIN_URL)
+                            .deleteCookies("JSESSIONID")
                             .invalidateHttpSession(true));
 
             return http.build();
@@ -207,8 +211,8 @@ public class SecurityConfig {
         config.setAllowCredentials(true);
         config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token"));
-        config.setMaxAge(3600L); // 1 hora
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
+        config.setMaxAge(1800L); // 30 minutos
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

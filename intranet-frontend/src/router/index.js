@@ -579,18 +579,18 @@ const routes = [
             },
         ]
     },
-]
+];
 
 const router = new VueRouter({
     routes
-})
+});
 
 router.beforeEach((to, from, next) => {
     window.scrollTo(0, 0)
     if (to.matched.some((record) => record.meta.requiresAuth)) {
         if (!sessionStorage.getItem('token')) {
             next({
-                path: '/',
+                path: '/', 
                 query: { redirect: to.fullPath }
             })
         } else {
@@ -599,6 +599,6 @@ router.beforeEach((to, from, next) => {
     } else {
         next()
     }
-})
+});
 
-export default router
+export default router;

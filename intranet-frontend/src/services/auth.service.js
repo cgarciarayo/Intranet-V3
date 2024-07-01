@@ -21,5 +21,5 @@ function refreshToken() {
 
 // Ejecuta el logout para el nombre de usuario dado
 function logout() {
-    return AXIOS.get('/auth/logout');
+    return AXIOS.post('/api/logout');
 }
