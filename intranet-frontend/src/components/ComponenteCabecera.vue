@@ -793,7 +793,7 @@
         </v-btn>
         <v-btn v-if="exportFunctionHolidays" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)||(!flagExport)"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"
@@ -1024,7 +1024,8 @@ export default {
     flagEstadosImputaciones: {type: Boolean},
     estadosImputaciones: {type: Array},
     //Gestión proyectos
-    flagGestionProyectos: {type: Boolean}
+    flagGestionProyectos: {type: Boolean},
+    flagExport: {type: Boolean}
   },
   data() {
     return {
