@@ -59,28 +59,42 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PrPedidos createPedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
-        PrPedidos nuevoPedido = new PrPedidos();
-
-        log.debug(LogConstants.LOG_PEDIDO, userLoggedIn);
-
-        nuevoPedido.setIdProyecto(pedido.getIdProyecto());
-
-        Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
-        Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
-
-        ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
-        nuevoPedido.setUri(path.toString());
-
-        validateSpecialCharactersFilename(nuevoPedido.getUri(), userLoggedIn);
-        validateReservedFilenames(nuevoPedido.getUri(), userLoggedIn);
-        validateFilenameLength(nuevoPedido.getUri(), userLoggedIn);
-        validateFileExtension(nuevoPedido.getUri(), userLoggedIn);
-
         try {
+            /***
+             * MODIFICACIÓN:
+             * Se corrigió la inicialización del campo proyecto en createPedido, asegurando que se obtenga correctamente antes de crear la entidad PrPedidos,
+             * cumpliendo con la restricción @NotNull de PrPedidos y facilitando la persistencia sin errores.
+             */
+            PrProyectos proyecto = proyectoRepository.findById(pedido.getIdProyecto())
+                    .orElseThrow(() -> new IntranetException(NOT_PROJECTS_FOUNDS));
+
+
+            PrPedidos nuevoPedido = new PrPedidos();
+
+            log.debug(LogConstants.LOG_PEDIDO, userLoggedIn);
+
+            nuevoPedido.setIdProyecto(pedido.getIdProyecto());
+
+            // Obtener la ruta relativa y absoluta  donde se almacenará el archivo
+            Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
+            Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+
+            // Obtener la ruta relativa donde se almacenará el archivo
+            ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+            nuevoPedido.setUri(path.toString());
+
+            validateSpecialCharactersFilename(nuevoPedido.getUri(), userLoggedIn);
+            validateReservedFilenames(nuevoPedido.getUri(), userLoggedIn);
+            validateFilenameLength(nuevoPedido.getUri(), userLoggedIn);
+            validateFileExtension(nuevoPedido.getUri(), userLoggedIn);
+
+            nuevoPedido.setProyecto(proyecto);
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
 
+            // Guardar el nuevo pedido en la base de datos
+            PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
+           // Guardar el archivo físico en el sistema de archivos
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
 
             return pedidoGuardado;
