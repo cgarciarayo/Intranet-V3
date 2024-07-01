@@ -314,14 +314,27 @@ export default {
     },
 
 
+    /****************************************************************************************
+     * Modificación: cuando al dar de alta un nuevo empleado se reciba '' como respuesta,   *
+     * es porque el código introducido ya existía para otro empleado, por lo que no se      *
+     * guardará en BBDD y se mostrará el mensaje de error al usuario.                       *
+     ****************************************************************************************/
     newEmployee(editedItem) {
       empleadosService.newEmployee(editedItem)
-        .then(() => {
-          this.filterActive = this.$refs.componenteCabecera.filterActive
-          this.getEmployees()
-          this.resetearEditedItem()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          this.$refs.componenteDialogo.limpiar = true
+        .then((response) => {
+          if(response.data == '')
+          {
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lExistingEmployee'), false, false)
+            this.$refs.componenteDialogo.limpiar = false
+          }
+          else
+          {
+            this.filterActive = this.$refs.componenteCabecera.filterActive
+            this.getEmployees()
+            this.resetearEditedItem()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            this.$refs.componenteDialogo.limpiar = true
+          }
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

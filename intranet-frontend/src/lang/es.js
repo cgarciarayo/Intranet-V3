@@ -322,6 +322,7 @@ const messages = {
     lInvalidUrl: 'URL Inválida',
     lInfoRT: 'Responsable Técnico => Persona encargada de las decisiones técnicas del proyecto. Puede ser distinto al PL',
     lNoEmployees: 'No existen empleados para los filtros indicados',
+    lExistingEmployee: 'Ya existe un empleado con el código introducido.',
     lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
     lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con punto',
     lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
