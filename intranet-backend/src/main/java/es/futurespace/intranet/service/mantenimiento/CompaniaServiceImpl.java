@@ -213,8 +213,8 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
-        CoCompania companiaAux;
-        boolean existeCif = false;
+        boolean noExisteCif;
+        boolean noExisteNombre;
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
@@ -223,28 +223,18 @@ public class CompaniaServiceImpl implements CompaniaService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
-            companiaAux = companiaRepository.findByNombreLike(nombre);
-
-            /*******************************************************************
-             * Modificación: se consiguen todos los cif para comprobar si el   *
-             * cif introducido existe, hecho esto, se comprueba si existe      *
-             * junto con el nombre también introducido. En el caso de que      *
-             * "companiaAux" sea null, es que el nombre no existe en BBDD,     *
-             * por lo que se ha tratado la excepción para que no salte         *
-             * un "NullPointerException".                                      *
-             *******************************************************************/
-
-            List<String> cif = companiaRepository.getAllCif();
-
-            for(int i=0; i<cif.size(); i++)
-            {
-                if(existeCif == false)
-                {
-                    existeCif = compania.getCif().equals(cif.get(i));
-                }
+            if (companiaRepository.existsByNombreAndFechaBajaNull(nombre)){
+                noExisteNombre = false;
             }
+            else
+                noExisteNombre = companiaRepository.existsByNombreAndFechaBajaNotNull(nombre);
+            /*if (companiaRepository.existsByCifAndFechaBajaNull(compania.getCif())){
+                noExisteCif = false;
+            }
+            else
+                noExisteCif = companiaRepository.existsByCifAndFechaBajaNotNull(compania.getCif());*/
 
-            if(companiaAux != null || existeCif == true){
+            if(!noExisteNombre){
                 throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
             }
         }
@@ -257,9 +247,9 @@ public class CompaniaServiceImpl implements CompaniaService {
      */
     private void validateCompaniaUpdate(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
-        CoCompania companiaAux;
-        boolean existeCif = false;
-        boolean existeNombre = false;
+        String cif = compania.getCif();
+        boolean noExisteCif;
+        boolean noExisteNombre;
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
@@ -268,7 +258,17 @@ public class CompaniaServiceImpl implements CompaniaService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
-            companiaAux = companiaRepository.findByNombreLike(nombre);
+            if (companiaRepository.existsByNombreAndFechaBajaNull(nombre)){
+                noExisteNombre = false;
+            }
+            else
+                noExisteNombre = companiaRepository.existsByNombreAndFechaBajaNotNull(nombre);
+            if (companiaRepository.existsByCifAndFechaBajaNull(cif)){
+                noExisteCif = false;
+            }
+            else
+                noExisteCif = companiaRepository.existsByCifAndFechaBajaNotNull(cif);
+
 
             /****************************************************************
              * Modificación: se consiguen la lista de cif y nombres de las  *
@@ -279,47 +279,8 @@ public class CompaniaServiceImpl implements CompaniaService {
              * true, entonces saltará la excepción.                         *
              ****************************************************************/
 
-            List<String> cif = companiaRepository.getAllCif();
 
-            if(companiaAux == null)
-            {
-                existeCif = false;
-            }
-            else if(companiaAux.getCif().equals(compania.getCif()))
-            {
-                existeCif = false;
-            }
-            else
-            {
-                for (int i = 0; i < cif.size(); i++) {
-                    if (existeCif == false)
-                    {
-                        existeCif = compania.getCif().equals(cif.get(i));
-                    }
-                }
-            }
-
-            List<String> nombres = companiaRepository.getAllNames();
-
-            if(companiaAux == null)
-            {
-                existeNombre = false;
-            }
-            else if(companiaAux.getNombre().equals(compania.getNombre()))
-            {
-                existeNombre = false;
-            }
-            else
-            {
-                for (int i = 0; i < nombres.size(); i++) {
-                    if (existeNombre == false)
-                    {
-                        existeNombre = compania.getNombre().equals(nombres.get(i));
-                    }
-                }
-            }
-
-            if(existeNombre == true|| existeCif == true){
+            if(!noExisteNombre || !noExisteCif){
                 throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
             }
         }
