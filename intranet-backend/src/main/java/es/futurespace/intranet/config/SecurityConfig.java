@@ -131,9 +131,9 @@ public class SecurityConfig {
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers(API_PATH+LOGIN_URL).permitAll()
                                 .requestMatchers("error/**").permitAll()
-                                .requestMatchers(API_PATH+"/communication/**").permitAll()
-                                .requestMatchers(API_PATH+"/fichajesOnline/**").permitAll()
-                                .requestMatchers(API_PATH+"/feedreader/**").permitAll()
+                                .requestMatchers(API_PATH+"/communication/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/fichajesOnline/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                                 .requestMatchers(API_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers(API_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
                                 .requestMatchers(API_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")

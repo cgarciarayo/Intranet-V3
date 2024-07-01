@@ -13,7 +13,6 @@ import { authService } from '@/services/auth.service'
 import router from '@/router'
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
-
 /**
  * States for auth
  */
@@ -39,7 +38,6 @@ const getters = {
     getLoginError: state => state.loginError,
     expiredSessionDialog: state => state.expiredSessionDialog,
 }
-
 
 /**
  * Actions for auth
@@ -67,7 +65,7 @@ const actions = {
         } catch (error) {
             commit(AUTH_ERROR, error.response.data.error);
             sessionStorage.removeItem('token');
-            throw error;  // Para que el componente que llama pueda manejar el rechazo también.
+            throw error;
         }
     },
 
