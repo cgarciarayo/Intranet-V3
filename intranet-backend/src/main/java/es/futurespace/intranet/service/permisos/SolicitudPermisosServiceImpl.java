@@ -252,16 +252,22 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             List<PmSolicitudPermiso> permisosEmpleado = new ArrayList<>();
-            //CASO: se busca solo por año
-            if (idCiaEmpleado == null && year != null) {
+
+            /****************************************************************************************
+             * Modificación: se ha sustituido la comparación de null por cero, ya que se espera un  *
+             * entero, por lo que se debe comparar con cero.                                        *
+             ****************************************************************************************/
+
+                //CASO: se busca solo por año
+            if (idCiaEmpleado == 0 && year != 0) {
                 log.info(LogConstants.LOG_GET_BY_YEAR, userLoggedIn, year);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
                 //CASO: se busca solo por empleado
-            } else if (idCiaEmpleado != null && year == null) {
+            } else if (idCiaEmpleado != 0 && year == 0) {
                 log.info(LogConstants.LOG_GET_BY_EMPLOYEE, userLoggedIn, idCiaEmpleado);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
                 //CASO: se busca por ambos
-            } else if (idCiaEmpleado != null) {
+            } else if (idCiaEmpleado != 0) {
                 log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
                 permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
             }
