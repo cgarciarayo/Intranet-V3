@@ -124,7 +124,7 @@ const routes = [
                 path: '/intranet/ia/consulta/empleado',
                 name: 'consultaEmpleado',
                 component: ConsultaIAsEmpleado,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tConsultaEmpleado') }
             },
             {
@@ -197,7 +197,7 @@ const routes = [
                 path: '/intranet/vacaciones/SolicitudVacacionesEmpleado',
                 name: 'solicitudVacacionesEmpleado',
                 component: SolicitudVacaciones,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
                 meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
             },
             //PERMISOS
@@ -205,7 +205,7 @@ const routes = [
                 path: '/intranet/permisos/SolicitudPermisos',
                 name: 'solicitudPermisosEmpleado',
                 component: SolicitudPermisos,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
                 meta: { requiresAuth: true, title: i18n.t('tPermissionRequest') }
             },
             {
@@ -279,7 +279,6 @@ const routes = [
                 component: ValidacionVacacionesRRHH,
                 meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH') }
             },
-
             {
                 path: '/intranet/vacaciones/dashboardManager',
                 name: 'dashboardManager',
@@ -291,14 +290,14 @@ const routes = [
                 path: '/intranet/solicitudes/modificacionCuentaBancaria',
                 name: 'modificacionCuentaBancaria',
                 component: SolicitudCambioCuentaBancaria,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
                 meta: { requiresAuth: true, title: i18n.t('tNewBankAccount') }
             },
             {
                 path: '/intranet/solicitudes/modificacionDomicilio',
                 name: 'modificacionDomicilio',
                 component: SolicitudCambioDomicilio,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
                 meta: { requiresAuth: true, title: i18n.t('tAddressChange') }
             },
             {

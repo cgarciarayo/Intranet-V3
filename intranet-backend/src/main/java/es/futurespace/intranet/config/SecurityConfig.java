@@ -41,6 +41,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 public class SecurityConfig {
     private static final String LOGIN_URL = "/authentication";
     private static final String API_PATH = "/api";
+    private static final String INTRANET_PATH = "/intranet";
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
@@ -131,19 +132,25 @@ public class SecurityConfig {
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers(API_PATH+LOGIN_URL).permitAll()
                                 .requestMatchers("error/**").permitAll()
-                                .requestMatchers(API_PATH+"/communication/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/fichajesOnline/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/feedreader/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                                .requestMatchers(API_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
-                                .requestMatchers(API_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/communication/videos").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/fichajesOnline/estadoConexion").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/ia/semanal").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAuthority("ROLE_MANAGER")
+                                .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                                 .anyRequest().authenticated())
                         .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
                                 UsernamePasswordAuthenticationFilter.class)
@@ -154,9 +161,7 @@ public class SecurityConfig {
                         .logout(logout -> logout
                             .logoutUrl("/logout")
                             .logoutSuccessUrl(API_PATH+LOGIN_URL)
-                            .deleteCookies("JSESSIONID")
-                            .invalidateHttpSession(true));
-
+                            .deleteCookies("JSESSIONID"));
             return http.build();
 
         } catch (Exception e) {
