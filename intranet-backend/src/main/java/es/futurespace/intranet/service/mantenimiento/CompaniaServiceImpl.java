@@ -213,6 +213,7 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
+        CoCompania companiaSearch = companiaRepository.findByNombreLike(nombre);
         boolean noExisteCif;
         boolean noExisteNombre;
 
@@ -223,7 +224,10 @@ public class CompaniaServiceImpl implements CompaniaService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
-            if (companiaRepository.existsByNombreAndFechaBajaNull(nombre)){
+            if (companiaSearch == null){
+                noExisteNombre = true;
+            }
+            else if (companiaRepository.existsByNombreAndFechaBajaNull(nombre)){
                 noExisteNombre = false;
             }
             else
