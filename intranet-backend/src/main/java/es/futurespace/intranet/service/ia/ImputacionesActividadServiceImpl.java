@@ -1747,8 +1747,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private List<LocalDate> calcularMesesConsultar(Date fechaInicio, Date fechaFin) {
 
+        /************************************************************************************************
+         * Modificación: se ha añadido una limitación para que no muestre un mes más del solicitado     *
+         * en el desplegable (línea 1766 a línea 1769).                                                 *
+         ************************************************************************************************/
+
         LocalDate mes = fechaInicio.toLocalDate();
         LocalDate mesSiguiente;
+        LocalDate ffin = fechaFin.toLocalDate();
 
         List<LocalDate> mesesConsultar = new ArrayList<>();
         mesesConsultar.add(mes);
@@ -1758,7 +1764,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             mesSiguiente = mes.plusMonths(1);
             mes = mesSiguiente;
 
-            mesesConsultar.add(mesSiguiente);
+            if(!mesSiguiente.equals(ffin))
+            {
+                mesesConsultar.add(mesSiguiente);
+            }
         }
 
         log.info(LogConstants.LOG_FECHAS_CONSULTA, mesesConsultar);
