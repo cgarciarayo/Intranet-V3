@@ -538,9 +538,9 @@ export default {
 
     verificarFechasCierreProyecto(proyecto) {
 
-      var currentDate = new Date()
-      var fechaCierreInput = new Date(proyecto.fechaFin)
-      var fechaGarantiaInput = new Date(proyecto.fechaGarantia)
+      let currentDate = new Date()
+      let fechaCierreInput = new Date(proyecto.fechaFin)
+      let fechaGarantiaInput = new Date(proyecto.fechaGarantia)
       
       //Dejamos que se puedan introducir datos hasta el martes siguiente al cierre
       fechaCierreInput.setDate(fechaCierreInput.getDate() + (((2 + 7 - fechaCierreInput.getDay()) % 7) || 7));
@@ -551,10 +551,7 @@ export default {
       currentDate = new Date(currentDate.getTime() - (offset*60*1000))
 
       //Comprueba que estuviese activo esta semana o la anterior
-      if((currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null)){ 
-        return true
-      }
-      else return false
+      return (currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null);
     },
 
     proyectosSeleccionadosConActividad() {
@@ -731,7 +728,7 @@ export default {
 
                   this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
                   //aquí
-                  if(this.verificarFechasCierreProyecto(result.data.proyecto) == true){
+                  if(this.verificarFechasCierreProyecto(result.data.proyecto)){
                     this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
                     item.idProyecto = 0
                     this.setProjectTextField(item,index)
@@ -864,13 +861,11 @@ export default {
           parseFloat((this.totales[0].V).replace(",", ".")) > 24 || parseFloat((this.totales[0].S).replace(",", ".")) > 24 ||
           parseFloat((this.totales[0].D).replace(",", ".")) > 24 || !this.checkActivityNotNull()) {
         this.$emit("save-button", true)
-      } else {
-        if (this.idEstadoImputacion === 3) {
+      } else if (this.idEstadoImputacion === 3) {
           this.$emit("save-button", true)
         } else {
           this.$emit("save-button", false)
         }
-      }
       this.$emit("rows-beginning", this.idRows)
 
       return item.sumaFila
