@@ -385,6 +385,7 @@ const messages = {
     lNoNegativeValue: 'Valor negativo no permitido',
     lNoSobreesfuerzoValidation: 'No existen solicitudes de sobreesfuerzo para validar',
     lNoWorkteamFound:'No se encontraron equipos de trabajo para este usuario',
+    lNoWorkteamPlFound:'Este usuario no es Project Leader de ningún proyecto',
     lNotEmpty: 'Campo no vacío requerido',
     lNoChangesAlert: 'No se han detectado cambios',
     lNotificationTypeEmailSent: 'Enviar Email',
@@ -1205,8 +1206,11 @@ const messages = {
                 validationPermissions: "Validación Permisos",
                 employees: 'Empleados',
                 employeeManager: 'Empleado por Manager',
-                employeeWorkteam: 'Empleado por Equipo',
-                PLEmployeeWorkteam:'PL Empleados por Equipo',
+                EmployeesAndWorkteams:{
+                    title: 'Empleados y Equipos',
+                    employeeWorkteam: 'Empleado por Equipo',
+                    PLEmployeeWorkteam:'Equipo por PL',
+                }, 
                 consults: {
                     title: 'Consultas',
                     IAs: 'IAs',

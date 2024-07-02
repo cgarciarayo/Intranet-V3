@@ -925,6 +925,11 @@
                        :key="selectorId"
                        class="elevation-2">
     </empleado-selector>
+    <empleado-selector v-if="flagSelectorPLWorkteam" :flag-selector-r-t="true" :dialogEmpleadoSelector.sync="dialogRTsSelector"
+                       :empleadoSelected.sync="rtsSelected"
+                       :page-title="this.$t('tSelectRT')" :singleSelection="true" @save="saveRTsSelector"
+                       @cancel="dialogRTsSelector = false;">
+    </empleado-selector>
     <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
                        :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
                        :page-title="this.$t('tSelectManagers')"

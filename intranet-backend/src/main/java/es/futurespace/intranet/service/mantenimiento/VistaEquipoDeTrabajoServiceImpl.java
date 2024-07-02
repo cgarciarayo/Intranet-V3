@@ -38,13 +38,18 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
         this.empleadosRepository=empleadosRepository;
     }
 
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     * @throws IntranetException
+     */
     @Override
     public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-
-        List<EquipoDeTrabajoEmpleadoDTO> empleadosEquiposDeTrabajoDTO;
-        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo;
         if(fechaInicio == null && fechaFin == null ){
             return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(idCiaEmpleado);
         }
@@ -54,6 +59,11 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
         return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(idCiaEmpleado,fechaInicio,fechaFin);
     }
 
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado pasando como parametro solo el idCiaEmpleado
+     * @param idCiaEmpleado
+     * @return Una lista con los equipos de trabajo
+     */
     public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(Integer idCiaEmpleado){
 
         List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findByIdCiaEmpleado(idCiaEmpleado);
@@ -61,6 +71,12 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
         return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
     }
 
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado pasando como parametro el idCiaEmpleado y la Fecha Inicio del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @return Una lista con los equipos de trabajo
+     */
     public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(Integer idCiaEmpleado, Date fechaInicio){
 
         List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findEquiposTrabajoByEmpleadoAndFechaInicio(idCiaEmpleado, fechaInicio);
@@ -68,6 +84,14 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
         return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
     }
 
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado pasando como parametro
+     * el idCiaEmpleado, la Fecha Inicio y de Fin del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     */
     public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(Integer idCiaEmpleado,Date fechaInicio,Date fechaFin){
 
         List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
@@ -75,6 +99,12 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
 
         return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
     }
+
+    /**
+     * Método que tranforma una Lista de Entidades PrEquiposTrabajo en una lista de EquipoDeTrabajoEmpleadoDTO
+     * @param empleadosEquiposDeTrabajo
+     * @return Una lista con los equipos de trabajo
+     */
     public List<EquipoDeTrabajoEmpleadoDTO> EquiposDeTrabajoEmpleadoMapper(List<PrEquiposTrabajo> empleadosEquiposDeTrabajo){
         List<EquipoDeTrabajoEmpleadoDTO> empleadosEquiposDeTrabajoDTO = new ArrayList<>();
 
@@ -85,7 +115,6 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
             equipoDeTrabajoEmpleadoDTO.setDedicacion(equipo.getDedicacion());
             equipoDeTrabajoEmpleadoDTO.setIdProyecto(equipo.getIdProyecto());
             equipoDeTrabajoEmpleadoDTO.setNombreProyecto(proyecto.getNombre());
-            //Meter EM_EMPLEADOS PARA BUSCAR EL NOMBRE DEL PL POR SU IDCIA
             equipoDeTrabajoEmpleadoDTO.setProyectLeaderProyecto(proyectLeader.get().getNombre()+ " " +
                                                                 proyectLeader.get().getPrimerApellido() + " " +
                                                                 proyectLeader.get().getSegundoApellido());
@@ -95,6 +124,14 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
         }
         return empleadosEquiposDeTrabajoDTO;
     }
+
+    /**
+     * Método que devuelve un objeto ModelAndView necesario para la construcción de un excel
+     * @param equipoTrabajo
+     * @param response
+     * @return Un objeto ModelAndView
+     * @throws IntranetException
+     */
     public ModelAndView getEquipoTrabajoExcel(List<EquipoDeTrabajoEmpleadoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

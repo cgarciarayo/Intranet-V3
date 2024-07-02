@@ -31,20 +31,37 @@ public class VistaEquiposDeTrabajoController {
         this.vistaEquiposDeTrabajoService = vistaEquiposDeTrabajoService;
     }
 
+    /**
+     * GET /api/empleadosEquipo/getAllEquiposDeTrabajoEmpleado
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return ResponseEntity con status 200 (OK) y body con la lista de equipos de trabajo
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     * @throws IntranetException
+     */
    @GetMapping (value = ApiConstants.VISTAEQUIPOSDETRABAJOCONTROLLER_OBTENEREQUIPOSDETRABAJOEMPLEADO_PATH,
     produces = MediaType.APPLICATION_JSON_VALUE)
    public ResponseEntity<List<EquipoDeTrabajoEmpleadoDTO>> getAllEquiposDeTrabajoEmpleado(@RequestParam Integer idCiaEmpleado, @RequestParam(required = false) java.sql.Date fechaInicio, @RequestParam(required = false) java.sql.Date fechaFin) throws IntranetException {
        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
        try {
-           //log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn, RequestMethod.GET);
-
            return new ResponseEntity<>(vistaEquiposDeTrabajoService.getAllEquiposDeTrabajoEmpleado(idCiaEmpleado,fechaInicio,fechaFin), HttpStatus.OK);
        } catch (IntranetException e) {
            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
            throw e;
        }
    }
+
+    /**
+     * POST /api/empleadosEquipo/exportarEquipo
+     * Método POST que recibe la información del equipo de trabajo para exportarlo a un archivo Excel.
+     * @param equipoTrabajoJson
+     * @param response
+     * @return Objeto ModelAndView
+     * @throws IntranetException
+     */
     @PostMapping(value = ApiConstants.VISTAEQUIPOSDETRABAJOCONTROLLER_EXPORTAREQUIPOSDETRABAJOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {

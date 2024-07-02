@@ -595,11 +595,23 @@
             $t("menu.others.administrationRrhh.employeeManager")
           }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'EmpleadosEquipo' }">
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'EmpleadosEquipo' }">
         <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.employeeWorkteam")
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.employeeWorkteam")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'PLEmpleadosEquipo' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.PLEmployeeWorkteam")
           }}</v-list-item-title>
       </v-list-item>
+      </v-list-group>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -648,11 +660,6 @@
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'PLEmpleadosEquipo' }">
-        <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.PLEmployeeWorkteam")
-          }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
         <v-list-item-title style="color:white">{{
