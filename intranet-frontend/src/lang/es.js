@@ -398,6 +398,7 @@ const messages = {
     lNumberOfHours: 'Número de Horas',
     lNumberOfDays: 'Número de días',
     lNumeric: 'Valor Numérico Requerido',
+    lNunPermissionPeriod: 'Periodo de solicitud',
     lOfEmployee: 'Del empleado',
     lOffice: 'Oficina',
     lOffer: 'Oferta',
