@@ -45,15 +45,21 @@
           <v-simple-table width="100" :class="isDark? 'ma-0 pa-0 scrollBarHorizontal1_dark' : 'ma-0 pa-0 scrollBarHorizontal1_light'" >
             <thead>
             <tr>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lidCia") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lNombreEmpleado") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t() }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t() }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t() }}</th>
               <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-2 texto-total-dark-left headerTableColor' : 'tabla-th-2 texto-light headerTableColor'">{{ $t("hCode") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-3 texto-total-dark-left headerTableColor' : 'tabla-th-3 texto-light headerTableColor'">{{ $t("lProject") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-4 texto-total-dark-left headerTableColor' : 'tabla-th-4 texto-light headerTableColor'">{{ $t("lType") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-5 texto-total-dark-left headerTableColor' : 'tabla-th-5 texto-light headerTableColor'">{{ $t("lEU") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-6 texto-total-dark-left headerTableColor' : 'tabla-th-6 texto-light headerTableColor'">{{ $t("lClient") }}</th>
-              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-7 texto-total-dark-left headerTableColor' : 'tabla-th-7 texto-light headerTableColor'" v-show="withActivity">
-                {{ $t("lActivity") }}
-              </th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("hCode") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lProject") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t() }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t() }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lType") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lEU") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lLN") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("lClient") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-2 texto-total-dark-left headerTableColor' : 'tabla-th-2 texto-light headerTableColor'">{{ $t("lActivity") }}</th>   
               <th
                   scope="col"
                   :class="isDark? 'texto-total-dark headerTableColor padding-mes' : 'texto-light text-center headerTableColor padding-mes'"
@@ -97,43 +103,121 @@
                 v-for="(imputacion, index) in report.imputacionesSemanales"
                 :key="index + imputacion.idProyecto + imputacion.actividad"
             >
-              <td :class="isDark? 'tabla-tr-1 fondo-dark text-center font-weight-bold' : 'tabla-tr-1 fondo-light text-center font-weight-bold'">{{ imputacion.idProyectoPadre }}</td>
-              <td :class="isDark? 'tabla-tr-2 fondo-dark texto-total-light font-weight-bold' : 'tabla-tr-2 fondo-light texto-total-light font-weight-bold'">{{ imputacion.idProyecto }}</td>
-              <td :class="isDark? 'tabla-tr-3 fondo-dark' : 'tabla-tr-3 fondo-light'">
-                <template  v-if="imputacion.proyecto !== null && imputacion.proyecto.length > 20">
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" >
+                <template  v-if=" report.empleado.idCiaEmpleado !== null &&  report.empleado.idCiaEmpleado > 35">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
-                      <span v-bind="attrs" v-on="on">{{ imputacion.proyecto.substring(0,20) + "..." }}</span>
+                      <span v-bind="attrs" v-on="on">{{ report.empleado.idCiaEmpleado }}</span>
+                    </template>
+                    <span>{{ report.empleado.idCiaEmpleado}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{ report.empleado.idCiaEmpleado }}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" :colspan="3">
+                <template  v-if="report.empleado.nombre !== null && report.empleado.nombre > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ report.empleado.nombre + ' ' + getSurnames(report.empleado).substring(0,35) }}</span>
+                    </template>
+                    <span>{{report.empleado.nombre + ' '+ getSurnames(report.empleado).substring(0,35)}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{report.empleado.nombre + ' '+ getSurnames(report.empleado).substring(0,35)}}</template>
+              </td>     
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'">
+                <template>
+                    <template>{{ }}</template>
+                </template>
+              </td>                                     
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" >
+                <template  v-if="imputacion.idProyectoPadre !== null && imputacion.idProyectoPadre > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.idProyectoPadre }}</span>
+                    </template>
+                    <span>{{imputacion.idProyectoPadre}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.idProyectoPadre}}</template>
+              </td>              
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'">
+                <template  v-if="imputacion.idProyecto !== null && imputacion.idProyecto.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.idProyecto }}</span>
+                    </template>
+                    <span>{{iimputacion.idProyecto}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.idProyecto}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" :colspan="3">
+                <template  v-if="imputacion.proyecto !== null && imputacion.proyecto.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.proyecto }}</span>
                     </template>
                     <span>{{imputacion.proyecto}}</span>
                   </v-tooltip>
                 </template>
                 <template v-else>{{imputacion.proyecto}}</template>
               </td>
-              <td :class="isDark? 'tabla-tr-4 fondo-dark' : 'tabla-tr-4 fondo-light'">{{ imputacion.tipoProyecto }}</td>
-              <td :class="isDark? 'tabla-tr-5 fondo-dark' : 'tabla-tr-5 fondo-light'" >
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'">
+                <template  v-if="imputacion.tipoProyecto!== null && imputacion.tipoProyecto.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.tipoProyecto }}</span>
+                    </template>
+                    <span>{{imputacion.tipoProyecto}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.tipoProyecto}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" >
                 <template  v-if="imputacion.unidadEjecucion !== null && imputacion.unidadEjecucion.length > 35">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
-                      <span v-bind="attrs" v-on="on">{{ imputacion.unidadEjecucion.substring(0,35) + "..." }}</span>
+                      <span v-bind="attrs" v-on="on">{{ imputacion.unidadEjecucion.substring(0,20) + "..." }}</span>
                     </template>
                     <span>{{imputacion.unidadEjecucion}}</span>
                   </v-tooltip>
                 </template>
                 <template v-else>{{imputacion.unidadEjecucion}}</template>
               </td>
-              <td :class="isDark? 'tabla-tr-6 fondo-dark' : 'tabla-tr-6 fondo-light'">
-                <template  v-if="imputacion.cliente !== null && imputacion.cliente.length > 25">
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'" >
+                <template  v-if="imputacion.lineaNegocio !== null && imputacion.lineaNegocio.length > 35">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
-                      <span v-bind="attrs" v-on="on">{{ imputacion.cliente.substring(0,25) + "..." }}</span>
+                      <span v-bind="attrs" v-on="on">{{ imputacion.lineaNegocio }}</span>
+                    </template>
+                    <span>{{imputacion.lineaNegocio}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.lineaNegocio}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-1 fondo-dark' : 'tabla-tr-1 fondo-light'">
+                <template  v-if="imputacion.cliente !== null && imputacion.cliente.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.cliente }}</span>
                     </template>
                     <span>{{imputacion.cliente}}</span>
                   </v-tooltip>
                 </template>
                 <template v-else>{{imputacion.cliente}}</template>
               </td>
-              <td :class="isDark? 'tabla-tr-7 fondo-dark' : 'tabla-tr-7 fondo-light'" v-show="withActivity">{{ imputacion.actividad }}</td>
+              <td :class="isDark? 'tabla-tr-2 fondo-dark' : 'tabla-tr-2 fondo-light'">
+                <template  v-if="imputacion.actividad !== null && imputacion.actividad.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.actividad }}</span>
+                    </template>
+                    <span>{{imputacion.actividad}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.actividad}}</template>
+              </td>
               <template
                   v-for="(imputacionMes,
                     indexMes) in imputacion.imputacionesMes"
@@ -154,7 +238,7 @@
               </template>
             </tr>
             <tr>
-              <td :class="isDark? 'tabla-tr-1 fondo-dark text-right font-weight-bold' : 'tabla-tr-1 fondo-light text-right font-weight-bold'" :colspan="colspanTotal">
+              <td :class="isDark? 'tabla-tr-10 fondo-dark text-right font-weight-bold' : 'tabla-tr-10 fondo-light text-right font-weight-bold'" :colspan="colspanTotal">
                 {{ $t("lTotalHours") }}
               </td>
               <template v-for="(total, keyMes) in totalRow(report)">
@@ -209,7 +293,7 @@ export default {
       fechaFinAux: "",
       rules: validations,
       totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
-      colspanTotal: 6,
+      colspanTotal: 15,
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
         "items-per-page-options": [
@@ -371,9 +455,9 @@ export default {
     withActivity: function() {
       if (this.withActivity === false) {
         this.activitiesIdsSelected = [];
-        this.colspanTotal = 6;
+        this.colspanTotal = 15;//6;
       } else {
-        this.colspanTotal = 7;
+        this.colspanTotal = 15;//7;
       }
     }
   }

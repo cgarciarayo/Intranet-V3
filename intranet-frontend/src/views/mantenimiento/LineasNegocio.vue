@@ -18,7 +18,7 @@
                          :page-title="pageTitle"
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination="true"
+                         :flag-search-with-pagination-name="true"
                          flag-filter-active
                          :filter-active-function="getLineasNegocio"
                          :add-function="addItem"
@@ -32,7 +32,9 @@
                         :flagLN="true"
                         :unidades-ejecucion="unidadesEjecucion"
                         @guardarDatos="saveItemConfirm"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key = "componentKey"
+                        >
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
@@ -66,6 +68,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -118,7 +121,7 @@ export default {
         idCiaPM: null
       },
       unidadesEjecucion: [],
-      headers: [
+     /* headers: [
         {
           text: this.$t('lBL'),
           value: 'lineaNegocio',
@@ -136,8 +139,28 @@ export default {
           filterable: true,
           class: "headerTableColor"
         },
+        {
+          text: this.$t('lEmployeeJoiningDate'),
+          value: 'fechaAlta',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          filterable: true,
+          class: "headerTableColor",
+          formatter: this.formatDate
+        },
+        {
+          text: this.$t('lEmployeeLeavingDate'),
+          value: 'fechaBaja',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          filterable: true,
+          class: "headerTableColor",
+          formatter: this.formatDate
+        },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
-      ]
+      ]*/
     }
   },
   mounted() {
@@ -145,6 +168,9 @@ export default {
     this.getUnidadesEjecucion()
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     getUnidadesEjecucion() {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {
@@ -181,6 +207,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
@@ -242,7 +269,7 @@ export default {
     deleteLineasNegocio() {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
-      lineasNegocioService.deleteLineasNegocio(this.editedItem.idLineasNegocio)
+      lineasNegocioService.deleteLineasNegocio(this.editedItem.idLineaNegocio)
           .then(() => {
             this.getLineasNegocio()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
@@ -259,7 +286,7 @@ export default {
     activateLineasNegocio(item) {
       this.message = this.$t('lActivatingItem')
       this.activaSpinner()
-      lineasNegocioService.activateLineasNegocio(item.idLineasNegocio)
+      lineasNegocioService.activateLineasNegocio(item.idLineaNegocio)
           .then(() => {
             this.getLineasNegocio()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
@@ -343,6 +370,57 @@ export default {
     }
   },
   computed: {
+    headers() {
+      const headersGenerales = [
+      {
+          text: this.$t('lBL'),
+          value: 'lineaNegocio',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lEU'),
+          value: 'unidadEjecucion',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        
+      ];
+
+      const headerActivos = {
+          text: this.$t('lEmployeeJoiningDate'),
+          value: 'fechaAlta',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          filterable: true,
+          class: "headerTableColor"
+      };
+
+      const headerNoActivos = {
+          text: this.$t('lEmployeeLeavingDate'),
+          value: 'fechaBaja',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          filterable: true,
+          class: "headerTableColor"
+      };
+
+      const headerFinal = {
+         value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor" 
+
+      };
+
+      return this.filterActive ? [...headersGenerales, headerActivos, headerFinal] : [...headersGenerales, headerActivos, headerNoActivos, headerFinal];
+     
+    },
+
     itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewLineasNegocio') : this.$t('tEditLineasNegocio')
     },
@@ -353,6 +431,7 @@ export default {
       return this.$vuetify.theme.dark;
     },
   }
+  
 }
 </script>
 

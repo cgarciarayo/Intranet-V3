@@ -55,6 +55,18 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
     @Query("SELECT co.nombre FROM CoCompania co WHERE co.fechaBaja is null")
     List<String> getAllNames();
 
+    @Query(value = "SELECT count(c)>0 FROM CoCompania c where c.fechaBaja IS NULL AND c.nombre = :nombre")
+    boolean existsByNombreAndFechaBajaNull(String nombre);
+
+    @Query(value = "SELECT count(c)>0 FROM CoCompania c where c.fechaBaja IS NOT NULL AND c.nombre = :nombre")
+    boolean existsByNombreAndFechaBajaNotNull(String nombre);
+
+    @Query(value = "SELECT count(c)>0 FROM CoCompania c where c.fechaBaja IS NULL AND c.cif = :cif")
+    boolean existsByCifAndFechaBajaNull(String cif);
+
+    @Query(value = "SELECT count(c)>0 FROM CoCompania c where c.fechaBaja IS NOT NULL AND c.cif = :cif")
+    boolean existsByCifAndFechaBajaNotNull(String cif);
+
     @Modifying
     @Query(value = """
             UPDATE CoCompania co SET \

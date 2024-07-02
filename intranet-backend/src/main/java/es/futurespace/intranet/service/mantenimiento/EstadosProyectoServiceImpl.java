@@ -156,14 +156,16 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                 {
                     throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
                 }
-                else //...si no existe, entonces se guardará.
+                /*else //...si no existe, entonces se guardará.
                 {
                     oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
                     oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-                }
+                }*/
             }
         }
         //Se actualiza el objeto en BBDD.
+        oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
+        oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         return estadosProyectoRepository.save(oldEstadosProyecto);
 
 

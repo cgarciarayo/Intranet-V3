@@ -52,7 +52,6 @@ public class CompaniaController {
                                                                         defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
@@ -102,7 +101,6 @@ public class CompaniaController {
                                                                             defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
@@ -128,7 +126,6 @@ public class CompaniaController {
     public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
@@ -153,7 +150,6 @@ public class CompaniaController {
     public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_COMPANIA, userLogin, RequestMethod.POST,compania.getIdCompania());
@@ -183,7 +179,6 @@ public class CompaniaController {
     public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST,compania.getNombre());
@@ -206,7 +201,6 @@ public class CompaniaController {
     public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_DELETE_COMPANIAID, userLogin, RequestMethod.DELETE, id);
@@ -223,7 +217,6 @@ public class CompaniaController {
     public ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_COMPANIA, userLogin, RequestMethod.PUT,compania.getIdCompania());

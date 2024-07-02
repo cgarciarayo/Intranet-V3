@@ -24,6 +24,8 @@
                   :flagFinalMonth="true"
                   :flagSelectorEmployee="true"
                   :flagUE="true"
+                  :flagUE_IP="true"
+                  :flagLN_IP="true"
                   :flagSelectorProject="true"
                   :flagSelectorActividad="false"
                   :flagConActividad="true"
@@ -42,6 +44,7 @@
 
 <script>
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import { lineasNegocioService } from '@/services/mantenimiento/lineasNegocio.service';
 import validations from "@/mixins/validations";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -78,6 +81,7 @@ export default {
       activitiesIdsSelected: [],
       employeesIdsCiaSelected: [],
       executionUnitsIdsSelected: [],
+      lineasNegocio: [],
       projectsIdsSelected: [],
       productivityReports: [],
       fechaInicioAux: "",
@@ -188,6 +192,10 @@ export default {
               }
             });
     },
+
+    /**********************************************************************************
+     * Modificación: se añade a la exportación del Excel el campo de Línea de Negocio *
+     **********************************************************************************/
     exportConsulta() {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
@@ -198,6 +206,7 @@ export default {
       this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
       this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
       this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+      this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
       this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
       
       let consulta = {
@@ -206,6 +215,7 @@ export default {
         idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
         idsProyectos: this.projectsIdsSelected.toString(),
         idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
+        lineasNegocio: this.lineasNegocio.toString(),
         conActividad: this.withActivity,
         idsTiposActividad: this.activitiesIdsSelected.toString(),
       };
@@ -232,6 +242,11 @@ export default {
           this.dialogLoadSpinner = false;
         });
     },
+
+    /**********************************************************************
+     * Modificación: se añade el campo Línea de Negocio para mostrarlo en *
+     * la tabla de la web.                                                *
+     **********************************************************************/
     getProductivityReport() {
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
@@ -240,6 +255,7 @@ export default {
         this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
         this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
         this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+        this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
         this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
 
         let consulta = {
@@ -248,6 +264,7 @@ export default {
           idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
           idsProyectos: this.projectsIdsSelected.toString(),
           idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
+          lineasNegocio: this.lineasNegocio.toString(),
           conActividad: this.withActivity,
           idsTiposActividad: this.activitiesIdsSelected.toString(),
         };

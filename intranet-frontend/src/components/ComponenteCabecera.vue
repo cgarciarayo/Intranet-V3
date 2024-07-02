@@ -27,6 +27,18 @@
                       :label="$t('lFilterCompania')" 
                       @input="buscarInformacion(searchFinal)"></v-text-field>
       </v-row>
+      <v-row v-if="flagSearchWithPaginationName">
+              <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilter')"
+                            @input="buscarInformacion(searchFinal)"></v-text-field>
+      </v-row>
+
+      <v-row v-if="flagSearchWithPaginationCiaCode">
+              <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilterCiaCode')"
+                            @input="buscarInformacion(searchFinal)"></v-text-field>
+      </v-row>
+
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
           <h3 style="font-weight: bold;" class="mr-2"
@@ -98,7 +110,7 @@
                         @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagInitialMonth">
+        <v-col cols="12" sm="4" v-if="flagInitialMonth">
           <!--          Filtro por fecha inicio desde-->
           <v-menu
               class="px-4 ma-4"
@@ -135,7 +147,7 @@
           </v-menu>
         </v-col>
         <!--          Filtro por fecha FIN desde-->
-        <v-col cols="12" sm="3" v-if="flagFinalMonth">
+        <v-col cols="12" sm="4" v-if="flagFinalMonth">
           <v-menu
               class="px-4 ma-4"
               v-model="calendarFinalMonth"
@@ -436,6 +448,55 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <!--Modificación: Unidad de Ejecucion para Informe de Productividad-->
+        <v-col cols="12" sm="4" v-if="flagUE_IP">
+          <!--    Filtro por unidades de ejecución para Informe de Productividad-->
+          <v-text-field outlined class="text-field-class v-selector-class"
+                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
+                        :label="$t('lEU2')" @click="openDialogUE"
+                        @keydown.enter="find"
+                        @input="ueIconAux = ''"
+                        @change="ueIconAux = ''"
+                        clearable readonly
+                        @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[]; ueIcon ='mdi-account-cog-outline'">
+          </v-text-field>
+        </v-col>   
+        <v-col cols="12" sm="4" v-if="flagSelectorEmployee">
+          <!--    Filtros por empleados   -->
+          <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
+                        :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
+                        readonly :append-icon="employeeIconAux !== '' ? employeeIconAux : employeeIcon"
+                        @input="employeeIconAux = ''"
+                        @change="employeeIconAux = ''"
+                        @click="dialogEmpleadoSelector = true"
+                        @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
+                clearEmployee()">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="4" v-if="flagSelectorProject">
+          <!--    Filtro por proyectos-->
+          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
+                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
+                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                        :disabled="sobreesfuerzoCase"
+                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
+          </v-text-field>
+        </v-col>
+        <!-- Modificación: Línea de negocio Informe de Productividad-->
+        <v-col cols="8" md="4" v-if="flagLN_IP">
+          <v-autocomplete outlined class="text-field-class" v-model="idLineaNegocio"
+            :items="lineasNegocio" :item-text="(item) => item.lineaNegocio" item-value="idLineaNegocio"
+            :disabled="this.unidadesEjecucionSelectedIds == 0"
+            @click="openDialogLN"
+            auto-select-first>
+            <template v-slot:label>
+              <div>
+                {{ $t('lBL') }}
+              </div>
+            </template>
+          </v-autocomplete>
+      </v-col>                  
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -517,28 +578,7 @@
                         clearable readonly
                         @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[]; ueIcon ='mdi-account-cog-outline'">
           </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
-          <!--    Filtros por empleados   -->
-          <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
-                        :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
-                        readonly :append-icon="employeeIconAux !== '' ? employeeIconAux : employeeIcon"
-                        @input="employeeIconAux = ''"
-                        @change="employeeIconAux = ''"
-                        @click="dialogEmpleadoSelector = true"
-                        @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
-                clearEmployee()">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorProject">
-          <!--    Filtro por proyectos-->
-          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
-                        :label="$t('tGestionProyectosProyecto')" type="text" readonly
-                        :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
-                        :disabled="sobreesfuerzoCase"
-                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
-          </v-text-field>
-        </v-col>
+        </v-col>        
         <v-col cols="12" sm="2" v-if="flagNumDiasSobreesfuerzo">
           <!--    Numero de dias de sobreesfuerzo   -->
           <v-text-field outlined class="text-field-class"
@@ -753,7 +793,7 @@
         </v-btn>
         <v-btn v-if="exportFunctionHolidays" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)||(!flagExport)"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"
@@ -772,7 +812,7 @@
     <UnidadesEjecucionSelector v-if="flagUE || flagUEGMI" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                                :unidadesSelected.sync="unidadesEjecucionSelected"
                                :unidades-ejecucion-list.sync="unidadesEjecucionList"
-                               :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
+                               :singleSelection="true" @cancel="dialogEUSelector=false" @save="saveEUSelector">
     </UnidadesEjecucionSelector>
 
     <empleado-selector v-if="flagRC" :flag-selector-r-c="true" :dialogEmpleadoSelector.sync="dialogRCsSelector"
@@ -790,8 +830,9 @@
 
     <empleado-selector v-if="flagSelectorEmployee" ref="employeesSelector"
                        :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                       :singleSelection="(flagSingleSelection)" @cancel="dialogEmpleadoSelector = false"
+                       :singleSelection="(flagSingleSelection)" @cancel="dialogEmpleadoSelector = false; selectorId += 1"
                        @save="saveEmpleadoSelector"
+                       :key="selectorId"
                        class="elevation-2">
     </empleado-selector>
     <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
@@ -892,6 +933,7 @@
 </template>
 <script>
 import validations from '@/mixins/validations'
+import {lineasNegocioService} from '@/services/mantenimiento/lineasNegocio.service'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import UnidadesEjecucionSelector from "@/components/Selectores/UnidadesEjecucionSelector"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
@@ -927,6 +969,8 @@ export default {
     consultFunction: {type: Function},
     flagSearch: {type: Boolean},
     flagSearchWithPagination: {type: Boolean},
+    flagSearchWithPaginationName: {type: Boolean},
+    flagSearchWithPaginationCiaCode: {type: Boolean},
     flagFilterActive: {type: Boolean},
     flagFilterOnlyActive: {type: Boolean},
     flagSelector: {type: Boolean},
@@ -934,6 +978,8 @@ export default {
     flagOffer: {type: Boolean},
     flagPedido: {type: Boolean},
     flagUE: {type: Boolean},
+    flagUE_IP: {type: Boolean},
+    flagLN_IP: {type: Boolean},
     flagUEGMI: {type: Boolean},
     flagSelectorProject: {type: Boolean},
     flagSelectorEmployee: {type: Boolean, default: false},
@@ -978,7 +1024,8 @@ export default {
     flagEstadosImputaciones: {type: Boolean},
     estadosImputaciones: {type: Array},
     //Gestión proyectos
-    flagGestionProyectos: {type: Boolean}
+    flagGestionProyectos: {type: Boolean},
+    flagExport: {type: Boolean}
   },
   data() {
     return {
@@ -1004,6 +1051,7 @@ export default {
       desglose: false,
       searchFinal: this.search,
       //Empleados
+      selectorId: 0,
       empDisabled: false,
       employeesNames: [],
       selectedIdsEmployees: [],
@@ -1011,9 +1059,15 @@ export default {
       dialogEmpleadoSelector: false,
       //Unidades de ejecución
       unidadesEjecucionSelectedIds: [],
+      ue: 0,
       dialogEUSelector: false,
       unidadesEjecucionSelected: [],
       unidadesEjecucionList: [],
+      listaUE: [],
+      idUE: 0,
+      //Lineas de Negocio
+      lineasNegocio: [],
+      idLineaNegocio: 0,
       //Responsable comercial
       rcFilterActive: false,
       rcsSelectedIds: [],
@@ -1386,28 +1440,48 @@ export default {
       }
       this.dialogProyectoSelector = false;
     },
-    /**
-     * Guarda las unidades de ejecución seleccionadas
-     * @param unidades
-     */
+    /***********************************************************************************
+     * Modificación: Guarda las unidades de ejecución seleccionadas en el desplegable  *
+     * @param unidades                                                                 *
+     ***********************************************************************************/
     saveEUSelector(unidades) {
       this.unidadesEjecucionSelectedIds = []
       this.unidadesEjecucionSelected = unidades
-      for (let eu of unidades) {
-        this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
-      }
+
+      let eu = unidades
+      this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
       this.dialogEUSelector = false
     },
-    /**
-     * Abre el dialogo selector de unidades de ejecucion
-     */
+
+    /********************************************************************
+     * Modificación: Abre el dialogo selector de unidades de ejecucion  *
+     ********************************************************************/
     openDialogUE() {
       if (this.flagFilterActive) {
-        this.getUnidadesEjecucion(this.filterActive)
+         this.getUnidadesEjecucion(this.filterActive)
       } else {
         this.getUnidadesEjecucion(false)
       }
       this.dialogEUSelector = true
+    },
+
+    /****************************************************************
+     * Modificación: Abre el dialogo selector de lineas de negocio. *
+     ****************************************************************/
+     openDialogLN() {
+      if(this.unidadesEjecucionSelectedIds.length == 1) //Solo se podrá seleccionar una UE.
+      {
+        for(let i=0; i<this.unidadesEjecucionSelectedIds.length; i++)
+        {
+          this.ue = this.unidadesEjecucionSelectedIds[i]
+          this.getLineasNegocio(this.ue);
+        }
+      }
+      else if (this.unidadesEjecucionSelectedIds.length > 1)
+      {
+          this.gestionAvisos("warning", this.$t('lErrorUE'),
+          null, false, false)
+      }
     },
     /**
      * Obtiene las unidades de ejecución
@@ -1416,11 +1490,25 @@ export default {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {
             this.unidadesEjecucionList = response.data
+
+            for(let i=0; i<this.unidadesEjecucionList.length; i++) //Se recorre la lista de UE para obtener los nombres.
+            {
+              this.listaUE[i] = this.unidadesEjecucionList[i].nombre
+            }
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+
+    /************************************************
+     * Modificación: Obtiene las líneas de negocio. *
+     ************************************************/
+     getLineasNegocio(unidadEjecucion) {
+        lineasNegocioService.getAllLineasNegocio(unidadEjecucion).then(response => {
+        this.lineasNegocio = response.data
+      })
     },
     /**
      * Guarda los repsonsables comerciales seleccionados
@@ -1525,6 +1613,7 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
+      this.selectorId += 1;
       this.selectedIdsEmployees = [];
       this.employeesNames = [];
       this.selectedEmpleados = empleados;

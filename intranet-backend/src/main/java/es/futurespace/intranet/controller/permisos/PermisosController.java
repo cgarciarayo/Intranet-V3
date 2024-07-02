@@ -46,7 +46,6 @@ public class PermisosController {
     public ResponseEntity<List<TipoPermisoDTO>> getPermisos() throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             log.info(LogConstants.LOG_GET_PERMISOS,userLogged,RequestMethod.GET);
             List<TipoPermisoDTO> permisos = permisosService.getAllPermisos();
@@ -72,7 +71,6 @@ public class PermisosController {
     public  ResponseEntity<String>  createPermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             log.info(LogConstants.LOG_CREATE_PERMISO,userLogged,RequestMethod.POST,
                     permiso.getNombre());
@@ -97,7 +95,6 @@ public class PermisosController {
     public ResponseEntity<String> updatePermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             log.info(LogConstants.LOG_UPDATE_PERMISO,userLogged,RequestMethod.PUT,
                     permiso.getIdTipoPermiso());
@@ -121,7 +118,6 @@ public class PermisosController {
     public ResponseEntity<String> deletePermiso(@PathVariable Integer id) throws IntranetException{
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
             log.info(LogConstants.LOG_DELETE_PERMISO, userLogged,RequestMethod.PUT,
                     id);
@@ -144,7 +140,6 @@ public class PermisosController {
     public ResponseEntity<String> bajaPermiso(@PathVariable Integer id) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
             log.info(LogConstants.LOG_BAJA_PERMISO,userLogged,RequestMethod.PUT,
                     id);
@@ -168,7 +163,6 @@ public class PermisosController {
     public ResponseEntity<String> activarPermiso(@PathVariable Integer id) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try{
             log.info(LogConstants.LOG_ACTIVAR_PERMISO,userLogged,RequestMethod.PUT,id);
             permisosService.activarPermiso(id);

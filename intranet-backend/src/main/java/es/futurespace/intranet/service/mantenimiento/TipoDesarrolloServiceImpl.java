@@ -106,7 +106,20 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     public CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND));
-        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
+
+        /**********************************************************************************************
+         * Modificación: se ha modificado que al editar y dar a guardar sin realizar ningún cambio,   *
+         * no salte error.                                                                            *
+         **********************************************************************************************/
+
+        //1- EDITAR POR UN TIPO DE DESARROLLO QUE YA EXISTE EN LA TABLA:
+        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre())) {
+            if(!oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
+                throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
+            }
+        }
+        //2- EDITAR POR EL MISMO TIPO DE DESARROLLO QUE YA ESTABA --> GUARDAR SIN EDITAR NADA:
+        else if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
             throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
         }
         PropertyUtils.copyNonNullProperties(tipoDesarrollo, oldTipoDesarrollo);

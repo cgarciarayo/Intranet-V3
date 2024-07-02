@@ -16,6 +16,7 @@ public interface ImputacionesActividadService {
                                                                     List<Integer> idsCiaEmpleados,
                                                                     List<Integer> idsProyectos,
                                                                     List<Integer> idsUnidadesEjecucion,
+                                                                    List<Integer> lineasNegocio,
                                                                     boolean conActividad,
                                                                     List<Integer> idsTiposActividad);
 

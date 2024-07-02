@@ -99,7 +99,6 @@ public class ImputacionesActividadController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
 
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -138,7 +137,6 @@ public class ImputacionesActividadController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
 
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -163,10 +161,6 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
         return new ResponseEntity<>(iaRechazada, HttpStatus.OK);
     }
@@ -183,7 +177,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_SAVE_IA, userLoggedIn, RequestMethod.POST);
@@ -208,7 +202,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_SAVE_IALARGOPLAZO, userLoggedIn, RequestMethod.POST);
@@ -239,7 +233,7 @@ public class ImputacionesActividadController {
                                                                                    @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         log.info(LOG_INFO + GET_WEEKLY_IA_ON_DATE_RANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -267,7 +261,7 @@ public class ImputacionesActividadController {
                                                                                  @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -308,7 +302,6 @@ public class ImputacionesActividadController {
                                                                             @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -334,15 +327,18 @@ public class ImputacionesActividadController {
                                                                                   @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false) List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                                                  @RequestParam(required = false) List<Integer> lineasNegocio,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false) List<Integer> idsTiposActividad) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return new ResponseEntity<>(informes, HttpStatus.OK);
     }
@@ -353,17 +349,20 @@ public class ImputacionesActividadController {
                                                     @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false) List<Integer> idsProyectos,
                                                     @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                    @RequestParam(required = false) List<Integer> lineasNegocio,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false) List<Integer> idsTiposActividad,
                                                     HttpServletResponse response) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
     }
@@ -378,7 +377,6 @@ public class ImputacionesActividadController {
                                              HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_EXPORT_CONSULTAESTADO, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
@@ -420,7 +418,6 @@ public class ImputacionesActividadController {
                                                                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucionList) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
@@ -463,7 +460,6 @@ public class ImputacionesActividadController {
                                             HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ, userLoggedIn, RequestMethod.POST);
@@ -495,7 +491,6 @@ public class ImputacionesActividadController {
                                                               HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN, userLogged, RequestMethod.POST);
@@ -513,8 +508,6 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOIAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosImputaciones>> getEstados() throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         return new ResponseEntity<>(ctEstadosImputacionesService.getAll(), HttpStatus.OK);
     }

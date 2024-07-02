@@ -31,6 +31,7 @@
       :flagNombre="true"
       @guardarDatos="saveItemConfirm"
       :titulo="itemDialogTitle"
+      :key = "componentKey"
     >
     </componente-dialogo>
     <componente-tabla
@@ -66,6 +67,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: "",
@@ -180,6 +182,9 @@ export default {
     },
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -228,6 +233,7 @@ export default {
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
+      this.forceRerender();
     },
     editItem(item) {
       this.nuevo = false

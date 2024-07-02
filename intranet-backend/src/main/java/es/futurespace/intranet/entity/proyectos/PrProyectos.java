@@ -158,4 +158,8 @@ public class PrProyectos {
     public Integer getIdProyecto() {
         return idProyecto;
     }
+
+    public Integer getIdProyectoPadre() {
+        return idProyectoPadre;
+    }
 }

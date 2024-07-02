@@ -44,7 +44,6 @@ public class PuestosController {
     @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puesto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREAR_PUESTO,userLoggedIn,RequestMethod.POST);
@@ -70,7 +69,6 @@ public class PuestosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_UPDATE_PUESTO,userLoggedIn,RequestMethod.PUT,puestos.getIdPuesto());
             return ResponseEntity.ok(puestosService.updatePuestos(puestos));
@@ -85,7 +83,7 @@ public class PuestosController {
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_ACTIVATE_PUESTO,userLoggedIn,RequestMethod.PUT,puestos.getIdPuesto());
             return ResponseEntity.ok(puestosService.activarPuestos(puestos));
@@ -128,7 +126,7 @@ public class PuestosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_BAJA_PUESTO,userLoggedIn,RequestMethod.PUT,id);
             puestosService.bajaPuestos(id);

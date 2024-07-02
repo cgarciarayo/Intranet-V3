@@ -185,6 +185,7 @@ function getProductivityReports(consult) {
       idsCiaEmpleados: consult.idsCiaEmpleados,
       idsProyectos: consult.idsProyectos,
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      lineasNegocio:consult.lineasNegocio,
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
     },
@@ -303,6 +304,7 @@ function exportIAsInformeProductividad(consult) {
       idsCiaEmpleados: consult.idsCiaEmpleados,
       idsProyectos: consult.idsProyectos,
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      lineasNegocio:consult.lineasNegocio, //Se añade el campo de Línea de Negocio.
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
     },

@@ -732,13 +732,13 @@ export default {
       buscado: false,
       selectorEmployee: false,
       selectedTab: "",
-      selectedYear: "",
+      selectedYear: null,
       //Selector años
       years: [],
       //Busqueda Empleados
       employeeSearched: null,
       selectedIdEmployee:'',
-      employeeName:'',
+      employeeName: null,
       dialogEmployee: false,
       //Dialogos
       dialogLoadSpinner: false,
@@ -1142,11 +1142,17 @@ export default {
         });
     },
     getRequestDisfrutadas() {
+
+      /************************************************************************************
+       * Modificación: se ha sustituido por cero el valor del Id y del Año seleccionado   *
+       * cuando los desplegables se dejan vacíos.                                         *
+       ************************************************************************************/
+
       if(this.employeeName===null){
-        this.selectedIdEmployee=''
+        this.selectedIdEmployee = 0
       }
       if(this.selectedYear===null){
-        this.selectedYear=''
+        this.selectedYear = 0
       }
         this.message = this.$t("lPerformingSearch");
         this.activeSpinner();

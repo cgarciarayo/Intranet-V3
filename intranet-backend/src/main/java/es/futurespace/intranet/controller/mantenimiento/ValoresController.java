@@ -40,9 +40,8 @@ public class ValoresController {
     @IsAdmin
     @PostMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_CREATE_VALORES,userLoggedIn,RequestMethod.POST,valores.getClave());
             return ResponseEntity.ok(valoresService.createValores(valores));
@@ -77,7 +76,6 @@ public class ValoresController {
     @PutMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_UPDATE_VALORES,userLoggedIn,RequestMethod.PUT,valores.getIdValor());
             return ResponseEntity.ok(valoresService.updateValores(valores));

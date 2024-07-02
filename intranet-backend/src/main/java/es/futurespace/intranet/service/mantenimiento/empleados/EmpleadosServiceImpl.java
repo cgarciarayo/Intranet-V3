@@ -245,22 +245,25 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLoggedIn);
                     }
                 }
+                boolean empleadoCreado = empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado);
+
+                //Comprueba que el empleado se ha guardado.
+                if (empleadoCreado) {
+                    // Parámetros necesarios para asignarle el rol por defecto
+                    Integer idRoleRoleUser = 8;
+                    List<Integer> listaNuevoEmpleado = new ArrayList<>();
+                    listaNuevoEmpleado.add(idCiaNuevoEmpleado);
+
+                    // Le asigna el rol por defecto "ROLE_USER"
+                    rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
+                }
 
                 log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE,USER_LOGGED);
             }
-            // Comprueba que el nuevo empleado ya se ha guardado
-            boolean empleadoCreado = empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado);
-
-            if (empleadoCreado) {
-                // Parámetros necesarios para asignarle el rol por defecto
-                Integer idRoleRoleUser = 8;
-                List<Integer> listaNuevoEmpleado = new ArrayList<>();
-                listaNuevoEmpleado.add(idCiaNuevoEmpleado);
-
-                // Le asigna el rol por defecto "ROLE_USER"
-                rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
+            if(empleadoExiste == true) //Cuando el codigo introducido en el formulario ya existe para otro empleado, no se guardará en BBDD...
+            {
+                empleado = null; //...y se devolverá "null".
             }
-
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -527,18 +530,16 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
 
-
         //Si la fecha de caducidad es posterior a la fecha actual no se tendran en cuenta los dias de vacaciones del año anterior
-        if(empleado.isVacacionesPasadoNoCaducan()== true){
-            diasVacacionesPasado= empleado.getDiasVacacionesPasado();
-        }
-        else if (calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue()).after(new Date(System.currentTimeMillis()))) {
-            if(empleado.getDiasVacacionesPasado() != null){
-                diasVacacionesPasado = empleado.getDiasVacacionesPasado();
-            }else {
-                diasVacacionesPasado = 0;
+        if (empleado.isVacacionesPasadoNoCaducan()) {
+            diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+        } else {
+            Date fechaCaducidadVacaciones = calendarioVacacionesRepository.getFechaCaducidadVacaciones(year.getValue());
+            if (fechaCaducidadVacaciones != null && fechaCaducidadVacaciones.after(new Date(System.currentTimeMillis()))) {
+                diasVacacionesPasado = Optional.ofNullable(empleado.getDiasVacacionesPasado()).orElse(0);
             }
         }
+
 
         log.info("""
                         -Empleado {}, \
