@@ -265,7 +265,7 @@
                             >
                             <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }} 
+                                {{ $t('lStartDateShort') }} 
                               </div>
                             </template>
               </v-text-field>

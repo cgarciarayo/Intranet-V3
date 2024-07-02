@@ -431,6 +431,7 @@ const messages = {
   lSelectActivity: 'Seleccione activity',
   lSigningDate: 'Signing Date',
   lStartDate: 'Start Date',
+  lStartDateShort:'Start Date',
   lState: 'State',
   lSubject: 'Subject',
   lSubjectPlaceholder: 'Subject of Email...',

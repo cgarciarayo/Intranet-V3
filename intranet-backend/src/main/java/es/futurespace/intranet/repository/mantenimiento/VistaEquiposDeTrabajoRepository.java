@@ -31,7 +31,7 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      * @param fechaFin
      * @return Una lista con los equipos de trabajo
      */
-    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin)")
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findEquiposTrabajoByEmpleadoAndFechasInicioFin(
             @Param("idCiaEmpleado")       Integer idCiaEmpleado,
             @Param("fechaInicio")   java.sql.Date fechaInicio,
@@ -44,7 +44,7 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      * @param fechaInicio
      * @return Una lista con los equipos de trabajo
      */
-    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio)")
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findEquiposTrabajoByEmpleadoAndFechaInicio(
             @Param("idCiaEmpleado")       Integer idCiaEmpleado,
             @Param("fechaInicio")   java.sql.Date fechaInicio);
@@ -54,7 +54,7 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      * @param idCiaRT
      * @return Una lista con los equipos de trabajo
      */
-    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT)")
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRT(@Param("idCiaRT") Integer idCiaRT);
 
     /**
@@ -64,7 +64,7 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      * @param fechaInicio
      * @return Una lista con los equipos de trabajo
      */
-    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio)")
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTAndFechaInicio(
             @Param("idCiaRT")           Integer idCiaRT,
             @Param("fechaInicio") java.sql.Date fechaInicio);
@@ -77,7 +77,7 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      * @param fechaFin
      * @return Una lista con los equipos de trabajo
      */
-    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin)")
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTAndFechasInicioFin(
             @Param("idCiaRT")             Integer idCiaRT,
             @Param("fechaInicio")   java.sql.Date fechaInicio,

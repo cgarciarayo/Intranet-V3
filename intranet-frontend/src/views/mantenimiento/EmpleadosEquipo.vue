@@ -118,7 +118,7 @@ export default {
           class: 'headerTableColor'
         },
         {
-          text: 'Project Leader',
+          text: 'Jefe de Proyecto',
           value: 'proyectLeaderProyecto',
           cellClass: 'text-truncate truncate-config',
           width: 'auto',
@@ -126,7 +126,7 @@ export default {
           class: 'headerTableColor'
         },
         {
-          text: 'Fecha de Inicio',
+          text: 'Fecha Inicio Proyecto',
           value: 'fechaInicio',
           cellClass: 'text-truncate truncate-config',
           width: 'auto',
@@ -134,7 +134,7 @@ export default {
           class: 'headerTableColor'
         },
         {
-          text: 'Fecha Fin',
+          text: 'Fecha Fin Proyecto',
           value: 'fechaFin',
           cellClass: 'text-truncate truncate-config',
           width: 'auto',

@@ -545,6 +545,7 @@ const messages = {
     lSigningDate: 'Fecha Fichaje',
     lSignUp: 'Dando de alta registro...',
     lStartDate: 'Fecha de inicio',
+    lStartDateShort:'Fecha Inicio',
     lState: 'Estado',
     lStateDescription:'Descripción de estados:       \n' 
     +'Válida: El número de horas imputado es adecuado.     \n' 
@@ -778,8 +779,8 @@ const messages = {
     tMantenimientoCompromisos: 'Compromisos',
     tMantenimientoContactos: 'Contactos',
     tMantenimientoEmpleadosManager: 'Empleados por Mánager',
-    tMantenimientoEmpleadosEquipo:'Empleados por Equipo',
-    tMantenimientoPLEmpleadosEquipo:'Jefe de proyecto. Empleados por Equipo',
+    tMantenimientoEmpleadosEquipo:'Empleado por Equipo',
+    tMantenimientoPLEmpleadosEquipo:'Equipo por PL',
     tMantenimientoEstadosProyecto: 'Estados de los proyectos',
     tMantenimientoEstadosOferta: 'Estados de las ofertas',
     tMantenimientoPuestos: 'Puestos',
