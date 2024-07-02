@@ -134,8 +134,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividadProyecto0(boolean filterActive) throws IntranetException {
-        System.out.println("Get Tipo Actividad Proyecto 0");
-        System.out.println(tiposActividadService.getTipoActividadProyecto0(filterActive));
+
         return ResponseEntity.ok(tiposActividadService.getTipoActividadProyecto0(filterActive));
     }
     /**
@@ -147,8 +146,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividad(boolean filterActive) throws IntranetException{
-        System.out.println("Get Tipo Actividad");
-        System.out.println(tiposActividadService.getActividad(filterActive));
+
         return ResponseEntity.ok(tiposActividadService.getActividad(filterActive));
     }
     /**
@@ -161,8 +159,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividadEstados(boolean filterActive) throws IntranetException{
-        System.out.println("Get Tipo Actividad Estados");
-        System.out.println(tiposActividadService.getActividadOtrosEstados(filterActive));
+
         return ResponseEntity.ok(tiposActividadService.getActividadOtrosEstados(filterActive));
     }
 

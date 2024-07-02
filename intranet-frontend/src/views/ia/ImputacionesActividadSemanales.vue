@@ -1149,7 +1149,6 @@ export default {
         vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado,selectedProyectoId.toString(), managerSelectedIds.toString(),
         this.fechasActual[0], this.fechasActual[6], selectEstado)
         .then((response) => {
-          // console.log(resultActivities.data)
           let empleadosVacaciones = []
           empleadosVacaciones = response.data
           if(empleadosVacaciones.length===0){
@@ -1163,13 +1162,11 @@ export default {
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
           .then((resultActivities) => {
-            // console.log(resultActivities.data)
             item.activities = resultActivities.data
           })
       } else {
         tipoActividadService.retrieveActivitiesProyecto(true)
           .then((resultActivities) => {
-            // console.log(resultActivities.data)
             item.activities = resultActivities.data
           })
       }
@@ -1981,7 +1978,6 @@ export default {
           tipoActividadService.retrieveActivitiesProyecto0(true)
             .then((resultActivities) => {
               this.proyecto0.activities = resultActivities.data
-              //console.log(resultActivities.data)
 
 
               //Calendario en base a la oficina del usuario
