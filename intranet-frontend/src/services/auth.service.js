@@ -8,10 +8,7 @@ export const authService = {
 
 // Ejecuta la autenticación con el nombre de usuario y contraseña dados
 function authenticate(username, password) {
-    // Configurar los parámetros
-    const seed = new Date().getTime().toString();
-    // Ejecutar el login
-    return AXIOS.post('/api/authentication', { username, password, seed });
+    return AXIOS.post('/api/authentication', { username, password });
 }
 
 // Ejecuta la actualización del token después de que el token de acceso expira
