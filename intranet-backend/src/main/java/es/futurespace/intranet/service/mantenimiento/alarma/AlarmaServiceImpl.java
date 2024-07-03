@@ -55,13 +55,14 @@ public class AlarmaServiceImpl implements AlarmaService {
         boolean error = false;
         String consul = alarma.getConsulta();
 
-        for (String noPermitido : tiposNoPermitidos)
-        {
-            if(consul.toUpperCase().contains(noPermitido)) //Se comprueba en mayúsculas.
-            {
-                error = true;
-                alarma = null;
-                throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+        if (consul!=null) {
+            for (String noPermitido : tiposNoPermitidos) {
+                if (consul.toUpperCase().contains(noPermitido)) //Se comprueba en mayúsculas.
+                {
+                    error = true;
+                    alarma = null;
+                    throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+                }
             }
         }
 
@@ -96,14 +97,14 @@ public class AlarmaServiceImpl implements AlarmaService {
         boolean error = false;
         String consul = alarma.getConsulta();
 
-        for (String noPermitido : tiposNoPermitidos)
-        {
-            if(consul.toUpperCase().contains(noPermitido))
-            {
-                error = true;
-                oldAlarma = null;
-                log.info(noPermitido);
-                throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+        if (consul!=null) {
+            for (String noPermitido : tiposNoPermitidos) {
+                if (consul.toUpperCase().contains(noPermitido)) {
+                    error = true;
+                    oldAlarma = null;
+                    log.info(noPermitido);
+                    throw new IntranetException(ErroresEnum.ALARM_INSERT_UPDATE_ERROR);
+                }
             }
         }
 
