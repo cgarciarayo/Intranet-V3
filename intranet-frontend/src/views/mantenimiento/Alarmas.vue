@@ -235,7 +235,8 @@
                 </v-row>
                 <v-row>
                   <v-col>
-                    <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
+                    <!-- Comprobar cómo recupera la información -->
+                    <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodicEdit">
                     </quill-editor>
                   </v-col>
                 </v-row>
@@ -548,11 +549,13 @@ export default {
     },
     addItem() {
       this.editAlarm = false
+      this.plantillaPeriodicEdit = "";
       this.editedAlarm = {}
       this.clearValidations()
       this.dialog = true
     },
     openCloseDialog() {
+      this.editAlarm=false;
       this.dialog = !this.dialog
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
@@ -562,11 +565,17 @@ export default {
      * @param item item de la tabla
      */
     editItem(item) {
+      this.editAlarm = true;
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
       if (this.editedAlarm.tipoAlarma) {
-        this.plantillaPeriodicEdit = item.plantilla
+        if(this.editAlarm){
+          this.plantillaPeriodicEdit = item.plantilla
+        }else{
+          this.plantillaPeriodicEdit = "";
+        }
+        
         this.dialogPeriodicEdit = true
       } else {
         this.plantillaEventEdit = item.plantilla
@@ -689,9 +698,9 @@ export default {
 
     savePeriodicAlarm() {
       if (this.$refs.periodicForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaPeriodic
+        this.editedAlarm.plantilla = this.plantillaPeriodicEdit
         if (!this.editAlarm) {
-          this.plantillaPeriodic = ""; // Solo limpiar cuando estás creando una nueva alarma
+          this.plantillaPeriodicEdit = ""; // Solo limpiar cuando estás creando una nueva alarma
         }
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
