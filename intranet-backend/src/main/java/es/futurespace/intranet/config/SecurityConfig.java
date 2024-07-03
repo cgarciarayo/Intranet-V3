@@ -25,7 +25,6 @@ import org.springframework.security.data.repository.query.SecurityEvaluationCont
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -101,13 +100,9 @@ public class SecurityConfig {
      * Los constructores permiten especificar un mensaje de error y la causa.
      */
     public static class SecurityException extends Exception {
-        // llama al constructor de la clase base (Exception) que toma un String como argumento
         public SecurityException(String message) {
             super(message);
         }
-
-        // llama al constructor de la clase base (Exception) que acepta tanto un String como un Throwable
-        // establece tanto el mensaje de error como la causa proporcionando ayuda en la depuración al mostrar la causa original del error
         public SecurityException(String message, Throwable cause) {
             super(message, cause);
         }
@@ -120,18 +115,16 @@ public class SecurityConfig {
         try {
             if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
                 http.csrf(AbstractHttpConfigurer::disable);
-                log.info("Deshabilitar CSRF en otros entornos: [{}]", activeProfile);
             } else {
                 http.csrf(withDefaults());
-                log.info("Habilitar CSRF en producción y preproducción: [{}]", activeProfile);
             }
-
                 http
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers(API_PATH+LOGIN_URL).permitAll()
                                 .requestMatchers("error/**").permitAll()
+                                .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
                                 .requestMatchers(API_PATH+"/communication/videos").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                                 .requestMatchers(API_PATH+"/fichajesOnline/estadoConexion").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                                 .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
@@ -162,7 +155,8 @@ public class SecurityConfig {
                             .logoutUrl("/logout")
                             .logoutSuccessUrl(API_PATH+LOGIN_URL)
                             .deleteCookies("JSESSIONID")
-                            .invalidateHttpSession(true));
+                            .invalidateHttpSession(true)
+                            .clearAuthentication(true));
             return http.build();
 
         } catch (Exception e) {
@@ -218,7 +212,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
-        config.setMaxAge(1800L); // 30 minutos
+        config.setMaxAge(3600L); // 1 hora
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

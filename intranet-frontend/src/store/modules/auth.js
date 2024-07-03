@@ -13,9 +13,6 @@ import { authService } from '@/services/auth.service'
 import router from '@/router'
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
-/**
- * States for auth
- */
 const state = {
     token: sessionStorage.getItem('token'),
     refreshToken: sessionStorage.getItem('refreshToken'),
@@ -26,10 +23,6 @@ const state = {
     idAdmin: false,
     justLoggedIn: false
 }
-
-/**
- * Getters for auth
- */
 const getters = {
     token: state => state.token,
     refreshToken: state => state.refreshToken,
@@ -38,15 +31,10 @@ const getters = {
     getLoginError: state => state.loginError,
     expiredSessionDialog: state => state.expiredSessionDialog,
 }
-
-/**
- * Actions for auth
- */
 const actions = {
-    [AUTH_REQUEST]: async ({ commit, dispatch }, data) => {
+    [AUTH_REQUEST]: async ({ commit }, credentials) => {
         try {
-            commit(AUTH_ERROR, null);
-            const response = await authService.authenticate(data.username, data.password);
+            const response = await authService.authenticate(credentials.username, credentials.password);
             sessionStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
 
@@ -68,71 +56,38 @@ const actions = {
             throw error;
         }
     },
-
-    /**
-     * Executes the logout action
-     */
-    [AUTH_LOGOUT]({ dispatch, commit, getters }, expired) {
-        if (!state.justLoggedIn) {
-            commit('activateSesionDialog', expired)
-        }
-        authService.logout().then(() => {
-            dispatch(CLEAR_TOKEN)
-            dispatch(CLEAR_USER)
-            commit('setJustLoggedIn', false)
-            if (router.currentRoute.name !== 'Login') {
-                router.push({ name: 'Login', params: { expired: expired } }).then()
-            }
-        }).catch(error => {
-            console.error('An error occurs during logout', error)
-        })
-    },
-
-    /**
-     * Removes the access token
-     */
-    [CLEAR_TOKEN]({ commit }) {
+    [AUTH_LOGOUT]({ dispatch, commit }) {
+        dispatch(CLEAR_TOKEN);
+        dispatch(CLEAR_USER);
+        commit('setJustLoggedIn', false);
+    },    
+    [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
     },
-
-    /**
-     * Removes user
-     */
-    [CLEAR_USER]({ commit }) {
+    [CLEAR_USER]() {
         sessionStorage.removeItem('user')
     },
-
-    /**
-     * Cleans the login errors
-     */
     [CLEAR_ERRORS]({ commit }) {
         commit(AUTH_ERROR, null)
     },
-
-    // Set login error
     [SET_ERROR]({ commit }, data) {
         commit(AUTH_ERROR, data)
     },
 }
 
 const mutations = {
-    // updates the loginError state
     [AUTH_ERROR]: (state, errorType) => {
         state.loginError = errorType
     },
-    // updates the token state
     [AUTH_SUCCESS]: (state, data) => {
         state.token = sessionStorage.getItem('token')
         state.username = data.username
         state.user = sessionStorage.getItem('user')
     },
-    // refreshes the token with a new one
     [REFRESH_TOKEN]: (state, token) => {
-        // update the token stored in the state
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    // updates the expiredSessionDialog
     activateSesionDialog(state, value) {
         state.expiredSessionDialog = value
     },

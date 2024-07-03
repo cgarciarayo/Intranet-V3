@@ -15,13 +15,13 @@ AXIOS.interceptors.request.use((config) => {
 
 AXIOS.interceptors.response.use((response) => {
     return response;
-}, (error) => {
+}, async (error) => {
     if (!error.response) {
         return Promise.reject(error);
     }
-    if (error.response.status === 401 || error.response.status === 403) {
-        store.dispatch('AUTH_LOGOUT');
-        router.push('/');
+    if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
+            await store.dispatch('AUTH_LOGOUT');
+            router.push('/');
     }
     return Promise.reject(error);
 });
