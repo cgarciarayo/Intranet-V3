@@ -161,7 +161,8 @@ public class SecurityConfig {
                         .logout(logout -> logout
                             .logoutUrl("/logout")
                             .logoutSuccessUrl(API_PATH+LOGIN_URL)
-                            .deleteCookies("JSESSIONID"));
+                            .deleteCookies("JSESSIONID")
+                            .invalidateHttpSession(true));
             return http.build();
 
         } catch (Exception e) {
