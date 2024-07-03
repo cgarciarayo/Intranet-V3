@@ -216,6 +216,119 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorPLWorkteam">
+          <!--    Filtros por jefes de proyecto para equipos de trabajo  -->
+          <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
+                        :placeholder="$t('lRequiredPlaceholder')" :disabled="empDisabled" type="text" clearable
+                        readonly :append-icon="employeeIconAux !== '' ? employeeIconAux : employeeIcon"
+                        @input="employeeIconAux = ''"
+                        @change="employeeIconAux = ''"
+                        @click="dialogEmpleadoSelector = true"
+                        @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
+                clearEmployee()">
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lRoleJefeProyecto') }} 
+                    <span class="red-text">*</span>
+                  </div>
+                </template>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorEmployeeWorkteam">
+          <!--    Filtros por empleados para equipos de trabajo  -->
+          <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
+                        :placeholder="$t('lRequiredPlaceholder')" :disabled="empDisabled" type="text" clearable
+                        readonly :append-icon="employeeIconAux !== '' ? employeeIconAux : employeeIcon"
+                        @input="employeeIconAux = ''"
+                        @change="employeeIconAux = ''"
+                        @click="dialogEmpleadoSelector = true"
+                        @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
+                clearEmployee()">
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lEmployee') }} 
+                    <span class="red-text">*</span>
+                  </div>
+                </template>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagInitialDateWorkteam">
+          <!--  Filtro por fecha para equipos de trabajo -->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarStartDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline"
+                            @keydown.enter="find"
+                            :value="setSeparatorToDatePickerDays(filterInitialDate)"                           
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''"
+                            >
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lStartDateShort') }} 
+                              </div>
+                            </template>
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarStartDate = false"
+                v-if="calendarStartDate"
+                v-model="filterInitialDate"
+                :max="filterFinalDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagFinalDateWorkteam">
+          <!-- Filtro por fecha para equipos de trabajo-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarFinalDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            :disabled="filterInitialDate.length === 0"
+                            @keydown.enter="find"
+                            append-icon="mdi-calendar-month-outline"
+                            :value="setSeparatorToDatePickerDays(filterFinalDate)"
+                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lEndDate') }} 
+                              </div>
+                            </template>
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFinalDate = false"
+                v-if="calendarFinalDate"
+                v-model="filterFinalDate"
+                :min="filterInitialDate"
+                :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagInitialDate">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -498,7 +611,7 @@
           </v-autocomplete>
       </v-col>                  
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
-          <!--          Filtro por fecha Garantia desde-->
+          <!--Filtro por fecha Garantia desde-->
           <v-menu
               class="px-4 ma-4"
               v-model="calendarWarrantyDateStartActive"
@@ -777,6 +890,11 @@
                color="primary"
                @click="find">{{ $t('bSearch') }}
         </v-btn>
+        <v-btn v-if="searchFunctionWorkteam" :disabled="(selectedIdsEmployees.length === 0)"
+               class="mb-4 ml-3" right
+               color="primary"
+               @click="findWorkteam">{{ $t('bSearch') }}
+        </v-btn>
         <v-btn v-if="calculateFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate)"
                class="mb-4 ml-3" right
@@ -834,6 +952,18 @@
                        @save="saveEmpleadoSelector"
                        :key="selectorId"
                        class="elevation-2">
+    </empleado-selector>
+    <empleado-selector v-if="flagSelectorEmployeeWorkteam" ref="employeesSelector"
+                       :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
+                       :singleSelection="true" @cancel="dialogEmpleadoSelector = false; selectorId += 1"
+                       @save="saveEmpleadoSelector"
+                       :key="selectorId"
+                       class="elevation-2">
+    </empleado-selector>
+    <empleado-selector v-if="flagSelectorPLWorkteam" :flag-selector-r-t="true" :dialogEmpleadoSelector.sync="dialogRTsSelector"
+                       :empleadoSelected.sync="rtsSelected"
+                       :page-title="this.$t('tSelectRT')" :singleSelection="true" @save="saveRTsSelector"
+                       @cancel="dialogRTsSelector = false;">
     </empleado-selector>
     <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
                        :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
@@ -963,6 +1093,7 @@ export default {
     addRequestFunction: {type: Function},
     addFunction: {type: Function},
     searchFunction: {type: Function},
+    searchFunctionWorkteam:{type: Function},
     calculateFunction: {type: Function},
     exportFunction: {type: Function},
     exportFunctionHolidays: {type: Function},
@@ -999,9 +1130,13 @@ export default {
     flagFinalMonth: {type: Boolean},
     flagFinalMonthBR: {type: Boolean},
     flagInitialDate: {type: Boolean},
+    flagInitialDateWorkteam: {type: Boolean},
+    flagSelectorEmployeeWorkteam:{type: Boolean},
+    flagSelectorPLWorkteam:{type: Boolean},
     flagWeekDate: {type: Boolean},
     flagInitialLongTermDate: {type: Boolean},
     flagFinalDate: {type: Boolean},
+    flagFinalDateWorkteam: {type: Boolean},
     flagFinalLongTermDate: {type: Boolean},
     flagWarantyDateBetween: {type: Boolean},
     flagEstadosVacaciones: {type: Boolean},
@@ -1394,6 +1529,12 @@ export default {
       this.searchFunction()
     },
     /**
+     * Busca los proyectos con esos managers
+     */
+     findWorkteam() {
+      this.searchFunctionWorkteam()
+    },
+    /**
      * Calcula rentabilidad
      */
     calculate() {
@@ -1562,7 +1703,7 @@ export default {
       }
       this.dialogRTsSelector = false
 
-      if (this.flagInitialDate && this.flagFinalDate && this.flagSelectorEmployee && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
+      if ((this.flagInitialDate || this.flagInitialDateWorkteam) && (this.flagFinalDate || this.flagFinalDateWorkteam) && (this.flagSelectorEmployee || this.flagSelectorEmployeeWorkteam) && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
         if (this.rtsSelectedIds.length !== 0) {
           this.$refs.employeesSelector.retrieveEmployeesByIdRTList(this.rtsSelectedIds)
           this.manDisabled = true
@@ -1577,35 +1718,6 @@ export default {
       //this.getResponsablesTecnicos()
       this.dialogRTsSelector = true
     },
-    /**
-     * Obtiene responsables técnicos
-
-     getResponsablesTecnicos() {
-      this.rtsList = []
-      if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
-        let idRolResponsableTecnico = 5;
-        empleadosService
-          .getEmployeesByIdRol(idRolResponsableTecnico)
-          .then((response) => {
-            this.rtsList = response.data;
-          })
-          .catch((error) => {
-            this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          });
-      } else{
-        empleadosService.getRts()
-            .then((response) => {
-              this.rtsList = response.data
-              this.rtFilterActive = this.rtsList.length > 1;
-            })
-            .catch((error) => {
-              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-    }
-    },*/
-
 
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
@@ -1658,22 +1770,6 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    /*
-    getManagers() {
-    this.managerList = []
-    if(!this.flagEmployeesManagers){
-      this.filterActive = true
-    } 
-    empleadosService.getAllManagers(this.filterActive)
-      .then((response) => {
-        this.managerList = response.data
-        })
-      .catch((error) => {
-        this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
-    },
-     */
     saveManagerSelector(managers) {
       this.managerSelectedIds = []
       this.managerSelected = managers
@@ -1687,9 +1783,8 @@ export default {
 
       this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
-      if (this.flagInitialDate && this.flagFinalDate && this.flagSelectorEmployee && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
+      if ((this.flagInitialDate || this.flagInitialDateWorkteam) && (this.flagFinalDate || this.flagFinalDateWorkteam) && (this.flagSelectorEmployee || this.flagSelectorEmployeeWork) && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
         if (this.managerSelectedIds.length !== 0) {
-          //this.$refs.employeesSelector.retrieveEmployeesByidManagersList(this.managerSelectedIds)
           this.rtDisabled = true
         } else {
           this.$refs.employeesSelector.retrieveEmpleados()
@@ -1779,8 +1874,8 @@ export default {
     },
     multipleRows() {
       let cont = 0
-      let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagFinalDate,
-        this.flagSelectorProject, this.flagUE, this.flagUEGMI, this.flagSelectorEmployee, this.flagRC, this.flagRT, this.flagName,
+      let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagInitialDateWorkteam, this.flagFinalDate, this.flagFinalDateWorkteam,
+        this.flagSelectorProject, this.flagUE, this.flagUEGMI, this.flagSelectorEmployee, this.flagSelectorEmployeeWorkteam, this.flagRC, this.flagRT, this.flagName,
         this.flagStatus, this.flagIAsPasadas, this.flagCode, this.flagOriginProject, this.flagCliente, this.flagManagers,
         this.flagEstadosVacaciones, this.flagSelector, this.flagInitalDateBetween, this.calendarStartDateStartActive,
         this.flagFinalDateBetween, this.flagWarantyDateBetween, this.flagInitalDateBetween, this.flagFinalDateBetween,
@@ -1831,11 +1926,7 @@ export default {
   computed: {
     sobreesfuerzoCase(){
       if(this.flagJustificacionSobreesfuerzo){
-        if(this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0){
-          return true
-        }else{
-          return false
-        }
+        return this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0;
       }else{
         return false
       }

@@ -311,10 +311,7 @@ export default {
       this.expanded.push(value)
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-        return true
+      return pageCount != 1;
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
@@ -349,7 +346,7 @@ export default {
       return this.$vuetify.theme.dark
     },
     headers(){
-      let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,4)
+      let headers = this.headersFinal.slice(0,4)
       headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
       return headers
     },
