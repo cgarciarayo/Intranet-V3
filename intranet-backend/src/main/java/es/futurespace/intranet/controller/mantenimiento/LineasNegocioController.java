@@ -94,7 +94,6 @@ public class LineasNegocioController {
     public ResponseEntity<Void> deleteLineasNegocio(@RequestParam Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
         try {
             log.info(LogConstants.LOG_DELETE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.deleteLineasNegocio(id);
@@ -122,7 +121,6 @@ public class LineasNegocioController {
     public ResponseEntity<Void> activateLineasNegocio(@RequestParam Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
         try {
             log.info(LogConstants.LOG_ACTIVATE_LINEASNEGOCIO, userLoggedIn, RequestMethod.POST, id);
             lineasNegocioService.activateLineasNegocio(id);

@@ -203,6 +203,7 @@
                         :custom-day-renderer="themeRendererFuntion"
                         @select-range="clickDay"
                         :enable-range-selection="true"
+                        :key="componentKey"
                       >
                       </Calendar>
                     </v-col>
@@ -572,6 +573,7 @@ import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 const DIA_FUTURE = "Dia Future";
 const DIA_FESTIVO = "Dia Festivo";
 const DIA_SELECCIONADO = "Seleccionado";
+const DIA_DESELECCIONADO = "No Seleccionado";
 const ESTADO_DISFRUTADA = "Disfrutada";
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente";
 const ESTADO_VALIDADA = "Validada";
@@ -587,7 +589,14 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       user: {},
+      dataSourceItem:{
+        startDate: null,
+        endDate: null,
+        name: null,
+      },
+      fechaElegida: new Date(),
       idCiaEmpleado: -1,
       calendar: false,
       timePickers: false,
@@ -705,6 +714,9 @@ export default {
           );
         });
     },
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     fetchVacationRequests(idCiaEmpleado) {
       vacacionesService
         .getVacationRequest(idCiaEmpleado)
@@ -795,20 +807,31 @@ export default {
     clickDay(event) {
       let startDate = new Date(event.startDate);
       let finishDate = new Date(event.endDate);
+
+      
       //Si es solo un dia
       if (this.fechaPrimera === null) {
         this.fechaPrimera = startDate;
         this.fechaInicio = startDate;
       }
-      let dataSourceItem = {
+
+      //Reasignación de fecha de fin para que no se quede guardada en nuevos rangos
+      if(this.dataSourceItem.endDate != null){
+        if(finishDate.getTime() < this.dataSourceItem.endDate.getTime()){
+          finishDate = this.dataSourceItem.endDate;
+        }
+      }
+
+      this.dataSourceItem = {
         startDate: this.fechaPrimera,
         endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
 
+
       // Operacion de SELECCION
       this.selectedDatesList.push(this.fechaPrimera, finishDate);
-      this.dataSourceCalendar.push(dataSourceItem);
+      this.dataSourceCalendar.push(this.dataSourceItem);
       let festivos = this.dataSourceCalendar.map((e) => {
         let date = e.startDate;
         this.month = "" + (date.getMonth() + 1);
@@ -837,6 +860,38 @@ export default {
           addedDays++;
         }
       }
+
+
+      //Comportamiento y estilo al seleccionar y deseleccionar un rango de fechas
+      if(this.fechaElegida.getTime() >= event.startDate.getTime() && this.fechaElegida.getTime() <= this.dataSourceItem.endDate.getTime()){
+        
+        //Reinicialización de array y variables
+        this.selectedDatesList = [];
+        this.fechaElegida = new Date();
+        this.startDate = null;
+        this.fechaInicio = null;
+        this.fechaPrimera = null;
+        finishDate = null;
+
+        //Aplicación de estilo a días que han sido seleccionados y después deseleccionados
+        this.dataSourceItem.name = DIA_DESELECCIONADO;
+        
+        //Reinicialización del objeto
+        this.dataSourceItem = {
+        startDate: this.fechaPrimera,
+        endDate: finishDate,
+        name: DIA_SELECCIONADO,
+        };
+
+        //Renderizado del calendario
+        this.forceRerender();
+      }else{
+        this.dataSourceItem.name = DIA_SELECCIONADO
+        this.fechaElegida = event.endDate;
+      }
+      
+
+      
 
       if (event.endDate > fecha) {
         this.gestionAvisos(
@@ -1294,6 +1349,10 @@ export default {
         if (dataSourceItem.name === DIA_SELECCIONADO) {
           element.style.backgroundColor = "#9E9E9E";
         }
+        if(dataSourceItem.name === DIA_DESELECCIONADO){
+          element.style.backgroundColor = "rgb(158, 158, 158, 0.25)";
+        }
+        
       }
       if (workdayDaysBetweenToday > 10) {
         element.parentElement.className = "day disabled";
@@ -1352,6 +1411,9 @@ export default {
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
           element.style.backgroundColor = "#9E9E9E";
+        }
+        if(dataSourceItem.name === DIA_DESELECCIONADO){
+          element.style.backgroundColor = "rgb(158, 158, 158, 0.25)";
         }
       }
       if (isWeekend) {

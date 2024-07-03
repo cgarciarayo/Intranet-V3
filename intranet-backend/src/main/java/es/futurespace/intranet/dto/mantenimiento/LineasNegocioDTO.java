@@ -1,20 +1,37 @@
 package es.futurespace.intranet.dto.mantenimiento;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import lombok.*;
+
+import java.sql.Date;
+import java.sql.Timestamp;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class LineasNegocioDTO {
 
-    @Getter @Setter private Integer idLineasNegocio;
+    private Integer idLineaNegocio;
 
-    @Getter @Setter private String lineaNegocio;
+    private String lineaNegocio;
 
-    @Getter @Setter private Boolean activo;
+    private Boolean activo;
 
-    @Getter @Setter private Integer idUnidadEjecucion;
+    private Integer idUnidadEjecucion;
 
-    @Getter @Setter private String unidadEjecucion;
+    private String unidadEjecucion;
+
+    private Integer idCiaUsuarioAlta;
+
+    private Object fechaAlta;
+
+    private Object fechaBaja;
+
+    private Integer idCiaUsuarioModi;
+
+    private Integer idCiaUsuarioBaja;
 
 }

@@ -1232,6 +1232,7 @@ const messages = {
   e1604: 'Alarm is not found to update',
   e1605: 'Alarm already exists',
   e1606: 'Thread of alarm is not found',
+  e1608: 'Query type not allowed',
   // ====== Calendario (1610 - 1619) ======
   e1610: 'Invalid selected office',
   e1611: 'Invalid selected year',

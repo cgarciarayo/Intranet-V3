@@ -51,7 +51,6 @@ public final class Constants {
     //Vacaciones
     public static final String VACACIONES_RESTANTES = "vacaciones";
 
-
     //Cifrado
     public static final String CIFRADO_BYTES = "AES";
     public static final String CIFRADO_BYTES2 = "SHA-1";

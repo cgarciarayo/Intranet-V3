@@ -258,7 +258,7 @@ function bajaEmpleado (idCiaEmpleado){
 function calculaDiasAPagar (idEmpleado,fechaBajaCia){
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/getDiasAPagar/',
+    url: '/api/empleados/getDiasAPagar',
     params:{
       idEmpleado: idEmpleado,
       fechaBajaCia:fechaBajaCia

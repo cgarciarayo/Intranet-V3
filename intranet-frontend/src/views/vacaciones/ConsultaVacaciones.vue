@@ -30,6 +30,7 @@
                         :searchFunction="searchVacations"
                         :exportFunction="confirmExport"
                         :exportFunctionHolidays="confirmExportVacacionesRestantes"
+                        :flagExport="getFlagExport()"
                         />
     <componente-tabla v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                       :elements="listaFinal"
@@ -111,7 +112,7 @@ export default {
       selectedProyectoId: [],
       selectedProjects: [],
       // Array que guarda la información con los empleados y sus vacaciones
-      empleadosVacaciones: null,
+      empleadosVacaciones: [],
       // String para filtro de búsqueda
       search: '',
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
@@ -125,6 +126,7 @@ export default {
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
+      flagExport: false,
     }
   },
   methods: {
@@ -156,6 +158,7 @@ export default {
               this.employeesSelected = true
             }
             this.dialogLoadSpinner = false
+            this.flagExport = true
           })
     },
     confirmExport(){
@@ -294,6 +297,9 @@ export default {
     },
     getId(){
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+    },
+    getFlagExport() {
+      return this.flagExport;
     }
   },
   computed: {

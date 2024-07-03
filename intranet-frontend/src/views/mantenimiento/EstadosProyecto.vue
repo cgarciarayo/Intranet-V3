@@ -30,7 +30,9 @@
                         :itemPorDefecto="defaultEstadosProyecto"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key = "componentKey"
+                        >
     </componente-dialogo>
     <!--
     <componente-tabla :elements="filteredElements" 
@@ -73,6 +75,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -136,6 +139,9 @@ export default {
     }
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -158,6 +164,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false

@@ -154,7 +154,7 @@ export default {
       }
     },
     addItem() {
-      this.$router.push('/intranet/gestionProyectos/proyecto/');
+      this.$router.push('/intranet/gestionProyectos/proyecto');
     },
     editItem(item) {
       this.editedIndex = this.projectsItems.indexOf(item)
@@ -277,6 +277,9 @@ export default {
     },
     confirmExport(){
       this.getDataChild()
+      this.searchVariableByCode = this.searchVariableByCode === null? '' : this.searchVariableByCode;
+      this.searchVariableByName = this.searchVariableByName === null? '' : this.searchVariableByName;
+      this.proyectosPadreSelectedIds = this.proyectosPadreSelectedIds === null? '' : this.proyectosPadreSelectedIds;
       if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
           this.rtsSelectedIds.toString().length == 0 &&
           this.rcsSelectedIds.toString().length == 0 &&
@@ -367,6 +370,7 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
+            console.log(error.response);
             this.gestionAvisos('error',this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false )
           })

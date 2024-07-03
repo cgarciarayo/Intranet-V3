@@ -92,9 +92,10 @@ function updateLineasNegocio(lineaNegocio) {
     method: "put",
     url: "/api/lineasNegocio/update",
     data: JSON.stringify({
-      idLineaNegocio: lineaNegocio.idLineasNegocio,
+      idLineaNegocio: lineaNegocio.idLineaNegocio,
       lineaNegocio: lineaNegocio.lineaNegocio,
       idUnidadEjecucion: lineaNegocio.idUnidadEjecucion,
+      idCiaUsuarioAlta: lineaNegocio.idCiaUsuarioAlta,
       activo: lineaNegocio.activo,
     }),
     headers: {

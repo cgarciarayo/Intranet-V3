@@ -18,6 +18,7 @@ public class CtUnidadesEjecucion {
 
     
     @Column(name = "nombre", length = 60, nullable = false)
+
     private String nombre;
 
     @Column(name = "idCiaDirector", length = 11, nullable = false)

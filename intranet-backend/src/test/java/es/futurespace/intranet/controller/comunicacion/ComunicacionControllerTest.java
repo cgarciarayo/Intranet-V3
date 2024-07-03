@@ -8,13 +8,11 @@ import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +31,7 @@ public class ComunicacionControllerTest {
     private ComunicacionService comunicacionService;
 
     @Test
-    public void getAllDocumentsTest() {
+    void getAllDocumentsTest() {
 
         List<CmDocumentos> cmDocumentosList = new ArrayList<>();
         cmDocumentosList.add(new CmDocumentos());
@@ -53,7 +51,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void newDocumentTest() {
+    void newDocumentTest() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<CmDocumentos> result = null;
@@ -73,9 +71,8 @@ public class ComunicacionControllerTest {
         Assertions.assertNotNull(result.getBody());
     }
 
-
     @Test
-    public void updateDocumentTest() {
+    void updateDocumentTest() {
 
         MockSecurityTest.mockSecurity();
 
@@ -96,7 +93,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void deleteDocument() {
+    void deleteDocument() {
 
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
@@ -117,7 +114,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void getUrlTest() {
+    void getUrlTest() {
 
         String url = StringUtils.EMPTY;
         MockSecurityTest.mockSecurity();
@@ -137,7 +134,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void getAllVideosTest() {
+    void getAllVideosTest() {
 
         List<CmVideos> cmVideosList = new ArrayList<>();
         cmVideosList.add(new CmVideos());
@@ -159,7 +156,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void newVideoTest() {
+    void newVideoTest() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<CmVideos> result = null;
@@ -177,7 +174,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void updateVideoTest() {
+    void updateVideoTest() {
 
         MockSecurityTest.mockSecurity();
         ResponseEntity<CmVideos> result = null;
@@ -196,7 +193,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void deleteVideoTest() {
+    void deleteVideoTest() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
 
@@ -215,7 +212,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void getTipoVideoTest() throws IntranetException {
+    void getTipoVideoTest() throws IntranetException {
 
         List<CtTiposVideo> ctTiposVideoList = new ArrayList<>();
         ctTiposVideoList.add(new CtTiposVideo());
@@ -235,6 +232,4 @@ public class ComunicacionControllerTest {
         Assertions.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
 
     }
-
-
 }

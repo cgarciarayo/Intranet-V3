@@ -184,6 +184,7 @@
                                 <div>
                                   {{ $t('lCif') }} 
                                   <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
+                                  <span class="red-text">*</span>
                                 </div>
                 </template>
               </v-text-field>
@@ -1186,6 +1187,7 @@
       @save="guardarSelectorEmpleado"
       class="elevation-2"
     />
+
   </div>
 </template>
 <script>
@@ -1529,6 +1531,8 @@ export default {
         return this.$t("lCommitment");
       } else if (this.flagPuestos) {
         return this.$t("lPosition");
+      } else if (this.flagLN) {
+        return this.$t("tEditLineasNegocio");
       } else return this.$t("lName");
     },
     colsNombre() {

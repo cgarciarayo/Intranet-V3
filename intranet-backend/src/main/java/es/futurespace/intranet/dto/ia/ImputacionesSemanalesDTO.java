@@ -9,6 +9,8 @@ public class ImputacionesSemanalesDTO {
 
     private String unidadEjecucion;
 
+    private String lineaNegocio;
+
     private Integer idProyectoPadre;
 
     private Integer idProyecto;

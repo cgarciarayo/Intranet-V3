@@ -15,7 +15,7 @@
     </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                         :pageTitle="pageTitle"
-                        :flag-search-with-pagination="true"
+                        :flag-search-with-pagination-cia-code="true"
                          @datosParaBuscar="buscarInformacion"
                         />
     <ComponenteTablaPaginacionBack :headers="headers"

@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
 import java.util.List;
 
 
@@ -76,10 +77,9 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
      * @throws IntranetException en el caso de que no se pueda dar de baja la línea de negocio
      */
     @Override
-    public void deleteLineasNegocio(Integer idLineasNegocio) {
-        lineasNegocioRepository.deactivateById(idLineasNegocio);
+    public void deleteLineasNegocio(Integer idLineasNegocio) throws IntranetException {
+        lineasNegocioRepository.deactivateById(idLineasNegocio,principal.getLoggedIdCia());
     }
-
 
     /**
      * Método para dar de alta de una Línea de negocio
@@ -88,8 +88,8 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
      * @throws IntranetException en el caso de que no se pueda dar de baja la línea de negocio
      */
     @Override
-    public void activateLineasNegocio(Integer idLineasNegocio) {
-        lineasNegocioRepository.activateById(idLineasNegocio);
+    public void activateLineasNegocio(Integer idLineasNegocio) throws IntranetException {
+        lineasNegocioRepository.activateById(idLineasNegocio,principal.getLoggedIdCia());
     }
 
     /**
@@ -106,7 +106,7 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
             throw new IntranetException(ErroresEnum.LN_ALREADY_EXISTS);
         }
         //guardamos la nueva linea de negocio asignando como autor el usuario autenticado
-        //lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
         return lineasNegocioRepository.save(lineaNegocio);
     }
 
@@ -125,7 +125,7 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
         }
 
         //guardamos la nueva línea de negocio asignando como autor el usuario autenticado
-        //lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        lineaNegocio.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         return lineasNegocioRepository.save(lineaNegocio);
     }
 

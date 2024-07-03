@@ -179,6 +179,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                            List<Integer> idsCiaEmpleados,
                                                                            List<Integer> idsProyectos,
                                                                            List<Integer> idsUnidadesEjecucion,
+                                                                           List<Integer> lineasNegocio,
                                                                            boolean conActividad,
                                                                            List<Integer> idsTiposActividad) {
 
@@ -256,16 +257,41 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 informe.setEstados(estadosMesDTOS);
 
+                /***********************************************************************************************
+                 * Modificación: ahora se puede filtrar por unidad de ejecución (UE) y línea de negocio (LN),  *
+                 * el desplegable de líneas de negocio no estará habilitado si no se selecciona una            *
+                 * UE. Varias casuísticas: Con proyecto seleccionado + (UE sin LN ó UE con LN) y               *
+                 * No se ha seleccionado proyecto + (UE sin LN ó UE con LN).                                   *
+                 ***********************************************************************************************/
+
                 // Obtiene las filas de ImputacionesProyectos en función de los filtros recibidos
                 if (idsProyectos.isEmpty() && idsUnidadesEjecucion.isEmpty()) {
                     imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByIdsPeriodoImputaciones(periodosImputacion, idsTiposActividad);
                 } else if (!idsProyectos.isEmpty() && idsUnidadesEjecucion.isEmpty()) {
                     imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, idsProyectos, idsTiposActividad);
-                } else if (idsProyectos.isEmpty()) {
-                    proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion);
-                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectos, idsTiposActividad);
-                } else {
-                    proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion);
+                } else if (idsProyectos.isEmpty()) { // ----> DESPLEGABLE DE PROYECTO CON CONTENIDO.
+                    if(!lineasNegocio.isEmpty()) //Linea de Negocio distinto de Null.
+                    {
+                        proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion, lineasNegocio);
+                        imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectos, idsTiposActividad);
+                    }
+                    else //Linea de Negocio a Null.
+                    {
+                        proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitIdLnNull(fechaInicio, fechaFin, idsUnidadesEjecucion);
+                        imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectos, idsTiposActividad);
+                    }
+                } else { // ----> DESPLEGABLE DE PROYECTO SIN CONTENIDO.
+                    if(!lineasNegocio.isEmpty()) //Linea de Negocio distinto de Null.
+                    {
+                        proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion, lineasNegocio);
+                        //imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectos, idsTiposActividad);
+                    }
+                    else //Linea de Negocio a Null.
+                    {
+                        proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitIdLnNull(fechaInicio, fechaFin, idsUnidadesEjecucion);
+                        //imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proye
+                    }
+                    //proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion, lineasNegocio);
                     proyectosAux = new ArrayList<>();
                     for (int proyecto : proyectos) {
                         if (idsProyectos.contains(proyecto)) {
@@ -288,6 +314,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionesSemanalesDTO.setUnidadEjecucion(null);
                     } else {
                         imputacionesSemanalesDTO.setUnidadEjecucion(imputacionProyecto.getProyecto().getUnidadEjecucion().getNombre());
+
+                        if (imputacionProyecto.getProyecto().getLineasNegocio() == null) { // ---> Desplegable de Lineas de Negocio vacío (No se selecciona nada).
+                            imputacionesSemanalesDTO.setLineaNegocio(null);
+                            //imputacionesSemanalesDTO.setLineaNegocio(imputacionProyecto.getProyecto().getLineasNegocio().getLineaNegocio());
+                        }
+                        else // ---> Desplegable de Lineas de Negocio con contenido.
+                        {
+                            if(lineasNegocio.isEmpty()) //No coincide con lo seleccionado en el desplegable, porque no se seleccionó nada.
+                            {
+                                imputacionesSemanalesDTO.setLineaNegocio(imputacionProyecto.getProyecto().getLineasNegocio().getLineaNegocio());
+                            }
+                            else if(lineasNegocio.get(0) == imputacionProyecto.getProyecto().getIdLineasNegocio()) //Coincide con lo seleccionado en el desplegable.
+                            {
+                                //Se guardará solo si coincide con lo seleccionado en el desplegable de líneas de negocio.
+                                imputacionesSemanalesDTO.setLineaNegocio(imputacionProyecto.getProyecto().getLineasNegocio().getLineaNegocio());
+                            }
+                        }
                     }
                     imputacionesSemanalesDTO.setIdProyectoPadre(imputacionProyecto.getProyecto().getIdProyectoPadre());
                     imputacionesSemanalesDTO.setIdProyecto(imputacionProyecto.getIdProyecto());
@@ -1704,8 +1747,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private List<LocalDate> calcularMesesConsultar(Date fechaInicio, Date fechaFin) {
 
+        /************************************************************************************************
+         * Modificación: se ha añadido una limitación para que no muestre un mes más del solicitado     *
+         * en el desplegable (línea 1766 a línea 1769).                                                 *
+         ************************************************************************************************/
+
         LocalDate mes = fechaInicio.toLocalDate();
         LocalDate mesSiguiente;
+        LocalDate ffin = fechaFin.toLocalDate();
 
         List<LocalDate> mesesConsultar = new ArrayList<>();
         mesesConsultar.add(mes);
@@ -1715,7 +1764,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             mesSiguiente = mes.plusMonths(1);
             mes = mesSiguiente;
 
-            mesesConsultar.add(mesSiguiente);
+            if(!mesSiguiente.equals(ffin))
+            {
+                mesesConsultar.add(mesSiguiente);
+            }
         }
 
         log.info(LogConstants.LOG_FECHAS_CONSULTA, mesesConsultar);

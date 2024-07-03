@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+
 /**
  * Filtro para las solicitudes entrantes que valida el token de autenticidad
  */
@@ -76,28 +77,35 @@ public class XAuthTokenFilter extends GenericFilterBean {
             String authToken = request.getHeader(XAUTH_TOKEN_HEADER_NAME);
         String fixedToken = request.getHeader(FIXED_TOKEN_HEADER_NAME);
 
-        // if the request path is not any of the ones to be ignored
-        if (matchers.stream().noneMatch(matcher -> matcher.matches(request))) {
+        boolean isIgnored = matchers.stream().anyMatch(matcher -> matcher.matches(request));
 
-            // check if the auth token has text
-            if (StringUtils.hasText(authToken)) {
+        // If the route is in the ignored paths list, let's continue without auth
+        if (isIgnored) {
+            log.info("Request Path: " + request.getRequestURI() + ", Is Ignored: " + isIgnored);
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-                // if token is not expired
-                if (!SecurityUtils.tokenExpired(authToken)) {
-                    // get the login from the token
-                    correctToken(authToken, response);
-                } else {
-                    // if token is not valid, send an error
-                    response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_EXPIRED");
-                    return;
-                }
-            } // else if the request is not an OPTIONS method and the origin is not from printer return an error
-            else if (!"OPTIONS".equals(request.getMethod()) && !Objects.equals(fixedToken, FIXED_PASS)) {
-                // if request is not a pre-flight request, and the origin is not from printer, send an error
-                response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_NULL");
+        // check if the auth token has text
+        if (StringUtils.hasText(authToken)) {
+
+            // if token is not expired
+            if (!SecurityUtils.tokenExpired(authToken)) {
+                // get the login from the token
+                correctToken(authToken, response);
+            } else {
+                // if token is not valid, send an error
+                response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_EXPIRED");
                 return;
             }
+        } // else if the request is not an OPTIONS method and the origin is not from printer return an error
+        else if (!"OPTIONS".equals(request.getMethod()) && !Objects.equals(fixedToken, FIXED_PASS)) {
+            // if request is not a pre-flight request, and the origin is not from printer, send an error
+            response.sendError(HttpStatus.UNAUTHORIZED.value(), "TOKEN_NULL");
+            return;
         }
+
+
         // if one of the tokens is valid, continue the request
         filterChain.doFilter(servletRequest, servletResponse);
 

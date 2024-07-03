@@ -91,4 +91,8 @@ public class CoCompania {
 
     @Column(name = "fechaBaja")
     private Date fechaBaja;
+
+    public String getCif() {
+        return cif;
+    }
 }
