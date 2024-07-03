@@ -449,7 +449,10 @@ export default {
       currentDate = new Date(currentDate.getTime() - (offset * 60 * 1000))
 
       //Comprueba que estuviese activo esta semana o la anterior
-      return (currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null);
+      if ((currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null)) {
+        return true
+      }
+      else return false
     },
   // Devuelve una lista de proyectos seleccionados con actividad
     proyectosSeleccionadosConActividad() {
@@ -605,31 +608,8 @@ export default {
         if (item.idProyecto.toString() === "0") {
           this.handleProjectZero(item);
         } else {
-          proyectoService.retrieveProjectInfo(item.idProyecto).then(
-              (result) => {
-                if (result.data) {
-
-                  result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                  if (this.rows[index].actividad !== null) {
-                    result.data.proyecto.actividad = this.rows[index].actividad
-                  }
-                  result.data.proyecto.activities = this.proyectoOriginal.activities
-                  result.data.proyecto.idEstado = 2;
-
-                  this.diasAuxiliar = this.rows[this.rows.indexOf(item)].dias[0]
-                  //aquí
-                  if(this.verificarFechasCierreProyecto(result.data.proyecto)){
-                    this.gestionAvisos('error', 'Error', 'El proyecto seleccionado está fuera de la fecha de finalización y garantía', false, false)
-                    item.idProyecto = 0
-                    this.setProjectTextField(item,index)
-                  }
-                  else {
-                    this.rows.splice(
-                      this.rows.indexOf(item),
-                      1,
-                      this.addDefaultDayTime(result.data.proyecto, false, true)
-                  );
-                }
+          const proyectosSelected = this.proyectosSeleccionadosConActividad();
+          const imputacionSeleccionada = this.createImputacionSeleccionada(item);
 
           proyectosSelected.splice(this.rows.indexOf(item), 1);
 
@@ -766,11 +746,13 @@ export default {
         parseFloat((this.totales[0].V).replace(",", ".")) > 24 || parseFloat((this.totales[0].S).replace(",", ".")) > 24 ||
         parseFloat((this.totales[0].D).replace(",", ".")) > 24 || !this.checkActivityNotNull()) {
         this.$emit("save-button", true)
-      } else if (this.idEstadoImputacion === 3) {
+      } else {
+        if (this.idEstadoImputacion === 3) {
           this.$emit("save-button", true)
         } else {
           this.$emit("save-button", false)
         }
+      }
       this.$emit("rows-beginning", this.idRows)
 
       return item.sumaFila
