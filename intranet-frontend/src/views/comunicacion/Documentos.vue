@@ -204,7 +204,8 @@ export default {
     // },
 
     actionSelection(editedItem) {
-      //this.editedItem = editedItem;
+      
+      this.editedItem = editedItem;
       if (this.editedItem.idDocumento === -1) {
         console.log("creando un nuevo documento con:", this.editedItem);
         this.newDocument(this.editedItem);
