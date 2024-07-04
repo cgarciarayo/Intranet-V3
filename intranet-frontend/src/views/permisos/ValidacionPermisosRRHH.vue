@@ -11,6 +11,7 @@
       :string="stringAviso"
       :title="titleAviso"
       :flag-button-yes-or-no="buttonYesOrNo"
+      :flag-button-yes-or-no-permiso="buttonYesOrNoPermiso"
       :icon="icon"
       :flag-button-cancel-or-reject="buttonAccpetOrReject"
       :flag-text-area="flagTextArea"
@@ -749,6 +750,7 @@ export default {
       titleAviso: "",
       icon: "",
       buttonYesOrNo: false,
+      buttonYesOrNoPermiso: false,
       labelTextArea: "",
       flagTextArea: false,
       textAreaValidation: "",
@@ -885,7 +887,7 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation, textArea, persistent, buttonAcceptOrReject) {
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation, textArea, persistent, buttonAcceptOrReject, buttonYesOrNoPermiso) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -895,6 +897,7 @@ export default {
       this.isPersistent = persistent
       this.buttonAccpetOrReject = buttonAcceptOrReject
       this.buttonYesOrNo = false
+      this.buttonYesOrNoPermiso = buttonYesOrNoPermiso
     },
 
     yearsSelector() {
@@ -914,7 +917,7 @@ export default {
       this.requestRRHH = [];
       this.activeSpinner();
       solicitudesPermisosService
-        .getRequestsValidaciones(3)
+        .getRequestsValidaciones(3,0)
         .then((response) => {
           this.requestRRHH = response.data;
         })
@@ -991,6 +994,14 @@ export default {
       }
     },
     confirmarRechazo(item) {
+      console.log("confirmarRechazo INICIO");
+      let rechazoPeticion = false;
+      let rechazoGeneral= true;
+      //Estado pendiente de validar justificante  debe existir la opcion de rechazar peticion aparte de la de rechazar justificante
+      if(item.estado.idEstado==8){
+        rechazoPeticion = true;
+        rechazoGeneral = false;
+      }
       this.confirmaOperacionConTextArea(
         "question",
         this.$t("tPermissionReject"),
@@ -999,7 +1010,8 @@ export default {
         this.$t("lVacationRefuseTextAreaMessageCanNotBeEmpty"),
         true,
         true,
-        true
+        rechazoGeneral,
+        rechazoPeticion
       );
       this.$refs.modalDialog
         .popUpPromise()
@@ -1009,11 +1021,12 @@ export default {
             this.activeSpinner();
             item.isValidada = false;
             solicitudesPermisosService
-              .updateEstadoSolicitudValidacionRRHH(item, result.value)
+              .updateEstadoSolicitudValidacionRRHH(item, result.value, result.rechazoPermiso)
               .then(() => {
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
+                this.getRequestDisfrutadas();
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lPermissionValidationRejectAlert'), false, false)
               })
           }
@@ -1055,6 +1068,7 @@ export default {
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
+                this.getRequestDisfrutadas();
               });
           }
         })
@@ -1079,7 +1093,6 @@ export default {
       solicitudesPermisosService
         .getAllRequest()
         .then((response) => {
-          console.log("RESPUESTA: "+ response);
           this.requestGeneral = response.data;
           this.requestGeneralValidacion = response; /*Aquí se recoge la respuesta del GET para la información a exportar al Excel.*/
         })
@@ -1123,7 +1136,7 @@ export default {
       this.activeSpinner();
       this.requestPendienteJust = [];
       solicitudesPermisosService
-        .getRequestsValidaciones(8)
+        .getRequestsValidaciones(5,8)
         .then((response) => {
           this.requestPendienteJust = response.data;
         })
@@ -1268,6 +1281,7 @@ export default {
     this.getRequestValidationRRHH();
     this.getRequestPendienteJustificante();
     this.getRequestValidationGeneral();
+    this.getRequestDisfrutadas();
   },
 };
 </script>
