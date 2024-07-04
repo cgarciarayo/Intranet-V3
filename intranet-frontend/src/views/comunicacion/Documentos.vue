@@ -194,19 +194,11 @@ export default {
           );
         });
     },
-    // actionSelection(editedItem) {
-    //   this.editedItem = editedItem;
-    //   if (this.editedItem.idDocumento === -1) {
-    //     this.newDocument(this.editedItem);
-    //   } else {
-    //     this.updateDocument(this.editedItem);
-    //   }
-    // },
 
     actionSelection(editedItem) {
       
       this.editedItem = editedItem;
-      if (this.editedItem.idDocumento === -1) {
+      if (this.editedItem.idDocumento === undefined) {
         console.log("creando un nuevo documento con:", this.editedItem);
         this.newDocument(this.editedItem);
       } else {
@@ -348,6 +340,7 @@ export default {
         this.dialogEdit = false;
       }
     },
+
     closeDelete() {
       this.resetearEditedItem();
     },
