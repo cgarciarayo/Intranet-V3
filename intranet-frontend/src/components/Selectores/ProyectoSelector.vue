@@ -354,9 +354,10 @@ export default {
 
     },
     cancel() {
-      this.$emit('cancel')
-      this.search = null;
-      this.selectedProyecto = this.afterSelectionProyecto
+      this.$emit('cancel'),
+      this.search = '',
+      this.retrieveProyectos(),
+      this.selectedProyecto = this.proyectos
     },
     /**Almacena los elementos traídos desde el hijo */
     saveProyectos(proyectos) {
