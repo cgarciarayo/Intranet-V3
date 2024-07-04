@@ -1,46 +1,18 @@
 <template>
   <div>
-    <dialog-avisos
-      ref="modalDialog"
-      :string="stringAviso"
-      :title="titleAviso"
-      :flag-button-yes-or-no="buttonYesOrNo"
-      :icon="icon"
-      :flag-button-cancel-or-reject="buttonAccpetOrReject"
-      :flag-text-area="flagTextArea"
-      :text-area-validation="textAreaValidation"
-      :text-area-label="labelTextArea"
-      :persistent="isPersistent"
-    >
+    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
-    <componente-cabecera
-      :page-title="pageTitle"
-      :search="search"
-      :filter-search-function="filterSearchFunction"
-      :flag-search="true"
-      :add-function="addItem"
-    >
+    <componente-cabecera :page-title="pageTitle" :search="search" :filter-search-function="filterSearchFunction"
+      :flag-search="true" :add-function="addItem">
     </componente-cabecera>
-    <componente-dialogo
-      ref="componenteDialogo"
-      :ancho="ancho"
-      :cerrar="close"
-      :dialogo="dialogEdit"
-      :flagDocumento="true"
-      :flagNombre="true"
-      @guardarDatos="saveItemConfirm"
-      :titulo="itemDialogTitle"
-      :key = "componentKey"
-    >
+    <componente-dialogo ref="componenteDialogo" :ancho="ancho" :cerrar="close" :dialogo="dialogEdit" :flagDocumento="true"
+      :flagNombre="true" @guardarDatos="saveItemConfirm" :titulo="itemDialogTitle" :key="componentKey">
     </componente-dialogo>
-    <componente-tabla
-      v-if="documents && documents.length > 0"
-      :elements="filteredElements"
-      :headers="headers"
-      :call-edit="editItem"
-      :call-delete="deleteItem"
-    ></componente-tabla>
+    <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers"
+      :call-edit="editItem" :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
@@ -171,9 +143,9 @@ export default {
 
         return this.search
           ? !this.search
-              .toLowerCase()
-              .split(" ")
-              .some((p) => !toSearch.toLowerCase().includes(p))
+            .toLowerCase()
+            .split(" ")
+            .some((p) => !toSearch.toLowerCase().includes(p))
           : " ";
       });
     },
@@ -182,7 +154,7 @@ export default {
     },
   },
   methods: {
-    forceRerender(){
+    forceRerender() {
       this.componentKey += 1
     },
     activarSpinner() {
@@ -222,14 +194,18 @@ export default {
           );
         });
     },
+
     actionSelection(editedItem) {
+      
       this.editedItem = editedItem;
-      if (this.editedItem.idDocumento === -1) {
+      if (this.editedItem.idDocumento === undefined) {
         this.newDocument(this.editedItem);
       } else {
         this.updateDocument(this.editedItem);
       }
     },
+
+
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
@@ -270,8 +246,7 @@ export default {
       this.message = this.$t("lSaving");
       this.editedItem.fechaPublicacion = new Date();
       this.editedItem.idOficina = this.user.oficina.idOficina;
-      comunicacionService
-        .newDocument(this.editedItem)
+      comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments();
           this.desactivarSpinner();
@@ -298,8 +273,7 @@ export default {
     updateDocument() {
       this.message = this.$t("lSaving");
       this.activarSpinner();
-      comunicacionService
-        .updateDocument(this.editedItem)
+      comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.desactivarSpinner();
           this.getDocuments();
@@ -362,6 +336,7 @@ export default {
         this.dialogEdit = false;
       }
     },
+
     closeDelete() {
       this.resetearEditedItem();
     },

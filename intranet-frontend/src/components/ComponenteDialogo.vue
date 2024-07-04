@@ -1070,6 +1070,7 @@
                 :rules="[
                   rules.validations.required,
                   rules.validations.notEmptyText,
+                  rules.validations.web,
                 ]"
                 :label="$t('lUrl')"
                 :placeholder="$t('lRequiredPlaceholder')"
