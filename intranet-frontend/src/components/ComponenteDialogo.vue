@@ -1017,7 +1017,7 @@
               >
                 <template v-slot:label>
                   <div>
-                    {{ labelNombre }}
+                    {{ titulo }}
                   </div>
                 </template>
               </v-text-field>
@@ -1531,9 +1531,9 @@ export default {
         return this.$t("lCommitment");
       } else if (this.flagPuestos) {
         return this.$t("lPosition");
-      } else if (this.flagLN) {
+      } /*else if (this.flagLN) {
         return this.$t("tEditLineasNegocio");
-      } else return this.$t("lName");
+      }*/ else return this.$t("lName");
     },
     colsNombre() {
       if (this.flagCliente || this.flagCompania || this.flagPuestos) {
