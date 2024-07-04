@@ -118,7 +118,7 @@ const routes = [
                 path: '/intranet/ia/semanal',
                 name: 'semanalIA',
                 component: ImputacionActividadSemanal,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tWeeklyActivityReport') }
             },
             {
@@ -181,7 +181,7 @@ const routes = [
                 path: '/intranet/ia/IAsPasadas',
                 name: 'iasPasadas',
                 component: IAsPasadas,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tIAsPasadas') }
             },
             {
