@@ -42,7 +42,6 @@ import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
 import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
-import Rentabilidad from '@/views/mantenimiento/Rentabilidad'
 import Calendario from '@/views/mantenimiento/calendario/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
 import GestionProyectos from '@/views/proyectos/GestionProyectos'
@@ -430,13 +429,6 @@ const routes = [
                 beforeEnter: requireRoles(['ROLE_ADMIN']),
                 component: Clientes,
                 meta: { requiresAuth: true, title: i18n.t('tMantenimientoClientes') }
-            },
-            {
-                path: '/intranet/mantenimiento/rentabilidad',
-                name: 'rentabilidad',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                component: Rentabilidad,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoRentabilidad') }
             },
             {
                 path: '/intranet/mantenimiento/sectores',

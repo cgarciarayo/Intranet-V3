@@ -758,11 +758,6 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'rentabilidad' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.profitability")
-        }}</v-list-item-title>
-      </v-list-item>
       <v-list-item link  v-if="isAdmin" :to="{ name: 'clientes' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.clients")
