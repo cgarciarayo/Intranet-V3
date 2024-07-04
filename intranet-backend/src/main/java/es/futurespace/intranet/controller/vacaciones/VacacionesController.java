@@ -1,9 +1,5 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrValidatorOrPL;
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrManager;
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrUser;
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasAdminOrLeadershipRole;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
@@ -16,7 +12,6 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
@@ -31,7 +26,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
@@ -225,7 +219,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se
      * pudieron crear las solicitudes
      */
-    @IsAdminOrUser
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
@@ -530,7 +523,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si salta un
      * error no identificado
      */
-    @IsAdminOrValidatorOrPL
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
@@ -566,7 +558,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @IsAdminOrManager
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
@@ -776,7 +767,6 @@ public class VacacionesController {
      * @param response        El response entity
      * @return The modelAndView of the Excel
      */
-    @HasAdminOrLeadershipRole
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@PathVariable String originView,
                                          @RequestParam(required = false) List<Integer> idEmpleadosList,
@@ -841,7 +831,6 @@ public class VacacionesController {
         }
     }
 
-    @IsAdminOrManager
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam List<Integer> idEmpleadosList,

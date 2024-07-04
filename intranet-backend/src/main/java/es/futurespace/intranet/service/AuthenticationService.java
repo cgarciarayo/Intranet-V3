@@ -19,6 +19,7 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -56,12 +57,12 @@ public class AuthenticationService {
      *
      * @param username nombre de usuario
      * @param password contraseña
-     * @param seed     semilla aleatoria para generar un token único para las credenciales dadas
      * @return el token generado si la autentificación fue exitosa. En caso contrario, lanza una excepción en tiempo de ejecución
      */
     @Transactional
-    public Token authenticate(String username, String password, String seed) throws IntranetException {
+    public Token authenticate(String username, String password) throws IntranetException {
         AuthenticatedUser details = userDetailsMapper.loadByUsername(username);
+        String seed = String.valueOf(new Date().getTime());
 
         try {
             // execute the authentication

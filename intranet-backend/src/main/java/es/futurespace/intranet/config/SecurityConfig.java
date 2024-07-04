@@ -23,15 +23,24 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+
+import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(securedEnabled = true)
 @Profile("!" + Constants.SPRING_PROFILE_NO_AUTH)
 public class SecurityConfig {
-
+    private static final String LOGIN_URL = "/authentication";
+    private static final String API_PATH = "/api";
+    private static final String INTRANET_PATH = "/intranet";
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
@@ -40,7 +49,7 @@ public class SecurityConfig {
     private final UserDetailsMapper userDetailsMapper;
 
     @Value("${spring.profiles.active:}")
-    private String activeProfiles;
+    private String activeProfile;
     @Value("${spring.ldap.urls}")
     private String ldapUrl;
     @Value("${spring.ldap.base}")
@@ -82,7 +91,6 @@ public class SecurityConfig {
     @Value("${guest-users.in-memory.rrhh-admin.password}")
     private String rrhhAdminPassword;
 
-
     public SecurityConfig(UserDetailsMapper userDetailsMapper) {
         this.userDetailsMapper = userDetailsMapper;
     }
@@ -92,49 +100,65 @@ public class SecurityConfig {
      * Los constructores permiten especificar un mensaje de error y la causa.
      */
     public static class SecurityException extends Exception {
-        // llama al constructor de la clase base (Exception) que toma un String como argumento
         public SecurityException(String message) {
             super(message);
         }
-
-        // llama al constructor de la clase base (Exception) que acepta tanto un String como un Throwable
-        // establece tanto el mensaje de error como la causa proporcionando ayuda en la depuración al mostrar la causa original del error
         public SecurityException(String message, Throwable cause) {
             super(message, cause);
         }
     }
 
-    /**
-     * Configurar el {@link HttpSecurity} para activar la seguridad
-     * Retirado ".csrf(csrf -> csrf.disable())" con el objeto de que
-     * Spring Security aplique su comportamiento csrf predeterminado
-     * La configuración predeterminada de CSRF en Spring Security está habilitada
-     * y protege automáticamente contra ataques de CSRF en solicitudes que cambian el estado.
-     *
-     * @param http el configurador de seguridad http
-     * @throws SecurityException si se produce un error
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws SecurityException {
-        //Devuelve la instancia del bean del tipo AuthenticationConfig
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
+
         try {
-
-            http
-                    .sessionManagement(management -> management
-                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .csrf(csrf -> csrf.disable())
-                    .authorizeHttpRequests(requests -> requests
-                            // estas solicitudes tienen libre acceso
-                            .requestMatchers(config.getIgnoredPaths()).permitAll()
-                            // cualquier otra solicitud requiere autenticación
-                            .anyRequest().authenticated());
-
-            http
-                    .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
-                            UsernamePasswordAuthenticationFilter.class);
+            if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
+                http.csrf(AbstractHttpConfigurer::disable);
+            } else {
+                http.csrf(withDefaults());
+            }
+                http
+                        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .authorizeHttpRequests(authorize -> authorize
+                                .requestMatchers(API_PATH+LOGIN_URL).permitAll()
+                                .requestMatchers("error/**").permitAll()
+                                .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
+                                .requestMatchers(API_PATH+"/communication/videos").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/fichajesOnline/estadoConexion").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/ia/semanal").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAuthority("ROLE_MANAGER")
+                                .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .anyRequest().authenticated())
+                        .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
+                                UsernamePasswordAuthenticationFilter.class)
+                        .formLogin(form -> form
+                            .loginPage(LOGIN_URL)
+                            .defaultSuccessUrl("/intranet/inicio", true)
+                            .permitAll())
+                        .logout(logout -> logout
+                            .logoutUrl("/logout")
+                            .logoutSuccessUrl(API_PATH+LOGIN_URL)
+                            .deleteCookies("JSESSIONID")
+                            .invalidateHttpSession(true)
+                            .clearAuthentication(true));
             return http.build();
+
         } catch (Exception e) {
             throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);
         }
@@ -181,5 +205,17 @@ public class SecurityConfig {
         return new SecurityEvaluationContextExtension();
     }
 
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
+        config.setMaxAge(3600L); // 1 hora
 
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 }

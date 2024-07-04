@@ -1,7 +1,5 @@
 package es.futurespace.intranet.controller.ia;
 
-
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRole;
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
@@ -51,7 +49,6 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
-    @HasManagementRole
     @PostMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,

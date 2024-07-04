@@ -1,13 +1,10 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -45,7 +42,6 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -74,7 +70,6 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -151,7 +146,6 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           * o alguna validacion lo lanza
      */
-    @IsAdmin
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam Integer idContacto,
                                               @RequestParam Integer idCliente) throws IntranetException {

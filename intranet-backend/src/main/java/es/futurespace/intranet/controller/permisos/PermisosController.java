@@ -1,12 +1,10 @@
 package es.futurespace.intranet.controller.permisos;
 
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.PermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -66,7 +64,6 @@ public class PermisosController {
      * @throws IntranetException ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      *                           ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @IsAdmin
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public  ResponseEntity<String>  createPermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
@@ -90,7 +87,6 @@ public class PermisosController {
      * @return String de tipo OK
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> updatePermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
         //Se comprueba que el usuario esta logged
@@ -113,7 +109,6 @@ public class PermisosController {
      * @return String de confirmación
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BORRARPERMISOID_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> deletePermiso(@PathVariable Integer id) throws IntranetException{
         //Se comprueba que el usuario esta logged
@@ -135,7 +130,6 @@ public class PermisosController {
      * @return String de tipo OK
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BAJAPERMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> bajaPermiso(@PathVariable Integer id) throws IntranetException {
         //Se comprueba que el usuario esta logged
@@ -158,7 +152,6 @@ public class PermisosController {
      * @return String de tipo OK
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> activarPermiso(@PathVariable Integer id) throws IntranetException {
         //Se comprueba que el usuario esta logged
@@ -172,20 +165,4 @@ public class PermisosController {
             throw new IntranetException(CtTipoPermiso.class,HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
