@@ -199,10 +199,8 @@ export default {
       
       this.editedItem = editedItem;
       if (this.editedItem.idDocumento === undefined) {
-        console.log("creando un nuevo documento con:", this.editedItem);
         this.newDocument(this.editedItem);
       } else {
-        console.log("Actualizando un nuevo documento con:", this.editedItem);
         this.updateDocument(this.editedItem);
       }
     },
@@ -244,7 +242,6 @@ export default {
       });
     },
     newDocument() {
-      console.log("newDocument ha sido llamado con:", document);
       this.activarSpinner();
       this.message = this.$t("lSaving");
       this.editedItem.fechaPublicacion = new Date();
@@ -274,7 +271,6 @@ export default {
         });
     },
     updateDocument() {
-      console.log("updateDocument ha sido llamado con:", document);
       this.message = this.$t("lSaving");
       this.activarSpinner();
       comunicacionService.updateDocument(this.editedItem)
