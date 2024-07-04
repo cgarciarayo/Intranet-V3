@@ -498,14 +498,14 @@ const routes = [
                 path: '/intranet/mantenimiento/empleadosEquipo',
                 name: 'EmpleadosEquipo',
                 component: EmpleadosEquipo,
-                beforeEnter: requireAdmin,
+                beforeEnter: requireRoles(['ROLE_ADMIN']),
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosEquipo')}
             },
             {
                 path: '/intranet/mantenimiento/plEmpleadosEquipo',
                 name: 'PLEmpleadosEquipo',
                 component: PLEmpleadosEquipo,
-                beforeEnter: requireAdmin,
+                beforeEnter: requireRoles(['ROLE_ADMIN']),
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoPLEmpleadosEquipo')}
             },
             {
