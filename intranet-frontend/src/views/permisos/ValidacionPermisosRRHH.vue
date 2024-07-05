@@ -884,6 +884,7 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       this.buttonAccpetOrReject = false
+      this.buttonYesOrNoPermiso = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
