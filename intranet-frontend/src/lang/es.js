@@ -992,6 +992,8 @@ const messages = {
     bPreviousWeek: 'Ir a semana anterior',
     bCurrentWeek: 'Ir a semana actual',
     bReject: 'Rechazar',
+    bRejectPermiso: 'Rechazar Permiso',
+    bRejectJustificante: 'Rechazar Justificante',
     bRequest: 'Solicitar',
     bSave: 'Guardar',
     bSaveRentability: 'Guardar Rentabilidad',

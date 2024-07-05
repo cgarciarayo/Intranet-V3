@@ -50,12 +50,13 @@ function getAllRequest() {
   });
 }
 
-function getRequestsValidaciones(idEstado) {
+function getRequestsValidaciones(idEstado, idEstado2) {
   return AXIOS({
     method: "get",
     url: "/api/permiso/validacionPermisos",
     params: {
       idEstado: idEstado,
+      idEstado2: idEstado2,
     },
     headers: {
       "Content-Type": "application/json",
@@ -64,21 +65,23 @@ function getRequestsValidaciones(idEstado) {
   });
 }
 
-function updateEstadoSolicitudValidacionRRHH(solicitudDTO, comentario) {
-  return AXIOS({
-    method: "put",
-    url: "/api/permiso/updateEstadoRRHH",
-    data: JSON.stringify({
-      idSolicitud: solicitudDTO.idSolicitudPermiso,
-      isValidada: solicitudDTO.isValidada,
-      comentario: comentario,
-    }),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: sessionStorage.getItem("token"),
-    },
-  });
-}
+  function updateEstadoSolicitudValidacionRRHH(solicitudDTO, comentario,rechazoPermiso) {
+    return AXIOS({
+      method: "put",
+      url: "/api/permiso/updateEstadoRRHH",
+      data: JSON.stringify({
+        idSolicitud: solicitudDTO.idSolicitudPermiso,
+        isValidada: solicitudDTO.isValidada,
+        comentario: comentario,
+        rechazoPermiso: rechazoPermiso,
+
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: sessionStorage.getItem("token"),
+      },
+    });
+  }
 
 function updateEstadoSolicitudValidacionManager(solicitudDTO, comentario) {
   return AXIOS({
@@ -109,6 +112,20 @@ function getAllFilteredByNameAndYear(idEmpleado, year) {
     },
   });
 }
+
+function getAllFilteredTotal() {
+  return AXIOS({
+    method: "get",
+    url: "/api/permiso/solicitudesConsultaFiltroTotal",
+    params: {
+    },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
+}
+
 function getSolicitudesCalendario(idEmpleado) {
   return AXIOS({
     method: "get",

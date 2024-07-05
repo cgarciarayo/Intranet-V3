@@ -33,18 +33,18 @@
           <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 50 caracteres.'}}</p>
 
         </v-row>
-	
-	<v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
-            <v-btn class="mr-4" color="primary" @click="reject">{{ $t('bRejectJustificante') }}</v-btn>
+
+        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
+            <v-btn class="mr-4" color="primary" @click="reject">{{ this.$t('bRejectJustificante') }}</v-btn>
         </v-row>
         <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
-            <v-btn class="mr-4" color="primary" @click="rejectPermiso">{{ $t('bRejectPermiso') }}</v-btn>
+            <v-btn class="mr-4" color="primary" @click="rejectPermiso">{{ this.$t('bRejectPermiso') }}</v-btn>
         </v-row>
         <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center mt-5">
           <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">{{ $t('bCancel') }}</v-btn>
         </v-row>
 	
-        <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
+        <v-row v-else-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
         </v-row>
