@@ -90,9 +90,6 @@ public class PermisosServiceImpl implements PermisosService {
             permisoNuevo.setDescripcion(permiso.getDescripcion());
             permisoNuevo.setCasoPorHoras(permiso.getCasoPorHoras());
             permisoNuevo.setDias(permiso.getDias());
-            permisoNuevo.setCondicionEspecial(permiso.getCondicionEspecial());
-            permisoNuevo.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
-            permisoNuevo.setDiasExtra(permiso.getDiasExtra());
             permisoNuevo.setIdActividad(permiso.getIdActividad());
             //Guardamos objeto en la Base de datos
             permisosRepository.save(permisoNuevo);
@@ -123,17 +120,14 @@ public class PermisosServiceImpl implements PermisosService {
             permisoActualizado.setDescripcion(permiso.getDescripcion());
             permisoActualizado.setDias(permiso.getDias());
             permisoActualizado.setCasoPorHoras(permiso.getCasoPorHoras());
-            permisoActualizado.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
-            permisoActualizado.setDiasExtra(permiso.getDiasExtra());
-            permisoActualizado.setCondicionEspecial(permiso.getCondicionEspecial());
             permisoActualizado.setIdTipoPermiso(permiso.getIdTipoPermiso());
             permisoActualizado.setIdActividad(permiso.getIdActividad());
             //Compruebo que el nombre no es el mismo
-            if (permiso.getNombre().equals(oldPermission.getNombre()) || permisosRepository.existsByNombre(permiso.getNombre())) {
-                throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
-            } else {
+            if (permiso.getNombre().equals(oldPermission.getNombre()) && permisosRepository.existsByNombre(permiso.getNombre())) {
                 //Guardo el objeto
                 return permisosRepository.save(permisoActualizado);
+            } else {
+                throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
