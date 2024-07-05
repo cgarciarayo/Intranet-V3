@@ -122,6 +122,7 @@ public class SecurityConfig {
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
+                                .requestMatchers(config.getIgnoredPaths()).permitAll()
                                 .requestMatchers(API_PATH+LOGIN_URL).permitAll()
                                 .requestMatchers("/error/**").permitAll()
                                 .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
