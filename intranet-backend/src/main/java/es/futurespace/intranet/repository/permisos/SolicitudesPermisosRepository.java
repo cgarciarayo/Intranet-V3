@@ -79,6 +79,13 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
      */
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstado(Integer idEstado);
 
+    /**
+     * Método para obtener las solicitudes según el identificador del empleado, con estado APROBADA
+     *
+     * @return Lista de permisos
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idEstado=:idEstado OR s.idEstado=:idEstado2 ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdEstados(Integer idEstado, Integer idEstado2);
 
     /**
      * Método para actualizar el justificante a null
@@ -118,7 +125,15 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
      * @param year          Año
      * @return Lista de solicitudes
      */
-    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND YEAR(s.fechaSolicitud) = :year AND s.idEstado=6")
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND YEAR(s.fechaSolicitud) = :year AND s.idEstado=6  ORDER BY s.fechaSolicitud DESC")
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndYear(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("year") Integer year);
+
+    /**
+     * Método para obtener una lista de solicitudes, con el estado APROBADA
+     *
+     * @return Lista de solicitudes
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE  s.idEstado=6 ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getAllFilteredTotal();
 
 }

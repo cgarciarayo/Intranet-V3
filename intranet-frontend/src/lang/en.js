@@ -813,6 +813,8 @@ const messages = {
   bPreviousWeek: 'Go to previous week',
   bCurrentWeek: 'Go to current week',
   bReject: 'Reject',
+  bRejectPermiso: 'Reject Permission',
+  bRejectJustificante: 'Reject Proof',
   bRequest: 'Request',
   bSave: 'Save',
   bSaveRentability: 'Save Rentability',

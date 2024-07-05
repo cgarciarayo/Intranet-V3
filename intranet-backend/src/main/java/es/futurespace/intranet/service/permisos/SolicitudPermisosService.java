@@ -27,13 +27,13 @@ public interface SolicitudPermisosService {
 
     void checkResponseValidationPermisoManager(Integer idSolicitud, Boolean isValidada, String motivo) throws IntranetException;
 
-    void checkResponseValidationPermisoRRHH(Integer idSolicitud, Boolean isValidada, String motivo) throws IntranetException;
+    void checkResponseValidationPermisoRRHH(Integer idSolicitud, Boolean isValidada, String motivo, Boolean rechazoPermiso) throws IntranetException;
 
     List<SolicitudPermisosDTO> getSolicitudesConsulta() throws IntranetException;
 
     void cancelSolicitud(Integer idSolicitud) throws IntranetException;
 
-    List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException;
+    List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado, Integer idEstado2) throws IntranetException;
 
     List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idEmpleado, Integer year) throws IntranetException;
 
