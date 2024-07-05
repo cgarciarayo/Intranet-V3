@@ -32,7 +32,14 @@ public class CtTipoPermiso implements Serializable {
     private String descripcion;
     @Column(name = "casoPorHoras",nullable = false)
     private Boolean casoPorHoras;
+    @Column(name="condicionEspecial",nullable = false)
+    private Boolean condicionEspecial;
 
+    @Column(name = "descCondicionEspecial",length = 500)
+    private String descCondicionEspecial;
+
+    @Column(name = "diasExtra",length = 2)
+    private Integer diasExtra;
     @Column(name="fechaBaja")
     private java.util.Date fechaBaja;
 

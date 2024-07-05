@@ -93,11 +93,11 @@ public class SolicitudPermisosController {
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesByEstado(@RequestParam Integer idEstado,@RequestParam Integer idEstado2) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesByEstado(@RequestParam Integer idEstado) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_ESTADO, userLoggedIn, RequestMethod.GET, idEstado);
-            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado,idEstado2));
+            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -190,7 +190,7 @@ public class SolicitudPermisosController {
         try {
             log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, respuesta.getIdSolicitud());
             //Llamada el servicio
-            solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario(),respuesta.getRechazoPermiso());
+            solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
