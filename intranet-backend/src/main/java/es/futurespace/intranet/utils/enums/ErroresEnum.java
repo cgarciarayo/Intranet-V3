@@ -1,8 +1,7 @@
 package es.futurespace.intranet.utils.enums;
 
-
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
+import lombok.Getter;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back
@@ -11,6 +10,7 @@ import es.futurespace.intranet.utils.constants.ErrorConstants;
  * @version: 23/06/2020
  */
 
+@Getter
 public enum ErroresEnum {
 
     //En este enum se van a almacear los errores del back. Se van a utilizar códigos a partir del 600 y se va a agrupar
@@ -438,11 +438,4 @@ public enum ErroresEnum {
         this.value = value;
     }
 
-    public String getValue() {
-        return value;
-    }
-
-    public String getCode() {
-        return code;
-    }
 }
