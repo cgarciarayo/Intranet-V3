@@ -97,12 +97,9 @@
                   <v-list-item-title>{{ $t("ttEdit") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item @click="deleteItem(item)">
+              <v-list-item @click="bajaPermission(item)">
                 <v-list-item-content>
-                  <v-list-item-title v-if="!item.enUso">{{
-                    $t("ttDelete")
-                  }}</v-list-item-title>
-                  <v-list-item-title v-if="item.enUso">{{
+                  <v-list-item-title >{{
                     $t("ttDeactivate")
                   }}</v-list-item-title>
                 </v-list-item-content>
@@ -124,10 +121,7 @@
             </v-list>
           </v-menu>
         </template>
-        <template 
-          v-slot:[`item.condicionEspecial`]="{ item }">
-          {{ item.condicionEspecial == true ? (item = "Si") : (item = "No") }}
-        </template>
+
       </v-data-table>
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
@@ -245,45 +239,7 @@
               </v-text-field>
             </v-col>
           </v-row>
-          <div v-if="!editedItem.casoPorHoras">
-            <v-row>
-              <!--Condicion especial-->
-              <v-col cols="12" sm="3">
-                <v-checkbox 
-                  @change="allowSpecialCondition" 
-                  v-model="editedItem.condicionEspecial" 
-                  class="my-0"
-                  :label="$t('lPermissionCondition')">
-                </v-checkbox>
-              </v-col>
-              <!--Numero de dias especial-->
-              <v-col cols="12" sm="3">
-                <v-text-field 
-                  v-model="editedItem.diasExtra" 
-                  :disabled="disableSpecialCondition || false"
-                  outlined 
-                 :rules="disableSpecialCondition
-                  ? []
-                  : [
-                    rules.val.required,
-                    rules.val.numeric,
-                    rules.maxLength2,
-                  ]
-                  " class="text-field-class" type="number" append-icon="mdi-calendar-month" min="0" max="99"
-                  :label="$t('lDaysExtra')"></v-text-field>
-              </v-col>
-              <!--Descripción dias especiales-->
-              <v-col cols="12" sm="6">
-                <v-textarea 
-                  v-model="editedItem.descCondicionEspecial" 
-                  :disabled="disableSpecialCondition" 
-                  outlined
-                  class="text-field-class" 
-                  :label="$t('lDescriptionSpecialCondition')" 
-                  rows="1"></v-textarea>
-              </v-col>
-            </v-row>
-          </div>
+
           <v-row class="justificacion-botonera mr-1">
             <v-btn class="mr-5 ml-3" color="primary" @click="save" :disabled="!isFormValid">
               {{ $t("bSave") }}
@@ -341,10 +297,6 @@ export default {
         dias: 0,
         descripcion: "",
         casoPorHoras: false,
-        condicionEspecial: false,
-        descCondicionEspecial: "",
-        diasExtra: 0,
-        descripcionCasoExtra: "",
       },
       headers: [
         {
@@ -371,22 +323,6 @@ export default {
           align: "left",
         },
         {
-          text: this.$t("lPermissionCondition"),
-          value: "condicionEspecial",
-          class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
-          filterable: false,
-          align: "left",
-        },
-        {
-          text: this.$t("lDaysExtra"),
-          value: "diasExtra",
-          class: "headerTableColor",
-          cellClass: "text-truncate truncate-config",
-          filterable: false,
-          align: "left",
-        },
-        {
           text: this.$t("lActivity"),
           value: "actividad.nombre",
           class: "headerTableColor",
@@ -394,13 +330,7 @@ export default {
           filterable: false,
           align: "left",
         },
-        {
-          text: this.$t("lDescriptionSpecialCondition"),
-          value: "descCondicionEspecial",
-          class: "headerTableColor",
-          filterable: false,
-          align: "left",
-        },
+
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
 
@@ -517,11 +447,6 @@ export default {
         (e) => e.idTipoActividad === item.idActividad
       )[0].nombre;
 
-      if (this.editedItem.condicionEspecial) {
-        this.disableSpecialCondition = false;
-      } else {
-        this.disableSpecialCondition = true;
-      }
       this.dialog = true;
     },
     closeDialog() {
@@ -585,28 +510,10 @@ export default {
      */
     permissionsByHour() {
       if (this.editedItem.casoPorHoras) {
-        this.editedItem.condicionEspecial = false;
-        this.disableSpecialCondition = true;
         this.disableDays = false;
       }
     },
-    /**
-     * Modificación, el siguiente método tiene como objetivo:
-     * - Desactiva el checkbox de "Permiso por horas" cuando "Condición especial" está activo.
-     * - Desactiva el campo de "Número de días" si "Condición especial" está activo, y lo habilita si no lo está.
-     */
-    allowSpecialCondition() {
-      if (this.editedItem.condicionEspecial) {
-        this.editedItem.casoPorHoras = false;
-        this.disableDays = true;
-      } else {
-        this.disableDays = false;
-        this.editedItem.diasExtra = "";
-        this.editedItem.descCondicionEspecial = "";
-      }
-      this.disableSpecialCondition = !this.editedItem.condicionEspecial;
-    },
-
+ 
     savePermission(editedItem) {
 
       this.message = this.$t("lSaving");
@@ -753,34 +660,6 @@ export default {
           );
         });
 
-    },
-    deleteItem(item) {
-      let question = "";
-      if (item.enUso) {
-        question = this.gestionAvisos(
-          "question",
-          this.$t("tDeactivatePermission"),
-          this.$t("lDeactivatePermission"),
-          true,
-          true
-        );
-      } else {
-        question = this.gestionAvisos(
-          "question",
-          this.$t("tDeleteItem"),
-          this.$t("lDeleteItem"),
-          true,
-          true
-        );
-      }
-      question;
-      this.$refs.modalDialog.popUpPromise().then((result) => {
-        if (result.isConfirmed) {
-          item.enUso ? (this.bajaPermission(item)) : (this.deletePermission(item))
-        } else if (result.isDismissed) {
-          this.editedIndex = -1;
-        }
-      });
     },
   },
 
