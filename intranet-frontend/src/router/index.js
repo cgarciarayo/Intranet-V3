@@ -206,7 +206,7 @@ const routes = [
                 path: '/intranet/permisos/SolicitudPermisos',
                 name: 'solicitudPermisosEmpleado',
                 component: SolicitudPermisos,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER', 'ROLE_DIRECTOR']),
                 meta: { requiresAuth: true, title: i18n.t('tPermissionRequest') }
             },
             {
@@ -298,7 +298,7 @@ const routes = [
                 path: '/intranet/solicitudes/modificacionDomicilio',
                 name: 'modificacionDomicilio',
                 component: SolicitudCambioDomicilio,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER']),
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tAddressChange') }
             },
             {
