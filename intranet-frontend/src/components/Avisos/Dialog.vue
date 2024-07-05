@@ -33,18 +33,7 @@
           <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 50 caracteres.'}}</p>
 
         </v-row>
-
-        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
-            <v-btn class="mr-4" color="primary" @click="reject">{{ this.$t('bRejectJustificante') }}</v-btn>
-        </v-row>
-        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
-            <v-btn class="mr-4" color="primary" @click="rejectPermiso">{{ this.$t('bRejectPermiso') }}</v-btn>
-        </v-row>
-        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center mt-5">
-          <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">{{ $t('bCancel') }}</v-btn>
-        </v-row>
-	
-        <v-row v-else-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
+        <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
         </v-row>
@@ -69,7 +58,6 @@ export default {
     icon:{Type: String, required: false},//Prop de icono
     flagButtonYesOrNo:{Type: Boolean, required:false, default: false},//Flag para activar botonera de si o no
     flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar
-    flagButtonYesOrNoPermiso:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar permiso cuando esta pendiente de justificar
     flagTextArea:{Type:Boolean, required:false, default:false},//Flag para activar text area
     textAreaLabel:{Type: String, required: false, default: ''},// Prop para string por defecto del area de texto
     textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},//Prop para texto del mensaje de validación
@@ -142,22 +130,6 @@ export default {
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
-
-      if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
-        this.textAreaIsValid = false
-      }else{
-        this.active=false
-        this.resultYesOrNo.value = this.textAreaText
-        this.textAreaText = ''
-        this.textAreaIsValid = true
-        this.resolve(this.resultYesOrNo)
-      }
-    },
-    rejectPermiso(){//Método que se ejecuta cuando se aprieta el botón rechazar permiso
-      this.resultYesOrNo.isConfirmed = true
-      this.resultYesOrNo.isDenied = false
-      this.resultYesOrNo.isDimissed = false
-      this.resultYesOrNo.rechazoPermiso = true
 
       if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
         this.textAreaIsValid = false

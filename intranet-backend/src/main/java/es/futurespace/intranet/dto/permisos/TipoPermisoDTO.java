@@ -17,6 +17,10 @@ public class TipoPermisoDTO {
     private String descripcion;
     private Boolean casoPorHoras;
 
+    private Boolean condicionEspecial;
+    private String descCondicionEspecial;
+    private Integer diasExtra;
+
     private java.util.Date fechaBaja;
     private Boolean enUso;
 
@@ -26,6 +30,9 @@ public class TipoPermisoDTO {
         this.dias=tipoPermiso.getDias();
         this.descripcion=tipoPermiso.getDescripcion();
         this.casoPorHoras=tipoPermiso.getCasoPorHoras();
+        this.condicionEspecial=tipoPermiso.getCondicionEspecial();
+        this.descCondicionEspecial=tipoPermiso.getDescCondicionEspecial();
+        this.diasExtra=tipoPermiso.getDiasExtra();
         this.fechaBaja=tipoPermiso.getFechaBaja();
         this.idActividad=tipoPermiso.getIdActividad();
         this.actividad=tipoPermiso.getActividad();
