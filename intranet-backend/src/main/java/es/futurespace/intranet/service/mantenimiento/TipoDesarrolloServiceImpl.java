@@ -113,8 +113,17 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
          **********************************************************************************************/
 
         //1- EDITAR POR UN TIPO DE DESARROLLO QUE YA EXISTE EN LA TABLA:
+        /* Aquí se ha implementado la iteración de una lista con todos los tipos de desarrollo existentes (dados de alta y de baja)
+           debido a que existsByNombre es un método que compara de manera case insensitive, lo que no permite editar un registro y cambiar
+           de mayúscula a minúscula o viceversa, se intentó utilizar una query nativa mediante el uso de BINARY, pero daba problemas*/
+        List<CtTiposDesarrollo> allDevelopments = tipoDesarrolloRepository.findAll();
+        boolean developmentExistsCaseSensitive = false;
+        for (CtTiposDesarrollo development : allDevelopments){
+            if (development.getNombre().equals(tipoDesarrollo.getNombre()))
+                developmentExistsCaseSensitive = true;
+        }
         if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre())) {
-            if(!oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
+            if(oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre()) || developmentExistsCaseSensitive) {
                 throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
             }
         }
