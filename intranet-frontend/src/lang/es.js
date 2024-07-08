@@ -1653,6 +1653,9 @@ const messages = {
 
     e1927: 'El proyecto no tiene valor de oferta',
 
+    // ====== Lineas de negocio  ======
+    e2100: 'La línea de negocio ya existe',
+
 
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',

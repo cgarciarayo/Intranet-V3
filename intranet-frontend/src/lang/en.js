@@ -1387,6 +1387,9 @@ const messages = {
   e1911: 'You do not have permission to view the project rentability estates',
   e1913: 'The current-final rentability is too low',
   e1914: 'The inicial rentability value cannot be null',
+
+  // ====== Lineas de negocio  ======
+  e2100: 'The business line already exists',
 }
 
 export default messages
