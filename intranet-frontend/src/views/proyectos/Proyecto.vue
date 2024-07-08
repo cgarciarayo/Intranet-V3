@@ -268,10 +268,8 @@
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
                             :label="$t('lWarrantyDate')" persistent-hint append-icon="mdi-calendar-month-outline"
-                            @click:append="on.click" readonly v-bind="attrs" v-on="on"
-                            :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"
-                            @keydown="handleKeydown"
-                            ></v-text-field>
+                            @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
+                            :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"></v-text-field>
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
                           :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="300"
@@ -944,7 +942,7 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\·ªº!¡¿?%*|"<>.,;=\x00-\x1f\x7f]+$/i).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharacters")
           )
@@ -1352,17 +1350,6 @@ export default {
           this.packedData(plusBudget, newFinalDate)
           this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
         }
-      }
-    },
-    
-    //Método para limpiar la fecha de garantía
-    clearFecha() {
-      this.proyectoDTO.proyecto.fechaGarantia = null;
-    },
-    //Evento para eliminar fecha con teclas suprimir o eliminar
-    handleKeydown(event) {
-      if (event.key === 'Backspace' || event.key === 'Delete') {
-        this.clearFecha();
       }
     },
 
@@ -2451,9 +2438,9 @@ export default {
             if (result.data.length === 0) {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
-                  setTimeout(()=>{
+                  setTimeout(() => {
                     this.$router.go(-1)
-                  },1000)
+                  }, 1000)
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2472,9 +2459,9 @@ export default {
               if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
-                    setTimeout(()=>{
+                    setTimeout(() => {
                       this.$router.go(-1)
-                    },1000)
+                    }, 1000)
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2495,9 +2482,9 @@ export default {
                       this.activarSpinner()
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
-                          setTimeout(()=>{
+                          setTimeout(() => {
                             this.$router.go(-1)
-                          },1000)
+                          }, 1000)
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2518,9 +2505,9 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
-                                setTimeout(()=>{
+                                setTimeout(() => {
                                   this.$router.go(-1)
-                                },1000)
+                                }, 1000)
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2538,9 +2525,9 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
-                                setTimeout(()=>{
+                                setTimeout(() => {
                                   this.$router.go(-1)
-                                },1000)
+                                }, 1000)
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)

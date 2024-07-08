@@ -325,7 +325,7 @@ const messages = {
     lNoEmployees: 'No existen empleados para los filtros indicados',
     lExistingEmployee: 'Ya existe un empleado con el código introducido.',
     lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
-    lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con punto',
+    lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con espacio o punto',
     lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
     lNoReservedNames: 'No puede tener un nombre reservado',
     lNoProjects: 'No existen proyectos para los filtros indicados.',
