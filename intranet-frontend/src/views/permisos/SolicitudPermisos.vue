@@ -87,26 +87,7 @@
             </v-col>
           </v-row>
 
-          <!--Condición especial del permiso-->
-          <v-row
-            v-if="this.newRequest.condicionEspecial"
-            class="mt-5 mb-5 ml-0"
-          >
-            <!--Descripción de la condición especial-->
-            <v-col cols="12" sm="6">
-              <div>
-                <strong>{{ this.$t("lPermissionCondition") }} :</strong>
-                {{ this.newRequest.descCondicionEspecial }}
-              </div>
-            </v-col>
-            <!--Número de días extra-->
-            <v-col v-if="this.newRequest.condicionEspecial" cols="12" sm="6">
-              <div>
-                <strong>{{ this.$t("lDaysExtra") }} :</strong>
-                {{ this.newRequest.diasExtra }}
-              </div>
-            </v-col>
-          </v-row>
+
 
           <v-row
             v-if="this.newRequest.casoPorHoras || byHours"
@@ -770,16 +751,13 @@ export default {
       }
     },
     setByHours() {
-      if (this.diasOriginales === null && this.diasOriginalesExtra === null) {
+      if (this.diasOriginales === null) {
         this.diasOriginales = this.newRequest.dias;
-        this.diasOriginalesExtra = this.newRequest.diasExtra;
       }
       this.byHours
         ? ((this.newRequest.dias = 1),
-          (this.newRequest.diasExtra = 0),
           this.dataSourceCalendar.pop())
-        : ((this.newRequest.dias = this.diasOriginales),
-          (this.newRequest.diasExtra = this.diasOriginalesExtra));
+        : (this.newRequest.dias = this.diasOriginales);
     },
     calculateWorkdaysBetweenDates(startDate, endDate) {
       let specialDaysInRange = this.dataSourceCalendar.filter(
@@ -852,7 +830,7 @@ export default {
       let addedDays = 0;
 
       let fechasDisponibles =
-        this.newRequest.dias + this.newRequest.diasExtra - 1;
+        this.newRequest.dias;
 
       while (addedDays < fechasDisponibles) {
         fecha.setDate(fecha.getDate() + 1);
@@ -967,7 +945,7 @@ export default {
       });
     },
     validar() {
-      return this.$refs.form.validate();
+      return this.$refs.form.validate() && this.selectedDatesList.length !== 0;
     },
     sendRequest() {
       if (this.validar()) {
@@ -1023,6 +1001,15 @@ export default {
           .finally(() => {
             this.desactiveSpinner();
           });
+      }
+      else{
+        this.gestionAvisos(
+        "error",
+        this.$t("tErrorAlert"),
+        this.$t("lNoPermissionDaysSelected"),
+        false,
+        false
+        );
       }
     },
 
