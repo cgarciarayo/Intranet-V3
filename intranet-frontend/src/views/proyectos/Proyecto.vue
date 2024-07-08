@@ -804,7 +804,12 @@
         </v-tabs-items>
         <v-row class="justificacion-botonera mr-6 my-3">
           <v-btn left class="mr-3" color="primary" @click="saveCreateProyect"
-            :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))">
+            :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+            !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null || 
+            proyectoDTO.proyecto.idUnidadEjecucion == null || !nombreProyectoPadreCompuesto || proyectoDTO.proyecto.fechaInicio == null ||
+            proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+            proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || 
+            (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))">
             {{ $t("bSave") }}
           </v-btn>
           <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
