@@ -585,6 +585,12 @@
                         @click="dialogEmpleadoSelector = true"
                         @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
                 clearEmployee()">
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lEmployee') }} 
+                    <span class="red-text">*</span>
+                  </div>
+                </template>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="4" v-if="flagSelectorProject">
