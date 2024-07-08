@@ -114,13 +114,12 @@ public class SecurityConfig {
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
 
         try {
-            /*if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
+            if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
                 http.csrf(AbstractHttpConfigurer::disable);
             } else {
                 http.csrf(withDefaults());
-            }*/
+            }
                 http
-                        .csrf(csrf -> csrf.disable())
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
@@ -214,8 +213,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(false);
-        config.setAllowedOrigins(List.of("*"));
+        config.setAllowCredentials(true);
+        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranet.futurespace.es/", "https://intranetv3-pre.futurespace.es/"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
         config.setMaxAge(3600L); // 1 hora
