@@ -485,6 +485,7 @@ const messages = {
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
     tPermissionReject: "Rechazo de permiso",
+    tPermissionRejectJutificante: "Rechazo de permiso o justificante",
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
     tDeactivatePermission: "Dar de baja el permiso",

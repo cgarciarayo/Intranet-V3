@@ -1005,7 +1005,7 @@ export default {
       }
       this.confirmaOperacionConTextArea(
         "question",
-        this.$t("tPermissionReject"),
+        this.$t(item.estado.idEstado == 8 ? "tPermissionRejectJutificante" : "tPermissionReject"),
         this.$t("lPermissionValidationReject"),
         this.$t("lVacationRefuseTextAreaMessage"),
         this.$t("lVacationRefuseTextAreaMessageCanNotBeEmpty"),
