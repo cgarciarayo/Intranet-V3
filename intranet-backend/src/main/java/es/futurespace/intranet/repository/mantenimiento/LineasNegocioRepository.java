@@ -66,4 +66,16 @@ public interface LineasNegocioRepository extends JpaRepository<CtLineasNegocio, 
     @Modifying
     @Query(value = "UPDATE CtLineasNegocio l SET l.activo = true, l.fechaBaja = null, l.idCiaUsuarioBaja = null, l.idCiaUsuarioModi = :userLoggedIn  WHERE l.idLineaNegocio = :id")
     void activateById(@Param("id") Integer id, @Param("userLoggedIn") Integer userLoggedIn);
+
+    @Query(value = "SELECT count(l)>0 FROM CtLineasNegocio l where l.fechaBaja IS NULL AND l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion")
+    boolean existsByNombreUnidadEjecucionAndFechaBajaNull(String nombre, Integer unidadEjecucion);
+
+    @Query(value = "SELECT count(l)>0 FROM CtLineasNegocio l where l.fechaBaja IS NOT NULL AND l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion")
+    boolean existsByNombreUnidadEjecucionAndFechaBajaNotNull(String nombre, Integer unidadEjecucion);
+
+    @Query(value = "SELECT count(l)>0 FROM CtLineasNegocio l where l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion")
+    boolean existsByNombreAndUnidadEjecucion(String nombre, Integer unidadEjecucion);
+
+    @Query(value = "SELECT l FROM CtLineasNegocio l WHERE l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion")
+    List<CtLineasNegocio> findByNombreAndUnidadEjecucion(String nombre, Integer unidadEjecucion);
 }

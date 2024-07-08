@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 /**
@@ -101,12 +102,23 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
      */
     @Override
     public CtLineasNegocio createLineaNegocio(CtLineasNegocio lineaNegocio) throws IntranetException {
-        // comprobar si ya existe una linea de negocio con el id dado
-        if (lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())) {
+        // comprobar si ya existe una linea de negocio con el id dado, o si existe una con el mismo nombre y unidad de ejecucion dada de alta
+        if (lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())
+                || lineasNegocioRepository.existsByNombreUnidadEjecucionAndFechaBajaNull(lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion())) {
             throw new IntranetException(ErroresEnum.LN_ALREADY_EXISTS);
         }
-        //guardamos la nueva linea de negocio asignando como autor el usuario autenticado
-        lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+
+        // Comprobar si hay una igual a la que se intenta crear, pero dada de baja
+        // Si ese es el caso, se da de activa (dar de alta) a la ya existente
+        if(lineasNegocioRepository.existsByNombreUnidadEjecucionAndFechaBajaNotNull(lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion())){
+            CtLineasNegocio aux = lineasNegocioRepository.findByNombreAndUnidadEjecucion(lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion()).get(0);
+            lineasNegocioRepository.activateById(aux.getIdLineaNegocio(), principal.getLoggedIdCia());
+            return aux;
+        } else {
+            //guardamos la nueva linea de negocio asignando como autor el usuario autenticado
+            lineaNegocio.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        }
+
         return lineasNegocioRepository.save(lineaNegocio);
     }
 
@@ -122,6 +134,11 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
         // comprobar si no existe una linea de negocio con el id dado
         if (!lineasNegocioRepository.existsById(lineaNegocio.getIdLineaNegocio())) {
             throw new IntranetException(ErroresEnum.LN_DOESNT_EXIST);
+        }
+
+        // Comprobar que no exista ya una con esos datos
+        if (lineasNegocioRepository.existsByNombreAndUnidadEjecucion(lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion())) {
+            throw new IntranetException(ErroresEnum.LN_ALREADY_EXISTS);
         }
 
         //guardamos la nueva línea de negocio asignando como autor el usuario autenticado
