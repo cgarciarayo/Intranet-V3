@@ -10,8 +10,8 @@
     </dialog-avisos>
     <!--@update-fecha-alta-cia... Escucha el evento update-fecha-alta-cia emitido por el componente dialogo y llama al metodo handleFechaAltaCiaUpdate -->
     <componente-dialogo ref="componenteDialogo" :ancho="ancho" :cerrar="close" employees :dialogo="dialog"
-      :dias-vacaciones-presente="diasVacacionesCalculadas" :flagApellidos="true" :flagNombre="true"
-      :flag-email-future="true" :flagEmpleado="true" @guardarDatos="actionSelection" :managers="managers"
+      :dias-vacaciones-presente="diasVacacionesCalculadas" :flagEmpleado="true" :flagApellidos="true" :flagNombre="true"
+      :flag-email-future="true"  @guardarDatos="actionSelection" :managers="managers"
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable">

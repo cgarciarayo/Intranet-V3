@@ -1463,7 +1463,12 @@ export default {
   },
   computed: {
     isValidForm(){
-      if(this.flagCompania || this.flagContacto || this.flagCliente){
+
+      if (this.flagCliente){
+          return !this.editedItem.nombre || !this.editedItem.email ||
+           !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif;
+        }
+      else if(this.flagCompania || this.flagContacto /*|| this.flagCliente*/){
         if (!this.flagCompania && !this.flagContacto){
           return !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif;
         }
@@ -1472,11 +1477,10 @@ export default {
         }
         return !this.editedItem.cif;
       }
-      else if (this.flagVideo || this.flagDocumento){
-        if (this.flagDocumento){
-          return !this.editedItem.url
-        }
-        return !this.fechaPublicacionFormateada || !this.editedItem.idTipoVideo || !this.editedItem.descripcion || !this.editedItem.url
+      else if (this.flagEmpleado){
+          return !this.editedItem.nombre || !this.editedItem.primerApellido || !this.editedItem.idCiaEmpleado || !this.editedItem.idOficina || !this.editedItem.idUnidadEjecucion || !this.editedItem.idPuesto
+        || !this.editedItem.horasSemanales || !this.editedItem.idCiaManager || !this.editedItem.email
+        
       }
       else if (this.flagApellidos){
         if (!this.flagContacto && !this.flagEmpleado){
@@ -1484,16 +1488,18 @@ export default {
         }
         return !this.editedItem.primerApellido
       }
+      else if (this.flagVideo || this.flagDocumento){
+        if (this.flagDocumento){
+          return !this.editedItem.nombre || !this.editedItem.url
+        }
+        return !this.editedItem.nombre || !this.fechaPublicacionFormateada || !this.editedItem.idTipoVideo || !this.editedItem.descripcion || !this.editedItem.url
+      }
       else if (this.flagEmailGenerico){
         return !this.editedItem.email
       }
-      else if (this.flagEmailFuture){
-        return !this.editedItem.email
-      }
-      else if (this.flagEmpleado){
-        return !this.editedItem.idCiaEmpleado || !this.editedItem.idOficina || !this.idUnidadEjecucion || !this.idPuesto
-        || !this.editedItem.horasSemanales || !this.editedItem.idCiaManager
-      }
+      // else if (this.flagEmailFuture){
+      //   return !this.editedItem.email
+      // }
       else if (this.flagPuestos && this.flagNombre){
         return !this.editedItem.costeHora || !this.editedItem.periodo ||!this.editedItem.nombre
       }
