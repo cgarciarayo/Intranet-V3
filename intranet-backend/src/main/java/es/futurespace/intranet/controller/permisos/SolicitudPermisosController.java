@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.permisos;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
@@ -10,7 +9,6 @@ import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -74,7 +72,6 @@ public class SolicitudPermisosController {
      * @return Lista de permisos
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesRRHH() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -116,7 +113,6 @@ public class SolicitudPermisosController {
      * @return Lista de solicitudes
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @IsAdmin
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam Integer idEmpleado, @RequestParam Integer year) throws IntranetException {
 

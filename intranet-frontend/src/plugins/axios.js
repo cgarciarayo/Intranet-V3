@@ -1,58 +1,27 @@
-import {AUTH_LOGOUT, REFRESH_TOKEN} from '@/store/actions/auth'
-import axios from 'axios'
-import store from '@/store'
+import axios from 'axios';
+import store from '@/store';
+import router from '@/router';
 
-export const AXIOS = axios.create({})
+export const AXIOS = axios.create();
 
 AXIOS.interceptors.request.use((config) => {
-    // if access token exists
     if (store.getters.token) {
-        // add it to the header
-        // eslint-disable-next-line
-        config.headers['x-auth-token'] = store.getters.token
+        config.headers['x-auth-token'] = store.getters.token;
     }
-    return config
+    return config;
 }, (error) => {
-
-    error.headers['errorKey'] = error.data.errorKey
-    error.headers['httpStatus'] = error.data.httpStatus
-    error.headers['message'] = error.data.message
-    return Promise.reject(error)
-})
+    return Promise.reject(error);
+});
 
 AXIOS.interceptors.response.use((response) => {
-        // if a new token is given
-        if (response.headers['x-auth-token-renewed']) {
-            // update the token
-            store.commit(REFRESH_TOKEN, response.headers['x-auth-token-renewed'])
-        }
-
-        // return the response
-        return response
-    },
-    async (error) => {
-
-
-        //Se ha introducido los datos de la excepción en el header porque en el front de la intranet se cogen del front
-        // y tras el cambio de estructura al mandar las expce
-        error.response.headers.errorKey = error.response.data.errorKey
-        error.response.headers.httpStatus = error.response.data.httpStatus
-        error.response.headers.message = error.response.data.message
-
-        // if the error hasn't defined the response
-        if (!error.response) {
-            // trace the message and reject it
-            console.error('Something went wrong. Message: ', error.message)
-            return Promise.reject(error)
-        }
-        // otherwise, trace the status of the response, and process the error
-        console.error('Something went wrong. Status: ', error.response.status)
-        // if the url path doesn't include auth and the error is a 401 (unauthorized), redirect to the login
-        if (!error.config.url.includes('auth') && (error.response.status === 401 || error.response.status === 403 )) {
-            // execute the logout, marking it as expired
-            store.dispatch(AUTH_LOGOUT, true)
-        } else {
-            // for other errors, reject the response
-            return Promise.reject(error)
-        }
-    })
+    return response;
+}, async (error) => {
+    if (!error.response) {
+        return Promise.reject(error);
+    }
+    if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
+            await store.dispatch('AUTH_LOGOUT');
+            router.push('/');
+    }
+    return Promise.reject(error);
+});
