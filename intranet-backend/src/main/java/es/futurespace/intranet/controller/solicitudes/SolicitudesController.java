@@ -1,10 +1,13 @@
 package es.futurespace.intranet.controller.solicitudes;
 
+
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrManager;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -81,6 +84,7 @@ public class SolicitudesController {
     /**
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
+    @IsAdminOrManager
     @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
@@ -110,6 +114,7 @@ public class SolicitudesController {
      * @return Object
      * @throws IntranetException IntranetException
      */
+    @IsAdminOrManager
     @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)

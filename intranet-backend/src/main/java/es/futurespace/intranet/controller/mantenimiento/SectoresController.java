@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -37,9 +38,10 @@ public class SectoresController {
      * @return la lista de todos los sectores
      * @throws IntranetException si el usuario loggeado es null
      */
+    @ResponseBody
     @GetMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<CtSectores> getAllSectores(@RequestParam boolean filterActive) throws IntranetException {
+    public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         return sectoresService.getAllSectores(userLoggedIn, filterActive);
     }
@@ -59,7 +61,7 @@ public class SectoresController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info(LogConstants.LOG_GET_SECTOR, userLoggedIn, RequestMethod.GET, idSector);
+            log.info(LogConstants.LOG_GET_SECTOR,userLoggedIn,RequestMethod.GET,idSector);
             CtSectores sector = sectoresService.getSector(idSector, userLoggedIn);
             return new ResponseEntity<>(sector, HttpStatus.OK);
         } catch (IntranetException e) {
@@ -67,6 +69,7 @@ public class SectoresController {
             throw e;
         }
     }
+
 
     /**
      * POST /ctSectores : método que crea un nuevo sector
@@ -77,6 +80,7 @@ public class SectoresController {
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el usuario loggeado es null
      */
+    //@ResponseBody
     @PostMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
@@ -87,8 +91,9 @@ public class SectoresController {
             log.info(LogConstants.LOG_CREATE_SECTOR, userLoggedIn, RequestMethod.POST, nuevoSector);
 
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
+            boolean yaExiste = false;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtSectores.class.getName(),
-                    retrievedSector.getIdSector().toString())).body(retrievedSector);
+                            retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -104,6 +109,7 @@ public class SectoresController {
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el usuario loggeado es null
      */
+    @ResponseBody
     @PutMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
@@ -127,7 +133,7 @@ public class SectoresController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT, ctSectores.getIdSector());
+            log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT,ctSectores.getIdSector());
 
             CtSectores retrievedSectores = sectoresService.activarSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(),
@@ -137,7 +143,6 @@ public class SectoresController {
             throw e;
         }
     }
-
     /**
      * DELETE /sectores/:id: método que da de baja el sector con "id" sin eliminarlo de la BBDD
      *
@@ -161,4 +166,5 @@ public class SectoresController {
             throw e;
         }
     }
+
 }

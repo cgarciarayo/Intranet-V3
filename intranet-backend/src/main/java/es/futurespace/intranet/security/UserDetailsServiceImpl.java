@@ -1,4 +1,4 @@
-/*package es.futurespace.intranet.security;
+package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -19,31 +19,31 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Component("userDetailsService")
-public class UserDetailsServiceImpl implements UserDetailsService {*/
+public class UserDetailsServiceImpl implements UserDetailsService {
     /**
      * Instancia del registrador
      */
-    /*private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
     private final EmpleadosRepository empleadosRepository;
-*/
+
     /**
      * Instancia del registro de sesiones
      */
-    /*private final SessionRegistry sessionRegistry;*/
+    private final SessionRegistry sessionRegistry;
 
     /**
      * Crea una nueva instancia con las dependencias necesarias
      *
      * @param sessionRegistry la instancia del registro de sesiones
      */
-    /*public UserDetailsServiceImpl(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
+    public UserDetailsServiceImpl(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
         this.empleadosRepository = empleadosRepository;
         this.sessionRegistry = sessionRegistry;
-    }*/
+    }
 
     /**
      * Carga los datos de un usuario dado su nombre de usuario
@@ -51,7 +51,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {*/
      * @param login el nombre de usuario para cargar sus datos
      * @return los detalles del usuario
      */
-    /*@Override
+    @Override
     @Transactional
     public UserDetails loadUserByUsername(final String login) {
         log.info("Authenticating {}", login);
@@ -85,4 +85,4 @@ public class UserDetailsServiceImpl implements UserDetailsService {*/
 
         return new AuthenticatedUser(userOptional.get().getIdCiaEmpleado(), login.toLowerCase(), login.toLowerCase(), authorities, null);
     }
-}*/
+}

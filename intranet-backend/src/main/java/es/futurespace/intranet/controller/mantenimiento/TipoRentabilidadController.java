@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.rentabilidad.CtTipoCalculoRentabilidadDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoCalculoRentabilidadService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -24,6 +25,7 @@ public class TipoRentabilidadController {
     public TipoRentabilidadController(TipoCalculoRentabilidadService tipoRentabilidadService) {
         this.tipoRentabilidadService = tipoRentabilidadService;
     }
+
 
     /**
      * GET  /tipoDesarrollo : Devuelve todos los tipos de desarrollo segun el filtro de entrada.

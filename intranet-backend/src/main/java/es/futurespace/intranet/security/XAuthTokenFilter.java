@@ -125,7 +125,6 @@ public class XAuthTokenFilter extends GenericFilterBean {
                 SecurityContextHolder.getContext().setAuthentication(token);
                 // extend the token's expire time
                 String newToken = SecurityUtils.extendToken(authToken);
-
                 // add it to the response
                 response.setHeader(XAUTH_TOKEN_HEADER_NAME + "-renewed", newToken);
                 // and update it on memory

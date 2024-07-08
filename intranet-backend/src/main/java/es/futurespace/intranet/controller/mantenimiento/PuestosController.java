@@ -1,9 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -38,6 +40,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
+    @IsAdmin
     @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puesto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -61,6 +64,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto no es válido
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo actualizar
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
@@ -75,6 +79,7 @@ public class PuestosController {
 
     }
 
+    @IsAdmin
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -116,6 +121,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws IntranetException {

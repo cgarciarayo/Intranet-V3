@@ -767,10 +767,4 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             """)
     Integer findTipoCategoriaHistorico(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("puestoActual") Integer puestoActual, @Param("fechaIa") java.util.Date fechaIa);
 
-    @Query("SELECT COUNT(r) > 0 FROM EmRolesEmpleado r WHERE r.idCiaEmpleado = :idCiaEmpleado")
-    boolean hasRoles(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    @Modifying
-    @Query(value = "INSERT INTO EM_ROLES_EMPLEADO (idCiaEmpleado, idRol, fechaAlta) VALUES (:idCiaEmpleado, :idRol, CURRENT_TIMESTAMP)", nativeQuery = true)
-    void insertDefaultRole(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idRol") Integer idRol);
 }

@@ -1,13 +1,9 @@
 package es.futurespace.intranet.controller;
 
-import es.futurespace.intranet.config.SecurityConfig;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,20 +11,38 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class AuthenticationController {
-    private static final Logger log = LogManager.getLogger(SecurityConfig.class);
+    /**
+     * Instancia del servicio de autenticación
+     */
     private final AuthenticationService authenticationService;
 
-    @Autowired
+    /**
+     * Crea una nueva instancia con las dependencias necesarias
+     *
+     * @param authenticationService la instancia del servicio de autenticación
+     */
     public AuthenticationController(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
     }
 
-    @PostMapping("/authentication")
-    public Token login(@RequestBody UsernamePasswordDTO usernamePasswordDTO) throws IntranetException {
-        return authenticationService.authenticate(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getPassword());
+    /**
+     * Ejecuta el inicio de sesión del usuario
+     *
+     * @param user     username y password del usuario que va a iniciar sesión
+     * @return el Token de la sesión del usuario
+     */
+    @PostMapping(value = "/authentication")
+    public Token login(@RequestBody UsernamePasswordDTO user) throws IntranetException {
+        return authenticationService.authenticate(user.getUsername(), user.getPassword(), user.getSeed());
     }
 
-    @PostMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
+    /**
+     * Ejecuta el cierre de sesión del usuario
+     *
+     * @param token el token de autentificación del usuario que sale de la aplicación
+     * @return la respuesta
+     */
+    @GetMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();

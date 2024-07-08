@@ -1,10 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -35,6 +37,7 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas a crear
      * @return ResponseEntity con la probabilidad de ventas creado
      */
+    @IsAdmin
     @PostMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
@@ -79,6 +82,7 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
@@ -130,6 +134,7 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTIVAR_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> activarProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
@@ -153,6 +158,7 @@ public class ProbabilidadesVentaController {
      * @param idProbabilidadesVenta id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pertinente
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {

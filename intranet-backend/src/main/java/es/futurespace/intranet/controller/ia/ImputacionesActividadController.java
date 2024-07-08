@@ -1,5 +1,8 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasManagementRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.HasSupervisoryRole;
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
@@ -17,6 +20,7 @@ import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
@@ -441,6 +445,7 @@ public class ImputacionesActividadController {
      * @param response              El response entity
      * @return The modelAndView of the Excel
      */
+    @HasManagementRole
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsExcel(@PathVariable String originView,
@@ -476,6 +481,7 @@ public class ImputacionesActividadController {
      * @param response      El response entity
      * @return The modelAndView of the Excel
      **/
+    @IsAdmin
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARESTADOVALIDACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,
@@ -620,6 +626,7 @@ public class ImputacionesActividadController {
      * @return lista de pares fechaInicio fechaFin
      * @throws IntranetException
      */
+    @HasSupervisoryRole
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<Date>>> getPeriodsWithIas(@RequestParam java.sql.Date fechaInicio,
                                                                               @RequestParam java.sql.Date fechaFin,

@@ -22,8 +22,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.servlet.http.HttpServletResponse;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
 
 
 /**
@@ -50,6 +52,8 @@ public class FichajeControllerTest {
         try {
             Mockito.when(fichajeOnlineService.setNewFichajeOnline(Mockito.any(), Mockito.anyString())).thenReturn(acFichajes);
             result = fichajesController.newAcFichajesRegister(tipoFichaje);
+        } catch (IntranetException e){
+            Assertions.fail();
         } catch (Exception e){
             Assertions.fail();
         }
@@ -133,7 +137,7 @@ public class FichajeControllerTest {
         }
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assertions.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 
@@ -185,7 +189,7 @@ public class FichajeControllerTest {
             Assertions.fail();
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assertions.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
+        Assertions.assertTrue(!result.getBody().isEmpty());
 
     }
 
@@ -245,7 +249,7 @@ public class FichajeControllerTest {
             Assertions.fail();
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assertions.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test

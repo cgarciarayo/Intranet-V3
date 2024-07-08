@@ -68,30 +68,39 @@ import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobre
 import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
-import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
+import lineasNegocio from '@/views/mantenimiento/LineasNegocio';
 
 Vue.use(VueRouter)
 
-function requireAuth(to, from, next) {
-    if (!store.getters.token) {
-        next('/')
-    } else {
+function requireAuth (to, from, next){
+    if(!store.getters.token){
+       next('/')
+    }else{
         next()
     }
 }
 
-function hasRole(requiredRoles) {
-    const userRoles = JSON.parse(store.getters.user).roles.map(role => role.nombre);
-    return requiredRoles.some(role => userRoles.includes(role));
+function isAdmin(){
+    return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 1) !== undefined;
 }
 
-function requireRoles(requiredRoles) {
-    return (to, from, next) => {
-        if (hasRole(requiredRoles)) {
-            next();
-        } else {
-            next('/error/403');
-        }
+function isComunicacion(){
+    return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 3) !== undefined;
+}
+
+function requireAdmin (to, from, next){
+    if (!isAdmin()) {
+        next('/error/403')
+    }else{
+        next()
+    }
+}
+
+function requireComunicacion (to, from, next){
+    if (!isComunicacion()) {
+        next('/error/403')
+    }else{
+        next()
     }
 }
 
@@ -112,77 +121,69 @@ const routes = [
                 name: 'inicio',
                 component: Home,
                 props: true,
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/ia/semanal',
                 name: 'semanalIA',
                 component: ImputacionActividadSemanal,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tWeeklyActivityReport') }
+                meta: {requiresAuth: true, title: i18n.t('tWeeklyActivityReport')}
             },
             {
                 path: '/intranet/ia/consulta/empleado',
                 name: 'consultaEmpleado',
                 component: ConsultaIAsEmpleado,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_COMUNICACION', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultaEmpleado') }
+                meta: {requiresAuth: true, title: i18n.t('tConsultaEmpleado')}
             },
             {
                 path: '/intranet/ia/consulta/:originView',
                 name: 'consultaIAs',
                 component: ConsultaIAs,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/ia/validacion/:originView',
                 name: 'validacionIAs',
                 component: ValidacionIAs,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tValidacionIAs') }
+                meta: {requiresAuth: true, title: i18n.t('tValidacionIAs')}
             },
             {
                 path: '/intranet/ia/administracion',
                 name: 'administracion',
                 component: AdministracionIAs,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tAdministracion') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tAdministracion')}
             },
             {
                 path: '/intranet/ia/largoPlazo',
                 name: 'largoPlazo',
                 component: IAsLargoPlazo,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tLargoPlazo') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tLargoPlazo')}
             },
             {
                 path: '/intranet/ia/consultaEstado',
                 name: 'consultaEstado',
                 component: ConsultaEstadoIAs,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultaEstado') }
+                meta: {requiresAuth: true, title: i18n.t('tConsultaEstado')}
             },
             {
                 path: '/intranet/ia/consultaEstadoValidacion',
                 name: 'consultaEstadoValidacion',
                 component: ConsultaEstadoValidacionIAs,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultaEstadoValidacion') }
+                meta: {requiresAuth: true, title: i18n.t('tConsultaEstadoValidacion')}
             },
             {
                 path: '/intranet/ia/informeProductividad',
                 name: 'informeProductividad',
                 component: InformesProductividad,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
+                meta: {requiresAuth: true, title: i18n.t('tProductivityReport')}
             },
             {
                 path: '/intranet/ia/IAsPasadas',
                 name: 'iasPasadas',
                 component: IAsPasadas,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tIAsPasadas') }
+                meta: {requiresAuth: true, title: i18n.t('tIAsPasadas')}
             },
             {
                 path: '/intranet/ia/IAsPasadasEditar',
@@ -191,143 +192,125 @@ const routes = [
                 props: (route) => ({
                     ...route.params
                 }),
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tIAsPasadas') }
+                meta: {requiresAuth: true, title: i18n.t('tIAsPasadas')}
             },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesEmpleado',
                 name: 'solicitudVacacionesEmpleado',
                 component: SolicitudVacaciones,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
+                meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
             },
             //PERMISOS
             {
-                path: '/intranet/permisos/SolicitudPermisos',
-                name: 'solicitudPermisosEmpleado',
-                component: SolicitudPermisos,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tPermissionRequest') }
+                path:'/intranet/permisos/SolicitudPermisos',
+                name:'solicitudPermisosEmpleado',
+                component:SolicitudPermisos,
+                meta:{requiresAuth:true,title:i18n.t('tPermissionRequest')}
             },
             {
-                path: '/intranet/permisos/validacionPermisos/manager',
-                name: 'validacionPermisos',
+                path:'/intranet/permisos/validacionPermisos/manager',
+                name:'validacionPermisos',
                 component: ValidacionPermisos,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER']),
-                meta: { requireAuth: true, title: i18n.t('tPermissionsValidation') }
+                meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
             },
             {
-                path: '/intranet/permisos/validacionPermisos/administraciónRRHH',
-                name: 'validacionPermisosRRHH',
+                path:'/intranet/permisos/validacionPermisos/administraciónRRHH',
+                name:'validacionPermisosRRHH',
                 component: ValidacionPermisosRRHH,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requireAuth: true, title: i18n.t('tPermissionsValidation') }
+                meta:{requireAuth:true,title:i18n.t('tPermissionsValidation')}
             },
-
             {
-                path: '/intranet/mantenimiento/permisos',
-                name: 'permisos',
+                path:'/intranet/mantenimiento/permisos',
+                name:'permisos',
+                beforeEnter: requireAdmin,
                 component: GestionPermisos,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requireAuth: true, title: i18n.t("tPermissionsManteinance") }
+                meta:{requireAuth:true,title:i18n.t("tPermissionsManteinance")}  
             },
             {
                 path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
                 name: 'solicitudVacacionesAdmin',
                 component: SolicitudVacacionesAdmin,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
+                meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
             },
             {
                 path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
                 name: 'consultasVacacionesPL_Val',
                 component: PaginaEnDesarrollo,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/vacaciones/consulta/consultasVacacionesPasadas',
                 name: 'consultasVacacionesPasadas',
                 component: ConsultaVacacionesPasadas,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultPastVacationDays') },
+                meta: {requiresAuth: true, title: i18n.t('tConsultPastVacationDays')},
             },
             {
                 path: '/intranet/vacaciones/consulta/:originView',
                 name: 'consultaVacaciones',
                 component: ConsultaVacaciones,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/vacaciones/validacionVacaciones',
                 name: 'validacionVacaciones',
                 component: ValidacionVacaciones,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation') }
+                meta: {requiresAuth: true, title: i18n.t('tHolidaysValidation')}
             },
             {
                 path: '/intranet/vacaciones/validacionVacacionesManager',
                 name: 'validacionVacacionesManager',
                 component: ValidacionVacacionesManager,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationManager') }
+                meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationManager')}
             },
             {
                 path: '/intranet/vacaciones/validacionVacacionesRRHH',
                 name: 'validacionVacacionesRRHH',
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireAdmin,
                 component: ValidacionVacacionesRRHH,
-                meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH') }
+                meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
             },
             {
                 path: '/intranet/vacaciones/dashboardManager',
                 name: 'dashboardManager',
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireAdmin,
                 component: DashboardVacacionesManager,
-                meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH') }
+                meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
             },
             {
                 path: '/intranet/solicitudes/modificacionCuentaBancaria',
                 name: 'modificacionCuentaBancaria',
                 component: SolicitudCambioCuentaBancaria,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_USER', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tNewBankAccount') }
+                meta: {requiresAuth: true, title: i18n.t('tNewBankAccount')}
             },
             {
                 path: '/intranet/solicitudes/modificacionDomicilio',
                 name: 'modificacionDomicilio',
                 component: SolicitudCambioDomicilio,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tAddressChange') }
+                meta: {requiresAuth: true, title: i18n.t('tAddressChange')}
             },
             {
                 path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo/:originView',
                 name: 'solicitudSobreesfuerzo',
                 component: SolicitudDiasSobreesfuerzo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tOverexertionDays') }
+                meta: {requiresAuth: true, title: i18n.t('tOverexertionDays')}
             },
             {
                 path: '/intranet/solicitudes/sobreesfuerzo/validacionDiasSobreesfuerzo',
                 name: 'validacionSobreesfurzo',
                 component: ValidacionDiasSobreesfuerzo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tOverexertionDaysValidation') }
+                meta: {requiresAuth: true, title: i18n.t('tOverexertionDaysValidation')}
             },
             {
                 path: '/intranet/solicitudes/sobreesfuerzo/consulta/:originView',
                 name: 'consultaSobreesfuerzo',
                 component: ConsultaSobreesfuerzo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/gestionProyectos/:originView/proyectos',
                 name: 'proyectos',
                 component: GestionProyectos,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tGestionProyectos') }
+                meta: {requiresAuth: true, title: i18n.t('tGestionProyectos')}
             },
             {
                 path: '/intranet/gestionProyectos/proyecto/:originView/:id',
@@ -336,269 +319,270 @@ const routes = [
                     ...route.params
                 }),
                 component: Proyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto') }
+                meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
             },
             {
                 path: '/intranet/gestionProyectos/proyecto/',
                 name: 'proyectoNew',
                 component: Proyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto') }
+                meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
             },
             {
                 path: '/intranet/gestionProyectos/:originView',
                 name: 'consultaRentabilidad',
                 component: ConsultaRentabilidad,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
             {
                 path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
                 name: 'consultasProyectosPmTamRentabilidad',
                 component: PaginaEnDesarrollo,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('') }
+                meta: {requiresAuth: true, title: i18n.t('')}
             },
             {
                 path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
                 name: 'consultaRentabilidadMensualIngresos',
                 component: RentabilidadMensualIngresos,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('tMonthlyIncomeDistribution') }
+                meta: {requiresAuth: true, title: i18n.t('tMonthlyIncomeDistribution')}
             },
             {
                 path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
                 name: 'consultasProyectosCalidad',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: ConsultaCalidad,
-                meta: { requiresAuth: true, title: i18n.t('tQuality') }
+                meta: {requiresAuth: true, title: i18n.t('tQuality')}
             },
             {
                 path: '/intranet/comunicacion/videos',
                 name: 'videos',
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_COMUNICACION']),
+                beforeEnter: (requireAdmin,requireComunicacion),
                 component: Videos,
-                meta: { requiresAuth: true, title: i18n.t('tVideos') }
+                meta: {requiresAuth: true, title: i18n.t('tVideos')}
             },
             {
                 path: '/intranet/comunicacion/documentos',
                 name: 'documentos',
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_COMUNICACION']),
+                beforeEnter: (requireAdmin,requireComunicacion),
                 component: Documentos,
-                meta: { requiresAuth: true, title: i18n.t('tDocuments') }
+                meta: {requiresAuth: true, title: i18n.t('tDocuments')}
             },
             {
                 path: '/intranet/mantenimiento/alarmas',
                 name: 'alarmas',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Alarmas,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoAlarmas') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoAlarmas')}
             },
             {
                 path: '/intranet/mantenimiento/compañia',
                 name: 'compañia',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Compañia,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoCompañia') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoCompañia')}
             },
             {
                 path: '/intranet/mantenimiento/puestos',
                 name: 'puestos',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Puestos,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoPuestos') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoPuestos')}
             },
             {
                 path: '/intranet/mantenimiento/calendario',
                 name: 'calendario',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Calendario,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoCalendario') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoCalendario')}
             },
             {
                 path: '/intranet/mantenimiento/roles',
                 name: 'roles',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Roles,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoRoles') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoRoles')}
             },
             {
                 path: '/intranet/mantenimiento/clientes',
                 name: 'clientes',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Clientes,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoClientes') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoClientes')}
             },
+            /*{
+                path: '/intranet/mantenimiento/rentabilidad',
+                name: 'rentabilidad',
+                beforeEnter: requireAdmin,
+                component: Rentabilidad,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoRentabilidad')}
+            },*/
             {
                 path: '/intranet/mantenimiento/sectores',
                 name: 'sectores',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Sectores,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoSectores') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoSectores')}
             },
             {
                 path: '/intranet/mantenimiento/compromisos',
                 name: 'compromisos',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Compromisos,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoCompromisos') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoCompromisos')}
             },
             {
                 path: '/intranet/mantenimiento/tipoActividad',
                 name: 'tipoActividad',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: TipoActividad,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoActividad') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoActividad')}
             },
             {
                 path: '/intranet/mantenimiento/contactos',
                 name: 'contactos',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Contactos,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoContactos') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoContactos')}
             },
             {
                 path: '/intranet/mantenimiento/tipoCliente',
                 name: 'tipoCliente',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: TipoCliente,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoCliente') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoCliente')}
             },
             {
                 path: '/intranet/mantenimiento/empleado',
                 name: 'empleado',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: Empleados,
-                meta: { requiresAuth: true, title: i18n.t('tEmployeesMaintenance') }
+                meta: {requiresAuth: true, title: i18n.t('tEmployeesMaintenance')}
             },
             {
                 path: '/intranet/mantenimiento/tipoDesarrollo',
                 name: 'tipoDesarrollo',
                 component: TiposDesarrollo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo')}
             },
             {
                 path: '/intranet/mantenimiento/empleadosDeManager',
                 name: 'empleadosDeManager',
                 component: EmpleadosManager,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager')}
             },
             {
                 path: '/intranet/mantenimiento/empleadosEquipo',
                 name: 'EmpleadosEquipo',
                 component: EmpleadosEquipo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosEquipo')}
             },
             {
                 path: '/intranet/mantenimiento/plEmpleadosEquipo',
                 name: 'PLEmpleadosEquipo',
                 component: PLEmpleadosEquipo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoPLEmpleadosEquipo')}
             },
             {
                 path: '/intranet/mantenimiento/tipoProyecto',
                 name: 'tipoProyecto',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: TipoProyecto,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto')}
             },
             {
                 path: '/intranet/mantenimiento/estadosOferta',
                 name: 'estadosOferta',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: EstadosOferta,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoEstadosOferta') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoEstadosOferta')}
             },
             {
                 path: '/intranet/mantenimiento/unidadesEjecucion',
                 name: 'unidadesEjecucion',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: UnidadesEjecucion,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion')}
             },
             {
                 path: '/intranet/mantenimiento/lineasNegocio',
                 name: 'lineasNegocio',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireAdmin,
                 component: lineasNegocio,
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoLineasNegocio') }
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoLineasNegocio')}
             },
             {
                 path: '/intranet/mantenimiento/estadosProyecto',
                 name: 'estadosProyecto',
                 component: EstadosProyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoEstadosProyecto') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoEstadosProyecto')}
             },
             {
                 path: '/intranet/mantenimiento/valores',
                 name: 'valores',
                 component: Valores,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoValores') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoValores')}
             },
             {
                 path: '/intranet/mantenimiento/probabilidadesVenta',
                 name: 'probabilidadesVenta',
                 component: ProbVentas,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadesVenta') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadesVenta')}
             },
             {
                 path: '/intranet/fichaje/fichajes',
                 name: 'fichajes',
                 component: ConsultasFichajes,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultaFichajes') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tConsultaFichajes')}
             },
             {
                 path: '/intranet/fichaje/horasTotales',
                 name: 'horasTotales',
                 component: ConsultaHorasTotales,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tConsultTotalHours') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tConsultTotalHours')}
             },
             {
                 path: '/intranet/fichaje/tarjetas',
                 name: 'tarjetas',
                 component: GestionTarjetas,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tGestionTarjetas') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tGestionTarjetas')}
             },
             {
                 path: '/intranet/fichaje/desgloseMensual',
                 name: 'desgloseMensual',
                 component: DesgloseMensual,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMonthlyBreakdown') }
+                beforeEnter: requireAdmin,
+                meta: {requiresAuth: true, title: i18n.t('tMonthlyBreakdown')}
             },
             {
                 path: '/error/403',
                 name: 'accesoDenegado',
                 component: AccesoDenegado,
                 beforeEnter: requireAuth,
-                meta: { requiresAuth: true }
+                meta: {requiresAuth: true}
             },
         ]
     },
-];
+
+]
 
 const router = new VueRouter({
     routes
-});
+})
 
 router.beforeEach((to, from, next) => {
     window.scrollTo(0, 0)
     if (to.matched.some((record) => record.meta.requiresAuth)) {
         if (!sessionStorage.getItem('token')) {
             next({
-                path: '/', 
-                query: { redirect: to.fullPath }
+              path: '/',
+              query: {redirect: to.fullPath}
             })
         } else {
             next()
@@ -606,6 +590,6 @@ router.beforeEach((to, from, next) => {
     } else {
         next()
     }
-});
+})
 
-export default router;
+export default router

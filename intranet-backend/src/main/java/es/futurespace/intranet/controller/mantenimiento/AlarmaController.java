@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
@@ -34,6 +35,7 @@ public class AlarmaController {
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
+    @IsAdmin
     @PostMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -62,6 +64,7 @@ public class AlarmaController {
      * @param alAlarmas alarma existente con datos nuevos
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -87,8 +90,9 @@ public class AlarmaController {
      * Devuelve NOT_FOUND si la alarma que se intento dar de baja no existe <br>
      *
      * @param idAlarma id del probabilidad de ventas a dar de baja
-     * @return ResponseEntity con la alarma dado de baja y/o la respuesta pertinente
+     * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {

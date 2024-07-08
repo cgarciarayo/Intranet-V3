@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdmin;
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
@@ -7,6 +8,7 @@ import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -48,6 +50,7 @@ public class CompaniaController {
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
                                                                 @RequestParam(required = false,
                                                                         defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -141,6 +144,7 @@ public class CompaniaController {
      * @return the response entity
      * @throws IntranetException the intranet exception
      */
+    @IsAdmin
     @PutMapping(value = ApiConstants.COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) throws IntranetException {
@@ -169,6 +173,7 @@ public class CompaniaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la compañia
      */
+    @IsAdmin
     @PostMapping(value = ApiConstants.COMPANIACONTROLLER_CREARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) throws IntranetException {
@@ -191,6 +196,7 @@ public class CompaniaController {
         }
     }
 
+    @IsAdmin
     @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException {
 

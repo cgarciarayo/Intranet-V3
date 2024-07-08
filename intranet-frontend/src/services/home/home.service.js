@@ -5,6 +5,8 @@ export const homeService = {
     getFutureBitesPosts,
 }
 
+/* Executes the request to get last announcement of
+ RRHH and Systems Department from Future Comunica */
 function getFutureComunicaPosts (pageable, category) {
     return AXIOS({
         method: 'get',
@@ -22,6 +24,8 @@ function getFutureComunicaPosts (pageable, category) {
     })
 }
 
+/* Executes the request to get the last two publications
+ of the Future Bites Blog */
 function getFutureBitesPosts () {
     return AXIOS({
         method: 'get',

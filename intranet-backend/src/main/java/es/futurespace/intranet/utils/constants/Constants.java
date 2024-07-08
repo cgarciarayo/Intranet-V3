@@ -11,51 +11,51 @@ public final class Constants {
     private Constants() {}
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
-    public static final String SPRING_PROFILE_LOCAL = "local";
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     public static final String SPRING_PROFILE_NO_AUTH = "no-auth";
     public static final String SPRING_PROFILE_NO_LDAP = "no-ldap";
 
-    // Representación del formato para obtener un string de un ZonedDateTime
+    //Representación del formato para obtener un string de un ZonedDateTime
     public static final String DATE_TIME_FORMAT_EMAIL_FICHAJES = "dd/MM/uu HH:mm";
+
     public static final String DATE_FORMAT_DDMMYYYY = "dd/MM/yyyy";
     public static final String MONTH_FORMAT_MMMMYYYY = "MMMM-yyyy";
     public static final String YEAR_FORMAT = "yyyy";
 
-    // Fechas
+    //Fechas
     public static final String ESTADO_FECHA = "fechaInicio";
     public static final String ESTADO_FECHA2 = "fechaFin";
     public static final String ESTADO_FECHA3 = "calendarios";
     public static final String NOMBRE_DIA_FUTURE = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
 
-    // Lenguaje archivos
+    //Lenguaje archivos
     public static final Locale LANGUAGE = new Locale("es", "ES");
     public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang/lang", LANGUAGE);
 
-    // Documentos
+    //Documentos
     public static final String FORMATO_EXCEL = ".xlsx\"";
     public static final String DOCUMENTS = "cmDocumentos";
     public static final String TIPOGESTORDOCUMENTACION_ENTITY_NAME = "CtTiposGestorDocumentacion";
 
-    // Log
+    //Log
     public static final String USER_LOGGED = "FUTURE SPACE";
     public static final Integer USER_UIDCIA = 0;
 
-    // Contenido
+    //Contenido
     public static final String CONTENIDO_LITERAL = "contenido";
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
 
-    // Vacaciones
+    //Vacaciones
     public static final String VACACIONES_RESTANTES = "vacaciones";
 
-    // Cifrado
+    //Cifrado
     public static final String CIFRADO_BYTES = "AES";
     public static final String CIFRADO_BYTES2 = "SHA-1";
 
-    // Localización
+    //Localización
     public static final String CONTROL_LOCALIZACION = "Cuenca";
     public static final String CONTROL_LOCALIZACION2 = "Madrid";
     public static final String CONTROL_LOCALIZACION3 = "Europe/Madrid";
@@ -65,7 +65,7 @@ public final class Constants {
     public static final String FALLO_PROCEDENCIA5 = "<br>";
     public static final int ID_OFICINA_0 = 0;
 
-    // Estados
+    //Estados
     public static final String ESTADO = "estado";
     public static final String OK_STRING = "OK";
     public static final String ACTIVIDAD = "conActividad";
@@ -79,7 +79,7 @@ public final class Constants {
     public static final String MODIFICADA_STR = "Modificada";
     public static final String VALIDADA_STR = "Validada";
 
-    // Dias
+    //Dias
     public static final String LUNES = "MONDAY";
     public static final String MARTES = "TUESDAY";
     public static final String MIERCOLES = "WEDNESDAY";
@@ -88,7 +88,7 @@ public final class Constants {
     public static final String SABADO = "SATURDAY";
     public static final String DOMINGO = "SUNDAY";
 
-    // Roles
+    //Roles
     public static final String ADMINISTRACION = "administraciónRRHH";
     public static final String DIRECTOR = "director";
     public static final String RC = "responsableComercial";
@@ -96,20 +96,20 @@ public final class Constants {
     public static final String MANAGER = "manager";
     public static final String VALIDADOR = "validador";
 
-    // Empleado
+    //Empleado
     public static final String EMPLEADOS = "empleados";
 
-    // Compañia
+    //Compañia
     public static final Integer COMPANIA_DEF = 1;
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
 
-    // Cuenta bancaria
+    //Cuenta bancaria
     public static final String KEY_CIFRADO_BBDD = "cuentabancaria";
 
-    // Correo future
+    //Correo future
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
-    // Ofertas y pedidos
+    //Ofertas y pedidos
     public static final String OFERTAS = "Ofertas";
     public static final String BARRA1 = "20 Confeccion de la Oferta";
     public static final String BARRA2 = "21 Propuesta Tecnica-Oferta";
@@ -118,8 +118,9 @@ public final class Constants {
     public static final String MINE_TYPEMSWORD_OFERTAS = "application/msword";
     public static final String DOWNLOAD_FILE_NAME_OFERTAS = "DownloadFileName";
 
-    // Tarjetas
+    //Tarjetas
     public static final String SIMPLEDATEFORMAT = "yyyy-MM-dd";
+    ////////////////////Vacaciones>PeticionesVacaciones/////////////////////////
     public static final String CREAREXCELVACIO = "No existen peticiones de vacaciones para la consulta seleccionada";
     public static final String TOTAL = "Total";
     public static final String PETICIONESVACACIONES_CODIGOEMPLEADO = "Codigo Empleado";
@@ -136,24 +137,24 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_PETICIONES = "Peticiones ";
     public static final String PETICIONESVACACIONES_VALORES = "valores";
 
-    // CryptographyUtils
+    ////////////////////CryptographyUtils/////////////////////////
     public static final String CRYPTOGRAPHY_PASSWORD = "intranetVue2021";
     public static final String CRYPTOGRAPHY_SALT = "ca70e17a698096cfb42047926713dd62";
     public static final String CRYPTOGRAPHY_IV = "a145525c53eafb0258999612b13d9d3e";
     public static final String CRYPTOGRAPHY_CIPHER = "AES/CBC/PKCS5Padding";
     public static final String CRYPTOGRAPHY_GENERATE_KEY = "PBKDF2WithHmacSHA1";
 
-    // JavaBeanTester
+    ////////////////////JavaBeanTester/////////////////////////
     public static final String FALLO_TEST_PROPIEDAD = "Failed while testing property %s";
     public static final String EXCEPCION_TEST_PROPIEDAD = "An exception was thrown while testing the property %s: %s";
 
-    // Solicitudes
+    ///////////////////Solicitudes/////////////////////////
     public static final String SOLICITUD_SOBREESFUERZO = "solicitudSobreesfuerzo";
     public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
     public static final String NOPAGINATION = "Reading posts without pagination";
     public static final String PAGINATION = "Reading posts with pagination";
 
-    // VacacionesServiceImpl
+    ///////////////////VacacionesServiceImpl/////////////////////////
     public static final String PROYECTOS_VACACIONES = "proyectos";
     public static final String MAIL_OPTION_SAVE = "save";
     public static final String MAIL_OPTION_CANCEL = "cancel";
@@ -163,20 +164,23 @@ public final class Constants {
     public static final String CANCELADA_POR_FS = "Cancelada por FUTURE SPACE";
     public static final String COMENTARIO_NULL = "null";
 
-    // GenericServiceImpl
+    ///////////////////GenericServiceImpl/////////////////////////
     public static final String GET = "get";
     public static final String SET = "set";
     public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
 
     public static final Integer ESTADO_IA_MODIFICADA = 5;
 
-    // TOKEN
+    /////////////////////////////TOKEN///////////////////////////////
+
     /**
      * The constant Clave del refresh token.
      */
     public static final String REFRESH_TOKEN = "refreshtoken";
 
     // VACACIONES
+
+
     /**
      * The constant NOMBRE_DIA_CADUCIDAD.
      */

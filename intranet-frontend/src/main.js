@@ -7,7 +7,9 @@ import vuetify from "./plugins/vuetify";
 import {i18n} from "@/plugins/i18n"
 import "./scss/intranetv3.scss"
 
+
 Vue.config.productionTip = false;
+
 
 router.afterEach((to, from) => {
     Vue.nextTick(() => {

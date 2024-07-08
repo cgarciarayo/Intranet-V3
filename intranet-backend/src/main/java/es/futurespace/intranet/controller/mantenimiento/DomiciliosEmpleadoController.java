@@ -1,10 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.utils.annotations.RoleAnnotations.IsAdminOrUser;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
@@ -23,7 +25,8 @@ import java.util.List;
 @CrossOrigin
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
-public class DomiciliosEmpleadoController {
+public class
+DomiciliosEmpleadoController {
 
     private final DomicilioEmpleadoService domicilioEmpleadoService;
 
@@ -48,14 +51,15 @@ public class DomiciliosEmpleadoController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, RequestMethod.GET, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
 
             return new ResponseEntity<>(domicilio, HttpStatus.OK);
-        } catch (Exception e) {
+        }catch (Exception e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+
     }
 
     /**
@@ -67,17 +71,19 @@ public class DomiciliosEmpleadoController {
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin, RequestMethod.GET, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin,RequestMethod.GET,idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, HttpStatus.OK);
-        } catch (Exception e) {
+        }catch (Exception e){
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+
     }
 
     /**
      * crea un nuevo domicilio
      **/
+    @IsAdminOrUser
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
@@ -85,7 +91,7 @@ public class DomiciliosEmpleadoController {
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-            log.info(LogConstants.LOG_CREATE_DOMICILIO, userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_DOMICILIO,userLogin,RequestMethod.POST);
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
@@ -97,13 +103,14 @@ public class DomiciliosEmpleadoController {
     /**
      * actualiza un domicilio
      **/
+    @IsAdminOrUser
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info(LogConstants.LOG_UPDATE_DOMICILIO, userLogin, RequestMethod.PUT, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_UPDATE_DOMICILIO,userLogin,RequestMethod.PUT, DomiciliosEmpleadoController.class.getSimpleName());
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
