@@ -692,6 +692,7 @@ const messages = {
   tOverexertionQueriesDaysManager: 'Overexertion Consult Manager',
   tOverexertionReject: 'Overexertion Rejection',
   tPermissionReject:'Permission Rejection',
+  tPermissionRejectJutificante:'Permission Rejection or receipt',
   tPermissionAccept:'Permission Validation',
   tProductivityReport: 'Productivity Report',
   tProvisionalAddress: 'Provisional Address',
