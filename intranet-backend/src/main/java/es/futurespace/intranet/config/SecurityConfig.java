@@ -113,12 +113,13 @@ public class SecurityConfig {
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
 
         try {
-            if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
+            /*if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
                 http.csrf(AbstractHttpConfigurer::disable);
             } else {
                 http.csrf(withDefaults());
-            }
+            }*/
                 http
+                        .csrf(csrf -> csrf.disable())
                         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                         .authorizeHttpRequests(authorize -> authorize
