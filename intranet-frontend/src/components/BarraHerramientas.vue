@@ -230,7 +230,7 @@ export default {
       let fichaje=2
       fichajesOnlineService.statusEmpleado()
           .then((response) => {
-            if (response.data == null){
+            if (response.data == null || response.data){
               fichaje = 1
             }else{
               fichaje = response.data.acTipoFichaje.tipoFichaje
