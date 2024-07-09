@@ -159,7 +159,7 @@ export default {
     filterSearchFunction(search) {
       this.search = search
     },
-    fetchSolicitudesSobreesfuerzoValidacion() {
+    fetchSolicitudesSobreesfuerzoValidacion(montado = false) {
       //activamos el LoadSpinner
       this.activarSpinner()
       this.messageLoadSpinner = this.$t('lPerformingSearch')
@@ -169,7 +169,8 @@ export default {
             this.validacion = response.data
             if (this.validacion.length === 0) {
               this.desactivarSpinner()
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
+              if (montado)
+                this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             } else{
               this.vistaSolicitudes = true
@@ -185,7 +186,7 @@ export default {
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
-      
+      this.activarSpinner();
       this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
@@ -251,7 +252,7 @@ export default {
   },
 
   mounted() {
-    this.fetchSolicitudesSobreesfuerzoValidacion()
+    this.fetchSolicitudesSobreesfuerzoValidacion(true)
   },
 }
 </script>
