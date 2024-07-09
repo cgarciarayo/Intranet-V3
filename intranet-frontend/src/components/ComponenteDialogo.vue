@@ -849,7 +849,7 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                  rules.validations.requiredWithZero,
+                  rules.validations.required,
                   rules.checkComma,
                   rules.numPositivo,
                 ]"               
@@ -864,7 +864,28 @@
             </v-col>
             
             <v-col v-if="flagPuestos" cols="12" sm="6">
-              <v-text-field
+              <!-- Desplegable periodo -->
+              <v-select
+                outlined
+                class = "v-selector-class"
+                v-model="editedItem.periodo"
+                :items="years"
+                :item-text="(item) => item.nombre"
+                item-value="periodo"
+                :rules="[rules.validations.required]"
+                append-icon="mdi-calendar"
+                :menu-props="{ offsetY: true }"
+                >
+                <template v-slot:label>
+                  <div>
+                    {{ $t('lPeriod') }} 
+                    <span class="red-text">*</span>
+                  </div>
+                </template>
+              </v-select>
+
+              <!-- Text field anterior para comprobar correcto funcionamiento con back -->
+              <!-- <v-text-field
                 outlined
                 append-icon="mdi-calendar-month"
                 class="text-field-class"
@@ -882,7 +903,7 @@
                                   <span class="red-text">*</span>
                                 </div>
               </template>
-              </v-text-field>
+              </v-text-field> -->
             </v-col>
 
             <div v-if="flagPuestos" class="ml-3">
@@ -1273,6 +1294,8 @@ export default {
       revisarCPDAlmacenDesactivado: true,
       rolSeleccionado: "",
       rolSeleccionadoCheck: [],
+      selectedYear: "",
+      years: this.generateYears(),
       rules: {
         validations: validations,
         maxLength100: (value) => {
@@ -1359,6 +1382,19 @@ export default {
   methods: {
     forceRerender() {
       this.componentKey += 1;  
+    },
+    generateYears() {
+      const currentYear = new Date().getFullYear();
+      const years = [];
+      for (let year = currentYear; year >= 1970; year--) {
+        years.push(year.toString());
+      }
+      return years;
+    },
+    loadEditedItem() {
+      if (this.editedItem && this.editedItem.period) {
+        this.selectedYear = this.editedItem.period.toString();
+      }
     },
     guardarDatos() {
       if (this.validar()) {
@@ -1621,6 +1657,7 @@ export default {
   },
   mounted() {
     this.getTitulosVacaciones();
+    this.loadEditedItem();
   },
 };
 </script>

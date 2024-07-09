@@ -223,7 +223,7 @@
                 outlined
                 class="text-field-class" 
                 type="number" 
-                append-icon="mdi-calendar-month" 
+                append-icon="mdi-numeric" 
                 min="0"
                 max="99"
                 :label="daysOrHoursLabel" :rules="disableDays
