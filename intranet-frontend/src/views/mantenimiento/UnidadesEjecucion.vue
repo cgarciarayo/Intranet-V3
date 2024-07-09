@@ -70,6 +70,7 @@ export default {
   data() {
     return {
       componentKey:0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo unidad de ejecucion.
+      itemsPage: 10,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -333,12 +334,20 @@ export default {
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
 
+      /************************************************************************
+       * Modificación: se ha creado una variable nueva "this.itemsPage"       *
+       * con la que poder guardar el último valor de items/pag seleccionado,  *
+       * así cada vez que borre, se pulse "Activas" o se haga una búsqueda,   *
+       * cómo "pageOptions" es undefined, pues que se cargue el último valor. *
+       ************************************************************************/
+
       if (pageOptions === undefined) {
         this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
+        this.optionsTable.itemsPerPage = /*10*/this.itemsPage
       } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        this.itemsPage = pageOptions.itemsPerPage
       }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
