@@ -5,7 +5,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.DirectorioConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.IOUtils;
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;

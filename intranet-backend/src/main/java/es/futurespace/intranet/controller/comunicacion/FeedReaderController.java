@@ -4,7 +4,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
@@ -31,8 +30,7 @@ public class FeedReaderController {
     private static final String FEED_RSS_PUBLIC = "rss.public";
     private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 
-
-    private FeedReaderService feedReaderService;
+    private final FeedReaderService feedReaderService;
 
     private Environment env;
 

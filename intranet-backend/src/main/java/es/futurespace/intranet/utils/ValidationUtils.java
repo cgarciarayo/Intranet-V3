@@ -1,10 +1,6 @@
 package es.futurespace.intranet.utils;
 
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.commons.lang3.time.DateUtils;
-import org.codehaus.plexus.util.StringUtils;
-
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;

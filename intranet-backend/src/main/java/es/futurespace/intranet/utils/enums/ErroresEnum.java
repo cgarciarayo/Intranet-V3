@@ -68,7 +68,6 @@ public enum ErroresEnum {
     CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211", "You can't request past and future days at once"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
 
-
     //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),
     INVALID_CLIENT_ID("1301", "Invalid Client"),

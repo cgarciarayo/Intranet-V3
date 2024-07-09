@@ -2,14 +2,10 @@ package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesProyectosService;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

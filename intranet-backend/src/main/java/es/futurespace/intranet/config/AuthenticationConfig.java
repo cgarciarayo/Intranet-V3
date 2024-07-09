@@ -55,7 +55,5 @@ public class AuthenticationConfig {
         this.secretKey = secretKey;
         this.tokenValidity = tokenValidity;
         this.ignoredPaths = ignoredPaths;
-
     }
-
 }

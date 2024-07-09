@@ -5,7 +5,6 @@ import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
@@ -26,7 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
-
 import jakarta.mail.MessagingException;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;

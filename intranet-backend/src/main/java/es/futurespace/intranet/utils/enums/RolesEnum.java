@@ -1,5 +1,8 @@
 package es.futurespace.intranet.utils.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum RolesEnum {
 
     ROLE_ADMIN(1, "ROLE_ADMIN"),
@@ -17,14 +20,6 @@ public enum RolesEnum {
     RolesEnum(int idRol, String nombre) {
         this.idRol = idRol;
         this.nombre = nombre;
-    }
-
-    public int getIdRol() {
-        return idRol;
-    }
-
-    public String getNombre() {
-        return nombre;
     }
 
 }

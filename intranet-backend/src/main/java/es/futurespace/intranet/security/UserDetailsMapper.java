@@ -14,7 +14,6 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.ldap.userdetails.UserDetailsContextMapper;
 import org.springframework.stereotype.Component;
-
 import java.sql.Date;
 import java.util.*;
 import java.util.stream.Collectors;

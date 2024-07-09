@@ -1,9 +1,12 @@
 package es.futurespace.intranet.utils.enums;
 
+import lombok.Getter;
+
 /**
  * Estos valores corresponden con la tabla CM_VALORES y
  * se utilizan para el calculo de dias de validacion en diferentes casos
  */
+@Getter
 public enum ValoresEnum {
 
     DIAS_VALIDACION_RT(1, 1, "Dias de validacion para el jefe de proyecto", RolesEnum.ROLE_JEFE_PROYECTO.getNombre(), "4"),
@@ -31,26 +34,6 @@ public enum ValoresEnum {
         this.valor = valor;
     }
 
-
-    public int getId() {
-        return id;
-    }
-
-    public Integer getTipo() {
-        return tipo;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public String getClave() {
-        return clave;
-    }
-
-    public String getValor() {
-        return valor;
-    }
 
     @Override
     public String toString() {

@@ -19,5 +19,4 @@ public class RestClientConfiguration {
                 .setReadTimeout(Duration.ofMillis(TIMEOUT))
                 .build();
     }
-
 }

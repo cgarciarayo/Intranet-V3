@@ -1,8 +1,11 @@
 package es.futurespace.intranet.utils.enums;
 
+import lombok.Getter;
+
 /**
  * Correspondencia con los tipos de calculo de la tabla PR_TIPOS_CALCULO_RENTABILIDAD
  */
+@Getter
 public enum RentabilidadEnum {
 
     /*Grado de avance*/
@@ -46,10 +49,6 @@ public enum RentabilidadEnum {
 
     RentabilidadEnum(int idTipoCal) {
         this.idTipoCal = idTipoCal;
-    }
-
-    public int getIdTipoCal() {
-        return idTipoCal;
     }
 
     @Override

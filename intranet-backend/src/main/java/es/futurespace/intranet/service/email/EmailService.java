@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.email;
 
-
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
 import es.futurespace.intranet.email.templates.tags.*;
@@ -15,14 +14,12 @@ import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.RouterEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-
 import jakarta.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

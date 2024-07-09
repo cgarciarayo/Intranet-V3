@@ -127,13 +127,13 @@ public class AuthenticationService {
     void timeout() {
         // find the online users and, for those whose token has expired, logout from the app
         this.sessionRegistry.getAllPrincipals().stream().map(AuthenticatedUser.class::cast)
-                .filter(user -> SecurityUtils.tokenExpired(user.getToken()))
-                .forEach(user -> {
-                    log.info("Session timeout for user: {}", user.getUsername());
-                    // so, remove the user from the session registry
-                    SecurityUtils.removePrincipal(user.getUsername(), sessionRegistry);
-                    user.setFingerprint(null);
-                    user.setToken(null);
-                });
+            .filter(user -> SecurityUtils.tokenExpired(user.getToken()))
+            .forEach(user -> {
+                log.info("Session timeout for user: {}", user.getUsername());
+                // so, remove the user from the session registry
+                SecurityUtils.removePrincipal(user.getUsername(), sessionRegistry);
+                user.setFingerprint(null);
+                user.setToken(null);
+            });
     }
 }

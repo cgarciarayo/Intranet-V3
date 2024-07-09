@@ -3,7 +3,6 @@ package es.futurespace.intranet.utils;
 import es.futurespace.intranet.specification.GenericSpecificationsBuilder;
 import es.futurespace.intranet.specification.SearchOperation;
 import org.springframework.data.jpa.domain.Specification;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 

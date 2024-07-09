@@ -4,7 +4,6 @@ import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.bouncycastle.util.encoders.DecoderException;
 import org.bouncycastle.util.encoders.Hex;
-
 import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;

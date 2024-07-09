@@ -1,8 +1,11 @@
 package es.futurespace.intranet.utils.enums;
 
+import lombok.Getter;
+
 /**
  * Corresponde con los valores de las tablas CT_PUESTOS
  */
+@Getter
 public enum PuestosEnum {
     NINGUNO(0, "Ninguno", "XXX"),
     ADMINISTRATIVO(1, "Administrativo", "XXX"),
@@ -35,18 +38,6 @@ public enum PuestosEnum {
         this.idPuesto = idPuesto;
         this.descripcion = descripcion;
         this.abreviatura = abreviatura;
-    }
-
-    public int getIdPuesto() {
-        return idPuesto;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public String getAbreviatura() {
-        return abreviatura;
     }
 
     @Override

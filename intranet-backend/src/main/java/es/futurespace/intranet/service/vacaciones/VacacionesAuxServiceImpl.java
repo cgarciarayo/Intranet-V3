@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.vacaciones;
 
-
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;

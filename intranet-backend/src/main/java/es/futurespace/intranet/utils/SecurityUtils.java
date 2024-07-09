@@ -1,6 +1,5 @@
 package es.futurespace.intranet.utils;
 
-
 import es.futurespace.intranet.config.AuthenticationConfig;
 import es.futurespace.intranet.config.SpringContext;
 import es.futurespace.intranet.exception.IntranetException;
@@ -21,7 +20,6 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.codec.Hex;
 import org.springframework.util.StringUtils;
-
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import jakarta.servlet.http.HttpServletRequest;

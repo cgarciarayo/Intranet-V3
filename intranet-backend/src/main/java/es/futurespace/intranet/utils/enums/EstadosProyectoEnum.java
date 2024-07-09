@@ -1,10 +1,13 @@
 package es.futurespace.intranet.utils.enums;
 
+import lombok.Getter;
+
 import java.util.EnumSet;
 
 /**
  * Corresponde con los valores de las tablas CT_ESTADOS_PROYECTO
  */
+@Getter
 public enum EstadosProyectoEnum {
     PROPUESTA(3, "PROPUESTA"),
     ACUERDO(4, "ACUERDO"),
@@ -27,14 +30,6 @@ public enum EstadosProyectoEnum {
     EstadosProyectoEnum(int idEstadoProyecto, String nombre) {
         this.idEstadoProyecto = idEstadoProyecto;
         this.nombre = nombre;
-    }
-
-    public int getIdEstadoProyecto() {
-        return idEstadoProyecto;
-    }
-
-    public String getNombre() {
-        return nombre;
     }
 
     @Override
