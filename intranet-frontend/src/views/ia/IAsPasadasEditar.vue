@@ -1116,11 +1116,11 @@ export default {
                   else if (proyecto.dias[0].V.hora != 0)
                   {
                     this.semana.dias[0].V.hora = proyecto.dias[0].V.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].V);
+                    this.contadorHoras += parseFloat(proyecto.dias[0].V.hora);
                   }
                   this.semana.dias[0].sumaFila = parseFloat(this.contadorHoras);
 
-                  if(this.c > 1) //Este "if" con "c" sirve para que "fusione" en una sola fila todos los días sueltos y no muestre una fila...
+                  if(this.c /*> 1*/== resultIA.data.length) //Este "if" con "c" sirve para que "fusione" en una sola fila todos los días sueltos y no muestre una fila...
                   {             //...por cada día suelto de vacaciones solicitado.
                     this.rows.push(JSON.parse(JSON.stringify({...this.semana})))
                     this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.semana})))
