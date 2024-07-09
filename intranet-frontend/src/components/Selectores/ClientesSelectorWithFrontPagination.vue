@@ -165,6 +165,8 @@ export default {
 
     cancel(){
       this.$emit('cancel')
+      this.userTextFilter = '';
+      this.getClientes();
       this.selectedClient = this.beforeSelectedCliente
     },
     /**Almacena los elementos traídos desde el hijo */
@@ -172,7 +174,9 @@ export default {
       this.selectedClient = clientes
     },
     save(){
+      this.userTextFilter = '';
       if (this.singleSelect){
+        this.userTextFilter = ''
         this.$emit('save', this.selectedClient[0])
       }else {
         this.$emit('save', this.selectedClient)

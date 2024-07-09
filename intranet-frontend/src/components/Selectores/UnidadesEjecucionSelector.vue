@@ -162,6 +162,7 @@ export default {
           })
     },
     cancel(){
+      this.search = ''
       this.$emit('cancel')
       this.selectedUnidad = this.afterSelectionUnidad
     },
@@ -170,6 +171,7 @@ export default {
       this.selectedUnidad = unidad
     },
     save(){
+      this.search = ''
       if(this.singleSelection) {
         this.$emit('save', this.selectedUnidad[0])
         this.afterSelectionUnidad[0] = this.selectedUnidad[0]
