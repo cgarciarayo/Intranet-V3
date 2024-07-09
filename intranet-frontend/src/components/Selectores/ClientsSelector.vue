@@ -168,6 +168,7 @@ export default {
       this.selectedClient = clientes
     },
     save(){
+      this.search = '';
       if (this.singleSelect){
         this.$emit('save', this.selectedClient[0])
       }else {

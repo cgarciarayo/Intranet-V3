@@ -116,6 +116,7 @@ export default {
 
     cancel(){
       this.$emit('cancel')
+      this.search = '';
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
     /**Almacena los elementos traídos desde el hijo */
@@ -123,6 +124,7 @@ export default {
       this.selectedEmpleado = empleados
     },
     save(){
+      this.search = '';
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado[0])
         this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]

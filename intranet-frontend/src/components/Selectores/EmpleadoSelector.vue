@@ -412,12 +412,13 @@ export default {
           })
     },
     cancel() {
+      this.search = ''
       this.$emit('cancel')
-      this.selectedEmpleado = this.afterSelectionEmpleado
+      this.selectedEmpleado = this.afterSelectionEmpleado;
+      this.retrieveEmpleados();
     },
     /**Almacena los elementos traídos desde el hijo */
     saveEmpleados(empleados) {
-
       if (this.$refs.componenteTablaSelecable.allElementsSelected) {
         this.selectedEmpleado = this.$refs.componenteTablaSelecable.selectedObject
       } else {
@@ -425,6 +426,7 @@ export default {
       }
     },
     save() {
+      this.search = ''
       if (this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
@@ -436,8 +438,8 @@ export default {
 
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
-
       }
+      this.retrieveEmpleados();
     },
     toggleFilterCheckbox(filterActive) {
       this.retrieveEmpleados(this.optionsTable)

@@ -370,6 +370,7 @@ export default {
 
     },
     save() {
+      this.search='';
       switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
@@ -385,6 +386,7 @@ export default {
 
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
+      this.retrieveProyectos();
     },
   },
 
