@@ -253,7 +253,13 @@ export default {
           })
     },
     saveEstadoOferta(editedItem) {
-      this.editedItem = editedItem
+      if(this.editedIndex == -1){
+        this.editedItem.idEstadoOferta = this.editedIndex
+        this.editedItem.nombre = editedItem.nombre
+      }
+      else{
+        this.editedItem = editedItem
+      }
       this.activaSpinner()
       this.message = this.$t('lOnlySaving')
       if (this.editedItem.idEstadoOferta === -1) {
