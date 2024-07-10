@@ -891,7 +891,10 @@
         </v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                                || flagInitialMonth && !filterStartMonth
+                                                || flagInitialDate && !filterInitialDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
+                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)"
                class="mb-4 ml-3" right
                color="primary"
                @click="find">{{ $t('bSearch') }}
@@ -909,15 +912,24 @@
         </v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                                || flagInitialMonth && !filterStartMonth
+                                                || flagInitialDate && !filterInitialDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
+                                                || flagSelectorEmployeeWorkteam && selectedIdsEmployees.length === 0
+                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"
                @click="exportExcel">{{ $t('bExport') }}
-        </v-btn>
+        </v-btn> 
+
         <v-btn v-if="exportFunctionHolidays" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)||(!flagExport)"
+                                                || flagInitialMonth && !filterStartMonth
+                                                || flagInitialDate && !filterInitialDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
+                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)||(flagExport)"
+                                               
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"
