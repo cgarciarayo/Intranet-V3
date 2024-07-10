@@ -164,7 +164,7 @@ export default {
     },
 
     // FUNCIONES OBTENCION TARJETAS //
-    getAllEmployeeCards() {
+    getAllEmployeeCards(mensaje) {
       gestionTarjetasService.retrieveEmployeeCards()
         .then((response) => {
           this.employeeCards = response.data
@@ -188,8 +188,11 @@ export default {
 
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
+          if(mensaje){
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
+          }
+
         });
 
     },
@@ -354,7 +357,7 @@ export default {
 
     updateView() {
       this.Cards = []
-      this.getAllEmployeeCards()
+      this.getAllEmployeeCards(true)
     },
 
   },
@@ -398,7 +401,7 @@ export default {
   },
 
   created() {
-    this.getAllEmployeeCards()
+    this.getAllEmployeeCards(false)
     this.getGuestCards()
   }
 }
