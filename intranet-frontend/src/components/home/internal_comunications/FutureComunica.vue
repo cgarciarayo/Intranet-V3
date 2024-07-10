@@ -195,11 +195,3 @@ export default {
   },
 }
 </script>
-<style lang="scss">
-.v-slide-group__prev {
-
-}
-.v-slide-group__prev--disabled{
-
-}
-</style>

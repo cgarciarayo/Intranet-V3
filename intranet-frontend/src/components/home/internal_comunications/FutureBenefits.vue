@@ -21,7 +21,7 @@ export default {
   name: "FutureBites",
   data () {
     return {
-      show:true,
+      show: true,
     }
   },
   methods:{

@@ -12,15 +12,11 @@
     </v-row>
 
     <formacion-online class="mt-n5"></formacion-online>
-
-
-
     <v-row class="mt-8">
       <v-col>
         <more-about-us></more-about-us>
       </v-col>
     </v-row>
-
     <future-space-tools class="mt-12 mr-4"></future-space-tools>
     <ferias-eventos class="mt-3"></ferias-eventos>
   </div>
@@ -53,5 +49,3 @@ export default {
   },
 }
 </script>
-<style scoped>
-</style>

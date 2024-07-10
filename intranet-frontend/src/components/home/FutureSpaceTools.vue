@@ -142,7 +142,6 @@ export default {
 }
 
 .logo-card {
-  /*width: 200px !important;*/
   height: 60px !important;
 }
 
