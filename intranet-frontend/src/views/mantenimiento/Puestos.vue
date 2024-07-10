@@ -323,7 +323,7 @@ export default {
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem
-      if (this.editedItem.idPuesto === -1) {
+      if (this.editedItem.idPuesto === undefined) {
         this.activaSpinner()
         puestosService.addPosition(this.editedItem)
             .then(() => {

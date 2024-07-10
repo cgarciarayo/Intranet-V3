@@ -1264,7 +1264,7 @@ export default {
       cuentBancariaRealDescifrada: "",
       dialogListaClientes: false,
       dialogEmpleadoByPuestoSelector: false,
-      editedItem: {},
+      editedItem: this.flagPuestos ? {conRentabilidad: false} : {},
       editedIndex: -1,
       elementos: [],
       fechaPublicacionFormateada: "",
