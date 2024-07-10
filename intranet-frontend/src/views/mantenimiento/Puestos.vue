@@ -32,6 +32,7 @@
                         :titulo="itemDialogTitle"
                         :flagPuestos="true"
                         :flagNombre="true"
+                        :years= "this.generateYears()"
                         :key="componentKey">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
@@ -145,6 +146,14 @@ export default {
   methods: {
     forceRerender() { //Metodo que sirve para resetear el dialog
       this.componentKey += 1;  
+    },
+    generateYears() {
+      const currentYear = new Date().getFullYear();
+      const years = [];
+      for (let year = currentYear; year >= 1970; year--) {
+        years.push(year);
+      }
+      return years;
     },
     activaSpinner() {
       this.dialogLoadSpinner = true
