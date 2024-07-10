@@ -14,7 +14,7 @@
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length }} {{$t('lElementsFounded')}}</v-subheader>
           <p class="mb-0 mt-4 pr-0">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
       <!-- buscador de vista rentabilidad -->
