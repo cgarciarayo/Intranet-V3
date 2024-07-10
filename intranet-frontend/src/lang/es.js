@@ -170,6 +170,7 @@ const messages = {
     lEmailSent: 'Email Enviado Correctamente',
     lEmailTemplate: 'Plantilla del E-mail',
     lEmployees: 'Empleados',
+    lEstadoProyecto: 'Ya existe un Estado de Proyecto con ese nombre',
     lPro:'Jefe De Proyecto',
     lEmployeesLoading :'Cargando empleados...',
     lEmployee: 'Empleado',
