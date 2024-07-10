@@ -883,27 +883,6 @@
                   </div>
                 </template>
               </v-select>
-
-              <!-- Text field anterior para comprobar correcto funcionamiento con back -->
-              <!-- <v-text-field
-                outlined
-                append-icon="mdi-calendar-month"
-                class="text-field-class"
-                v-model="editedItem.periodo"
-                :rules="[
-                  rules.validations.required,
-                  rules.checkComma,
-                  rules.numPositivo,
-                ]"
-                :placeholder="$t('lRequiredPlaceholder')"
-              >
-              <template v-slot:label>
-                                <div>
-                                  {{ $t('lPeriod') }} 
-                                  <span class="red-text">*</span>
-                                </div>
-              </template>
-              </v-text-field> -->
             </v-col>
 
             <div v-if="flagPuestos" class="ml-3">
@@ -1254,7 +1233,7 @@ export default {
     diasSobreesfuerzo: {type: Number, default: null},
     diasVacacionesFuturo: {type: Number, default: null},
     isEditable: {type: Boolean,default: true},
-
+    years: {type:Array},
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1295,7 +1274,6 @@ export default {
       rolSeleccionado: "",
       rolSeleccionadoCheck: [],
       selectedYear: "",
-      years: this.generateYears(),
       rules: {
         validations: validations,
         maxLength100: (value) => {
@@ -1382,19 +1360,6 @@ export default {
   methods: {
     forceRerender() {
       this.componentKey += 1;  
-    },
-    generateYears() {
-      const currentYear = new Date().getFullYear();
-      const years = [];
-      for (let year = currentYear; year >= 1970; year--) {
-        years.push(year.toString());
-      }
-      return years;
-    },
-    loadEditedItem() {
-      if (this.editedItem && this.editedItem.period) {
-        this.selectedYear = this.editedItem.period.toString();
-      }
     },
     guardarDatos() {
       if (this.validar()) {
@@ -1657,7 +1622,6 @@ export default {
   },
   mounted() {
     this.getTitulosVacaciones();
-    this.loadEditedItem();
   },
 };
 </script>
