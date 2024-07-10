@@ -5,7 +5,7 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="false"
+                         :flag-filter-active="true"
                          :filter-active-function="getEstadosProyecto"
                          :add-function="addItem">
     </componente-cabecera>
@@ -292,7 +292,7 @@ export default {
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem
-      if (this.editedItem.idEstadoProyecto === -1) {
+      if (this.editedItem.idEstadoProyecto === undefined) { // ---> Debe ser undefined y no "-1" para que guarde el nuevo estado a crear.
         estadosProyectoService.addEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()
@@ -301,8 +301,8 @@ export default {
               
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEstadoProyecto'),
+                  false, false)
             })
             .finally(() => {
               this.close();
