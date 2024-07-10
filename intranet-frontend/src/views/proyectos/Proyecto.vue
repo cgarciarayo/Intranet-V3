@@ -69,8 +69,9 @@
                     </v-col>
                     <!--nombre-->
                     <v-col cols="12" md="5" v-if="this.$route.params.id === undefined">
-                      <v-text-field class="text-field-class" outlined v-model="proyectoDTO.proyecto.nombre"
-                        :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                      <v-text-field class="text-field-class" outlined v-model="proyectoDTO.proyecto.nombre" 
+                      :rules="[rules.val.required, rules.val.notEmptyText, rules.notEndPoint, rules.noStartAndEndSpaces,
+                               rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
                         append-icon="mdi-account-outline" :disabled="this.$route.params.id !== undefined">
                         <template v-slot:label>
                           <div>
@@ -810,12 +811,11 @@
           </v-form>
         </v-tabs-items>
         <v-row class="justificacion-botonera mr-6 my-3">
-          <v-btn left class="mr-3" color="primary" @click="saveCreateProyect"
-            :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-            !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null || 
+          <v-btn left class="mr-3" color="primary" @click="saveCreateProyect" :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+            !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
             proyectoDTO.proyecto.idUnidadEjecucion == null || !nombreProyectoPadreCompuesto || proyectoDTO.proyecto.fechaInicio == null ||
             proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-            proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null || 
+            proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
             (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))">
             {{ $t("bSave") }}
           </v-btn>
@@ -950,11 +950,33 @@ export default {
 
         },
 
+        //Valida que el texto no acabe en punto
+        notEndPoint: (value) => {
+          if (value == null || value.trim() === "") {
+            this.validName = false;
+          } else {
+            // Comprobar que no termine con un punto
+            this.validName = (!/\.$/.test(value));
+          }
+          return (
+            this.validName || this.$t("lNotEndPoint")
+          );
+        },
+
+        //Valida que no se inicie ni se finalice con un espacio
+        noStartAndEndSpaces: (value) => {
+          this.validName = value != null && (/^(?!\s).*(?<!\s)$/).test(value);
+          return (
+            this.validName || this.$t("lNoStartAndEndSpaces")
+          );
+        },
+
+        //Valida que no se introduuzcan caracteres especiales
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\·ªº!¡¿?%*|"<>.,;=\x00-\x1f\x7f]+$/i).test(value);
+          this.validName = value != null && (/^[a-zA-Z0-9\s.]+$/i).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharacters")
-          )
+          );
         },
 
         noSpecialCharactersFilename: (value) => {
