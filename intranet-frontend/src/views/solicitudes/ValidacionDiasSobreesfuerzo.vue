@@ -22,7 +22,7 @@
                         :search="search"
                         :filter-search-function="filterSearchFunction"
                         />
-    <componente-tabla :elements="filteredElements" :headers="headers" :flag-validacion-vacaciones-manager="true"
+    <componente-tabla :elements="filteredElements" :headers="headers" :flag-validacion-vacaciones-manager="true" :flag-validacion-sobreesfuerzo="true"
                       :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>

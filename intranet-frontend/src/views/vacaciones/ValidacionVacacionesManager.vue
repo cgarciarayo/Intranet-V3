@@ -18,16 +18,36 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-list v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
-      <v-list-item v-if="searchFunction(item)" class="pa-0">
-        <v-list-item-content class="py-0 mb-5">
-          <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
-                            :empleado-data="getDataEmpleado(item.empleado)" :flag-validacion-vacaciones-manager="true"
-                            :call-accept="confirmarAceptacion"
-                            :call-reject="confirmarRechazo"
-          >
-          </componente-tabla>
-        </v-list-item-content>
+    <!-- Renderizar el componente-tabla vacío si no hay elementos en elementsTable -->
+    <componente-tabla
+      v-if="elementsTable.length === 0"
+      :elements="[]"
+      :headers="headers"
+      :flag-empleado-data="false"
+      :empleado-data="null"
+      :flag-validacion-vacaciones-manager="true"
+      :flag-title="true"
+      :card-title="pageTitle"
+    >
+    </componente-tabla>
+
+    <!-- Renderizar la lista de elementos -->
+    <v-list v-else>
+      <v-list-item v-for="(item, index) in elementsTable" :key="index" class="py-0 transparent">
+        <v-list-item v-if="searchFunction(item)" class="pa-0">
+          <v-list-item-content class="py-0 mb-5">
+            <componente-tabla 
+              :elements="item.validacionesVacacionesDTOList" 
+              :headers="headers" 
+              :flag-empleado-data="true"
+              :empleado-data="getDataEmpleado(item.empleado)" 
+              :flag-validacion-vacaciones-manager="true"
+              :call-accept="confirmarAceptacion"
+              :call-reject="confirmarRechazo"
+            >
+            </componente-tabla>
+          </v-list-item-content>
+        </v-list-item>
       </v-list-item>
     </v-list>
   </div>
@@ -135,9 +155,6 @@ export default {
       vacacionesService.getValidateByManager()
           .then((response) => {
             this.validacionManager = response.data
-            if (this.validacionManager.length === 0) {
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'), false, false)
-            }
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),

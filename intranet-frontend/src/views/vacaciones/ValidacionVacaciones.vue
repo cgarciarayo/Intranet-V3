@@ -19,8 +19,20 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-
-    <v-list v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
+    <componente-tabla
+      v-if="elementsTable.length === 0"
+      :elements="[]"
+      :headers="headers"
+      :flag-empleado-data="false"
+      :empleado-data="null"
+      :loading-data="dialogLoadSpinner"
+      :call-check="reviewValidation"
+      :flag-title="true"
+      :card-title="pageTitle"
+      :flag-validacion-vacaciones-p-l="true"
+    >
+    </componente-tabla>
+    <v-list v-else v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
         <v-list-item-content class="py-0 mb-5">
           <componente-tabla :elements="item.validacionesVacacionesDTOList"
@@ -351,10 +363,6 @@ export default {
           .then((response) => {
             try{
               this.validacion = response.data
-              if(this.validacion.length === 0){
-                this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'),
-                    false, false)
-              }
             }catch (e) {
               console.log(e)
             }
