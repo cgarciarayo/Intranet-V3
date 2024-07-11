@@ -17,26 +17,16 @@
             }}</h2>
         </div>
         <template>
-          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1" active-class="active-tab">
+          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1"
+            active-class="active-tab">
             <template v-for="(n, i) in tabItems">
               <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
               <div :key="n" style="height: 100%">
-                <template v-if="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting)">
-                  <div v-if="!disabledTabs[i]" style="height: 100%">
-                    <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
-                      {{ n }}
-                    </v-tab>
-                  </div>
-                  <div v-else style="height: 100%">
-                    <v-tab class="mr-8" style="height: 100%" :disabled="disabledTabs[i]">
-                      {{ n }}
-                    </v-tab>
-                  </div>
-                </template>
-                <v-tooltip v-else content-class="custom-tooltip" top>
+                <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
+                      <v-tab class="mr-8" style="height: 100%"
+                        :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
                         {{ n }}
                       </v-tab>
                     </div>
@@ -46,7 +36,8 @@
                       </v-tab>
                     </div>
                   </template>
-                  <span v-if="((i == 1) || (i == 4)) && disablePlanningAndRenting">{{ $t('lDisabledProposedProjectState') }}</span>
+                  <span v-if="((i == 1) || (i == 4)) && disablePlanningAndRenting">{{ $t('lDisabledProposedProjectState')
+                  }}</span>
                   <span v-else> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
