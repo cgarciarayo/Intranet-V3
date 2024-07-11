@@ -641,7 +641,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query("""
             SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) \
-            from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)\
+            from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL OR e.fechaBajaCia >= current_date)\
             ORDER BY e.idCiaManager\
             """)
     List<EmEmpleados> findEmpleadoByIdCiaManagerLimited(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
