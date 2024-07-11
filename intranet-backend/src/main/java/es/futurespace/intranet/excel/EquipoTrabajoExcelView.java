@@ -53,7 +53,7 @@ public class EquipoTrabajoExcelView extends AbstractXlsxView{
             Row row = sheet.createRow(rowIdx++);
 
             row.createCell(0).setCellValue(p.getIdCiaEmpleado());
-            row.createCell(1).setCellValue(p.getNombre());
+            row.createCell(1).setCellValue(p.getNombre() + " " + p.getPrimerApellido() + " " + p.getSegundoApellido());
             row.createCell(2).setCellValue(p.getPuesto().getNombre());
             row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : (p.getFechaInicio()));
             row.createCell(4).setCellValue(p.getFechaFin() == null ? "" :(p.getFechaFin()));
