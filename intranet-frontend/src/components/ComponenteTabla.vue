@@ -298,6 +298,7 @@
       </v-row>
       <v-data-table
         v-if="historial"
+        :no-data-text="customNoDataText"
         :headers="headers"
         :disable-sort="false"
         :items="elements"
@@ -317,7 +318,6 @@
         :search="dataSearched"
         :no-results="this.elements.length === 0"
         :header-props="{ sortIcon: null }"
-        :no-data-text="this.$t('tNoDataAvailable')"
         :item-class="itemClass"
       >
         <template #[`header.nombreActividad`]="{ header }" v-if="infoActividad">
@@ -1884,6 +1884,7 @@ export default {
     callReject: { type: Function },
     callEmail: { type: Function },
     flagValidacionVacacionesPL: { Type: Boolean },
+    flagValidacionSobreesfuerzo: { Type: Boolean },
     flagValidacionVacacionesManager: { Type: Boolean },
     flagHistorialVacaciones: { Type: Boolean },
     flagOfertas: { type: Boolean },
@@ -2300,6 +2301,14 @@ export default {
     },
   },
   computed: {
+    customNoDataText(){
+      if ((this.flagValidacionVacacionesPL || this.flagValidacionVacacionesManager) && !this.flagValidacionSobreesfuerzo){
+        return this.$t('lNoHolidaysValidation');
+      }
+      else{
+        return this.$t('tNoDataAvailable');
+      }
+    },
     searchData: {
       get: function () {
         return this.search;
