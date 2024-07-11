@@ -285,6 +285,7 @@ export default {
       this.selectedEmployees=[]
     },
     async saveAssignEmployees(empleados){
+      this.activarSpinner()
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees = empleados
       for(let employee of this.selectedEmployees){
@@ -299,6 +300,7 @@ export default {
       this.assignSearch=''
       this.getAllManagerList()
       this.searchEmployeesAssigned2Manager()
+      this.desactivarSpinner()
       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'), false, false)
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
