@@ -1,12 +1,9 @@
 package es.futurespace.intranet.controller;
 
-import es.futurespace.intranet.config.SecurityConfig;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class AuthenticationController {
-    private static final Logger log = LogManager.getLogger(SecurityConfig.class);
     private final AuthenticationService authenticationService;
 
     @Autowired
