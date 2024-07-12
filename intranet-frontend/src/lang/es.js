@@ -615,6 +615,7 @@ const messages = {
     lVersion: 'Versión',
     lWarningNewProjectEndDate: 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?',
     lWarrantyDate: 'Fecha de garantía',
+    lWarrantyDateShort: 'Fecha Garantía',
     lWarningDeletePL:'Esta eliminando al Responsable técnico del proyecto, si desea eliminarlo debe cambiarlo en la pestaña de responsables',
     lWeb: 'Web',
     lWeekDays: 'Días de la semana',

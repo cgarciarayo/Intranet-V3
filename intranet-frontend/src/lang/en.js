@@ -482,6 +482,7 @@ const messages = {
   lVersion: 'Version',
   lWarningNewProjectEndDate: 'With the new end date of the project, when saving, the data of the execution table corresponding to the following months will be deleted. Do you wish to proceed?',
   lWarrantyDate: 'Warranty Date',
+  lWarrantyDateShort: 'Warranty Date',
   lWeb: 'Web',
   lWithActivity: 'With Activity',
   lWithProfitability: '',
