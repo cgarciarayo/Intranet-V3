@@ -130,7 +130,7 @@
                             v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''" @click:append="on.click">
                             <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }} 
+                                {{ $t('lStartDateShort') }} 
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -166,7 +166,7 @@
                             v-bind="attrs" v-on="on" @click:append="on.click">
                             <template v-slot:label>
                               <div>
-                                {{ $t('lEndDate') }} 
+                                {{ $t('lEndDateShort') }} 
                                 <span class="red-text">*</span>
                               </div>
                             </template>
