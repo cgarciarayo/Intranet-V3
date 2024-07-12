@@ -5,8 +5,10 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
                          :filter-active-function="getAllValues"
-                         :add-function="addItem">
+                         :add-function="addItem"
+                         :key="componentKeyDialog">
     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -28,14 +30,20 @@
                         :flagValor="true"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :key="componentKey">
+                        :key="componentKeyDialog">
     </componente-dialogo>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-tabla :elements="filteredElements"
-                      :headers="headers"
-                      :call-edit="editItem"></componente-tabla>
+
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"
+                      :call-active-item="activateItem"
+                      :call-delete="deleteItem" 
+                      :key="componentKey"
+                      ></componente-tabla>
+                      
 
   </div>
 </template>
@@ -63,6 +71,7 @@ export default {
   data() {
     return {
       componentKey: 0,
+      componentKeyDialog: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -148,13 +157,16 @@ export default {
   },
   methods: {
 
-    /**************************************************************************************
-     * Modificación: se ha añadido el método "forceRerender" para refrescar el formulario *
-     * y que no se muestren de partida los campos obligatorios en rojo                    *
-     **************************************************************************************/
+    /*****************************************************************************************
+     * Modificación: se han añadido los métodos "forceRerender" para refrescar el formulario *
+     * y que no se muestren de partida los campos obligatorios en rojo o rellenos.           *
+     *****************************************************************************************/
 
     forceRerender() {
       this.componentKey += 1;  
+    },
+    forceRerenderDialog() {
+      this.componentKeyDialog += 1;  
     },
     activarSpinner() {
       this.dialogLoadSpinner = true
@@ -184,6 +196,40 @@ export default {
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
+    },
+
+    /**************************************************************************************
+     * Modificación: se han implementado los métodos "activateItem y activateValor" para  *
+     * la opción de "Activar" del formulario. Una vez activado, este se refresca.         *
+     **************************************************************************************/
+
+    activateItem(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateValor(item)
+              this.forceRerender()
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateValor(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activarSpinner()
+      valoresService.activateValor(item)
+          .then(() => {
+            this.getAllValues()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
@@ -226,6 +272,7 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm() {
+      this.forceRerenderDialog()
       this.addValue()
       this.close()
     },
@@ -252,7 +299,7 @@ export default {
       valoresService.bajaValues(this.editedItem.idValor)
           .then(() => {
             this.getAllValues()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert1'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -270,10 +317,11 @@ export default {
             .then(() => {
               this.getAllValues()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              this.editedItem = null //Para conseguir que tras dar de alta y volver a pulsar en el botón de "Alta", no salga el formulario relleno.
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('tValorExistente'),
+                                  false, false)
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -282,7 +330,7 @@ export default {
         valoresService.updateValues(this.editedItem)
             .then(() => {
               this.getAllValues()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert2'), false, false)
             })
             .catch((error) => {
 
@@ -299,13 +347,13 @@ export default {
               }
               else //Se mantiene el aviso genérico para otro tipo de errores.
               {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.gestionAvisos('warning', this.$t('tWarning'), this.$t('tValorExistente'),
+                                    false, false)
               }
             })
             .finally(() => {
               this.desactivarSpinner()
-              this.forceRerender() //Se refresca el formulario para que no se muestren campos obligatorios en rojo.
+              this.forceRerenderDialog() //Se refresca el formulario para que no se muestren campos obligatorios en rojo. 
             })
       }
     },

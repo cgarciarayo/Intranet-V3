@@ -1,8 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
+import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -94,5 +97,50 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) throws IntranetException {
         return ResponseEntity.ok(valoresService.findValoresByIdValores(idValores));
+    }
+
+    /**
+     * PUT: Método que da de baja un valor.
+     * @param idValor
+     * @throws IntranetException
+     */
+    @PutMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALOR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+
+    public ResponseEntity<Void> darDeBajaValor(@PathVariable Integer idValor) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_BAJA_ESTADOPROYECTO,userLoggedIn,RequestMethod.PUT,idValor);
+            CtValores ctValores = valoresService.bajaValores(idValor);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtValores.class.getName(),
+                    ctValores.toString())).build();
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * PUT: Método para volver a activar un valor.
+     * @param ctValores
+     * @throws IntranetException
+     */
+    @PutMapping(value = ApiConstants.VALORESCONTROLLER_ACTIVARVALOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtValores> activarValor(@RequestBody CtValores ctValores) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_SECTOR, userLoggedIn, RequestMethod.PUT, ctValores.getIdValor());
+
+            CtValores retrievedValores = valoresService.activarValor(ctValores, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtValores.class.getName(),
+                    ctValores.getIdValor().toString())).body(retrievedValores);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

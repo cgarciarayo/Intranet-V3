@@ -48,4 +48,11 @@ public class CtValores {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "fechaBaja")
+    private Date fechaBaja;
+
+    @Column(name = "idCiaUsuarioBaja")
+    private Integer idCiaUsuarioBaja;
 }
