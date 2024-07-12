@@ -21,19 +21,7 @@
             <template v-for="(n, i) in tabItems">
               <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
               <div :key="n" style="height: 100%">
-                <template v-if="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting)">
-                  <div v-if="!disabledTabs[i]" style="height: 100%">
-                    <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
-                      {{ n }}
-                    </v-tab>
-                  </div>
-                  <div v-else style="height: 100%">
-                    <v-tab class="mr-8" style="height: 100%" :disabled="disabledTabs[i]">
-                      {{ n }}
-                    </v-tab>
-                  </div>
-                </template>
-                <v-tooltip v-else content-class="custom-tooltip" top>
+                <v-tooltip :disabled="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting) || ((i === 1 || i === 4 ||i === 3 || i === 5) && !disablePlanningAndRenting && !isNewProject)"  content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
                       <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
@@ -2647,6 +2635,7 @@ export default {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [
           this.$t("tProyectData"),
+          this.$t("tPlanning"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
@@ -2728,7 +2717,9 @@ export default {
     },
   },
   computed: {
-
+    isNewProject() {
+      return this.$route.params.id === undefined;
+    },
     pageTitle() {
       return this.$route.meta.title
     },
