@@ -1419,6 +1419,16 @@ public class ApiConstants {
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = ESTADOSPROYECTOCONTROLLER_PATH + "/{idEstadoProyecto}";
 
     /**
+     * The constant VALORESCONTROLLER_BORRARVALOR_PATH.
+     */
+    public static final String VALORESCONTROLLER_BORRARVALOR_PATH = VALORESCONTROLLER_PATH + "/{idValor}";
+
+    /**
+     * The constant VALORESCONTROLLER_ACTIVARVALOR_PATH.
+     */
+    public static final String VALORESCONTROLLER_ACTIVARVALOR_PATH = "/activarValores";
+
+    /**
      * The constant ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH.
      */
     public static final String ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH = ACTIVAR_PATH + "EstadosProyecto";
