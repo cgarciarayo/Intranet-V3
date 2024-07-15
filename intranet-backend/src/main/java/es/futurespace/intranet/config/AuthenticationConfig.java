@@ -51,7 +51,7 @@ public class AuthenticationConfig {
      * @param ignoredPaths  la lista de rutas ignoradas
      */
 
-    public AuthenticationConfig(final String secretKey, final int tokenValidity, final String[] ignoredPaths) {
+    public AuthenticationConfig(final String secretKey, final int tokenValidity, final String... ignoredPaths) {
         this.secretKey = secretKey;
         this.tokenValidity = tokenValidity;
         this.ignoredPaths = ignoredPaths;
