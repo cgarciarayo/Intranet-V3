@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.ldap.NamingException;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.BaseLdapPathContextSource;
 import org.springframework.ldap.core.support.LdapContextSource;
@@ -30,9 +31,6 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
-import java.util.List;
-
-import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
 @EnableWebSecurity
@@ -101,16 +99,16 @@ public class SecurityConfig {
      * Los constructores permiten especificar un mensaje de error y la causa.
      */
     public static class SecurityException extends Exception {
-        public SecurityException(String message) {
+        public SecurityException(final String message) {
             super(message);
         }
-        public SecurityException(String message, Throwable cause) {
+        public SecurityException(final String message, final Throwable cause) {
             super(message, cause);
         }
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws SecurityException {
+    public SecurityFilterChain filterChain(final HttpSecurity http) throws SecurityException {
         AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
 
         try {
@@ -174,7 +172,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authManager(BaseLdapPathContextSource source, AuthenticationManagerBuilder authBuilder) throws SecurityException {
+    public AuthenticationManager authManager(final BaseLdapPathContextSource source, final AuthenticationManagerBuilder authBuilder) throws SecurityException {
         log.info("Configuring LDAP authentication");
 
         try {
@@ -183,7 +181,7 @@ public class SecurityConfig {
             factory.setUserDetailsContextMapper(userDetailsMapper);
 
             return factory.createAuthenticationManager();
-        } catch (Exception e) {
+        } catch (IllegalArgumentException | NamingException e) {
             throw new SecurityException("Error al configurar el gestor de autenticación LDAP.", e);
         }
     }
@@ -194,7 +192,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    LdapTemplate ldapTemplate() {
+    public LdapTemplate ldapTemplate() {
         return new LdapTemplate(contextSource());
     }
 

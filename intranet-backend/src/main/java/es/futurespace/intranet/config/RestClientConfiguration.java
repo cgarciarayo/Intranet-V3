@@ -13,7 +13,7 @@ public class RestClientConfiguration {
     private static final int TIMEOUT = 5000; // milliseconds
 
     @Bean
-    public RestTemplate restTemplate(RestTemplateBuilder restTemplateBuilder) {
+    public RestTemplate restTemplate(final  RestTemplateBuilder restTemplateBuilder) {
         return restTemplateBuilder
                 .setConnectTimeout(Duration.ofMillis(TIMEOUT))
                 .setReadTimeout(Duration.ofMillis(TIMEOUT))

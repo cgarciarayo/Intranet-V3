@@ -39,9 +39,7 @@ public class AuthenticationConfig {
      * Crea una nueva instancia vacía
 **/
     @Autowired
-    public AuthenticationConfig() {
-
-    }
+    public AuthenticationConfig() {}
 
     /**
      * Crea una nueva instancia con los datos dados
