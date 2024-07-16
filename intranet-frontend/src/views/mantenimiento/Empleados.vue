@@ -19,7 +19,7 @@
     </componente-dialogo>
 
     <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem"
-      :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="getEmployees">
+      :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
   </div>
@@ -60,6 +60,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo empleado.
 
       //LoadSpinner
@@ -158,18 +159,48 @@ export default {
         this.$refs.modalDialog.popUp()
       }
     },
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por separar en dos métodos el antiguo "getEmployees", que ahora solo             *
+     * estará operativo cuando se entre de primeras (mounted), mientras que para actualizar la tabla *
+     * con los nuevos items por página seleccionados, se utilizará "actualizarTablaEmpleados",       *
+     * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
+     *************************************************************************************************/
+
+    actualizarTablaEmpleados(pageOptions) {
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      this.message = this.$t('lPerformingSearch')
+      this.activarSpinner()
+
+      this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
+      this.optionsTable.page = pageOptions.page
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+        .then((response) => {
+          this.desactivarSpinner()
+          this.employees = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
+        })
+        .catch((error) => {
+          this.desactivarSpinner()
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        })
+    },
+
     getEmployees(pageOptions) {
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
 
-      if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
-      }
+      /*****************************************************************************************
+       * Modificación: para que se quede guardado el número de items por página seleccionado,  *
+       * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
+       *****************************************************************************************/
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1

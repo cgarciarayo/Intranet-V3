@@ -54,6 +54,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -113,11 +114,24 @@ export default {
       this.fetchSolicitudesSobreesfuerzoValidacion()
     },
     fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
-      if(pageOptions === undefined)
-        pageOptions = {
-          page:1,
-          itemsPerPage:10,
-         }
+
+      /*****************************************************************************************
+       * Modificación: para que se quede guardado el número de items por página seleccionado,  *
+       * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
+       *****************************************************************************************/
+
+      if (pageOptions === undefined) {
+        pageOptions ={
+          page: 1,
+          itemsPerPage: this.itemsPage,
+        }
+      } else {
+          this.itemsPage = pageOptions.itemsPerPage
+          pageOptions={
+            page: pageOptions.page,
+            itemsPerPage: pageOptions.itemsPerPage,
+          }
+      }
       // Activamos el LoadSpinner
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')

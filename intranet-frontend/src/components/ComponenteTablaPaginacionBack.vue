@@ -438,6 +438,7 @@ export default {
 
   data(){
     return{
+      itemsPage: 10,
       itemsPerPageList:[5,10,15,20],
       pageOptions: {
         page:1,
@@ -479,7 +480,19 @@ export default {
       this.callEdit(item)
     },
     updateData(){
-      this.$emit('updateData', this.pageOptions)
+      this.updatePage();
+      this.$emit('updateData', this.pageOptions) //Se emite el evento del componente hijo al padre.
+    },
+    /*****************************************************************
+     * Refactorización: función para actualizar los items por página *
+     *****************************************************************/
+    updatePage(){
+    if (this.pageOptions === undefined) { //Si es "undefined" se carga el último valor y primera página...
+        this.pageOptions.page = 1
+        this.pageOptions.itemsPerPage = this.itemsPage
+      } else {
+        this.itemsPage = this.pageOptions.itemsPerPage //...si se cambian los items por página, se actualiza el nuevo valor.
+      }
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));

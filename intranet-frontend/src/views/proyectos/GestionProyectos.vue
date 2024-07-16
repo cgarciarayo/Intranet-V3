@@ -73,6 +73,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -171,12 +172,19 @@ export default {
     },
     getProjects(filterActive, UE, code, name, originProject, startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
-      if(pageOptions == undefined){
+
+      /*****************************************************************************************
+       * Modificación: para que se quede guardado el número de items por página seleccionado,  *
+       * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
+       *****************************************************************************************/
+
+      if (pageOptions === undefined) {
         this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else{
+        this.optionsTable.itemsPerPage = this.itemsPage
+      } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        this.itemsPage = pageOptions.itemsPerPage
       }
 
       this.loadingData = true

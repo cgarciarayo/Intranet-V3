@@ -68,6 +68,7 @@ export default {
   data() {
     return {
       componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo cliente.
+      itemsPage: 10,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -275,19 +276,37 @@ export default {
       this.saveCliente(editedItem)
       this.close()
     },
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por actualizar la tabla con los emitido por el componente hijo,                  *
+     * "ComponenteTablaPaginacionBack", y se creará el objeto "options" según el caso en el que      *
+     * se esté ("undefined" se produce cuando se realiza una búsqueda, los restantes cuando solo se  *
+     * pulsa en el desplegable para cambiar items por página).                                       *
+     *************************************************************************************************/
+
     retrieveClientes(options) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       if (options === undefined) {
-        options = {
+        options ={
           page: 1,
-          itemsPerPage: 10,
+          itemsPerPage: this.itemsPage,
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter: this.userTextFilter,
         }
-        this.forceRerender() //Se refresca la parte de abajo del formulario al pulsar el aspa del buscador para resetear el nº de página.
+      } else {
+          this.itemsPage = options.itemsPerPage
+          options={
+          page: options.page,
+          itemsPerPage: options.itemsPerPage,
+          sorting: 'idCliente' + ',' + 'asc',
+          userTextFilter: this.userTextFilter,
+          }
       }
+
+      this.forceRerender() //Se refresca la parte de abajo del formulario al pulsar el aspa del buscador para resetear el nº de página.
       this.elements = []
 
       let optionsAux = JSON.parse(JSON.stringify(options))
