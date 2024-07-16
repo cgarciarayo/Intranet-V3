@@ -814,7 +814,7 @@ export default {
       element.style.color = '#ffffff';
 
       if (intensiveWorkingDay) {
-        element.style.backgroundColor = '#123142'
+        element.parentElement.style.backgroundColor = '#123142'
       }
 
 
