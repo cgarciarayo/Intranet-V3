@@ -120,7 +120,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         solicitudSobreesfuerzo.setFechaModi(new Timestamp(System.currentTimeMillis())); // Cambiar new TimeStamp por new Date y probar de nuevo
         solicitudSobreesfuerzo.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-        if (solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(), solicitudSobreesfuerzo.getIdSolicitudSE()) != 1)
+        if (solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(), solicitudSobreesfuerzo.getIdSolicitudSE(), motivoRechazo) != 1)
             throw new IntranetException(ERROR_SOLICITUD_UPDATE_ESTADO);
 
         try {

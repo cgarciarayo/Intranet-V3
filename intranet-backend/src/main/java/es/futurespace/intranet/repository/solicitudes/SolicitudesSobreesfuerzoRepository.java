@@ -62,8 +62,8 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     @Modifying
     @Query(value = """
             UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, \
-            ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol\
+            ss.idCiaUsuarioModi = :idCiaUsuarioModi, ss.observaciones = :observaciones WHERE ss.idSolicitudSE = :idSol\
             """)
-    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol);
+    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol, @Param("observaciones") String observaciones);
 
 }

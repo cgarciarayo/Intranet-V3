@@ -943,6 +943,7 @@ const messages = {
     hFatherProjectCode: 'C. Padre',
     hApplicant: 'Solicitante',
     hJustification: 'Justificación',
+    hObservation: 'Observaciones',
     hRequired: 'Obligatorio',
     hCode: 'C.Proyecto',
     hManager: 'Mánager',

@@ -56,4 +56,7 @@ public class EmDiasSobreesfuerzo implements Serializable {
     @Column(name = "idProyecto", nullable = false)
     private Integer idProyecto;
 
+    @Column (name = "observaciones")
+    private String observaciones;
+
 }
