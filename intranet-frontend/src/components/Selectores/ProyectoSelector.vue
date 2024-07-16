@@ -1,86 +1,47 @@
 <template>
   <div>
-    <dialog-avisos
-        ref="modalDialog"
-        :string="stringAviso"
-        :title="titleAviso"
-        :flag-button-yes-or-no="buttonYesOrNo"
-        :icon="icon"
-        :flag-button-cancel-or-reject="buttonAccpetOrReject"
-        :flag-text-area="flagTextArea"
-        :text-area-validation="textAreaValidation"
-        :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
     </dialog-avisos>
-    <load-spinner
-        :dialogLoadSpinner="dialogLoadSpinner"
-        :message="message"
-    />
-    <v-dialog
-        v-model="dialogProyectoSelector"
-        persistent
-        max-width="70%"
-        hide-overlay
-        transition="dialog-bottom-transition"
-        @click:outside="cancel">
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
+    <v-dialog v-model="dialogProyectoSelector" persistent max-width="70%" hide-overlay
+      transition="dialog-bottom-transition" @click:outside="cancel">
       <v-card color="background3" class="pa-10">
         <v-row class="pb-4" v-if="pageTitleFinal">
           <h2 class="ml-3">{{ this.pageTitleFinal }}</h2>
         </v-row>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <!-- Card con el filtro de búsqueda y el botón de alta  -->
         <v-row>
           <v-col cols="12">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model="search"
-                @input="updateFilter"
-                append-icon="mdi-magnify"
-                :label="$t('lFilterProjects')"
-                single-line
-                hide-details
-            ></v-text-field>
+            <v-text-field outlined class="text-field-class" v-model="search" @input="updateFilter"
+              append-icon="mdi-magnify" :label="$t('lFilterProjects')" single-line hide-details></v-text-field>
           </v-col>
         </v-row>
         <v-row>
           <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details
-                      :label="$t('lSeeActive')"></v-checkbox>
+            :label="$t('lSeeActive')"></v-checkbox>
         </v-row>
-        <componente-tabla-selecable-pagination
-            ref="componenteTableSelecable"
-            :selection="singleSelection"
-            :item-key="itemKey"
-            :total-items="optionsTable.totalItems"
-            :total-pages="optionsTable.totalPages"
-            :elements="elements"
-            :headers="headers"
-            @getAllElements="getAllElements"
-            @updateData="retrieveProyectos"
-            @saveObjects="saveProyectos">
+        <componente-tabla-selecable-pagination ref="componenteTableSelecable" :selection="singleSelection"
+          :item-key="itemKey" :total-items="optionsTable.totalItems" :total-pages="optionsTable.totalPages"
+          :elements="elements" :headers="headers" @getAllElements="getAllElements" @updateData="retrieveProyectos"
+          @saveObjects="saveProyectos">
         </componente-tabla-selecable-pagination>
 
         <v-row class="mt-4 justificacion-botonera">
-            <v-btn
-                class="ml-3 mr-4"
-                color="primary"
-                @click="save"
-            >
-              {{ $t('bSave') }}
-            </v-btn>
-            <v-btn
-                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                @click="cancel"
-            >
-              {{ $t('bCancel') }}
-            </v-btn>
+          <v-btn class="ml-3 mr-4" color="primary" @click="save">
+            {{ $t('bSave') }}
+          </v-btn>
+          <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
+            {{ $t('bCancel') }}
+          </v-btn>
         </v-row>
       </v-card>
     </v-dialog>
   </div>
 </template>
 <script>
-import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
+import { gestionProyectosService } from '@/services/proyectos/gestionProyectos.service'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
 import loadSpinner from "@/components/LoadSpinner";
@@ -112,11 +73,11 @@ export default {
       type: Boolean,
       default: false
     },
-    solicitudSobreesfuerzo:{
+    solicitudSobreesfuerzo: {
       type: Boolean,
       default: false
     },
-    empleadoSeleccionadoSolicitudSobreesfuerzo:{
+    empleadoSeleccionadoSolicitudSobreesfuerzo: {
       type: Array,
       default: null
     },
@@ -226,10 +187,10 @@ export default {
   },
 
   methods: {
-    activaSpinner(){
+    activaSpinner() {
       this.dialogLoadSpinner = true
     },
-    desactivarSpinner(){
+    desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -239,11 +200,12 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      if(this.buttonYesOrNo){
+      if (this.buttonYesOrNo) {
         this.$refs.modalDialog.popUp()
       }
 
     },
+
     getAllElements() {
 
       this.message = 'Cargando proyectos...'
@@ -254,6 +216,7 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTableAllElements))
       optionsAux.page = optionsAux.page - 1
+
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
@@ -261,65 +224,83 @@ export default {
         originView: this.$route.name
       }
       gestionProyectosService.getSelectorProjects(params)
-          .then((response) => {
+        .then((response) => {
 
-            if (response.data.content.length !== 0) {
-              this.$refs.componenteTableSelecable.selectedObject  = response.data.content
-            } else {
-              if (this.dialogProyectoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
-              }
+          if (response.data.content.length !== 0) {
+            this.$refs.componenteTableSelecable.selectedObject = response.data.content
+          } else {
+            if (this.dialogProyectoSelector) {
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
             }
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(()=>{
-            this.desactivarSpinner()
-          })
+          }
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+        .finally(() => {
+          this.desactivarSpinner()
+        })
     },
+
     toggleFilterCheckbox() {
-      //this.retrieveProyectos(this.optionsTable)
-      this.retrieveProyectos()
+      this.retrieveProyectos(
+        {
+          //Mantiene el valor actualizado de la página y los elementos por página
+          page: this.optionsTable.page,
+          itemsPerPage: this.optionsTable.itemsPerPage // Mantener el valor actual
+        })
     },
     updateFilter() {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
-        this.retrieveProyectos()
-        if(this.$refs.componenteTableSelecable.allElementsSelected){
+          this.retrieveProyectos({
+          //Mantiene el valor actualizado de la página y los elementos por página
+          page: this.optionsTable.page,
+          itemsPerPage: this.optionsTable.itemsPerPage // Mantener el valor actual
+        })
+        if (this.$refs.componenteTableSelecable.allElementsSelected) {
           this.getAllElements()
         }
       }, 500)
-
     },
+
     retrieveProyectos(pageOptions) {
       this.elements = []
       this.loadingData = true
 
       if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 5
+        pageOptions = {
+           //Mantiene el valor actualizado de la página y los elementos por página
+          page: 1,
+          itemsPerPage: this.optionsTable.itemsPerPage, // Mantener el valor actual
+          sortBy: this.optionsTable.sortBy,
+          sortDesc: this.optionsTable.sortDesc,
+          sorting: this.optionsTable.sorting
+        };
       } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
       }
+      //
+      console.log('retrieveProyectos llamado con itemsPerPage:', this.optionsTable.itemsPerPage);
+      //
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
       let params = {}
 
-      if(this.solicitudSobreesfuerzo){
+      if (this.solicitudSobreesfuerzo) {
         params = {
           pageOptions: optionsAux,
           userTextFilter: this.search.toString(),
           filterActive: this.filterActive,
           originView: this.$route.name,
           idCiaEmpleadoSeleccionado: this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado !== undefined ?
-              this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado : null
+            this.empleadoSeleccionadoSolicitudSobreesfuerzo[0].idCiaEmpleado : null
         }
-      }else{
+      } else {
         params = {
           pageOptions: optionsAux,
           userTextFilter: this.search.toString(),
@@ -329,48 +310,45 @@ export default {
         }
       }
 
-
-
       gestionProyectosService.getSelectorProjects(params)
-          .then((response) => {
+        .then((response) => {
 
-            if (response.data.content.length !== 0) {
-              this.elements = response.data.content
-              this.optionsTable.totalPages = response.data.totalPages
-              this.optionsTable.totalItems = response.data.totalElements
-            } else {
-              if (this.dialogProyectoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
-              }
+          if (response.data.content.length !== 0) {
+            this.elements = response.data.content
+            this.optionsTable.totalPages = response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
+          } else {
+            if (this.dialogProyectoSelector) {
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
             }
+          }
 
-            this.loadingData = false
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-
-
+          this.loadingData = false
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
+
     cancel() {
       this.$emit('cancel'),
-      this.search = '',
-      this.retrieveProyectos(),
-      this.selectedProyecto = this.proyectos
+        this.search = '',
+        this.retrieveProyectos(),
+        this.selectedProyecto = this.proyectos
     },
     /**Almacena los elementos traídos desde el hijo */
     saveProyectos(proyectos) {
 
-      if(this.$refs.componenteTableSelecable.allElementsSelected){
+      if (this.$refs.componenteTableSelecable.allElementsSelected) {
         this.selectedProyecto = this.$refs.componenteTableSelecable.selectedObject
-      }else{
+      } else {
         this.selectedProyecto = proyectos
       }
 
     },
     save() {
-      this.search='';
+      this.search = '';
       switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
@@ -379,9 +357,9 @@ export default {
           this.selectedProyecto = [this.selectedProyecto]
           break;
         default:
-          // Es cualquier otro tipo incluyendo "Null", "Undefined",
-          // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
-          // "Number", "RegExp" y "String"
+        // Es cualquier otro tipo incluyendo "Null", "Undefined",
+        // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
+        // "Number", "RegExp" y "String"
       }
 
       this.$emit('save', this.selectedProyecto)
@@ -404,8 +382,8 @@ export default {
   },
   watch: {
     //Actualización de variables al cerrar el dialog
-    dialogProyectoSelector(newValue){
-      if(!newValue){
+    dialogProyectoSelector(newValue) {
+      if (!newValue) {
         this.$refs.componenteTableSelecable.selectedObject = []
       }
     },
@@ -420,8 +398,8 @@ export default {
       this.elements = this.proyectosList
     },
 
-    empleadoSeleccionadoSolicitudSobreesfuerzo(newValue, oldValue){
-      if(newValue[0] !== undefined){
+    empleadoSeleccionadoSolicitudSobreesfuerzo(newValue, oldValue) {
+      if (newValue[0] !== undefined) {
         this.retrieveProyectos()
       }
     },
@@ -441,7 +419,7 @@ export default {
   mounted() {
     if (this.proyectosList != null)
       this.elements = this.proyectosList
-    if(!this.solicitudSobreesfuerzo){
+    if (!this.solicitudSobreesfuerzo) {
       this.retrieveProyectos()
     }
 
