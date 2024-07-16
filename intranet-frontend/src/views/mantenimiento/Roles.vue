@@ -49,7 +49,7 @@
         :call-edit="editItem"
         :total-pages="optionsTable.totalPages"
         :total-items="optionsTable.totalItems"
-        @updateData="getRoles"
+        @updateData="atualizarTablaRoles"
     ></componente-tabla-paginacion-back>
 
   </div>
@@ -73,6 +73,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -347,19 +348,46 @@ export default {
             this.getRoles()
           })
     },
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por separar en dos métodos el antiguo "getRoles", que ahora solo                 *
+     * estará operativo cuando se entre de primeras (mounted), mientras que para actualizar la tabla *
+     * con los nuevos items por página seleccionados, se utilizará "atualizarTablaRoles",            *
+     * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
+     *************************************************************************************************/
+
+    atualizarTablaRoles(pageOptions) {
+      this.activaSpinner()
+      this.message = this.$t('lPerformingSearch')
+      this.elements = []
+
+      this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
+      this.optionsTable.page = pageOptions.page
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux)
+          .then((response) => {
+            this.elements = this.transformData(response.data.content)
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
+    },
+
     getRoles(pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
-
-      if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
-      }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
