@@ -44,19 +44,12 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND
 public class ImputacionesActividadController {
 
     private final ImputacionesActividadService imputacionesActividadService;
-
     private final EmpleadosService empleadosService;
-
     private final EmpleadosRepository empleadosRepository;
-
     private final ProyectoRepository proyectoRepository;
-
     private final CtEstadosImputacionesService ctEstadosImputacionesService;
-
     private final IaPeriodoImputacionesService iaPeriodoImputacionesService;
-
     private final IaImputacionesHorasService iaImputacionesHorasService;
-
     private final EmailService emailService;
 
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,

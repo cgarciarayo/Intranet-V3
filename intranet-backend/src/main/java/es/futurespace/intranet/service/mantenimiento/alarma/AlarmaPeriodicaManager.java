@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -37,29 +36,29 @@ import static java.lang.Thread.sleep;
 @Service
 
 public class AlarmaPeriodicaManager {
-
-    @Autowired
-    private ValoresService valoresService;
-
-    @Autowired
-    private EmpleadosService empleadoService;
-
-    private final EmailService emailService;
-
-    @Autowired
-    private CalendarioService calendarioService;
-
-    @Autowired
-    private AlarmasRepository alarmasRepository;
-
-    @PersistenceContext
-    @Autowired
-    private EntityManager entityManager;
-
     private static final Logger log = LogManager.getLogger(AlarmaPeriodicaManager.class);
 
-    public AlarmaPeriodicaManager(EmailService emailService) {
+    private final ValoresService valoresService;
+    private final EmpleadosService empleadoService;
+    private final EmailService emailService;
+    private final CalendarioService calendarioService;
+    private final AlarmasRepository alarmasRepository;
+    private final EntityManager entityManager;
+
+    @Autowired
+    public AlarmaPeriodicaManager(
+            ValoresService valoresService,
+            EmpleadosService empleadoService,
+            EmailService emailService,
+            CalendarioService calendarioService,
+            AlarmasRepository alarmasRepository,
+            EntityManager entityManager) {
+        this.valoresService = valoresService;
+        this.empleadoService = empleadoService;
         this.emailService = emailService;
+        this.calendarioService = calendarioService;
+        this.alarmasRepository = alarmasRepository;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -137,17 +136,16 @@ public class AlarmaPeriodicaManager {
      * @param alarma La alarma que manejará este hilo
      */
     public void arrancarHiloAlarma(AlAlarmas alarma) {
-        // We convert the alarma's init date to Calendar
+        // Convertimos la fecha de inicio de la alarma a Calendar
         Calendar fechaInicio = Calendar.getInstance();
         fechaInicio.setTime(alarma.getFechaInicio());
-        long diff = //Time until the activation
+        long diff = // Tiempo hasta la activación
                 new Date(System.currentTimeMillis()).getTime() - fechaInicio.getTimeInMillis();
         long periodoEnMilis = daysToMilliseconds(alarma.getPeriodicidad());
 
         new Thread(alarma.getIdAlarma().toString()) {
-
             /**
-             * Verificacion de periodoEnMilis si es igual a cero antes de realizar cualquier operacion que involucre periodoEnMilis,
+             * Verificación de periodoEnMilis si es igual a cero antes de realizar cualquier operación que involucre periodoEnMilis,
              * Si es cero, registramos un error y asignamos un valor de respaldo a tiempoDormido usando abs(diff).
              */
             @Override
@@ -163,18 +161,16 @@ public class AlarmaPeriodicaManager {
                 log.debug(LogConstants.LOG_ALARMA_ACTIVE, Constants.USER_LOGGED, alarma.getNombre());
 
                 /******************************************************************************************************
-                 * Modificación: se ha modificado el bucle "while" con un "if-else" debido a que se producian envios  *
+                 * Modificación: se ha modificado el bucle "while" con un "if-else" debido a que se producían envíos  *
                  * masivos de emails mientras la alarma en cuestión estuviera activa, ahora envía todos los emails    *
-                 * una vez a cada usuario, y como el hilo pasa a modo sleep, ya no se envian más remesas de correos.  *
+                 * una vez a cada usuario, y como el hilo pasa a modo sleep, ya no se envían más remesas de correos.  *
                  ******************************************************************************************************/
 
-                //while (alarma.getFechaBaja() == null) {
-                if(alarma.getEstado() == true){
-                    await(tiempoDormido, alarma); // We put to sleep the thread
+                if (Boolean.TRUE.equals(alarma.getEstado())) {
+                    await(tiempoDormido, alarma);
                     arrancarHiloAlarmaDetalle(alarma, periodoEnMilis);
                     log.info("Tiempo dormido: {}", tiempoDormido);
-                }// End of the outer while, we repeat until alarm is discharged or terminated
-                else {
+                } else {
                     await(tiempoDormido, alarma);
                 }
             }
@@ -182,35 +178,35 @@ public class AlarmaPeriodicaManager {
     }
 
     private void arrancarHiloAlarmaDetalle(AlAlarmas alarma, long periodoEnMilis) {
-        if/*while*/(Boolean.TRUE.equals(alarma.getEstado())) { // ---> Aquí también se modifica "while" por "if" por lo explicado anteriormente.
+        if (Boolean.TRUE.equals(alarma.getEstado())) {
             String consultaStr = alarma.getConsulta();
-            log.info(LogConstants.LOG_EJEC_QUERY,alarma.getNombre(),consultaStr);
+            log.info(LogConstants.LOG_EJEC_QUERY, alarma.getNombre(), consultaStr);
 
-            Query query = entityManager.createNativeQuery(consultaStr); //Execution of the query
-            List<Object[]> resultList = convertToObjectArray(query.getResultList()); //Retrieving the results and converting them to List<Object[]>
+            Query query = entityManager.createNativeQuery(consultaStr);
+            List<Object[]> resultList = convertToObjectArray(query.getResultList());
 
-            /*****************************************************************************************************************
-             * NOTA: cuando se de el caso de que al realizar la Query asociada a la alarma, esta no devuelva resultados,     *
-             * saltará un "IndexOutOfBoundException". Esto no afecta al funcionamiento de la aplicación, ya que simplemente  *
-             * está mostrando que no hay empleados en la BBDD que cumplan los parámetros de búsqueda, y por tanto no         *
-             * se puede enviar ningún email porque la lista está vacía. No supone problema alguno, solo es un mensaje        *
-             * meramente informativo.                                                                                        *
-             *****************************************************************************************************************/
+            if (!resultList.isEmpty()) {
+                log.info(LogConstants.LOG_INFO_RES_QUERY, alarma.getNombre(), new Gson().toJson(resultList));
+            } else {
+                log.warn("La consulta no devolvió resultados.");
+            }
 
-            log.info(LogConstants.LOG_INFO_RES_QUERY,alarma.getNombre(), new Gson().toJson(resultList));
-            log.info(LogConstants.LOG_INFO_MAIL,alarma.getIdAlarma());
-            for (Object[] result : resultList)
-                log.info(result[alarma.getColumnasEmail()]); // Loggin the information
+            log.info(LogConstants.LOG_INFO_MAIL, alarma.getIdAlarma());
+
+            for (Object[] result : resultList) {
+                log.info(result[alarma.getColumnasEmail()]);
+            }
+
             try {
                 enviarMails(alarma, resultList);
-            } catch (IntranetException intranetException) {
-                log.error(LogConstants.LOG_INFO_INT_EXCEPCION,Constants.USER_LOGGED ,intranetException);
+            } catch (IntranetException | MessagingException exception) {
+                log.error(LogConstants.LOG_INFO_INT_EXCEPCION, Constants.USER_LOGGED, exception);
             } catch (Exception exception) {
-                log.error(LogConstants.LOG_INFO_EXCEPCION,Constants.USER_LOGGED,exception);
+                log.error(LogConstants.LOG_INFO_EXCEPCION, Constants.USER_LOGGED, exception);
             } finally {
-                await(periodoEnMilis, alarma); // We put the thread again to sleep
+                await(periodoEnMilis, alarma);
             }
-        }// End of the while, we repeat process until alarm is off or terminated
+        }
     }
 
     /**
@@ -280,31 +276,39 @@ public class AlarmaPeriodicaManager {
     private void sendFinalizacionProyecto(List<Object[]> resultList, AlAlarmas alarma) throws IntranetException, MessagingException {
         Integer columnaMail = alarma.getColumnasEmail();
         String mensaje = alarma.getPlantilla();
-        log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_FINAL);
+
+        if (log.isInfoEnabled()) {
+            log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_FINAL);
+        }
+
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 CtValores valor = valoresService.findValoresByClaveAndTipo(ValoresEnum.DIAS_AVISO_ANTES_FIN_PROYECTO.getClave(), ValoresEnum.DIAS_AVISO_ANTES_FIN_PROYECTO.getTipo());
                 String dias = String.valueOf(valor.getValor());
-                //TODO: Vigilar que al cambiar las consultas, tambien salgan en este orden
                 String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 String nombreProyecto = row[6] + "-" + row[5];
                 mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                 mensaje = mensaje.replace(AlarmaConstants.PROYECTO, nombreProyecto);
                 mensaje = mensaje.replace(AlarmaConstants.DIAS, dias);
                 try {
-                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Collections.singletonList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
-                    log.error(AlarmaConstants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
-                    log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
+                    if (log.isErrorEnabled()) {
+                        log.error(AlarmaConstants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
+                        log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
+                    }
                     throw messagingException;
                 } catch (Exception e) {
-                    log.error(e);
-                    e.printStackTrace();
+                    if (log.isErrorEnabled()) {
+                        log.error("Error sending email for alarm {}: {}", alarma.getNombre(), e.getMessage(), e);
+                    }
                 }
             } else {
-                log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                if (log.isInfoEnabled()) {
+                    log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                }
             }
-        } //En of for loop
+        }
     }
 
     /**
@@ -314,38 +318,47 @@ public class AlarmaPeriodicaManager {
      * @param alarma     La alarma que maneja esta petición
      * @param resultList El resultado de la query
      */
-    private void sendNoContieneOfertaPedido(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException, IntranetException {
-        // This map is used to store for every employee in the resultList, every project name that has asociated
+    private void sendNoContieneOfertaPedido(AlAlarmas alarma, List<Object[]> resultList)  {
         HashMap<String, String> map = new HashMap<>();
         Integer columnaMail = alarma.getColumnasEmail();
         String nombreEmpleado;
         String nombreProyecto;
         String plantillaAEnviar = alarma.getPlantilla();
-        //This String is used as an auxiliary variable to modify the template without modifying the original
-        // because it is needed new for every email encountered
         String cabecera;
-        log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_VACIA);
+
+        if (log.isInfoEnabled()) {
+            log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_VACIA);
+        }
+
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[6])) {// If the email doesnt exist in the map, we create a new entry, and put the project in the template
-                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
-                } else {// If the email does exist we just put another project in its template
-                    cabecera = map.get(row[6].toString());
-                }
-                cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[6].toString(), cabecera);
-                //We go through the entire map, and for each mail
-                if (resultList.indexOf(row) == (resultList.size() - 1)) {
-                    sendEmailsWithProyectos(map, alarma);
+
+                // Verificar que row[6] no sea nulo y sea del tipo adecuado antes de usarlo como clave
+                if (row[6] != null && row[6] instanceof String key) {
+                    if (!map.containsKey(key)) {
+                        cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
+                    } else {
+                        cabecera = map.get(key);
+                    }
+
+                    cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
+                    map.put(key, cabecera);
+
+                    if (resultList.indexOf(row) == (resultList.size() - 1)) {
+                        sendEmailsWithProyectos(map, alarma);
+                    }
+                } else {
+                    log.warn("Clave inválida para el mapa: {}", row[6]);
                 }
             } else {
-                log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                if (log.isInfoEnabled()) {
+                    log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                }
             }
-        }// End of loop going through the rows in the resultList
+        }
     }
-
 
     /**
      * Esta alarma tiene como funcion enviar el primer aviso de validacion al jefe de proyecto
@@ -354,36 +367,38 @@ public class AlarmaPeriodicaManager {
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
      */
     private void sendAviso1ValidacionesJpVal(AlAlarmas alarma, List<Object[]> resultList) {
-        // This map is used to store for every employee in the resultList, every project name that has asociated
         HashMap<String, String> map = new HashMap<>();
         Integer columnaMail = alarma.getColumnasEmail();
         String nombreEmpleado;
         String nombreProyecto;
         String sFechaTotal = getLastWeekString();
         String plantillaAEnviar = alarma.getPlantilla();
-        //This String is used as an auxiliary variable to modify the template without modifying the original
-        // because it is needed new for every email encountered
         String cabecera;
+
         log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_AVISO);
+
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[6])) {
-                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
-                    cabecera = cabecera.replace(AlarmaConstants.PERIODO, sFechaTotal);
+
+                if (row[6] != null && row[6] instanceof String key) {
+                    cabecera = map.getOrDefault(key, plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado).replace(AlarmaConstants.PERIODO, sFechaTotal));
+                    cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
+                    map.put(key, cabecera);
                 } else {
-                    cabecera = map.get(row[6].toString());
+                    log.warn("Clave inválida para el mapa: {}", row[6]);
                 }
-                cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[6].toString(), cabecera);
+
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
             } else {
-                log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                if (log.isInfoEnabled()) {
+                    log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                }
             }
-        }// End of for loop going through the rows of the resultList
+        }
     }
 
     /**
@@ -395,8 +410,6 @@ public class AlarmaPeriodicaManager {
      */
     private void enviarAvisoUltimaValidacionJp(AlAlarmas alarma, List<Object[]> resultList)
             throws IntranetException {
-
-        // This map is used to store for every employee in the resultList, every project name that has asociated
         Integer columnaMail = alarma.getColumnasEmail();
         log.info(AlarmaConstants.SENDING_EMAILS, LogConstants.LOG_ALARMA_AVISO2);
         for (Object[] row : resultList) {
@@ -407,11 +420,13 @@ public class AlarmaPeriodicaManager {
                 int valorInt = valor.getValor();
                 if (daysValidation(empleado, (Date) row[8]) == valorInt) {
                     enviarAvisoUltimaValidacionJpDetalle(row, alarma, resultList);
-                } // If he/she got the days validated
+                }
             } else {
-                log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                if (log.isInfoEnabled()) {
+                    log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                }
             }
-        }// End of for loop thogh items in row
+        }
     }
 
     /**
@@ -419,40 +434,41 @@ public class AlarmaPeriodicaManager {
      * @param alarma alarma correspondiente
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
      */
-    private void sendAvisoProyectoSinOfertaNiPedido(AlAlarmas alarma, List<Object[]> resultList){
-        // This map is used to store for every employee in the resultList, every project name that has asociated
+    private void sendAvisoProyectoSinOfertaNiPedido(AlAlarmas alarma, List<Object[]> resultList) {
         HashMap<String, String> map = new HashMap<>();
         Integer columnaMail = alarma.getColumnasEmail();
         String nombreEmpleado;
         String nombreProyecto;
         String plantillaAEnviar = alarma.getPlantilla();
-        //This String is used as an auxiliary variable to modify the template without modifying the original
-        // because it is needed new for every email encountered
         String cabecera;
-        log.info(LogConstants.LOG_ALARMA_VACIA,alarma.getIdAlarma());
+
+        log.info(LogConstants.LOG_ALARMA_VACIA, alarma.getIdAlarma());
 
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
-                //Obtención del nombre del empleado
+                // Obtención del nombre del empleado
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
-                //Obtención del nombre del proyecto
+                // Obtención del nombre del proyecto
                 nombreProyecto = row[6] + " - " + row[5];
-                if (!map.containsKey(row[6])) {
-                    cabecera = plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
+
+                if (row[6] != null && row[6] instanceof String key) {
+                    cabecera = map.getOrDefault(key, plantillaAEnviar.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado));
+                    cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
+                    map.put(key, cabecera);
                 } else {
-                    cabecera = map.get(row[6].toString());
+                    log.warn("Clave inválida para el mapa: {}", row[6]);
                 }
-                cabecera = cabecera.replace(AlarmaConstants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + AlarmaConstants.PROYECTOS);
-                map.put(row[6].toString(), cabecera);
+
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
             } else {
-                log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                if (log.isInfoEnabled()) {
+                    log.info(AlarmaConstants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                }
             }
         }
     }
-
 
     private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList) {
 
@@ -540,7 +556,6 @@ public class AlarmaPeriodicaManager {
                 if (daysValidation(empleado, (Date) row[6]) == valorInt) {
                     nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                     log.info(LogConstants.LOG_INFO_RECORDATORIO,Constants.USER_LOGGED, nombreEmpleado);
-                    //TODO: Cambiar los indices de las fechas cuando cambie las consultas
                     LocalDate fechaInicio = LocalDate.parse(row[5].toString());
                     String sFechaInicio = dateFormater.format(fechaInicio);
                     LocalDate fechaFinal = LocalDate.parse(row[6].toString());
@@ -548,7 +563,7 @@ public class AlarmaPeriodicaManager {
                     mensaje = mensaje.replace(EmpleadoConstants.EMPLEADO, nombreEmpleado);
                     mensaje = mensaje.replace(AlarmaConstants.PERIODO, sFechaInicio + " al " + sFechaFinal);
                     try {
-                        emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                        emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Collections.singletonList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                     } catch (MessagingException messagingException) {
                         log.error(AlarmaConstants.ERROR_IN_ALARM, alarma.getNombre());
                         log.error(AlarmaConstants.ERROR_IN_MAIL, row[columnaMail]);
@@ -718,13 +733,11 @@ public class AlarmaPeriodicaManager {
         anteriores.setTime(today);
         Date fechaInicio;
         Date fechaFin;
-        anteriores.add(Calendar.DATE, -1);// One day less to get to the Sunday on the week before
+        anteriores.add(Calendar.DATE, -1);
         fechaFin = new Date(System.currentTimeMillis());
-        //Now we have the last sunday in a string
         String sFechaFin = dateFormater.format(fechaFin);
-        anteriores.add(Calendar.DATE, -6);// Six days less to get to the Monday
+        anteriores.add(Calendar.DATE, -6);
         fechaInicio = new Date(anteriores.getTimeInMillis());
-        //Now we have the last monday on a string
         String sFechaInicio = dateFormater.format(fechaInicio);
         return sFechaInicio + " al " + sFechaFin;
     }
@@ -737,18 +750,15 @@ public class AlarmaPeriodicaManager {
      * @return El número de días hasta la imputacion
      */
     private int daysValidation(EmEmpleados empleado, Date fechaFinImputacion) throws IntranetException {
-        //TODO: Este metodo no esta utilizando Imputaciones Service
         Calendar fechaFinImpCalendar = Calendar.getInstance();
         fechaFinImpCalendar.setTime(fechaFinImputacion);
         int diasSemanaHastaHoy = 0;
         Calendar calendarioAuxiliar = Calendar.getInstance();
         int dayActual = calendarioAuxiliar.get(Calendar.DAY_OF_WEEK);
 
-        //If its saturday or monday we dont send any email, we will return something negative
         if (!(dayActual == Calendar.SATURDAY || dayActual == Calendar.SUNDAY)) {
             Date hoy = new Date(System.currentTimeMillis());
             calendarioAuxiliar.setTime(hoy);
-            //This loop will count the days from the date of end of imputation until todays date
             while (calendarioAuxiliar.after(fechaFinImpCalendar)) {
                 calendarioAuxiliar.add(Calendar.DATE, -1);
                 hoy = new Date(calendarioAuxiliar.getTimeInMillis());
@@ -758,12 +768,12 @@ public class AlarmaPeriodicaManager {
             }
         }
         LocalDate fInip = Instant.ofEpochMilli(fechaFinImputacion.getTime()).atZone(ZoneId.systemDefault())
-                .toLocalDate().minusDays(6); //We substract 6 days from the end of imputations date, to get a full week
+                .toLocalDate().minusDays(6);
 
         int calendario = calendarioService.getFutureDaysBetweenDates(java.sql.Date.valueOf(fInip),
                 new java.sql.Date(fechaFinImputacion.getTime()),
                 empleado.getIdOficina()).size();
-        int diasActividadesGracia = 0; // Devolvera 0 hasta que Imputaciones Hora este refactorizado
+        int diasActividadesGracia = 0;
         return diasSemanaHastaHoy - calendario - diasActividadesGracia;
     }
 
@@ -779,12 +789,10 @@ public class AlarmaPeriodicaManager {
         List<Object[]> result = new ArrayList<>();
         Object[] objArray;
         for (Object object : resultList) {
-            objArray = new Object[1]; // Let the garbage collector handle this
+            objArray = new Object[1];
             objArray[0] = object;
             result.add(objArray);
         }
         return result;
     }
-
-
 }
