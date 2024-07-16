@@ -320,6 +320,18 @@
         :header-props="{ sortIcon: null }"
         :item-class="itemClass"
       >
+        <template #[`header.estado.nombre`]="{ header }" v-if="flagTooltipEstado">
+          <v-tooltip bottom max-width="400">
+            <template v-slot:activator="{ on, attrs }">
+              <span
+                v-bind="attrs"
+                v-on="on"
+              >{{ header.text }}</span>
+            </template>
+            <span>{{ $t('lStateDescription') }}</span>
+          </v-tooltip>
+        </template>
+
         <template #[`header.nombreActividad`]="{ header }" v-if="infoActividad">
           <div class="d-flex flex-row justify-start help-button">
             <v-icon
@@ -331,6 +343,8 @@
             <span>{{ header.text }}</span>
           </div>
         </template>
+
+
 
         <template #[`item.fullName`]="{ item }">
           <tooltip-tabla
@@ -1856,6 +1870,7 @@ export default {
     itemClass: { type: Function },
     viewAlarm: { type: Boolean, default: false },
     redirect: { type: Boolean },
+    flagTooltipEstado: { type: Boolean},
     flagTitleWithRent: { type: Boolean },
     flagTitleWithoutRent: { type: Boolean },
     flagTitle: { type: Boolean },
