@@ -18,26 +18,26 @@
         <div v-if="pageTitle"><h2>{{ this.tabs === 1 ? 'Domicilio Provisional' : 'Domicilio Habitual' }}</h2></div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
-        <span class="font-weight-bold mr-3">Dirección:</span>
+        <span class="font-weight-bold mr-3">{{ $t('lAddress') }}:</span>
         <span>{{ this.tabs === 1 ? domProvisional.direccion : domHabitual.direccion }}</span>
       </v-row>
       <v-row class="mt-5" :class="this.tabs === 1 ? 'mb-5' : ''">
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">C.P:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCountryCode') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.codigoPostal : domHabitual.codigoPostal }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">País:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCountry') }}:</span>
           <span>{{ this.tabs === 1 ? this.getPais(domProvisional.idPais) : this.getPais(domHabitual.idPais) }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Provincia:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lProvince') }}:</span>
           <span>{{
               this.tabs === 1 ? this.getProvincia(domProvisional.idProvincia) : this.getProvincia(domHabitual.idProvincia)
             }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Localidad:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCity') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.localidad : domHabitual.localidad }}</span>
         </v-col>
       </v-row>
