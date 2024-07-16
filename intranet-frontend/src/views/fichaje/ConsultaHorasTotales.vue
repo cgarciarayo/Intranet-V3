@@ -34,17 +34,10 @@
                 <h3>{{ $t('lTotalTime') }} - {{ secondsToHms(items.tiempoTotal) }}</h3>
                 <p class="pl-5"></p>
               </v-row>
-
               <!-- data table con meses de cada empleado-->
               <componente-tabla v-if="!showDes" :elements="listaFinal" :headers="headersFinal" />
-              <v-tooltip content-class="custom-tooltip" top :max-width="300">
-                <template v-slot:activator="{ on, attrs }">
-                  <div v-bind="attrs" v-on="on">
-                    <componente-tabla v-if="showDes" :elements="items.tiempoDia" :headers="headers" />
-                  </div>
-                </template>
-                <span>{{ $t('lStateDescription') }}</span>
-              </v-tooltip>
+              <componente-tabla v-if="showDes" :elements="items.tiempoDia" :headers="headers" :flag-tooltip-estado="true">
+              </componente-tabla>
             </v-tab-item>
           </v-tabs-items>
         </v-tabs-items>
