@@ -8,7 +8,6 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @CrossOrigin
@@ -48,7 +47,6 @@ public class AlarmaController {
      */
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) {
         return ResponseEntity.ok(alarmaService.getAllAlarmas(filterActive));
     }

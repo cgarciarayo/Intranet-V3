@@ -177,7 +177,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
-      this.forceRerender()//Se refresca el formulario.
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false
@@ -239,8 +239,7 @@ export default {
     },
     saveItemConfirm(editedItem) {
       if (editedItem.conRentabilidad === true) {
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'),
-            true, true)
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'), true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
@@ -251,8 +250,7 @@ export default {
               }
             })
       } else {
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWithoutProfitability'),
-            true, true)
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWithoutProfitability'), true, true)
       }
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -319,40 +317,40 @@ export default {
           })
     },
     crearPuesto(editedItem) {
-      this.nameValidation = false;
-      this.message = this.$t('lSaving')
-      this.activaSpinner()
-      this.editedItem = editedItem
-      if (this.editedItem.idPuesto === undefined) {
+    this.nameValidation = false;
+    this.message = this.$t('lSaving')
+    this.activaSpinner()
+    this.editedItem = editedItem
+    if (this.editedItem.idPuesto === undefined) {
         this.activaSpinner()
         puestosService.addPosition(this.editedItem)
             .then(() => {
-              this.getPuestos()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                this.getPuestos()
+                this.resetearEditedItem()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                let errorMessageKey = error.response && error.response.data && error.response.data.errorKey ? 'e' + error.response.data.errorKey : 'lPuestoAlreadyExists';
+                this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
             })
             .finally(() => {
-              this.desactivaSpinner()
+                this.desactivaSpinner()
             })
-      } else {
-        puestosService.updatePosition(this.editedItem)
-            .then(() => {
-              this.getPuestos()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+        } else {
+            puestosService.updatePosition(this.editedItem)
+                .then(() => {
+                    this.getPuestos()
+                    this.resetearEditedItem()
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                })
+                .catch((error) => {
+                    let errorMessageKey = error.response && error.response.data && error.response.data.errorKey ? 'e' + error.response.data.errorKey : 'eGenericError';
+                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(errorMessageKey), false, false);
+                })
+                .finally(() => {
+                    this.desactivaSpinner()
+                })
+        }
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

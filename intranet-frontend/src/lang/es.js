@@ -478,10 +478,12 @@ const messages = {
     tMigratedImputations: "Imputaciones migradas",
     tImputationsEliminated: "Imputaciones eliminadas",
     lRegisterJustificationAlert: "Justificante subido correctamente",
+    lPuestoAlreadyExists: "Ya existe un puesto con ese nombre.",
       // ====== IAs Proyecto Padre ===
     lIasProyectoPadre: "El proyecto padre tiene IAs asociadas. Total de horas imputadas: {totalHoras}. ¿Deseas migrar las horas al proyecto hijo?",
     lProjectCreatedAndHoursSuccessfullyMigrated: "Proyecto creado y horas migradas exitosamente.",
     lAccusationsHaveBeenCorrectlyEliminated: "Las imputaciones han sido eliminadas correctamente.",
+
    
 
     tSelectRequest: "Seleccionar permiso",
