@@ -33,6 +33,25 @@
           <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 50 caracteres.'}}</p>
 
         </v-row>
+        <v-row v-else-if="flagTextAreaWithLength" class="d-flex flex-row justify-center">
+          <v-col cols="12">
+            <v-textarea
+                class="mx-5 textAreaDialog"
+                solo
+                flat
+                :rules="[rules.validations.notEmptyAndMaxLength200]"
+                :label="textAreaLabel"
+                :placeholder="$t('lRequiredPlaceholder')"
+                v-model="textAreaText"
+                background-color="headerTableColor"
+                hide-details
+            >
+            </v-textarea>
+          </v-col>
+          <p v-if="!textAreaWithLengthIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 200 caracteres.'}}</p>
+
+        </v-row>
+        
 
         <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
             <v-btn class="mr-4" color="primary" @click="reject">{{ this.$t('bRejectJustificante') }}</v-btn>
@@ -71,6 +90,7 @@ export default {
     flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar
     flagButtonYesOrNoPermiso:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar permiso cuando esta pendiente de justificar
     flagTextArea:{Type:Boolean, required:false, default:false},//Flag para activar text area
+    flagTextAreaWithLength:{Type:Boolean, required:false},
     textAreaLabel:{Type: String, required: false, default: ''},// Prop para string por defecto del area de texto
     textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},//Prop para texto del mensaje de validación
 
@@ -92,7 +112,7 @@ export default {
       },
       active: false, //activdor del v-dialog
       resolve: null,//función que se usará para enviar la respuesta del pop up
-
+      textAreaWithLengthIsValid: true,
       textAreaText: '', //Texto que aparece por defecto en el area de texto
       textAreaIsValid: true, //Variable para saber si el texto introducido es válido
       rules: {
@@ -136,6 +156,7 @@ export default {
     cancel(){//Metodo que se ejecuta cuando se aprieta el boton cancelar
       this.active = false
       this.textAreaIsValid = true
+      this.textAreaWithLengthIsValid = true;
       this.textAreaText = ''
     },
     reject(){//Método que se ejecuta cuando se aprieta el botón rechazar
@@ -143,13 +164,17 @@ export default {
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
 
-      if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
+      if(this.flagTextArea && (this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200)){
         this.textAreaIsValid = false
-      }else{
+      }
+      else if (this.flagTextAreaWithLength && (this.textAreaText == '' || this.textAreaText.trim().length === 0 || this.textAreaText.length > 200))
+        this.textAreaWithLengthIsValid = false
+      else{
         this.active=false
         this.resultYesOrNo.value = this.textAreaText
         this.textAreaText = ''
         this.textAreaIsValid = true
+        this.textAreaWithLengthIsValid = true
         this.resolve(this.resultYesOrNo)
       }
     },
