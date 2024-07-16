@@ -80,7 +80,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query("""
             SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
             (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
-            CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%\
+            (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)\
             """)
     Page<PrProyectos> findAllProjectsByEmployeeByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("userTextFilter") String userTextFilter);
