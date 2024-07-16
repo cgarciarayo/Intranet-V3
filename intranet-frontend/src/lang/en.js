@@ -775,6 +775,7 @@ const messages = {
   hFatherProjectCode: 'Father C.',
   hApplicant: 'Applicant',
   hJustification: 'Justification',
+  hObservation: 'Observations',
   hRequired: 'Required',
   hCode: 'Code',
   hManager: 'Manager',

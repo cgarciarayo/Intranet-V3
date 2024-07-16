@@ -183,11 +183,12 @@ export default {
     headers(){
       let headers = [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '8%', align: 'left', class:'headerTableColor'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '15%', align: 'left', class:'headerTableColor'},
-        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '15%', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '8%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '10%', align: 'left', class:'headerTableColor'},
+        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '10%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '4%', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('hJustification'), value: 'justificacion', width: '34%', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '10%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '5%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('hObservation'), value: 'observaciones', width: '600px', align: 'left', filterable: false, class:'headerTableColor'},
       ]
       if(this.$route.params.originView === 'manager'){
         let columnaRechazar = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
