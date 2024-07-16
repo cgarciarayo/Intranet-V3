@@ -58,16 +58,13 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
                 .collect(Collectors.toList());
 
         // Verificar si el usuario no tiene roles y asignar ROLE_USER si es necesario
-        if (authorities.isEmpty()) {
-            // Comprobar si realmente no hay roles asignados en la base de datos
-            if (!empleadosRepository.hasRoles(userOptional.get().getIdCiaEmpleado())) {
+        if (authorities.isEmpty() && !empleadosRepository.hasRoles(userOptional.get().getIdCiaEmpleado())) {
                 // Insertar el rol por defecto y añadirlo a la lista de autoridades
                 empleadosRepository.insertDefaultRole(userOptional.get().getIdCiaEmpleado(), 8); // Asumimos que 8 es el ID para ROLE_USER
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
 
                 // Opcional: Registro de la asignación del rol por defecto
                 log.info("ROLE_USER predeterminado asignado al ID de usuario: {}", userOptional.get().getIdCiaEmpleado());
-            }
         }
 
         return new AuthenticatedUser(userOptional.get().getIdCiaEmpleado(), username.toLowerCase(), username.toLowerCase(), authorities, null);
