@@ -131,9 +131,9 @@ export default {
     return {
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
-        page: 0,
+        page: 1,
         itemsPerPage: 5,
-        numPag: false, //Nueva variable utilizada para los casos de "retrieveEmpleados" (línea 292 de "EmpleadoSelector").
+        numPag: false, // Nueva variable utilizada para los casos de "retrieveEmpleados" (línea 292 de "EmpleadoSelector").
       },
       objectsList: [],
       selectedObject: [],
@@ -157,7 +157,13 @@ export default {
      ****************************************************************************************************/
 
     updateData(val) {
+      //
+      console.log('updateData called with val:', val);
+      //
       this.pageOptions.numPag = val
+      //
+      console.log('updateData itemsPerPage:', this.pageOptions.itemsPerPage);
+      //
       this.$emit('updateData', this.pageOptions)
     },
     getAllElements() {
