@@ -304,6 +304,7 @@ const messages = {
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',
   lNoPermissionValidation:'There are no permission requests to validate',
   lNotEmpty: 'Not empty field required',
+  lNotEmptyAndMaxLength200: 'The field cannot be empty or longer than 200 characters',
   lNoChangesAlert: 'No changes detected',
   lNotificationTypeEmailSent: 'Email Sent',
   lNotificationType: 'Notification Type',

@@ -7,7 +7,7 @@
         :flag-button-yes-or-no="buttonYesOrNo"
         :icon="icon"
         :flag-button-cancel-or-reject="buttonAccpetOrReject"
-        :flag-text-area="flagTextArea"
+        :flag-text-area-with-length="flagTextAreaWithLength"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
@@ -64,6 +64,7 @@ export default {
       buttonYesOrNo: false,
       labelTextArea: '',
       flagTextArea: false,
+      flagTextAreaWithLength: false,
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
@@ -141,6 +142,7 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
+      this.flagTextAreaWithLength = false;
       this.buttonAccpetOrReject = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
@@ -150,7 +152,8 @@ export default {
       this.titleAviso = title
       this.stringAviso = message
       this.labelTextArea = label
-      this.flagTextArea = textArea
+      this.flagTextAreaWithLength = textArea
+      this.flagValidationLength = true;
       this.textAreaValidation = textAreaValidation
       this.isPersistent = persistent
       this.buttonAccpetOrReject = buttonAcceptOrReject
@@ -220,7 +223,7 @@ export default {
 
     confirmarRechazo(solicitud) {
       this.confirmaOperacionConTextArea('question', this.$t('tOverexertionReject'), this.$t('lOverexertionValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'), this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+          this.$t('lVacationRefuseTextAreaMessage'), this.$t('lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength'), true, true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
