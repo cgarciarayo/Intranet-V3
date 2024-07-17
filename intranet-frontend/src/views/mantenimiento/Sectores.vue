@@ -252,38 +252,26 @@ export default {
           })
     },
     sendSector(editedItem) {
-      this.editedItem = editedItem
-      this.activaSpinner()
-      this.message = this.$t('lSaving')
-       if(this.editedIndex===-1){
-        sectoresService.addSector(this.editedItem)
-            .then(() => {
-              this.getSector()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        sectoresService.updateSector(this.editedItem)
-            .then(() => {
-              this.getSector()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      this.editedItem = editedItem;
+      this.activaSpinner();
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? sectoresService.addSector : sectoresService.updateSector;
+
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.getSector();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
+            ? 'e' + error.response.data.errorKey 
+            : 'lSectorAlreadyExists';
+          this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

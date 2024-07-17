@@ -6,23 +6,19 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 @Transactional
 public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
-
 
     @Query(value = """
             SELECT s FROM CtSectores s where s.fechaBaja IS NULL or s.fechaBaja < current_date AND \
             s.idCiaUsuarioBaja is NULL order by s.idSector\
             """)
     List<CtSectores> findAllActive();
-
 
     // Método que actualiza el nombre de un sector y el idCiaUsuarioModi
     @Modifying
@@ -58,6 +54,8 @@ public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
             SELECT count(s)>0 FROM CtSectores s where s.fechaBaja IS NOT NULL AND s.nombre = :nombre """)
     boolean existsByNombreAndFechaBajaNotNull(String nombre);
 
-
     CtSectores findByNombre(String nombre);
+
+    @Query("SELECT count(s) > 0 FROM CtSectores s WHERE s.nombre = :nombre AND s.idSector != :idSector AND (s.fechaBaja IS NULL OR s.fechaBaja > CURRENT_DATE)")
+    boolean existsByNombreAndDifferentId(@Param("nombre") String nombre, @Param("idSector") Integer idSector);
 }
