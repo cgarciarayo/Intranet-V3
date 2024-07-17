@@ -940,6 +940,14 @@ export default {
         ? 'warnColor'
         : ''
     },
+    	//Método que devuelve un objeto sin las actividades que contengan la palabra Permiso y la actividad Vacaciones
+	    filtrarActividades(data) {
+	      return data.filter(
+	        (proyecto) =>
+	          proyecto.nombre !== "Vacaciones" &&
+	          !proyecto.nombre.includes("Permiso")
+	      );
+	    },
     addDefaultDayTime(item, horasDefault, actual) {
 
       if (item.idProyecto == 0) {
@@ -948,21 +956,9 @@ export default {
         let managerSelectedIds = []
         let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
-          .then((resultActivities) => {
-            vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado, selectedProyectoId.toString(), managerSelectedIds.toString(),
-              this.fechasActual[0], this.fechasActual[6], selectEstado)
-              .then((response) => {
-                let empleadosVacaciones = []
-                empleadosVacaciones = response.data
-                if (empleadosVacaciones.length === 0) {
-                  item.activities.length = resultActivities.data.length - 1
-                }
-                else {
-                  item.activities = resultActivities.data
-
-                }
-              })
-          })
+        .then((resultActivities) => {
+            item.activities = this.filtrarActividades(resultActivities.data); //Quita la actividad de Vacaciones y Permisos para que no puedan seleccionarse
+          });
       } else if (item.idEstadoProyecto == ID_ESTADO_PROYECTO_PROPUESTA) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
           .then((resultActivities) => {

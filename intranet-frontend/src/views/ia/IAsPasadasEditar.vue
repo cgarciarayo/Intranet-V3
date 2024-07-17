@@ -1050,13 +1050,13 @@ export default {
                   proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0].toString().replace(".", ",")
                   proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
               
-                  proyecto.dias[0].L.deshabilitado = 1; //Se añaden los campos necesarios para hacer la fila "no editable" directamente en el front.
-                  proyecto.dias[0].M.deshabilitado = 1;
-                  proyecto.dias[0].X.deshabilitado = 1;
-                  proyecto.dias[0].J.deshabilitado = 1;
-                  proyecto.dias[0].V.deshabilitado = 1; 
-                  proyecto.dias[0].S.deshabilitado = 1;
-                  proyecto.dias[0].D.deshabilitado = 1;
+                  proyecto.dias[0].L.deshabilitado = true; //Se añaden los campos necesarios para hacer la fila "no editable" directamente en el front.
+                  proyecto.dias[0].M.deshabilitado = true;
+                  proyecto.dias[0].X.deshabilitado = true;
+                  proyecto.dias[0].J.deshabilitado = true;
+                  proyecto.dias[0].V.deshabilitado = true; 
+                  proyecto.dias[0].S.deshabilitado = true;
+                  proyecto.dias[0].D.deshabilitado = true;
                   proyecto.desplegableDeshabilitado = 1;
 
                   this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
