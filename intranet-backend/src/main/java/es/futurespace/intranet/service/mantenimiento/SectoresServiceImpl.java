@@ -10,10 +10,8 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
-
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
@@ -116,6 +114,24 @@ public class SectoresServiceImpl implements SectoresService {
     @Override
     public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
+            if (sectoresRepository.existsByNombreAndDifferentId(ctSectores.getNombre(), ctSectores.getIdSector())) {
+                throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
+            }
+            ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            sectoresRepository.save(ctSectores);
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
+                    userLoggedIn,
+                    RequestMethod.PUT, userLoggedIn,
+                    ctSectores.getIdSector());
+            return ctSectores;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /*public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
+        try {
 
             //setteamos el id del usuario de modificación
             ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
@@ -135,7 +151,7 @@ public class SectoresServiceImpl implements SectoresService {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-    }
+    }*/
 
     @Override
     public CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
