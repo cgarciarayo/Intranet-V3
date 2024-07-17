@@ -344,8 +344,7 @@ export default {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                 })
                 .catch((error) => {
-                    let errorMessageKey = error.response && error.response.data && error.response.data.errorKey ? 'e' + error.response.data.errorKey : 'eGenericError';
-                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(errorMessageKey), false, false);
+                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
                 })
                 .finally(() => {
                     this.desactivaSpinner()
