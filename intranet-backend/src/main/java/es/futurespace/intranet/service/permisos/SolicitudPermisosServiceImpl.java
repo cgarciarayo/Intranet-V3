@@ -45,9 +45,7 @@ import java.nio.file.Paths;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalField;
 import java.time.temporal.WeekFields;
@@ -603,6 +601,22 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     }
 
     /**
+     * Método para calcular la cantidad de horas que se debe imputar a un permiso por horas
+     * @param diffTime
+     * @return
+     */
+    private float calcularHorasImputadas (long diffTime){
+        float horasImputadas;
+        long minutosTotales = diffTime / 60000;
+        long horas = minutosTotales / 60;
+        long minutos = minutosTotales % 60;
+
+        //Obtengo la diferencia de horas en formato float
+        horasImputadas = horas + (minutos / 60.0f);
+
+        return horasImputadas;
+    }
+    /**
      * Método para guardar las imputaciones
      *
      * @param solicitudPermisos     Permiso a guardar
@@ -652,7 +666,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             int jornada = jornadaEmpleado.intValue();
             float horasImputadas = jornada / 5f;
 
-
             long diffTime = fechaFin.getTime() - fechaInicio.getTime();
             LocalDate fIni = LocalDate.parse(fechaInicio.toString());
             LocalDate fFin = LocalDate.parse(fechaFin.toString());
@@ -661,12 +674,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
 
             //Comprueba que la solicitud tenga como horas 0. Significará que es por días
             if (diffDays== 0 && diffTime!=0) {
-
-                        long minutosTotales = diffTime / 60000;
-                        long horas = minutosTotales / 60;
-                        long minutos = minutosTotales % 60;
-                        //Obtengo la diferencia de horas en formato float
-                        horasImputadas = horas + (minutos / 60.0f);
+                horasImputadas = calcularHorasImputadas(diffTime);
 
                 procesarImputacionesPorDias(fechaInicio,  fechaFin, horasImputadas, idImputacionProyecto, empleado);
             }
@@ -684,103 +692,62 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     }
 
 
-
-
-private boolean esMismaSemana(LocalDate fIni, LocalDate fFin) {
-    TemporalField weekOfYear = WeekFields.of(Locale.getDefault()).weekOfYear();
-    return fIni.get(weekOfYear) == fFin.get(weekOfYear) && fIni.getYear() == fFin.getYear();
-}
-
-    public void procesarImputacionesPorDias(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
-
-        // Inicializar las fechas de inicio y fin a partir de los parámetros recibidos
-
-        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
-        LocalDate fFin = LocalDate.parse(fechaFin.toString());
-
-        // Calcular la diferencia en días entre las dos fechas
-        long diffDays = ChronoUnit.DAYS.between(fIni, fFin);
-
-        // Crear una lista que representará las horas imputadas para cada día de la semana
-        // Inicialmente, todos los días tienen 0 horas imputadas
-        List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
-
-        // Obtener el día de la semana para las fechas de inicio y fin (0-basado, donde 0 = Lunes, 6 = Domingo)
-        int diaInicial = fIni.getDayOfWeek().getValue() - 1;  // Convertir a índice basado en 0
-        int diaFinal = fFin.getDayOfWeek().getValue() - 1;    // Convertir a índice basado en 0
-
-        // Rellenar la lista 'semana' con las horas imputadas
-        if (diffDays == 0) {
-            // Si es un solo día, imputar horas solo para el día inicial
-            semana.set(diaInicial, horasImputadas);
-        } else {
-            // Si es un periodo, imputar horas para todos los días entre el inicial y el final
-            for (int i = diaInicial; i <= diaFinal; i++) {
-                if(diaInicial< 5) {
-                    semana.set(i, horasImputadas);
-                }
-            }
-        }
-
-        // Calcular el lunes anterior a la fecha de inicio (o la fecha de inicio si es un lunes)
-        LocalDate lunesAnterior = fIni.minusDays(diaInicial);
-
-        // Crear y guardar las imputaciones en la base de datos
-        for (int i = 0; i < semana.size(); i++) {
-            // Crear una nueva instancia de IaImputacionesHoras
-            IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
-            iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
-            iaImputacionesHoras.setHorasImputadas(semana.get(i));
-            iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
-            iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-            iaImputacionesHoras.setFechaModi(null);
-            iaImputacionesHoras.setIdCiaUsuarioModi(null);
-
-            // Calcular la fecha de imputación a partir del lunes anterior y el índice del día actual
-            LocalDate fechaImputacion = lunesAnterior.plusDays(i);
-            iaImputacionesHoras.setFechaImputacion(Date.valueOf(fechaImputacion));
-
-            // Guardar la imputación en la base de datos (ahora se guarda siempre, independientemente de las horas)
-            imputacionesHorasRepository.save(iaImputacionesHoras);
-        }
+    /**
+     * Método para comprobar si la imputación es dentro de una misma semana o comprende varias
+     * @param fIni
+     * @param fFin
+     * @return
+     */
+    private boolean esMismaSemana(LocalDate fIni, LocalDate fFin) {
+        TemporalField weekOfYear = WeekFields.of(Locale.getDefault()).weekOfYear();
+        return fIni.get(weekOfYear) == fFin.get(weekOfYear) && fIni.getYear() == fFin.getYear();
     }
 
+    /**
+     * Método que realiza la imputación para permisos por dias sueltos, permisos por horas, o un rango de fechas dentro de una misma semana
+     * @param fechaInicio
+     * @param fechaFin
+     * @param horasImputadas
+     * @param idImputacionProyecto
+     * @param empleado
+     */
+    public void procesarImputacionesPorDias(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
+        try {
+            // Inicializa las fechas de inicio y fin a partir de los parámetros recibidos
 
-    public void procesarImputacionesPorSemanas(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
-        // Inicializar las fechas de inicio y fin a partir de los parámetros recibidos
-        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
-        LocalDate fFin = LocalDate.parse(fechaFin.toString());
+            LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+            LocalDate fFin = LocalDate.parse(fechaFin.toString());
 
-        // Calcular la diferencia en días entre las dos fechas
-        long totalDays = ChronoUnit.DAYS.between(fIni, fFin) + 1; // +1 para incluir el día final
+            // Calcula la diferencia en días entre las dos fechas
+            long diffDays = ChronoUnit.DAYS.between(fIni, fFin);
 
-        // Crear una lista que representará las horas imputadas para cada día de la semana
-        // Inicialmente, todos los días tienen 0 horas imputadas
-        List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+            // Crea una lista que representará las horas imputadas para cada día de la semana
+            // Inicialmente, todos los días tienen 0 horas imputadas
+            List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
 
-        // Inicializar las fechas de recorrido
-        LocalDate currentStart = fIni;
+            // Obtener el día de la semana para las fechas de inicio y fin (donde 0 = Lunes, 6 = Domingo)
+            int diaInicial = fIni.getDayOfWeek().getValue() - 1;
+            int diaFinal = fFin.getDayOfWeek().getValue() - 1;
 
-        // Iterar a través de cada semana completa o parcial
-        while (totalDays > 0) {
-            // Calcular el día de la semana para la fecha actual
-            int diaInicial = currentStart.getDayOfWeek().getValue() - 1;  // Convertir a índice basado en 0
-
-            // Calcular cuántos días quedan en la semana actual
-            int daysInWeek = (int) Math.min(totalDays, 7 - diaInicial);
-
-            // Rellenar la lista 'semana' con las horas imputadas para los días correspondientes
-            for (int i = 0; i < daysInWeek; i++) {
-                int diaActual = diaInicial + i;
-                if (diaActual < 5) {  // Solo de lunes a viernes (0 = Lunes, 4 = Viernes)
-                    semana.set(diaActual, horasImputadas);
+            // Rellena la lista 'semana' con las horas imputadas
+            if (diffDays == 0) {
+                // Si es un solo día, imputar horas solo para el día inicial
+                semana.set(diaInicial, horasImputadas);
+            } else {
+                // Si es un periodo, imputar horas para todos los días entre el inicial y el final
+                for (int i = diaInicial; i <= diaFinal; i++) {
+                    if (diaInicial < 5) {// Solo de lunes a viernes (0 = Lunes, 4 = Viernes)
+                        semana.set(i, horasImputadas);
+                    }
                 }
             }
-            // Calcular el lunes de la semana actual
-            LocalDate lunes = currentStart.minusDays(diaInicial);
 
-            // Crear y guardar las imputaciones en la base de datos para la semana actual
+            // Calcula el lunes anterior a la fecha de inicio (o la fecha de inicio si es un lunes)
+            LocalDate lunesAnterior = fIni.minusDays(diaInicial);
+
+            // Crea y guarda las imputaciones en la base de datos
             for (int i = 0; i < semana.size(); i++) {
+                // Crea una nueva instancia de IaImputacionesHoras
                 IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
                 iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
                 iaImputacionesHoras.setHorasImputadas(semana.get(i));
@@ -789,20 +756,81 @@ private boolean esMismaSemana(LocalDate fIni, LocalDate fFin) {
                 iaImputacionesHoras.setFechaModi(null);
                 iaImputacionesHoras.setIdCiaUsuarioModi(null);
 
-                LocalDate fechaImputacion = lunes.plusDays(i);
+                // Calcula la fecha de imputación a partir del lunes anterior y el índice del día actual
+                LocalDate fechaImputacion = lunesAnterior.plusDays(i);
                 iaImputacionesHoras.setFechaImputacion(Date.valueOf(fechaImputacion));
 
+                // Guarda la imputación en la base de datos (ahora se guarda siempre, independientemente de las horas)
                 imputacionesHorasRepository.save(iaImputacionesHoras);
             }
+        } catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE,empleado.getIdCiaEmpleado(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
 
-            // Reducir el número total de días restantes
-            totalDays -= daysInWeek;
 
-            // Mover la fecha de inicio al primer día de la siguiente semana
-            currentStart = currentStart.plusDays(daysInWeek);
+    public void procesarImputacionesPorSemanas(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
+        try{
+            LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+            LocalDate fFin = LocalDate.parse(fechaFin.toString());
 
-            // Reiniciar la lista 'semana' a 0 horas para la siguiente iteración
-            semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+            // Calcula la diferencia en días entre las dos fechas
+            long totalDays = ChronoUnit.DAYS.between(fIni, fFin) + 1; // +1 para incluir el día final
+
+            // Crea una lista que representará las horas imputadas para cada día de la semana
+            // Inicialmente, todos los días tienen 0 horas imputadas
+            List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+
+            // Inicializa las fechas de recorrido
+            LocalDate currentStart = fIni;
+
+            // Itera a través de cada semana completa o parcial
+            while (totalDays > 0) {
+                // Calcula el día de la semana para la fecha actual
+                int diaInicial = currentStart.getDayOfWeek().getValue() - 1;  // Convertir a índice basado en 0
+
+                // Calcula cuántos días quedan en la semana actual
+                int daysInWeek = (int) Math.min(totalDays, 7 - diaInicial);
+
+                // Rellena la lista 'semana' con las horas imputadas para los días correspondientes
+                for (int i = 0; i < daysInWeek; i++) {
+                    int diaActual = diaInicial + i;
+                    if (diaActual < 5) {  // Solo de lunes a viernes (0 = Lunes, 4 = Viernes)
+                        semana.set(diaActual, horasImputadas);
+                    }
+                }
+                // Calcula el lunes de la semana actual
+                LocalDate lunes = currentStart.minusDays(diaInicial);
+
+                // Crea y guarda las imputaciones en la base de datos para la semana actual
+                for (int i = 0; i < semana.size(); i++) {
+                    IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
+                    iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
+                    iaImputacionesHoras.setHorasImputadas(semana.get(i));
+                    iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
+                    iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                    iaImputacionesHoras.setFechaModi(null);
+                    iaImputacionesHoras.setIdCiaUsuarioModi(null);
+
+                    LocalDate fechaImputacion = lunes.plusDays(i);
+                    iaImputacionesHoras.setFechaImputacion(Date.valueOf(fechaImputacion));
+
+                    imputacionesHorasRepository.save(iaImputacionesHoras);
+                }
+
+                // Reduce el número total de días restantes
+                totalDays -= daysInWeek;
+
+                // Mueve la fecha de inicio al primer día de la siguiente semana
+                currentStart = currentStart.plusDays(daysInWeek);
+
+                // Reinicia la lista 'semana' a 0 horas para la siguiente iteración
+                semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+            }
+        } catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE, empleado.getIdCiaEmpleado(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 

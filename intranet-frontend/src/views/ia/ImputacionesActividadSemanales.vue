@@ -255,10 +255,9 @@
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
                   v-on="on"
-                  
+                  v-show="pastWeekButton"
                   @click="changeWeekIA(false)"
                 >
-                <!-- v-show="pastWeekButton" -->
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
               </template>
@@ -275,10 +274,9 @@
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
                   v-on="on"
-                 
+                  v-show="currentWeekButton"
                   @click="changeWeekIA(true)"
                 >
-                <!-- v-show="currentWeekButton" -->
                   <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
               </template>
@@ -534,21 +532,26 @@ export default {
   },
   data() {
     return {
-      semana:  { //Objeto para mostrar las filas.
+      semana: {
+        //Objeto para mostrar las filas.
         idEstado: null,
         actividad: null,
         activities: null,
         idProyecto: null,
         nombre: null,
-        dias:[
+        dias: [
           {
-            L:{hora: "0", deshabilitado: 1},M:{hora: "0", deshabilitado: 1},X:{hora: "0", deshabilitado: 1},
-            J:{hora: "0", deshabilitado: 1},V:{hora: "0", deshabilitado: 1},
-            S:{hora: "0", deshabilitado: 1},D:{hora: "0", deshabilitado: 1},
-            sumaFila: "0"
-          }
+            L: { hora: "0", deshabilitado: true },
+            M: { hora: "0", deshabilitado: true },
+            X: { hora: "0", deshabilitado: true },
+            J: { hora: "0", deshabilitado: true },
+            V: { hora: "0", deshabilitado: true },
+            S: { hora: "0", deshabilitado: true },
+            D: { hora: "0", deshabilitado: true },
+            sumaFila: "0",
+          },
         ],
-        desplegableDeshabilitado: 1,
+        desplegableDeshabilitado: true,
       },
       contadorHoras: 0,
       contadorComprobante: 0,
@@ -613,7 +616,7 @@ export default {
       deleteEnabled: false,
       deleteEnabledRechazada: false,
       proyecto0: {},
-      activitiesNoFilter:[],
+      activitiesNoFilter: [],
       calendario: null,
       fechas: [],
       fechasAnterior: [],
@@ -756,13 +759,7 @@ export default {
     deleteRowsRechazada(rowsDelete) {
       this.rowsToDeleteRechazada = rowsDelete;
     },
-    activitiesDisabled(item) {
-      return (
-        item.idTipoActividad === 1 ||
-        item.idTipoActividad === 2 ||
-        item.idTipoActividad === 13
-      );
-    },
+
     rowsEquals(rows, rows2) {
       let equals = true;
 
@@ -997,212 +994,298 @@ export default {
           }
         });
     },
-    getIAsPermisosPendientes() {
-    imputacionesActividadService.getIAPermisosPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+    /**
+     * Método basado en getIAsVacacionesPendientes, para volcar en la ia los permisos que estén aprobados dentro de un rango de fechas y de un empleado concreto
+     * @param {*} fechaInicio
+     * @param {*} fechaFin
+     */
+    getIAsPermisosPendientes(
+      fechaInicio = this.fechas[0], //Parametro por defecto fecha actual
+      fechaFin = this.fechas[6]
+    ) {
+      imputacionesActividadService
+        .getIAPermisosPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
         .then((resultIA) => {
-            console.log(resultIA.data);
+          let groupedData = {};
 
-            let groupedData = {};
+          resultIA.data.forEach((ia) => {
+            let actividad = ia.imputacionesProyectos[0].actividad;
+            let { idTipoActividad } = actividad;
+            let proyecto = ia.imputacionesProyectos[0].proyecto;
+            let horas = ia.imputacionesProyectos[0].horas;
+            let estadoImputacion = ia.imputacionesProyectos[0].estadoImputacion;
 
-            resultIA.data.forEach((ia) => {
-                
-                let actividad = ia.imputacionesProyectos[0].actividad;
-                let {idTipoActividad}=actividad;
-                let proyecto = ia.imputacionesProyectos[0].proyecto;
-                let horas = ia.imputacionesProyectos[0].horas;
-                let estadoImputacion = ia.imputacionesProyectos[0].estadoImputacion;
+            if (!groupedData[idTipoActividad]) {
+              groupedData[idTipoActividad] = {
+                proyecto: {
+                  ...proyecto,
+                  dias: [{}],
+                  activities: this.activitiesNoFilter,
+                },
+                totalHoras: 0,
+              };
 
-                if (!groupedData[idTipoActividad]) {
-                    groupedData[idTipoActividad] = {
-                        proyecto: { ...proyecto, dias: [{}], activities: this.proyecto0.activities },
-                        totalHoras: 0
-                    };
-
-                    // Inicializar las horas a 0 para cada día de la semana
-                    groupedData[idTipoActividad].proyecto.dias[0] = {
-                        L: { hora: 0, deshabilitado: true },
-                        M: { hora: 0, deshabilitado: true },
-                        X: { hora: 0, deshabilitado: true },
-                        J: { hora: 0, deshabilitado: true },
-                        V: { hora: 0, deshabilitado: true },
-                        S: { hora: 0, deshabilitado: true },
-                        D: { hora: 0, deshabilitado: true },
-                        sumaFila: 0
-                    };
-                }
-
-                let group = groupedData[idTipoActividad];
-
-                // Agregar horas a los días correspondientes
-                group.proyecto.dias[0].L.hora += parseFloat(horas[6].toString().replace(",", "."));
-                group.proyecto.dias[0].M.hora += parseFloat(horas[5].toString().replace(",", "."));
-                group.proyecto.dias[0].X.hora += parseFloat(horas[4].toString().replace(",", "."));
-                group.proyecto.dias[0].J.hora += parseFloat(horas[3].toString().replace(",", "."));
-                group.proyecto.dias[0].V.hora += parseFloat(horas[2].toString().replace(",", "."));
-                group.proyecto.dias[0].S.hora += parseFloat(horas[1].toString().replace(",", "."));
-                group.proyecto.dias[0].D.hora += parseFloat(horas[0].toString().replace(",", "."));
-                group.proyecto.desplegableDeshabilitado = 1;
-                // Actualizar sumaFila y totalHoras
-                group.proyecto.dias[0].sumaFila = this.sumaFila(group.proyecto.dias[0], false);
-                group.totalHoras += parseFloat(horas.reduce((acc, h) => acc + h, 0).toString().replace(",", "."));
-
-                group.proyecto.idEstado = estadoImputacion.idEstadoImputacion;
-                group.proyecto.actividad = actividad;
-            });
-
-            this.rows = [];
-            this.rowsBeginning = [];
-
-            for (let idTipoActividad in groupedData) {
-                let group = groupedData[idTipoActividad];
-                this.rows.push(JSON.parse(JSON.stringify(group.proyecto)));
-                this.rowsBeginning.push(JSON.parse(JSON.stringify(group.proyecto)));
+              // Inicializa las horas a 0 para cada día de la semana
+              groupedData[idTipoActividad].proyecto.dias[0] = {
+                L: { hora: 0, deshabilitado: true },
+                M: { hora: 0, deshabilitado: true },
+                X: { hora: 0, deshabilitado: true },
+                J: { hora: 0, deshabilitado: true },
+                V: { hora: 0, deshabilitado: true },
+                S: { hora: 0, deshabilitado: true },
+                D: { hora: 0, deshabilitado: true },
+                sumaFila: 0,
+              };
             }
 
-            if (this.rows.length >= 2) {
-                this.deleteEnabled = true;
-            }
+            let group = groupedData[idTipoActividad];
 
-            this.$forceUpdate();
+            // Agrega horas a los días correspondientes
+            group.proyecto.dias[0].L.hora += parseFloat(
+              horas[6].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].M.hora += parseFloat(
+              horas[5].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].X.hora += parseFloat(
+              horas[4].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].J.hora += parseFloat(
+              horas[3].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].V.hora += parseFloat(
+              horas[2].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].S.hora += parseFloat(
+              horas[1].toString().replace(",", ".")
+            );
+            group.proyecto.dias[0].D.hora += parseFloat(
+              horas[0].toString().replace(",", ".")
+            );
+            group.proyecto.desplegableDeshabilitado = true;
+            // Actualiza sumaFila y totalHoras
+            group.proyecto.dias[0].sumaFila = this.sumaFila(
+              group.proyecto.dias[0],
+              false
+            );
+            group.totalHoras += parseFloat(
+              horas
+                .reduce((acc, h) => acc + h, 0)
+                .toString()
+                .replace(",", ".")
+            );
+
+            group.proyecto.idEstado = estadoImputacion.idEstadoImputacion;
+            group.proyecto.actividad = actividad;
+          });
+
+          this.rows = [];
+          this.rowsBeginning = [];
+
+          for (let idTipoActividad in groupedData) {
+            let group = groupedData[idTipoActividad];
+            this.rows.push(JSON.parse(JSON.stringify(group.proyecto)));
+            this.rowsBeginning.push(JSON.parse(JSON.stringify(group.proyecto)));
+          }
+
+          if (this.rows.length >= 2) {
+            this.deleteEnabled = true;
+          }
+
+          this.$forceUpdate();
         })
         .catch((error) => {
-            this.rows.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false));
-            this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
-            this.rowsRechazada.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, true));
-            this.rowsRechazadaBeginning = JSON.parse(JSON.stringify({ ...this.proyecto0 }));
-            this.saveButton = true;
+          this.rows.push(
+            this.addDefaultDayTime({ ...this.proyecto0 }, true, false)
+          );
+          this.rowsBeginning.push(
+            JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+          );
+          this.rowsRechazada.push(
+            this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+          );
+          this.rowsRechazadaBeginning = JSON.parse(
+            JSON.stringify({ ...this.proyecto0 })
+          );
+          this.saveButton = true;
         });
-},
+    },
 
+    getIAsVacacionesPendientes(
+      fechaInicio = this.fechas[0],
+      fechaFin = this.fechas[6]
+    ) {
+      imputacionesActividadService
+        .getIAVacacionesPorSemana(
+          fechaInicio,
+          fechaFin,
+          this.user.idCiaEmpleado
+        )
+        .then((resultIA) => {
+          resultIA.data.forEach((ia) => {
+            this.estadoIA = ia.estadoImputacion.nombre;
 
-    getIAsVacacionesPendientes() {
-      imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
-          .then((resultIA) => {              
+            let proyecto = { ...ia.imputacionesProyectos[0].proyecto };
 
-              resultIA.data.forEach((ia) => {
+            this.contadorComprobante = 0; //Se comprueban cuantos días vienen distintos de cero en la semana, si hay...
+            for (
+              let i = 0;
+              i < 7;
+              i++ //...más de uno a la primera, quiere decir que es un periodo de vacaciones... //...y si solo viene un día distinto de cero, quiere decir que son días sueltos de vacaciones.
+            ) {
+              if (ia.imputacionesProyectos[0].horas[i] != 0) {
+                this.contadorComprobante++;
+              }
+            }
 
-                this.estadoIA = ia.estadoImputacion.nombre;
+            if (this.contadorComprobante > 1) {
+              //Caso de ----> Periodo de Vacaciones.
+              proyecto.activities = this.activitiesNoFilter;
 
-                let proyecto = {...ia.imputacionesProyectos[0].proyecto}
+              proyecto = this.addDefaultDayTime(proyecto, true, false);
+              proyecto.idEstado =
+                ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion;
+              proyecto.actividad = ia.imputacionesProyectos[0].actividad;
 
-                this.contadorComprobante = 0; //Se comprueban cuantos días vienen distintos de cero en la semana, si hay... 
-                for(let i=0; i<7; i++)       //...más de uno a la primera, quiere decir que es un periodo de vacaciones...
-                                            //...y si solo viene un día distinto de cero, quiere decir que son días sueltos de vacaciones.
-                {
-                  if(ia.imputacionesProyectos[0].horas[i] != 0)
-                  {
-                    this.contadorComprobante++;
-                  }
+              proyecto.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].sumaFila = this.sumaFila(
+                proyecto.dias[0],
+                false
+              );
+
+              proyecto.dias[0].L.deshabilitado = true; //Se añaden los campos necesarios para hacer la fila "no editable" directamente en el front.
+              proyecto.dias[0].M.deshabilitado = true;
+              proyecto.dias[0].X.deshabilitado = true;
+              proyecto.dias[0].J.deshabilitado = true;
+              proyecto.dias[0].V.deshabilitado = true;
+              proyecto.dias[0].S.deshabilitado = true;
+              proyecto.dias[0].D.deshabilitado = true;
+              proyecto.desplegableDeshabilitado = true;
+
+              this.rows.push(JSON.parse(JSON.stringify({ ...proyecto })));
+
+              this.rowsBeginning.push(
+                JSON.parse(JSON.stringify({ ...proyecto }))
+              );
+
+              if (this.rows.length >= 2) {
+                this.deleteEnabled = true;
+              }
+              this.$forceUpdate();
+            } //Caso de ----> Días Sueltos de Vacaciones.
+            else {
+              this.c++;
+
+              proyecto.activities = this.activitiesNoFilter;
+
+              proyecto = this.addDefaultDayTime(proyecto, true, false);
+              proyecto.idEstado =
+                ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion;
+              proyecto.actividad = ia.imputacionesProyectos[0].actividad;
+
+              proyecto.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0]
+                .toString()
+                .replace(".", ",");
+              proyecto.dias[0].sumaFila = this.sumaFila(
+                proyecto.dias[0],
+                false
+              );
+
+              this.semana.activities = this.activitiesNoFilter; //Se rellena el objeto a mostrar en cada fila.
+              this.semana.idEstado =
+                ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion;
+              this.semana.actividad = ia.imputacionesProyectos[0].actividad;
+              this.semana.idProyecto = proyecto.idProyecto;
+              this.semana.nombre = proyecto.nombre;
+
+              if (proyecto.dias[0].L.hora != 0) {
+                //Se va comprobando las horas de cada día y se guardan en el objeto a mostrar en la web.
+                this.semana.dias[0].L.hora = proyecto.dias[0].L.hora;
+                this.contadorHoras += parseFloat(proyecto.dias[0].L.hora); //Ojo: deben ser de tipo "float".
+              } else if (proyecto.dias[0].M.hora != 0) {
+                this.semana.dias[0].M.hora = proyecto.dias[0].M.hora;
+                this.contadorHoras += parseFloat(proyecto.dias[0].M.hora);
+              } else if (proyecto.dias[0].X.hora != 0) {
+                this.semana.dias[0].X.hora = proyecto.dias[0].X.hora;
+                this.contadorHoras += parseFloat(proyecto.dias[0].X.hora);
+              } else if (proyecto.dias[0].J.hora != 0) {
+                this.semana.dias[0].J.hora = proyecto.dias[0].J.hora;
+                this.contadorHoras += parseFloat(proyecto.dias[0].J.hora);
+              } else if (proyecto.dias[0].V.hora != 0) {
+                this.semana.dias[0].V.hora = proyecto.dias[0].V.hora;
+                this.contadorHoras += parseFloat(proyecto.dias[0].V.hora);
+              }
+              this.semana.dias[0].sumaFila = parseFloat(this.contadorHoras);
+
+              if (this.c /*> 1*/ == resultIA.data.length) {
+                //Este "if" con "c" sirve para que "fusione" en una sola fila todos los días sueltos y no muestre una fila...
+                //...por cada día suelto de vacaciones solicitado.
+                this.rows.push(JSON.parse(JSON.stringify({ ...this.semana })));
+                this.rowsBeginning.push(
+                  JSON.parse(JSON.stringify({ ...this.semana }))
+                );
+
+                if (this.rows.length >= 2) {
+                  this.deleteEnabled = true;
                 }
-
-                if(this.contadorComprobante > 1) //Caso de ----> Periodo de Vacaciones.
-                {                
-                  proyecto.activities = this.proyecto0.activities              
-
-                  proyecto = this.addDefaultDayTime(proyecto, true, false)
-                  proyecto.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
-                  proyecto.actividad = ia.imputacionesProyectos[0].actividad
-
-                  proyecto.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6].toString().replace(".", ",")
-                  proyecto.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5].toString().replace(".", ",")
-                  proyecto.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4].toString().replace(".", ",")
-                  proyecto.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3].toString().replace(".", ",")
-                  proyecto.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2].toString().replace(".", ",")
-                  proyecto.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1].toString().replace(".", ",")
-                  proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0].toString().replace(".", ",")
-                  proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
-              
-                  proyecto.dias[0].L.deshabilitado = true; //Se añaden los campos necesarios para hacer la fila "no editable" directamente en el front.
-                  proyecto.dias[0].M.deshabilitado = true;
-                  proyecto.dias[0].X.deshabilitado = true;
-                  proyecto.dias[0].J.deshabilitado = true;
-                  proyecto.dias[0].V.deshabilitado = true; 
-                  proyecto.dias[0].S.deshabilitado = true;
-                  proyecto.dias[0].D.deshabilitado = true;
-                  proyecto.desplegableDeshabilitado = 1;
-
-                  this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
-
-                  this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
-
-                  if (this.rows.length >= 2) {
-                    this.deleteEnabled = true
-                  }
-                  this.$forceUpdate()  
-                }
-                else //Caso de ----> Días Sueltos de Vacaciones.
-                {
-                  this.c++;
-
-                  proyecto.activities = this.proyecto0.activities              
-
-                  proyecto = this.addDefaultDayTime(proyecto, true, false)
-                  proyecto.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
-                  proyecto.actividad = ia.imputacionesProyectos[0].actividad
-
-                  proyecto.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6].toString().replace(".", ",")
-                  proyecto.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5].toString().replace(".", ",")
-                  proyecto.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4].toString().replace(".", ",")
-                  proyecto.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3].toString().replace(".", ",")
-                  proyecto.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2].toString().replace(".", ",")
-                  proyecto.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1].toString().replace(".", ",")
-                  proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0].toString().replace(".", ",")
-                  proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
-
-                  this.semana.activities = this.proyecto0.activities //Se rellena el objeto a mostrar en cada fila.
-                  this.semana.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
-                  this.semana.actividad = ia.imputacionesProyectos[0].actividad
-                  this.semana.idProyecto = proyecto.idProyecto
-                  this.semana.nombre = proyecto.nombre
-
-                  if(proyecto.dias[0].L.hora != 0) //Se va comprobando las horas de cada día y se guardan en el objeto a mostrar en la web.
-                  {
-                    this.semana.dias[0].L.hora = proyecto.dias[0].L.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].L.hora); //Ojo: deben ser de tipo "float".
-                  }
-                  else if (proyecto.dias[0].M.hora != 0)
-                  {
-                    this.semana.dias[0].M.hora = proyecto.dias[0].M.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].M.hora);
-                  }
-                  else if (proyecto.dias[0].X.hora != 0)
-                  {
-                    this.semana.dias[0].X.hora = proyecto.dias[0].X.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].X.hora);
-                  }
-                  else if (proyecto.dias[0].J.hora != 0)
-                  {
-                    this.semana.dias[0].J.hora = proyecto.dias[0].J.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].J.hora);
-                  }
-                  else if (proyecto.dias[0].V.hora != 0)
-                  {
-                    this.semana.dias[0].V.hora = proyecto.dias[0].V.hora;
-                    this.contadorHoras += parseFloat(proyecto.dias[0].V.hora);
-                  }
-                  this.semana.dias[0].sumaFila = parseFloat(this.contadorHoras);
-
-                  if(this.c /*> 1*/ == resultIA.data.length) //Este "if" con "c" sirve para que "fusione" en una sola fila todos los días sueltos y no muestre una fila...
-                  {             //...por cada día suelto de vacaciones solicitado.
-                    this.rows.push(JSON.parse(JSON.stringify({...this.semana})))
-                    this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.semana})))
-
-                    if (this.rows.length >= 2) {
-                        this.deleteEnabled = true
-                    }
-                    this.$forceUpdate()
-                  }
-                }
-              })
-            
-          })
-          .catch((error) => {
-            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
-            this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
-            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-            this.rowsRechazadaBeginning = (JSON.parse(JSON.stringify({...this.proyecto0})))
-            this.saveButton = true
-          })
+                this.$forceUpdate();
+              }
+            }
+          });
+        })
+        .catch((error) => {
+          this.rows.push(
+            this.addDefaultDayTime({ ...this.proyecto0 }, true, false)
+          );
+          this.rowsBeginning.push(
+            JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+          );
+          this.rowsRechazada.push(
+            this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+          );
+          this.rowsRechazadaBeginning = JSON.parse(
+            JSON.stringify({ ...this.proyecto0 })
+          );
+          this.saveButton = true;
+        });
     },
 
     saveIARechazada() {
@@ -1323,13 +1406,22 @@ export default {
               this.rowsBeginning.push(
                 JSON.parse(JSON.stringify({ ...this.proyecto0 }))
               );
+              this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
+              this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
             } else {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
                 let proyecto = { ...ia.proyecto };
                 proyecto.actividad = ia.actividad;
 
                 if (proyecto.idProyecto == 0) {
-                  proyecto.activities = this.proyecto0.activities;
+                  if (
+                    ia.actividad.nombre === "Vacaciones" ||
+                    ia.actividad.nombre.includes("Permiso")
+                  ) {
+                    proyecto.activities = this.activitiesNoFilter;
+                  } else {
+                    proyecto.activities = this.proyecto0.activities;
+                  }
                 } else if (proyecto.idEstadoProyecto == 3) {
                   proyecto.activities = ["Actividad Comercial/Preventa"];
                 } else {
@@ -1365,14 +1457,8 @@ export default {
                   false
                 );
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                if (
-                  proyecto.actividad.nombre === "Vacaciones" ||
-                  proyecto.actividad.nombre.includes("Permiso")
-                ) {
-                  proyecto = this.deshabilitarEdicion(
-                    proyecto
-                  );
-                }
+
+                proyecto = this.deshabilitarEdicion(proyecto);
 
                 this.rows.push({ ...proyecto });
                 this.rowsBeginning.push(
@@ -1487,6 +1573,14 @@ export default {
                             false
                           )
                         );
+                        this.getIAsVacacionesPendientes(
+                          this.fechaInicio,
+                          this.fechaFin
+                        );
+                        this.getIAsPermisosPendientes(
+                          this.fechaInicio,
+                          this.fechaFin
+                        );
                         this.rowsBeginning.push(
                           JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                         );
@@ -1496,7 +1590,14 @@ export default {
                           proyecto.actividad = ia.actividad;
 
                           if (proyecto.idProyecto == 0) {
-                            proyecto.activities = this.proyecto0.activities;
+                            if (
+                              ia.actividad.nombre === "Vacaciones" ||
+                              ia.actividad.nombre.includes("Permiso")
+                            ) {
+                              proyecto.activities = this.activitiesNoFilter;
+                            } else {
+                              proyecto.activities = this.proyecto0.activities;
+                            }
                           } else if (proyecto.idEstadoProyecto == 3) {
                             proyecto.activities = [
                               "Actividad Comercial/Preventa",
@@ -1544,14 +1645,8 @@ export default {
                           proyecto.idEstado =
                             ia.estadoImputacion.idEstadoImputacion;
 
-                          if (
-                            proyecto.actividad.nombre === "Vacaciones" ||
-                            proyecto.actividad.nombre.includes("Permiso")
-                          ) {
-                            proyecto = this.deshabilitarEdicion(
-                              proyecto
-                            );
-                          }
+                          proyecto = this.deshabilitarEdicion(proyecto);
+
                           this.rows.push({ ...proyecto });
                           this.rowsBeginning.push(
                             JSON.parse(JSON.stringify({ ...proyecto }))
@@ -1633,6 +1728,15 @@ export default {
                         false
                       )
                     );
+                    this.getIAsVacacionesPendientes(
+                      this.fechaInicio,
+                      this.fechaFin
+                    );
+                    this.getIAsPermisosPendientes(
+                      this.fechaInicio,
+                      this.fechaFin
+                    );
+
                     this.rowsBeginning.push(
                       JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                     );
@@ -1642,7 +1746,14 @@ export default {
                       proyecto.actividad = ia.actividad;
 
                       if (proyecto.idProyecto == 0) {
-                        proyecto.activities = this.proyecto0.activities;
+                        if (
+                          ia.actividad.nombre === "Vacaciones" ||
+                          ia.actividad.nombre.includes("Permiso")
+                        ) {
+                          proyecto.activities = this.activitiesNoFilter;
+                        } else {
+                          proyecto.activities = this.proyecto0.activities;
+                        }
                       } else if (proyecto.idEstadoProyecto == 3) {
                         proyecto.activities = ["Actividad Comercial/Preventa"];
                       } else {
@@ -1686,14 +1797,9 @@ export default {
                       );
                       proyecto.idEstado =
                         ia.estadoImputacion.idEstadoImputacion;
-                      if (
-                        proyecto.actividad.nombre === "Vacaciones" ||
-                        proyecto.actividad.nombre.includes("Permiso")
-                      ) {
-                        proyecto = this.deshabilitarEdicion(
-                          proyecto
-                        );
-                      }
+
+                      proyecto = this.deshabilitarEdicion(proyecto);
+
                       this.rows.push({ ...proyecto });
                       this.rowsBeginning.push(
                         JSON.parse(JSON.stringify({ ...proyecto }))
@@ -1765,6 +1871,12 @@ export default {
                     false
                   )
                 );
+                this.getIAsVacacionesPendientes(
+                  this.fechaInicio,
+                  this.fechaFin
+                );
+                this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
+
                 this.rowsBeginning.push(
                   JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                 );
@@ -1774,7 +1886,14 @@ export default {
                   proyecto.actividad = ia.actividad;
 
                   if (proyecto.idProyecto == 0) {
-                    proyecto.activities = this.proyecto0.activities;
+                    if (
+                      ia.actividad.nombre === "Vacaciones" ||
+                      ia.actividad.nombre.includes("Permiso")
+                    ) {
+                      proyecto.activities = this.activitiesNoFilter;
+                    } else {
+                      proyecto.activities = this.proyecto0.activities;
+                    }
                   } else if (proyecto.idEstadoProyecto == 3) {
                     proyecto.activities = ["Actividad Comercial/Preventa"];
                   } else {
@@ -1815,14 +1934,8 @@ export default {
                     false
                   );
                   proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                  if (
-                    proyecto.actividad.nombre === "Vacaciones" ||
-                    proyecto.actividad.nombre.includes("Permiso")
-                  ) {
-                    proyecto = this.deshabilitarEdicion(
-                      proyecto
-                    );
-                  }
+
+                  proyecto = this.deshabilitarEdicion(proyecto);
 
                   this.rows.push({ ...proyecto });
                   this.rowsBeginning.push(
@@ -2064,9 +2177,6 @@ export default {
      * Modificación: Al añadir un nuevo registro quitamos las actividades vacaciones y permisos para que no puedan se seleccionadas
      */
     addRow() {
-      this.proyecto0.activities = this.filtrarActividades(
-        this.proyecto0.activities
-      );
       this.rows.push(
         this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
       );
@@ -2415,14 +2525,6 @@ export default {
           );
 
           let idTipoDia = fecha.idTipoDia;
-          let idActividad = fecha.idActividad; //Solo para los permisos
-
-          // Cambia idTipoDia según el tipo de día
-          if (fecha.tipoDia === "vacaciones") {
-            idTipoDia = 3;
-          } else if (fecha.tipoDia === "permiso") {
-            idTipoDia = 4;
-          }
 
           // Crea clave única para el Map usando idTipoDia e idActividad
           let key = `${idTipoDia}-${idActividad}`;
@@ -2441,15 +2543,6 @@ export default {
                 tipoJornada: foundFestivo.tipoDia.nombre,
                 deshabilitado: false,
               };
-            } else if (fecha.tipoDia === "vacaciones") {
-              // Si es día de vacaciones, actualizar el día semanal correspondiente
-              if (diaSemanal[index] === undefined) {
-                diaSemanal[index] = {
-                  hora: foundFestivo.tipoJornada.horas,
-                  tipoJornada: foundFestivo.tipoJornada.nombre,
-                  deshabilitado: true,
-                };
-              }
             }
           } else {
             // Buscar si la fecha actual tiene algún tipo de jornada asociada
@@ -2466,27 +2559,6 @@ export default {
                     hora: 0,
                     tipoJornada: found.tipoJornada.nombre,
                     deshabilitado: false,
-                  };
-                }
-              }
-            } else {
-              // Si es día de vacaciones y corresponde con el dia a imputar, actualiza el día correspondiente
-              if (fecha.tipoDia === "vacaciones" && fecha.dia === fechaDia) {
-                if (diaSemanal[index] === undefined) {
-                  diaSemanal[index] = {
-                    hora: 8,
-                    tipoJornada: "Jornada Normal",
-                    deshabilitado: true,
-                  };
-                }
-              }
-              // Si es día de permiso y corresponde con el dia a imputar, actualizar el día correspondiente
-              if (fecha.tipoDia === "permiso" && fecha.dia === fechaDia) {
-                if (diaSemanal[index] === undefined) {
-                  diaSemanal[index] = {
-                    hora: fecha.horas ? fecha.horas : 8,
-                    tipoJornada: "Jornada Normal",
-                    deshabilitado: fecha.deshabilitado,
                   };
                 }
               }
@@ -2531,22 +2603,6 @@ export default {
           this.proyecto0.activities.forEach((activity) => {
             if (activity.idTipoActividad === 2) {
               imputacion.actividad = activity;
-            }
-          });
-        } else if (idTipoDia === 3) {
-          //Actividad correspondiente a vacaciones
-          this.proyecto0.activities.forEach((activity) => {
-            if (activity.idTipoActividad === 1) {
-              imputacion.actividad = activity;
-              imputacion.desplegableDeshabilitado = 1;
-            }
-          });
-        } else if (idTipoDia === 4) {
-          //Actividad correspondiente a algún permiso
-          this.proyecto0.activities.forEach((activity) => {
-            if (activity.idTipoActividad === idActividad) {
-              imputacion.actividad = activity;
-              imputacion.desplegableDeshabilitado = 1;
             }
           });
         }
@@ -2600,22 +2656,18 @@ export default {
       return proyecto;
     },
 
-
-
-
-   
     /**Metodo para deshabilitar la edición de una actividad */
     deshabilitarEdicion(proyecto) {
-        /**  Verifica si la actividad es vacaciones o algún permiso */
+      /**  Verifica si la actividad es vacaciones o algún permiso */
       if (
-          proyecto.actividad.nombre === "Vacaciones" ||
-          proyecto.actividad.nombre.includes("Permiso")
+        proyecto.actividad.nombre === "Vacaciones" ||
+        proyecto.actividad.nombre.includes("Permiso")
       ) {
-      const dias = ["L", "M", "X", "J", "V", "S", "D"];
-      dias.forEach((dia) => {
-        proyecto.dias[0][dia].deshabilitado = true;
-      });
-      proyecto.desplegableDeshabilitado = 1;
+        const dias = ["L", "M", "X", "J", "V", "S", "D"];
+        dias.forEach((dia) => {
+          proyecto.dias[0][dia].deshabilitado = true;
+        });
+        proyecto.desplegableDeshabilitado = true;
       }
       return proyecto;
     },
@@ -2656,9 +2708,15 @@ export default {
             this.estadoIA = resultIA.data.estadoImputacion.nombre;
             resultIA.data.imputacionesProyectos.forEach((ia) => {
               let proyecto = { ...ia.proyecto };
-              //console.log(ia)
               if (proyecto.idProyecto == 0) {
-                proyecto.activities = this.proyecto0.activities;
+                if (
+                  ia.actividad.nombre === "Vacaciones" ||
+                  ia.actividad.nombre.includes("Permiso")
+                ) {
+                  proyecto.activities = this.activitiesNoFilter;
+                } else {
+                  proyecto.activities = this.proyecto0.activities;
+                }
               } else if (proyecto.idEstadoProyecto == 3) {
                 proyecto.activities = ["Actividad Comercial/Preventa"];
               } else {
@@ -2770,14 +2828,9 @@ export default {
 
               proyecto = this.cargaDiasFestivos(proyecto);
               // Bloquea aquellos registros que pertenezcan a vacaciones o permisos
-              if (
-                proyecto.actividad.nombre === "Vacaciones" ||
-                proyecto.actividad.nombre.includes("Permiso")
-              ) {
-                proyecto = this.deshabilitarEdicion(
-                  proyecto
-                );
-              }
+
+              proyecto = this.deshabilitarEdicion(proyecto);
+
               this.rows.push(JSON.parse(JSON.stringify({ ...proyecto })));
               this.rowsBeginning.push(
                 JSON.parse(JSON.stringify({ ...proyecto }))
@@ -2834,7 +2887,14 @@ export default {
               proyecto.actividad = ia.actividad;
 
               if (proyecto.idProyecto == 0) {
-                proyecto.activities = this.proyecto0.activities;
+                if (
+                  ia.actividad.nombre === "Vacaciones" ||
+                  ia.actividad.nombre.includes("Permiso")
+                ) {
+                  proyecto.activities = this.activitiesNoFilter;
+                } else {
+                  proyecto.activities = this.proyecto0.activities;
+                }
               } else if (proyecto.idEstadoProyecto == 3) {
                 proyecto.activities = ["Actividad Comercial/Preventa"];
               } else {
@@ -3045,10 +3105,11 @@ export default {
         tipoActividadService
           .retrieveActivitiesProyecto0(true)
           .then((resultActivities) => {
-            this.proyecto0.activities = this.filtrarActividades(resultActivities.data);
-            //this.proyecto0.activities= resultActivities.data;
+            this.proyecto0.activities = this.filtrarActividades(
+              resultActivities.data
+            );
+            //En activitiesNoFilter se almacenaran todas las actividades del proyecto 0 que se utilizara para cargar los registros por permiso y vacaciones
             this.activitiesNoFilter = resultActivities.data;
-            console.log(resultActivities.data)
             //Calendario en base a la oficina del usuario
             calendarioService
               .getCalendarByOfficeAndYear(
@@ -3064,7 +3125,6 @@ export default {
                   false
                 );
                 this.resetDiasFestivos();
-            
                 this.getIASemanaActual();
                 this.getIAsRechazadas();
               });

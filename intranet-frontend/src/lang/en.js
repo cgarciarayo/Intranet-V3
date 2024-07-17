@@ -149,6 +149,7 @@ const messages = {
   lEnjoyedPending: 'Enjoyed/Pending',
   lEstadoIAs: 'Status',
   lErrorAlert: 'An error occurred while performing the operation',
+  lErrorDeleteIAHolidaysPermission:'You cannot delete a validated IA',
   lErrorAlertBankAccountValidation: 'Bank account number is not Valid',
   lEU: 'Ejecution Unit',
   lEventAlarm: 'Event',

@@ -305,9 +305,9 @@ export default {
         nombre: null,
         dias:[
           {
-            L:{hora: "0", deshabilitado: 1},M:{hora: "0", deshabilitado: 1},X:{hora: "0", deshabilitado: 1},
-            J:{hora: "0", deshabilitado: 1},V:{hora: "0", deshabilitado: 1},
-            S:{hora: "0", deshabilitado: 1},D:{hora: "0", deshabilitado: 1},
+            L:{hora: "0", deshabilitado: true},M:{hora: "0", deshabilitado: true},X:{hora: "0", deshabilitado: true},
+            J:{hora: "0", deshabilitado: true},V:{hora: "0", deshabilitado: true},
+            S:{hora: "0", deshabilitado: true},D:{hora: "0", deshabilitado: true},
             sumaFila: "0"
           }
         ],

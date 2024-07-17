@@ -189,6 +189,7 @@ const messages = {
     lElementsFounded: 'Elementos encontrados',
     lEstadoIAs: 'Estado IA',
     lErrorAlert: 'Se ha producido un error al realizar la operación',
+    lErrorDeleteIAHolidaysPermission: 'No se puede eliminar una imputación validada',
     lErrorUE: 'Solo se puede seleccionar una Unidad de Ejecución',
     lErrorAlertBankAccountValidation: 'El número de cuenta bancaria no es válido',
     lErrorIAsameImputation: 'Proyecto ya seleccionado en la IA para dicha actividad',

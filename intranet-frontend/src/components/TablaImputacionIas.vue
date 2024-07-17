@@ -30,13 +30,13 @@
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
          
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
-            :disabled="item.desplegableDeshabilitado == 1"
+            :disabled="item.desplegableDeshabilitado"
             solo flat background-color="transparent" value="0" min="0"
             class="text-field-class inputCode pl-0 mr-3"
             @focus="setIdProyectoInput(item.idProyecto); $event.target.select();">
             <template v-slot:append>
               <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))"
-                :disabled="item.desplegableDeshabilitado == 1">
+                :disabled="item.desplegableDeshabilitado">
                 mdi-pencil
               </v-icon>
             </template>
@@ -51,7 +51,7 @@
       <template v-slot:[`item.actividad`]="{ item }">
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
           <v-select solo flat background-color="transparent" v-model="item.actividad" :items="item.activities"
-            :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado == 1" item-text="nombre"
+            :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado" item-text="nombre"
             @input="verificarImputacion(item)" return-object class="inputActivity desplegable"
             :label="$t('lSelectActivity')" autowidth :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull" @change="item.actividadNull = false; checkActivityNotNull();"
