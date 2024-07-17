@@ -2606,12 +2606,17 @@ export default {
    
     /**Metodo para deshabilitar la edición de una actividad */
     deshabilitarEdicion(proyecto) {
+        /**  Verifica si la actividad es vacaciones o algún permiso */
+      if (
+          proyecto.actividad.nombre === "Vacaciones" ||
+          proyecto.actividad.nombre.includes("Permiso")
+      ) {
       const dias = ["L", "M", "X", "J", "V", "S", "D"];
       dias.forEach((dia) => {
         proyecto.dias[0][dia].deshabilitado = true;
       });
       proyecto.desplegableDeshabilitado = 1;
-
+      }
       return proyecto;
     },
 
