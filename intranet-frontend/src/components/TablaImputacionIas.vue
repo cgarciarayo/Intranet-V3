@@ -30,13 +30,13 @@
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
          
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
-            :disabled="item.desplegableDeshabilitado == 1"
+            :disabled="item.desplegableDeshabilitado"
             solo flat background-color="transparent" value="0" min="0"
             class="text-field-class inputCode pl-0 mr-3"
             @focus="setIdProyectoInput(item.idProyecto); $event.target.select();">
             <template v-slot:append>
               <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))"
-                :disabled="item.desplegableDeshabilitado == 1">
+                :disabled="item.desplegableDeshabilitado">
                 mdi-pencil
               </v-icon>
             </template>
@@ -51,7 +51,7 @@
       <template v-slot:[`item.actividad`]="{ item }">
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
           <v-select solo flat background-color="transparent" v-model="item.actividad" :items="item.activities"
-            :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado == 1" item-text="nombre"
+            :item-disabled="activitiesDisabled" :disabled="item.desplegableDeshabilitado" item-text="nombre"
             @input="verificarImputacion(item)" return-object class="inputActivity desplegable"
             :label="$t('lSelectActivity')" autowidth :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull" @change="item.actividadNull = false; checkActivityNotNull();"
@@ -940,6 +940,14 @@ export default {
         ? 'warnColor'
         : ''
     },
+    	//Método que devuelve un objeto sin las actividades que contengan la palabra Permiso y la actividad Vacaciones
+	    filtrarActividades(data) {
+	      return data.filter(
+	        (proyecto) =>
+	          proyecto.nombre !== "Vacaciones" &&
+	          !proyecto.nombre.includes("Permiso")
+	      );
+	    },
     addDefaultDayTime(item, horasDefault, actual) {
 
       if (item.idProyecto == 0) {
@@ -948,21 +956,9 @@ export default {
         let managerSelectedIds = []
         let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
-          .then((resultActivities) => {
-            vacacionesService.getVacationRequestQuery(originView, this.user.idCiaEmpleado, selectedProyectoId.toString(), managerSelectedIds.toString(),
-              this.fechasActual[0], this.fechasActual[6], selectEstado)
-              .then((response) => {
-                let empleadosVacaciones = []
-                empleadosVacaciones = response.data
-                if (empleadosVacaciones.length === 0) {
-                  item.activities.length = resultActivities.data.length - 1
-                }
-                else {
-                  item.activities = resultActivities.data
-
-                }
-              })
-          })
+        .then((resultActivities) => {
+            item.activities = this.filtrarActividades(resultActivities.data); //Quita la actividad de Vacaciones y Permisos para que no puedan seleccionarse
+          });
       } else if (item.idEstadoProyecto == ID_ESTADO_PROYECTO_PROPUESTA) {
         tipoActividadService.retrieveActivitiesProyectoEstado(true)
           .then((resultActivities) => {

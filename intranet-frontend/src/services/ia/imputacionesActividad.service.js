@@ -34,7 +34,8 @@ export const imputacionesActividadService = {
   findWorkingDaysBetweenDates,
   getIasPendientesValidacion,
   getImputationOtherProjects,
-  getIAVacacionesPorSemana
+  getIAVacacionesPorSemana,
+  getIAPermisosPorSemana,
 }
 
 function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
@@ -120,6 +121,22 @@ function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/ia-vacaciones-por-semana',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/ia-permisos-por-semana',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
