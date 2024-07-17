@@ -308,62 +308,24 @@ export default {
     addTipoCliente(editedItem) {
       this.editedItem = editedItem;
       this.activaSpinner();
-      this.message = this.$t("lOnlySaving");
-      if (this.editedIndex === -1) {
-        tipoclientesService
-          .createTipoCliente(this.editedItem)
-          .then(() => {
-            this.getAllTipoCliente();
-            this.resetearEditedItem();
-            this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lRegisterAlert"),
-              false,
-              false
-            );
-          })
-          .catch((error) => {
-            this.gestionAvisos(
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["errorKey"]),
-              false,
-              false
-            );
-          })
-          .finally(() => {
-            this.desactivarSpinner();
-          });
-      } else {
-        this.activaSpinner();
-        this.message = this.$t("lOnlySaving");
-        tipoclientesService
-          .updateTipoCliente(this.editedItem)
-          .then(() => {
-            this.getAllTipoCliente();
-            this.resetearEditedItem();
-            this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lEditAlert"),
-              false,
-              false
-            );
-          })
-          .catch((error) => {
-            this.gestionAvisos(
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["errorKey"]),
-              false,
-              false
-            );
-          })
-          .finally(() => {
-            this.desactivarSpinner();
-          });
-      }
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? tipoclientesService.createTipoCliente : tipoclientesService.updateTipoCliente;
+
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.getAllTipoCliente();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
+            ? 'e' + error.response.data.errorKey 
+            : 'lTipoClienteAlreadyExists';
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(errorMessageKey), false, false);
+        })
+        .finally(() => {
+          this.desactivarSpinner();
+        });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign(

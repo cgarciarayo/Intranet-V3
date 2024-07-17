@@ -6,10 +6,8 @@ import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class TipoClienteServiceImpl implements TipoClienteService {
@@ -55,11 +53,10 @@ public class TipoClienteServiceImpl implements TipoClienteService {
      */
     @Override
     public CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
-        // comprobar si ya existe un tipo de cliente con el nombre dado
         if (tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
             throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
         }
-        // guardamos el nuevo tipo de cliente asignando como autor el usuario autenticado
+
         tipoCliente.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
         return tipoClienteRepository.save(tipoCliente);
     }
@@ -73,6 +70,21 @@ public class TipoClienteServiceImpl implements TipoClienteService {
      */
     @Override
     public CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
+        CtTiposCliente existingTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
+
+        if (!tipoCliente.getNombre().equals(existingTipoCliente.getNombre()) && tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
+            throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
+        }
+
+        existingTipoCliente.setNombre(tipoCliente.getNombre());
+        existingTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        existingTipoCliente.setFechaModi(new Date());
+        return tipoClienteRepository.save(existingTipoCliente);
+    }
+
+
+    /*public CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
         CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
         // comprobar que el nombre sea distinto que el anterior
@@ -85,7 +97,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         oldTipoCliente.setFechaModi(new Date(System.currentTimeMillis()));
         // actualizamos el objeto en base de datos
         return tipoClienteRepository.save(oldTipoCliente);
-    }
+    }*/
 
 
     @Override

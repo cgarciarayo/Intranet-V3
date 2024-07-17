@@ -3,8 +3,8 @@ package es.futurespace.intranet.repository.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
-
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
@@ -13,6 +13,8 @@ import java.util.Optional;
 @Transactional
 public interface TipoClienteRepository extends JpaRepository<CtTiposCliente, Integer> {
 
+    @Override
+    @NonNull
     @Query(value = "SELECT tipo FROM CtTiposCliente tipo ORDER BY tipo.nombre ASC ")
     List<CtTiposCliente> findAll();
 
