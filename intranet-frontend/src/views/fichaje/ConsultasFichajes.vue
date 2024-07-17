@@ -71,6 +71,13 @@
                 :flagSearch2="true"
                 :search="search">
               </componente-tabla>
+              <componente-tabla 
+                v-else 
+                :elements="elements" 
+                :headers="headers" 
+                :flagSearch2="true"
+                :search="search">
+              </componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
@@ -121,7 +128,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-
+      elements: [],
       empleados : [],
       list: [],
       // Validation variable
