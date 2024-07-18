@@ -951,10 +951,6 @@ export default {
     addDefaultDayTime(item, horasDefault, actual) {
 
       if (item.idProyecto == 0) {
-        let originView = "administraciónRRHH"
-        let selectedProyectoId = [0]
-        let managerSelectedIds = []
-        let selectEstado = "Validada"
         tipoActividadService.retrieveActivitiesProyecto0(true)
         .then((resultActivities) => {
             item.activities = this.filtrarActividades(resultActivities.data); //Quita la actividad de Vacaciones y Permisos para que no puedan seleccionarse
