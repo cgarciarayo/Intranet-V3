@@ -282,10 +282,7 @@ export default {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
       }
-      //
-      console.log('retrieveProyectos llamado con itemsPerPage:', this.optionsTable.itemsPerPage);
-      //
-
+   
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 

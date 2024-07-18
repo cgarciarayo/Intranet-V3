@@ -49,7 +49,7 @@
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
-                                   @updateData="getEstadosProyecto"
+                                   @updateData="actualizarTablaEstadosProyecto"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -225,22 +225,52 @@ export default {
     saveItemConfirm(editedItem) {
       this.sendEstadosProyecto(editedItem)
     },
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por separar en dos métodos el antiguo "getEstadosProyecto", que ahora solo       *
+     * estará operativo cuando se entre de primeras (mounted), mientras que para actualizar la tabla *
+     * con los nuevos items por página seleccionados, se utilizará "actualizarTablaEstadosProyecto", *
+     * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
+     *************************************************************************************************/
+
+     actualizarTablaEstadosProyecto(pageOptions) {
+      this.activaSpinner()
+      this.message = this.$t('lPerformingSearch')
+      this.elements = []
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      
+      this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
+      this.optionsTable.page = pageOptions.page
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      estadosProyectoService.retrieveEstadosProyecto( optionsAux, this.filterActive)
+          .then((response) => {
+            this.elements = response.data.content
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+            this.desactivaSpinner()
+          })
+          .catch((error) => {
+            this.desactivaSpinner()
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
+
     getEstadosProyecto(pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
+      this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
-      }
+
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-      this.elements = []
       this.loadingData = true
+
       estadosProyectoService.retrieveEstadosProyecto(optionsAux, this.filterActive)
           .then((response) => {
             this.elements = response.data.content
@@ -256,6 +286,7 @@ export default {
               this.desactivaSpinner()
             })
     },
+    
     deleteEstadosProyecto() {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
