@@ -1090,6 +1090,13 @@ export default {
 
           if (this.rows.length >= 2) {
             this.deleteEnabled = true;
+          } else if (this.rows.length == 0) {
+            this.rows.push(
+              this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+            );
+            this.rowsBeginning.push(
+              JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+            );
           }
 
           this.$forceUpdate();
@@ -1573,6 +1580,10 @@ export default {
                             false
                           )
                         );
+
+                        this.rowsBeginning.push(
+                          JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+                        );
                         this.getIAsVacacionesPendientes(
                           this.fechaInicio,
                           this.fechaFin
@@ -1580,9 +1591,6 @@ export default {
                         this.getIAsPermisosPendientes(
                           this.fechaInicio,
                           this.fechaFin
-                        );
-                        this.rowsBeginning.push(
-                          JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                         );
                       } else {
                         resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -1728,6 +1736,10 @@ export default {
                         false
                       )
                     );
+
+                    this.rowsBeginning.push(
+                      JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+                    );
                     this.getIAsVacacionesPendientes(
                       this.fechaInicio,
                       this.fechaFin
@@ -1735,10 +1747,6 @@ export default {
                     this.getIAsPermisosPendientes(
                       this.fechaInicio,
                       this.fechaFin
-                    );
-
-                    this.rowsBeginning.push(
-                      JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                     );
                   } else {
                     resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -1871,15 +1879,14 @@ export default {
                     false
                   )
                 );
+                this.rowsBeginning.push(
+                  JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+                );
                 this.getIAsVacacionesPendientes(
                   this.fechaInicio,
                   this.fechaFin
                 );
                 this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
-
-                this.rowsBeginning.push(
-                  JSON.parse(JSON.stringify({ ...this.proyecto0 }))
-                );
               } else {
                 resultIA.data.imputacionesProyectos.forEach((ia) => {
                   let proyecto = { ...ia.proyecto };
@@ -2040,13 +2047,7 @@ export default {
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       if (item.idProyecto == 0) {
-        let originView = "administraciónRRHH";
-        let selectedProyectoId = [0];
-        let managerSelectedIds = [];
-        let selectEstado = "Validada";
-        /**
-         * Modificacion: Como la imputación por vacaciones o permiso va a realizarse por defecto, quitamos de este apartado la asignación de activities al item
-         */
+        item.activities = this.proyecto0.activities;
       } else if (item.idEstadoProyecto == 3) {
         tipoActividadService
           .retrieveActivitiesProyectoEstado(true)
