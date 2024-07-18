@@ -485,6 +485,7 @@ const messages = {
     lTipoClienteAlreadyExists: "El tipo de cliente ya existe.",
     lEUAlreadyExists: "La unidad de ejecución ya existe",
     lTipoDesarrolloAlreadyExists: "El tipo de desarrollo ya existe",
+    lClientAlreadyExists: "Cliente ya existe.",
       // ====== IAs Proyecto Padre ===
     lIasProyectoPadre: "El proyecto padre tiene IAs asociadas. Total de horas imputadas: {totalHoras}. ¿Deseas migrar las horas al proyecto hijo?",
     lProjectCreatedAndHoursSuccessfullyMigrated: "Proyecto creado y horas migradas exitosamente.",

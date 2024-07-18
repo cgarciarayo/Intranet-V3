@@ -144,6 +144,7 @@ public class ClientesController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        log.info("Datos del cliente: {}", cliente);
 
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
@@ -164,15 +165,16 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
-    @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente)
-            throws IntranetException {
-
+    @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH + "/{idCliente}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ClClientes> updateCliente(@PathVariable Integer idCliente, @RequestBody ClClientes cliente) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
             log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);
+
+            if (!cliente.getIdCliente().equals(idCliente)) {
+                return ResponseEntity.badRequest().build();
+            }
 
             cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ClClientes clienteUpdated = clientesService.updateCliente(cliente);

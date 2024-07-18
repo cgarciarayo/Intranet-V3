@@ -1665,7 +1665,7 @@ public class ApiConstants {
     /**
      * The constant CLIENTESCONTROLLER_OBTENERLISTACLIENTESPAGINACION_PATH.
      */
-    public static final String CLIENTESCONTROLLER_PATH = PATH + "clientes";
+    public static final String CLIENTESCONTROLLER_PATH = PATH + "clientes" ;
 
     /**
      * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH.
