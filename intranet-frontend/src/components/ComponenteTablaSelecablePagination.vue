@@ -157,13 +157,7 @@ export default {
      ****************************************************************************************************/
 
     updateData(val) {
-      //
-      console.log('updateData called with val:', val);
-      //
       this.pageOptions.numPag = val
-      //
-      console.log('updateData itemsPerPage:', this.pageOptions.itemsPerPage);
-      //
       this.$emit('updateData', this.pageOptions)
     },
     getAllElements() {
