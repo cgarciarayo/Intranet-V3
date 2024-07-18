@@ -144,7 +144,6 @@ public class ClientesController {
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        log.info("Datos del cliente: {}", cliente);
 
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
