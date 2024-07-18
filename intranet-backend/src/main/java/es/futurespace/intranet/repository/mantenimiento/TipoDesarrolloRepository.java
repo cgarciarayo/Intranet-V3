@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
@@ -12,7 +13,8 @@ import java.util.Optional;
 @Repository
 @Transactional
 public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarrollo, Integer> {
-
+    @Override
+    @NonNull
     @Query(value = "SELECT td FROM CtTiposDesarrollo td ORDER BY td.nombre ASC")
     List<CtTiposDesarrollo> findAll();
 

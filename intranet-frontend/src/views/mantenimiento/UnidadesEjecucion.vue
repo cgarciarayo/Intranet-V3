@@ -293,39 +293,26 @@ export default {
           })
     },
     saveEU(editedItem) {
-      this.message = this.$t('lSaving')
+      this.editedItem = editedItem;
+      this.activaSpinner();
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? unidadesEjecucionService.addEU : unidadesEjecucionService.updateEU;
 
-      this.activaSpinner()
-      this.editedItem = editedItem
-      if (this.editedIndex === -1) {
-        unidadesEjecucionService.addEU(this.editedItem)
-            .then(() => {
-              this.getEU()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        unidadesEjecucionService.updateEU(this.editedItem)
-            .then(() => {
-              this.getEU()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.getEU();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
+            ? 'e' + error.response.data.errorKey 
+            : 'lEUAlreadyExists';
+          this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
     getEU(pageOptions) {
       //activamos el LoadSpinner
@@ -432,7 +419,6 @@ tbody tr:nth-of-type(odd) {
 
   font-size: 18px !important;
 }
-
 
 :focus {
   outline: none;

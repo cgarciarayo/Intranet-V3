@@ -20,27 +20,21 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     List<CtPuestos> findAll();
 
     //Query para obtener los puestos activos, aquellos que no están dados de baja
-    @Query(value = """
-            SELECT p FROM CtPuestos p\
-             WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC\
-            """)
+    @Query("SELECT p FROM CtPuestos p WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
     List<CtPuestos> findAllActive();
 
-    @Query(value = "SELECT p FROM CtPuestos p ORDER BY p.nombre ASC")
+    @Query("SELECT p FROM CtPuestos p ORDER BY p.nombre ASC")
     List<CtPuestos> findAllPuestos();
 
-    @Query("""
-            SELECT pu.costeHora FROM CtPuestos pu \
-            WHERE pu.idPuesto = :id AND pu.costeHora IS NOT NULL AND pu.periodo = :periodo ORDER BY pu.fechaModi DESC\
-            """)
+    @Query("SELECT pu.costeHora FROM CtPuestos pu WHERE pu.idPuesto = :id AND pu.costeHora IS NOT NULL AND pu.periodo = :periodo ORDER BY pu.fechaModi DESC")
     List <Double> findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo, Pageable primerElemento);
 
     boolean existsByNombre(String nombre);
 
-    @Query(value = "SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NULL AND p.nombre = :nombre")
+    @Query("SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NULL AND p.nombre = :nombre")
     boolean existsByNombreAndFechaBajaNull(String nombre);
 
-    @Query(value = "SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NOT NULL AND p.nombre = :nombre")
+    @Query("SELECT count(p)>0 FROM CtPuestos p where p.fechaBaja IS NOT NULL AND p.nombre = :nombre")
     boolean existsByNombreAndFechaBajaNotNull(String nombre);
 
     CtPuestos findByNombre(String nombre);

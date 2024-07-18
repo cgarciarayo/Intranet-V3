@@ -7,23 +7,17 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
-import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-
-import io.jsonwebtoken.lang.Strings;
 import lombok.extern.log4j.Log4j2;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
 
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
@@ -31,12 +25,8 @@ import java.util.List;
 @Service
 @Log4j2
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
-
     private final AuthenticationFacade principal;
-
-
     private final UnidadEjecucionRepository unidadEjecucionRepository;
-
     private final EmpleadosRepository empleadosRepository;
 
     UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository, AuthenticationFacade principal) {
@@ -54,11 +44,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        // comprobar si ya existe una UE con el id dado
         if (unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
-        //guardamos la nueva unidad de ejecución asignando como autor el usuario autenticado
         unidadEjecucion.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
         return unidadEjecucionRepository.save(unidadEjecucion);
     }
@@ -72,25 +60,23 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
+        CtUnidadesEjecucion existingUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (!unidadEjecucion.getNombre().equals(oldUnidadEjecucion.getNombre()) && unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
+
+        if (!unidadEjecucion.getNombre().equals(existingUnidadEjecucion.getNombre()) && unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
-        //PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
         /**************************
          * ANTES SE COPIABAN SOLO LAS PROPIEDADES QUE ERAN NULL.
          * ESTO PROBOCABA QUE NO SE PUDIERA BORRAR EL PM.
          * SE HA CAMBIADO PARA QUE SE COPIEN MANUALMENTE LAS TRES PROPIEDADES: NOMBRE, DIRECTOR Y PM
          **************************/
-        oldUnidadEjecucion.setNombre(unidadEjecucion.getNombre());
-        oldUnidadEjecucion.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
-        oldUnidadEjecucion.setIdCiaPM(unidadEjecucion.getIdCiaPM());
-        // insertamos última fecha de modificación y el usuario que la está realizando
-        oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
-        return unidadEjecucionRepository.save(oldUnidadEjecucion);
+        existingUnidadEjecucion.setNombre(unidadEjecucion.getNombre());
+        existingUnidadEjecucion.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
+        existingUnidadEjecucion.setIdCiaPM(unidadEjecucion.getIdCiaPM());
+        existingUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        existingUnidadEjecucion.setFechaModi(new Date());
+        return unidadEjecucionRepository.save(existingUnidadEjecucion);
     }
 
     @Override
@@ -166,12 +152,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     public CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
         CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
-        // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja
         oldUnidadEjecucion.setFechaBaja(null);
         oldUnidadEjecucion.setIdCiaUsuarioBaja(null);
-        // insertamos el usuario que ha realizado la modificación
         oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
         return unidadEjecucionRepository.save(oldUnidadEjecucion);
     }
 
@@ -207,7 +190,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion) {
-
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
 
         for (CtUnidadesEjecucion uE : unidadesEjecucion) {
@@ -233,7 +215,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion) {
-
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
 
         for (CtUnidadesEjecucion uE : unidadesEjecucion.getContent()) {
@@ -249,5 +230,3 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
 }
-
-
