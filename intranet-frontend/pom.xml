@@ -23,7 +23,6 @@
                 <version>1.8</version>
                 <executions>
                     <execution>
-                        <?m2e execute onConfiguration,onIncremental?>
                         <phase>generate-resources</phase>
                         <configuration>
                             <target>
