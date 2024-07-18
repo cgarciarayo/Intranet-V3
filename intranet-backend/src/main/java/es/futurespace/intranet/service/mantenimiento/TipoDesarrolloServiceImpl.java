@@ -7,7 +7,6 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
 
@@ -15,7 +14,6 @@ import java.util.List;
 public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
     private final AuthenticationFacade principal;
-
     private final TipoDesarrolloRepository tipoDesarrolloRepository;
 
     TipoDesarrolloServiceImpl(TipoDesarrolloRepository tipoDesarrolloRepository, AuthenticationFacade principal) {
@@ -114,23 +112,22 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
         //1- EDITAR POR UN TIPO DE DESARROLLO QUE YA EXISTE EN LA TABLA:
         /* Aquí se ha implementado la iteración de una lista con todos los tipos de desarrollo existentes (dados de alta y de baja)
-           debido a que existsByNombre es un método que compara de manera case insensitive, lo que no permite editar un registro y cambiar
-           de mayúscula a minúscula o viceversa, se intentó utilizar una query nativa mediante el uso de BINARY, pero daba problemas*/
+       debido a que existsByNombre es un método que compara de manera case insensitive, lo que no permite editar un registro y cambiar
+       de mayúscula a minúscula o viceversa, se intentó utilizar una query nativa mediante el uso de BINARY, pero daba problemas*/
         List<CtTiposDesarrollo> allDevelopments = tipoDesarrolloRepository.findAll();
         boolean developmentExistsCaseSensitive = false;
         for (CtTiposDesarrollo development : allDevelopments){
-            if (development.getNombre().equals(tipoDesarrollo.getNombre()))
+            if (development.getNombre().equals(tipoDesarrollo.getNombre())) {
                 developmentExistsCaseSensitive = true;
-        }
-        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre())) {
-            if(oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre()) || developmentExistsCaseSensitive) {
-                throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
+                break; // Salir del bucle si se encuentra un nombre coincidente
             }
         }
-        //2- EDITAR POR EL MISMO TIPO DE DESARROLLO QUE YA ESTABA --> GUARDAR SIN EDITAR NADA:
-        else if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
+
+        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) &&
+                (oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre()) || developmentExistsCaseSensitive)) {
             throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
         }
+
         PropertyUtils.copyNonNullProperties(tipoDesarrollo, oldTipoDesarrollo);
         oldTipoDesarrollo.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         return tipoDesarrolloRepository.save(oldTipoDesarrollo);
