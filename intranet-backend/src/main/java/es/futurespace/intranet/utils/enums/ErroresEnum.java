@@ -296,8 +296,6 @@ public enum ErroresEnum {
     INVALID_ID_EMPLOYEE("1725", "invalid idCia employee"),
     EMPLOYEE_IS_RESPONSIBLE("1726", "Employee asigned as a Responsabile"),
 
-
-
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
     SECTOR_ALREADY_EXISTS("1731", "Sector already exists"),

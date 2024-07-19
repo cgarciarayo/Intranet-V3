@@ -367,8 +367,7 @@ export default {
 
       // Decide si crea o actualiza basado en la presencia de un ID
       const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
-      console.log("Action: " + action + " Cliente:", JSON.stringify(this.editedItem, null, 2));
-
+      
       clientesService[action](this.editedItem)
         .then(() => {
           this.retrieveClientes();
@@ -376,10 +375,7 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(action === 'createCliente' ? 'lRegisterAlert' : 'lEditAlert'), false, false);
         })
         .catch((error) => {
-          const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
-            ? 'e' + error.response.data.errorKey 
-            : 'lClientAlreadyExists';
-          this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
         })
         .finally(() => {
           this.desactivaSpinner();

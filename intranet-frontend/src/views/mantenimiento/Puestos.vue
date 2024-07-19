@@ -330,8 +330,7 @@ export default {
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-                let errorMessageKey = error.response && error.response.data && error.response.data.errorKey ? 'e' + error.response.data.errorKey : 'lPuestoAlreadyExists';
-                this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
             })
             .finally(() => {
                 this.desactivaSpinner()
