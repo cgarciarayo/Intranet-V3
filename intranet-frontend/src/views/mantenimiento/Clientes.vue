@@ -365,7 +365,6 @@ export default {
       this.message = this.$t('lOnlySaving');
       this.activaSpinner();
 
-      // Decide si crea o actualiza basado en la presencia de un ID
       const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
       
       clientesService[action](this.editedItem)
@@ -375,6 +374,8 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(action === 'createCliente' ? 'lRegisterAlert' : 'lEditAlert'), false, false);
         })
         .catch((error) => {
+          this.retrieveClientes();
+          this.resetearEditedItem();
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
         })
         .finally(() => {
