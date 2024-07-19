@@ -21,10 +21,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
-
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
@@ -36,9 +34,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 public class ClientesServiceImpl implements ClientesService {
 
     private final AuthenticationFacade principal;
-
     private final ClienteRepository clienteRepository;
-
     private final ProyectoRepository proyectoRepository;
     private final EmpleadosRepository empleadosRepository;
 
@@ -205,8 +201,7 @@ public class ClientesServiceImpl implements ClientesService {
             throw e;
         }
     }
-
-
+    
     /**
      * Método para dar de alta un nuevo cliente
      *
@@ -271,7 +266,6 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void validateCliente(ClClientes cliente) throws IntranetException {
         String nombre = cliente.getNombre();
-        List<ClClientes> clientesConMismoNombre;
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
@@ -279,12 +273,9 @@ public class ClientesServiceImpl implements ClientesService {
         if (pais == null) {
             log.error(LogConstants.LOG_PAIS_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        } else {
-            // Validación de provincia, el número 79 es el valor asignado a España
-            if (pais.getIdPais() == 79 && provincia == null) {
-                log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
-            }
+        } else if (pais.getIdPais() == 79 && provincia == null) { // Simplificado
+            log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
         }
 
         // Validación de nombre
@@ -292,24 +283,19 @@ public class ClientesServiceImpl implements ClientesService {
             log.error(LogConstants.LOG_CLIENTE_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else {
-            // Verifica si ya existe un cliente con el mismo nombre
-            clientesConMismoNombre = clienteRepository.findByNombreLike("%" + nombre + "%");
-            for (ClClientes clienteExistente : clientesConMismoNombre) {
-                if (!cliente.getIdCliente().equals(clienteExistente.getIdCliente())) {
-                    log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), clienteExistente.getNombre(), clienteExistente.getIdCliente(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
-                }
+            List<ClClientes> clientesConMismoNombre = clienteRepository.findByNombreAndNotId(nombre, cliente.getIdCliente());
+            if (!clientesConMismoNombre.isEmpty()) {
+                log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
         }
 
         // Validación de CIF
         if (cliente.getCif() != null) {
-            List<ClClientes> clientesConMismoCif = clienteRepository.findByCif(cliente.getCif());
-            for (ClClientes clienteExistente : clientesConMismoCif) {
-                if (!cliente.getIdCliente().equals(clienteExistente.getIdCliente())) {
-                    log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), clienteExistente.getNombre(), clienteExistente.getIdCliente(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
-                }
+            List<ClClientes> clientesConMismoCif = clienteRepository.findByCifAndNotId(cliente.getCif(), cliente.getIdCliente());
+            if (!clientesConMismoCif.isEmpty()) {
+                log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), cliente.getCif(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
         }
 
@@ -418,5 +404,4 @@ public class ClientesServiceImpl implements ClientesService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
-
 }

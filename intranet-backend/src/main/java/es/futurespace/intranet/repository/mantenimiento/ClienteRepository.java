@@ -15,7 +15,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import jakarta.transaction.Transactional;
 import java.util.List;
 
@@ -24,9 +23,6 @@ import java.util.List;
 public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
 
     ClClientes findByIdCliente(Integer idCliente);
-    List<ClClientes> findByNombreLike(String nombre);
-    List<ClClientes> findByCif(String cif);
-
 
     //Devuelve la lista de clientes con paginación dependiendo del parámetro
     // que se introduzca en el filtro de búsqueda
@@ -121,4 +117,10 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
              OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))\
             """)
     List<ClienteLimitedDTO> getAllClientsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("SELECT c FROM ClClientes c WHERE c.nombre = :nombre AND c.idCliente != :idCliente")
+    List<ClClientes> findByNombreAndNotId(@Param("nombre") String nombre, @Param("idCliente") Integer idCliente);
+
+    @Query("SELECT c FROM ClClientes c WHERE c.cif = :cif AND c.idCliente != :idCliente")
+    List<ClClientes> findByCifAndNotId(@Param("cif") String cif, @Param("idCliente") Integer idCliente);
 }
