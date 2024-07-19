@@ -720,8 +720,14 @@
                         ref="input"
                         validate-on-blur
                         :rules="[rules.numberRule]"
-                        v-model.number.trim="numeroDiasSobreesfuerzoAct">
+                        v-model.number.trim="numeroDiasSobreesfuerzoAct">  
+              <template v-slot:label>
+                <div>
+                {{ $t('lNumberOfDays') }} <span class="red-text">*</span>
+                </div>
+            </template>
           </v-text-field>
+        
         </v-col>
 
         <v-col cols="12" sm="3" v-if="flagRC" v-show="advSearchSelected">
@@ -839,7 +845,7 @@
             >
 
               <div>
-                {{ $t('hJustification') }} <small>( {{ $t('hRequired') }} )</small>
+                {{ $t('hJustification') }}  <span class="red-text">*</span>
               </div>
             </template>
           </v-textarea>
