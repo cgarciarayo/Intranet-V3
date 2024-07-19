@@ -2046,20 +2046,20 @@ export default {
       );
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
-      if (item.idProyecto == 0) {
-        item.activities = this.proyecto0.activities;
-      } else if (item.idEstadoProyecto == 3) {
-        tipoActividadService
-          .retrieveActivitiesProyectoEstado(true)
-          .then((resultActivities) => {
-            item.activities = resultActivities.data;
-          });
-      } else {
-        tipoActividadService
-          .retrieveActivitiesProyecto(true)
-          .then((resultActivities) => {
-            item.activities = resultActivities.data;
-          });
+      if (item.idProyecto !== 0) {
+        if (item.idEstadoProyecto == 3) {
+          tipoActividadService
+            .retrieveActivitiesProyectoEstado(true)
+            .then((resultActivities) => {
+              item.activities = resultActivities.data;
+            });
+        } else {
+          tipoActividadService
+            .retrieveActivitiesProyecto(true)
+            .then((resultActivities) => {
+              item.activities = resultActivities.data;
+            });
+        }
       }
 
       let diaSemanal = [];
