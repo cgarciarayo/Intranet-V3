@@ -1136,7 +1136,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         boolean diaFestivo = false;
 
         while (fechaPuntero.before(fechaLimite) && dia < 7) {
-            Boolean condition1 = fechaInicioLargoPlazo != null && (fechaPuntero.equals(fechaInicioLargoPlazo) || fechaPuntero.after(fechaInicioLargoPlazo));
+
+            /************************************************************************************************************
+             * Modificación: para evitar que el primer día se guarde en BBDD con las horas a cero,                      *
+             * se debe cumplir "condition1", y el método equals funciona solo con las semanas                           *
+             * intermedias, al no fundionar bien con "equals", se ha optado por "compareTo" para comparar las fechas.   *
+             ************************************************************************************************************/
+
+            int p = 0;
+            if(fechaInicioLargoPlazo != null)
+            {
+                p = fechaPuntero.compareTo(fechaInicioLargoPlazo);
+            }
+
+            Boolean condition1 = fechaInicioLargoPlazo != null && (p==-1/*fechaPuntero.equals(fechaInicioLargoPlazo)*/ || fechaPuntero.after(fechaInicioLargoPlazo));
             Boolean condition2 = fechaInicioLargoPlazo == null && fechaFinLargoPlazo == null;
             Boolean condition3 = fechaFinLargoPlazo != null && (fechaPuntero.before(fechaFinLargoPlazo) || fechaPuntero.equals(fechaFinLargoPlazo));
 
@@ -1196,7 +1209,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         fechaPuntero = fechaInicio;
         dia = 0;
         while (fechaPuntero.before(fechaLimite) && dia < 7) {
-            Boolean condition1 = fechaInicioLargoPlazo != null && (fechaPuntero.equals(fechaInicioLargoPlazo) || fechaPuntero.after(fechaInicioLargoPlazo));
+
+            /*****************************************************************************************
+             * Modificación: para evitar que el primer día se guarde en BBDD con las horas a cero,   *
+             * se debe cumplir "condition1", y el método equals funciona solo con las semanas        *
+             * intermedias, por lo que se ha optado por "compareTo" para comparar las fechas.        *
+             *****************************************************************************************/
+
+            int q = 0;
+            if(fechaInicioLargoPlazo != null)
+            {
+                q = fechaPuntero.compareTo(fechaInicioLargoPlazo);
+            }
+
+            Boolean condition1 = fechaInicioLargoPlazo != null && (q==-1/*fechaPuntero.equals(fechaInicioLargoPlazo)*/ || fechaPuntero.after(fechaInicioLargoPlazo));
             Boolean condition2 = fechaInicioLargoPlazo == null && fechaFinLargoPlazo == null;
             Boolean condition3 = fechaFinLargoPlazo != null && (fechaPuntero.before(fechaFinLargoPlazo) || fechaPuntero.equals(fechaFinLargoPlazo));
 
@@ -1375,7 +1401,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             Integer idPeriodoImputacion = (periodoImputacion != null) ? periodoImputacion.getIdPeriodoImputacion() : null;
 
-            semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFinLargoPlazo,
+            /********************************************************************************************************
+             * Modificación: se pasa "fechaInicioLargoPlazo" en el cuarto parámetro, que corresponde a              *
+             * "Date fechaInicioLargoPlazo". Se estaba pasando "fechaFinLargoPlazo", algo que provocaba que no se   *
+             * guardasen en BBDD nada más que la primera y última semana del mes imputado.                          *
+             ********************************************************************************************************/
+
+            semanaIntermedia(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaInicioLargoPlazo/*fechaFinLargoPlazo*/,
                     lunes, martes, miercoles, jueves, viernes, domingo,
                     imputacionIntermediaDTOList, idPeriodoImputacion);
 
@@ -1436,7 +1468,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         if (idEstado == ID_ESTADO_VALIDADO) {
             primeraSemana(idEstadoSemana, idCiaEmpleado, imputaciones, fechaLargoPlazo, lunes, martes,
-                    miercoles, jueves, viernes, domingo, imputacionDTOList, idPeriodoImputacion);
+                    miercoles, jueves, viernes,sabado, domingo, imputacionDTOList, idPeriodoImputacion);
         } else {
             ultimaSemana(idEstadoSemana, idCiaEmpleado, imputaciones, fechaLargoPlazo, domingo, sabado,
                     viernes, jueves, miercoles, martes, lunes, imputacionDTOList, idPeriodoImputacion);
@@ -1446,6 +1478,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private void semanaIntermedia(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaInicioLargoPlazo,
                                   Date lunes, Date martes, Date miercoles, Date jueves, Date viernes, Date domingo,
                                   List<ImputacionDTO> primeraImputacionDTOList, Integer idPrimerPeriodoImputacion) throws IntranetException {
+
+        List<ImputacionDTO> primeraImputacionDTOLista = new ArrayList<>();
+
         imputaciones.forEach(imputacion -> {
 
             List<Float> horasImpPrimerPeriodo = new ArrayList<>();
@@ -1477,45 +1512,166 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacion.getIdTipoActividad(), idEstado, null, horasImpPrimerPeriodo);
 
             primeraImputacionDTOList.add(primeraImputacionDTO);
+
+            /******************************************************************************************************************
+             * Modificación: para evitar que se guarden varias veces las imputaciones, únicamente se coge la                  *
+             * última añadida a la lista "primeraImputacionDTOList". Otra solución sería limpiar "primeraImputacionDTOLista"  *
+             * antes de guardar, ya que se queda con la última imputación guardada y por eso empieza a guardar dos, tres...   *
+             * veces cada imputación a partir de la segunda que se realice.                                                   *
+             ******************************************************************************************************************/
+
+            primeraImputacionDTOLista.add(primeraImputacionDTOList.get(primeraImputacionDTOList.size()-1));
         });
 
         ImputacionActividadDTO primeraImputacionActividadDTO =
-                new ImputacionActividadDTO(idCiaEmpleado, lunes, domingo, idEstado, primeraImputacionDTOList);
+                new ImputacionActividadDTO(idCiaEmpleado, lunes, domingo, idEstado, /*primeraImputacionDTOList*/primeraImputacionDTOLista);
 
         saveIASemanaLargoPlazo(primeraImputacionActividadDTO, fechaInicioLargoPlazo, null);
     }
 
 
     private void primeraSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaInicioLargoPlazo,
-                               Date iniLunes, Date iniMartes, Date iniMiercoles, Date iniJueves, Date iniViernes, Date iniDomingo,
+                               Date iniLunes, Date iniMartes, Date iniMiercoles, Date iniJueves, Date iniViernes, Date iniSabado, Date iniDomingo,
                                List<ImputacionDTO> primeraImputacionDTOList, Integer idPrimerPeriodoImputacion) throws IntranetException {
+
+        /*************************************************************************************************************************************
+         * Modificación: se ha utilizado la clase "Calendar" para identificar a que día de la semana corresponde el día uno del mes, una     *
+         * vez realizada la identificación del día uno del mes, se pasa al guardado de horas según el caso. Esta modificación se ha          *
+         * realizado debido a que la primera semana del mes estaba siendo guardada en BBDD como una semana normal trabajada al completo      *
+         * sin diferenciar que días debían tener cero horas y que días las horas trabajadas.                                                 *
+         *************************************************************************************************************************************/
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(iniLunes);
+        int monday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniMartes);
+        int tuesday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniMiercoles);
+        int wednesday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniJueves);
+        int thursday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniViernes);
+        int friday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniSabado);
+        int saturday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar.setTime(iniDomingo);
+        int sunday = calendar.get(Calendar.DAY_OF_MONTH);
+
         imputaciones.forEach(imputacion -> {
 
             List<Float> horasImpPrimerPeriodo = new ArrayList<>();
 
-            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(iniLunes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniLunes));
-            Float horasPrimerLunes = primerLunes.getSecond();
-            horasImpPrimerPeriodo.add(horasPrimerLunes);
+            if((monday != 1)&&(saturday != 1)&&(sunday != 1)){ // ---> 1 - El día uno del mes es cualquier día entre martes y viernes, ambos inclusive.
+                if(tuesday==1){
+                    Float horasPrimerLunes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerLunes);
+                    Pair<Boolean, Float> primerMartes = setHorasDiaSemana(iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMartes));
+                    Float horasPrimerMartes = primerMartes.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerMartes);
+                    Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMiercoles));
+                    Float horasPrimerMiercoles = primerMiercoles.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+                    Pair<Boolean, Float> primerJueves = setHorasDiaSemana(iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniJueves));
+                    Float horasPrimerJueves = primerJueves.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerJueves);
+                    Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
+                    Float horasPrimerViernes = primerViernes.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerViernes);
+                    horasImpPrimerPeriodo.add(0.0f); // Sabado
+                    horasImpPrimerPeriodo.add(0.0f); // Domingo
 
-            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMartes));
-            Float horasPrimerMartes = primerMartes.getSecond();
-            horasImpPrimerPeriodo.add(horasPrimerMartes);
+                }else if(wednesday==1){
+                    Float horasPrimerLunes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerLunes);
+                    Float horasPrimerMartes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerMartes);
+                    Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMiercoles));
+                    Float horasPrimerMiercoles = primerMiercoles.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+                    Pair<Boolean, Float> primerJueves = setHorasDiaSemana(iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniJueves));
+                    Float horasPrimerJueves = primerJueves.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerJueves);
+                    Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
+                    Float horasPrimerViernes = primerViernes.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerViernes);
+                    horasImpPrimerPeriodo.add(0.0f); // Sabado
+                    horasImpPrimerPeriodo.add(0.0f); // Domingo
 
-            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMiercoles));
-            Float horasPrimerMiercoles = primerMiercoles.getSecond();
-            horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+                }else if(thursday==1){
+                    Float horasPrimerLunes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerLunes);
+                    Float horasPrimerMartes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerMartes);
+                    Float horasPrimerMiercoles = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+                    Pair<Boolean, Float> primerJueves = setHorasDiaSemana(iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniJueves));
+                    Float horasPrimerJueves = primerJueves.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerJueves);
+                    Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
+                    Float horasPrimerViernes = primerViernes.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerViernes);
+                    horasImpPrimerPeriodo.add(0.0f); // Sabado
+                    horasImpPrimerPeriodo.add(0.0f); // Domingo
 
-            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniJueves));
-            Float horasPrimerJueves = primerJueves.getSecond();
-            horasImpPrimerPeriodo.add(horasPrimerJueves);
+                }else if(friday==1){
+                    Float horasPrimerLunes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerLunes);
+                    Float horasPrimerMartes = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerMartes);
+                    Float horasPrimerMiercoles = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+                    Float horasPrimerJueves = 0.0f;
+                    horasImpPrimerPeriodo.add(horasPrimerJueves);
+                    Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
+                    Float horasPrimerViernes = primerViernes.getSecond();
+                    horasImpPrimerPeriodo.add(horasPrimerViernes);
+                    horasImpPrimerPeriodo.add(0.0f); // Sabado
+                    horasImpPrimerPeriodo.add(0.0f); // Domingo
+                }
+            }
+            else if(saturday == 1 || sunday == 1){ // ---> 2 - El día uno del mes es sábado o domingo.
+                Float horasPrimerLunes = 0.0f;
+                horasImpPrimerPeriodo.add(horasPrimerLunes);
 
-            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
-            Float horasPrimerViernes = primerViernes.getSecond();
-            horasImpPrimerPeriodo.add(horasPrimerViernes);
+                Float horasPrimerMartes = 0.0f;
+                horasImpPrimerPeriodo.add(horasPrimerMartes);
 
-            horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
-            horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
+                Float horasPrimerMiercoles = 0.0f;
+                horasImpPrimerPeriodo.add(horasPrimerMiercoles);
 
+                Float horasPrimerJueves = 0.0f;
+                horasImpPrimerPeriodo.add(horasPrimerJueves);
+
+                Float horasPrimerViernes = 0.0f;
+                horasImpPrimerPeriodo.add(horasPrimerViernes);
+
+                horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
+                horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
+            }
+            else { // ---> 3 - El día uno del mes es lunes.
+                Pair<Boolean, Float> primerLunes = setHorasDiaSemana(iniLunes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniLunes));
+                Float horasPrimerLunes = primerLunes.getSecond();
+                horasImpPrimerPeriodo.add(horasPrimerLunes);
+
+                Pair<Boolean, Float> primerMartes = setHorasDiaSemana(iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMartes));
+                Float horasPrimerMartes = primerMartes.getSecond();
+                horasImpPrimerPeriodo.add(horasPrimerMartes);
+
+                Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniMiercoles));
+                Float horasPrimerMiercoles = primerMiercoles.getSecond();
+                horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+
+                Pair<Boolean, Float> primerJueves = setHorasDiaSemana(iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniJueves));
+                Float horasPrimerJueves = primerJueves.getSecond();
+                horasImpPrimerPeriodo.add(horasPrimerJueves);
+
+                Pair<Boolean, Float> primerViernes = setHorasDiaSemana(iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirHoras(idCiaEmpleado, idPrimerPeriodoImputacion, imputacion, iniViernes));
+                Float horasPrimerViernes = primerViernes.getSecond();
+                horasImpPrimerPeriodo.add(horasPrimerViernes);
+
+                horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
+                horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
+            }
             ImputacionDTO primeraImputacionDTO = new ImputacionDTO(imputacion.getIdProyecto(),
                     imputacion.getIdTipoActividad(), idEstado, null, horasImpPrimerPeriodo);
 
