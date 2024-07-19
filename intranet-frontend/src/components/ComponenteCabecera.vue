@@ -940,7 +940,7 @@
                                                 || flagInitialMonth && !filterStartMonth
                                                 || flagInitialDate && !filterInitialDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
-                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)||(flagExport)"
+                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)||!(flagExport)"
                                                
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
