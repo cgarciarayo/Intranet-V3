@@ -234,46 +234,33 @@ export default {
           })
     },
     addTipoDesarrollo(editedItem) {
+  /*************************************************************************************
+   * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
+   * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
+   *************************************************************************************/
+    this.editedItem.nombre = editedItem.nombre;
 
-      /*************************************************************************************
-       * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
-       * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
-       *************************************************************************************/
+    this.message = this.$t('lSaving');
+    this.activaSpinner();
 
-      this.editedItem.nombre = editedItem.nombre;
+    const serviceMethod = this.editedItem.idTipoDesarrollo === -1 ? tipoDesarrolloService.createTipoDesarrollo : tipoDesarrolloService.updateTipoDesarrollo;
 
-      this.message = this.$t('lSaving')
-      this.activaSpinner()
-      if (this.editedItem.idTipoDesarrollo === -1) {
-        tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
-            .then(() => {
-              this.getAllTiposDesarrollo()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
-            .then(() => {
-              this.getAllTiposDesarrollo()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
-    },
+    serviceMethod(this.editedItem)
+      .then(() => {
+        this.getAllTiposDesarrollo();
+        this.resetearEditedItem();
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idTipoDesarrollo === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+      })
+      .catch((error) => {
+        const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
+          ? 'e' + error.response.data.errorKey 
+          : 'lTipoDesarrolloAlreadyExists';
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(errorMessageKey), false, false);
+      })
+      .finally(() => {
+        this.desactivaSpinner();
+      });
+  },
     activateTipoDesarrollo(item) {
       this.message = this.$t('lActivatingItem')
       this.activaSpinner()

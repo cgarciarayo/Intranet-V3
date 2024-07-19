@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
@@ -241,7 +240,6 @@ public class ClientesServiceImpl implements ClientesService {
     public ClClientes updateCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            // Valida los campos del cliente
             validateCliente(cliente);
 
             // Actualiza los campos del cliente
@@ -255,7 +253,7 @@ public class ClientesServiceImpl implements ClientesService {
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CLIENT,
                     userLoggedIn,
                     RequestMethod.POST,userLoggedIn,cliente.getNombre());
-            ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
+            ClClientes cl = clienteRepository.getReferenceById(cliente.getIdCliente());
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -273,59 +271,49 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void validateCliente(ClClientes cliente) throws IntranetException {
         String nombre = cliente.getNombre();
-        ClClientes clienteAux;
+        List<ClClientes> clientesConMismoNombre;
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
-        //Validación Pais
+        // Validación de país
         if (pais == null) {
-            log.error(LogConstants.LOG_PAIS_NOT_NULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_PAIS_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
         } else {
-            //Validación Provincia, el numero 79 es la valor asignado a spain
+            // Validación de provincia, el número 79 es el valor asignado a España
             if (pais.getIdPais() == 79 && provincia == null) {
-                log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
+                log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
             }
         }
 
-        // Validación nombre
+        // Validación de nombre
         if (nombre == null) {
-            log.error(LogConstants.LOG_CLIENTE_NOT_NULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_CLIENTE_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
-        } else {   // Check nombre not exist already
-            clienteAux = clienteRepository.findByNombreLike(nombre);
-            if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error(LogConstants.LOG_CLIENTE_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        clienteAux.getNombre(),
-                        clienteAux.getIdCliente(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+        } else {
+            // Verifica si ya existe un cliente con el mismo nombre
+            clientesConMismoNombre = clienteRepository.findByNombreLike("%" + nombre + "%");
+            for (ClClientes clienteExistente : clientesConMismoNombre) {
+                if (!cliente.getIdCliente().equals(clienteExistente.getIdCliente())) {
+                    log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), clienteExistente.getNombre(), clienteExistente.getIdCliente(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+                }
             }
-
         }
 
+        // Validación de CIF
         if (cliente.getCif() != null) {
-            clienteAux = clienteRepository.findByCif(cliente.getCif());
-            if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error(LogConstants.LOG_CLIENTE_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        clienteAux.getNombre(),
-                        clienteAux.getIdCliente(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+            List<ClClientes> clientesConMismoCif = clienteRepository.findByCif(cliente.getCif());
+            for (ClClientes clienteExistente : clientesConMismoCif) {
+                if (!cliente.getIdCliente().equals(clienteExistente.getIdCliente())) {
+                    log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), clienteExistente.getNombre(), clienteExistente.getIdCliente(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+                }
             }
-
         }
 
-        /* Common validations */
+        // Validaciones comunes adicionales
         validateClientes2(cliente);
     }
 
@@ -412,7 +400,6 @@ public class ClientesServiceImpl implements ClientesService {
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
-
 
     /**
      * Método para comprobar si el empleado tiene rol de RT o de administrador

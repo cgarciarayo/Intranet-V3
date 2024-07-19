@@ -1,8 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
-import org.hibernate.annotations.Type;
-
 import jakarta.persistence.*;
 import java.util.Date;
 
@@ -45,4 +43,3 @@ public class CtTiposDesarrollo {
     
     private Integer idCiaUsuarioBaja;
 }
-

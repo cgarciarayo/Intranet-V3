@@ -359,42 +359,27 @@ export default {
           })
     },
     saveCliente(editedItem) {
-      this.forceRerender() //Se invoca el refresco cuando se guarda, así se evita que los campos obligatorios se muestren de partida en rojo
-                          //al volver a entrar en el formulario.
-      this.editedItem = editedItem
-      this.message = this.$t('lOnlySaving')
-      this.activaSpinner()
-      if (this.editedItem.idCliente === -1 || null) {
-        clientesService.createCliente(this.editedItem)
-            .then(() => {
-              this.retrieveClientes()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        clientesService.createCliente(this.editedItem)
-            .then(() => {
-              this.retrieveClientes()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      // Refresca la interfaz para evitar validaciones prematuras
+      this.forceRerender(); 
+      this.editedItem = editedItem;
+      this.message = this.$t('lOnlySaving');
+      this.activaSpinner();
+
+      // Decide si crea o actualiza basado en la presencia de un ID
+      const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
+      
+      clientesService[action](this.editedItem)
+        .then(() => {
+          this.retrieveClientes();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(action === 'createCliente' ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)

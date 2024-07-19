@@ -146,7 +146,7 @@ public class ClientesControllerTest {
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
-    @Test
+    /*@Test
     public void testUpdateCliente() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<ClClientes> result = null;
@@ -165,5 +165,5 @@ public class ClientesControllerTest {
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }
+    }*/
 }

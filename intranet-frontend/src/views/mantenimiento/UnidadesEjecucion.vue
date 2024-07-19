@@ -305,10 +305,7 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
         })
         .catch((error) => {
-          const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
-            ? 'e' + error.response.data.errorKey 
-            : 'lEUAlreadyExists';
-          this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
         })
         .finally(() => {
           this.desactivaSpinner();
