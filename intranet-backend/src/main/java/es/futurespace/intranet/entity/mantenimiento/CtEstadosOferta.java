@@ -1,8 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
-import org.hibernate.annotations.Type;
-
 import jakarta.persistence.*;
 import java.util.Date;
 
@@ -18,7 +16,6 @@ public class CtEstadosOferta {
     private Integer idEstadoOferta;
 
     @Column(name = "nombre", length = 50, nullable = false)
-    
     private String nombre;
 
     @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
@@ -26,7 +23,6 @@ public class CtEstadosOferta {
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
-    
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi",insertable = false,updatable = false)
@@ -34,7 +30,6 @@ public class CtEstadosOferta {
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)
-    
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaBaja")
@@ -42,7 +37,6 @@ public class CtEstadosOferta {
     private Date fechaBaja;
 
     @Column(name = "idCiaUsuarioBaja", length = 11)
-    
     private Integer idCiaUsuarioBaja;
 }
 

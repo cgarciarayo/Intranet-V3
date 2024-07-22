@@ -253,46 +253,22 @@ export default {
           })
     },
     saveEstadoOferta(editedItem) {
-      if(this.editedIndex == -1){
-        this.editedItem.idEstadoOferta = this.editedIndex
-        this.editedItem.nombre = editedItem.nombre
-      }
-      else{
-        this.editedItem = editedItem
-      }
-      this.activaSpinner()
-      this.message = this.$t('lOnlySaving')
-      if (this.editedItem.idEstadoOferta === -1) {
-        estadosOfertaService.createEstadoOferta(this.editedItem)
-            .then(() => {
-              this.resetearEditedItem()
-              this.retrieveEstadosOferta()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-      } else {
-        this.activaSpinner()
-        this.message = this.$t('lOnlySaving')
-        estadosOfertaService.updateEstadoOferta(this.editedItem)
-            .then(() => {
-              this.resetearEditedItem()
-              this.retrieveEstadosOferta()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-      }
+      this.editedItem = editedItem;
+      this.activaSpinner();
+      this.message = this.$t('lOnlySaving');
+      const serviceMethod = (this.editedItem.idEstadoOferta !== null && this.editedItem.idEstadoOferta !== undefined && this.editedItem.idEstadoOferta !== -1) ? 'updateEstadoOferta' : 'createEstadoOferta';
+      estadosOfertaService[serviceMethod](this.editedItem)
+          .then(() => {
+              this.retrieveEstadosOferta();
+              this.resetearEditedItem();
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idEstadoOferta === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+          })
+          .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+          })
+          .finally(() => {
+              this.desactivarSpinner();
+          });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
