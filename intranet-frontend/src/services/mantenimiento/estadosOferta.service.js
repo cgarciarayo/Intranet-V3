@@ -56,7 +56,6 @@ function dischargeEstadoOferta(idEstadoOferta) {
 }
 
 function updateEstadoOferta(estadoOferta) {
-    console.log("Enviando estadoOferta:", estadoOferta);
     return AXIOS({
         method: 'put',
         url: `/api/estadoOferta/${estadoOferta.idEstadoOferta}`,
