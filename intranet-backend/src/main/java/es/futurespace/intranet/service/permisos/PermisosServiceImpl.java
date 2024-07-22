@@ -123,7 +123,8 @@ public class PermisosServiceImpl implements PermisosService {
             permisoActualizado.setIdTipoPermiso(permiso.getIdTipoPermiso());
             permisoActualizado.setIdActividad(permiso.getIdActividad());
             //Compruebo que el nombre no es el mismo
-            if (permiso.getNombre().equals(oldPermission.getNombre()) || permisosRepository.existsByNombre(permiso.getNombre())) {
+            //if (permiso.getNombre().equals(oldPermission.getNombre()) || permisosRepository.existsByNombre(permiso.getNombre())) {
+            if (oldPermission.equalsDTO(permiso) || permisosRepository.existsByNombreNotId(permiso.getNombre(), permiso.getIdTipoPermiso())) {
                 throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             } else {
                 //Guardo el objeto

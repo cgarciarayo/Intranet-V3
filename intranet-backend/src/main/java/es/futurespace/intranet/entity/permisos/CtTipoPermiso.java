@@ -1,11 +1,13 @@
 package es.futurespace.intranet.entity.permisos;
 
+import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import lombok.Data;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Objects;
 
 @Entity
 @Table(name = "CT_TIPOS_PERMISO")
@@ -38,5 +40,15 @@ public class CtTipoPermiso implements Serializable {
 
 
     public CtTipoPermiso() {
+    }
+    
+    public boolean equalsDTO(TipoPermisoDTO o) {
+        if (o == null) return false;
+        return Objects.equals(idActividad, o.getIdActividad()) && Objects.equals(nombre, o.getNombre()) && Objects.equals(dias, o.getDias()) && Objects.equals(descripcion, o.getDescripcion()) && Objects.equals(casoPorHoras, o.getCasoPorHoras());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idTipoPermiso, idActividad, actividad, nombre, dias, descripcion, casoPorHoras, fechaBaja);
     }
 }
