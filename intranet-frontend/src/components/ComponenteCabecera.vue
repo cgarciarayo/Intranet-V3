@@ -611,7 +611,13 @@
                         :label="$t('tGestionProyectosProyecto')" type="text" readonly
                         :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
                         :disabled="sobreesfuerzoCase"
-                        @click:clear="selectedProyectoId=[], selectedProyecto = []">
+                        @click:clear="selectedProyectoId=[], selectedProyecto = []">                
+                <template v-slot:label>
+                  <div>
+                    {{ $t('tGestionProyectosProyecto') }} 
+                    <span v-if="pageTitle === 'Solicitud días Sobreesfuerzo' " class="red-text">*</span>
+                  </div>
+                </template>
           </v-text-field>
         </v-col>
         <!-- Modificación: Línea de negocio Informe de Productividad-->
