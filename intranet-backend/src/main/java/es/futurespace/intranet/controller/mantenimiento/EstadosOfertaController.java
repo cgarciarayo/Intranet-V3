@@ -8,10 +8,10 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -71,24 +71,24 @@ public class EstadosOfertaController {
     }
 
     /**
-     * PUT  /estadoOferta : Actuliza un estado de oferta.
+     * PUT  /estadoOferta/{id} : Actualiza un estado de oferta.
      *
-     * @param estadoOferta Objeto estado de oferta a actualizar
+     * @param id Id del estado de oferta a actualizar
+     * @param estadoOferta Objeto estado de oferta con los datos actualizados
      * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
-     * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
+     * - ResponseEntity con status 400 (Bad Request) si los datos no son válidos,
+     * - ResponseEntity con status 404 (Not Found) si no se encuentra el estado de oferta,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si ocurre un error durante la actualización
      */
-    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH + "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@PathVariable Integer id, @RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
         try {
-            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT,estadoOferta.getIdEstadoOferta());
-            CtEstadosOferta retrievedES = estadosOfertaService.updateEstadoOferta(estadoOferta);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
-                    estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
+            CtEstadosOferta updatedEstadoOferta = estadosOfertaService.updateEstadoOferta(estadoOferta);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), updatedEstadoOferta.getIdEstadoOferta().toString()))
+                    .body(updatedEstadoOferta);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

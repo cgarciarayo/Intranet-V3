@@ -6,10 +6,11 @@ import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
 @Service
 public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
@@ -56,7 +57,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta getEstadoOfertaByName(String nombre) throws IntranetException {
-        return estadoOfertaRepository.findCtEstadosOfertaByNombre(nombre)
+        return estadoOfertaRepository.findByNombre(nombre)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
     }
 
@@ -69,6 +70,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta createEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+        log.info("Estado: {}", estadoOferta);
         // comprobar si ya existe una oferta con el nombre dado
         if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
@@ -78,84 +80,18 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         return estadoOfertaRepository.save(estadoOferta);
     }
 
-    /**
-     * Actualiza un estado de oferta con el estadoOferta de entrada
-     *
-     * @param estadoOferta Objeto asociado a un estado de oferta
-     * @return CtEstadosOferta Objeto estado de oferta actualizado
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST
-     */
     @Override
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
+        CtEstadosOferta existingEstadoOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
 
-        /********************************************************************************
-         * Modificacion: se ha cambiado que cuando el usuario pulse en guardar sin      *
-         * haber editado el nombre, es decir, es el mismo que ya se mostraba, no        *
-         * salte ningun error. El error solo se mostrará cuando en el mismo caso        *
-         * de editar, se introduzca un nuevo nombre y este ya exista, entonces          *
-         * al ser un cambio efectivo, ahí si que se debe mostrar un mensaje de error.   *
-         * Se ha simplificado y combinado los dos métodos anteriores para añadir la     *
-         * funcionalidad y además corregir un error respecto a la lectura de repetidos  *
-         ********************************************************************************/
-
-        //Nuevo método
-
-        if (!oldEstadosOferta.getNombre().equalsIgnoreCase(estadoOferta.getNombre())) {
-            // Verificar si el nuevo nombre ya existe
-            if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
-                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
-            }
-        }
-
-        oldEstadosOferta.setNombre(estadoOferta.getNombre());
-        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        return estadoOfertaRepository.save(oldEstadosOferta);
-
-
-
-        //Método anterior
-
-        /*List<CtEstadosOferta> listaEstadosOferta = estadoOfertaRepository.findAll();
-
-        if(oldEstadosOferta.getNombre().equalsIgnoreCase(estadoOferta.getNombre())) //Mismo nombre.
-        {
-            oldEstadosOferta.setNombre(estadoOferta.getNombre());
-            oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        }
-        else //Dos casos a considerar.
-        {
-            for(int i=0; i < listaEstadosOferta.size(); i++)
-            {
-                //Si el nombre introducido ya existe, se mostrará el mensaje de error...
-                if(listaEstadosOferta.get(i).getNombre().equalsIgnoreCase(estadoOferta.getNombre()))
-                {
-                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
-                }
-                else //...si no existe, entonces se guardará.
-                {
-                    oldEstadosOferta.setNombre(estadoOferta.getNombre());
-                    oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-                }
-            }
-        }
-        //Se actualiza el objeto en BBDD.
-        return estadoOfertaRepository.save(oldEstadosOferta);
-        */
-
-
-        //Método mas viejo
-
-        //comprobar que el nuevo nombre no existiese anteriormente
-        /*if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+        if (estadoOfertaRepository.existsByNombreAndDifferentId(estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
         }
-        oldEstadosOferta.setNombre(estadoOferta.getNombre());
-        // insertamos el usuario que le está realizando la modificación
-        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
-        return estadoOfertaRepository.save(oldEstadosOferta);*/
+
+        existingEstadoOferta.setNombre(estadoOferta.getNombre());
+        existingEstadoOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        return estadoOfertaRepository.save(existingEstadoOferta);
     }
 
     /**

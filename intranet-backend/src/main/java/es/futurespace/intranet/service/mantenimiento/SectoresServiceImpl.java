@@ -119,39 +119,13 @@ public class SectoresServiceImpl implements SectoresService {
             }
             ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             sectoresRepository.save(ctSectores);
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.PUT, userLoggedIn,
-                    ctSectores.getIdSector());
+
             return ctSectores;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
-
-    /*public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
-        try {
-
-            //setteamos el id del usuario de modificación
-            ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            sectoresRepository.updateSector(
-                    ctSectores.getIdSector(),
-                    ctSectores.getNombre(),
-                    ctSectores.getIdCiaUsuarioModi());
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    ctSectores.getIdSector());
-
-            return ctSectores;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }*/
 
     @Override
     public CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
@@ -205,12 +179,6 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdSector(),
                     ctSectores.getFechaBaja(),
                     ctSectores.getIdCiaUsuarioBaja());
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_DELETE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    idSector);
 
             return ctSectores;
         } catch (Exception e) {
