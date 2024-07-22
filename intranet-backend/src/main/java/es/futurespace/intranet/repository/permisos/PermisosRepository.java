@@ -42,5 +42,7 @@ public interface PermisosRepository extends JpaRepository<CtTipoPermiso, Integer
     @Query(value = "DELETE FROM CtTipoPermiso p WHERE p.idTipoPermiso = :idPermiso")
     void deleteCtTipoPermisoByIdTipoPermiso(@Param("idPermiso") Integer idPermiso);
 
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CtTipoPermiso p WHERE p.nombre = :nombre AND p.idTipoPermiso <> :id) THEN true ELSE false END")
+    boolean existsByNombreNotId(@Param("nombre") String nombre, @Param("id") Integer id);
 
 }
