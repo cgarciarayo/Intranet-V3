@@ -30,6 +30,7 @@
                   :flagSelectorActividad="false"
                   :flagConActividad="true"
                   :flagReset="false"
+                  :flagExport="getFlagExport"
                   :filterActiveFunction="toggleCheckbox"
                   :consultFunction="getProductivityReport"
                   :exportFunction="confirmExport"
@@ -108,6 +109,9 @@ export default {
     }
   },
   computed: {
+    getFlagExport(){
+      return this.productivityReports.length > 0;
+    },
     itemDialogTitle() {
       return this.editedIndex === -1
         ? this.$t("tNewDocument")

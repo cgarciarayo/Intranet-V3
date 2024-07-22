@@ -23,6 +23,7 @@
                              :flagSelectorEmployeeWorkteam="true" 
                              :flagInitialDateWorkteam="true"
                              :flagFinalDateWorkteam="true" 
+                             :flagExport="getFlagExport"
                              :export-function="confirmExport"
                              :searchFunctionWorkteam="searchEquipoDeTrabajo" />
                              
@@ -197,8 +198,9 @@ export default {
 
           equipoDeTrabajo.getAllEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin)
             .then((response) => {
-              this.equipoDeTrabajoEmpleadoList = response
-              if(this.equipoDeTrabajoEmpleadoList.data.length === 0){
+              this.equipoDeTrabajoEmpleadoList = response.data
+              console.log(this.equipoDeTrabajoEmpleadoList);
+              if(this.equipoDeTrabajoEmpleadoList.length === 0){
               this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoWorkteamFound'), false, false)
               this.mostrarLista = false
@@ -270,12 +272,15 @@ export default {
 
   
   computed: {
+    getFlagExport(){
+      return this.equipoDeTrabajoEmpleadoList.length > 0
+    },
     pageTitle () {
       return this.$route.meta.title
     },
 
     listaFinal() {
-      return this.equipoDeTrabajoEmpleadoList.data;
+      return this.equipoDeTrabajoEmpleadoList;
     },
     
   }

@@ -25,6 +25,7 @@
                         :flagFinalMonth="true"
                         :flagSelectorProject="true"
                         :flagCliente="true"
+                        :flagExport="getFlagExport"
                         :searchFunction="getRentabilidadProyectos"
                         :exportFunction="confirmExport"
                           />
@@ -244,6 +245,9 @@ export default {
     }
   },
   computed: {
+    getFlagExport(){
+      return this.showProyectosRentabilidad || this.showProyectosSinRentabilidad
+    },
     filteredProjectsRentabilidad(){
       return this.itemsProyectoRentabilidad.filter((i) => {
         return !this.projectsFilterValueRentabilidad || (i.activo == this.projectsFilterValueRentabilidad);

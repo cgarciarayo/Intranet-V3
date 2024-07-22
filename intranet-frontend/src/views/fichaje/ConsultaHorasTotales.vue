@@ -8,7 +8,7 @@
     <v-form ref="form" lazy-validation>
       <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-initial-date="true"
         :flag-final-date="true" :flag-selector-employee="true" :flag-desglose="true" :export-function="confirmExport"
-        :search-function="searchHorasTotales" />
+        :search-function="searchHorasTotales" :flagExport="flagExport"/>
 
       <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
         <v-tabs-items v-model="tabDif">
@@ -68,6 +68,7 @@ export default {
   },
   data() {
     return {
+      flagExport: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -190,6 +191,10 @@ export default {
             this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
           .finally(() => {
+            if (this.empleadosFichajesMap[0].tiempoTotal > 0)
+              this.flagExport = true;
+            else
+              this.flagExport = false;
             this.desactivarSpinner()
           })
       }

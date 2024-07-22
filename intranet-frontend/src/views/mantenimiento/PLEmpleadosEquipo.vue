@@ -23,6 +23,7 @@
                              :flagSelectorEmployeeWorkteam="true" 
                              :flagInitialDateWorkteam="true"
                              :flagFinalDateWorkteam="true" 
+                             :flagExport="getFlagExport"
                              :export-function="confirmExport"
                              :searchFunctionWorkteam="searchEquipoDeTrabajo" />
                              
@@ -277,6 +278,9 @@ export default {
 
   
   computed: {
+    getFlagExport(){
+      return this.equipoDeTrabajoEmpleadoList.length > 0
+    },
     pageTitle () {
       return this.$route.meta.title
     },
