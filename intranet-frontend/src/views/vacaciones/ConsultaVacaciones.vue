@@ -30,7 +30,7 @@
                         :searchFunction="searchVacations"
                         :exportFunction="confirmExport"
                         :exportFunctionHolidays="confirmExportVacacionesRestantes"
-                        :flagExport="getFlagExport()"
+                        :flagExport="getFlagExport"
                         />
     <componente-tabla v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                       :elements="listaFinal"
@@ -126,7 +126,6 @@ export default {
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
-      flagExport: false,
     }
   },
   methods: {
@@ -158,7 +157,6 @@ export default {
               this.employeesSelected = true
             }
             this.dialogLoadSpinner = false
-            this.flagExport = true
           })
     },
     confirmExport(){
@@ -298,11 +296,11 @@ export default {
     getId(){
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     },
-    getFlagExport() {
-      return this.flagExport;
-    }
   },
   computed: {
+    getFlagExport(){
+      return this.empleadosVacaciones.length > 0;
+    },
     pageTitle() {
     switch(this.$route.params.originView){
       case "administraciónRRHH":

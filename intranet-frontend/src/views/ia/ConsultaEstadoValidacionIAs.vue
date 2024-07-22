@@ -26,6 +26,7 @@
         :flagManagers="true"
         :flagRT="true"
         :searchFunction="searchStatusValidations"
+        :flagExport="flagExport"
         :exportFunction="confirmExport"
     />
 
@@ -89,6 +90,7 @@ export default {
   },
   data() {
     return {
+      flagExport: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -354,6 +356,7 @@ export default {
           if (response === 0) {
             +
                 this.desactivaSpinner()
+                this.flagExport = false;
             this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
           }
         })
@@ -364,11 +367,13 @@ export default {
             .then((response) => {
               if (response === 0) {
                 this.desactivaSpinner()
+                this.flagExport = false;
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
               }
             })
             .catch((error) => {
               this.desactivaSpinner()
+              this.flagExport = false;
               this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
             })
 
@@ -383,7 +388,12 @@ export default {
             result12 = res
           }).then(() => {
             if (result1 === 0 && result12 === 0) {
+              this.flagExport = false;
               this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
+            }
+            else{
+              this.flagExport = true;
+
             }
             this.desactivaSpinner()
           })

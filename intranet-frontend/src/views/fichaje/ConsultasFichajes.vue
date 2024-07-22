@@ -24,6 +24,7 @@
                 :flagInitialMonth="true"
                 :flagFinalMonth="true"
                 :flagSelectorEmployee="true"
+                :flagExport="flagExport"
                 :searchFunction="searchFichajes"
                 :exportFunction="confirmExport"
                 />
@@ -118,6 +119,7 @@ export default {
   },
   data(){
     return {
+      flagExport: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -224,6 +226,10 @@ export default {
             })
         .finally(()=>{
           this.searchWrongs()
+          if (this.empleadosFichajesList[0].second.length > 0 || this.wrongSignings.length > 0)
+            this.flagExport = true;
+          else
+            this.flagExport = false;
         })
 
     },

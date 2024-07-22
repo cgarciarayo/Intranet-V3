@@ -25,6 +25,7 @@
                           :flagSelectorProject="true"
                           :flagManagers="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
                           :flagUE="true"
+                          :flagExport="getFlagExport"
                           :searchFunction="searchIAs"
                           :exportFunction="confirmExport"/>
 
@@ -285,6 +286,9 @@ export default {
     },
   },
   computed: {
+    getFlagExport(){
+      return Object.values(this.empleadosImputaciones).length > 0;
+    },
     pageTitle() {
       switch(this.$route.params.originView){
         case "administraciónRRHH":

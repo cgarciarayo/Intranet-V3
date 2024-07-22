@@ -28,6 +28,7 @@
         :flagManagers="true"
         :flagRT="true"
         :flagEstadosImputaciones="true"
+        :flagExport="getFlagExport"
         :estadosImputaciones="estadosImputaciones"
         :searchFunction="searchIAs"
         :exportFunction="confirmExport"
@@ -370,6 +371,9 @@ export default {
 
   },
   computed: {
+    getFlagExport(){
+      return this.empleadosImputaciones.length > 0
+    },
     isDark() {
       return this.$vuetify.theme.dark
     },

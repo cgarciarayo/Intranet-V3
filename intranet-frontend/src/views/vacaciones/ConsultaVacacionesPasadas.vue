@@ -23,6 +23,7 @@
                   :flagSelectorEmployee="true"
                   :flagManagers="true"
                   :flagEmpleadosVacacionesPasadas="true"
+                  :flagExport="getFlagExport"
                   :filter-active-function="toggleFilterCheckbox"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport">
@@ -199,6 +200,9 @@ export default {
   },
 
   computed: {
+    getFlagExport(){
+      return this.filteredEmpleados.length > 0;
+    },
     pageTitle() {
       return this.$route.meta.title
     },

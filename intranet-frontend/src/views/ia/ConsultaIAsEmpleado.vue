@@ -26,6 +26,7 @@
                   :flag-expand-date-range="true"
                   :flagSelectorProject="true"
                   :flagUE="true"
+                  :flagExport = "getFlagExport"
                   :searchFunction="searchIAs"
                   :exportFunction="exportConsulta" 
                   />
@@ -285,6 +286,9 @@ export default {
     },
   },
   computed: {
+    getFlagExport(){
+      return this.empleadoImputaciones.length > 0;
+    },
     flagFiltro(){
       if (this.projectSelectedIds)
         return this.projectSelectedIds.length !== 0

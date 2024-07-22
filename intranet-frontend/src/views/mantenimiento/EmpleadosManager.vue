@@ -5,7 +5,8 @@
                          :export-function="exportResult"
                          :search-function="searchEmployeesAssigned2Manager"
                          @dialogSelector="dialogSelector"
-                         :flag-employees-managers="true">
+                         :flag-employees-managers="true"
+                         :flagExport="flagExport">
                     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -125,6 +126,7 @@ export default {
   },
   data() {
     return {
+      flagExport:false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -269,6 +271,10 @@ export default {
             .then((response) => {
               this.desactivarSpinner()
               this.empleadosForEachManager = response.data
+              if (this.empleadosForEachManager[0].length > 0)
+                this.flagExport = true;
+              else
+                this.flagExport = false;
 
               this.idCiaSelectedManager = managerSelectedAux[this.tab]
               this.checkIfCanAssignNewEmployee()

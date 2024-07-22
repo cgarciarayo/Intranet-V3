@@ -28,6 +28,7 @@
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
                             :flagCliente="true"
+                            :flagExport="getFlagExport"
                             :searchFunction="getRentabilidadProyectos"
                             :exportFunction="confirmExport"
                             />
@@ -218,6 +219,9 @@ export default {
 
   },
   computed: {
+    getFlagExport(){
+      return this.itemsProjects.length > 0
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
