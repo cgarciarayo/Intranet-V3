@@ -180,6 +180,7 @@ const messages = {
   lFilterRequest: 'Filter by init date, end date, description or state',
   lFilterSigning: 'Filter by type, origin or id of the card',
   lFilerValores: 'Filter by Descripction o el Type',
+  lFinalHour: 'Final Hour',
   lFinalMonth: 'Final Month',
   lFooterOf: 'of',
   lFrom: 'from',
