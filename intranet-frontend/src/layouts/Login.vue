@@ -38,15 +38,16 @@
                 </div>  
                 <v-row class="justify-center px-6">
                   <v-text-field
-                      autofocus
-                      :placeholder="$t('lUser')"
-                      v-model="username"
-                      :disabled="loading"
-                      solo
-                      flat
-                      :rules="[rules.required]">
+                    autofocus
+                    :placeholder="$t('lUser')"
+                    v-model="username"
+                    :disabled="loading"
+                    solo
+                    flat
+                    :rules="[rules.required]"
+                    autocomplete="off">
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
-                  </v-text-field>
+                </v-text-field>
                 </v-row>
                 <v-row class="justify-center px-6">
                   <v-text-field
@@ -56,7 +57,8 @@
                       v-model="password"
                       :disabled="loading"
                       :rules="[rules.required]"
-                      :type="showPassword ? 'text' : 'password'">
+                      :type="showPassword ? 'text' : 'password'"
+                      autocomplete="off">
                       <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'" > 
                       {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }} </v-icon>
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>

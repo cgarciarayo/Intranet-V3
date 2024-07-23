@@ -254,6 +254,4 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         }
         return (total % ibanModule) == 1;
     }
-
-
 }

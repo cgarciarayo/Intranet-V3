@@ -191,6 +191,4 @@ public final class Constants {
      * The constant ENTITY_NAME_VALIDACIONES.
      */
     public static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
-
 }
-
