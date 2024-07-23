@@ -129,7 +129,7 @@ public class ComunicacionController {
     }
 
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERURLDOCUMENTOS_PATH)
-    public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException {
+    public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) {
         if (idOficina == null) idOficina=1;
         String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
         return new ResponseEntity<>(url, HttpStatus.OK);
