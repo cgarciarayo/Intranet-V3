@@ -32,7 +32,7 @@ public class FeedReaderController {
 
     private final FeedReaderService feedReaderService;
 
-    private Environment env;
+    private final Environment env;
 
     @Inject
     public FeedReaderController(FeedReaderService feedReaderService,Environment env){
