@@ -3,8 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import lombok.Data;
-import org.hibernate.annotations.Type;
-
+import lombok.Getter;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import java.util.Date;
@@ -15,28 +14,23 @@ import java.util.Date;
 public class CoCompania {
 
     @Id
-    
     @Column(name = "IdCompania", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCompania;
 
     @NotNull
-    
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    
+    @Getter
     @Column(name = "cif", length = 9)
     private String cif;
 
-    
     @Column(name = "direccion", length = 100)
     private String direccion;
-
     
     @Column(name = "localidad", length = 30)
     private String localidad;
-
     
     @Column(name = "codigoPostal", length = 5)
     private String codigoPostal;
@@ -48,20 +42,16 @@ public class CoCompania {
     @ManyToOne
     @JoinColumn(name = "pais")
     private CtPaises pais;
-
     
     @Column(name = "telefono1", length = 12)
     private String telefono1;
-
     
     @Column(name = "telefono2", length = 12)
     private String telefono2;
 
-    
     @Column(name = "fax", length = 12)
     private String fax;
 
-    
     @Column(name = "web", length = 100)
     private String web;
 
@@ -74,7 +64,6 @@ public class CoCompania {
     private Date fechaAlta;
 
     @NotNull
-    
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
@@ -82,7 +71,6 @@ public class CoCompania {
     @Column(name = "fechaModi",insertable = false,updatable = false)
     private Date fechaModi;
 
-    
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
@@ -91,8 +79,4 @@ public class CoCompania {
 
     @Column(name = "fechaBaja")
     private Date fechaBaja;
-
-    public String getCif() {
-        return cif;
-    }
 }

@@ -213,8 +213,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), 
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()

@@ -126,10 +126,8 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta bajaEstadosOferta(Integer idEstadoOferta) throws IntranetException {
         CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoOferta)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
-        // actualizamos el usuario que lo ha dado de baja
         estadosOferta.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
-        // actualizamos el objeto en base de datos
         return estadoOfertaRepository.save(estadosOferta);
     }
 }

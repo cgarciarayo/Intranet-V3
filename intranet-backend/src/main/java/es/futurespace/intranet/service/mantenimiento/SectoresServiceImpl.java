@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.Date;
 import java.util.List;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
@@ -169,9 +168,9 @@ public class SectoresServiceImpl implements SectoresService {
     @Override
     public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws IntranetException {
         try {
-            CtSectores ctSectores = sectoresRepository.findById(idSector).get();
+            CtSectores ctSectores = sectoresRepository.findById(idSector)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.SECTOR_NOT_FOUND));
 
-            validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
 
