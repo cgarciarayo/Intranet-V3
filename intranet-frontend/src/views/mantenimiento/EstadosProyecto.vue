@@ -347,8 +347,8 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('error', this.$t('tWarning'),
+                  this.$t('lEstadoProyecto'), false, false)
             })
             .finally(() => {
               this.close();

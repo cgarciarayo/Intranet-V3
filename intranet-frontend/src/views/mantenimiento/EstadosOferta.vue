@@ -245,8 +245,8 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('warning', this.$t('tWarning'),
+                this.$t('lErrorOperationOffer'), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()
@@ -264,7 +264,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idEstadoOferta === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
           })
           .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lErrorOperationOffer'), false, false)
           })
           .finally(() => {
               this.desactivarSpinner();

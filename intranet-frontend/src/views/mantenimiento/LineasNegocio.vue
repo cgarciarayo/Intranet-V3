@@ -312,8 +312,8 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.data["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'),
+                  this.$t('lErrorOperationBusiness'), false, false)
             })
             .finally(() => {
               this.desactivaSpinner()
@@ -326,8 +326,8 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.data["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'),
+                  this.$t('lErrorOperationBusiness'), false, false)
             })
             .finally(() => {
               this.desactivaSpinner()
