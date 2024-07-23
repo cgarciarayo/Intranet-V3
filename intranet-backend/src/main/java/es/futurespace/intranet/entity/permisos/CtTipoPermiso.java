@@ -46,9 +46,4 @@ public class CtTipoPermiso implements Serializable {
         if (o == null) return false;
         return Objects.equals(idActividad, o.getIdActividad()) && Objects.equals(nombre, o.getNombre()) && Objects.equals(dias, o.getDias()) && Objects.equals(descripcion, o.getDescripcion()) && Objects.equals(casoPorHoras, o.getCasoPorHoras());
     }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idTipoPermiso, idActividad, actividad, nombre, dias, descripcion, casoPorHoras, fechaBaja);
-    }
 }
