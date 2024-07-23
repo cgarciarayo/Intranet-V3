@@ -21,7 +21,6 @@ AXIOS.interceptors.response.use((response) => {
     }
     if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
             await store.dispatch('AUTH_LOGOUT');
-            router.push('/');
     }
     return Promise.reject(error);
 });
