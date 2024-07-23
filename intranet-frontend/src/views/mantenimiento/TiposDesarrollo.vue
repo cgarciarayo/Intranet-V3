@@ -255,7 +255,7 @@ export default {
         const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
           ? 'e' + error.response.data.errorKey 
           : 'lTipoDesarrolloAlreadyExists';
-        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(errorMessageKey), false, false);
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
       })
       .finally(() => {
         this.desactivaSpinner();
