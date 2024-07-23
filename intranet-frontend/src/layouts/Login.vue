@@ -56,9 +56,9 @@
                       v-model="password"
                       :disabled="loading"
                       :rules="[rules.required]"
-                      :type="showPassword ? 'text' : 'password'"
-                      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-                      @click:append="showPassword = !showPassword">
+                      :type="showPassword ? 'text' : 'password'">
+                      <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'" > 
+                      {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }} </v-icon>
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
                   </v-text-field>
                 </v-row>
