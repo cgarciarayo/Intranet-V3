@@ -1,6 +1,6 @@
 <template>
   <div>
-    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-filter-active="false"
+    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-filter-active="true"
       @datosParaBuscar="buscarInformacion" :filter-active-function="getEmployees" :flag-search-with-pagination-cia-code="true"
       :add-function="addItem">
     </componente-cabecera>
@@ -18,7 +18,7 @@
 
     </componente-dialogo>
 
-    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem"
+<ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
@@ -209,6 +209,12 @@ export default {
         .then((response) => {
           this.desactivarSpinner()
           this.employees = response.data.content
+          // Recorremos el array y agregamos la propiedad noMostrar si fechaBajaCia es null
+          this.employees.forEach(employee => {
+            if (employee.fechaBajaCia != null) {
+                employee.noMostrar = true;
+            }
+          });
           this.optionsTable.totalItems = response.data.totalElements
           this.optionsTable.totalPages = response.data.totalPages
         })
