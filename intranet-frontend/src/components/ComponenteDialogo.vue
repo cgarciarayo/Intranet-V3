@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-dialog
       v-model="dialogo"
       persistent
@@ -1202,12 +1215,14 @@ import componenteTablaSelecable from "@/components/ComponenteTablaSelecable";
 import ClientesSelectorWithFrontPagination from "./Selectores/ClientesSelectorWithFrontPagination.vue";
 import empleadoByPuestoSelector from "./Selectores/EmpleadoByPuestoSelector.vue";
 import dateFormatting from "../mixins/dateFormatting";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components: {
     componenteTablaSelecable,
     ClientesSelectorWithFrontPagination,
     empleadoByPuestoSelector,
+    dialogAvisos
   },
   mixins: [dateFormatting],
   props: {
@@ -1359,6 +1374,17 @@ export default {
       tituloDiasVacacionesPasadas: "",
       tituloDiasVacacionesFuturas: "",
       tituloDiasVacacionesSobreesfuerzo:"",
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
+      buttonAccpetOrReject: false,
       
     };
   },
@@ -1369,6 +1395,14 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
+      } else {
+        this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("tErrorCamposFormulario"),
+                false,
+                false
+            );
       }
     },
     onlyForCurrency($event, item) {
@@ -1454,7 +1488,17 @@ export default {
     // Emite el evento  'update-fecha-alta-cia' cuando el usuario selecciona una fecha  con el valor de la fecha actualizada
     emitFechaAltaCia() {
       this.$emit('update-fecha-alta-cia', this.editedItem.fechaAltaCia);
-    }
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp() : ''
+    },
   },
   watch: {
     diasVacacionesPresente(newValue) {
@@ -1481,7 +1525,7 @@ export default {
         else if (this.flagContacto){
           return !this.editedItem.telefono1 || !this.editedItem.departamento || !this.editedItem.cargo
         }
-        return !this.editedItem.cif;
+        return (!this.editedItem.cif || !this.editedItem.nombre);
       }
       else if (this.flagEmpleado){
           return !this.editedItem.nombre || !this.editedItem.primerApellido || !this.editedItem.idCiaEmpleado || !this.editedItem.idOficina || !this.editedItem.idUnidadEjecucion || !this.editedItem.idPuesto
