@@ -722,6 +722,7 @@ const messages = {
     tErrorAlarmasAdd: "Hay campos vacios en el formulario",
     tErrorAlertCompania: 'El nombre o el cif de la compañia ya existe',
     tErrorCamposAlarmas: "Por favor, debe cumplimentar los campos del formulario debidamente",
+    tErrorCamposFormulario: "Por favor, debe cumplimentar los campos del formulario debidamente",
     tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
     tErrorRentabiliad: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
