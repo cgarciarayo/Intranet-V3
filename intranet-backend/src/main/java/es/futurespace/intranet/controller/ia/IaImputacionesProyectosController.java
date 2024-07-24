@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.ia;
 
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesProyectosService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
@@ -27,11 +26,10 @@ public class IaImputacionesProyectosController {
      *
      * @param idProyectoPadre El ID del proyecto padre para verificar las imputaciones asociadas.
      * @return ResponseEntity con valor booleano: true si existen imputaciones, false si no.
-     * @throws IntranetException en caso de cualquier error durante la ejecución.
      */
     /* IMPUTACIONESPROYECTOSCONTROLLER_PATH */
     @GetMapping(value = "/imputacionesProyectos/existen/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> existImputacionesByProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
+    public ResponseEntity<Boolean> existImputacionesByProyectoPadre(@PathVariable Integer idProyectoPadre) {
         boolean exists = imputacionesProyectosService.existsByProyectoPadre(idProyectoPadre);
         return ResponseEntity.ok(exists);
     }

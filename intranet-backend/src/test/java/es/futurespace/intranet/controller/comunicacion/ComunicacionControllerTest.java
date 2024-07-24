@@ -123,11 +123,7 @@ public class ComunicacionControllerTest {
 
         ResponseEntity<String> result = null;
 
-        try {
-            result = comunicacionController.getUrl(0, StringUtils.EMPTY);
-        } catch (IntranetException e) {
-            Assertions.fail();
-        }
+        result = comunicacionController.getUrl(0, StringUtils.EMPTY);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
