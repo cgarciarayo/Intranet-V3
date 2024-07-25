@@ -2468,7 +2468,7 @@ export default {
                   if (error.response.data.errorKey == "9999")
                     this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
                   else
-                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
                 })
                 .finally(() => {
                   this.desactivarSpinner()
@@ -2489,7 +2489,7 @@ export default {
                     if (error.response.data.errorKey == "9999")
                       this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
                     else
-                      this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                      this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
                   }).finally(() => {
                     this.desactivarSpinner()
                   })
@@ -2512,7 +2512,7 @@ export default {
                           if (error.response.data.errorKey == "9999")
                             this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
                           else
-                            this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                            this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
                         }).finally(() => {
                           this.desactivarSpinner()
                         })
@@ -2535,7 +2535,7 @@ export default {
                                 if (error.response.data.errorKey == "9999")
                                   this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
                                 else
-                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
                               })
                               .finally(() => {
                                 this.desactivarSpinner()
@@ -2555,7 +2555,7 @@ export default {
                                 if (error.response.data.errorKey == "9999")
                                   this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
                                 else
-                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
                               }).finally(() => {
                                 this.desactivarSpinner()
                               })
