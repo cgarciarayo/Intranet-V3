@@ -16,10 +16,13 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem"
+                         :flagFilterActive="true"
+                         :filter-active-function="getAlarms"
                          :flag-search="true">
     </componente-cabecera>
 
@@ -341,7 +344,8 @@
                       :headers="headers"
                       :call-edit="editItem"
                       :viewAlarm="true"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem"
+                      :call-active-item="activateItem"></componente-tabla>
   </div>
 </template>
 
@@ -638,9 +642,10 @@ export default {
       //activamos el LoadSpinner
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
+      this.filterActive = this.$refs.componenteCabecera.filterActive
 
       alarmaService
-          .retrieveAlarmas(filterActive)
+          .retrieveAlarmas(this.filterActive)
           .then((response) => {
             this.elements = response.data
             this.elements.forEach(el => {
@@ -852,6 +857,33 @@ export default {
     
     validate() {
       return this.editedAlarm.tipoAlarma ? this.$refs.formPeriodic.validate() : this.$refs.formEvent.validate();
+    },
+    activateItem(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateAlarma(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateAlarma(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activarSpinner()
+      alarmaService.activateAlarma(item)
+          .then(() => {
+            this.getAlarms()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.data["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
   },
   computed: {

@@ -1741,6 +1741,9 @@ public class ApiConstants {
      */
     public static final String ALARMACONTROLLER_BORRARALARMAID_PATH = ALARMACONTROLLER_PATH + ID_ALARMA_PATH; //Probar
 
+
+    public static final String ALARMACONTROLLER_ACTIVAR_ALARMAS_PATH = ACTIVAR_PATH + "Alarma";
+
     /////////////////////////////VISTA EQUIPOS DE TRABAJO CONTROLLER///////////////////////////////
 
     /**

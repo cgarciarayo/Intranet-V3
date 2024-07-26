@@ -5,6 +5,7 @@ export const alarmaService = {
     addAlarma,
     deleteAlarma,
     updateAlarma,
+    activateAlarma
 }
 
 // executes the request to get all Alarmas
@@ -79,4 +80,16 @@ function updateAlarma (alarma) {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function activateAlarma (alarma) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/activarAlarma',
+        data: alarma,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+        }
+      })
 }

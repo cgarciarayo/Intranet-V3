@@ -67,7 +67,7 @@ public class AlarmaPeriodicaManager {
     @PostConstruct
     public void init(){
 
-        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findByEstado(true);
+        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findByEstadoAndActivas(true);
         if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
             log.info("Iniciando hilos: {}", alarmasListEncendidas.size());
             for (AlAlarmas alarma : alarmasListEncendidas){
