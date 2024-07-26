@@ -1700,9 +1700,33 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
+              <v-list-item @click="editItem(item)"
+              v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t("bEdit") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item @click="deleteItem(item)"
+                v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("bDeactivate") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                @click="activeItem(item)"
+                v-if="
+                  (item.fechaBaja != null || item.idCiaUsuarioBaja != null) &&
+                  callEdit
+                "
+              >
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("ttActivate") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>

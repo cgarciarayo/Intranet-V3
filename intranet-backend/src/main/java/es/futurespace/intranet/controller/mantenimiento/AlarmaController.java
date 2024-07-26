@@ -3,7 +3,10 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
+import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -87,9 +90,25 @@ public class AlarmaController {
      * @param idAlarma id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con la alarma dado de baja y/o la respuesta pertinente
      */
-    @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
+    @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
         return ResponseEntity.ok(alarmaService.deleteAlarma(idAlarma));
+    }
+
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTIVAR_ALARMAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AlAlarmas> activarAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_ALARMA_ACTIVE, userLoggedIn, RequestMethod.PUT, alAlarmas.getIdAlarma());
+
+            AlAlarmas retrievedAlarmas = alarmaService.activarAlarma(alAlarmas, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(AlAlarmas.class.getName(),
+                    alAlarmas.getIdAlarma().toString())).body(retrievedAlarmas);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

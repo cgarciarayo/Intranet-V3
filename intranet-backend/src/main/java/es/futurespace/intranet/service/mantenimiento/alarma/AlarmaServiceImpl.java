@@ -5,6 +5,8 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
 @Log4j2
@@ -163,5 +167,37 @@ public class AlarmaServiceImpl implements AlarmaService {
         }
         // y devolvemos la alarma actualizada
         return alarmaActualizada;
+    }
+
+    @Override
+    public AlAlarmas activarAlarma(AlAlarmas alAlarmas, String userLoggedIn) throws IntranetException {
+        try {
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, alAlarmas);
+
+            Integer idAlarma = alAlarmas.getIdAlarma();
+            String nombre = alAlarmas.getNombre();
+
+            AlAlarmas oldAlAlarmas = alarmasRepository.findById(idAlarma).get();
+
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, alAlarmas);
+            if(idAlarma == null || nombre == null){
+                throw new IntranetException(ErroresEnum.INVALID_ALARM_ID);
+            }
+
+            log.debug(LogConstants.LOG_ALARMA_ACTIVE, userLoggedIn, idAlarma);
+
+
+            //actualizamos fecha de baja y el usuario que la está realizando
+            oldAlAlarmas.setFechaBaja(null);
+            oldAlAlarmas.setIdCiaUsuarioBaja(null);
+            oldAlAlarmas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            oldAlAlarmas = alarmasRepository.save(oldAlAlarmas);
+
+            return oldAlAlarmas;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }
