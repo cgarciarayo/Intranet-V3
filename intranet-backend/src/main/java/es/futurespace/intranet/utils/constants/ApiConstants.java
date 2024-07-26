@@ -299,6 +299,19 @@ public class ApiConstants {
      */
     public static final String COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH = COMUNICACIONCONTROLLER_VIDEOS_PATH + PATH + "tiposVideo";
 
+    /**
+     *  The constant COMUNICACIONCONTROLLER_BANNER_PATH
+     */
+    public static final String COMUNICACIONCONTROLLER_BANNER_PATH = PATH+"banner";
+    /**
+     *  The constant COMUNICACIONCONTROLLER_OBTENERMENSAJESBANNER
+     */
+    public static final String COMUNICACIONCONTROLLER_OBTENERMENSAJESBANNER_PATH= COMUNICACIONCONTROLLER_BANNER_PATH+PATH+"mensajesActivos";
+    /**
+     *  The constant COMUNICACIONCONTROLLER_TODAYBANNER_PATH
+     */
+    public static final String COMUNICACIONCONTROLLER_TODAYBANNER_PATH =COMUNICACIONCONTROLLER_BANNER_PATH+PATH+"todayBanner";
+
 
     /////////////////////////////FEED READER///////////////////////////////
 

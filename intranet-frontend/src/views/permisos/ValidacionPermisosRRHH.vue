@@ -1035,7 +1035,7 @@ export default {
                 this.getRequestValidationRRHH();
                 this.getRequestPendienteJustificante();
                 this.getRequestValidationGeneral();
-                this.getRequestDisfrutadas();
+                this.getRequestDisfrutadas(false);
                 this.gestionAvisos(
                   "success",
                   this.$t("tOkAlert"),
@@ -1306,7 +1306,7 @@ export default {
     this.getRequestValidationRRHH();
     this.getRequestPendienteJustificante();
     this.getRequestValidationGeneral();
-    this.getRequestDisfrutadas(true);
+    this.getRequestDisfrutadas(false);
   },
 };
 </script>
