@@ -464,7 +464,7 @@
                 </v-row>
               </v-card>
             </v-tab-item>
-            <!--          Pestaña de Equipo de Trabajo-->
+            <!--Pestaña de Equipo de Trabajo-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
@@ -654,7 +654,7 @@
                 </v-row>
               </p>
             </v-tab-item>
-            <!--          Pestaña de Documentación-->
+            <!-- Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
@@ -721,8 +721,8 @@
                         <v-row class="d-flex justificacion-botonera mr-5">
                           <v-btn class="mr-2" color="primary" @click="selectedEmpleado = null; !setChanges ? saveOffer()
                             : createOffer()" :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
-    !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
-    this.numeroRevision > 100 || this.numeroVersion > 100">
+                            !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
+                            this.numeroRevision > 100 || this.numeroVersion > 100">
                             {{ $t("bSave") }}
                           </v-btn>
                           <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
@@ -1596,7 +1596,13 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
         .then((response) => {
-          this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto)
+
+          /************************************************************************************************************
+           * Modificación: se ha optado por dejar de utilizar la función "verificarSiTieneRentabilidad" debido a que  *
+           * se estaban mezclando indevidamente los contenidos de las pestañas.                                       *
+           ************************************************************************************************************/
+
+          //this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto)
           this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
           this.proyectoDTO = response.data
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
