@@ -10,7 +10,9 @@ export const comunicacionService = {
   updateVideo,
   deleteVideo,
   getUrlByNameAndIdOficina,
-  getTiposVideo
+  getTiposVideo,
+  getTodayNotification,
+  getNotificationsActive,
 }
 
 /* Executes the request to get all documents updloadeds
@@ -139,3 +141,25 @@ function getTiposVideo() {
   })
 }
 
+function getNotificationsActive() {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/banner/mensajesActivos',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
+function getTodayNotification() {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/banner/todayBanner',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
