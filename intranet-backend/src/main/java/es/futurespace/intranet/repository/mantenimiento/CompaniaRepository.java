@@ -49,6 +49,9 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             """)
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
+    @Query("SELECT co FROM CoCompania co WHERE co.nombre=:nombre")
+    List<CoCompania> getcompania(String nombre);
+
     @Query("SELECT co.cif FROM CoCompania co WHERE co.fechaBaja is null")
     List<String> getAllCif();
 

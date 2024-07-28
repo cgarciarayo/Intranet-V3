@@ -729,6 +729,7 @@ const messages = {
     tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
     tErrorRentabiliad: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
+    tWarningCompania: 'Ya existe una compañia con ese Nombre o Cif',
     tExport: 'Exportar',
     tExportIAs: 'Exportar IAs',
     tExportSigning: 'Exportar Fichajes',
