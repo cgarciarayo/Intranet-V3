@@ -1633,20 +1633,14 @@ public class ApiConstants {
     /**
      * The constant COMPANIACONTROLLER_BORRARCOMPANIAID_PATH.
      */
-    public static final String COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH = COMPANIA_PATH + "/baja" + ID_PATH;
+    public static final String COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH = COMPANIA_PATH + ID_PATH;
 
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH.
      */
     public static final String COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH = COMPANIA_PATH + "All";
 
-
-
-
     public static final String COMPANIACONTROLLER_OBTENERCOMPANIAS_PATH = PATH + "companias";
-
-
-
 
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH.
