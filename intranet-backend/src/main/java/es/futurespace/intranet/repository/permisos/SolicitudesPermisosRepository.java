@@ -129,6 +129,41 @@ public interface SolicitudesPermisosRepository extends JpaRepository<PmSolicitud
     List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndYear(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("year") Integer year);
 
     /**
+     * Método para obtener una lista de solicitudes de un año concreto y un tipo de permiso, con el estado APROBADA
+     * @param year
+     * @param idTipoPermiso
+     * @return
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE YEAR(s.fechaSolicitud) = :year AND s.idTipoPermiso = :idTipoPermiso AND s.idEstado=6  ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByYearAndTipoAprobado(int year, int idTipoPermiso);
+
+    /**
+     * Método para obtener una lista de solicitudes de un empleado concreto y un tipo de permiso, con el estado APROBADA
+     * @param idCiaEmpleado
+     * @param idTipoPermiso
+     * @return
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND s.idTipoPermiso = :idTipoPermiso AND s.idEstado=6  ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoAndTipoAprobado(int idCiaEmpleado, int idTipoPermiso);
+
+    /**
+     * Método para obtener una lista de solicitudes un tipo de permiso, con el estado APROBADA
+     * @param idTipoPermiso
+     * @return
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idTipoPermiso = :idTipoPermiso AND s.idEstado=6  ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByTipoAprobado(int idTipoPermiso);
+
+    /**
+     * Método para obtener una lista de solicitudes de empleado, un año concreto y un tipo de permiso, con el estado APROBADA
+     * @param idCiaEmpleado
+     * @param year
+     * @param idTipoPermiso
+     * @return
+     */
+    @Query(value = "SELECT s FROM PmSolicitudPermiso AS s WHERE s.idCiaEmpleado = :idCiaEmpleado AND YEAR(s.fechaSolicitud) = :year AND s.idTipoPermiso = :idTipoPermiso AND s.idEstado=6  ORDER BY s.fechaSolicitud DESC")
+    List<PmSolicitudPermiso> getPmSolicitudPermisoByIdCiaEmpleadoYearAndTipo(int idCiaEmpleado, int year, int idTipoPermiso);
+    /**
      * Método para obtener una lista de solicitudes, con el estado APROBADA
      *
      * @return Lista de solicitudes

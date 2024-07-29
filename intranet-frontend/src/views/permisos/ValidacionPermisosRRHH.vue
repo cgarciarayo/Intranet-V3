@@ -47,19 +47,28 @@
               class="text-field-class ml-3"
               clearable
               append-icon="mdi-text"
-              :label="$t('lFilter')"
+              :label="$t('lFilterPermissionsOrEmployee')"
             ></v-text-field>
-            <v-btn @click="exportar" color="primary" class="ml-3 mb-4">{{
-              $t("Exportar")
-            }}</v-btn>
+            <v-btn
+              @click="exportar"
+              color="primary"
+              class="ml-3 mb-4"
+              :disabled="isDisabled"
+            >
+              {{ this.$t("bExport") }}
+            </v-btn>
           </v-row>
-          <v-row v-if="this.selectedTab === $t('lJustified')">
+          <v-row v-if="this.selectedTab === tabs.JUSTIFIED" class="pt-5 ml-3 pb-5">
+            <h2 class="font-weight-bold mt-1">{{this.tituloBloqueConsulta}}</h2>
+          </v-row>
+          <v-row v-if="this.selectedTab === tabs.JUSTIFIED">
+            
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model="employeeName"
                 outlined
                 class="text-field-class"
-                :label="$t('lEmployees')"
+                :label="$t('lEmployee')"
                 type="text"
                 clearable
                 readonly
@@ -76,11 +85,35 @@
                 v-model="selectedYear"
               ></v-autocomplete>
             </v-col>
-            <v-col cols="12" sm="3"> </v-col>
+            <v-col cols="12" sm="3">
+              <v-autocomplete
+                clearable
+                outlined
+                :label="$t('lPermissionType')"
+                class="v-selector-class"
+                :items="permissions"
+                v-model="selectedPermission"
+                item-text="nombre"
+                return-object
+              >
+                <!--Personaliza como se muestran los permisos de la lista (en gris lo que esten dados de baja en este momento)-->
+                <template v-slot:item="data">
+                  <div :style="{ color: data.item.isActive ? '' : '#b3b3b3' }">
+                    {{ data.item.nombre }}
+                  </div>
+                </template>
+                <!--Muestra el nombre del permiso seleccionado-->
+                <template v-slot:selection="data">
+                  <div>
+                    {{ data.item.nombre }}
+                  </div>
+                </template>
+              </v-autocomplete>
+            </v-col>
             <v-col cols="12" sm="3">
               <v-btn
                 class="mr-2"
-                @click="getRequestDisfrutadas(true)"
+                @click="getRequestJustified(true)"
                 color="primary"
                 >{{ this.$t("ttSearch") }}</v-btn
               >
@@ -105,18 +138,18 @@
         centered
       >
         <v-tabs-slider></v-tabs-slider>
-        <v-tab @change="selectedTab = $t('tHolidaysValidationPendingRRHH')">{{
-          $t("tHolidaysValidationPendingRRHH")
-        }}</v-tab>
-        <v-tab @change="selectedTab = $t('tHolidaysPendingValidation')">{{
-          $t("tHolidaysPendingValidation")
-        }}</v-tab>
-        <v-tab @change="selectedTab = $t('lValidateJustification')">{{
-          $t("lValidateJustification")
-        }}</v-tab>
-        <v-tab @change="selectedTab = $t('lJustified')">{{
-          $t("lJustified")
-        }}</v-tab>
+        <v-tab @change="selectedTab = tabs.HOLIDAYS_VALIDATION_PENDING_RRHH">
+          {{ tabs.HOLIDAYS_VALIDATION_PENDING_RRHH }}
+        </v-tab>
+        <v-tab @change="selectedTab = tabs.HOLIDAYS_PENDING_VALIDATION">
+          {{ tabs.HOLIDAYS_PENDING_VALIDATION }}
+        </v-tab>
+        <v-tab @change="selectedTab = tabs.VALIDATE_JUSTIFICATION">
+          {{ tabs.VALIDATE_JUSTIFICATION }}
+        </v-tab>
+        <v-tab @change="selectedTab = tabs.JUSTIFIED">
+          {{ tabs.JUSTIFIED }}
+        </v-tab>
       </v-tabs>
     </v-card>
 
@@ -129,23 +162,33 @@
           color="background3"
         >
           <v-row class="d-flex flex-row justify-space-between mb-8">
-            <v-row class="ml-3 mt-3">
-              <v-subheader class="pr-0 hide_element1000px">{{
-                this.$t("lRowsPerPage")
-              }}</v-subheader>
-              <v-select
-                v-model="pageOptions1.itemsPerPage"
-                :items="itemsPerPageList"
-                class="px-3 mx-3 mt-2 py-0 "
-                style="max-width: 90px"
-              ></v-select>
-            </v-row>
-            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-              <v-subheader class="pr-5 d-md-flex"
-                >{{ this.requestRRHH.length }}
-                {{ $t("lElementsFounded") }}</v-subheader
-              >
-            </v-row>
+            <v-col cols="auto" class="d-flex align-center">
+              <v-row class="ml-3 mt-3">
+                <v-subheader class="pr-0 hide_element1000px">{{
+                  this.$t("lRowsPerPage")
+                }}</v-subheader>
+                <v-select
+                  v-model="pageOptions1.itemsPerPage"
+                  :items="itemsPerPageList"
+                  class="px-3 mx-3 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
+            <v-col cols="auto" class="d-flex justify-end">
+              <v-row class="mr-0 d-flex flex-row mt-3">
+                <v-subheader class="pr-5 d-md-flex">
+                  {{ this.requestRRHH.length }} {{ $t("lElementsFounded") }}
+                </v-subheader>
+                <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+                <v-select
+                  v-model="pageOptions1.page"
+                  :items="getArrayNumPages(pageOptions1.pageCount)"
+                  class="px-3 mr-1 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
           </v-row>
 
           <v-data-table
@@ -241,14 +284,36 @@
             </template>
           </v-data-table>
         </v-card>
-        <v-col cols="auto" class="custom-pagination">
-          <v-pagination
-            v-model="pageOptions1.page"
-            :length="pageOptions1.pageCount"
-            :total-visible="5"
-            class="mt-n2"
-          ></v-pagination>
-        </v-col>
+        <v-row class="ml-3 mt-3 custom-pagination">
+          <v-col cols="auto" class="d-flex align-center">
+            <v-subheader class="pr-0 hide_element1000px">{{
+              this.$t("lRowsPerPage")
+            }}</v-subheader>
+            <v-select
+              v-model="pageOptions1.itemsPerPage"
+              :items="itemsPerPageList"
+              class="px-3 mx-3 mt-2 py-0 "
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+          <v-col class="d-flex justify-center">
+            <v-pagination
+              v-model="pageOptions1.page"
+              :length="pageOptions1.pageCount"
+              :total-visible="5"
+              class="mx-3 py-0"
+            ></v-pagination>
+          </v-col>
+          <v-col cols="auto" class="d-flex align-center justify-end">
+            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+            <v-select
+              v-model="pageOptions1.page"
+              :items="getArrayNumPages(pageOptions1.pageCount)"
+              class="px-3 mr-1 mt-2 py-0"
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+        </v-row>
       </v-tab-item>
       <v-tab-item class="mb-3">
         <v-card
@@ -258,24 +323,35 @@
           color="background3"
         >
           <v-row class="d-flex flex-row justify-space-between mb-8">
-            <v-row class="ml-3 mt-3">
-              <v-subheader class="pr-0 hide_element1000px">{{
-                this.$t("lRowsPerPage")
-              }}</v-subheader>
-              <v-select
-                v-model="pageOptions2.itemsPerPage"
-                :items="itemsPerPageList"
-                class="px-3 mx-3 mt-2 py-0 "
-                style="max-width: 90px"
-              ></v-select>
-            </v-row>
-            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-              <v-subheader class="pr-5 d-md-flex">
-                {{ this.requestGeneral.length }}
-                {{ $t("lElementsFounded") }}</v-subheader
-              >
-            </v-row>
+            <v-col cols="auto" class="d-flex align-center">
+              <v-row class="ml-3 mt-3">
+                <v-subheader class="pr-0 hide_element1000px">{{
+                  this.$t("lRowsPerPage")
+                }}</v-subheader>
+                <v-select
+                  v-model="pageOptions2.itemsPerPage"
+                  :items="itemsPerPageList"
+                  class="px-3 mx-3 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
+            <v-col cols="auto" class="d-flex justify-end">
+              <v-row class="mr-0 d-flex flex-row mt-3">
+                <v-subheader class="pr-5 d-md-flex">
+                  {{ this.requestGeneral.length }} {{ $t("lElementsFounded") }}
+                </v-subheader>
+                <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+                <v-select
+                  v-model="pageOptions2.page"
+                  :items="getArrayNumPages(pageOptions2.pageCount)"
+                  class="px-3 mr-1 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
           </v-row>
+
           <v-data-table
             :items="requestGeneral"
             :headers="headers"
@@ -389,14 +465,36 @@
             </template>
           </v-data-table>
         </v-card>
-        <v-col cols="auto" class="custom-pagination">
-          <v-pagination
-            v-model="pageOptions2.page"
-            :length="pageOptions2.pageCount"
-            :total-visible="5"
-            class="mt-n2"
-          ></v-pagination>
-        </v-col>
+        <v-row class="ml-3 mt-3 custom-pagination">
+          <v-col cols="auto" class="d-flex align-center">
+            <v-subheader class="pr-0 hide_element1000px">{{
+              this.$t("lRowsPerPage")
+            }}</v-subheader>
+            <v-select
+              v-model="pageOptions2.itemsPerPage"
+              :items="itemsPerPageList"
+              class="px-3 mx-3 mt-2 py-0 "
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+          <v-col class="d-flex justify-center">
+            <v-pagination
+              v-model="pageOptions2.page"
+              :length="pageOptions2.pageCount"
+              :total-visible="5"
+              class="mx-3 py-0"
+            ></v-pagination>
+          </v-col>
+          <v-col cols="auto" class="d-flex align-center justify-end">
+            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+            <v-select
+              v-model="pageOptions2.page"
+              :items="getArrayNumPages(pageOptions2.pageCount)"
+              class="px-3 mr-1 mt-2 py-0"
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+        </v-row>
       </v-tab-item>
       <v-tab-item class="mb-3">
         <v-card
@@ -406,24 +504,37 @@
           color="background3"
         >
           <v-row class="d-flex flex-row justify-space-between mb-8">
-            <v-row class="ml-3 mt-3">
-              <v-subheader class="pr-0 hide_element1000px">{{
-                this.$t("lRowsPerPage")
-              }}</v-subheader>
-              <v-select
-                v-model="pageOptions3.itemsPerPage"
-                :items="itemsPerPageList"
-                class="px-3 mx-3 mt-2 py-0 "
-                style="max-width: 90px"
-              ></v-select>
-            </v-row>
-            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-              <v-subheader class="pr-5 d-md-flex"
-                >{{ this.requestPendienteJust.length }}
-                {{ $t("lElementsFounded") }}</v-subheader
-              >
-            </v-row>
+            <v-col cols="auto" class="d-flex align-center">
+              <v-row class="ml-3 mt-3">
+                <v-subheader class="pr-0 hide_element1000px">{{
+                  this.$t("lRowsPerPage")
+                }}</v-subheader>
+                <v-select
+                  v-model="pageOptions3.itemsPerPage"
+                  :items="itemsPerPageList"
+                  class="px-3 mx-3 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select
+                >s
+              </v-row>
+            </v-col>
+            <v-col cols="auto" class="d-flex justify-end">
+              <v-row class="mr-0 d-flex flex-row mt-3">
+                <v-subheader class="pr-5 d-md-flex">
+                  {{ this.requestPendienteJust.length }}
+                  {{ $t("lElementsFounded") }}
+                </v-subheader>
+                <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+                <v-select
+                  v-model="pageOptions3.page"
+                  :items="getArrayNumPages(pageOptions3.pageCount)"
+                  class="px-3 mr-1 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
           </v-row>
+
           <v-data-table
             :items="requestPendienteJust"
             :headers="headers"
@@ -450,7 +561,6 @@
                   <v-btn
                     icon
                     v-on="on"
-                    :disabled="item.estado.estado == 'Justificante pendiente'"
                     @click="downloadJustificante(item.idSolicitudPermiso)"
                   >
                     <v-icon dense style="color: #026FC1">
@@ -462,7 +572,6 @@
               <v-tooltip bottom>
                 <template #activator="{ on, attrs }">
                   <v-btn
-                    :disabled="item.estado.estado == 'Justificante pendiente'"
                     icon
                     small
                     color="green"
@@ -531,14 +640,36 @@
             </template>
           </v-data-table>
         </v-card>
-        <v-col cols="auto" class="custom-pagination">
-          <v-pagination
-            v-model="pageOptions3.page"
-            :length="pageOptions3.pageCount"
-            :total-visible="5"
-            class="mt-n2"
-          ></v-pagination>
-        </v-col>
+        <v-row class="ml-3 mt-3 custom-pagination">
+          <v-col cols="auto" class="d-flex align-center">
+            <v-subheader class="pr-0 hide_element1000px">{{
+              this.$t("lRowsPerPage")
+            }}</v-subheader>
+            <v-select
+              v-model="pageOptions3.itemsPerPage"
+              :items="itemsPerPageList"
+              class="px-3 mx-3 mt-2 py-0 "
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+          <v-col class="d-flex justify-center">
+            <v-pagination
+              v-model="pageOptions3.page"
+              :length="pageOptions3.pageCount"
+              :total-visible="5"
+              class="mx-3 py-0"
+            ></v-pagination>
+          </v-col>
+          <v-col cols="auto" class="d-flex align-center justify-end">
+            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+            <v-select
+              v-model="pageOptions3.page"
+              :items="getArrayNumPages(pageOptions3.pageCount)"
+              class="px-3 mr-1 mt-2 py-0"
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+        </v-row>
       </v-tab-item>
       <v-tab-item class="mb-3">
         <v-card
@@ -549,26 +680,38 @@
           v-if="buscado"
         >
           <v-row class="d-flex flex-row justify-space-between mb-8">
-            <v-row class="ml-3 mt-3">
-              <v-subheader class="pr-0 hide_element1000px">{{
-                this.$t("lRowsPerPage")
-              }}</v-subheader>
-              <v-select
-                v-model="pageOptions4.itemsPerPage"
-                :items="itemsPerPageList"
-                class="px-3 mx-3 mt-2 py-0 "
-                style="max-width: 90px"
-              ></v-select>
-            </v-row>
-            <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-              <v-subheader class="pr-5 d-md-flex">
-                {{ this.requestDisfrutadas.length }}
-                {{ $t("lElementsFounded") }}</v-subheader
-              >
-            </v-row>
+            <v-col cols="auto" class="d-flex align-center">
+              <v-row class="ml-3 mt-3">
+                <v-subheader class="pr-0 hide_element1000px">{{
+                  this.$t("lRowsPerPage")
+                }}</v-subheader>
+                <v-select
+                  v-model="pageOptions4.itemsPerPage"
+                  :items="itemsPerPageList"
+                  class="px-3 mx-3 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
+            <v-col cols="auto" class="d-flex justify-end">
+              <v-row class="mr-0 d-flex flex-row mt-3">
+                <v-subheader class="pr-5 d-md-flex">
+                  {{ this.requestJustified.length }}
+                  {{ $t("lElementsFounded") }}
+                </v-subheader>
+                <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+                <v-select
+                  v-model="pageOptions4.page"
+                  :items="getArrayNumPages(pageOptions4.pageCount)"
+                  class="px-3 mr-1 mt-2 py-0"
+                  style="max-width: 90px"
+                ></v-select>
+              </v-row>
+            </v-col>
           </v-row>
+
           <v-data-table
-            :items="requestDisfrutadas"
+            :items="requestJustified"
             :headers="headersDisfrutada"
             @page-count="pageOptions4.pageCount = $event"
             :disable-sort="true"
@@ -672,6 +815,37 @@
             </template>
           </v-data-table>
         </v-card>
+
+        <v-row class="ml-3 mt-3 custom-pagination">
+          <v-col cols="auto" class="d-flex align-center">
+            <v-subheader class="pr-0 hide_element1000px">{{
+              this.$t("lRowsPerPage")
+            }}</v-subheader>
+            <v-select
+              v-model="pageOptions4.itemsPerPage"
+              :items="itemsPerPageList"
+              class="px-3 mx-3 mt-2 py-0 "
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+          <v-col class="d-flex justify-center">
+            <v-pagination
+              v-model="pageOptions4.page"
+              :length="pageOptions4.pageCount"
+              :total-visible="5"
+              class="mx-3 py-0"
+            ></v-pagination>
+          </v-col>
+          <v-col cols="auto" class="d-flex align-center justify-end">
+            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+            <v-select
+              v-model="pageOptions4.page"
+              :items="getArrayNumPages(pageOptions4.pageCount)"
+              class="px-3 mr-1 mt-2 py-0"
+              style="max-width: 90px"
+            ></v-select>
+          </v-col>
+        </v-row>
       </v-tab-item>
     </v-tabs-items>
   </div>
@@ -683,7 +857,8 @@ import DialogAvisos from "@/components/Avisos/Dialog";
 import empleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import TooltipGenerico from "@/components/ui/TooltipGenerico.vue";
 import { solicitudesPermisosService } from "@/services/permisos/solicitudesPermisos.service";
-import EmpleadoSelector from "../../components/Selectores/EmpleadoSelector.vue";
+import { permisosService } from "@/services/permisos/permisos.service";
+
 export default {
   name: "validacionPermisosRRHH",
   components: {
@@ -691,7 +866,6 @@ export default {
     DialogAvisos,
     TooltipGenerico,
     empleadoSelector,
-    EmpleadoSelector,
   },
   data() {
     return {
@@ -722,12 +896,24 @@ export default {
         totalPages: 0,
         pageCount: 0,
       },
+      tituloBloqueConsulta:'Consulta Permisos',
       buscado: false,
       selectorEmployee: false,
       selectedTab: "",
+      tabs: {
+        HOLIDAYS_VALIDATION_PENDING_RRHH: this.$t(
+          "tHolidaysValidationPendingRRHH"
+        ),
+        HOLIDAYS_PENDING_VALIDATION: this.$t("tHolidaysPendingValidation"),
+        VALIDATE_JUSTIFICATION: this.$t("lValidateJustification"),
+        JUSTIFIED: this.$t("lJustified"),
+      },
       selectedYear: null,
       //Selector años
       years: [],
+      //Selector Permisos
+      permissions: [],
+      selectedPermission: null,
       //Busqueda Empleados
       employeeSearched: null,
       selectedIdEmployee: "",
@@ -751,9 +937,9 @@ export default {
       user: {},
       requestRRHH: [],
       requestGeneral: [],
-      requestGeneralValidacion: [] /*Se ha creado otra "requestGeneral" para la exportacion del Excel.*/,
       requestPendienteJust: [],
-      requestDisfrutadas: [],
+      requestJustified: [],
+      datosExportacionExcel: [] /*Se ha creado para la exportacion del Excel.*/,
       rules: {
         val: validations,
       },
@@ -905,6 +1091,29 @@ export default {
       this.years.push(this.year);
       this.years.push(this.year + 1);
     },
+    async permissionSelector() {
+      try {
+        const response = await permisosService.getPermissions();
+        response.data.forEach((element) => {
+          let permiso = {
+            idTipoPermiso: element.idTipoPermiso,
+            nombre: element.nombre,
+            isActive: element.fechaBaja === null,
+          };
+          this.permissions.push(permiso);
+        });
+      } catch (error) {
+        this.gestionAvisos(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.data.errorKey),
+            false,
+            false
+          );
+      }
+    },
+
     validar() {
       return this.$refs.form.validate();
     },
@@ -922,7 +1131,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -995,7 +1204,6 @@ export default {
       }
     },
     confirmarRechazo(item) {
-      console.log("confirmarRechazo INICIO");
       let rechazoPeticion = false;
       let rechazoGeneral = true;
       //Estado pendiente de validar justificante  debe existir la opcion de rechazar peticion aparte de la de rechazar justificante
@@ -1033,9 +1241,9 @@ export default {
               )
               .then(() => {
                 this.getRequestValidationRRHH();
-                this.getRequestPendienteJustificante();
+                this.getRequestPendingJustify();
                 this.getRequestValidationGeneral();
-                this.getRequestDisfrutadas(false);
+                this.getRequestJustified(true);
                 this.gestionAvisos(
                   "success",
                   this.$t("tOkAlert"),
@@ -1051,7 +1259,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1086,9 +1294,9 @@ export default {
                   false
                 );
                 this.getRequestValidationRRHH();
-                this.getRequestPendienteJustificante();
+                this.getRequestPendingJustify();
                 this.getRequestValidationGeneral();
-                this.getRequestDisfrutadas(true);
+                this.getRequestJustified(true);
               });
           }
         })
@@ -1097,7 +1305,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1114,14 +1322,13 @@ export default {
         .getAllRequest()
         .then((response) => {
           this.requestGeneral = response.data;
-          this.requestGeneralValidacion = response; /*Aquí se recoge la respuesta del GET para la información a exportar al Excel.*/
         })
         .catch((error) => {
           this.gestionAvisos(
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1136,6 +1343,7 @@ export default {
         .then((response) => {
           let blob = new Blob([response.data], { type: "application/*" });
           let name = response.headers.downloadfilename;
+          console.log(response.headers);
           // Se procesa la respuesta
           const url = window.URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -1149,13 +1357,13 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
         });
     },
-    getRequestPendienteJustificante() {
+    getRequestPendingJustify() {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.requestPendienteJust = [];
@@ -1169,7 +1377,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1178,26 +1386,39 @@ export default {
           this.desactiveSpinner();
         });
     },
-    getRequestDisfrutadas(mostrarMensaje) {
+    getRequestJustified(mostrarMensaje) {
       /************************************************************************************
-       * Modificación: se ha sustituido por cero el valor del Id y del Año seleccionado   *
+       * Modificación: se ha sustituido por cero el valor del Id , del Año seleccionado y tipoPermiso  *
        * cuando los desplegables se dejan vacíos.                                         *
        ************************************************************************************/
+      let idTipoPermiso = 0; // Por defecto, se inicializa en 0
 
+      // Verifica si `this.selectedPermission` no es `null` antes de acceder a `idTipoPermiso`
+      if (
+        this.selectedPermission &&
+        this.selectedPermission.idTipoPermiso !== null
+      ) {
+        idTipoPermiso = this.selectedPermission.idTipoPermiso;
+      }
       if (this.employeeName === null) {
         this.selectedIdEmployee = 0;
       }
       if (this.selectedYear === null) {
         this.selectedYear = 0;
       }
+
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
-      this.requestDisfrutadas = [];
+      this.requestJustified = [];
       solicitudesPermisosService
-        .getAllFilteredByNameAndYear(this.selectedIdEmployee, this.selectedYear)
+        .getAllFilteredByNameAndYearAndTypePermission(
+          this.selectedIdEmployee,
+          this.selectedYear,
+          idTipoPermiso
+        )
         .then((response) => {
-          this.requestDisfrutadas = response.data;
-          if (this.requestDisfrutadas.length === 0) {
+          this.requestJustified = response.data;
+          if (this.requestJustified.length === 0) {
             if (mostrarMensaje) {
               this.gestionAvisos(
                 "warning",
@@ -1216,7 +1437,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1229,7 +1450,32 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       this.user = JSON.parse(this.$store.getters.user);
     },
+    getArrayNumPages(value) {
+      let range = (start, stop, step) =>
+        Array.from(
+          { length: (stop - start) / step + 1 },
+          (_, i) => start + i * step
+        );
+      return range(1, value, 1);
+    },
 
+    //Metodo para evaluar la pestaña en la que se encuentra y cargar los datos correspondientes para exportar
+    selectDataToExport() {
+      switch (this.selectedTab) {
+        case this.tabs.HOLIDAYS_VALIDATION_PENDING_RRHH:
+          this.datosExportacionExcel = this.requestRRHH;
+          return;
+        case this.tabs.HOLIDAYS_PENDING_VALIDATION:
+          this.datosExportacionExcel = this.requestGeneral;
+          return;
+        case this.tabs.VALIDATE_JUSTIFICATION:
+          this.datosExportacionExcel = this.requestPendienteJust;
+          return;
+        case this.tabs.JUSTIFIED:
+          this.datosExportacionExcel = this.requestJustified;
+          return;
+      }
+    },
     /**********************************************************************************
      * Modificación: se ha creado este método para exportar la información de         *
      * las tablas de cada pestaña de Validación de Permisos a un Excel. Se recorre    *
@@ -1238,7 +1484,6 @@ export default {
      * formado por siete campos. Cada objeto será un permiso de la tabla. Una vez     *
      * realizado esto, se hace un POST que será recogido en el back.                  *
      * ********************************************************************************/
-
     exportar() {
       //-----------PESTAÑAS-------------
       //Pendientes de validar por RRHH
@@ -1247,25 +1492,18 @@ export default {
       //Justificado
       //--------------------------------
 
+      this.selectDataToExport();
       let permisos = [];
-      let idCiaEmpleado = null;
-      let nombreEmpleado = null;
-      let nombre = null;
-      let fechaSolicitud = null;
-      let fechaInicio = null;
-      let fechaFin = null;
-      let estado = null;
 
-      for (let i = 0; i < this.requestGeneralValidacion.data.length; i++) {
+      for (let i = 0; i < this.datosExportacionExcel.length; i++) {
         let permiso = {
-          idCiaEmpleado: this.requestGeneralValidacion.data[i].empleado
-            .idCiaEmpleado,
-          nombreEmpleado: this.requestGeneralValidacion.data[i].nombreEmpleado,
-          nombre: this.requestGeneralValidacion.data[i].permiso.nombre,
-          fechaSolicitud: this.requestGeneralValidacion.data[i].fechaSolicitud,
-          fechaInicio: this.requestGeneralValidacion.data[i].fechaInicio,
-          fechaFin: this.requestGeneralValidacion.data[i].fechaFin,
-          estado: this.requestGeneralValidacion.data[i].estado.estado,
+          idCiaEmpleado: this.datosExportacionExcel[i].empleado.idCiaEmpleado,
+          nombreEmpleado: this.datosExportacionExcel[i].nombreEmpleado,
+          nombre: this.datosExportacionExcel[i].permiso.nombre,
+          fechaSolicitud: this.datosExportacionExcel[i].fechaSolicitud,
+          fechaInicio: this.datosExportacionExcel[i].fechaInicio,
+          fechaFin: this.datosExportacionExcel[i].fechaFin,
+          estado: this.datosExportacionExcel[i].estado.estado,
         };
 
         permisos.push(permiso);
@@ -1285,7 +1523,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1299,14 +1537,30 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    //Metodo que comprueba que hay datos para habilitar o deshabilitar el botón de exportar
+    isDisabled() {
+      switch (this.selectedTab) {
+        case this.tabs.HOLIDAYS_VALIDATION_PENDING_RRHH:
+          return this.requestRRHH.length == 0;
+        case this.tabs.HOLIDAYS_PENDING_VALIDATION:
+          return this.requestGeneral.length == 0;
+        case this.tabs.VALIDATE_JUSTIFICATION:
+          return this.requestPendienteJust.length == 0;
+        case this.tabs.JUSTIFIED:
+          return this.requestJustified.length == 0;
+      }
+    },
   },
   created() {
     this.yearsSelector();
+    this.permissionSelector();
     this.getUserLoggedIn();
     this.getRequestValidationRRHH();
-    this.getRequestPendienteJustificante();
+    this.getRequestPendingJustify();
     this.getRequestValidationGeneral();
-    this.getRequestDisfrutadas(false);
+    this.getRequestJustified(false);
+    //Damos valor a la propiedad selectedTab con la pestaña que se encuentra inicialmente
+    this.selectedTab = this.tabs.HOLIDAYS_VALIDATION_PENDING_RRHH;
   },
 };
 </script>

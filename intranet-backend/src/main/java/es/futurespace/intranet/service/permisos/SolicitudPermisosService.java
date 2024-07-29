@@ -35,7 +35,7 @@ public interface SolicitudPermisosService {
 
     List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado, Integer idEstado2) throws IntranetException;
 
-    List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idEmpleado, Integer year) throws IntranetException;
+    List<SolicitudPermisosDTO> getSolicitudByNombreAndByYearAndTypePermission(Integer idEmpleado, Integer year, Integer idTipoPermiso) throws IntranetException;
 
     void subidaJustificante(MultipartFile multipartFile, String extension, String usuario, Integer idSolicitud) throws IOException, IntranetException;
 

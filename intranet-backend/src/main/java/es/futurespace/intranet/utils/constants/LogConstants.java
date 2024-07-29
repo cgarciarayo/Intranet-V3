@@ -660,6 +660,11 @@ public class LogConstants {
     public static final String LOG_GET_BY_YEAR_EMPLOYEE = "[{}] - Obteniendo solicitudes del empleado con id: {} en el año: {}";
     public static final String LOG_GET_PLS_EMPLOYEE = "[{}] - Obteniendo Pls del empleado con id: {}";
     public static final String LOG_GET_SOLICITUD_PERMISO = "[{}] - Obteniendo Solicitud con id: {}";
+    public static final String LOG_GET_BY_TYPE = "[{}] - Obteniendo Solicitudes con idTipoPermiso: {}";
+    public static final String LOG_GET_BY_EMPLOYEE_TYPE = "[{}] - Obteniendo solicitudes del empleado con id: {} con idTipoPermiso: {}";
+    public static final String LOG_GET_BY_YEAR_TYPE = "[{}] - Obteniendo solicitudes con idTipoPermiso: {} en el año: {}";
+    public static final String LOG_GET_BY_YEAR_EMPLOYEE_TYPE= "[{}] - Obteniendo solicitudes del empleado con id: {} en el año: {} con idTipoPermiso: {}";
+
     public static final String LOG_UPDATE_STATE_SOLICITUD = "[{}] - Modificando el estado de la solicitud al id: {}";
 
     public static final String LOG_UPLOAD_JUSTIFICANTE = "[{}] - Subiendo justificante con nombre: {}";
@@ -788,7 +793,7 @@ public class LogConstants {
     public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
     public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
     public static final String LOG_GET_SOLICITUDES_PERMISOS_ESTADO = "[{}] {} - Obtener solicitudes con estado con id: {}";
-    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO = "[{}] {} - Obtener solicitudes de empleado con id: {} y año: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO_TIPO = "[{}] {} - Obtener solicitudes de empleado con id: {} , año: {} , idTipoPermiso: {}";
     public static final String LOG_CREATE_SOLICITUD_PERMISO = "[{}] {} - Crear solicitud del empleado con id: {}";
     public static final String LOG_CANCEL_SOLICITUD_PERMISO = "[{}] {} - Cancelar solicitud con id: {}";
     public static final String LOG_VALIDATION_SOLICITUD_PERMISO = "[{}] {} - Validación/rechazo de solicitud con id: {}";
