@@ -26,7 +26,7 @@
                          :flag-search="true">
     </componente-cabecera>
 
-    <v-dialog v-model="this.dialog" @click:outside="cancelSave" persistent max-width="900px">
+    <v-dialog v-model="this.dialog" @click:outside="cancelSave" persistent max-width="900px" :key="dialogKey">
       <v-card class="pa-10" color="background3">
         <v-tabs v-model="tab"
                 class="rounded-lg"
@@ -51,7 +51,7 @@
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" outlined
                                   append-icon="mdi-alarm"
-                                  v-model.trim="editedAlarm.nombre"
+                                  v-model.trim="editedAlarmPeriodica.nombre"
                                   :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
                                   >
 
@@ -188,7 +188,7 @@
                   <!-- Cuadro de texto de descripcion-->
                   <v-col class="pb-2">
                     <v-textarea class="text-field-class" outlined rows="1" :counter="150"
-                                v-model.trim="editedAlarm.descripcion"
+                                v-model.trim="editedAlarmPeriodica.descripcion"
                                 :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
                     >
                       <template v-slot:label>
@@ -245,9 +245,9 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="!this.editedAlarm.nombre || !this.editedAlarm.tipoNotificacion || 
+                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="!this.editedAlarmPeriodica.nombre || !this.editedAlarm.tipoNotificacion || 
                   !this.editedAlarm.periodicidad || !this.editedAlarm.columnasEmail || !this.editedAlarm.fechaInicio || !this.editedAlarm.tiempoInicio || 
-                  !this.editedAlarm.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
+                  !this.editedAlarmPeriodica.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -265,7 +265,7 @@
                 <v-row justify="space-between">
                   <!-- Cuadro de texto de nombre-->
                   <v-col cols="12" md="6">
-                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
+                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarmEvent.nombre"
                                     :rules="[rules.val.required]" :items="nombresEventos" append-icon="mdi-alarm"
                                     @change="changeDescriptionEvent" :disabled="nombresEventos.length ===0"
                     >
@@ -283,7 +283,7 @@
                   <v-col cols="12" md="12">
                     <v-textarea class="text-field-class" outlined
                                 rows="1" :counter="150"
-                                v-model="editedAlarm.descripcion"
+                                v-model="editedAlarmEvent.descripcion"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.notEmptyText,
@@ -329,7 +329,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled=" !this.editedAlarm.nombre || !this.editedAlarm.descripcion || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled=" !this.editedAlarmEvent.nombre || !this.editedAlarmEvent.descripcion || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -376,6 +376,7 @@ export default {
   data() {
 
     return {
+      dialogKey: 0,
       fieldKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -423,6 +424,14 @@ export default {
         plantilla: "",
         estado: false,
         tipoAlarma: true, //True es periodica, false es evento
+      },
+      editedAlarmEvent: {
+        nombre: "",
+        descripcion: "",
+      },
+      editedAlarmPeriodica: {
+        nombre: "",
+        descripcion:"",
       },
       headers: [
         {
@@ -531,6 +540,13 @@ export default {
     }
   },
   methods: {
+    forceReRender(){
+      this.dialogKey += 1;
+      this.editedAlarmEvent.nombre = "";
+      this.editedAlarmEvent.descripcion = "";
+      this.editedAlarmPeriodica.nombre = "";
+      this.editedAlarmPeriodica.descripcion = "";
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -577,8 +593,12 @@ export default {
 
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
+          this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
+          this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = item.plantilla
         }else{
+          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
+          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = "";
         }
         
@@ -705,12 +725,15 @@ export default {
 
     savePeriodicAlarm() {
       if (this.$refs.periodicForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaPeriodicEdit
+        this.editedAlarm.plantilla = this.plantillaPeriodicEdit;
+        this.editedAlarm.nombre = this.editedAlarmPeriodica.nombre;
+        this.editedAlarm.descripcion = this.editedAlarmPeriodica.descripcion;
         if (!this.editAlarm) {
           this.plantillaPeriodicEdit = ""; // Solo limpiar cuando estás creando una nueva alarma
         }
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
+        this.forceReRender();
       }
 
       /*****************************************************************************************************
@@ -732,12 +755,16 @@ export default {
 
     saveEventAlarm() {
       if (this.$refs.eventForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaEvent
+        this.editedAlarm.plantilla = this.plantillaEventEdit;
+        this.editedAlarm.nombre = this.editedAlarmEvent.nombre;
+        this.editedAlarm.descripcion = this.editedAlarmEvent.descripcion;
         if (!this.editAlarm) {
           this.plantillaEvent = ""; // Solo limpiar cuando estás creando una nueva alarma
         }
         this.editedAlarm.tipoAlarma = false
-        this.editItemConfirm()
+        this.editItemConfirm();
+        this.forceReRender();
+
       }
     },
 
@@ -758,14 +785,14 @@ export default {
      * Metodo que cambia la descripcion del evento, se triggerea cuando se cambia el selector del nombre
      */
     changeDescriptionEvent() {
-      if (this.editedAlarm.nombre === this.$t("lModifiedProject"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedProject")
-      else if (this.editedAlarm.nombre === this.$t("lCreatedProject"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventCreatedProject")
-      else if (this.editedAlarm.nombre === this.$t("lModifiedIA"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedIA")
+      if (this.editedAlarmEvent.nombre === this.$t("lModifiedProject"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventModifiedProject")
+      else if (this.editedAlarmEvent.nombre === this.$t("lCreatedProject"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventCreatedProject")
+      else if (this.editedAlarmEvent.nombre === this.$t("lModifiedIA"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventModifiedIA")
       else
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventRejectedIA")
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventRejectedIA")
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
