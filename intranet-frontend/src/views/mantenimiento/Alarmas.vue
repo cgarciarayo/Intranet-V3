@@ -579,6 +579,7 @@ export default {
     openCloseDialog() {
       this.editAlarm=false;
       this.dialog = !this.dialog
+      this.tab = 0;
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
     },
@@ -733,7 +734,6 @@ export default {
         }
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
-        this.forceReRender();
       }
 
       /*****************************************************************************************************
@@ -763,8 +763,6 @@ export default {
         }
         this.editedAlarm.tipoAlarma = false
         this.editItemConfirm();
-        this.forceReRender();
-
       }
     },
 
@@ -839,8 +837,6 @@ export default {
 
       let date = new Date(this.editedAlarm.fechaInicio + "T" + this.editedAlarm.tiempoInicio + ":00") //Se concatenan ambos con cero segundos.
 
-      console.log(date)
-      console.log(this.editedAlarm);
       this.editedAlarm.fechaInicio = date
 
       //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
@@ -854,7 +850,9 @@ export default {
             .then(() => {
               this.getAlarms(this.filterActive)
               this.openCloseDialog(true)
+              this.tab = 0;
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
+              this.forceReRender();
             })
             .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".
               this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
@@ -868,6 +866,7 @@ export default {
             .then(() => {
               this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
+              this.forceReRender();
             })
             .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".         
                 this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
