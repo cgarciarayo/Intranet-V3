@@ -519,8 +519,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     // Actualiza la cuenta bancaria del empleado que realiza la solicitud desde "Cambio Cuenta Bancaria"
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada, e.salt =:salt, e.iv =:iv WHERE e.idCiaEmpleado =:idEmpleadoCia")
-    void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada, @Param("salt") String salt, @Param("iv") String iv);
+    @Query("UPDATE EmEmpleados e SET e.cuentaBancaria = :cuentaBancaria WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("cuentaBancaria") String cuentaBancaria);
 
     ///////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     @Query("SELECT e.diasVacacionesPasado FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")

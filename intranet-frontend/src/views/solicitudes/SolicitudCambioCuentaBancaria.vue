@@ -269,7 +269,7 @@ export default {
       try {
         const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
 
-        if (response && response.data) {
+        if (response && response.data && response.data.encrypted && response.data.salt && response.data.iv) {
           this.encryptedActualBankAccount = response.data;
 
           // Convierte el objeto a una cadena JSON para ver sus propiedades
@@ -313,19 +313,25 @@ export default {
     async sendNewAccount() {
       try {
         console.log(this.decryptedNewBankAccount);
-        this.encryptedNewBankAccount = encrypt(this.decryptedNewBankAccount);
+
+        const encryptedAccount = encrypt(this.decryptedNewBankAccount);
+        this.encryptedNewBankAccount = {
+          encryptedAccount: encryptedAccount,
+          salt: encryptedAccount.salt,
+          iv: encryptedAccount.iv
+        };
+
+        console.log(this.encryptedNewBankAccount.encryptedAccount);
+
         this.message = this.$t('lSaving');
         this.activaSpinner();
-        console.log(this.encryptedNewBankAccount.encrypted);
-        await solicitudCambioCuentaBancariaService.updateAccount({
-          encrypted: this.encryptedNewBankAccount.encrypted,
-          salt: this.encryptedNewBankAccount.salt,
-          iv: this.encryptedNewBankAccount.iv
-        });
-        this.getActualAccount();
+
+        await solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount);
+
+        await this.getActualAccount();
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false);
       } catch (error) {
-        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
       } finally {
         this.desactivaSpinner();
       }
@@ -333,7 +339,7 @@ export default {
     saveItemConfirm() {
       if (this.validate()) {
         this.joinAccountParts();
-        if (this.validationIBAN(this.decryptedNewBankAccount)) { // Validamos el tamaño del numero completo antes de hacer nada
+        if (this.validationIBAN(this.decryptedNewBankAccount)) {
           this.sendNewAccount();
           this.close();
         } else {

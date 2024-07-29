@@ -185,6 +185,7 @@ public enum ErroresEnum {
     ERROR_BANK_ACCOUNT_CIPHER("1410", "Error al cifrar/descifrar la cuenta bancaria"),
     ERROR_SOLICITUD_NOT_FOUND("1411", "La solicitud no existe en BBDD"),
     ERROR_SOLICITUD_UPDATE_ESTADO("1412", "Error al actualizar el estado de la solicitud"),
+    ERROR_DECRYPTING_ACCOUNT("1415", "Error al desencriptar la cuenta"),
 
 
     //Modulo comunicacion (1500 - 1599)
