@@ -54,6 +54,7 @@ export default {
   },
   data() {
     return {
+      previousPage: 1,
       itemsPage: 10,
       //Avisos
       stringAviso: '',
@@ -119,14 +120,14 @@ export default {
        * Modificación: para que se quede guardado el número de items por página seleccionado,  *
        * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
        *****************************************************************************************/
-
       if (pageOptions === undefined) {
         pageOptions ={
-          page: 1,
+          page: this.previousPage,
           itemsPerPage: this.itemsPage,
         }
       } else {
           this.itemsPage = pageOptions.itemsPerPage
+          this.previousPage = pageOptions.page;
           pageOptions={
             page: pageOptions.page,
             itemsPerPage: pageOptions.itemsPerPage,
