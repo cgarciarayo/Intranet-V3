@@ -103,6 +103,12 @@ public class EmEmpleados implements Serializable {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
+    @Column(name = "salt")
+    private String salt;
+
+    @Column(name = "iv")
+    private String iv;
+
     @ManyToOne
     @JoinColumn(name = "idCiaManager",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)

@@ -16,8 +16,7 @@
         <div v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
       <v-row>
-        <!-- Form para mostrar Cuenta Bancaria Anterior -->
-        <v-form ref="formCuentaActual" class="mx-3" v-if="encryptedActualBankAccount.length>0">
+        <v-form ref="formCuentaActual" class="mx-3" v-if="encryptedActualBankAccount">
           <v-row><p class="mx-3 mt-2"> {{ this.$t('tActualBankAccount') }} </p></v-row>
           <v-row justify="space-between">
             <v-col cols="12" lg="1" md="1" sm="6">
@@ -70,9 +69,9 @@
             </v-col>
           </v-row>
         </v-form>
-        <!-- Form  para introducir la nueva Cuenta Bancaria-->
+        <!-- Form para introducir la nueva Cuenta Bancaria-->
         <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
-          <v-row v-if="encryptedActualBankAccount.length>0"><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p>
+          <v-row v-if="encryptedActualBankAccount"><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p>
           </v-row>
           <v-row>
             <v-col cols="12" lg="1" md="1" sm="6">
@@ -80,7 +79,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.countryCode"
-                  :rules="[rules.validations.required,rules.validations.alphanumeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :rules="[rules.validations.required, rules.validations.alphanumeric, rules.length2ValidationMax, rules.length2ValidationMin]"
                   :label="$t('lCountryCode')"
                   type="text"
                   counter="2"
@@ -93,7 +92,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.controlDigit"
-                  :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :rules="[rules.validations.required, rules.numeric, rules.length2ValidationMax, rules.length2ValidationMin]"
                   :label="$t('lControlDigit')"
                   type="text"
                   counter="2"
@@ -106,7 +105,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.bankCode"
-                  :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
+                  :rules="[rules.validations.required, rules.numeric, rules.length4ValidationMax, rules.length4ValidationMin]"
                   :label="$t('lBankCode')"
                   type="text"
                   counter="4"
@@ -119,7 +118,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.bankOfficeCode"
-                  :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
+                  :rules="[rules.validations.required, rules.numeric, rules.length4ValidationMax, rules.length4ValidationMin]"
                   :label="$t('lBankOfficeCode')"
                   type="text"
                   counter="4"
@@ -132,7 +131,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.bankControlDigit"
-                  :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :rules="[rules.validations.required, rules.numeric, rules.length2ValidationMax, rules.length2ValidationMin]"
                   :label="$t('lControlDigit')"
                   type="text"
                   counter="2"
@@ -145,7 +144,7 @@
                   outlined
                   class="text-field-class"
                   v-model.trim="newBankAccount.bankAccountNumber"
-                  :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
+                  :rules="[rules.validations.required, rules.numeric, rules.length10ValidationMax, rules.length10ValidationMin]"
                   :label="$t('lAccountNumber')"
                   type="text"
                   counter="10"
@@ -167,13 +166,13 @@
 </template>
 
 <script>
-import {solicitudCambioCuentaBancariaService} from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
+import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
-import {Decrypt, Encrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES.js'
+import { decrypt, encrypt } from '@/mixins/cryptoUtilsAES.js'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 
-const numericRegex = /^[0-9]*$/
+const numericRegex = /^\d*$/
 
 export default {
   components: {
@@ -219,9 +218,6 @@ export default {
       },
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
-      encriptacionCorta: "**",
-      encriptacionMedia: "****",
-      encriptacionLarga: "******",
       actualBankAccount: {
         countryCode: '',
         controlDigit: '',
@@ -265,94 +261,115 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp()
+      }
     },
-    getActualAccount() {
-      solicitudCambioCuentaBancariaService.retrieveActualAccount()
-          .then((response) => {
-            this.encryptedActualBankAccount = response.data
-            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-            this.splitAccountParts(this.decryptedActualBankAccount)
-          })
-          .catch((error) => {
-            console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.status))
-          })
+    async getActualAccount() {
+      try {
+        const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
+
+        if (response && response.data) {
+          this.encryptedActualBankAccount = response.data;
+
+          // Convierte el objeto a una cadena JSON para ver sus propiedades
+          console.log("encryptedActualBankAccount Resultado:", JSON.stringify(response.data, null, 2));
+
+          const decryptedData = decrypt(
+            this.encryptedActualBankAccount.encrypted,
+            this.encryptedActualBankAccount.salt,
+            this.encryptedActualBankAccount.iv
+          );
+          console.log('DecryptedData:', decryptedData);
+
+          this.decryptedActualBankAccount = decryptedData;
+          this.splitAccountParts(this.decryptedActualBankAccount);
+        } else {
+          console.error('No se recibieron datos del servidor');
+        }
+      } catch (error) {
+        console.error('Error al obtener la cuenta bancaria:', error);
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
+      }
     },
     splitAccountParts(accountBank) {
-      this.actualBankAccount.countryCode = this.encriptacionCorta
-      this.actualBankAccount.controlDigit = this.encriptacionCorta
-      this.actualBankAccount.bankCode = this.encriptacionMedia
-      this.actualBankAccount.bankOfficeCode = this.encriptacionMedia
-      this.actualBankAccount.bankControlDigit = this.encriptacionCorta
-      this.actualBankAccount.bankAccountNumber = this.encriptacionLarga + accountBank.slice(20, 24)
-
-
+      console.log(accountBank);
+      if (typeof accountBank === 'string') {
+        this.actualBankAccount.countryCode = accountBank.slice(0, 2);
+        this.actualBankAccount.controlDigit = accountBank.slice(2, 4);
+        this.actualBankAccount.bankCode = accountBank.slice(4, 8);
+        this.actualBankAccount.bankOfficeCode = accountBank.slice(8, 12);
+        this.actualBankAccount.bankControlDigit = accountBank.slice(12, 14);
+        this.actualBankAccount.bankAccountNumber = accountBank.slice(14);
+      } else {
+        console.error('accountBank is not a string:', accountBank);
+      }
     },
     joinAccountParts() {
       this.decryptedNewBankAccount = this.newBankAccount.countryCode +
-          this.newBankAccount.controlDigit + this.newBankAccount.bankCode +
-          this.newBankAccount.bankOfficeCode + this.newBankAccount.bankControlDigit + this.newBankAccount.bankAccountNumber
+        this.newBankAccount.controlDigit + this.newBankAccount.bankCode +
+        this.newBankAccount.bankOfficeCode + this.newBankAccount.bankControlDigit + this.newBankAccount.bankAccountNumber;
     },
-    sendNewAccount() {
-      this.encryptedNewBankAccount = Encrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.decryptedNewBankAccount)
-      this.message = this.$t('lSaving')
-      this.activaSpinner()
-      solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
-          .then(() => {
-            this.getActualAccount()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false)
-          })
-          .catch((error) => {
-            console.log(error)
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.status))
-          })
-          .finally(() => {
-            this.desactivaSpinner()
-          })
+    async sendNewAccount() {
+      try {
+        console.log(this.decryptedNewBankAccount);
+        this.encryptedNewBankAccount = encrypt(this.decryptedNewBankAccount);
+        this.message = this.$t('lSaving');
+        this.activaSpinner();
+        console.log(this.encryptedNewBankAccount.encrypted);
+        await solicitudCambioCuentaBancariaService.updateAccount({
+          encrypted: this.encryptedNewBankAccount.encrypted,
+          salt: this.encryptedNewBankAccount.salt,
+          iv: this.encryptedNewBankAccount.iv
+        });
+        this.getActualAccount();
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false);
+      } catch (error) {
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+      } finally {
+        this.desactivaSpinner();
+      }
     },
     saveItemConfirm() {
       if (this.validate()) {
-        this.joinAccountParts()
+        this.joinAccountParts();
         if (this.validationIBAN(this.decryptedNewBankAccount)) { // Validamos el tamaño del numero completo antes de hacer nada
-          this.sendNewAccount()
-          this.close()
+          this.sendNewAccount();
+          this.close();
         } else {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lErrorAlertBankAccountValidation'), false, false)
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lErrorAlertBankAccountValidation'), false, false);
         }
       }
     },
     close() {
-      this.clearForm()
-      this.clearValidations()
+      this.clearForm();
+      this.clearValidations();
     },
     validate() {
-      return this.$refs.formNuevaCuenta.validate()
+      return this.$refs.formNuevaCuenta.validate();
     },
     clearValidations() {
       if (this.$refs.formNuevaCuenta) {
-        return this.$refs.formNuevaCuenta.resetValidation()
+        return this.$refs.formNuevaCuenta.resetValidation();
       }
     },
     clearForm() {
-      this.newBankAccount = Object.assign({}, this.defaultAccount)
+      this.newBankAccount = { ...this.defaultAccount };
     },
-
     validationIBAN(decryptedAccount) {
-      let esLenght = 24
-      let iban = String(decryptedAccount).toUpperCase().replace(/[^A-Z0-9]/g, '')
-      let code = iban.match(/^([A-Z]{2})(\d{2})([A-Z\d]+)$/)
+      let esLenght = 24;
+      let iban = String(decryptedAccount).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let code = iban.match(/^([A-Z]{2})(\d{2})([A-Z\d]+)$/);
       if (!code || iban.length !== esLenght) {
-        return false
+        return false;
       }
       let digits = (code[3] + code[1] + code[2]).replace(/[A-Z]/g, function (letter) {
-        return letter.charCodeAt(0) - 55
-      })
-      let checksum = digits.slice(0, 2), fragment
-      for (var offset = 2; offset < digits.length; offset += 7) {
-        fragment = String(checksum) + digits.substring(offset, offset + 7)
-        checksum = parseInt(fragment, 10) % 97
+        return letter.charCodeAt(0) - 55;
+      });
+      let checksum = digits.slice(0, 2), fragment;
+      for (let offset = 2; offset < digits.length; offset += 7) {
+        fragment = String(checksum) + digits.substring(offset, offset + 7);
+        checksum = parseInt(fragment, 10) % 97;
       }
       return parseFloat(checksum) === 1;
     }
@@ -360,21 +377,22 @@ export default {
 
   computed: {
     newBankAccountTitle() {
-      return this.$t('tNewBankAccount')
+      return this.$t('tNewBankAccount');
     },
     oldBankAccountTitle() {
-      return this.$t('tActualBankAccount')
+      return this.$t('tActualBankAccount');
     },
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     }
   },
 
   mounted() {
-    this.getActualAccount()
+    this.getActualAccount();
   }
 }
 </script>
+
 <style scoped>
 .cabeceraStyle {
   padding-left: 40px;

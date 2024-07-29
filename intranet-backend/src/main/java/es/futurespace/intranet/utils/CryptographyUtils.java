@@ -9,117 +9,71 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
+import java.security.*;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 
-/**
- * Esta clase implementa un algoritmo de encriptado/desencriptado AES con tamano de clave de cifrado variable,
- * clave de cifrado variable, vector de inicializacion variable y salt (bits aleatorios variables).
- * <p>
- * Este algortimo es analogo y totalmente compatible al algoritmo utilizado para cifrado y
- * descrifado en front junto con la biblioteca crypto-js (Fichero \mixins\CryptoUtilsAES.js)
- */
 public class CryptographyUtils {
 
     // Constantes para el encriptado/desencriptado
-    public static final String PASSWORD = Constants.CRYPTOGRAPHY_PASSWORD; // Usada en Front
-    public static final String SALT = Constants.CRYPTOGRAPHY_SALT; // Usada en Front
-    public static final String IV = Constants.CRYPTOGRAPHY_IV; // Usada en Front
+    private static final String PASSWORD = "intranetV32024";
+    private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS5Padding";
+    private static final int KEY_SIZE = 128;
+    private static final int ITERATION_COUNT = 1000;
+    private static final String CRYPTOGRAPHY_GENERATE_KEY = "PBKDF2WithHmacSHA1";
 
-    public static final int KEY_SIZE_FRONT = 128; // Usada en Front
-    public static final int ITERATION_COUNT_FRONT = 1000; // Usada en Front
+    private static final Cipher cipher;
 
-    private final Cipher cipher;
+    // Constructor privado para ocultar el constructor público implícito
+    private CryptographyUtils() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
-    public CryptographyUtils() {
+    static {
         try {
-            cipher = Cipher.getInstance(Constants.CRYPTOGRAPHY_CIPHER);
+            cipher = Cipher.getInstance(CIPHER_ALGORITHM);
         } catch (NoSuchAlgorithmException | NoSuchPaddingException e) {
-            throw fail(e);
+            throw new IllegalStateException(e);
         }
     }
 
-    /**
-     * Metodo para el cifrado de la informacion
-     *
-     * @param salt           - salt a utilizar
-     * @param iv             - vector de inicializacion
-     * @param keyWord        - palabra clave de cifrado a utilizar
-     * @param iterationCount - Numero de veces que se va a hashear la informacion
-     * @param keySize        - tamano de la clave de cifrado
-     * @param plaintext      - texto plano a cifrar
-     * @return String - informacion cifrada
-     */
-    public String encrypt(String salt, String iv, String keyWord, int iterationCount, int keySize, String plaintext) {
+    public static String encrypt(String data, String salt, String iv) {
         try {
-            SecretKey key = generateKey(salt, keyWord, iterationCount, keySize);
-            byte[] encrypted = doFinal(Cipher.ENCRYPT_MODE, key, iv, plaintext.getBytes(StandardCharsets.UTF_8));
+            SecretKey key = generateKey(salt);
+            byte[] encrypted = doFinal(Cipher.ENCRYPT_MODE, key, iv, data.getBytes(StandardCharsets.UTF_8));
             return base64(encrypted);
         } catch (Exception e) {
-            throw fail(e);
+            throw new IllegalStateException(e);
         }
     }
 
-    /**
-     * Metodo para el descifrado de la informacion
-     *
-     * @param salt           - salt a utilizar
-     * @param iv             - vector de inicializacion
-     * @param keyWord        - palabra clave de cifrado a utilizar
-     * @param iterationCount - Numero de veces que se va a hashear la informacion
-     * @param keySize        - tamano de la clave de cifrado
-     * @param ciphertext     - texto cifrado que se quiere descifrar
-     * @returnString String - texto plano
-     */
-    public String decrypt(String salt, String iv, String keyWord, int iterationCount, int keySize, String ciphertext) {
-        SecretKey key = generateKey(salt, keyWord, iterationCount, keySize);
-        byte[] decrypted = doFinal(Cipher.DECRYPT_MODE, key, iv, base64(ciphertext));
-        return new String(decrypted, StandardCharsets.UTF_8);
-    }
-
-
-    /**
-     * Metodo que genera la clave de cifrado/descifrado
-     *
-     * @param salt           - salt a utilizar
-     * @param keyWord        - palabra clave de cifrado a utilizar
-     * @param iterationCount - Numero de veces que se va a hashear la informacion
-     * @param keySize        - tamano de la clave de cifrado
-     * @return Clave secreta de cifrado
-     */
-    private SecretKey generateKey(String salt, String keyWord, int iterationCount, int keySize) {
+    public static String decrypt(String data, String salt, String iv) {
         try {
-            SecretKeyFactory factory = SecretKeyFactory.getInstance(
-                    Constants.CRYPTOGRAPHY_GENERATE_KEY);
-            KeySpec spec = new PBEKeySpec(keyWord.toCharArray(),
-                    hex(salt), iterationCount, keySize);
-            return new SecretKeySpec(factory.
-                    generateSecret(spec).getEncoded(), Constants.CIFRADO_BYTES);
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            throw fail(e);
+            SecretKey key = generateKey(salt);
+            byte[] decrypted = doFinal(Cipher.DECRYPT_MODE, key, iv, base64(data));
+            return new String(decrypted, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
         }
     }
 
-    private byte[] doFinal(int encryptMode, SecretKey key, String iv, byte[] bytes) {
+    private static SecretKey generateKey(String salt) {
+        try {
+            SecretKeyFactory factory = SecretKeyFactory.getInstance(CRYPTOGRAPHY_GENERATE_KEY);
+            KeySpec spec = new PBEKeySpec(PASSWORD.toCharArray(), hex(salt), ITERATION_COUNT, KEY_SIZE);
+            return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), Constants.CIFRADO_BYTES);
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static byte[] doFinal(int encryptMode, SecretKey key, String iv, byte[] bytes) {
         try {
             cipher.init(encryptMode, key, new IvParameterSpec(hex(iv)));
             return cipher.doFinal(bytes);
-        } catch (InvalidKeyException
-                | InvalidAlgorithmParameterException
-                | IllegalBlockSizeException
-                | BadPaddingException e) {
-            throw fail(e);
+        } catch (InvalidKeyException | InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException e) {
+            throw new IllegalStateException(e);
         }
-    }
-
-    public static String random(int length) {
-        byte[] salt = new byte[length];
-        new SecureRandom().nextBytes(salt);
-        return hex(salt);
     }
 
     public static String base64(byte[] bytes) {
@@ -140,9 +94,5 @@ public class CryptographyUtils {
         } catch (DecoderException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    private IllegalStateException fail(Exception e) {
-        return new IllegalStateException(e);
     }
 }

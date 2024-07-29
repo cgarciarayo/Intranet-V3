@@ -53,6 +53,7 @@ public enum ErroresEnum {
     OUT_OF_TIME_VALIDATION("1111", "Está fuera del periodo de validación"),
     PROJECT_FINISHED_IMPUTATION("1112", "No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía."),
     FILE_READ_ERROR("1113","Error de lectura del fichero"),
+
     //Modulo Vacaciones (1200 - 1299)
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
     VACATION_DAYS_DATES_MISMATCH("1203", "The difference between requested vacation dates and used vacation days does not match"),
@@ -175,8 +176,8 @@ public enum ErroresEnum {
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401", "Error al actualizar la cuenta del empleado"),
     ERROR_EMPLOY_SHOW_BANK_ACCOUNT("1402", "Error al mostrar la cuenta del empleado"),
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_MAIL("1403", "Error al enviar el correo de actualizacion de cuenta bancaria"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT("1404", "Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT("1405", "Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT("1404", "Error al encriptar la cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT("1405", "Error al desencriptar la cuenta bancaria"),
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY("1406", "Error al crear la clave de encriptado y desencriptado"),
     ERROR_BANK_ACCOUNT_VALIDATION_NULL("1407", "La cuenta bancaria introducida es nula"),
     ERROR_BANK_ACCOUNT_VALIDATION_EMPTY("1408", "La cuenta bancaria introducida esta vacia"),
@@ -434,5 +435,4 @@ public enum ErroresEnum {
         this.code = code;
         this.value = value;
     }
-
 }
