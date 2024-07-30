@@ -565,6 +565,7 @@
                   <v-btn
                     icon
                     v-on="on"
+                    :disabled="item.estado.estado == 'Justificante pendiente'"
                     @click="downloadJustificante(item.idSolicitudPermiso)"
                   >
                     <v-icon dense style="color: #026FC1">
@@ -578,6 +579,7 @@
                   <v-btn
                     icon
                     small
+                    :disabled="item.estado.estado == 'Justificante pendiente'"
                     color="green"
                     @click="confirmarValidate(item)"
                     v-bind="attrs"
