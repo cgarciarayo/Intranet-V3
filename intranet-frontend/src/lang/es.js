@@ -1486,6 +1486,8 @@ const messages = {
     e1506: 'null url',
     e1507: 'video not found',
     e1508: 'null office id',
+    e1509: 'Nombre duplicado',
+    e1510: 'URL duplicada',
     // ====== Módulo mantenimiento (1600 - 1799) ======
     // ====== Alarmas (1600 - 1609) ======
     e1600: 'Parámetros de la alarma no válidos',
