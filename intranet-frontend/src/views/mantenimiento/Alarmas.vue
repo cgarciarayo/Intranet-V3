@@ -554,6 +554,7 @@ export default {
       this.dialogLoadSpinner = false
     },
     cancelSave() {
+      this.forceReRender();
       this.openCloseDialog()
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
