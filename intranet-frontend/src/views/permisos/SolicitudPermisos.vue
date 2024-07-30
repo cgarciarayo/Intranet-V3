@@ -411,19 +411,27 @@
                 offset-y
                 transition="slide-y-transition"
               >
-                <template v-slot:activator="{ on }">
-                  <v-btn icon v-on="on" :disabled="!item.justificantePendiente">
-                    <v-file-input
-                      v-if="item.justificantePendiente"
-                      hide-input
-                      v-model="selectedFile"
-                      prepend-icon="mdi-file-plus"
-                      dense
-                      style="color: #026FC1"
-                      @change="saveJustificante(item.idSolicitudPermiso)"
-                    >
-                    </v-file-input>
-                  </v-btn>
+                <template v-slot:activator="{ on: onMenu }">
+                  <v-tooltip bottom>
+                    <template v-slot:activator="{ on: onTooltip }">
+                      <v-btn
+                        icon
+                        v-on="{ ...onMenu, ...onTooltip }"
+                        :disabled="!item.justificantePendiente"
+                      >
+                        <v-file-input
+                          v-if="item.justificantePendiente"
+                          hide-input
+                          v-model="selectedFile"
+                          prepend-icon="mdi-file-plus"
+                          dense
+                          style="color: #026FC1"
+                          @change="saveJustificante(item.idSolicitudPermiso)"
+                        />
+                      </v-btn>
+                    </template>
+                    <span v-t="'ttFilePermission'"></span><!--uso v-t en lugar this.$t("ttFilePermission") porque no lo reconoce-->
+                  </v-tooltip>
                 </template>
               </v-menu>
               <v-tooltip bottom>
@@ -689,7 +697,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -708,7 +716,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -724,7 +732,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -934,7 +942,7 @@ export default {
               this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]),
+                this.$t("e" + error.response.data.errorKey),
                 false,
                 false
               );
@@ -1095,7 +1103,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1142,7 +1150,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1168,7 +1176,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1188,7 +1196,7 @@ export default {
             error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -1336,7 +1344,7 @@ export default {
         if (dataSourceItem.name === DIA_SELECCIONADO) {
           element.style.backgroundColor = "#9E9E9E";
         }
-        if(dataSourceItem.name === DIA_DESELECCIONADO){
+        if (dataSourceItem.name === DIA_DESELECCIONADO) {
           element.style.backgroundColor = "rgb(158, 158, 158, 0.25)";
         }
         

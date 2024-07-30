@@ -944,6 +944,7 @@ const messages = {
     tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
     tMessageCard: '*Esta tarjeta solo dará acceso a la oficina durante el día de hoy',
     tNote: '*NOTA',
+    ttFilePermission:'El archivo tiene que tener la extension pdf, png o docx',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre completo',
     hTotal: 'Total',
@@ -1380,7 +1381,7 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
     e1014: 'No puede contener carateres especiales',
-    e1016: 'Extension no valida',
+    e1016: 'Extension de fichero no valida',
     e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
     e1019: 'Error al guardar el fichero',
 

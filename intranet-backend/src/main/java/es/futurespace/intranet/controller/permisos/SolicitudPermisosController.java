@@ -241,12 +241,14 @@ public class SolicitudPermisosController {
             if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto del justificante
                 extension = multipartFile.getOriginalFilename().split("\\.")[1];
-                if (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx"))
-                    return ResponseEntity.status(500).body(null);
+                if (extension == null || (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx")))
+                    throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
             }
             solicitudPermisosService.subidaJustificante(multipartFile, extension, userLoggedIn, idSolicitud);
             return new ResponseEntity<>(Constants.GET.formatted(
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);

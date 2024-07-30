@@ -777,6 +777,7 @@ const messages = {
   tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
   tMessageCard: '*This card will only give access to the office today',
   tNote: '*NOTE',
+  ttFilePermission:'The file must be a .pdf, .png, or .docx',
   // ====== TABLE HEADERS ======
   hFullName: 'Full name',
   hTotal: 'Total',
