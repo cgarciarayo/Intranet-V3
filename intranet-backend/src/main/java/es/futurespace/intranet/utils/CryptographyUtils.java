@@ -3,7 +3,6 @@ package es.futurespace.intranet.utils;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.Base64;
-
 import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
@@ -17,7 +16,6 @@ import java.util.Map;
 
 public class CryptographyUtils {
 
-    // Constantes para el encriptado/desencriptado
     private static final String PASSPHRASE = "intranetV32024";
     private static final int KEY_SIZE = 128;
     private static final int ITERATION_COUNT = 1000;
@@ -27,7 +25,6 @@ public class CryptographyUtils {
     private static final String CRYPTOGRAPHY_GENERATE_KEY = "PBKDF2WithHmacSHA256";
     private static final Cipher cipher;
 
-    // Constructor privado para ocultar el constructor público implícito
     private CryptographyUtils() {
         throw new UnsupportedOperationException("Utility class");
     }
@@ -42,21 +39,22 @@ public class CryptographyUtils {
 
     public static Map<String, String> encrypt(String data) {
         try {
-            // Genera salt y IV aleatorios
             byte[] salt = generateRandomBytes(SALT_LENGTH);
             byte[] iv = generateRandomBytes(IV_LENGTH);
-
-            // Genera la clave
             SecretKey key = generateKey(salt);
 
-            // Cifra los datos
-            byte[] encrypted = doFinal(Cipher.ENCRYPT_MODE, key, iv, data.getBytes(StandardCharsets.UTF_8));
+            JsonObject dataToEncrypt = new JsonObject();
+            dataToEncrypt.addProperty("account", data);
+            dataToEncrypt.addProperty("salt", Base64.getEncoder().encodeToString(salt));
+            dataToEncrypt.addProperty("iv", Base64.getEncoder().encodeToString(iv));
 
-            // Retorna el resultado cifrado con salt e IV en formato Base64
+            String jsonData = dataToEncrypt.toString();
+            byte[] encrypted = doFinal(Cipher.ENCRYPT_MODE, key, iv, jsonData.getBytes(StandardCharsets.UTF_8));
+
             Map<String, String> result = new HashMap<>();
-            result.put("encryptedAccount", base64Encode(encrypted));
-            result.put("salt", base64Encode(salt));
-            result.put("iv", base64Encode(iv));
+            result.put("encryptedAccount", Base64.getEncoder().encodeToString(encrypted));
+            result.put("salt", Base64.getEncoder().encodeToString(salt));
+            result.put("iv", Base64.getEncoder().encodeToString(iv));
             return result;
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -65,14 +63,13 @@ public class CryptographyUtils {
 
     public static String decrypt(String encryptedData, String base64Salt, String base64Iv) {
         try {
-            byte[] salt = base64Decode(base64Salt);
-            byte[] iv = base64Decode(base64Iv);
+            byte[] salt = Base64.getDecoder().decode(base64Salt);
+            byte[] iv = Base64.getDecoder().decode(base64Iv);
             SecretKey key = generateKey(salt);
-            byte[] decrypted = doFinal(Cipher.DECRYPT_MODE, key, iv, base64Decode(encryptedData));
+            byte[] decrypted = doFinal(Cipher.DECRYPT_MODE, key, iv, Base64.getDecoder().decode(encryptedData));
             String decryptedText = new String(decrypted, StandardCharsets.UTF_8);
 
             JsonObject decryptedData = JsonParser.parseString(decryptedText).getAsJsonObject();
-
             return decryptedData.get("account").getAsString();
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -94,13 +91,5 @@ public class CryptographyUtils {
         byte[] bytes = new byte[length];
         new SecureRandom().nextBytes(bytes);
         return bytes;
-    }
-
-    private static String base64Encode(byte[] bytes) {
-        return Base64.getEncoder().encodeToString(bytes);
-    }
-
-    private static byte[] base64Decode(String str) {
-        return Base64.getDecoder().decode(str);
     }
 }

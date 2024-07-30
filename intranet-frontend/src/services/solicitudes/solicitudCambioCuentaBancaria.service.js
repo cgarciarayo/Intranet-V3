@@ -10,12 +10,10 @@ export const solicitudCambioCuentaBancariaService = {
  * @param {number} idCiaEmpleado - ID del empleado.
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
-function retrieveActualAccount(idCiaEmpleado) {
-  console.log("Id Empleado:", idCiaEmpleado);
+function retrieveActualAccount() {
   return AXIOS({
     method: 'get',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado',
-    params: { idCiaEmpleado },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -29,7 +27,7 @@ function retrieveActualAccount(idCiaEmpleado) {
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
 function updateAccount(newAccount) {
-  console.log("encrypted:", newAccount.encryptedAccount, "salt:", newAccount.salt, "iv:", newAccount.iv);
+  console.log("Datos cifrados actualización:", newAccount);
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',

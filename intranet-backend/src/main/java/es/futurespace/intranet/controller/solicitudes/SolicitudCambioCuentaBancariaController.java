@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.Map;
 
 @RestController
@@ -30,29 +31,15 @@ public class SolicitudCambioCuentaBancariaController {
     }
 
     @GetMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH)
-    public Map<String, String> getCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
+    public String getCuentaBancaria() throws IntranetException {
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
-
         try {
-            log.info(LogConstants.LOG_GET_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET, idCiaEmpleado);
+            String encryptedAccountData = empleadoLogeado.getCuentaBancaria();
+            log.info("Devolver el número de la cuenta cifrada: {}", encryptedAccountData);
 
-            String encryptedAccountData;
+            return encryptedAccountData;
 
-            if (idCiaEmpleado != null) {
-                EmEmpleados empleadoConsultado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                encryptedAccountData = empleadoConsultado.getCuentaBancaria();
-            } else {
-                encryptedAccountData = empleadoLogeado.getCuentaBancaria();
-            }
-
-            log.info("Mostrar del número de la cuenta cifrada: {}", encryptedAccountData);
-
-            if (encryptedAccountData == null || encryptedAccountData.isEmpty()) {
-                return Map.of("encryptedAccount", "");
-            } else {
-                return cuentaBancariaService.encriptarCuentaBancaria(encryptedAccountData);
-            }
-        } catch (IntranetException e) {
+        } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }

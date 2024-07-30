@@ -266,32 +266,26 @@ export default {
       }
     },
     async getActualAccount() {
-      try {
-        const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
+  try {
+    const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
 
-        if (response && response.data && response.data.encrypted && response.data.salt && response.data.iv) {
-          this.encryptedActualBankAccount = response.data;
+    if (response && response.data) {
+      this.encryptedActualBankAccount = response.data;
+      console.log("encryptedActualBankAccount Resultado:", JSON.stringify(response.data, null, 2));
 
-          // Convierte el objeto a una cadena JSON para ver sus propiedades
-          console.log("encryptedActualBankAccount Resultado:", JSON.stringify(response.data, null, 2));
+      const decryptedData = decrypt(response.data);
+      console.log('DecryptedData:', decryptedData);
 
-          const decryptedData = decrypt(
-            this.encryptedActualBankAccount.encrypted,
-            this.encryptedActualBankAccount.salt,
-            this.encryptedActualBankAccount.iv
-          );
-          console.log('DecryptedData:', decryptedData);
-
-          this.decryptedActualBankAccount = decryptedData;
-          this.splitAccountParts(this.decryptedActualBankAccount);
-        } else {
-          console.error('No se recibieron datos del servidor');
-        }
-      } catch (error) {
-        console.error('Error al obtener la cuenta bancaria:', error);
-        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
-      }
-    },
+      this.decryptedActualBankAccount = decryptedData;
+      this.splitAccountParts(this.decryptedActualBankAccount);
+    } else {
+      console.error('No se recibieron datos del servidor');
+    }
+  } catch (error) {
+    console.error('Error al obtener la cuenta bancaria:', error);
+    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
+  }
+},
     splitAccountParts(accountBank) {
       console.log(accountBank);
       if (typeof accountBank === 'string') {
@@ -312,23 +306,17 @@ export default {
     },
     async sendNewAccount() {
       try {
+        this.joinAccountParts();
         console.log(this.decryptedNewBankAccount);
-
-        const encryptedAccount = encrypt(this.decryptedNewBankAccount);
-        this.encryptedNewBankAccount = {
-          encryptedAccount: encryptedAccount,
-          salt: encryptedAccount.salt,
-          iv: encryptedAccount.iv
-        };
-
-        console.log(this.encryptedNewBankAccount.encryptedAccount);
-
+        const encryptedAccountData = encrypt(this.decryptedNewBankAccount);
         this.message = this.$t('lSaving');
         this.activaSpinner();
+        console.log("Datos cifrados:", encryptedAccountData);
 
-        await solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount);
-
+        // Enviar los datos cifrados en un objeto con la clave "encryptedAccount"
+        await solicitudCambioCuentaBancariaService.updateAccount({ encryptedAccount: encryptedAccountData });
         await this.getActualAccount();
+
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false);
       } catch (error) {
         this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);

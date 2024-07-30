@@ -1,19 +1,13 @@
 import CryptoJS from 'crypto-js';
 
-// Configuraciones para el cifrado
 const CONFIG = {
   passphrase: 'intranetV32024',
   keySize: 128,
   iterationCount: 1000,
-  saltLength: 128 / 8,
-  ivLength: 128 / 8
+  saltLength: 16,
+  ivLength: 16
 };
 
-/**
- * Función para cifrar datos de cuenta bancaria
- * @param {Object} accountData - Objeto que contiene los datos de la cuenta.
- * @returns {Object} - Objeto con los datos cifrados, salt y iv
- */
 export function encrypt(data) {
   try {
     if (!data) throw new Error("Se requieren datos completos para el cifrado.");
@@ -25,53 +19,53 @@ export function encrypt(data) {
       iterations: CONFIG.iterationCount
     });
 
-    const dataToEncrypt = {
-      account: data,
-      salt: salt.toString(CryptoJS.enc.Hex),
-      iv: iv.toString(CryptoJS.enc.Hex)
+    const accountData = JSON.stringify({ account: data });
+    console.log(accountData);
+
+    const encryptedAccount = CryptoJS.AES.encrypt(accountData, key, { iv: iv }).toString();
+
+    const encryptedData = {
+      encryptedAccount,
+      salt: CryptoJS.enc.Base64.stringify(salt),
+      iv: CryptoJS.enc.Base64.stringify(iv)
     };
 
-    const jsonData = JSON.stringify(dataToEncrypt);
-    const encrypted = CryptoJS.AES.encrypt(jsonData, key, { iv: iv });
+    const encryptedDataString = JSON.stringify(encryptedData);
+    const finalEncryptedPackage = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(encryptedDataString));
 
-    console.log("Encriptar el numero de la cuenta del banco, salt y iv: " + encrypted);
+    console.log("Datos cifrados y empaquetados: ", finalEncryptedPackage);
 
-    return encrypted.ciphertext.toString(CryptoJS.enc.Base64);
+    return finalEncryptedPackage;
 
   } catch (error) {
-    console.error("Error al cifrar datos de la cuenta bancaria: ", error);
+    console.error("Error al cifrar datos: ", error);
     throw error;
   }
 }
 
-/**
- * Función para descifrar la información de la cuenta bancaria
- * @param {string} encrypted - Datos cifrados en Base64
- * @param {string} salt - Salt en formato Hex
- * @param {string} iv - IV en formato Hex
- * @returns {Object} - Objeto con los datos de la cuenta descifrados
- */
-export function decrypt(encrypted, salt, iv) {
+export function decrypt(encryptedPackage) {
   try {
-    if (!encrypted || !salt || !iv) throw new Error("Se requieren datos cifrados, salt y iv para descifrar.");
+    if (!encryptedPackage) throw new Error("Se requieren datos completos para el descifrado.");
 
-    const key = CryptoJS.PBKDF2(CONFIG.passphrase, CryptoJS.enc.Hex.parse(salt), {
+    const encryptedDataString = CryptoJS.enc.Base64.parse(encryptedPackage).toString(CryptoJS.enc.Utf8);
+    const parsedPackage = JSON.parse(encryptedDataString);
+
+    const salt = CryptoJS.enc.Base64.parse(parsedPackage.salt);
+    const iv = CryptoJS.enc.Base64.parse(parsedPackage.iv);
+    const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
       keySize: CONFIG.keySize / 32,
       iterations: CONFIG.iterationCount
     });
 
-    const cipherParams = CryptoJS.lib.CipherParams.create({
-      ciphertext: CryptoJS.enc.Base64.parse(encrypted)
-    });
-
-    const decrypted = CryptoJS.AES.decrypt(cipherParams, key, { iv: CryptoJS.enc.Hex.parse(iv) });
+    const decrypted = CryptoJS.AES.decrypt(parsedPackage.encryptedAccount, key, { iv: iv });
     const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
-
     const decryptedData = JSON.parse(decryptedText);
 
-    return decryptedData;
+    console.log('Datos descifrados:', decryptedData);
+
+    return decryptedData.account;
   } catch (error) {
-    console.error("Error al descifrar datos de la cuenta bancaria: ", error);
+    console.error("Error al descifrar datos: ", error);
     throw error;
   }
 }
