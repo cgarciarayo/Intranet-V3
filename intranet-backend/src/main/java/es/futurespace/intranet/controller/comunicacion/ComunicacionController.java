@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.comunicacion.CmNotificaciones;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.exception.IntranetException;
@@ -247,6 +248,32 @@ public class ComunicacionController {
             log.info(LOG_GET_VIDEOS,userLoggedIn,getClass().getSimpleName(),RequestMethod.GET);
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
             return new ResponseEntity<>(tiposVideo, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERMENSAJESBANNER_PATH)
+    public ResponseEntity<List<CmNotificaciones>> getNotificationsActive() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+        List<CmNotificaciones>  banners = comunicacionService.getNotificationsActive();
+
+        return new ResponseEntity<>(banners, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_TODAYBANNER_PATH)
+    public ResponseEntity<CmNotificaciones> getTodayNotification() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            CmNotificaciones todayBanner = comunicacionService.getTodayNotification();
+
+            return new ResponseEntity<>(todayBanner, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

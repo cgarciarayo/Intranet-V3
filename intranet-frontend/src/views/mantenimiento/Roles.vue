@@ -49,9 +49,10 @@
         :flag-proyectos="false"
         :headers="headers"
         :call-edit="editItem"
+        :page.sync="optionsTable.page"
         :total-pages="optionsTable.totalPages"
         :total-items="optionsTable.totalItems"
-        @updateData="atualizarTablaRoles"
+        @updateData="actualizarTablaRoles"
     ></componente-tabla-paginacion-back>
 
   </div>
@@ -178,7 +179,7 @@ export default {
     }
   },
   mounted() {
-    this.getRoles()
+    this.getRoles();
   },
   methods: {
     activaSpinner() {
@@ -192,7 +193,7 @@ export default {
         userTextFilter = '';
       }
       this.userTextFilter = userTextFilter
-      this.getRoles()
+      this.actualizarTablaRoles({itemsPerPage : this.optionsTable.itemsPerPage, page : 1})
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
@@ -359,7 +360,7 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-    atualizarTablaRoles(pageOptions) {
+    actualizarTablaRoles(pageOptions) {
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []

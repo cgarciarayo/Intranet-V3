@@ -105,21 +105,21 @@ public class SolicitudPermisosController {
     }
 
     /**
-     * GET /permiso/solicitudesConsultaFiltro
-     * Método para obtener solicitudes de permisos según su nombre y año
-     *
+     *  GET /permiso/solicitudesConsultaFiltro
+     *   Método para obtener solicitudes de permisos según su nombre, año y tipo de permiso
      * @param idEmpleado Identificador del empleado buscado
-     * @param year       Año del que se quieren las solicitudes
+     * @param year Año del que se quieren las solicitudes
+     * @param idTipoPermiso id tipo de permiso
      * @return Lista de solicitudes
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam Integer idEmpleado, @RequestParam Integer year) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYearAndTypePermission(@RequestParam Integer idEmpleado, @RequestParam Integer year, @RequestParam Integer idTipoPermiso) throws IntranetException {
 
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO, userLoggedIn, RequestMethod.GET, idEmpleado, year);
-            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYear(idEmpleado, year));
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO_TIPO, userLoggedIn, RequestMethod.GET, idEmpleado, year, idTipoPermiso);
+            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYearAndTypePermission(idEmpleado, year, idTipoPermiso));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);

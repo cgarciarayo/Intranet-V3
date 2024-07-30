@@ -240,8 +240,10 @@ public class CompaniaServiceImpl implements CompaniaService {
     private void validateCompaniaUpdate(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
         String cif = compania.getCif();
-        boolean noExisteCif;
-        boolean noExisteNombre;
+        boolean noExisteCif = false;
+        boolean noExisteNombre = false;
+        boolean aux = false;
+
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
@@ -249,31 +251,57 @@ public class CompaniaServiceImpl implements CompaniaService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
-        } else { // Check nombre not exist already
-            if (companiaRepository.existsByNombreAndFechaBajaNull(nombre)){
-                noExisteNombre = false;
-            }
-            else
-                noExisteNombre = companiaRepository.existsByNombreAndFechaBajaNotNull(nombre);
-            if (companiaRepository.existsByCifAndFechaBajaNull(cif)){
-                noExisteCif = false;
-            }
-            else
-                noExisteCif = companiaRepository.existsByCifAndFechaBajaNotNull(cif);
+        } else { // Check nombre and cif not exist already
 
+            /**************************************************************************
+             * Modificación: se comprueban nombre y cif de la compañía a editar con   *
+             * los almacenados en la BBDD. Dichas comprobaciones solo se realizan si  *
+             * la compañía existe en BBDD y algún campo del formulario es distinto,   *
+             * concretamente "nombre" o "cif". Si se edita otro campo o se edita      *
+             * sin modificar nada, se guardará la compañía. Se ha tenido en cuenta    *
+             * que legalmente, una compañía tiene un solo cif e invariable, esto es   *
+             * para el caso de mantener cif y modificar el nombre de la compañía, que *
+             * no se va a permitir la edición.                                        *
+             **************************************************************************/
 
-            /****************************************************************
-             * Modificación: se consiguen la lista de cif y nombres de las  *
-             * compañias, si al buscar por nombre, "companiaAux" es null,   *
-             * quiere decir que no existe, por lo tanto, se puede guardar.  *
-             * En caso contrario, se comprobará cif y nombre introducidos   *
-             * con los de la BBDD. Si "existeNombre" o "existeCif" son      *
-             * true, entonces saltará la excepción.                         *
-             ****************************************************************/
+            List<CoCompania> c_nombre = companiaRepository.getcompaniaNombre(nombre); //Se consiguen las compañias tanto por nombre como por cif.
+            List<CoCompania> c_cif = companiaRepository.getcompaniaCif(cif);
 
+            if (c_nombre.size() != 0 || c_cif.size() != 0) {
+                if (!compania.equals(c_nombre.get(0)) && (!compania.getNombre().equals(c_nombre.get(0).getNombre()) ||
+                        !compania.getCif().equals(c_nombre.get(0).getCif()))) {
 
-            if(!noExisteNombre || !noExisteCif){
-                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+                    if (c_nombre == null) {
+                        noExisteNombre = false;
+
+                    } else {
+                        for (int i = 0; i < c_nombre.size(); i++) { //Se comprueba que el nombre introducido no exista.
+                            if (c_nombre.get(i).getNombre().equals(nombre)) {
+                                noExisteNombre = true;
+                            }
+                        }
+                    }
+
+                    if (c_cif == null) {
+                        noExisteCif = false;
+
+                    } else {
+                        for (int i = 0; i < c_cif.size(); i++) { //Se comprueba que el cif introducido no exista.
+                            if (c_cif.get(i).getCif().equals(cif)) {
+                                noExisteCif = true;
+                            }
+                        }
+                    }
+                    if(noExisteNombre && !noExisteCif)
+                    {
+                        aux = true;
+                    }
+                    if (noExisteNombre || noExisteCif) { //Si nombre o cif existen ya en BBDD, se mostrará un mensaje de advertencia.
+                        if(aux == false) { // ---> Caso particular de mantener el nombre y modificar el cif de la compañía.
+                            throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+                        }
+                    }
+                }
             }
         }
     }

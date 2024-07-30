@@ -16,4 +16,6 @@ public interface AlarmaService {
     AlAlarmas getAlarma(Integer idAlarma) throws IntranetException;
 
     AlAlarmas deleteAlarma(Integer idAlarma) throws IntranetException;
+
+    AlAlarmas activarAlarma(AlAlarmas alAlarmas, String userLoggedIn) throws IntranetException;
 }
