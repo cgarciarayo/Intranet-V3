@@ -1,5 +1,7 @@
 package es.futurespace.intranet.utils.constants;
 
+import java.sql.Date;
+
 public class ProyectosConstants {
 
     private ProyectosConstants(){}
@@ -16,6 +18,8 @@ public class ProyectosConstants {
     public static final int ID_PROYECTO_352 = 352;
     public static final int IMPORTE_MINIMO = 0;
     public static final int ACTIVIDAD_COMERCIAL= 20;
+
+    public static final String FECHA_BAJA_NULL = null;
 
 
 
