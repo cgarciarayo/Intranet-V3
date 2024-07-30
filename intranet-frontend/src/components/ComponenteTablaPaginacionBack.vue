@@ -72,7 +72,7 @@
               </v-btn>
             </template>
             <v-list>
-              
+              <!-- Acciones Editar, Dar de Baja, Activar -->
               <span v-if="flagProyectos">
               <v-list-item @click="editItem(item)" v-if="callEdit && !(item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagProyectos">
                   <v-list-item-content>

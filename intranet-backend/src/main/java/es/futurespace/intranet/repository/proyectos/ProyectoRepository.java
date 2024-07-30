@@ -237,7 +237,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
     void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
-    //Dar de Baja
+    //Query - Dar de Baja
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.fechaBaja = :fechaBaja WHERE p.idProyecto = :idProyecto")
     PrProyectos updateFechaBaja(@Param("idProyecto") Integer idProyecto, @Param("fechaBaja") Date fechaBaja);

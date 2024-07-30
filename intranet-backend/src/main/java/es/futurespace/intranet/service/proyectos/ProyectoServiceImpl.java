@@ -209,6 +209,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
+    //Añadir fecha de baja
     @Override
     public PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException {
 
@@ -224,6 +225,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    
+    //Eliminar fecha de baja
     @Override
     public PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException {
 

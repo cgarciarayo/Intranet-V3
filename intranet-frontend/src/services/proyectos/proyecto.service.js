@@ -70,6 +70,7 @@ function updateProject (idProyecto, panelProyectoDTO) {
     })
 }
 
+//Dar fecha de baja
 function updateFechaBaja (idProyecto) {
     return AXIOS({
         method: 'put',

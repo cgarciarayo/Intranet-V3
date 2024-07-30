@@ -226,6 +226,7 @@ function getSelectorProjects(params){
     })
 }
 
+//Añadir fecha de baja
 function updateFechaBaja (idProyecto) {
     return AXIOS({
         method: 'put',
@@ -238,6 +239,7 @@ function updateFechaBaja (idProyecto) {
     })
 }
 
+//Eliminar fecha de baja
 function borrarFechaBaja (idProyecto){
     return AXIOS({
         method: 'put',

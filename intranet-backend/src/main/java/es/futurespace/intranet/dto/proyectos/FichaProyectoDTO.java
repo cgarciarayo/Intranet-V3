@@ -32,6 +32,7 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
+    //Campo para dar de baja.
     private Date fechaBaja;
 
     @NotNull

@@ -118,6 +118,7 @@ const messages = {
     lDeleteDocument: '¿Desea eliminar este documento?',
     /*lDeactivateItem: 'El documento antiguo se va a conservar en el servidor, pero no se podrá subir ficheros con el mismo nombre. ¿Desea dar de baja el registro?',*/
     lDeactivateItem: 'El documento se va a eliminar. ¿Desea dar de baja el registro?',
+    //Línea para desactivar proyecto
     lDeactivateProject: "¿Desea dar de baja el proyecto?",
     lActivateItem: '¿Desea activar de nuevo este elemento?',
     /*lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',*/

@@ -132,6 +132,7 @@ public class ProyectosController {
         }
     }
 
+    //Dar de baja mediante campo fechaBaja
     @PutMapping(value = "/proyecto/updateFechaBaja",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
