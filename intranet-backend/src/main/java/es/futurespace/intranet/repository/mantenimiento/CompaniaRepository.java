@@ -34,6 +34,7 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
     @Query(value = """
             SELECT co FROM CoCompania co WHERE co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or 
                                                co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or
+                                               co.nombre LIKE %:userTextFilter% and co.fechaBaja is not null or
                                                co.cif LIKE %:userTextFilter% and co.fechaBaja is null ORDER BY co.nombre ASC
             """)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
@@ -48,6 +49,16 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             SELECT co FROM CoCompania co WHERE co.fechaBaja is null ORDER BY co.nombre ASC\
             """)
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = """
+            SELECT co FROM CoCompania co ORDER BY co.nombre ASC\
+            """)
+    Page<CoCompania> findAllCoCompaniaPageableActiveAndNoActive(Pageable pageable);
+
+    @Query(value = """
+            SELECT co FROM CoCompania co WHERE co.fechaBaja is null ORDER BY co.nombre ASC\
+            """)
+    Page<CoCompania> findAllCoCompaniaPageableActive(Pageable pageable);
 
     @Query("SELECT co FROM CoCompania co WHERE co.nombre=:nombre")
     List<CoCompania> getcompaniaNombre(String nombre);

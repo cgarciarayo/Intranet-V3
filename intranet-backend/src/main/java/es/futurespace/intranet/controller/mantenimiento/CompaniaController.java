@@ -52,19 +52,29 @@ public class CompaniaController {
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
-            Page<CoCompania> compania;
+            Page<CoCompania> compania = null;
 
-            /*************************************************************************
-             * Modificación: se comprueba si el usuario ha escrito en el buscador,   *
-             * entonces se diferencia el caso de mostrar la/s compañias que          *
-             * coincidan con el texto "userTextFilter" o se muestran todas las       *
-             * compañias de la BBDD.                                                 *
-             *************************************************************************/
+            /******************************************************************************
+             * Modificación: se comprueba si el usuario ha escrito en el buscador o no,   *
+             * y dentro de cada uno de esos casos, se comprueba si está activo el check   *
+             * de "Ver Activas" para realizar una consulta u otra.                        *
+             ******************************************************************************/
 
-            if(filtroActivo && !userTextFilter.isEmpty()){
-                compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
-            } else {
-                compania = companiaService.getAllCompanias(pageable, userTextFilter);
+            if(userTextFilter.isEmpty()){ //Buscador Vacío.
+                if(filtroActivo){ //Ver Activas ON
+                    compania = companiaService.getAllCompaniasActive(pageable);
+                }
+                else { //Ver Activas OFF
+                    compania = companiaService.getAllCompanias(pageable, userTextFilter);
+                }
+            }
+            else { //Buscador con Contenido.
+                if(filtroActivo){ //Ver Activas ON
+                    compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+                }
+                else { //Ver Activas OFF
+                    compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+                }
             }
 
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
