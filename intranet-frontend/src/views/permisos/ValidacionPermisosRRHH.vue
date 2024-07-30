@@ -58,11 +58,15 @@
               {{ this.$t("bExport") }}
             </v-btn>
           </v-row>
-          <v-row v-if="this.selectedTab === tabs.JUSTIFIED" class="pt-5 ml-3 pb-5">
-            <h2 class="font-weight-bold mt-1">{{this.tituloBloqueConsulta}}</h2>
+          <v-row
+            v-if="this.selectedTab === tabs.JUSTIFIED"
+            class="pt-5 ml-3 pb-5"
+          >
+            <h2 class="font-weight-bold mt-1">
+              {{ this.tituloBloqueConsulta }}
+            </h2>
           </v-row>
           <v-row v-if="this.selectedTab === tabs.JUSTIFIED">
-            
             <v-col cols="12" sm="3">
               <v-text-field
                 v-model="employeeName"
@@ -896,7 +900,7 @@ export default {
         totalPages: 0,
         pageCount: 0,
       },
-      tituloBloqueConsulta:'Consulta Permisos',
+      tituloBloqueConsulta: "Consulta Permisos",
       buscado: false,
       selectorEmployee: false,
       selectedTab: "",
@@ -1104,13 +1108,13 @@ export default {
         });
       } catch (error) {
         this.gestionAvisos(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.data.errorKey),
-            false,
-            false
-          );
+          error,
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + error.response.data.errorKey),
+          false,
+          false
+        );
       }
     },
 
@@ -1541,13 +1545,15 @@ export default {
     isDisabled() {
       switch (this.selectedTab) {
         case this.tabs.HOLIDAYS_VALIDATION_PENDING_RRHH:
-          return this.requestRRHH.length == 0;
+          return this.requestRRHH.length === 0;
         case this.tabs.HOLIDAYS_PENDING_VALIDATION:
-          return this.requestGeneral.length == 0;
+          return this.requestGeneral.length === 0;
         case this.tabs.VALIDATE_JUSTIFICATION:
-          return this.requestPendienteJust.length == 0;
+          return this.requestPendienteJust.length === 0;
         case this.tabs.JUSTIFIED:
-          return this.requestJustified.length == 0;
+          return this.requestJustified.length === 0;
+        default:
+          return false;
       }
     },
   },
