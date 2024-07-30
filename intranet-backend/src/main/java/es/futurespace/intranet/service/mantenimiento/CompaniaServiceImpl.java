@@ -310,7 +310,26 @@ public class CompaniaServiceImpl implements CompaniaService {
     public Page<CoCompania> getAllCompanias(Pageable pageable, String userTextFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
+            //return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
+            return companiaRepository.findAllCoCompaniaPageableActiveAndNoActive(pageable);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que solo busca en BBDD las compañías activas.
+     * @param pageable
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public Page<CoCompania> getAllCompaniasActive(Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            return companiaRepository.findAllCoCompaniaPageableActive(pageable);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
