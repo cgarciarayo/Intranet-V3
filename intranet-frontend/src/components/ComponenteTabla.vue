@@ -282,13 +282,11 @@
             >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader
           >
           <p
-            v-if="deshabilitarPaginacion(pageCount)"
             class="mb-0 mt-3 pr-0 hide_element1000px"
           >
             {{ $t("lGoToPage") }}
           </p>
           <v-select
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :items="getArrayNumPages(pageCount)"
             class="px-3 mr-1 mt-2 py-0"
@@ -1825,16 +1823,14 @@
         </v-col>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :length="pageCount"
-            :total-visible="5"
+            :total-visible="7"
             class="mt-n2"
           ></v-pagination>
         </v-col>
         <v-col
           cols="auto"
-          v-if="deshabilitarPaginacion(pageCount)"
           class="mr-0"
         >
           <v-row justify="end">
