@@ -5,6 +5,7 @@ export const proyectoService = {
     retrieveProjectInfoIA,
     saveNewProject,
     updateProject,
+    updateFechaBaja,
     getEmpleadosCanBeValidators,
     getSonProjects,
     retrieveProjectWorkTeamInfo,
@@ -62,6 +63,17 @@ function updateProject (idProyecto, panelProyectoDTO) {
         method: 'put',
         url: '/api/proyecto/' + idProyecto,
         data: panelProyectoDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateFechaBaja (idProyecto) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/updateFechaBaja/' + idProyecto,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

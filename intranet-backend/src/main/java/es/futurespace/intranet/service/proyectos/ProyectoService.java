@@ -9,6 +9,8 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import jakarta.mail.MessagingException;
+
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -19,6 +21,10 @@ public interface ProyectoService {
 
     List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException;
     PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
+
+    PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
+
+    PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;
 
     ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
