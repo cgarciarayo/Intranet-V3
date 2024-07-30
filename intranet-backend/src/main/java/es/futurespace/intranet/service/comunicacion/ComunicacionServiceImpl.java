@@ -412,6 +412,25 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         String nombre = video.getNombre();
         String descripcion = video.getDescripcion();
         String url = video.getUrl();
+        Integer id = video.getIdVideo();
+
+        if(id != null) {
+            if (videosRepository.existsByNombreNotId(nombre, id)) {
+                throw new IntranetException(ErroresEnum.VIDEO_NAME_DUPLICATE);
+            }
+
+            if (videosRepository.existsByUrlNotId(url, id)) {
+                throw new IntranetException(ErroresEnum.VIDEO_URL_DUPLICATE);
+            }
+        } else {
+            if (videosRepository.existsByNombre(nombre)) {
+                throw new IntranetException(ErroresEnum.VIDEO_NAME_DUPLICATE);
+            }
+
+            if (videosRepository.existsByUrl(url)) {
+                throw new IntranetException(ErroresEnum.VIDEO_URL_DUPLICATE);
+            }
+        }
 
         validateDocumentAndVideoCommonsCamps(fechaPublicacion, nombre, url, userLoggedIn);
 

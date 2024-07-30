@@ -195,6 +195,8 @@ public enum ErroresEnum {
     URL_NULL("1506", "null url"),
     VIDEO_NOT_FOUND("1507", "video not found"),
     OFFICE_ID_NULL("1508", "null office id"),
+    VIDEO_NAME_DUPLICATE("1509", "Duplicate name"),
+    VIDEO_URL_DUPLICATE("1510", "Duplicate URL"),
 
 
     //Modulo mantenimiento (1600 - 1799)
