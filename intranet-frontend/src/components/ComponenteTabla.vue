@@ -307,7 +307,7 @@
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="this.loadingData"
-        class="body-2 font-weight-bold"
+        class="elevation-0 table mt-3 mb-3"
         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
