@@ -38,7 +38,6 @@
                         :cerrar="closeEdit"
                         :dialogo="dialogEditRoles"
                         :flagEditarRoles="true"
-                        :flag-proyectos="false"
                         @guardarDatos="saveChecksRoles"
                         @guardarRolSeleccionadoCheck="guardarRolSeleccionadoCheck"
                         :roles="rolesEmpleados"
@@ -46,7 +45,6 @@
     </componente-dialogo>
     <componente-tabla-paginacion-back
         :elements="elements"
-        :flag-proyectos="false"
         :headers="headers"
         :call-edit="editItem"
         :page.sync="optionsTable.page"

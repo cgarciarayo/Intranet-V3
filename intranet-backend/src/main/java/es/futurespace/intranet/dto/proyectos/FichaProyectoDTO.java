@@ -32,8 +32,6 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
-    private Date fechaBaja;
-
     @NotNull
     @NotBlank(message = LogConstants.LOG_PLACE_NULL)
     private String lugar;
@@ -77,7 +75,7 @@ public class FichaProyectoDTO {
     private String nombreCompania;
 
     public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin,
-                            Date fechaGarantia, Date fechaBaja, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
+                            Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
                             Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
                             Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto,
@@ -88,7 +86,6 @@ public class FichaProyectoDTO {
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
         this.fechaArranqueProyecto = fechaArranqueProyecto;
-        this.fechaBaja = fechaBaja;
         this.lugar = lugar;
         this.observaciones = observaciones;
         this.idTipoProyecto = idTipoProyecto;

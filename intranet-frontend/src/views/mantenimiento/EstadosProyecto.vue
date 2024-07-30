@@ -27,7 +27,6 @@
                         :ancho="ancho"
                         :cerrar="close"
                         :dialogo="dialogSave"
-                        :flag-proyectos="false"
                         :itemPorDefecto="defaultEstadosProyecto"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
@@ -50,7 +49,6 @@
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
-                                   :flagProyectos="false"
                                    @updateData="actualizarTablaEstadosProyecto"
     ></ComponenteTablaPaginacionBack>
   </div>
@@ -87,7 +85,6 @@ export default {
       icon: '',
       buttonYesOrNo: false,
       labelTextArea: '',
-      flagProyectos: false,
       flagTextArea: false,
       textAreaValidation: '',
       isPersistent: false,

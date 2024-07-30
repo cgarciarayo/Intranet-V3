@@ -148,8 +148,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     p.idEstadoProyecto=ep.idEstadoProyecto\
                     """);
 
-
-
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
@@ -167,8 +165,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
-                        "AND p.fechaBaja IS NULL");
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
 
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////

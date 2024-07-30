@@ -209,34 +209,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
-    @Override
-    public PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException {
-
-        if (idProyecto == null) {
-            throw new IntranetException(PROJECT_ID_IS_NULL);
-        }else{
-            PrProyectos proyecto = proyectoRepository.findByIDProyecto(idProyecto);
-            Date fechaBaja = Date.valueOf(LocalDate.now());
-            proyecto.setFechaBaja(fechaBaja);
-            // Añadir usuario cia
-            proyecto = proyectoRepository.save(proyecto);
-            return proyecto;
-        }
-    }
-
-    @Override
-    public PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException {
-
-        if (idProyecto == null) {
-            throw new IntranetException(PROJECT_ID_IS_NULL);
-        }else{
-            PrProyectos proyecto = proyectoRepository.findByIDProyecto(idProyecto);
-            proyecto.setFechaBaja(null);
-            // Añadir usuario cia
-            proyecto = proyectoRepository.save(proyecto);
-            return proyecto;
-        }
-    }
 
 
     /**
@@ -455,11 +427,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
                 }
             }
-
-            /*if(proyectoBeforeUpdate.getFechaBaja() == null){
-                Date resultDate = Date.valueOf(LocalDate.now());
-                proyectoRepository.updateFechaBaja(proyecto.getIdProyecto(), resultDate);
-            }*/
 
             //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
