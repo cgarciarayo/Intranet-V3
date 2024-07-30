@@ -104,21 +104,14 @@
                   <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-<<<<<<< intranet-frontend/src/components/ComponenteTablaPaginacionBack.vue
-
             <v-list-item  @click="activeItem(item)" v-if="!item.noMostrar && (item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
               <v-list-item  @click="activeItem(item)" v-else-if="callActiveItem && (item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
-=======
-              
->>>>>>> intranet-frontend/src/components/ComponenteTablaPaginacionBack.vue
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </span>
         
-              
-            
               
             </v-list>
           </v-menu>
