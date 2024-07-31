@@ -112,7 +112,6 @@ public class TiposActividadController {
      */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) {
         return ResponseEntity.ok(tiposActividadService.getAllTipoActividad(filterActive));
     }
@@ -124,7 +123,6 @@ public class TiposActividadController {
      */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTO0CONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividadProyecto0(boolean filterActive) throws IntranetException {
 
         return ResponseEntity.ok(tiposActividadService.getTipoActividadProyecto0(filterActive));
@@ -136,7 +134,6 @@ public class TiposActividadController {
      */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividad(boolean filterActive) throws IntranetException{
 
         return ResponseEntity.ok(tiposActividadService.getActividad(filterActive));
@@ -149,7 +146,6 @@ public class TiposActividadController {
 
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADPROYECTOESTADOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<CtTiposActividad>> getTipoActividadEstados(boolean filterActive) throws IntranetException{
 
         return ResponseEntity.ok(tiposActividadService.getActividadOtrosEstados(filterActive));
@@ -162,7 +158,6 @@ public class TiposActividadController {
      */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<CtTiposActividad> getAllTipoActividadIA() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -226,7 +221,7 @@ public class TiposActividadController {
 
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllTipoPermisoActivity() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
 
         try {
             List<CtTiposActividad> actividadPermisos=tiposActividadService.getAllTipoPermisoActivity();

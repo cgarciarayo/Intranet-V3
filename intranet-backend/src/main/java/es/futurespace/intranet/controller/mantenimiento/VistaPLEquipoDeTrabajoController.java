@@ -31,13 +31,9 @@ public class VistaPLEquipoDeTrabajoController {
     /**
      * GET /api/plEmpleadosEquipo/getAllPlEquiposDeTrabajoEmpleado
      * Método que devuelve los equipos de trabajo que pertenecen a un Project Leader
-     * @param idCiaEmpleado
-     * @param fechaInicio
-     * @param fechaFin
      * @return ResponseEntity con status 200 (OK) y body con la lista de equipos de trabajo
      *         ResponseEntity con status 400 (Bad Request)
      *         ResponseEntity con status 500 (Internal Server Error)
-     * @throws IntranetException
      */
     @GetMapping(value = ApiConstants.VISTAPLEQUIPOSDETRABAJOCONTROLLER_OBTENERPLEQUIPOSDETRABAJOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -54,10 +50,7 @@ public class VistaPLEquipoDeTrabajoController {
     /**
      * POST /api/plEmpleadosEquipo/exportarEquipo
      * Método POST que recibe la información del equipo de trabajo para exportarlo a un archivo Excel.
-     * @param equipoTrabajoJson
-     * @param response
      * @return Objeto ModelAndView
-     * @throws IntranetException
      */
     @PostMapping(value = ApiConstants.VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)

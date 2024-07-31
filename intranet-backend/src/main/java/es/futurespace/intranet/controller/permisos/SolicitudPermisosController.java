@@ -301,14 +301,10 @@ public class SolicitudPermisosController {
 
     /**
      * POST api/permiso/exportarPermisos
-     *
-     * Mëtodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
+     * Metodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
      * poder luego exportarlos a un archivo Excel.
      *
-     * @param permisos
-     * @param response
      * @return modelAndView
-     * @throws IntranetException
      */
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_EXPORTAR_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExportarPermisosExcel (@RequestBody List<Object> permisos,
@@ -316,14 +312,14 @@ public class SolicitudPermisosController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin(); //Se comprueba el usuario...
 
-        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<ValidacionPermisosDTO>();
+        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();//...se conforma la lista de permisos y mediante mapper se transforma cada...
                                                 //..."Object" que contiene la lista en tipo "ValidacionPermisosDTO"...
 
 
-        for(int i=0; i<permisos.size(); i++) //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
-        {
-            listaPermisos.add(mapper.convertValue(permisos.get(i), ValidacionPermisosDTO.class));
+        //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
+        for (Object permiso : permisos) {
+            listaPermisos.add(mapper.convertValue(permiso, ValidacionPermisosDTO.class));
         }
         try {
             ModelAndView modelAndView = solicitudPermisosService.getPermisosExcel(listaPermisos, response);

@@ -136,13 +136,13 @@ public class UnidadesEjecucionController {
             log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET,filtroActivo);
 
             List<UnidadesEjecucionDTO> unidadesEjecucionDTOList;
+            List<CtUnidadesEjecucion> unidadesEjecucion;
             if (filtroActivo) {
-                List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getUnidadesEjecucionActivasList();
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
+                unidadesEjecucion = unidadesEjecucionService.getUnidadesEjecucionActivasList();
             } else {
-                List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getAllUnidadesEjecucionNoPage();
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
+                unidadesEjecucion = unidadesEjecucionService.getAllUnidadesEjecucionNoPage();
             }
+            unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
             return new ResponseEntity<>(unidadesEjecucionDTOList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

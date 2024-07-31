@@ -13,13 +13,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * Controller para gestionar los Compromisos
  */
-@Controller
+@RestController
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
 public class CompromisosController {
@@ -65,7 +64,6 @@ public class CompromisosController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<Page<CtCompromisos>> getCompromisos(boolean filtroActivo, @RequestParam(required = false,
             defaultValue = "") String userTextFilter, Pageable pageable) throws IntranetException {
 

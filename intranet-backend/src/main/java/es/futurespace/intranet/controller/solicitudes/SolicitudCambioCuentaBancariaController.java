@@ -56,7 +56,7 @@ public class SolicitudCambioCuentaBancariaController {
                 encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
             }
 
-            if (encriptadaBBDD == null || encriptadaBBDD.equals("")) {
+            if (encriptadaBBDD == null || encriptadaBBDD.isEmpty()) {
                 encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
             } else {
                 String cuentaDesencriptadaBBDD = cuentaBancariaService.desencriptarCuentaBancariaBBDD(encriptadaBBDD);
@@ -77,7 +77,6 @@ public class SolicitudCambioCuentaBancariaController {
      * @param nCuenta Que el usuario quiere utilizar como nuevo número de cuenta.
      *                El número de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
      *                y que corresponde con el algoritmo de la clase java CryptographyUtils
-     * @return
      */
     @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
