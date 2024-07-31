@@ -352,6 +352,7 @@ const messages = {
   lPermissionType:"Permission type",
   lPermissionCondition:"Special condition",
   lPermissionHours:"Permission by hours",
+  lTypeDevelopmentAlreadyExists: 'The type of develoment already exists',
   lTypeProject: 'Type project',
   lNumPeriod: 'Nº of Periods',
   lPeriodicAlarm: 'Periodic',
