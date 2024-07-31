@@ -23,7 +23,6 @@
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
-    <!-- flag-proyectos para fechaBaja -->
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho"
                         :cerrar="close"

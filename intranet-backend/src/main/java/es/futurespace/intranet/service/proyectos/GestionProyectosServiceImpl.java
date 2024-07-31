@@ -165,9 +165,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                //Añadido campo de fechaBaja a la query
-                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
-                        "AND p.fechaBaja IS NULL");
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
 
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////

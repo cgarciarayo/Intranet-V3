@@ -209,37 +209,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
-    //Añadir fecha de baja
-    @Override
-    public PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException {
-
-        if (idProyecto == null) {
-            throw new IntranetException(PROJECT_ID_IS_NULL);
-        }else{
-            PrProyectos proyecto = proyectoRepository.findByIDProyecto(idProyecto);
-            Date fechaBaja = Date.valueOf(LocalDate.now());
-            proyecto.setFechaBaja(fechaBaja);
-            // Añadir usuario cia
-            proyecto = proyectoRepository.save(proyecto);
-            return proyecto;
-        }
-    }
-
-    
-    //Eliminar fecha de baja
-    @Override
-    public PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException {
-
-        if (idProyecto == null) {
-            throw new IntranetException(PROJECT_ID_IS_NULL);
-        }else{
-            PrProyectos proyecto = proyectoRepository.findByIDProyecto(idProyecto);
-            proyecto.setFechaBaja(null);
-            // Añadir usuario cia
-            proyecto = proyectoRepository.save(proyecto);
-            return proyecto;
-        }
-    }
 
 
     /**

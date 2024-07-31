@@ -37,7 +37,6 @@
                          :flag-gestion-proyectos="true"
                          :flag-kick-off-date="true"
     ></componente-cabecera>
-        <!-- flag-proyectos para fechaBaja -->
     <componente-tabla-paginacion-back
         class="mt-5"
         ref="componenteTabla"

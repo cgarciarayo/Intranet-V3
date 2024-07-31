@@ -33,10 +33,6 @@ public class PrProyectos {
     @Column(name = "fechaArranqueProyecto")
     private java.sql.Date fechaArranqueProyecto;
 
-    //Columna para dar de baja
-    @Column(name = "fechaBaja")
-    private java.sql.Date fechaBaja;
-
     @Column(name = "lugar", length = 30)
     private String lugar;
 
