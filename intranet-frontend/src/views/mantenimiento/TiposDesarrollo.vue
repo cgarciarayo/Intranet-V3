@@ -233,34 +233,36 @@ export default {
             }
           })
     },
+    /*************************************************************************************
+     * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
+     * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
+     *************************************************************************************/
     addTipoDesarrollo(editedItem) {
-  /*************************************************************************************
-   * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
-   * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
-   *************************************************************************************/
     this.editedItem.nombre = editedItem.nombre;
-
     this.message = this.$t('lSaving');
     this.activaSpinner();
-
     const serviceMethod = this.editedItem.idTipoDesarrollo === -1 ? tipoDesarrolloService.createTipoDesarrollo : tipoDesarrolloService.updateTipoDesarrollo;
 
     serviceMethod(this.editedItem)
       .then(() => {
-        this.getAllTiposDesarrollo();
-        this.resetearEditedItem();
-        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idTipoDesarrollo === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+      this.getAllTiposDesarrollo();
+      //this.resetearEditedItem();
+      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idTipoDesarrollo === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+      //MODIFICACIÓN: Se cambia this.resetearEditedItem() después de gestionAvisos() porque este método lo que hace
+      //es cambiar el valor de idTipoDesarrollo a - 1 al reiniciar this.editedItem e this.IndexItem a valores
+      //predeterminados, y provoca que siempre entre en la misma condición(dar de alta)
+      this.resetearEditedItem();
       })
       .catch((error) => {
         const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
-          ? 'e' + error.response.data.errorKey 
-          : 'lTipoDesarrolloAlreadyExists';
+          ? 'e' + error.response.data.errorKey : 'lTypeDevelopmentAlreadyExists';
         this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
       })
       .finally(() => {
         this.desactivaSpinner();
       });
   },
+
     activateTipoDesarrollo(item) {
       this.message = this.$t('lActivatingItem')
       this.activaSpinner()

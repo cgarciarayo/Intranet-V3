@@ -45,6 +45,7 @@ const messages = {
     lAtItPermissionsDescription: 'Días de ausencia al trabajo con una baja médica, si está en situación de incapacidad temporal.',
     lAuthor: 'Autor',
     lBadProbability: 'Un porcentaje válido es requerido',
+    lTypeDevelopmentAlreadyExists: 'El tipo de desarrollo ya existe',
     lTextCalendar: 'Siempre que el proyecto lo permita, se tiene que disfrutar de al menos 15 días de vacaciones entre los meses de julio y agosto',
     lBackToLoad: 'Volver a cargar',
     lBankCode: 'Entidad',
