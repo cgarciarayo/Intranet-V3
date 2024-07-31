@@ -32,6 +32,9 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
+    //Campo para dar de baja.
+    private Date fechaBaja;
+
     @NotNull
     @NotBlank(message = LogConstants.LOG_PLACE_NULL)
     private String lugar;

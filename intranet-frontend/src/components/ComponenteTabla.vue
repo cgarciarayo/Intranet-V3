@@ -2428,6 +2428,8 @@ export default {
 };
 </script>
 <style scoped>
+
+/* Fuente para las tablas:  "elevation-0 table mt-3 mb-3 Pb-3"*/
 .v-data-table .v-data-table__wrapper table thead tr th {
   font-size: 14px !important;
 }

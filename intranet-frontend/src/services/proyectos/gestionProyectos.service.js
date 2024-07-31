@@ -224,3 +224,29 @@ function getSelectorProjects(params){
     })
 }
 
+//Añadir fecha de baja
+function updateFechaBaja (idProyecto) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/updateFechaBaja',
+        data: idProyecto,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Eliminar fecha de baja
+function borrarFechaBaja (idProyecto){
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/borrarFechaBaja',
+        data: idProyecto,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+

@@ -69,6 +69,18 @@ function updateProject (idProyecto, panelProyectoDTO) {
     })
 }
 
+//Dar fecha de baja
+function updateFechaBaja (idProyecto) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/updateFechaBaja/' + idProyecto,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 function getEmpleadosCanBeValidators () {
     return AXIOS({
         method: 'get',

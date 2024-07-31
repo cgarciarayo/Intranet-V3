@@ -20,6 +20,12 @@ public interface ProyectoService {
     List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException;
     PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
 
+    //Añadir fecha de baja
+    PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
+
+    //Eliminar fecha de baja
+    PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;
+
     ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
     ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasaActividad, Boolean migrarImputaciones) throws IntranetException, MessagingException;

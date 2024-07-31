@@ -33,6 +33,7 @@
                         :singleSelection="singleSelection"
                         :titulo="this.$t('tAssignRoles')">
     </componente-dialogo>
+        <!-- flag-proyectos para fechaBaja -->
     <componente-dialogo ref="componenteDialogoEditar"
                         :ancho="ajusteDialog"
                         :cerrar="closeEdit"

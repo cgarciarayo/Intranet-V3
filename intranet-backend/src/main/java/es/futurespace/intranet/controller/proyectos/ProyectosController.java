@@ -130,6 +130,35 @@ public class ProyectosController {
         }
     }
 
+    //Dar de baja mediante campo fechaBaja
+    @PutMapping(value = "/proyecto/updateFechaBaja",
+                produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<PrProyectos> updateFechaBaja(@RequestBody Integer idProyecto) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            return new ResponseEntity<>(proyectoService.updateFechaBaja(idProyecto), HttpStatus.OK);
+        }catch(IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @PutMapping(value = "/proyecto/borrarFechaBaja",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<PrProyectos> borrarFechaBaja(@RequestBody Integer idProyecto) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            return new ResponseEntity<>(proyectoService.borrarFechaBaja(idProyecto), HttpStatus.OK);
+        }catch(IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @PostMapping(value = "/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones) throws IntranetException, MessagingException {
