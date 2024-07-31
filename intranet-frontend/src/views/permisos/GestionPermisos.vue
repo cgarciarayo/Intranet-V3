@@ -140,7 +140,7 @@
           <v-pagination 
             v-model="pageOptions.page" 
             :length="pageOptions.pageCount" 
-            :total-visible="10"
+            :total-visible="5"
             class="mt-n2"></v-pagination>
         </v-col>
         <v-col cols="auto" md="auto" class="mr-0">
