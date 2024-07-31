@@ -172,10 +172,13 @@ const messages = {
   lExternalTrainingDescription: 'Hours dedicated to training provided that the trainer/speaker who teaches is not an employee of Future Space. Eg English classes, on-line, face-to-face training and/or attendance at conferences or seminars.',
   lFaxNumber: 'Fax',
   lFilter: 'Filter by name',
-  lFilterProjects: '',
+  lFilterProjects: 'Filter by project name or code',
+  lFilterCompania: 'Filter by type name or cif',
+  lFilterPermissionsOrEmployee: "Filter by Employee or permission",
+  lFilterPermisos: "Filter by permission name",
   lFilterCiaCode: 'Filter by Code or Employee',
   lFilterClients: 'Filter by Code, Name, CIF or Country',
-  lFilerRequests:'Filter by request type',
+  lFilterRequests:'Filter by request type',
   lFilterEUCode: 'Filter by EU Code or Name',
   lFilterHour: 'Filter by Hour',
   lFilterOptions: 'Filter Options',
@@ -776,6 +779,7 @@ const messages = {
   tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
   tMessageCard: '*This card will only give access to the office today',
   tNote: '*NOTE',
+  ttFilePermission:'The file must be a .pdf, .png, or .docx',
   // ====== TABLE HEADERS ======
   hFullName: 'Full name',
   hTotal: 'Total',
@@ -1238,6 +1242,8 @@ const messages = {
   e1506: 'null url',
   e1507: 'video not found',
   e1508: 'null office id',
+  e1509: 'Duplicate name',
+  e1510: 'Duplicate URL',
   // ====== Módulo mantenimiento (1600 - 1799) ======
   // ====== Alarmas (1600 - 1609) ======
   e1600: 'Invalid alarm parameters',

@@ -55,8 +55,6 @@ public class TiposProyectoController {
      */
     @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-
-    @ResponseBody
     public ResponseEntity<List<CtTiposProyecto>> getAllTiposProyecto(@RequestParam boolean filterActive) {
         return ResponseEntity.ok(tiposProyectoService.getAllTipoProyectos(filterActive));
     }

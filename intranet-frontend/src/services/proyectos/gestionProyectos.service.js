@@ -12,9 +12,7 @@ export const gestionProyectosService = {
     getProjectsByIdValidador,
     getProjectsByIdManager,
     getAllEmployeesIdsByProjects,
-    getSelectorProjects,
-    updateFechaBaja,
-    borrarFechaBaja
+    getSelectorProjects
 }
 
 // executes the request to get all contacts

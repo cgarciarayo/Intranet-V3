@@ -247,61 +247,92 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         }
     }
 
+
     /**
-     * Método para obtener las solicitudes por año y empleado
-     *
+     * Método para obtener las solicitudes por año tipo  permiso y empleado
      * @param idCiaEmpleado Identificador del empleado
-     * @param year          Año buscado
+     * @param year Año buscado
+     * @param idTipoPermiso tipo de permiso
      * @return Lista de permisos
-     * @throws IntranetException Excepción controlada de tipo IntranetException
+     * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado, Integer year) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            List<PmSolicitudPermiso> permisosEmpleado = new ArrayList<>();
+    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYearAndTypePermission(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) throws IntranetException {
+    String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    try {
+        List<PmSolicitudPermiso> permisosEmpleado;
 
-            /****************************************************************************************
-             * Modificación: se ha sustituido la comparación de null por cero, ya que se espera un  *
-             * entero, por lo que se debe comparar con cero.                                        *
-             ****************************************************************************************/
+        // hace una búsqueda para todos los permisos al estar los "filtros" a 0
+        if (idCiaEmpleado == 0 && year == 0 && idTipoPermiso == 0) {
+            log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
+            permisosEmpleado = solicitudesPermisosRepository.getAllFilteredTotal();
+        } else {
+            // Construye el log y llama al método adecuado
+            String logMessage = buildLogMessage(idCiaEmpleado, year, idTipoPermiso);
+            log.info(logMessage, userLoggedIn, idCiaEmpleado, year, idTipoPermiso);
 
-                //CASO: se busca solo por año
-            if (idCiaEmpleado == 0 && year != 0) {
-                log.info(LogConstants.LOG_GET_BY_YEAR, userLoggedIn, year);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
-                //CASO: se busca solo por empleado
-            } else if (idCiaEmpleado != 0 && year == 0) {
-                log.info(LogConstants.LOG_GET_BY_EMPLOYEE, userLoggedIn, idCiaEmpleado);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
-                //CASO: se busca por ambos
-            } else if (idCiaEmpleado != 0) {
-                log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
-            } else if (idCiaEmpleado == 0 && year == 0) {
-                log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
-                permisosEmpleado = solicitudesPermisosRepository.getAllFilteredTotal();
-            }
-
-            List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
-            log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
-            //Se crea el DTO
-            for (PmSolicitudPermiso permisos : permisosEmpleado) {
-                SolicitudPermisosDTO permiso;
-                String nombreCompleto = permisos.getEmpleado().getNombre() + " " + permisos.getEmpleado().getPrimerApellido() +
-                        " " + permisos.getEmpleado().getSegundoApellido();
-                permiso = new SolicitudPermisosDTO(permisos, nombreCompleto);
-                solicitudPermisosDTOS.add(permiso);
-            }
-            return solicitudPermisosDTOS;
-
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            permisosEmpleado = fetchPermisosEmpleado(idCiaEmpleado, year, idTipoPermiso);
         }
 
+        // Crea los DTOs a partir de los permisos
+        List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
+        log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
+        //Se crea el DTO
+        for (PmSolicitudPermiso permisos : permisosEmpleado) {
+            SolicitudPermisosDTO permiso;
+            String nombreCompleto = permisos.getEmpleado().getNombre() + " " + permisos.getEmpleado().getPrimerApellido() +
+                    " " + permisos.getEmpleado().getSegundoApellido();
+            permiso = new SolicitudPermisosDTO(permisos, nombreCompleto);
+            solicitudPermisosDTOS.add(permiso);
+        }
+        return solicitudPermisosDTOS;
+
+    } catch (Exception e) {
+        log.error(e);
+        throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+}
 
+// Construye el mensaje de log basado en los parámetros
+private String buildLogMessage(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) {
+    if (idCiaEmpleado != 0 && year != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE_TYPE;
+    } else if (idCiaEmpleado != 0 && year != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE;
+    } else if (idCiaEmpleado != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_EMPLOYEE_TYPE;
+    } else if (year != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_TYPE;
+    } else if (idCiaEmpleado != 0) {
+        return LogConstants.LOG_GET_BY_EMPLOYEE;
+    } else if (year != 0) {
+        return LogConstants.LOG_GET_BY_YEAR;
+    } else if (idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_TYPE;
+    } else {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE;
+    }
+}
 
+// Llama al método adecuado para obtener los permisos
+private List<PmSolicitudPermiso> fetchPermisosEmpleado(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) {
+    if (idCiaEmpleado != 0 && year != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoYearAndTipo(idCiaEmpleado, year, idTipoPermiso);
+    } else if (idCiaEmpleado != 0 && year != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
+    } else if (idCiaEmpleado != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndTipoAprobado(idCiaEmpleado, idTipoPermiso);
+    } else if (year != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByYearAndTipoAprobado(year, idTipoPermiso);
+    } else if (idCiaEmpleado != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
+    } else if (year != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
+    } else if (idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByTipoAprobado(idTipoPermiso);
+    } else {
+        return solicitudesPermisosRepository.getAllFilteredTotal();
+    }
+}
     /**
      * Método para obtener los PLS de los proyectos a los que pertenece el empleado
      *

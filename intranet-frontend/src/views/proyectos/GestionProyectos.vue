@@ -41,15 +41,12 @@
     <componente-tabla-paginacion-back
         class="mt-5"
         ref="componenteTabla"
-        :flag-proyectos="true"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
         :total-pages="optionsTable.totalPages"
         :loading-data="loadingData"
         :call-edit="editItem"
-        :call-delete="deleteItem"
-        :call-active-item="activeItem"
         @updateData="updatePage"
         @downloadOfferEvent="getLastOffer"
         @downloadOrderEvent="getLastOrder"
@@ -58,7 +55,7 @@
 </template>
 
 <script>
-import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service"
+import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
 import {ofertasService} from "@/services/mantenimiento/ofertas.service";
 import {pedidosService} from "@/services/mantenimiento/pedidos.service";
@@ -168,111 +165,6 @@ export default {
       this.$router.push('/intranet/gestionProyectos/proyecto/' + this.$route.params.originView +'/'+ idProyectoEdit);
 
     },
-    deleteItem(item) {
-      this.editedIndex = this.projectsItems.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.gestionAvisos(
-        "question",
-        this.$t("tDeactivateItem"),
-        this.$t("lDeactivateProject"),
-        true,
-        true
-      );
-      this.$refs.modalDialog.popUpPromise().then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm();
-        } else if (result.isDismissed) {
-          //this.closeDelete();
-        }
-      });
-    },
-
-    deleteProject(){
-      this.activarSpinner();
-      this.message = this.$t("lPerformingOperation");
-      gestionProyectosService
-        .updateFechaBaja(this.editedItem.proyecto.idProyecto)
-        .then(() => {
-          console.log("Log Then");
-          this.desactivarSpinner();
-          this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
-          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-          // this.gestionAvisos(
-          //   "success",
-          //   this.$t("tOkAlert"),
-          //   this.$t("lDeleteAlert"),
-          //   false,
-          //   false
-          // );
-        })
-        .catch((error) => {
-          console.log(error);
-          this.desactivarSpinner();
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.data["errorKey"]),
-            false,
-            false
-          );
-        });
-    },
-
-    deleteItemConfirm() {
-      this.deleteProject();
-      //this.closeDelete();
-    },
-
-    activeItem(item) {
-      this.editedIndex = this.projectsItems.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
-      this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.activateItemConfirm();
-            } else if (result.isDenied) {
-              this.isPersistent = false
-            }
-          })
-          
-    },
-
-    activeProject(){
-      this.activarSpinner();
-      this.message = this.$t("lPerformingOperation");
-      gestionProyectosService
-        .borrarFechaBaja(this.editedItem.proyecto.idProyecto)
-        .then(() => {
-          console.log("Log Then");
-          this.desactivarSpinner();
-          this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
-          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-          // this.gestionAvisos(
-          //   "success",
-          //   this.$t("tOkAlert"),
-          //   this.$t("lDeleteAlert"),
-          //   false,
-          //   false
-          // );
-        })
-        .catch((error) => {
-          console.log(error);
-          this.desactivarSpinner();
-          this.gestionAvisos(
-            "success",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.data["errorKey"]),
-            false,
-            false
-          );
-        });
-    },
-    activateItemConfirm(){
-      this.activeProject();
-    },
 
     updatePage(pageOptions){
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
@@ -330,7 +222,6 @@ export default {
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
-              console.log(this.projectsItems)
               if (this.projectsItems.length === 0) {
                 this.desactivarSpinner()
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)

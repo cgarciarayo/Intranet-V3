@@ -79,7 +79,6 @@ public class DomiciliosEmpleadoController {
      * crea un nuevo domicilio
      **/
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -98,7 +97,6 @@ public class DomiciliosEmpleadoController {
      * actualiza un domicilio
      **/
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 

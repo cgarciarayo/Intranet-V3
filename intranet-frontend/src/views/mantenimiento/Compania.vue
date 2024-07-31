@@ -4,7 +4,7 @@
                          :page-title="pageTitle"
                          :search="userTextFilter"
                          :filter-active-function="filterSearchFunction"
-                         :flag-filter-active="false"
+                         :flag-filter-active="true"
                          @datosParaBuscar="buscarInformacion"
                          :add-function="addItem"
                          :flag-search-with-pagination="true">
@@ -398,8 +398,7 @@ export default {
             })
             .catch((error) => {
               this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarningCompania'))
             })
             .finally(() => {
               this.desactivaSpinner()

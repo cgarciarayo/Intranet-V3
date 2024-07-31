@@ -5,13 +5,11 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +46,7 @@ public class IaImputacionesHorasControllerTest{
 
         try {
             Mockito.when(imputacionesHorasService.searchIasEmployee(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(imputacionesEmpleadoDTOS);
-            result=iaImputacionesHorasController.getAll(0,fecha1,fecha2,idProyecto,idunidad);
+            result=iaImputacionesHorasController.getAll(fecha1,fecha2,idProyecto,idunidad);
         } catch (Exception e){
             Assertions.fail();
         }

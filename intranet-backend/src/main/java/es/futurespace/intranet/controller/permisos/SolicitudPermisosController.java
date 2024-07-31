@@ -105,21 +105,21 @@ public class SolicitudPermisosController {
     }
 
     /**
-     * GET /permiso/solicitudesConsultaFiltro
-     * Método para obtener solicitudes de permisos según su nombre y año
-     *
+     *  GET /permiso/solicitudesConsultaFiltro
+     *   Método para obtener solicitudes de permisos según su nombre, año y tipo de permiso
      * @param idEmpleado Identificador del empleado buscado
-     * @param year       Año del que se quieren las solicitudes
+     * @param year Año del que se quieren las solicitudes
+     * @param idTipoPermiso id tipo de permiso
      * @return Lista de solicitudes
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam Integer idEmpleado, @RequestParam Integer year) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYearAndTypePermission(@RequestParam Integer idEmpleado, @RequestParam Integer year, @RequestParam Integer idTipoPermiso) throws IntranetException {
 
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO, userLoggedIn, RequestMethod.GET, idEmpleado, year);
-            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYear(idEmpleado, year));
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO_TIPO, userLoggedIn, RequestMethod.GET, idEmpleado, year, idTipoPermiso);
+            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYearAndTypePermission(idEmpleado, year, idTipoPermiso));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -241,12 +241,14 @@ public class SolicitudPermisosController {
             if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto del justificante
                 extension = multipartFile.getOriginalFilename().split("\\.")[1];
-                if (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx"))
-                    return ResponseEntity.status(500).body(null);
+                if (extension == null || (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx")))
+                    throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
             }
             solicitudPermisosService.subidaJustificante(multipartFile, extension, userLoggedIn, idSolicitud);
             return new ResponseEntity<>(Constants.GET.formatted(
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
@@ -301,14 +303,10 @@ public class SolicitudPermisosController {
 
     /**
      * POST api/permiso/exportarPermisos
-     *
-     * Mëtodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
+     * Metodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
      * poder luego exportarlos a un archivo Excel.
      *
-     * @param permisos
-     * @param response
      * @return modelAndView
-     * @throws IntranetException
      */
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_EXPORTAR_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExportarPermisosExcel (@RequestBody List<Object> permisos,
@@ -316,14 +314,14 @@ public class SolicitudPermisosController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin(); //Se comprueba el usuario...
 
-        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<ValidacionPermisosDTO>();
+        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();//...se conforma la lista de permisos y mediante mapper se transforma cada...
                                                 //..."Object" que contiene la lista en tipo "ValidacionPermisosDTO"...
 
 
-        for(int i=0; i<permisos.size(); i++) //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
-        {
-            listaPermisos.add(mapper.convertValue(permisos.get(i), ValidacionPermisosDTO.class));
+        //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
+        for (Object permiso : permisos) {
+            listaPermisos.add(mapper.convertValue(permiso, ValidacionPermisosDTO.class));
         }
         try {
             ModelAndView modelAndView = solicitudPermisosService.getPermisosExcel(listaPermisos, response);

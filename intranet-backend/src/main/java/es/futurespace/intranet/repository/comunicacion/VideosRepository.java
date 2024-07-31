@@ -57,4 +57,15 @@ public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
      */
     @Query(value = "SELECT v FROM CtTiposVideo v")
     List<CtTiposVideo> obtenerTiposVideo();
+
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CmVideos v WHERE v.nombre = :nombre AND v.idVideo <> :id) THEN true ELSE false END")
+    boolean existsByNombreNotId(@Param("nombre") String nombre, @Param("id") Integer id);
+
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CmVideos v WHERE v.url = :url AND v.idVideo <> :id) THEN true ELSE false END")
+    boolean existsByUrlNotId(@Param("url") String url, @Param("id") Integer id);
+
+    boolean existsByNombre(String nombre);
+
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM CmVideos v WHERE v.url = :url) THEN true ELSE false END")
+    boolean existsByUrl(@Param("url") String url);
 }

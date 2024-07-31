@@ -459,11 +459,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
 
-            /*if(proyectoBeforeUpdate.getFechaBaja() == null){
-                Date resultDate = Date.valueOf(LocalDate.now());
-                proyectoRepository.updateFechaBaja(proyecto.getIdProyecto(), resultDate);
-            }*/
-
             //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
             Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();

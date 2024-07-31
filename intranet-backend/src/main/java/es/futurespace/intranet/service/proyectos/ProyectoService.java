@@ -9,8 +9,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import jakarta.mail.MessagingException;
-
-import java.sql.Date;
 import java.util.List;
 
 /**

@@ -1,7 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
@@ -101,8 +99,6 @@ public class ValoresController {
 
     /**
      * PUT: Método que da de baja un valor.
-     * @param idValor
-     * @throws IntranetException
      */
     @PutMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -125,8 +121,6 @@ public class ValoresController {
 
     /**
      * PUT: Método para volver a activar un valor.
-     * @param ctValores
-     * @throws IntranetException
      */
     @PutMapping(value = ApiConstants.VALORESCONTROLLER_ACTIVARVALOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> activarValor(@RequestBody CtValores ctValores) throws IntranetException {

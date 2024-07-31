@@ -282,13 +282,11 @@
             >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader
           >
           <p
-            v-if="deshabilitarPaginacion(pageCount)"
             class="mb-0 mt-3 pr-0 hide_element1000px"
           >
             {{ $t("lGoToPage") }}
           </p>
           <v-select
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :items="getArrayNumPages(pageCount)"
             class="px-3 mr-1 mt-2 py-0"
@@ -307,7 +305,7 @@
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="this.loadingData"
-        class="elevation-0 table mt-3 mb-3 Pb-3"
+        class="elevation-0 table mt-3 mb-3"
         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
@@ -1700,9 +1698,33 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
+              <v-list-item @click="editItem(item)"
+              v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t("bEdit") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item @click="deleteItem(item)"
+                v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("bDeactivate") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                @click="activeItem(item)"
+                v-if="
+                  (item.fechaBaja != null || item.idCiaUsuarioBaja != null) &&
+                  callEdit
+                "
+              >
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("ttActivate") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -1801,16 +1823,14 @@
         </v-col>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :length="pageCount"
-            :total-visible="5"
+            :total-visible="7"
             class="mt-n2"
           ></v-pagination>
         </v-col>
         <v-col
           cols="auto"
-          v-if="deshabilitarPaginacion(pageCount)"
           class="mr-0"
         >
           <v-row justify="end">

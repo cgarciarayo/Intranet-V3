@@ -5,7 +5,6 @@ export const proyectoService = {
     retrieveProjectInfoIA,
     saveNewProject,
     updateProject,
-    updateFechaBaja,
     getEmpleadosCanBeValidators,
     getSonProjects,
     retrieveProjectWorkTeamInfo,

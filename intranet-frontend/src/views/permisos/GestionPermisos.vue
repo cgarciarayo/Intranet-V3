@@ -25,7 +25,7 @@
             v-model="permissionSearched" 
             class="text-field-class ml-3"
             append-icon="mdi-form-select" 
-            :label="$t('lFilerPermisos')" />
+            :label="$t('lFilterPermisos')" />
         </v-col>
       </v-row>
       <v-row class="pt-0">
@@ -542,7 +542,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data["errorKey"]),
             false,
             false
           );

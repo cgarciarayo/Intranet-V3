@@ -7,7 +7,7 @@ export const solicitudesPermisosService = {
   getSolicitudesCalendario,
   updateEstadoSolicitudValidacionRRHH,
   updateEstadoSolicitudValidacionManager,
-  getAllFilteredByNameAndYear,
+  getAllFilteredByNameAndYearAndTypePermission,
   getAllRequest,
   cancelRequest,
   saveJustificante,
@@ -98,13 +98,14 @@ function updateEstadoSolicitudValidacionManager(solicitudDTO, comentario) {
     },
   });
 }
-function getAllFilteredByNameAndYear(idEmpleado, year) {
+function getAllFilteredByNameAndYearAndTypePermission(idEmpleado, year,idTipoPermiso) {
   return AXIOS({
     method: "get",
     url: "/api/permiso/solicitudesConsultaFiltro",
     params: {
       idEmpleado: idEmpleado,
       year: year,
+      idTipoPermiso: idTipoPermiso,
     },
     headers: {
       "Content-Type": "application/json",

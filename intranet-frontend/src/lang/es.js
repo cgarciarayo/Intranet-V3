@@ -220,8 +220,9 @@ const messages = {
     lFaxNumber: 'Fax',
     lFilter: 'Para filtrar escriba el nombre',
     lFilterCompania: 'Para filtrar escriba nombre o cif',
-    lFilerRequests: "Para filtrar escriba el tipo de permiso",
-    lFilerPermisos: "Para filtrar escriba el nombre del permiso",
+    lFilterRequests: "Para filtrar escriba el tipo de permiso",
+    lFilterPermisos: "Para filtrar escriba el nombre del permiso",
+    lFilterPermissionsOrEmployee: "Filtre por nombre del empleado o el nombre del permiso",
     lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
     lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
     lNoPermissionSelected: "Debe elegir un tipo de permiso",
@@ -731,6 +732,7 @@ const messages = {
     tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
     tErrorRentabiliad: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
+    tWarningCompania: 'Ya existe una compañia con ese Nombre o Cif',
     tExport: 'Exportar',
     tExportIAs: 'Exportar IAs',
     tExportSigning: 'Exportar Fichajes',
@@ -944,6 +946,7 @@ const messages = {
     tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
     tMessageCard: '*Esta tarjeta solo dará acceso a la oficina durante el día de hoy',
     tNote: '*NOTA',
+    ttFilePermission:'El archivo tiene que tener la extension pdf, png o docx',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre completo',
     hTotal: 'Total',
@@ -1380,7 +1383,7 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
     e1014: 'No puede contener carateres especiales',
-    e1016: 'Extension no valida',
+    e1016: 'Extension de fichero no valida',
     e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
     e1019: 'Error al guardar el fichero',
 
@@ -1486,6 +1489,8 @@ const messages = {
     e1506: 'null url',
     e1507: 'video not found',
     e1508: 'null office id',
+    e1509: 'Nombre duplicado',
+    e1510: 'URL duplicada',
     // ====== Módulo mantenimiento (1600 - 1799) ======
     // ====== Alarmas (1600 - 1609) ======
     e1600: 'Parámetros de la alarma no válidos',

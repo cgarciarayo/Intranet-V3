@@ -8,13 +8,11 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -198,7 +196,7 @@ public class CalendarioTest {
         try{
             Mockito.when(calendarioService.getCalendarsByEmployeeAndDates(Mockito.anyInt(),Mockito.any(),Mockito.any())).
                     thenReturn(calendariosList);
-            result=calendarioController.getCalendarsByEmployeeAndDates(0, fecha1,fecha2);
+            result=calendarioController.getCalendarsByEmployeeAndDates(fecha1,fecha2);
         } catch (IntranetException e){
             Assertions.fail();
         } catch (Exception e){
@@ -223,7 +221,7 @@ public class CalendarioTest {
 
         try{
             Mockito.when(calendarioService.findWorkingDaysBetweenDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(0);
-            result =calendarioController.findWorkingDaysBetweenDates(fecha1,fecha2,0);
+            result =calendarioController.findWorkingDaysBetweenDates(fecha1,fecha2);
         } catch (IntranetException e){
             Assertions.fail();
         }

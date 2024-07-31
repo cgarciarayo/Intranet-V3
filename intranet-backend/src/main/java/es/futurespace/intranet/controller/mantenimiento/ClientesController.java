@@ -67,8 +67,6 @@ public class ClientesController {
             } else {
                 clientes = clientesService.getAllClientsPageable(pageable);
             }
-
-            //Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
             return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());

@@ -16,14 +16,17 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem"
+                         :flagFilterActive="true"
+                         :filter-active-function="getAlarms"
                          :flag-search="true">
     </componente-cabecera>
 
-    <v-dialog v-model="this.dialog" @click:outside="cancelSave" persistent max-width="900px">
+    <v-dialog v-model="this.dialog" @click:outside="cancelSave" persistent max-width="900px" :key="dialogKey">
       <v-card class="pa-10" color="background3">
         <v-tabs v-model="tab"
                 class="rounded-lg"
@@ -48,7 +51,7 @@
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" outlined
                                   append-icon="mdi-alarm"
-                                  v-model.trim="editedAlarm.nombre"
+                                  v-model.trim="editedAlarmPeriodica.nombre"
                                   :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
                                   >
 
@@ -185,7 +188,7 @@
                   <!-- Cuadro de texto de descripcion-->
                   <v-col class="pb-2">
                     <v-textarea class="text-field-class" outlined rows="1" :counter="150"
-                                v-model.trim="editedAlarm.descripcion"
+                                v-model.trim="editedAlarmPeriodica.descripcion"
                                 :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
                     >
                       <template v-slot:label>
@@ -242,9 +245,9 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="!this.editedAlarm.nombre || !this.editedAlarm.tipoNotificacion || 
+                <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm" :disabled="!this.editedAlarmPeriodica.nombre || !this.editedAlarm.tipoNotificacion || 
                   !this.editedAlarm.periodicidad || !this.editedAlarm.columnasEmail || !this.editedAlarm.fechaInicio || !this.editedAlarm.tiempoInicio || 
-                  !this.editedAlarm.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
+                  !this.editedAlarmPeriodica.descripcion || !this.editedAlarm.consulta || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -262,7 +265,7 @@
                 <v-row justify="space-between">
                   <!-- Cuadro de texto de nombre-->
                   <v-col cols="12" md="6">
-                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
+                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarmEvent.nombre"
                                     :rules="[rules.val.required]" :items="nombresEventos" append-icon="mdi-alarm"
                                     @change="changeDescriptionEvent" :disabled="nombresEventos.length ===0"
                     >
@@ -280,7 +283,7 @@
                   <v-col cols="12" md="12">
                     <v-textarea class="text-field-class" outlined
                                 rows="1" :counter="150"
-                                v-model="editedAlarm.descripcion"
+                                v-model="editedAlarmEvent.descripcion"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.notEmptyText,
@@ -326,7 +329,7 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justificacion-botonera mr-1">
-                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled=" !this.editedAlarm.nombre || !this.editedAlarm.descripcion || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
+                <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm" :disabled=" !this.editedAlarmEvent.nombre || !this.editedAlarmEvent.descripcion || !this.editedAlarm.asunto">{{ $t("bSave") }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
                   {{ $t("bCancel") }}
                 </v-btn>
@@ -341,7 +344,8 @@
                       :headers="headers"
                       :call-edit="editItem"
                       :viewAlarm="true"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem"
+                      :call-active-item="activateItem"></componente-tabla>
   </div>
 </template>
 
@@ -372,6 +376,7 @@ export default {
   data() {
 
     return {
+      dialogKey: 0,
       fieldKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -419,6 +424,14 @@ export default {
         plantilla: "",
         estado: false,
         tipoAlarma: true, //True es periodica, false es evento
+      },
+      editedAlarmEvent: {
+        nombre: "",
+        descripcion: "",
+      },
+      editedAlarmPeriodica: {
+        nombre: "",
+        descripcion:"",
       },
       headers: [
         {
@@ -527,6 +540,13 @@ export default {
     }
   },
   methods: {
+    forceReRender(){
+      this.dialogKey += 1;
+      this.editedAlarmEvent.nombre = "";
+      this.editedAlarmEvent.descripcion = "";
+      this.editedAlarmPeriodica.nombre = "";
+      this.editedAlarmPeriodica.descripcion = "";
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -534,6 +554,7 @@ export default {
       this.dialogLoadSpinner = false
     },
     cancelSave() {
+      this.forceReRender();
       this.openCloseDialog()
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -559,6 +580,7 @@ export default {
     openCloseDialog() {
       this.editAlarm=false;
       this.dialog = !this.dialog
+      this.tab = 0;
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
     },
@@ -573,8 +595,12 @@ export default {
 
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
+          this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
+          this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = item.plantilla
         }else{
+          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
+          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = "";
         }
         
@@ -638,9 +664,10 @@ export default {
       //activamos el LoadSpinner
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
+      this.filterActive = this.$refs.componenteCabecera.filterActive
 
       alarmaService
-          .retrieveAlarmas(filterActive)
+          .retrieveAlarmas(this.filterActive)
           .then((response) => {
             this.elements = response.data
             this.elements.forEach(el => {
@@ -700,7 +727,9 @@ export default {
 
     savePeriodicAlarm() {
       if (this.$refs.periodicForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaPeriodicEdit
+        this.editedAlarm.plantilla = this.plantillaPeriodicEdit;
+        this.editedAlarm.nombre = this.editedAlarmPeriodica.nombre;
+        this.editedAlarm.descripcion = this.editedAlarmPeriodica.descripcion;
         if (!this.editAlarm) {
           this.plantillaPeriodicEdit = ""; // Solo limpiar cuando estás creando una nueva alarma
         }
@@ -727,12 +756,14 @@ export default {
 
     saveEventAlarm() {
       if (this.$refs.eventForm.validate()) {
-        this.editedAlarm.plantilla = this.plantillaEvent
+        this.editedAlarm.plantilla = this.plantillaEventEdit;
+        this.editedAlarm.nombre = this.editedAlarmEvent.nombre;
+        this.editedAlarm.descripcion = this.editedAlarmEvent.descripcion;
         if (!this.editAlarm) {
           this.plantillaEvent = ""; // Solo limpiar cuando estás creando una nueva alarma
         }
         this.editedAlarm.tipoAlarma = false
-        this.editItemConfirm()
+        this.editItemConfirm();
       }
     },
 
@@ -753,14 +784,14 @@ export default {
      * Metodo que cambia la descripcion del evento, se triggerea cuando se cambia el selector del nombre
      */
     changeDescriptionEvent() {
-      if (this.editedAlarm.nombre === this.$t("lModifiedProject"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedProject")
-      else if (this.editedAlarm.nombre === this.$t("lCreatedProject"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventCreatedProject")
-      else if (this.editedAlarm.nombre === this.$t("lModifiedIA"))
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedIA")
+      if (this.editedAlarmEvent.nombre === this.$t("lModifiedProject"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventModifiedProject")
+      else if (this.editedAlarmEvent.nombre === this.$t("lCreatedProject"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventCreatedProject")
+      else if (this.editedAlarmEvent.nombre === this.$t("lModifiedIA"))
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventModifiedIA")
       else
-        this.editedAlarm.descripcion = this.$t("lDescriptionEventRejectedIA")
+        this.editedAlarmEvent.descripcion = this.$t("lDescriptionEventRejectedIA")
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
@@ -807,8 +838,6 @@ export default {
 
       let date = new Date(this.editedAlarm.fechaInicio + "T" + this.editedAlarm.tiempoInicio + ":00") //Se concatenan ambos con cero segundos.
 
-      console.log(date)
-      console.log(this.editedAlarm);
       this.editedAlarm.fechaInicio = date
 
       //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
@@ -822,7 +851,9 @@ export default {
             .then(() => {
               this.getAlarms(this.filterActive)
               this.openCloseDialog(true)
+              this.tab = 0;
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
+              this.forceReRender();
             })
             .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".
               this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
@@ -836,6 +867,7 @@ export default {
             .then(() => {
               this.openCloseDialog(true)
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
+              this.forceReRender();
             })
             .catch((error) => { //Se han unido los avisos de "alarma existente" con "consulta errónea".         
                 this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("tAlarmaErrorConsExist"), false, false);
@@ -852,6 +884,33 @@ export default {
     
     validate() {
       return this.editedAlarm.tipoAlarma ? this.$refs.formPeriodic.validate() : this.$refs.formEvent.validate();
+    },
+    activateItem(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateAlarma(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateAlarma(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activarSpinner()
+      alarmaService.activateAlarma(item)
+          .then(() => {
+            this.getAlarms()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.data["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
   },
   computed: {

@@ -98,10 +98,10 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !item.noMostrar && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null || item.activo">{{ $t('ttDeactivate') }}</v-list-item-title>
-                  <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
+                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               
@@ -448,7 +448,6 @@ export default {
     flagSearch: {type: Boolean},
     cardTitle: {type: String},
     flagTitle: {type: Boolean},
-    flagProyectos: {type: Boolean},
     flagClientRent: {Type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},

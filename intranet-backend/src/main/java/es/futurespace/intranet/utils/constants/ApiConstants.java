@@ -299,6 +299,19 @@ public class ApiConstants {
      */
     public static final String COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH = COMUNICACIONCONTROLLER_VIDEOS_PATH + PATH + "tiposVideo";
 
+    /**
+     *  The constant COMUNICACIONCONTROLLER_BANNER_PATH
+     */
+    public static final String COMUNICACIONCONTROLLER_BANNER_PATH = PATH+"banner";
+    /**
+     *  The constant COMUNICACIONCONTROLLER_OBTENERMENSAJESBANNER
+     */
+    public static final String COMUNICACIONCONTROLLER_OBTENERMENSAJESBANNER_PATH= COMUNICACIONCONTROLLER_BANNER_PATH+PATH+"mensajesActivos";
+    /**
+     *  The constant COMUNICACIONCONTROLLER_TODAYBANNER_PATH
+     */
+    public static final String COMUNICACIONCONTROLLER_TODAYBANNER_PATH =COMUNICACIONCONTROLLER_BANNER_PATH+PATH+"todayBanner";
+
 
     /////////////////////////////FEED READER///////////////////////////////
 
@@ -1620,20 +1633,14 @@ public class ApiConstants {
     /**
      * The constant COMPANIACONTROLLER_BORRARCOMPANIAID_PATH.
      */
-    public static final String COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH = COMPANIA_PATH + "/baja" + ID_PATH;
+    public static final String COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH = COMPANIA_PATH + ID_PATH;
 
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH.
      */
     public static final String COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH = COMPANIA_PATH + "All";
 
-
-
-
     public static final String COMPANIACONTROLLER_OBTENERCOMPANIAS_PATH = PATH + "companias";
-
-
-
 
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH.
@@ -1740,6 +1747,9 @@ public class ApiConstants {
      * The constant ALARMACONTROLLER_BORRARALARMAID_PATH.
      */
     public static final String ALARMACONTROLLER_BORRARALARMAID_PATH = ALARMACONTROLLER_PATH + ID_ALARMA_PATH; //Probar
+
+
+    public static final String ALARMACONTROLLER_ACTIVAR_ALARMAS_PATH = ACTIVAR_PATH + "Alarma";
 
     /////////////////////////////VISTA EQUIPOS DE TRABAJO CONTROLLER///////////////////////////////
 

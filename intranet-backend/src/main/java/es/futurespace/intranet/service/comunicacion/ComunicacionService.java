@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.comunicacion;
 
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.comunicacion.CmNotificaciones;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.exception.IntranetException;
@@ -33,5 +34,10 @@ public interface ComunicacionService {
     CmDocumentos deleteDocument(Integer idDocumento, String userLoggedIn) throws IntranetException;
 
     String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento);
+
+    //////////////////////////////////////////////////// Notificaciones Banner //////////////////////////////////////
+    List<CmNotificaciones> getNotificationsActive() throws IntranetException;
+
+    CmNotificaciones getTodayNotification() throws IntranetException;
 
 }

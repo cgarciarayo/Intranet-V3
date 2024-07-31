@@ -20,7 +20,7 @@
             outlined
             class="text-field-class"
             append-icon="mdi-magnify"
-            :label="$t('lFilerRequests')"
+            :label="$t('lFilterRequests')"
             single-line
             hide-details
             >
