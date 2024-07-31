@@ -22,6 +22,10 @@ public interface ProyectoService {
 
     ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
+    PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
+
+    PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;
+
     ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasaActividad, Boolean migrarImputaciones) throws IntranetException, MessagingException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
