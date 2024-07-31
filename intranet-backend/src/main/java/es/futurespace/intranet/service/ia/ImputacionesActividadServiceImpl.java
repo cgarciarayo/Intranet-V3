@@ -2230,12 +2230,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             emp.setActividad(imp.getTipoActividad().getNombre());
             emp.setFechaImputacion(fechaImputacion);
             emp.setHorasTotales(horasTotales);
-
+            log.info("Estoy en metodo getMap antes de llegar al if y el valor de imp.getProyecto().getIdUnidadEjecucion() es " + imp.getProyecto().getIdUnidadEjecucion());
             String nombreUE;
-            if (imp.getProyecto().getIdUnidadEjecucion() == null)
+            if (imp.getProyecto().getIdUnidadEjecucion() == null) {
+                log.info("Estoy en metodo getMap dentro del if ");
                 nombreUE = NOMBRE_UE;
-            else
+            }
+            else {
+                log.info("Estoy en metodo getMap dentro del else");
                 nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
+            }
 
             impDto = new ImputacionesProyectoDTO(imp.getIdProyecto(),
                     imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
