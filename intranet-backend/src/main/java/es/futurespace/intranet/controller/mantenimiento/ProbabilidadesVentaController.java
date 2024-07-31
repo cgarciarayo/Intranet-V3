@@ -60,7 +60,6 @@ public class ProbabilidadesVentaController {
      */
     @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

@@ -36,7 +36,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
 
-@Controller
+@RestController
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
 public class ProyectosController {
@@ -117,7 +117,7 @@ public class ProyectosController {
 
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
+
     public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -270,7 +270,7 @@ public class ProyectosController {
     public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<EmpleadoEquipoDTO>();
+        List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
 
         for (Object empleadoEquipoTrabajo : equipoTrabajoJson) {

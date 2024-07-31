@@ -32,7 +32,6 @@ import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.sql.Date;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
@@ -139,7 +138,7 @@ public class VacacionesController {
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+                .toList();
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
@@ -180,7 +179,7 @@ public class VacacionesController {
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+                .toList();
 
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
@@ -592,7 +591,6 @@ public class VacacionesController {
      * pudo devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(
             @RequestParam Integer idEstadoVacaciones) throws IntranetException {
 
@@ -624,7 +622,6 @@ public class VacacionesController {
      * pudo devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PAGEABLE_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<Page<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(Pageable pageable,
                                                                                                      @RequestParam Integer idEstadoVacaciones,
                                                                                                      @RequestParam String filter)
@@ -792,12 +789,6 @@ public class VacacionesController {
     /**
      * Mëtodo que devuelve un archivo Excel con los datos de las vacaciones pendientes de disfrutar (pasadas, actuales
      * y presentes) de los empleados asignados a un manager.
-     * @param itemVacacionesRestantes
-     * @param originView
-     * @param response
-     * @return
-     * @throws IntranetException
-     * @throws IOException
      */
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportVacacionesRestantes(@RequestBody List<LinkedHashMap<String, String>> itemVacacionesRestantes,
@@ -806,20 +797,19 @@ public class VacacionesController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        List <VacacionesRestantesDTO> listaVacacionesRestantes = new ArrayList<VacacionesRestantesDTO>();
+        List <VacacionesRestantesDTO> listaVacacionesRestantes = new ArrayList<>();
 
         //Se recorre la lista de objetos tipo "HashMap" para con cada uno, formar un objeto del tipo "VacacionesRestantesDTO"...
         //...y con estos nuevos objetos, se forma una lista para poder realizar el archivo Excel.
 
-        for(int i=0; i < itemVacacionesRestantes.size(); i++)
-        {
-            List<String> list = new ArrayList<String>(itemVacacionesRestantes.get(i).values());
+        for (LinkedHashMap<String, String> itemVacacionesRestante : itemVacacionesRestantes) {
+            List<String> list = new ArrayList<>(itemVacacionesRestante.values());
 
             VacacionesRestantesDTO vacacionesRestantesDTO = new VacacionesRestantesDTO(Integer.valueOf(list.get(0)),
-                                                                                        list.get(1),
-                                                                                        list.get(2),
-                                                                                        Integer.valueOf(list.get(3)),
-                                                                                        Integer.valueOf(list.get(4)), Integer.valueOf(list.get(5)));
+                    list.get(1),
+                    list.get(2),
+                    Integer.valueOf(list.get(3)),
+                    Integer.valueOf(list.get(4)), Integer.valueOf(list.get(5)));
             listaVacacionesRestantes.add(vacacionesRestantesDTO);
         }
 

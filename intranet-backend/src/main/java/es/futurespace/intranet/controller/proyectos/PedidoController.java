@@ -39,11 +39,8 @@ public class PedidoController {
 
     private final PedidosProyectoService pedidosProyectoService;
 
-    private final ServletContext servletContext;
-
     public PedidoController(PedidosProyectoService pedidosProyectoService, ServletContext servletContext) {
         this.pedidosProyectoService = pedidosProyectoService;
-        this.servletContext = servletContext;
     }
 
     /**

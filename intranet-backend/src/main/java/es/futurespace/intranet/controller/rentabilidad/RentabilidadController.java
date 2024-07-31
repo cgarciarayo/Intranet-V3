@@ -169,9 +169,6 @@ public class RentabilidadController {
 
     /**
      * Mëtodo GET que obtiene la rentabilidad para la pestaña planning de un proyecto.
-     * @param idProyecto
-     * @return
-     * @throws IntranetException
      */
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -205,10 +202,6 @@ public class RentabilidadController {
 
     /**
      * Método PUT que actualiza la planning de un proyecto.
-     * @param idProyecto
-     * @param rentabilidad
-     * @return
-     * @throws IntranetException
      */
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
