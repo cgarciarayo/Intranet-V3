@@ -33,6 +33,9 @@ public class PrProyectos {
     @Column(name = "fechaArranqueProyecto")
     private java.sql.Date fechaArranqueProyecto;
 
+    @Column(name = "fechaBaja")
+    private java.sql.Date fechaBaja;
+
     @Column(name = "lugar", length = 30)
     private String lugar;
 
