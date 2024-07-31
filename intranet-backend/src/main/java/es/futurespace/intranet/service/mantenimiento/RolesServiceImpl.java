@@ -214,16 +214,22 @@ public class RolesServiceImpl implements RolesService {
         //Proyectos Activos de los que el empleado es RT y RC
         Optional<List<PrProyectos>> optionalProyectosRT = proyectoRepository.getProjectsByRT(idCiaEmpleado);
         Optional<List<PrProyectos>> optionalProyectosRC = proyectoRepository.getProjectsByRC(idCiaEmpleado);
+
         //Lista de roles que acompaña al idCia del empleado
         List<Integer> idRoles = new ArrayList<>();
-
         rolesUser.forEach(rol -> {
             if (rol.equals(ROLE_JEFE_PROYECTO.getIdRol())) {//Verifico si el empleado tiene ese rol
-                if (optionalProyectosRT.isPresent()) {//Verifico si es RT de algun proyecto
-                    idRoles.add(rol); //Lo añado a la lista
-                }
+                optionalProyectosRT.ifPresent(proyectosRT -> {
+                    if (!proyectosRT.isEmpty()) {
+                        idRoles.add(rol);
+                    }
+                });
             } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol()) && optionalProyectosRC.isPresent()) {
-                idRoles.add(rol);
+                optionalProyectosRC.ifPresent(proyectosRC -> {
+                    if (!proyectosRC.isEmpty()) {
+                        idRoles.add(rol);
+                    }
+                });
             }else if(rol.equals(ROLE_ADMIN.getIdRol())){
                 idRoles.add(rol);
             }

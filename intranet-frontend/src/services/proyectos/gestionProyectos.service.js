@@ -12,7 +12,10 @@ export const gestionProyectosService = {
     getProjectsByIdValidador,
     getProjectsByIdManager,
     getAllEmployeesIdsByProjects,
-    getSelectorProjects
+    getSelectorProjects,
+    updateFechaBaja,
+    borrarFechaBaja
+
 }
 
 // executes the request to get all contacts
@@ -223,4 +226,29 @@ function getSelectorProjects(params){
         }
     })
 }
+
+function updateFechaBaja (idProyecto) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/updateFechaBaja',
+        data: idProyecto,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function borrarFechaBaja (idProyecto){
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/borrarFechaBaja',
+        data: idProyecto,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 

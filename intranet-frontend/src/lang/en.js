@@ -97,6 +97,7 @@ const messages = {
   lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',
   lDeleteDocument: 'Do you want to delete this document?',
   lDeactivateItem: 'Do you want to deactivate this record?',
+  lDeactivateProject: "Do you want to deactivate this project?",
   lDeletePermission:'Do you want to delete this permission?',
   tDeactivatePermission:'Do you want to deactivate this permission?',
   lDeleteImputation: 'Are you sure you want delete this imputation?',
@@ -777,6 +778,7 @@ const messages = {
   tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
   tMessageCard: '*This card will only give access to the office today',
   tNote: '*NOTE',
+  ttFilePermission:'The file must be a .pdf, .png, or .docx',
   // ====== TABLE HEADERS ======
   hFullName: 'Full name',
   hTotal: 'Total',
@@ -1239,6 +1241,8 @@ const messages = {
   e1506: 'null url',
   e1507: 'video not found',
   e1508: 'null office id',
+  e1509: 'Duplicate name',
+  e1510: 'Duplicate URL',
   // ====== Módulo mantenimiento (1600 - 1799) ======
   // ====== Alarmas (1600 - 1609) ======
   e1600: 'Invalid alarm parameters',

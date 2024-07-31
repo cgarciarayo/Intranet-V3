@@ -119,6 +119,7 @@ const messages = {
     /*lDeactivateItem: 'El documento antiguo se va a conservar en el servidor, pero no se podrá subir ficheros con el mismo nombre. ¿Desea dar de baja el registro?',*/
     lDeactivateItem: 'El documento se va a eliminar. ¿Desea dar de baja el registro?',
     lActivateItem: '¿Desea activar de nuevo este elemento?',
+    lDeactivateProject: "¿Desea dar de baja el proyecto?",
     /*lEditOffert:'Al editar la oferta se elimina el documento antiguo. ¿Desea editar la oferta?',*/
     lEditOffert:'Si modifica el archivo, se perderá la oferta subida actualmente. ¿Desea editar la oferta?',
     /*lEditOrder:'Al editar el pedido se elimina el documento antiguo. ¿Desea editar el pedido?',*/
@@ -944,6 +945,7 @@ const messages = {
     tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
     tMessageCard: '*Esta tarjeta solo dará acceso a la oficina durante el día de hoy',
     tNote: '*NOTA',
+    ttFilePermission:'El archivo tiene que tener la extension pdf, png o docx',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre completo',
     hTotal: 'Total',
@@ -1380,7 +1382,7 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
     e1014: 'No puede contener carateres especiales',
-    e1016: 'Extension no valida',
+    e1016: 'Extension de fichero no valida',
     e1018: 'Ya existe un fichero con este nombre, reemplazalo antes de subirlo',
     e1019: 'Error al guardar el fichero',
 
@@ -1486,6 +1488,8 @@ const messages = {
     e1506: 'null url',
     e1507: 'video not found',
     e1508: 'null office id',
+    e1509: 'Nombre duplicado',
+    e1510: 'URL duplicada',
     // ====== Módulo mantenimiento (1600 - 1799) ======
     // ====== Alarmas (1600 - 1609) ======
     e1600: 'Parámetros de la alarma no válidos',

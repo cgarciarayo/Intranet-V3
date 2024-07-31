@@ -41,7 +41,6 @@ public class EstadosProyectoController {
      */
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable,boolean filterActive) throws IntranetException {
         return estadosProyectoService.getAllEstadosProyecto(pageable,filterActive);
     }
@@ -54,7 +53,6 @@ public class EstadosProyectoController {
      */
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLERLIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException {
         return estadosProyectoService.getAllEstadosProyectoList(filterActive);
     }

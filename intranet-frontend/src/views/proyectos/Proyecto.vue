@@ -664,6 +664,7 @@
                     class="mr-3" right color="primary" @click="altaOferta">{{ $t("bAddOffert") }}
                   </v-btn>
                 </v-row>
+                 <!--Dialogo Oferta-->
                 <v-dialog v-model="offerDialog" ref="offerDialog" persistent max-width="1000px"
                   @click:outside="closeOffer()">
                   <v-form ref="formOffer">
@@ -675,23 +676,46 @@
                             <v-col cols="12" md="4">
                               <v-text-field outlined class="text-field-class mr-4" v-model="numeroVersion
                                 " :label="$t('lVersion')" @keypress="onlyForCurrencyMenos($event, numeroVersion)"
+                                :placeholder="$t('lRequiredPlaceholder')"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.noNegativeValue,
-                                ]" type="number" min="0"></v-text-field>
+                                ]" type="number" min="0">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lVersion') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                              </v-text-field>
                             </v-col>
                             <v-col cols="12" md="4">
                               <v-text-field outlined class="text-field-class mr-4" v-model="numeroRevision
                                 " :label="$t('lRevision')" @keypress="onlyForCurrencyMenos($event, numeroRevision)"
+                                :placeholder="$t('lRequiredPlaceholder')"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.noNegativeValue,
-                                ]" type="number" min="0"></v-text-field>
+                                ]" type="number" min="0">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lRevision') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+
+                              </v-text-field>
                             </v-col>
                             <v-col cols="12" md="4">
                               <v-autocomplete outlined class="text-field-class" v-model="estadoOferta" return-object
                                 :items="offersStatus" :item-text="(item) => item.nombre.toString()" :label="$t('lState')"
                                 :placeholder="$t('lRequiredPlaceholder')" :rules="[rules.val.required]">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lState') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
                               </v-autocomplete>
                             </v-col>
                           </v-row>
@@ -699,8 +723,16 @@
                             <v-col cols="12" md="6">
                               <v-file-input @change="getOfferFileName" outlined class="text-field-class adjuntar"
                                 :value="currentOfferFile"
-                                :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
-                                :label="$t('lFile')"></v-file-input>
+                                :placeholder="$t('lRequiredPlaceholder')"
+                                :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                                :label="$t('lFile')">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lFile') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                              </v-file-input>
                             </v-col>
                             <v-col cols="12" md="6">
                               <v-text-field :value="autorOferta" class="text-field-class" outlined readonly
@@ -751,6 +783,7 @@
                       $t("bAddOrder") }}
                   </v-btn>
                 </v-row>
+                <!--Dialogo Pedido-->
                 <v-dialog v-model="ordersDialog" persistent max-width="1130px"
                   @click:outside="ordersDialog = false; $refs.formOrder.reset();">
                   <v-form ref="formOrder">
@@ -763,8 +796,17 @@
                       <v-container>
                         <v-file-input @change="getOrderFileName" outlined class="text-field-class"
                           :value="currentOrderFile"
-                          :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
-                          :label="$t('lFile')"></v-file-input>
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                          :label="$t('lFile')">
+                          <template v-slot:label>
+                                  <div>
+                                    {{ $t('lFile') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                        
+                        </v-file-input>
                       </v-container>
                       <v-row class="mr-3 mb-3 justificacion-botonera">
                         <v-btn class="mr-2" color="primary" @click="

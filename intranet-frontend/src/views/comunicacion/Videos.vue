@@ -210,7 +210,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$t('e' + error.response.data["errorKey"]), false, false)
         })
     },
     updateVideo (editedItem) {
@@ -226,7 +226,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$t('e' + error.response.data["errorKey"]), false, false)
         })
     },
     deleteVideo (item) {

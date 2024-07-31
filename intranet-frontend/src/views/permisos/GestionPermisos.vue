@@ -140,7 +140,7 @@
           <v-pagination 
             v-model="pageOptions.page" 
             :length="pageOptions.pageCount" 
-            :total-visible="5"
+            :total-visible="10"
             class="mt-n2"></v-pagination>
         </v-col>
         <v-col cols="auto" md="auto" class="mr-0">
@@ -284,7 +284,7 @@ export default {
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
         page: 1,
-        itemsPerPage: 5,
+        itemsPerPage: 10,
         totalPages: 0,
         pageCount: 0,
       },
@@ -542,7 +542,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data["errorKey"]),
             false,
             false
           );
