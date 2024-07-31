@@ -47,14 +47,4 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT, e);
         }
     }
-
-    @Override
-    public Map<String, String> encriptarCuentaBancaria(String nCuenta) throws IntranetException {
-        try {
-            return CryptographyUtils.encrypt(nCuenta);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
 }

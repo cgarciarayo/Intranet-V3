@@ -1,7 +1,7 @@
 import CryptoJS from 'crypto-js';
 
 const CONFIG = {
-  passphrase: 'intranetV32024',
+  passphrase: process.env.VUE_APP_PASSPHRASE,
   keySize: 128,
   iterationCount: 1000,
   saltLength: 16,
@@ -11,7 +11,7 @@ const CONFIG = {
 export function encrypt(data) {
   try {
     if (!data) throw new Error("Se requieren datos completos para el cifrado.");
-
+    console.log('Passphrase:', process.env.VUE_APP_PASSPHRASE);
     const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
     const iv = CryptoJS.lib.WordArray.random(CONFIG.ivLength);
     const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
@@ -46,7 +46,7 @@ export function encrypt(data) {
 export function decrypt(encryptedPackage) {
   try {
     if (!encryptedPackage) throw new Error("Se requieren datos completos para el descifrado.");
-
+    console.log('Passphrase:', process.env.VUE_APP_PASSPHRASE);
     const encryptedDataString = CryptoJS.enc.Base64.parse(encryptedPackage).toString(CryptoJS.enc.Utf8);
     const parsedPackage = JSON.parse(encryptedDataString);
 

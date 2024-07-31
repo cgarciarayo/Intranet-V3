@@ -15,8 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CryptographyUtils {
-
-    private static final String PASSPHRASE = "intranetV32024";
+    private static final String PASSPHRASE = System.getenv("PASSPHRASE");
     private static final int KEY_SIZE = 128;
     private static final int ITERATION_COUNT = 1000;
     private static final int SALT_LENGTH = 16; // 128 bits / 8 bits per byte

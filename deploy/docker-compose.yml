@@ -11,6 +11,7 @@ services:
       SPRING_PROFILE: ${SPRING_PROFILE}
       IntranetV3File: /app/application-${SPRING_PROFILE}.properties
       TZ: Europe/Madrid
+      PASSPHRASE: ${PASSPHRASE}
     volumes:
       #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
