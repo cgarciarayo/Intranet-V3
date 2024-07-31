@@ -676,6 +676,7 @@
                             <v-col cols="12" md="4">
                               <v-text-field outlined class="text-field-class mr-4" v-model="numeroVersion
                                 " :label="$t('lVersion')" @keypress="onlyForCurrencyMenos($event, numeroVersion)"
+                                :placeholder="$t('lRequiredPlaceholder')"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.noNegativeValue,
@@ -691,6 +692,7 @@
                             <v-col cols="12" md="4">
                               <v-text-field outlined class="text-field-class mr-4" v-model="numeroRevision
                                 " :label="$t('lRevision')" @keypress="onlyForCurrencyMenos($event, numeroRevision)"
+                                :placeholder="$t('lRequiredPlaceholder')"
                                 :rules="[
                                   rules.val.required,
                                   rules.val.noNegativeValue,
@@ -710,7 +712,7 @@
                                 :placeholder="$t('lRequiredPlaceholder')" :rules="[rules.val.required]">
                                 <template v-slot:label>
                                   <div>
-                                    {{ $t('lFile') }}
+                                    {{ $t('lState') }}
                                     <span class="red-text">*</span>
                                   </div>
                                 </template>
@@ -721,6 +723,7 @@
                             <v-col cols="12" md="6">
                               <v-file-input @change="getOfferFileName" outlined class="text-field-class adjuntar"
                                 :value="currentOfferFile"
+                                :placeholder="$t('lRequiredPlaceholder')"
                                 :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                                 :label="$t('lFile')">
                                 <template v-slot:label>
@@ -793,6 +796,7 @@
                       <v-container>
                         <v-file-input @change="getOrderFileName" outlined class="text-field-class"
                           :value="currentOrderFile"
+                          :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                           :label="$t('lFile')">
                           <template v-slot:label>
