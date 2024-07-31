@@ -290,7 +290,6 @@ export default {
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
       this.editedItem.fechaAltaCia = nuevaFechaAlta;
-      //console.log(nuevaFechaAlta)
       this.calculaDiasVacaciones(nuevaFechaAlta);
 
     },

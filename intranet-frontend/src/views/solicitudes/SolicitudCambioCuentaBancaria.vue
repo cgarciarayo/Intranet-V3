@@ -266,28 +266,21 @@ export default {
       }
     },
     async getActualAccount() {
-  try {
-    const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
+      try {
+        const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
 
-    if (response && response.data) {
-      this.encryptedActualBankAccount = response.data;
-      console.log("encryptedActualBankAccount Resultado:", JSON.stringify(response.data, null, 2));
+        if (response && response.data) {
+          this.encryptedActualBankAccount = response.data;
+          const decryptedData = decrypt(response.data);
+          this.decryptedActualBankAccount = decryptedData;
+          this.splitAccountParts(this.decryptedActualBankAccount);
+        }
 
-      const decryptedData = decrypt(response.data);
-      console.log('DecryptedData:', decryptedData);
-
-      this.decryptedActualBankAccount = decryptedData;
-      this.splitAccountParts(this.decryptedActualBankAccount);
-    } else {
-      console.error('No se recibieron datos del servidor');
-    }
-  } catch (error) {
-    console.error('Error al obtener la cuenta bancaria:', error);
-    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
-  }
-},
+      } catch (error) {
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
+      }
+    },
     splitAccountParts(accountBank) {
-      console.log(accountBank);
       if (typeof accountBank === 'string') {
         this.actualBankAccount.countryCode = accountBank.slice(0, 2);
         this.actualBankAccount.controlDigit = accountBank.slice(2, 4);
@@ -295,8 +288,6 @@ export default {
         this.actualBankAccount.bankOfficeCode = accountBank.slice(8, 12);
         this.actualBankAccount.bankControlDigit = accountBank.slice(12, 14);
         this.actualBankAccount.bankAccountNumber = accountBank.slice(14);
-      } else {
-        console.error('accountBank is not a string:', accountBank);
       }
     },
     joinAccountParts() {
@@ -307,11 +298,9 @@ export default {
     async sendNewAccount() {
       try {
         this.joinAccountParts();
-        console.log(this.decryptedNewBankAccount);
         const encryptedAccountData = encrypt(this.decryptedNewBankAccount);
         this.message = this.$t('lSaving');
         this.activaSpinner();
-        console.log("Datos cifrados:", encryptedAccountData);
 
         // Enviar los datos cifrados en un objeto con la clave "encryptedAccount"
         await solicitudCambioCuentaBancariaService.updateAccount({ encryptedAccount: encryptedAccountData });

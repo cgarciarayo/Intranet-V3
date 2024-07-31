@@ -11,7 +11,6 @@ const CONFIG = {
 export function encrypt(data) {
   try {
     if (!data) throw new Error("Se requieren datos completos para el cifrado.");
-    console.log('Passphrase:', process.env.VUE_APP_PASSPHRASE);
     const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
     const iv = CryptoJS.lib.WordArray.random(CONFIG.ivLength);
     const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
@@ -20,8 +19,6 @@ export function encrypt(data) {
     });
 
     const accountData = JSON.stringify({ account: data });
-    console.log(accountData);
-
     const encryptedAccount = CryptoJS.AES.encrypt(accountData, key, { iv: iv }).toString();
 
     const encryptedData = {
@@ -33,12 +30,9 @@ export function encrypt(data) {
     const encryptedDataString = JSON.stringify(encryptedData);
     const finalEncryptedPackage = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(encryptedDataString));
 
-    console.log("Datos cifrados y empaquetados: ", finalEncryptedPackage);
-
     return finalEncryptedPackage;
 
   } catch (error) {
-    console.error("Error al cifrar datos: ", error);
     throw error;
   }
 }
@@ -46,7 +40,6 @@ export function encrypt(data) {
 export function decrypt(encryptedPackage) {
   try {
     if (!encryptedPackage) throw new Error("Se requieren datos completos para el descifrado.");
-    console.log('Passphrase:', process.env.VUE_APP_PASSPHRASE);
     const encryptedDataString = CryptoJS.enc.Base64.parse(encryptedPackage).toString(CryptoJS.enc.Utf8);
     const parsedPackage = JSON.parse(encryptedDataString);
 
@@ -61,11 +54,8 @@ export function decrypt(encryptedPackage) {
     const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
     const decryptedData = JSON.parse(decryptedText);
 
-    console.log('Datos descifrados:', decryptedData);
-
     return decryptedData.account;
   } catch (error) {
-    console.error("Error al descifrar datos: ", error);
     throw error;
   }
 }

@@ -27,7 +27,6 @@ function retrieveActualAccount() {
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
 function updateAccount(newAccount) {
-  console.log("Datos cifrados actualización:", newAccount);
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',
