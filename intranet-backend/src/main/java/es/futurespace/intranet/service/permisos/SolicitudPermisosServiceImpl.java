@@ -76,7 +76,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private static final Integer ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE = 8;
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
     private static final String BARRA = System.getProperty("file.separator");
-    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
+    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/home/future/";
 
     private static final String DIRECTORIO_JUSTIFIANTES = "Justificantes";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
