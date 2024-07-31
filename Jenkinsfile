@@ -229,17 +229,17 @@ pipeline {
                 }
             }
         }
-//          stage("Sonar Quality Gate") {
-//              steps {
-//                  retry (5){
-//                      timeout(time: 5, unit: 'SECONDS') {
-//                          // Parameter indicates whether to set pipeline to UNSTABLE if Quality Gate fails
-//                          // true = set pipeline to UNSTABLE, false = don't
-//                          waitForQualityGate abortPipeline: false
-//                      }
-//                  }
-//              }
-//          }
+         stage("Sonar Quality Gate") {
+             steps {
+                 retry (5){
+                     timeout(time: 5, unit: 'SECONDS') {
+                         // Parameter indicates whether to set pipeline to UNSTABLE if Quality Gate fails
+                         // true = set pipeline to UNSTABLE, false = don't
+                         waitForQualityGate abortPipeline: false
+                     }
+                 }
+             }
+         }
         stage('Push image'){
             steps {
                 script {
