@@ -196,7 +196,6 @@
                 <template v-slot:label>
                                 <div>
                                   {{ $t('lCif') }} 
-                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
                                   <span class="red-text">*</span>
                                 </div>
                 </template>
