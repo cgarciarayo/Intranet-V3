@@ -34,7 +34,7 @@ const getters = {
 const actions = {
     [AUTH_REQUEST]: async ({ commit }, credentials) => {
         try {
-            const response = await authService.authenticate(credentials.username, credentials.password);
+            const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt);
             sessionStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
 
@@ -60,6 +60,7 @@ const actions = {
         dispatch(CLEAR_TOKEN);
         dispatch(CLEAR_USER);
         commit('setJustLoggedIn', false);
+        authService.logout();
     },    
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')

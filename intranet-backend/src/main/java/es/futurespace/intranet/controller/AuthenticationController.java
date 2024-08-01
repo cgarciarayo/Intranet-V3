@@ -4,7 +4,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
+import es.futurespace.intranet.utils.CryptographyUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,18 +18,30 @@ public class AuthenticationController {
     private final AuthenticationService authenticationService;
 
     @Autowired
-    public AuthenticationController(AuthenticationService authenticationService) {
+    public AuthenticationController(final AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
     }
 
     @PostMapping("/authentication")
-    public Token login(@RequestBody UsernamePasswordDTO usernamePasswordDTO) throws IntranetException {
-        return authenticationService.authenticate(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getPassword());
+    public ResponseEntity<Token> login(@Valid @RequestBody final UsernamePasswordDTO usernamePasswordDTO) throws IntranetException {
+        try {
+            if (usernamePasswordDTO.getUsername() == null || usernamePasswordDTO.getPassword() == null || usernamePasswordDTO.getSalt() == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
+
+            final String decryptedUsername = CryptographyUtils.decrypt(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getSalt());
+            final String decryptedPassword = CryptographyUtils.decrypt(usernamePasswordDTO.getPassword(), usernamePasswordDTO.getSalt());
+
+            final Token token = authenticationService.authenticate(decryptedUsername, decryptedPassword);
+            return ResponseEntity.ok(token);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 
     @PostMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) {
+    public ResponseEntity<String> logout(@RequestHeader("x-auth-token") final String token) {
         authenticationService.disconnect(token);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok("Successfully logged out");
     }
 }

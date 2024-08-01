@@ -21,7 +21,7 @@
           </v-row>
         </div>
         <div class="justify-center">
-          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0" >
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin" class="transparent flat p-0 m-0" >
             <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
                 <div class="mt-10 mb-8">
@@ -86,76 +86,80 @@
 import {mapGetters} from 'vuex'
 import {AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR} from '@/store/actions/auth'
 import validations from '@/mixins/validations'
+import { encryptLogin } from '@/mixins/cryptoUtilsAES.js'
 
 export default {
-    data () {
-      return {
-        expired: false,
-        loading: false,
-        formValid: false,
-        username: null,
-        password: null,
-        rules: validations,
-        showPassword: false,
+  data () {
+    return {
+      expired: false,
+      loading: false,
+      formValid: false,
+      username: null,
+      password: null,
+      rules: validations,
+      showPassword: false,
+    }
+  },
+  computed: {
+    ...mapGetters(["getLoginError"]),
+    loginError: {
+      get() {
+        return this.getLoginError
+      },
+      set(error) {
+        return this.$store.dispatch(SET_ERROR, error)
       }
-    },
-    computed: {
-      ...mapGetters(["getLoginError"]),
-      loginError: {
-        get() {
-          return this.getLoginError
-        },
-        set(error) {
-          return this.$store.dispatch(SET_ERROR, error)
-        }
+    }
+  },
+  methods: {
+    executeLogin() {
+      if (!this.$refs.form.validate()) {
+        return;
       }
-    },
-    methods: {
-      executeLogin () {
-        if (!this.$refs.form.validate()) {
-          return
-        }
-        this.expired = false
-        this.loading = true
-        this.$store.dispatch(AUTH_REQUEST, {
-          username: this.username,
-          password: this.password
-        }).catch(() => {
-          this.loading = false
-          this.loginError = 'unauthorized'
-        })
-      }
-    },
+      this.expired = false;
+      this.loading = true;
 
-    logout(){
-      this.$vuetify.theme.dark=false
-      this.$store.dispatch(AUTH_LOGOUT,true)
-      this.$router.push('/')      
-    },
+      const { encryptedUsername, encryptedPassword, salt } = encryptLogin(this.username, this.password);
 
-    procesarURL(cadena) {
+      this.$store.dispatch(AUTH_REQUEST, {
+        username: encryptedUsername,
+        password: encryptedPassword,
+        salt: salt
+      }).catch(() => {
+        this.loading = false;
+        this.loginError = 'unauthorized';
+      });
+    }
+  },
+  logout(){
+    this.$vuetify.theme.dark=false
+    this.$store.dispatch(AUTH_LOGOUT,true)
+    this.$router.push('/')      
+  },
+
+  procesarURL(cadena) {
     const subcadena = cadena.split('?redirect=')[1];
     return decodeURIComponent(subcadena).replace(/%2F/g, '/');
   },
-    created () {
-      this.$store.dispatch(CLEAR_TOKEN)
-        .then(() => {
-          if (this.$route.params.expired) {
-              this.expired = this.$route.params.expired
-          }
-        })
-    },
-    mounted () {
-      const subcadena =  window.location.href.split('?redirect=')[1];
-      const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
+  created () {
+    this.$store.dispatch(CLEAR_TOKEN)
+      .then(() => {
+        if (this.$route.params.expired) {
+          this.expired = this.$route.params.expired
+        }
+      })
+  },
+  mounted () {
+    const subcadena =  window.location.href.split('?redirect=')[1];
+    const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
 
-      sessionStorage.setItem('urlDestination', ruta)
-      document.getElementsByTagName('html')[0].classList.add('no-scroll')
-    },
-    beforeDestroy () {
-      document.getElementsByTagName('html')[0].classList.remove('no-scroll')
-    }
+    sessionStorage.setItem('urlDestination', ruta)
+    document.getElementsByTagName('html')[0].classList.add('no-scroll')
+  },
+  beforeDestroy () {
+    document.getElementsByTagName('html')[0].classList.remove('no-scroll')
   }
+}
 </script>
 
 <style lang="scss" >
