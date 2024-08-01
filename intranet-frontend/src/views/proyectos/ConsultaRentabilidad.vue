@@ -24,6 +24,7 @@
                          :flag-expand-date-range="true"
                          :flagSelectorProject="true"
                          :flagCliente="true"
+                         :flagExport="getFlagExport"
                          :viewRentRTyRC="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
                          :searchFunction="getRentabilidadProyectos"
                          :exportFunction="confirmExport"/>
@@ -52,7 +53,7 @@
 <script>
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import dateFormatting from "../../mixins/dateFormatting";
-import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import ComponenteCabecera from '@/components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteLeyendaRentabilidad from "../../components/Proyectos/ComponenteLeyendaRentabilidad"
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -480,6 +481,9 @@ export default {
           return ''
       }
     },
+    getFlagExport(){//evalua si hay datos en una u otra tabla, si los hay habilita el botón exportar
+      return (this.filteredProjectsRentabilidad.length>0)||(this.filteredProjectsSinRentabilidad.length>0)
+    }
   },
   created() {
     this.getId()
