@@ -7,7 +7,6 @@ export const solicitudCambioCuentaBancariaService = {
 
 /**
  * Solicita la cuenta bancaria actual de un empleado específico.
- * @param {number} idCiaEmpleado - ID del empleado.
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
 function retrieveActualAccount() {

@@ -42,6 +42,6 @@ public class AuthenticationController {
     @PostMapping(value = "/logout", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> logout(@RequestHeader("x-auth-token") final String token) {
         authenticationService.disconnect(token);
-        return ResponseEntity.ok("Successfully logged out");
+        return ResponseEntity.ok().build();
     }
 }

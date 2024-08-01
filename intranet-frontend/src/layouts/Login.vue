@@ -136,7 +136,6 @@ export default {
     this.$store.dispatch(AUTH_LOGOUT,true)
     this.$router.push('/')      
   },
-
   procesarURL(cadena) {
     const subcadena = cadena.split('?redirect=')[1];
     return decodeURIComponent(subcadena).replace(/%2F/g, '/');
