@@ -101,7 +101,6 @@ public class XAuthTokenFilter extends GenericFilterBean {
         filterChain.doFilter(servletRequest, servletResponse);
 
         // log every request and response
-        String loggedUsername = SecurityUtils.getUsernameFromToken(authToken);
         String method = ((HttpServletRequest) servletRequest).getMethod().toUpperCase();
         String path = ((HttpServletRequest) servletRequest).getRequestURL().toString();
         if (StringUtils.hasText(((HttpServletRequest) servletRequest).getQueryString())) {
@@ -109,7 +108,7 @@ public class XAuthTokenFilter extends GenericFilterBean {
         }
         int responseCode = ((HttpServletResponse) servletResponse).getStatus();
         long duration = System.currentTimeMillis() - now;
-        log.info(LogConstants.LOG_REQUEST, loggedUsername, method, path, responseCode, duration);
+        log.info(LogConstants.LOG_REQUEST, method, path, responseCode, duration);
     }
 
     private void correctToken(String authToken, HttpServletResponse response) throws IOException {

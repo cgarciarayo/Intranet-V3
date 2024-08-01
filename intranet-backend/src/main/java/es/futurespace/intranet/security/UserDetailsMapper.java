@@ -81,8 +81,6 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
         if (user.getUid() != Integer.parseInt(dirContextOperations.getStringAttribute("uid"))) {
             return new AuthenticatedUser(null, null, null, Collections.emptyList(), null);
         }
-        log.info("Authorities {}", StringUtils.join(user.getAuthorities().stream().map(GrantedAuthority::getAuthority), ", "));
-        // devolver usuario autenticado
         return user;
     }
 

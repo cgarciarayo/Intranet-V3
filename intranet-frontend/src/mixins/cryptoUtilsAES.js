@@ -1,7 +1,7 @@
 import CryptoJS from 'crypto-js';
 
 const CONFIG = {
-  passphrase: process.env.VUE_APP_PASSPHRASE || 'intranetV32024',
+  passphrase: process.env.VUE_APP_PASSPHRASE,
   keySize: 128,
   iterationCount: 1000,
   saltLength: 16,
