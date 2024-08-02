@@ -1777,7 +1777,9 @@ export default {
         this.employeesNames.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false;
-      this.manDisabled = empleados.length !== 0;
+
+      // La linea de abajo servia para deshabilitar manager y estado cuando seleccionabas un empleado
+      // this.manDisabled = empleados.length !== 0;
 
       /**Para los casos en los que haya que retornar al padre los empleados seleccionados */
       this.$emit('saveEmpleados', this.selectedEmpleados)
