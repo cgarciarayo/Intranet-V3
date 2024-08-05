@@ -1264,8 +1264,11 @@ const messages = {
   e1617: 'Updating vacation days period has expired',
   e1618: 'Updating expiration date period has expired',
   e1619: 'Updating workday hours period has expired',
+  e1629: 'The days marked do not correspond to the type selected',
+  
   // e1617: 'At least one day must be selected',
   // ====== Clientes (1620 - 1629) ======
+  // EL 1629 ESTA EN CALENDARIO PORQUE NECESITABA 1 NUMERO MAS
   e1620: 'Client not found',
   e1621: 'Client already exists',
   e1623: 'Invalid client id',
