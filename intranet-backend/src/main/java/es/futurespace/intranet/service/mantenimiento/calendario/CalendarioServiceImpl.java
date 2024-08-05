@@ -406,6 +406,30 @@ public class CalendarioServiceImpl implements CalendarioService {
 
             for (CaCalendarios calendarioItem : calendariosList) {
                 CaTiposJornadas tipoJornada = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
+                        calendarioItem.getTipoJornada().getIdOficina(),
+                        calendarioItem.getTipoJornada().getPeriodoAplicacion(),
+                        calendarioItem.getTipoJornada().getNombre()
+                );
+
+                if(tipoJornada != null){
+                    calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoJornada(
+                            calendarioItem.getFechaCalendario(),
+                            tipoJornada.getIdTipoJornada()
+                    );
+                }else{
+                    calendariosOld = calendarioRepository.findCaCalendariosByFechaCalendarioAndIdTipoDia(
+                            calendarioItem.getFechaCalendario(),
+                            calendarioItem.getIdTipoDia()
+                    );
+                }
+
+                if(calendariosOld.isEmpty()){
+                    throw new IntranetException(ErroresEnum.INVALID_SELECTED_DAYS);
+                }
+            }
+
+            for (CaCalendarios calendarioItem : calendariosList) {
+                CaTiposJornadas tipoJornada = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                   calendarioItem.getTipoJornada().getIdOficina(),
                   calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                         calendarioItem.getTipoJornada().getNombre()

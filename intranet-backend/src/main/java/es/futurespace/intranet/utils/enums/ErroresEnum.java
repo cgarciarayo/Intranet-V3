@@ -223,8 +223,10 @@ public enum ErroresEnum {
     UPDATING_VACATION_DAYS_OUT_OF_PERIOD("1617", "Period for updating vacation days has past"),
     UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD("1618", "Period for updating expiration date has past"),
     UPDATING_WORKDAY_HOURS_OUT_OF_PERIOD("1619", "Period for updating workday hours has past"),
+    INVALID_SELECTED_DAYS("1629", "The days marked do not correspond to the type selected"),
 
     //Clientes (1620 - 1629)
+    // EL 1629 ESTA EN CALENDARIO PORQUE NECESITABA 1 NUMERO MAS
     CLIENT_NOT_FOUND("1620", "Client not found"),
     CLIENT_ALREADY_EXISTS("1621", "Client already exists"),
     INVALID_ID_CLIENT("1623", "Invalid client id"),

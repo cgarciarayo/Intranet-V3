@@ -1512,9 +1512,11 @@ const messages = {
     e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
     e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
     e1619: 'El periodo para actualizar las horas de la jornada ha expirado',
+    e1629: 'Los dias marcados no corresponden con el tipo seleccionado',
 
     // e1617: 'Debe seleccionar al menos un día en el calendario',
     // ====== Clientes (1620 - 1629) ======
+    // EL 1629 ESTA EN CALENDARIO PORQUE NECESITABA 1 NUMERO MAS
     e1620: 'Cliente no encontrado',
     e1621: 'El cliente ya existe',
     e1623: 'Id del cliente no válido',
