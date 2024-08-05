@@ -4,7 +4,7 @@
       :progressColor.sync="progressColor" />
     <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
       :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
-      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
+      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent" :outside="outside">
     </dialog-avisos>
 
     <template>
@@ -919,6 +919,7 @@ export default {
       stringAviso: '',
       titleAviso: '',
       icon: '',
+      outside: false,
       buttonYesOrNo: false,
       labelTextArea: '',
       flagTextArea: false,
@@ -1492,12 +1493,13 @@ export default {
 
       return dateList
     },
-    gestionAvisos(icon, title, message, persistent, buttons) {
+    gestionAvisos(icon, title, message, persistent, buttons, outside = false) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
+      this.outside = outside
       this.flagTextArea = false
       !this.buttonYesOrNo ?
         this.$refs.modalDialog.popUp() : ''
@@ -2462,8 +2464,7 @@ export default {
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            this.$router.go(-1)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false, true)
           })
           .catch((error) => {
 
@@ -2505,12 +2506,7 @@ export default {
             if (result.data.length === 0) {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
-                  setTimeout(() => {
-                    this.$router.go(-1)
-                  }, 1000)
-                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false,true)
                 })
                 .catch((error) => {
                   if (error.response.data.errorKey == "9999")
@@ -2526,12 +2522,7 @@ export default {
               if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
-                    setTimeout(() => {
-                      this.$router.go(-1)
-                    }, 1000)
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
                   })
                   .catch((error) => {
                     if (error.response.data.errorKey == "9999")
@@ -2549,12 +2540,7 @@ export default {
                       this.activarSpinner()
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
-                          setTimeout(() => {
-                            this.$router.go(-1)
-                          }, 1000)
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
                         })
                         .catch((error) => {
                           if (error.response.data.errorKey == "9999")
@@ -2572,12 +2558,7 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
-                                setTimeout(() => {
-                                  this.$router.go(-1)
-                                }, 1000)
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2592,12 +2573,7 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
-                                setTimeout(() => {
-                                  this.$router.go(-1)
-                                }, 1000)
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
