@@ -8,7 +8,7 @@
                          :flag-filter-active="true"
                          :filter-active-function="getAllValues"
                          :add-function="addItem"
-                         :key="componentKeyDialog">
+                         :key="componentKeyDialogHeader">
     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -70,8 +70,9 @@ export default {
   },
   data() {
     return {
-      componentKey: 0,
-      componentKeyDialog: 0,
+      componentKey: 1,
+      componentKeyDialog: 2,
+      componentKeyDialogHeader: 3,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
