@@ -70,9 +70,9 @@ export default {
   },
   data() {
     return {
-      componentKey: 0,
-      componentKeyDialog: 1,
-      componentKeyDialogHeader: 2,
+      componentKey: 1,
+      componentKeyDialog: 2,
+      componentKeyDialogHeader: 3,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
