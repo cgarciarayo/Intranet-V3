@@ -8,7 +8,7 @@
                          :flag-filter-active="true"
                          :filter-active-function="getAllValues"
                          :add-function="addItem"
-                         :key="componentKeyDialog">
+                         :key="componentKeyDialogHeader">
     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -71,7 +71,8 @@ export default {
   data() {
     return {
       componentKey: 0,
-      componentKeyDialog: 0,
+      componentKeyDialog: 1,
+      componentKeyDialogHeader: 2,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -167,6 +168,7 @@ export default {
     },
     forceRerenderDialog() {
       this.componentKeyDialog += 1;  
+      this.componentKeyDialogHeader += 1;  
     },
     activarSpinner() {
       this.dialogLoadSpinner = true
