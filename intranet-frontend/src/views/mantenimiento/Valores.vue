@@ -168,6 +168,7 @@ export default {
     },
     forceRerenderDialog() {
       this.componentKeyDialog += 1;  
+      this.componentKeyDialogHeader += 1;  
     },
     activarSpinner() {
       this.dialogLoadSpinner = true
