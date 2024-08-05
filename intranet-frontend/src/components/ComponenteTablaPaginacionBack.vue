@@ -422,7 +422,15 @@
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination" >
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="totalPages < 5 ? totalPages : 5" class="mt-n2" @input="updateData"></v-pagination>
+          <!-- <v-pagination v-model="pageOptions.page" :key="paginationKey" :length="totalPages" :total-visible="totalPages < 5 ? totalPages : 5" class="mt-n2" @input="updateData"></v-pagination> -->
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="totalPages"
+            :total-visible="totalPages < 7 ? totalPages : 7"
+            class="mt-4 pt-2 mr-4"
+            :key="paginationKey"
+            @input="updateData"
+          ></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
@@ -473,6 +481,7 @@ export default {
         itemsPerPage:10,
       },
       dataSearched: '',
+      paginationKey: 0,
 
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
@@ -484,6 +493,24 @@ export default {
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
     }
+  },
+  watch: {
+    'pageOptions.itemsPerPage': function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        this.updatePagination();
+        this.updateData();
+      }
+    },
+  
+    'totalPages':function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        if(newVal < oldVal){
+          this.pageOptions.page=1;
+        }
+        this.updatePagination();
+        this.updateData();
+      }
+    },
   },
   computed:{
     isDark(){
@@ -541,6 +568,12 @@ export default {
     confirmarRechazo(item){
       this.callReject(item)
     },
+    updatePagination() {
+      this.paginationKey++;
+    }
+  },
+  created() {
+    this.updatePagination();
   },
 }
 </script>

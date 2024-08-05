@@ -16,7 +16,6 @@
                   :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
-                         :search="search"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination-name="true"
                          flag-filter-active
@@ -96,7 +95,7 @@ export default {
       },
       directores: [],
       productManagers: [],
-      search: '',
+      
       dialogSave: false,
 
       //Objeto para la paginación
@@ -202,9 +201,7 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    filterSearchFunction(search) {
-      this.search = search
-    },
+    
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)

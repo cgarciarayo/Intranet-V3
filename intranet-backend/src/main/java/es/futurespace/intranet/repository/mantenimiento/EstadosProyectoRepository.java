@@ -21,17 +21,17 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep  ORDER BY ep.nombre ASC")
     Page<CtEstadosProyecto>  findAllEstadosProyecto(Pageable pageable,@Param("ids") Integer... estados);
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto NOT IN (:ids)")
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto NOT IN (:ids) ORDER BY ep.nombre ASC")
     Page<CtEstadosProyecto>  findAllEstadosNotAdmin(Pageable pageable,@Param("ids") Integer... estados);
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto IN (:ids)")
     List<CtEstadosProyecto> getEstadosProyectoById(@Param("ids") Integer... estados);
     @Query(value = """
             SELECT ep FROM CtEstadosProyecto ep WHERE ep.fechaBaja is NULL or ep.fechaAlta < current_date and\
-             ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids)\
+             ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids) ORDER BY ep.nombre ASC\
             """)
     List<CtEstadosProyecto> findAllEstadosProyectoActivos(@Param("ids") Integer... estados);
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep")
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep ORDER BY ep.nombre ASC")
     List<CtEstadosProyecto>  findAllEstadosProyecto(@Param("ids") Integer... estados);
 
     boolean existsByNombre(String nombre);
