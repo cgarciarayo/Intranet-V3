@@ -16,7 +16,6 @@
                   :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
-                         :search="search"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination-name="true"
                          flag-filter-active
@@ -83,7 +82,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      //search:'' se elimina esta prop y donde es llamada ya que con el nuevo metodo no se utiliza
       filterActive: true,
       nuevo: false,
       elements: [],
@@ -96,7 +95,7 @@ export default {
       },
       directores: [],
       productManagers: [],
-      search: '',
+      
       dialogSave: false,
 
       //Objeto para la paginación
@@ -202,9 +201,7 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp() : ''
     },
-    filterSearchFunction(search) {
-      this.search = search
-    },
+    
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
