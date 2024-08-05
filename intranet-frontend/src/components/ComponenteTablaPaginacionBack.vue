@@ -481,7 +481,7 @@ export default {
         itemsPerPage:10,
       },
       dataSearched: '',
-      paginationKey: 0,
+      paginationKey: 0,//Propiedad para forzar el reset de la paginación
 
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
@@ -495,13 +495,14 @@ export default {
     }
   },
   watch: {
+    //Ordena la actualización cuando ve un cambio en items por pagina
     'pageOptions.itemsPerPage': function (newVal, oldVal) {
       if (newVal !== oldVal) {
         this.updatePagination();
         this.updateData();
       }
     },
-  
+  //Ordena la actualización cuando ve un cambio en total de paginas, si el numero total de paginas es menor que el anterior se queda en la primera pagina
     'totalPages':function (newVal, oldVal) {
       if (newVal !== oldVal) {
         if(newVal < oldVal){
@@ -568,6 +569,7 @@ export default {
     confirmarRechazo(item){
       this.callReject(item)
     },
+    //Metodo que fuerza que se refresque la paginación
     updatePagination() {
       this.paginationKey++;
     }

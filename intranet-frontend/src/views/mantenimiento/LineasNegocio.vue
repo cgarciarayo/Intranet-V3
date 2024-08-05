@@ -82,7 +82,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      //search:'' se elimina esta prop y donde es llamada ya que con el nuevo metodo no se utiliza
       filterActive: true,
       nuevo: false,
       elements: [],

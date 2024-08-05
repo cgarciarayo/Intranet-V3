@@ -50,7 +50,7 @@ import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
-
+//cambio a componente tabla puesto que al hacer filtrado no funciona correctamente con componentetablapaginacionback
 
 
 export default {

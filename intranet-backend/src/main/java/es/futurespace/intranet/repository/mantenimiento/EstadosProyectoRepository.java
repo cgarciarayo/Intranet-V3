@@ -31,6 +31,7 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
              ep.idCiaUsuarioBaja is null AND ep.idEstadoProyecto NOT IN (:ids) ORDER BY ep.nombre ASC\
             """)
     List<CtEstadosProyecto> findAllEstadosProyectoActivos(@Param("ids") Integer... estados);
+    //Añado el order by
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep ORDER BY ep.nombre ASC")
     List<CtEstadosProyecto>  findAllEstadosProyecto(@Param("ids") Integer... estados);
 
