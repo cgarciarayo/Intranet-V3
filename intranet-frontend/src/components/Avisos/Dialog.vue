@@ -1,6 +1,6 @@
 <template>
   <div>
-  <v-dialog  :persistent="persistent" v-model="active" width="500px" >
+  <v-dialog  :persistent="persistent" v-model="active" @click:outside="handleClickOutside" width="500px" >
     <v-card color="background3">
       <div class="py-10 px-5">
         <v-row class="d-flex flex-row justify-center mb-3">
@@ -84,6 +84,7 @@ export default {
   props:{
     persistent: {Type: Boolean, default: false},//Prop de persistencia
     title: {Type: String, required: false},//Prop de titulo
+    outside: {Type: Boolean, required: false},//Prop de mandar una ubicación atrás al pulsar fuera
     string:{Type: String, required: false},//Prop de texto que acompaña al título
     icon:{Type: String, required: false},//Prop de icono
     flagButtonYesOrNo:{Type: Boolean, required:false, default: false},//Flag para activar botonera de si o no
@@ -192,6 +193,11 @@ export default {
         this.textAreaText = ''
         this.textAreaIsValid = true
         this.resolve(this.resultYesOrNo)
+      }
+    },
+    handleClickOutside(){
+      if (this.outside){
+        this.$router.go(-1)
       }
     }
   },
