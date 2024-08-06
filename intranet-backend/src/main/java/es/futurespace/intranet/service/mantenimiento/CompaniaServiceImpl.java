@@ -240,70 +240,28 @@ public class CompaniaServiceImpl implements CompaniaService {
     private void validateCompaniaUpdate(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
         String cif = compania.getCif();
-        boolean noExisteCif = false;
-        boolean noExisteNombre = false;
-        boolean aux = false;
+        int idCompania = compania.getIdCompania(); // Asumiendo que la entidad CoCompania tiene un ID
 
 
-        // Validación nombre
         if (StringUtils.isBlank(nombre)) {
-            log.error(LogConstants.LOG_NOMBRE_COMPANIA_NOTNULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_NOMBRE_COMPANIA_NOTNULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
-        } else { // Check nombre and cif not exist already
-
-            /**************************************************************************
-             * Modificación: se comprueban nombre y cif de la compañía a editar con   *
-             * los almacenados en la BBDD. Dichas comprobaciones solo se realizan si  *
-             * la compañía existe en BBDD y algún campo del formulario es distinto,   *
-             * concretamente "nombre" o "cif". Si se edita otro campo o se edita      *
-             * sin modificar nada, se guardará la compañía. Se ha tenido en cuenta    *
-             * que legalmente, una compañía tiene un solo cif e invariable, esto es   *
-             * para el caso de mantener cif y modificar el nombre de la compañía, que *
-             * no se va a permitir la edición.                                        *
-             **************************************************************************/
-
-            List<CoCompania> c_nombre = companiaRepository.getcompaniaNombre(nombre); //Se consiguen las compañias tanto por nombre como por cif.
-            List<CoCompania> c_cif = companiaRepository.getcompaniaCif(cif);
-
-            if (c_nombre.size() != 0 || c_cif.size() != 0) {
-                if (!compania.equals(c_nombre.get(0)) && (!compania.getNombre().equals(c_nombre.get(0).getNombre()) ||
-                        !compania.getCif().equals(c_nombre.get(0).getCif()))) {
-
-                    if (c_nombre == null) {
-                        noExisteNombre = false;
-
-                    } else {
-                        for (int i = 0; i < c_nombre.size(); i++) { //Se comprueba que el nombre introducido no exista.
-                            if (c_nombre.get(i).getNombre().equals(nombre)) {
-                                noExisteNombre = true;
-                            }
-                        }
-                    }
-
-                    if (c_cif == null) {
-                        noExisteCif = false;
-
-                    } else {
-                        for (int i = 0; i < c_cif.size(); i++) { //Se comprueba que el cif introducido no exista.
-                            if (c_cif.get(i).getCif().equals(cif)) {
-                                noExisteCif = true;
-                            }
-                        }
-                    }
-                    if(noExisteNombre && !noExisteCif)
-                    {
-                        aux = true;
-                    }
-                    if (noExisteNombre || noExisteCif) { //Si nombre o cif existen ya en BBDD, se mostrará un mensaje de advertencia.
-                        if(aux == false) { // ---> Caso particular de mantener el nombre y modificar el cif de la compañía.
-                            throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
-                        }
-                    }
-                }
-            }
         }
+
+        // Obtener compañías por nombre y CIF
+        List<CoCompania> companiasPorNombre = companiaRepository.getcompaniaNombre(nombre);
+        List<CoCompania> companiasPorCif = companiaRepository.getcompaniaCif(cif);
+
+
+        // Verificar si existe una compañía diferente con el mismo nombre o CIF
+        boolean nombreExiste = companiasPorNombre.stream().anyMatch(c -> !c.getIdCompania().equals(idCompania) && c.getNombre().equals(nombre));
+        boolean cifExiste = companiasPorCif.stream().anyMatch(c -> !c.getIdCompania().equals(idCompania) && c.getCif().equals(cif));
+
+        // Lanzar excepción si existe conflicto con el nombre o el CIF
+        if (nombreExiste || cifExiste) {
+            throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+        }
+
     }
 
     @Override
