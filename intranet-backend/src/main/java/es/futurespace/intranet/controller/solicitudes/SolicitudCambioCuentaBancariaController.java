@@ -33,10 +33,7 @@ public class SolicitudCambioCuentaBancariaController {
     public String getCuentaBancaria() throws IntranetException {
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
         try {
-            String encryptedAccountData = empleadoLogeado.getCuentaBancaria();
-            log.info("Devolver el número de la cuenta cifrada: {}", encryptedAccountData);
-
-            return encryptedAccountData;
+            return empleadoLogeado.getCuentaBancaria();
 
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
