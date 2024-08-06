@@ -320,6 +320,7 @@ export default {
     //Método cuando se cambia de oficina
     changeOffice(newOffice) {
       this.selectedOffice = newOffice
+      this.selectedYear = new Date().getFullYear();
       this.loadCalendar(newOffice, this.selectedYear)
     },
     //Método cuando el selector cambia de tipo de día
