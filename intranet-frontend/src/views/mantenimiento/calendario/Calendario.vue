@@ -81,7 +81,9 @@
                       prepend-inner-icon="mdi-counter"></v-text-field>
                   </v-form>
                 </v-col>
-                <v-col md="auto" class="mt-n3">
+              </v-row>
+              <v-row>
+                <v-col cols="12" class="mt-n3">
                   <v-btn v-show="isVacationDaysModified() || isWorkdayHoursModified()" class="ma-5"
                     :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancelForm">
                     {{ $t('bCancel') }}
