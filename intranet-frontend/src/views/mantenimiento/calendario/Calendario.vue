@@ -322,6 +322,7 @@ export default {
     //Método cuando se cambia de oficina
     changeOffice(newOffice) {
       this.selectedOffice = newOffice
+      //Cambiar el año seleccionado al actual
       this.selectedYear = new Date().getFullYear();
       this.loadCalendar(newOffice, this.selectedYear)
     },
