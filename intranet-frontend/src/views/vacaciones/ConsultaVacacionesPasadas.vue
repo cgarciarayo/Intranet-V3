@@ -29,7 +29,7 @@
                   :exportFunction="confirmExport">
     </componente-cabecera>
 
-    <componente-tabla v-if="filteredEmpleados && filteredEmpleados.length > 0"
+    <componente-tabla v-if="renderTable"
                       :elements="filteredEmpleados"
                       :headers="headers"
                       :flag-search="true"
@@ -57,6 +57,8 @@ export default {
 
   data() {
     return {
+      //Renderizador de la tabla
+      renderTable: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -134,7 +136,7 @@ export default {
     },
 
     searchVacations(){
-
+      this.renderTable = true;
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       /**Para acceder a variables del hijo */
