@@ -206,6 +206,7 @@ const messages = {
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
+    lExpirationInfo: 'El día seleccionado no es el correspondiente al de caducidad',
     lExportGeneral: 'Va exportar la consulta actual. ¿Está seguro?',
     lExportIAs: 'Va a exportar las imputaciones de actividad de esta consulta. ¿Está seguro?',
     lExportHolidays: 'Va a exportar a un fichero las vacaciones de todos los empleados activos en el período de tiempo seleccionado. ¿Está seguro?',

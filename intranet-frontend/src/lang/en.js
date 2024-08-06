@@ -159,6 +159,7 @@ const messages = {
   lExecutionUnitFilter: 'Filter by Execution Unit',
   lExecutionUnitsPerPage: 'Execution Units per page',
   lExpiration: 'Expiration',
+  lExpirationInfo: 'The selected day is not the one corresponding to the expiration date',
   lExportGeneral: 'You will export the current query. Are you sure?',
   lExportIAs: 'You are going to export the activity allocations for this consult. Are you sure?',
   lExportHolidays: 'It is going to export to a file the vacations of all the active employees in the selected period of time. Are you sure?',
