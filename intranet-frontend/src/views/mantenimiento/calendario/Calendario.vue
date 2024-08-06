@@ -402,11 +402,18 @@ export default {
           .then(async (result) => {
             if (result.isConfirmed) {
               if (this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre) {
-                await this.deleteFechaCaducidad(this.selectedYear);
-                this.selectedCalendarItemsList = []             
-                this.fechaCaducidad.defaultValue = null            
-                this.calendarKey = this.calendarKey + 1
-                this.$refs.formDaySelector.reset()
+                const seleccionada = new Date(this.selectedCalendarItemsList[0].fechaCalendario);
+                const fechaCaducidad = new Date(this.fechaCaducidad.defaultValue);
+                fechaCaducidad.setHours(0)
+                if(fechaCaducidad.toString() == seleccionada.toString()){
+                  await this.deleteFechaCaducidad(this.selectedYear);
+                  this.selectedCalendarItemsList = []             
+                  this.fechaCaducidad.defaultValue = null            
+                  this.calendarKey = this.calendarKey + 1
+                  this.$refs.formDaySelector.reset()
+                } else {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lExpirationInfo'), false, false)
+                }
               } else {
                 await this.deleteCalendar(this.selectedCalendarItemsList);
               };
