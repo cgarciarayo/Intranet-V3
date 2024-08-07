@@ -262,6 +262,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_MANAGER +"))")
     Page<EmEmpleados> getManagers(Pageable pageable);
 
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_MANAGER +"))")
+    List<EmEmpleados> getAllManagers();
+
 
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
     @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")

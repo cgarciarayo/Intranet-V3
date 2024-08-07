@@ -633,6 +633,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     public List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
+            //List<EmEmpleados> managers = !managersActive ? empleadosRepository.getAllManagers() : empleadosRepository.findAllActiveManagers();
             return managers.stream().map(m -> EmpleadosUtil.generarEmpleadosDTO(m)).collect(Collectors.toList());
 
         } catch (Exception e) {
@@ -654,8 +655,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             List<Integer> countEmployees = new ArrayList<>();
 
             for (Integer idCia : empleados) {
-                if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null) == null)
+                if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null) == null) {
+                    System.out.println(idCia);
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+                }
 
                 countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idCia));
             }
