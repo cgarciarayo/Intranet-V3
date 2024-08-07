@@ -264,7 +264,13 @@ export default {
 
   computed: {
     getFlagExport(){
-      return this.empleadosFichajesMap.length > 0;
+      let someoneHasHours = false;
+      for (let empleado of this.empleadosFichajesMap){
+        if (empleado.tiempoTotal > 0)
+          someoneHasHours = true;
+        console.log(empleado.tiempoTotal);
+      }
+      return this.empleadosFichajesMap.length > 0 && someoneHasHours;
     },
     pageTitle () {
       return this.$route.meta.title
