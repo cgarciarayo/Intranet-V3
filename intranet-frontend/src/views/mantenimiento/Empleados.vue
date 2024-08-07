@@ -15,10 +15,8 @@
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable">
-
-    </componente-dialogo>
-
-<ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"
+    </componente-dialogo>  
+    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
@@ -33,7 +31,7 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
-import { Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt } from '@/mixins/cryptoUtilsAES'
+import { decrypt } from '@/mixins/cryptoUtilsAES'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -236,7 +234,7 @@ export default {
           if (response.data !== '' || null) {
             this.encryptedActualBankAccount = response.data
             this.decryptedActualBankAccount =
-              Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+              decrypt(this.encryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
           }
         })
@@ -522,5 +520,4 @@ export default {
   }
 }
 </script>
-
 
