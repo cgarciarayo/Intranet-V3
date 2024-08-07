@@ -910,7 +910,7 @@
                :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && numeroDiasSobreesfuerzoAct>0 && numeroDiasSobreesfuerzoAct<=999 &&(selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
           {{$t('bSave') }}
         </v-btn>
-        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-3" right
+        <v-btn v-if="consultFunction" :disabled="(!filterFinalMonth || flagSelectorEmployee && selectedIdsEmployees.length === 0)" class="mb-4 ml-3" right
                color="primary" @click="consult">{{ $t('bSearch') }}
         </v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
