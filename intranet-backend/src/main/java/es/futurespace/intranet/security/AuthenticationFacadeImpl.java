@@ -19,12 +19,12 @@ public class AuthenticationFacadeImpl implements AuthenticationFacade {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        if (authentication.getPrincipal() instanceof String) {
-            return (String) authentication.getPrincipal();
+        if (authentication.getPrincipal() instanceof String string) {
+            return string;
         }
 
-        if (authentication.getPrincipal() instanceof AuthenticatedUser) {
-            return ((AuthenticatedUser) authentication.getPrincipal()).getUsername();
+        if (authentication.getPrincipal() instanceof AuthenticatedUser authenticatedUser) {
+            return authenticatedUser.getUsername();
         }
 
         throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -39,12 +39,12 @@ public class AuthenticationFacadeImpl implements AuthenticationFacade {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        if (authentication.getPrincipal() instanceof String) {
-            return (Integer) authentication.getPrincipal();
+        if (authentication.getPrincipal() instanceof String string) {
+            return Integer.valueOf(string);
         }
 
-        if (authentication.getPrincipal() instanceof AuthenticatedUser) {
-            return ((AuthenticatedUser) authentication.getPrincipal()).getUid();
+        if (authentication.getPrincipal() instanceof AuthenticatedUser authenticatedUser) {
+            return authenticatedUser.getUid();
         }
 
         throw new IntranetException(ErroresEnum.UNAUTHORIZED);

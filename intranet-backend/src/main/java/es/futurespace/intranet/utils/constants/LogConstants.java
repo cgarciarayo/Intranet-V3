@@ -4,35 +4,36 @@ package es.futurespace.intranet.utils.constants;
  * Constantes para el formato de los logs
  */
 public class LogConstants {
-
-    private LogConstants() {
-    }
+    private LogConstants() {}
 
     ////////////////////  \\\\\\\\\\\\\\\\\\\\\\\
     // Formato log.info para los log
     public static final String LOG_INFO = "[{}] {} -";
+
     // Formato log.debug para los log debug
     public static final String LOG_DEBUG_IN = "[{}] {}";
+
     // Formato log.error para los log error response
     public static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+
     // Formato log.info para los finally
     public static final String FINALLY_RESPONSE = "[{}] Response {}";
+
     // Formato para peticiones ([usuario] método ruta respuesta
     public static final String LOG_REQUEST = "[{}] {} {} {} - {}ms";
 
     // Formato error.log para los error logs
     public static final String ERROR_LOG = "[{}] - {}";
+
     // Formato error.log para los errores de conexión con la raspberry
     public static final String ERROR_LOG_RASPBERRY_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
 
     // Formato log.debug para registrar las peticiones del usuario a Spring
     public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
     public static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
-
     public static final String GET_WEEKLY_IA_ON_DATE_RANGE = " get weekly ia on date range: {}/{}. With Status:{} ";
 
     // EmailService
-
     public static final String LOG_MAIL_VACATION_REQUEST = "[{}] Preparing to send vacation request email [{}]";
     public static final String LOG_MAIL_VACATION_CANCELED = "[{}] Preparing to send email to cancel vacation [{}]";
     public static final String LOG_MAIL_VACATION_VALIDATED = "[{}] Preparing to send validated vacation email [{}]";
@@ -47,16 +48,12 @@ public class LogConstants {
     public static final String LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD = "[{}] Preparing to send overexertion days email [{}]";
     public static final String LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER = "[{}] Preparing to send activity allocation reminder email [{}]";
     public static final String LOG_MAIL_ACTIVITY_ALLOCATION_REJECT = "[{}] Preparing to send activity allocation reject email [{}]";
-
     public static final String LOG_MAIL_RESICENSE_UPDATE = "[{}] Preparing to send update residence email [{}]";
-
     public static final String LOG_MAIL_MANAGER_REMINDER = "[{}] Preparing to send reminder to managers [{}]";
-
     public static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     public static final String LOG_MAIL_SENT = "[{}] Mail sent";
 
     //ComunicacionService
-
     public static final String LOG_VALIDATION_VIDEO = "[{}] Validating video [{}]";
     public static final String LOG_VALIDATION_DOCUMENT = "[{}] Validating document [{}]";
     public static final String LOG_NULL_DESCRIPCION = "[{}] descripcion is null. Throwing {}";
@@ -65,10 +62,8 @@ public class LogConstants {
     public static final String LOG_NULL_NOMBRE = "[{}] nombre is null. Throwing {}";
     public static final String LOG_NULL_URL = "[{}] url is null. Throwing {}";
     public static final String LOG_ERROR_GET_LIST_VIDEOS = "Error getting list of videos for {}";
-
     public static final String LOG_DOCUMENT_NOT_FOUND = "[{}] Document not found. Send ID:{}";
     public static final String LOG_ERROR_GET_URL = "[{}] Error obteniendo la url de la oficina con id: {}";
-
     public static final String LOG_ERROR_IDVIDEO_NULL = "[{}] El Id del vídeo es null";
     public static final String LOG_ERROR_VIDEO_NOT_FOUND = "[{}] Video to delete not found. Send ID:{}";
 
@@ -83,10 +78,8 @@ public class LogConstants {
     public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
     public static final String LOG_INFO_CUENTA = "***** [{}] El usuario {} tiene la cuenta habilitada *****";
 
-
     //FichajeOnlineServiceImpl
     public static final String LOG_ERROR_UNRECOGNIZED = " [{}] Unrecognized check out type {}";
-
     public static final String LOG_GETTIN_BBDD_TS = "Getting database current Timestamp";
     public static final String LOG_EMPLOYEE_IDCIA_CONNECT = "[{}] Employee with idCia:{} is already connected";
     public static final String LOG_EMPLOYEE_IDCIA_DISCONNECT = "[{}] Employee with idCia:{} is already disconnected";
@@ -158,10 +151,8 @@ public class LogConstants {
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
 
     //IaPeriodoImputacionesServiceImpl
-
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
-
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";
@@ -301,25 +292,20 @@ public class LogConstants {
 
     //CompromisosServiceImpl
     public static final String LOG_COMPROMISOS_SIZE = "[{}] allCompromisos.size = {}";
-
     public static final String LOG_COMPROMISOS_ACTIVOS_SIZE = "[{}] compromisosActivosList.size = {}";
     public static final String LOG_COMPROMISOS_SEARCH = "[{}] Buscando compromiso con nombre=[{}]";
     public static final String LOG_COMPROMISOS_NOMBRE_EXIST = "[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CT_COMPROMISOS = "[{}] CtCompromisos = {}";
     public static final String LOG_UPDATE_ID_COMPROMISOS = "[{}] Actualizando compromiso con id[{}]";
     public static final String LOG_CTCOMPROMISOS_NOT_EXIST = "[{}] Trying to update non existent CtCompromisos. Throwing {}";
-
     public static final String LOG_CTCOMPROMISOS_TRY_BAJA_ID = "[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}";
     public static final String LOG_COCOMPANIA_TRY_BAJA_ID = "[{}] Intentando dar de baja una CoCompania con id[{}] no existente. Lanzando {}";
-
     public static final String LOG_CTCOMPROMISOS_BAJA_ID = "[{}] Dando de baja CtCompromisos con id[{}]";
     public static final String LOG_COCOMPANIA_BAJA_ID = "[{}] Dando de baja CoCompania con id[{}]";
-
     public static final String LOG_CTCOMPROMISOS_BAJA = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
     public static final String LOG_COCOMPANIA_BAJA = "[{}] CoCompania con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
     public static final String LOG_UPDATE_ID_COMPANIAS = "[{}] Actualizando companias con id[{}]";
     public static final String LOG_COCOMPANIAS_ALTA = "[{}] CoCompanias con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
-
     public static final String LOG_COMPROMISOS = "[{}] compromiso = ";
     public static final String LOG_COMPROMISOS_ID_NULL = "[{}] compromiso con id[{}] = null. Lanzando {}";
     public static final String LOG_NOMBRE_VALID = "[{}] Validando nombre [{}]";
@@ -353,7 +339,7 @@ public class LogConstants {
     public static final String LOG_INFO_CREATE_CLAVE = "[{}] crearClaveCifradoBBDD ";
     public static final String LOG_ERROR_CREATE_CLAVE = "[{}] error al crear clave de encriptación ";
     public static final String LOG_INFO_ENCRYPT_CUENTABAN_FRONT = "[{}] encriptarCuentaBancariaFront ";
-
+    public static final String LOG_INFO_DECRYPT_CUENTABAN = "[{}] Desencriptar datos de la cuenta bancaria: {}";
 
     //RolesServiceImpl
     public static final String LOG_VALID_IDROL = "[{}] Validando idRol [{}]";
@@ -392,7 +378,6 @@ public class LogConstants {
     public static final String LOG_SAVE_EMPLEADOSEQUIPOTRABAJO = "[{}] - Guardando lista de empleado asignados al proyecto con id: {}";
     public static final String LOG_UPDATE_EQUIPOTRABAJO = "[{}] - Actualizando lista de empleados asignado al equipo de trabajo del proyecto con id: {}";
     public static final String LOG_FIND_PROYECTS_BYID = "[{}] - Búsqueda de los equipos de trabajo de los proyectos con id: {}";
-
     public static final String LOG_CREATING_WORKTEAM = "[{}] - Creando equipo de trabajo para el proyecto con id: {}";
     public static final String LOG_VALIDATEEQUIPOSTRABAJO = "[{}] - Validacion del  equipo de trabajo para el proyecto con id: {} ha comenzado";
     public static final String LOG_VALIDATELISTAEMPLEADOS = "[{}] - Validacion de la lista de empleados del equipo de trabajo del proyecto con id:{} ha comenzado";
@@ -613,7 +598,6 @@ public class LogConstants {
     public static final String LOG_MANAGER_SIN_SOLICITUDES_VACACIONES = "[{}] - Manager has not vacations requests";
     public static final String LOG_MANAGER_SOLICITUDES_OBTENIDAS = "[{}] - Manager vacations pending of validation obtained successfully";
     public static final String LOG_MANAGER_CHECK_VALIDACION = "[{}] - Processing response from manager to a holiday validation request";
-
     public static final String LOG_PERMISSION_REQUEST_NOT_FOUND="[{}] - Permission request with id {} not found ";
     public static final String LOG_PERMISSION_ID_ALREADY_EXIST="[{}] - Permission request with id {} already exists ";
     public static final String LOG_MANAGER_CHECK_PERMISSION="[{}] - Processing responde from manager to a permission validation request";
@@ -646,6 +630,7 @@ public class LogConstants {
     public static final String LOG_ENVIANDO_MAILS_VACACIONES = "[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}";
     public static final String LOG_OPERACION_NO_EXISTE = "[{}] The operation [{}] does not exists";
     public static final String LOG_ERROR_ENVIO_MAIL_VACACIONES = "[{}] Unexpected error occurred during vacation mail sending";
+
     //////////////////////Permisos service//////////////////////
     public static final String LOG_EXIST_PERMISO = "[{}] - Comprobando que existe el tipo de permiso con nombre: {}";
     public static final String LOG_BAJA_PERMISO_NOMBRE = "[{}] - Dando de baja permiso con nombre: {} a fecha: {}";
@@ -654,6 +639,7 @@ public class LogConstants {
     public static final String LOG_PERMISO_ANTIGUO = "[{}] - Obteniendo el permiso antiguo antes de actualizarlo con id: {}";
     public static final String LOG_FIND_PERMISO =  "[{}] - Obteniendo permiso con id: {}";
     public static final String LOG_CREATING_DTO = "[{}] - Creando DTOs de tipo de permiso en el método: {}";
+
     //////////////////////SolicitudesPermisos service//////////////////////
     public static final String LOG_GET_BY_YEAR = "[{}] - Obteniendo solicitudes para el año: {}";
     public static final String LOG_GET_BY_EMPLOYEE = "[{}] - Obteniendo solicitudes del empleado con id: {}";
@@ -682,6 +668,7 @@ public class LogConstants {
     public static final String LOG_EMAIL_RECHAZO_JUSTIFICANTE =  "[{}] - Enviando correo de justificante rechazado";
 
     ///////////////////////CONTROLADORES////////////////////////////
+
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_ACFICHAJES_TYPE = "[{}] {} - new AcFichajes register of type: {}";
     public static final String LOG_QUERY_LAST_CHECK = "[{}] {} - query last check out";
@@ -695,19 +682,18 @@ public class LogConstants {
 
 
     //////////////////////GestionTarjetas controller//////////////////////
-
     public static final String LOG_CREATE_EXTERNALUSERCARD = "[{}] {} - create ExternalUserCard";
     public static final String LOG_UPDATE_EXTERNALUSERCARD = "[{}] {} - update ExternalUserCard";
     public static final String LOG_GET_ALLACTIVEEMPLOYEECARD = "[{}] {} - get all active employee cards";
     public static final String LOG_GET_ALLCARDSFROMRASPBERRYS = "[{}] {} - get all cards from raspberrys";
     public static final String LOG_GET_ALLACTIVEEXTERNALUSERSCARDS = "[{}] {} - get all active external users cards.";
     public static final String LOG_CREATE_TEMPORARYEMPLOYEECARD = "[{}] {} - create TemporaryEmployeeCard ";
-
     public static final String LOG_DELETE_TARJETAID = "[{}] {} - baja tarjeta de usuario con id:{}";
+
     //////////////////////IaImputacionesHoras controller//////////////////////////
     public static final String LOG_GET_MWIA="[{}] {} - get modelview on date range: {}/{}. For Employee with id:{}";
-    //////////////////////IaImputacionesActividad controller//////////////////////
 
+    //////////////////////IaImputacionesActividad controller//////////////////////
     public static final String LOG_GET_WEEKLYIAONRANGE = "[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ";
     public static final String LOG_SAVE_IA = "[{}] {} - Save IA";
 
@@ -746,6 +732,7 @@ public class LogConstants {
     public static final String LOG_DELETE_CALENDAREVENTS = "[{}] {} - Deleting calendar events";
     public static final String LOG_GET_CALENDARBYEMPLOYEEANDDATE = "[{}] {} - Get calendars by employee and dates";
     public static final String LOG_GET_FESTIVESBYEMPLOYEEANDDATE = "[{}] {} - Get festive days between dates by employee and dates";
+
     //////////////////////Clientes controller//////////////////////
     public static final String LOG_GET_ALLCLIENTS = "[{}] {} - Getting all clients list";
     public static final String LOG_CREATE_CLIENT = "[{}] {} - create Cliente";
@@ -765,8 +752,6 @@ public class LogConstants {
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - get compromiso con id:{}";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso con id:{}";
     public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso con id:{}";
-
-
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
@@ -789,6 +774,7 @@ public class LogConstants {
     public static final String LOG_DELETE_PERMISO = "[{}] {} -  Eliminar el tipo de permiso con id: {}";
     public static final String LOG_BAJA_PERMISO = "[{}] {} -  Dar de baja el tipo de permiso con id: {}";
     public static final String LOG_ACTIVAR_PERMISO = "[{}] {} - Activar el tipo de permiso con id: {}";
+
     //////////////////////SolicitudesPermisos Controller//////////////////////
     public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
     public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
@@ -882,7 +868,6 @@ public class LogConstants {
     public static final String LOG_GET_ALLTIPORENTABILIDAD = "[{}] {} -  obtener todos los CtTipoCalculoRentabilidad";
 
     //////////////////////TiposActividadController controller//////////////////////
-
     public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create CtTiposActividad con nombre:{}";
     public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  actualizar CtTiposActividad con id:{}";
     public static final String LOG_ACTIVATE_CTTIPOACTIVIDAD = "[{}] {} -  activar CtTiposActividad con id:{}";
@@ -907,7 +892,6 @@ public class LogConstants {
     public static final String LOG_ACTIVATE_UNIDADEJECUCION = "[{}] {} - activar unidad ejecución con id:{}";
 
     ////////////////////// Lineas negocio controller//////////////////////
-
     public static final String LOG_GET_LINEASNEGOCIO = "[{}] {} - Obtener CtLineasNegocio con nombre:{}";
     public static final String LOG_CREATE_LINEASNEGOCIO = "[{}] {} - Crear CtLineasNegocio con nombre:{}";
 
@@ -927,7 +911,6 @@ public class LogConstants {
     public static final String LOG_GETALL_OFICINAS = "[{}] {} -  obtener las oficinas de: {}";
 
     //////////////////PedidoController controller//////////////////////
-
     public static final String LOG_GET_PEDIDO = "[{}] {} -  obtener PrPedidos con id: {}";
     public static final String LOG_GET_ALLPEDIDO = "[{}] {} - obtener PrPedidos asociados al proyecto con id: {}";
     public static final String LOG_BAJA_PEDIDOID = "[{}] {} -  Dar de baja pedido con id: {}";

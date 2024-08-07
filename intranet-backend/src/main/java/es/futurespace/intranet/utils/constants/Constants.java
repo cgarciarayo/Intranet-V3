@@ -136,13 +136,6 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_PETICIONES = "Peticiones ";
     public static final String PETICIONESVACACIONES_VALORES = "valores";
 
-    // CryptographyUtils
-    public static final String CRYPTOGRAPHY_PASSWORD = "intranetVue2021";
-    public static final String CRYPTOGRAPHY_SALT = "ca70e17a698096cfb42047926713dd62";
-    public static final String CRYPTOGRAPHY_IV = "a145525c53eafb0258999612b13d9d3e";
-    public static final String CRYPTOGRAPHY_CIPHER = "AES/CBC/PKCS5Padding";
-    public static final String CRYPTOGRAPHY_GENERATE_KEY = "PBKDF2WithHmacSHA1";
-
     // JavaBeanTester
     public static final String FALLO_TEST_PROPIEDAD = "Failed while testing property %s";
     public static final String EXCEPCION_TEST_PROPIEDAD = "An exception was thrown while testing the property %s: %s";

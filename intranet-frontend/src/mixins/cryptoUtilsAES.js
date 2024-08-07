@@ -1,36 +1,91 @@
-import CryptoJS from 'crypto-js/crypto-js'
+import CryptoJS from 'crypto-js';
 
-//  Crypto Keys and formats
-export const keyStr = 'intranetVue2021'
-export const salt = 'ca70e17a698096cfb42047926713dd62'
-export const iv = 'a145525c53eafb0258999612b13d9d3e'
-export const keySizeFront = 128
-export const iterationCountFront = 1000
+const CONFIG = {
+  passphrase: process.env.VUE_APP_PASSPHRASE,
+  keySize: 128,
+  iterationCount: 1000,
+  saltLength: 16,
+  ivLength: 16, 
+  mode: CryptoJS.mode.ECB,
+  padding: CryptoJS.pad.Pkcs7
+};
 
-export function Encrypt (salt, iv, keyStr, keySize, iterationCount, word) {
-  var key = CryptoJS.PBKDF2(
-    keyStr,
-    CryptoJS.enc.Hex.parse(salt),
-    { keySize: keySize / 32, iterations: iterationCount })
-  var encrypted = CryptoJS.AES.encrypt(
-    word,
-    key,
-    { iv: CryptoJS.enc.Hex.parse(iv) })
-  return encrypted.ciphertext.toString(CryptoJS.enc.Base64)
+export function encrypt(data) {
+  try {
+    if (!data) throw new Error("Se requieren datos completos para el cifrado.");
+    const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
+    const iv = CryptoJS.lib.WordArray.random(CONFIG.ivLength);
+    const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
+      keySize: CONFIG.keySize / 32,
+      iterations: CONFIG.iterationCount
+    });
+
+    const accountData = JSON.stringify({ account: data });
+    const encryptedAccount = CryptoJS.AES.encrypt(accountData, key, { iv: iv }).toString();
+
+    const encryptedData = {
+      encryptedAccount,
+      salt: CryptoJS.enc.Base64.stringify(salt),
+      iv: CryptoJS.enc.Base64.stringify(iv)
+    };
+
+    const encryptedDataString = JSON.stringify(encryptedData);
+    const finalEncryptedPackage = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(encryptedDataString));
+
+    return finalEncryptedPackage;
+
+  } catch (error) {
+    throw new Error('Encryption failed');
+  }
 }
 
-export function Decrypt (salt, iv, keyStr, keySize, iterationCount, word) {
-  var key = CryptoJS.PBKDF2(
-    keyStr,
-    CryptoJS.enc.Hex.parse(salt),
-    { keySize: keySize / 32, iterations: iterationCount })
-  var cipherParams = CryptoJS.lib.CipherParams.create({
-    ciphertext: CryptoJS.enc.Base64.parse(word)
-  })
-  var decrypted = CryptoJS.AES.decrypt(
-    cipherParams,
-    key,
-    { iv: CryptoJS.enc.Hex.parse(iv) })
-  var clearData = decrypted.toString(CryptoJS.enc.Utf8)
-  return clearData
+export function decrypt(encryptedPackage) {
+  try {
+    if (!encryptedPackage) throw new Error("Se requieren datos completos para el descifrado.");
+    const encryptedDataString = CryptoJS.enc.Base64.parse(encryptedPackage).toString(CryptoJS.enc.Utf8);
+    const parsedPackage = JSON.parse(encryptedDataString);
+
+    const salt = CryptoJS.enc.Base64.parse(parsedPackage.salt);
+    const iv = CryptoJS.enc.Base64.parse(parsedPackage.iv);
+    const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
+      keySize: CONFIG.keySize / 32,
+      iterations: CONFIG.iterationCount
+    });
+
+    const decrypted = CryptoJS.AES.decrypt(parsedPackage.encryptedAccount, key, { iv: iv });
+    const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
+    const decryptedData = JSON.parse(decryptedText);
+
+    return decryptedData.account;
+  } catch (error) {
+    throw new Error('Decryption failed');
+  }
+}
+
+export function encryptLogin(username, password) {
+  try {
+    const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
+    const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
+      keySize: CONFIG.keySize / 32,
+      iterations: CONFIG.iterationCount
+    });
+
+    const encryptedUsername = CryptoJS.AES.encrypt(username, key, {
+      mode: CONFIG.mode,
+      padding: CONFIG.padding
+    }).toString();
+
+    const encryptedPassword = CryptoJS.AES.encrypt(password, key, {
+      mode: CONFIG.mode,
+      padding: CONFIG.padding
+    }).toString();
+
+    return { 
+      encryptedUsername, 
+      encryptedPassword,
+      salt: CryptoJS.enc.Base64.stringify(salt)
+    };
+  } catch (error) {
+    throw new Error('Encryption failed');
+  }
 }

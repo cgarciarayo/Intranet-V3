@@ -47,11 +47,10 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
             EmEmpleados empleado = empleadosService.obtenerEmpleadoAutenticado();
-            log.info(LogConstants.LOG_EMPLEADOCONECTADO,userLoggedIn,RequestMethod.GET);
+            log.info(LogConstants.LOG_EMPLEADOCONECTADO, RequestMethod.GET);
             EmpleadosLoginDTO empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                     empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
                     empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
@@ -63,7 +62,7 @@ public class EmpleadosController {
                             HttpStatus.OK))
                     .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
