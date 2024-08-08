@@ -552,7 +552,7 @@
                       :selected-elements="workTeamSelected" @saveObjects="saveEquipo">
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
-                      <v-btn color="primary" class="mr-2" @click="saveWorkTeam">
+                      <v-btn color="primary" class="mr-2" @click="saveWorkTeam" :disabled="!this.dedicationPorcentage || !this.fechaInicioEm || !this.fechaFinEm">
                         {{ $t("bSave") }}
                       </v-btn>
                       <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancelWorkTeam">
