@@ -239,7 +239,6 @@ export default {
       empleadosService.getAllManagers(this.filterActive)
           .then((response) => {
             this.managersList=response.data
-            console.log(this.managersList)
             let idCiaArray = []
             for (const manager of this.managersList){
               idCiaArray.push(manager.idCiaEmpleado)
@@ -301,7 +300,6 @@ export default {
             this.checkIfCanAssignNewEmployee()*/
           })
           .catch((error) => {
-            console.log(error)
             this.desactivarSpinner()
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.data["errorKey"]), false, false)
