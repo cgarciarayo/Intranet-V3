@@ -63,14 +63,24 @@
                     v-model.number="horasJornadaNormal.currentValue"
                     :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
                     type="number" :label="$t('lWorkingScheduleNormal')" :placeholder="$t('lHours')" outlined required
-                    prepend-inner-icon="mdi-clock"></v-text-field>
+                    prepend-inner-icon="mdi-clock">
+                      <template v-slot:label>
+                        {{ $t('lWorkingScheduleNormal') }} 
+                        <span class="red-text">*</span>
+                      </template>
+                  </v-text-field>
                 </v-col>
                 <v-col>
                   <v-text-field class="text-field-class" :disabled="selectedYear != (new Date().getFullYear() + 1)"
                     v-model.number="horasJornadaEspecial.currentValue"
                     :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
                     type="number" :label="this.$t('lWorkingScheduleSpecial')" :placeholder="$t('lHours')" outlined
-                    required prepend-inner-icon="mdi-clock"></v-text-field>
+                    required prepend-inner-icon="mdi-clock">
+                      <template v-slot:label>
+                        {{ $t('lWorkingScheduleSpecial') }} 
+                        <span class="red-text">*</span>
+                      </template>
+                  </v-text-field>
                 </v-col>
                 <v-col>
                   <v-form ref="formVacationsDays">
@@ -78,7 +88,12 @@
                       v-model.number="diasVacaciones.currentValue"
                       :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
                       type="number" :label="$t('lHolidayDays')" :placeholder="$t('lDays')" outlined required
-                      prepend-inner-icon="mdi-counter"></v-text-field>
+                      prepend-inner-icon="mdi-counter">
+                      <template v-slot:label>
+                        {{ $t('lHolidayDays') }} 
+                        <span class="red-text">*</span>
+                      </template>
+                  </v-text-field>
                   </v-form>
                 </v-col>
               </v-row>
