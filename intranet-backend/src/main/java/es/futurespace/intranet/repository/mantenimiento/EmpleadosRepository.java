@@ -262,9 +262,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_MANAGER +"))")
     Page<EmEmpleados> getManagers(Pageable pageable);
 
-    @Query(value = "SELECT e "
-            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_MANAGER +"))")
-    List<EmEmpleados> getAllManagers();
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE ((e.idCiaEmpleado IN (SELECT DISTINCT m.idCiaManager FROM EmEmpleados m" +
+            " WHERE m.idCiaManager IS NOT NULL AND (m.fechaBajaCia IS NULL OR m.fechaBajaCia >= current_date)) OR " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN ("+EmpleadoConstants.ROL_MANAGER +"))) " +
+            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date ) OR (e.idCiaEmpleado IN (SELECT DISTINCT " +
+            "m.idCiaManager FROM EmEmpleados m WHERE m.idCiaManager IS NOT NULL AND (m.fechaBajaCia IS NULL OR m.fechaBajaCia " +
+            ">= current_date)) AND (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia < current_date))) AND" +
+            "(e.idCiaManager IS null OR (e.idCiaEmpleado != e.idCiaManager)) ORDER BY e.idCiaEmpleado")
+    Page<EmEmpleados> getAllManagers(Pageable pageable);
 
 
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
