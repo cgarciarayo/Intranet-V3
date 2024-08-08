@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import lombok.Data;
 
+import java.sql.Date;
 import java.util.List;
 
 @Data
@@ -29,6 +30,8 @@ public class EmpleadosDTO {
     private List<Integer> idRoles;
 
     private String nombreCompletoManager;
+
+    private Date fechaBajaCia;
 
     public EmpleadosDTO() {
     }

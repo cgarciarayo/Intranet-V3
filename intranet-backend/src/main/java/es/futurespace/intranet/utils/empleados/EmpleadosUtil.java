@@ -47,6 +47,7 @@ public class EmpleadosUtil {
         empleadosDTO.setRoles(emEmpleados.getRoles());
         empleadosDTO.setOficina(emEmpleados.getOficina());
         empleadosDTO.setPuesto(emEmpleados.getPuesto());
+        empleadosDTO.setFechaBajaCia(emEmpleados.getFechaBajaCia());
 
         return empleadosDTO;
     }

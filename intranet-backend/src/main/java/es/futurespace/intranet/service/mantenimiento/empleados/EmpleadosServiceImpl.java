@@ -654,8 +654,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             List<Integer> countEmployees = new ArrayList<>();
 
             for (Integer idCia : empleados) {
-                if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null) == null)
+                if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null) == null) {
+                    System.out.println(idCia);
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+                }
 
                 countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idCia));
             }
@@ -1244,7 +1246,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } else {
             if (userTextFilter.isEmpty()) {
-                emEmpleados = empleadosRepository.getManagers(page);
+                emEmpleados = empleadosRepository.getAllManagers(page);
             } else {
                 emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
             }
