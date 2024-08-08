@@ -199,7 +199,6 @@ export default {
           equipoDeTrabajo.getAllEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin)
             .then((response) => {
               this.equipoDeTrabajoEmpleadoList = response.data
-              console.log(this.equipoDeTrabajoEmpleadoList);
               if(this.equipoDeTrabajoEmpleadoList.length === 0){
               this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoWorkteamFound'), false, false)
@@ -250,7 +249,7 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
 
-      equipoDeTrabajo.exportEquiposDeTrabajoEmpleado(this.equipoDeTrabajoEmpleadoList.data)
+      equipoDeTrabajo.exportEquiposDeTrabajoEmpleado(this.equipoDeTrabajoEmpleadoList)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
@@ -283,6 +282,8 @@ export default {
       return this.equipoDeTrabajoEmpleadoList;
     },
     
+  },
+  mounted(){
   }
 }
 </script>
