@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec;
 @Log4j2
 public class CryptographyUtils {
     private static final Dotenv dotenv = Dotenv.configure()
-            .directory("src/main/resources")
+            .directory("./src/main/resources")
             .filename(".env")
             .load();
     private static final String PASSPHRASE = dotenv.get("PASSPHRASE");
@@ -47,6 +47,7 @@ public class CryptographyUtils {
     }
 
     private static SecretKeySpec generateKey(byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
+        log.info("PASSPHRASE: {}", PASSPHRASE);
         char[] passChars = PASSPHRASE.toCharArray();
         PBEKeySpec spec = new PBEKeySpec(passChars, salt, ITERATION_COUNT, KEY_SIZE);
         SecretKeyFactory keyFactory = SecretKeyFactory.getInstance(KEY_ALGORITHM);
