@@ -1,6 +1,4 @@
 package es.futurespace.intranet.utils;
-
-import io.github.cdimascio.dotenv.Dotenv;
 import lombok.extern.log4j.Log4j2;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -12,11 +10,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 @Log4j2
 public class CryptographyUtils {
-    private static final Dotenv dotenv = Dotenv.configure()
-            .directory(System.getProperty("user.dir") + "/src/main/resources")
-            .filename(".env")
-            .load();
-    private static final String PASSPHRASE = dotenv.get("PASSPHRASE");
+    private static final String PASSPHRASE = System.getenv("PASSPHRASE") != null ? System.getenv("PASSPHRASE") : "intranetV32024";
     private static final String CIPHER_ALGORITHM = "AES/ECB/PKCS5Padding";
     private static final String KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
     private static final int ITERATION_COUNT = 1000;
@@ -47,7 +41,6 @@ public class CryptographyUtils {
     }
 
     private static SecretKeySpec generateKey(byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
-        log.info("PASSPHRASE: {}", PASSPHRASE);
         char[] passChars = PASSPHRASE.toCharArray();
         PBEKeySpec spec = new PBEKeySpec(passChars, salt, ITERATION_COUNT, KEY_SIZE);
         SecretKeyFactory keyFactory = SecretKeyFactory.getInstance(KEY_ALGORITHM);
