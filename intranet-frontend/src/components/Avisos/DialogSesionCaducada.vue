@@ -25,7 +25,7 @@
 
 
 <script>
-
+import { EventBus } from '../../eventBus';
 export default {
   name: 'DialogSesionCaducada',
   props:{
@@ -37,9 +37,10 @@ export default {
     }
   },
   methods:{
-    goToHome(){
-      this.$store.commit('activateSesionDialog', false)
-      this.$router.push('/').then()
+    goToHome() {
+      this.$router.push('/').then(() => {
+        EventBus.$emit('sessionExpiredDialogClosed');
+      });
     }
   }
 }
