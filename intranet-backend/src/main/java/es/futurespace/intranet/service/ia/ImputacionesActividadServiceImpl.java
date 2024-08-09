@@ -238,6 +238,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodoImputacionesAux = new ArrayList<>();
                     estadosMesDTO = new EstadosMesDTO();
                     estadosMesDTO.setMonth(mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES")));
+                    estadosMesDTO.setYear(mes.getYear());
                     semanas = calculateMonthWorkWeeks(Date.valueOf(mes));
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
