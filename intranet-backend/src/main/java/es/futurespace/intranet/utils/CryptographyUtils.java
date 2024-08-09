@@ -13,7 +13,7 @@ import javax.crypto.spec.SecretKeySpec;
 @Log4j2
 public class CryptographyUtils {
     private static final Dotenv dotenv = Dotenv.configure()
-            .directory("./src/main/resources")
+            .directory(System.getProperty("user.dir") + "/src/main/resources")
             .filename(".env")
             .load();
     private static final String PASSPHRASE = dotenv.get("PASSPHRASE");
