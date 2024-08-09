@@ -84,7 +84,7 @@
                 <th
                     v-for="(imputacion, indexHE) in estadosMes.estados"
                     :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor vertical-align' : imputacion + ' font-weight-bold text-center headerTableColor vertical-align'"
-                    :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
+                    :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE + estadosMes.year"
                     style="z-index: 1; width: 60px;height: 30px"
                 >
                   {{ indexHE + 1 }}ª sem
