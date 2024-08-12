@@ -21,6 +21,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.PlanningRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
+import es.futurespace.intranet.service.mantenimiento.PuestosHistoricoService;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -64,6 +65,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     private final ProyectoRepository proyectoRepository;
 
     private final PuestosService puestosService;
+
+    private final PuestosHistoricoService puestosHistoricoService;
     private final EmpleadosRepository empleadosRepository;
 
     /**
@@ -82,6 +85,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                    IaImputacionesHorasRepository iaImputacionesHorasRepository,
                                    ProyectoRepository proyectoRepository,
                                    PuestosService puestosService,
+                                   PuestosHistoricoService puestosHistoricoService,
                                    EmpleadosRepository empleadosRepository) {
 
         this.estadosRentabilidadService = estadosRentabilidadService;
@@ -93,6 +97,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
         this.proyectoRepository = proyectoRepository;
         this.puestosService = puestosService;
+        this.puestosHistoricoService = puestosHistoricoService;
         this.empleadosRepository = empleadosRepository;
     }
 
@@ -670,7 +675,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 // obtener el coste/hora del puesto cuando se inició el proyecto
                                 java.sql.Date fecha = proyecto.getFechaArranqueProyecto() != null ? proyecto.getFechaArranqueProyecto() :
                                         proyecto.getFechaInicio();
-                                double costehora = puestosService.obtenerCosteHora(tipo.getPuesto().getIdPuesto(), fecha);
+                                double costehora = puestosHistoricoService.obtenerCosteHora(tipo.getPuesto().getIdPuesto(), fecha);
                                 // obtener las ejecuciones de un mes y tipo concreto
                                 double horas = entry.getValue()
                                         .stream()

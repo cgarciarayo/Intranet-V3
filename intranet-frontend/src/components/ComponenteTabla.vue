@@ -369,6 +369,10 @@
         </template>
 
         <!-- PUESTOS -->
+
+        <template #[`item.fechaInicioAplicacion`]="{ item }">
+          <span>{{formatDateFechaAlta( item.fechaInicioAplicacion) }} </span>
+        </template>
         <template #[`item.costeHora`]="{ item }">
           <span>{{ item.costeHora }} </span>
         </template>

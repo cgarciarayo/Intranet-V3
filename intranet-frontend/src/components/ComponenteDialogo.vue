@@ -881,26 +881,46 @@
             </v-col>
             
             <v-col v-if="flagPuestos" cols="12" sm="6">
-              <!-- Desplegable periodo -->
-              <v-select
-                outlined
-                class = "v-selector-class"
-                v-model="editedItem.periodo"
-                :items="years"
-                :item-text="(item) => item.nombre"
-                item-value="periodo"
-                :rules="[rules.validations.required]"
-                append-icon="mdi-calendar"
-                :menu-props="{ offsetY: true }"
+              <!-- Desplegable fechaInicioAplicacion -->
+              <v-menu
+                class="px-4 ma-4"
+                v-model="calendarioPuestos"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                :nudge-right="80"
+                max-width="300px"
                 >
-                <template v-slot:label>
-                  <div>
-                    {{ $t('lPeriod') }} 
-                    <span class="red-text">*</span>
-                  </div>
-                </template>
-              </v-select>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
                     outlined
+                    class="text-field-class"
+                    append-icon="mdi-calendar-month-outline"
+                    :value="
+                      setSeparatorToDatePickerDays(editedItem.fechaInicioAplicacion)
+                    "
+                    @click:append="on.click"
+                    :rules="[rules.validations.required]"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lApplicationDate') }} 
+                        <span class="red-text">*</span>
+                      </div>
+                    </template>
+                  </v-text-field>
+                </template>
+                <v-date-picker
+                  v-model="editedItem.fechaInicioAplicacion"
+                  @input="calendarioPuestos = false"
+                  width="300"
+                  locale="es-ES"
+                  first-day-of-week="1"
+                ></v-date-picker>
+              </v-menu>
             </v-col>
 
             <div v-if="flagPuestos" class="ml-3">
@@ -1281,6 +1301,7 @@ export default {
       // Fechas
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
+      calendarioPuestos:false,
       cuentBancariaRealDescifrada: "",
       dialogListaClientes: false,
       dialogEmpleadoByPuestoSelector: false,
@@ -1551,7 +1572,7 @@ export default {
       //   return !this.editedItem.email
       // }
       else if (this.flagPuestos && this.flagNombre){
-        return !this.editedItem.costeHora || !this.editedItem.periodo ||!this.editedItem.nombre
+        return !this.editedItem.costeHora || !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
       }
       else if (this.flagUE && this.flagNombre){
         return !this.editedItem.idCiaDirector || !this.editedItem.nombre

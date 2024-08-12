@@ -24,12 +24,15 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
 
     private final PuestosService puestosService;
 
+    private final PuestosHistoricoService puestosHistoricoService;
+
     public TipoCalculoRentabilidadServiceImpl(TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository,
                                               ProyectoService proyectoService,
-                                              PuestosService puestosService) {
+                                              PuestosService puestosService,PuestosHistoricoService puestosHistoricoService) {
         this.tipoCalculoRentabilidadRepository = tipoCalculoRentabilidadRepository;
         this.proyectoService = proyectoService;
         this.puestosService = puestosService;
+        this.puestosHistoricoService = puestosHistoricoService;
     }
 
     @Override
@@ -55,7 +58,7 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
             ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
             Date fecha = proyecto.getProyecto().getFechaArranqueProyecto() != null ? proyecto.getProyecto().getFechaArranqueProyecto() :
                     proyecto.getProyecto().getFechaInicio();
-            tipoDto.setCosteHora(puestosService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
+            tipoDto.setCosteHora(puestosHistoricoService.obtenerCosteHora(tipoDto.getIdPuesto(), fecha));
         }
 
         return tipoDto;
