@@ -20,10 +20,10 @@ AXIOS.interceptors.response.use((response) => {
         return Promise.reject(error);
     }
     if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
-            store.commit('SET_LOGGING_OUT', true); // Establecer el estado de "cerrando sesión"
             // Emitir el evento para abrir el diálogo de sesión caducada
             EventBus.$emit('sessionExpired');
             await store.dispatch('AUTH_LOGOUT');
+            return null
     }
     return Promise.reject(error);
 });
