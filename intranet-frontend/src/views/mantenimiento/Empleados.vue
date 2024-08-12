@@ -229,7 +229,7 @@ export default {
         })
     },
     getActualAccount(idCiaEmpleado) {
-      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
+      solicitudCambioCuentaBancariaService.retrieveAccount(idCiaEmpleado)
         .then((response) => {
           if (response.data !== '' || null) {
             this.encryptedActualBankAccount = response.data
@@ -344,6 +344,7 @@ export default {
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
       this.getActualAccount(item.idCiaEmpleado)
+      console.log(item.idCiaEmpleado)
       this.$refs.componenteDialogo.idCiaEditable = false
     },
 

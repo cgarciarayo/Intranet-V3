@@ -40,6 +40,17 @@ public class SolicitudCambioCuentaBancariaController {
         }
     }
 
+    @GetMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAFROMEMPLEADO_PATH)
+    public String getCuentaBancariaFromEmpleado(@RequestParam Integer idEmpleado) throws IntranetException {
+        EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idEmpleado);
+        try {
+            return empleado.getCuentaBancaria();
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
     public ResponseEntity<String> updateCuentaBancaria(@RequestBody Map<String, String> requestEncrypted) throws IntranetException {
