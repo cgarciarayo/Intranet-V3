@@ -14,6 +14,7 @@
     <componente-cabecera ref="componenteCabecera"
                          class="mb-10"
                          :page-title="pageTitle"
+                         :flag-export="getFlagExport"
                          :flag-filter-only-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-offer="true"
@@ -546,9 +547,12 @@ export default {
     }
   },
   computed: {
-        pageTitle () {
+    pageTitle () {
       return this.$route.meta.title
     },
+    getFlagExport(){
+      return this.projectsItems.length > 0;
+    }
   },
   mounted() {
     this.getEstadosProyecto()
