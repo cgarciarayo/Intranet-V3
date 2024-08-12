@@ -32,7 +32,7 @@
                         :titulo="itemDialogTitle"
                         :flagPuestos="true"
                         :flagNombre="true"
-                        :years= "this.generateYears()"
+                        
                         :key="componentKey">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
@@ -88,7 +88,7 @@ export default {
         nombre: '',
         conRentabilidad: false,
         idPuesto: -1,
-        periodo:'',
+        fechaInicioAplicacion:'',
         idCiaUsuarioAlta: ''
       },
       headers: [
@@ -110,8 +110,8 @@ export default {
           class: "headerTableColor"
         },
          {
-          text: this.$t('lPeriod'),
-          value: 'periodo',
+          text: this.$t('lApplicationDate'),
+          value: 'fechaInicioAplicacion',
           sortable: false,
           filterable: false,
           align: 'left',
@@ -138,7 +138,7 @@ export default {
         idPuesto: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: '',
-        periodo:'',
+        fechaInicioAplicacion:'',
         profitUpdate: false,
       }
     }

@@ -30,6 +30,7 @@ const messages = {
   lLow: 'Low',
   lAlphabetic: 'Text required',
   lAlphaNumeric: 'Text or numeric value required',
+  lApplicationDate: 'Application Date',
   lArea: 'Area',
   lAssignAlert: 'Assignment completed correctly',
   lAtItPermissions: ' IT/AT Permits',

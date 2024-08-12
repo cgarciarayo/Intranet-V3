@@ -11,7 +11,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,28 +53,7 @@ public class PuestosServiceImpl implements PuestosService {
         return puestosRepository.findAllActive();
     }
 
-    /**
-     * Servicio para devolver el coste/hora de un puesto
-     * @param idPuesto
-     * @param proyectoFechaInicio
-     * @return
-     */
-    public double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio) {
-        Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        Pageable primerElemento = PageRequest.of(0,1);
-        List <Double> costesHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo, primerElemento);
-        Double costeHora = (!costesHora.isEmpty()) ? costesHora.get(0) : null;
 
-        if(costeHora == null) {
-            Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
-
-            if(puesto.isPresent()) {
-                costeHora = puesto.get().getCosteHora();
-            }
-        }
-
-        return costeHora;
-    }
 
     /**
      * Método para dar de alta un nuevo puesto
@@ -95,7 +74,7 @@ public class PuestosServiceImpl implements PuestosService {
             CtPuestos puestoExistente = puestosRepository.findByNombre(puesto.getNombre());
             puestoExistente.setFechaBaja(null);
             puestoExistente.setIdCiaUsuarioBaja(null);
-            puestoExistente.setPeriodo(puesto.getPeriodo());
+            puestoExistente.setFechaInicioAplicacion(puesto.getFechaInicioAplicacion());
             if(puesto.getCosteHora() != null) {
                 puestoExistente.setCosteHora(puesto.getCosteHora());
             }
