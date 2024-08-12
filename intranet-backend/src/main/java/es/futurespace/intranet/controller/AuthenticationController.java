@@ -4,7 +4,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
-import es.futurespace.intranet.utils.CryptographyUtils;
+import es.futurespace.intranet.security.AESCryptography;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,8 +29,8 @@ public class AuthenticationController {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
             }
 
-            final String decryptedUsername = CryptographyUtils.decrypt(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getSalt());
-            final String decryptedPassword = CryptographyUtils.decrypt(usernamePasswordDTO.getPassword(), usernamePasswordDTO.getSalt());
+            final String decryptedUsername = AESCryptography.decrypt(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getSalt());
+            final String decryptedPassword = AESCryptography.decrypt(usernamePasswordDTO.getPassword(), usernamePasswordDTO.getSalt());
 
             final Token token = authenticationService.authenticate(decryptedUsername, decryptedPassword);
             return ResponseEntity.ok(token);
