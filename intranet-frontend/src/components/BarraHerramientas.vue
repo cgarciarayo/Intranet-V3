@@ -111,8 +111,7 @@ import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
 import Perfil from "@/components/Perfil";
 import FichajeMenu from "@/components/FichajeMenu";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import { AUTH_LOGOUT } from '@/store/actions/auth';
-
+import { AUTH_LOGOUT } from "@/store/actions/auth";
 export default {
   components: {
     Perfil,
@@ -163,11 +162,8 @@ export default {
 
     },
     logout() {
-      this.$vuetify.theme.dark=false
-      // execute the logout
-      this.$store.dispatch(AUTH_LOGOUT, true)
-      this.$router.push('/')
-      
+      this.$store.dispatch('AUTH_LOGOUT');
+      this.$router.push('/');
     },
     miniSwitch(){
       this.$emit('miniSwitch')

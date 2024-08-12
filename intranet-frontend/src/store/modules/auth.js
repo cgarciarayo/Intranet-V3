@@ -7,7 +7,8 @@ import {
     CLEAR_TOKEN,
     CLEAR_USER,
     REFRESH_TOKEN,
-    SET_ERROR
+    SET_ERROR,
+    SET_LOGGING_OUT,
 } from '@/store/actions/auth'
 import { authService } from '@/services/auth.service'
 import router from '@/router'
@@ -64,7 +65,8 @@ const actions = {
         dispatch(CLEAR_TOKEN);
         dispatch(CLEAR_USER);
         commit('setJustLoggedIn', false);
-        if (!store.state.isLoggingOut) {
+        if (state.isLoggingOut) {
+            commit(SET_LOGGING_OUT, false);
             authService.logout();
         }
     },    
@@ -97,7 +99,7 @@ const mutations = {
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    SET_LOGGING_OUT(state, value) {
+    [SET_LOGGING_OUT]: (state, value) =>{
         state.isLoggingOut = value;
     },
     setJustLoggedIn(state, value) {
