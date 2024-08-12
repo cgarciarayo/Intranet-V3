@@ -14,7 +14,7 @@
       :flag-email-future="true"  @guardarDatos="actionSelection" :managers="managers"
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
-      :is-editable="isEditable">
+      :is-editable="isEditable" :decrypted-actual-bank-account="decryptedActualBankAccount">
     </componente-dialogo>  
     <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
