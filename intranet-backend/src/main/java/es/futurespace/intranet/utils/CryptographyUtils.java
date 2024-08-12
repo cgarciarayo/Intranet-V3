@@ -1,5 +1,4 @@
-package es.futurespace.intranet.security;
-
+package es.futurespace.intranet.utils;
 import lombok.extern.log4j.Log4j2;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
@@ -10,14 +9,14 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
 @Log4j2
-public class AESCryptography {
+public class CryptographyUtils {
     private static final String PASSPHRASE = System.getenv("PASSPHRASE") != null ? System.getenv("PASSPHRASE") : "intranetV32024";
     private static final String CIPHER_ALGORITHM = "AES/ECB/PKCS5Padding";
     private static final String KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
     private static final int ITERATION_COUNT = 1000;
     private static final int KEY_SIZE = 128;
 
-    private AESCryptography() {
+    private CryptographyUtils() {
         throw new UnsupportedOperationException("Utility class");
     }
 
