@@ -900,6 +900,7 @@
                   </div>
                 </template>
               </v-select>
+                    outlined
             </v-col>
 
             <div v-if="flagPuestos" class="ml-3">
