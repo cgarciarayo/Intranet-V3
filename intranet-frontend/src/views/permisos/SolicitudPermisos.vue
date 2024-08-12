@@ -1160,6 +1160,7 @@ export default {
         });
     },
     saveJustificante(idSolicitudPermiso) {
+      this.activeSpinner();
       solicitudesPermisosService
         .saveJustificante(this.selectedFile, idSolicitudPermiso)
         .then(() => {
@@ -1180,7 +1181,10 @@ export default {
             false,
             false
           );
-        });
+        })
+        .finally(() =>{
+          this.desactiveSpinner();
+        })
     },
     getRequests() {
       this.message = this.$t("lPerformingSearch");
