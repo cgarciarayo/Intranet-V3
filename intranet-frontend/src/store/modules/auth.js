@@ -36,7 +36,8 @@ const getters = {
 const actions = {
     [AUTH_REQUEST]: async ({ commit }, credentials) => {
         try {
-            const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt);
+            // Asegúrate de que estás pasando 'iv' como parte de los 'credentials'
+            const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt, credentials.iv);
             sessionStorage.setItem('token', response.data.token);
             localStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
@@ -57,7 +58,7 @@ const actions = {
         } catch (error) {
             commit(AUTH_ERROR, error.response.data.error);
             sessionStorage.removeItem('token');
-            localStorage.removeItem('token')
+            localStorage.removeItem('token');
             throw error;
         }
     },

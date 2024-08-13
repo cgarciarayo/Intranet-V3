@@ -6,8 +6,8 @@ export const authService = {
     logout
 }
 
-function authenticate(username, password, salt) {
-    return AXIOS.post('/api/authentication', { username, password, salt });
+function authenticate(username, password, salt, iv) {
+    return AXIOS.post('/api/authentication', { username, password, salt, iv });
 }
 
 function refreshToken() {

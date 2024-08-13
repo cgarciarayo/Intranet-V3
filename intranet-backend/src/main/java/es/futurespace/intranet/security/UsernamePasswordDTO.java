@@ -13,4 +13,7 @@ public class UsernamePasswordDTO {
 
     @NotNull
     private String salt;
+
+    @NotNull
+    private String iv;
 }

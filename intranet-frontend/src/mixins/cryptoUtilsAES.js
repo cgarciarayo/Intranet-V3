@@ -1,12 +1,12 @@
 import CryptoJS from 'crypto-js';
 
 const CONFIG = {
-  passphrase: process.env.VUE_APP_PASSPHRASE,
+  passphrase: process.env.VUE_APP_PASSPHRASE || 'intranetV32024',
   keySize: 128,
   iterationCount: 1000,
   saltLength: 16,
   ivLength: 16, 
-  mode: CryptoJS.mode.ECB,
+  mode: CryptoJS.mode.CBC,
   padding: CryptoJS.pad.Pkcs7
 };
 
@@ -64,28 +64,42 @@ export function decrypt(encryptedPackage) {
 
 export function encryptLogin(username, password) {
   try {
-    const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
-    const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
-      keySize: CONFIG.keySize / 32,
-      iterations: CONFIG.iterationCount
-    });
+      console.log("Starting encryption...");
+      
+      const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
+      console.log("Generated salt:", salt.toString());
 
-    const encryptedUsername = CryptoJS.AES.encrypt(username, key, {
-      mode: CONFIG.mode,
-      padding: CONFIG.padding
-    }).toString();
+      const iv = CryptoJS.lib.WordArray.random(CONFIG.ivLength);
+      console.log("Generated iv:", iv.toString());
 
-    const encryptedPassword = CryptoJS.AES.encrypt(password, key, {
-      mode: CONFIG.mode,
-      padding: CONFIG.padding
-    }).toString();
+      const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
+          keySize: CONFIG.keySize / 32,
+          iterations: CONFIG.iterationCount
+      });
+      console.log("Generated key:", key.toString());
 
-    return { 
-      encryptedUsername, 
-      encryptedPassword,
-      salt: CryptoJS.enc.Base64.stringify(salt)
-    };
+      const encryptedUsername = CryptoJS.AES.encrypt(username, key, {
+          iv: iv, // Incluye el IV en la encriptación
+          mode: CONFIG.mode,
+          padding: CONFIG.padding
+      }).toString();
+      console.log("Encrypted username:", encryptedUsername);
+
+      const encryptedPassword = CryptoJS.AES.encrypt(password, key, {
+          iv: iv, // Incluye el IV en la encriptación
+          mode: CONFIG.mode,
+          padding: CONFIG.padding
+      }).toString();
+      console.log("Encrypted password:", encryptedPassword);
+
+      return { 
+          encryptedUsername, 
+          encryptedPassword,
+          salt: CryptoJS.enc.Base64.stringify(salt),
+          iv: CryptoJS.enc.Base64.stringify(iv)
+      };
   } catch (error) {
-    throw new Error('Encryption failed');
+      console.error("Encryption failed:", error);
+      throw new Error('Encryption failed');
   }
 }
