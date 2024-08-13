@@ -36,12 +36,10 @@ const actions = {
         try {
             const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt);
             sessionStorage.setItem('token', response.data.token);
-            localStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
 
             const user = await empleadosService.getUserLoggedIn();
             sessionStorage.setItem('user', JSON.stringify(user.data));
-            localStorage.setItem('user', JSON.stringify(user.data));
             commit(AUTH_SUCCESS, response.data);
 
             let destination = sessionStorage.getItem('urlDestination');
@@ -55,7 +53,6 @@ const actions = {
         } catch (error) {
             commit(AUTH_ERROR, error.response.data.error);
             sessionStorage.removeItem('token');
-            localStorage.removeItem('token')
             throw error;
         }
     },
@@ -67,11 +64,9 @@ const actions = {
     },    
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
-        localStorage.removeItem('token');
     },
     [CLEAR_USER]() {
         sessionStorage.removeItem('user')
-        localStorage.removeItem('user');
     },
     [CLEAR_ERRORS]({ commit }) {
         commit(AUTH_ERROR, null)
