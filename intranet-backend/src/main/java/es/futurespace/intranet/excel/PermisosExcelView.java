@@ -11,8 +11,6 @@ import java.text.SimpleDateFormat;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 public class PermisosExcelView extends AbstractXlsxView {
@@ -37,7 +35,7 @@ public class PermisosExcelView extends AbstractXlsxView {
         headerCellStyle.setFont(headerFont);
 
         List<ValidacionPermisosDTO> listaPermisos = (List<ValidacionPermisosDTO>) mapAuxiliar.get("contenido");
-        List<ValidacionPermisosDTO> sortedListaPermisos = listaPermisos.stream().sorted(Comparator.comparingInt(ValidacionPermisosDTO::getIdCiaEmpleado).reversed()).collect(Collectors.toList());
+        List<ValidacionPermisosDTO> sortedListaPermisos = listaPermisos.stream().sorted(Comparator.comparingInt(ValidacionPermisosDTO::getIdCiaEmpleado).reversed()).toList();
 
         // Row for Header
         Row headerRow = sheet.createRow(0);

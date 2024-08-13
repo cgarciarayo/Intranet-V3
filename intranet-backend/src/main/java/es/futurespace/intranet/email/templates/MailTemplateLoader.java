@@ -17,7 +17,6 @@ public class MailTemplateLoader {
 
     private static final String RESOURCE_FOLDER = "mailtemplates";
     private static final String HTML_EXTENSION = ".html";
-    private static final String TXT_EXTENSION = "_SUBJECT.txt";
 
     private MailTemplateLoader() {
     }
@@ -31,34 +30,33 @@ public class MailTemplateLoader {
          * de la alarma seleccionada en el formulario.                          *
          ************************************************************************/
 
-        String preSubject = loadSubject(trId, mailTagBuilder/*mailTagBuilder.getHTML_FILE_ENUM()*/);
+        String preSubject = loadSubject(mailTagBuilder/*mailTagBuilder.getHTML_FILE_ENUM()*/);
         log.debug("[{}] preSubject = [{}]", trId, preSubject);
         String transformedSubject = mailTagBuilder.replaceTags(preSubject);
         log.debug("[{}] transformedSubject = [{}]", trId, transformedSubject);
-        String preBody = loadHtmlBody(trId, mailTagBuilder.getHtmlFileEnum());
+        String preBody = loadHtmlBody(mailTagBuilder.getHtmlFileEnum());
         String transformedBody = mailTagBuilder.replaceTags(preBody);
         return new MailBean(transformedBody, transformedSubject);
     }
 
 
-    private static String loadHtmlBody(String trId, HtmlFileEnum htmlFileEnum) {
+    private static String loadHtmlBody(HtmlFileEnum htmlFileEnum) {
         ClassLoader classLoader = MailTemplateLoader.class.getClassLoader();
         InputStream inputStream = classLoader.getResourceAsStream(RESOURCE_FOLDER +
                 File.separator + htmlFileEnum.name() + HTML_EXTENSION);
-        String body = new BufferedReader(
+        return new BufferedReader(
                 new InputStreamReader(inputStream, StandardCharsets.UTF_8))
                 .lines()
                 .collect(Collectors.joining("\n"));
-        return body;
     }
 
-    private static String loadSubject(String trId, MailTagBuilder mailTagBuilder/*HtmlFileEnum htmlFileEnum*/) {
+    private static String loadSubject(MailTagBuilder mailTagBuilder/*HtmlFileEnum htmlFileEnum*/) {
         Map<String, String> mapTags = mailTagBuilder.getMap();
         String subjectRaw = mailTagBuilder.getHtmlFileEnum().name();//mapTags.get("%ID_PROYECTO%");
         String[] subjectParts = subjectRaw.split("_");
-        String subject="";
+        StringBuilder subject= new StringBuilder();
         for(String part: subjectParts){
-            subject+=part +" ";
+            subject.append(part).append(" ");
         }
 
 
@@ -83,7 +81,7 @@ public class MailTemplateLoader {
                 .collect(Collectors.joining("\n"));
         log.debug("[{}] body found:\n{}", trId, body);*/
 
-        return subject/*body*/;
+        return subject.toString()/*body*/;
     }
 
 }

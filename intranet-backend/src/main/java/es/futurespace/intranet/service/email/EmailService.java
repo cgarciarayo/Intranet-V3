@@ -1000,7 +1000,7 @@ public class EmailService {
         List<String> to = Collections.singletonList(destinatario.getEmail());
         List<String> cc = Collections.singletonList(copia.getEmail());
         String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        enviarCorreo(to, cc, null, trId, new TagRechazoSolicitudPermiso(empleadoSolicitante, tipoPermiso, periodo, motivo));
+        enviarCorreo(to, cc, null, trId, new TagRechazoSolicitudPermiso(tipoPermiso, periodo, motivo));
     }
 
     public void cancelacionSolicitudPermiso(String trId, EmManager destinatario, EmEmpleados copia,

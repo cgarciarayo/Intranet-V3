@@ -220,26 +220,14 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                     iColumn++;
                     if (estado != null) {
                         Cell cellEstado = row.createCell(iColumn);
-                        String stringEstado;
-                        switch (estado) {
-                            case 1:
-                                stringEstado = LANGUAGE_FILE.getString("lPending");
-                                break;
-                            case 2:
-                                stringEstado = LANGUAGE_FILE.getString("lCompletada");
-                                break;
-                            case 3:
-                                stringEstado = LANGUAGE_FILE.getString("lValidated");
-                                break;
-                            case 4:
-                                stringEstado = LANGUAGE_FILE.getString("lRejected");
-                                break;
-                            case 5:
-                                stringEstado = LANGUAGE_FILE.getString("lModificada");
-                                break;
-                            default:
-                                stringEstado = "";
-                        }
+                        String stringEstado = switch (estado) {
+                            case 1 -> LANGUAGE_FILE.getString("lPending");
+                            case 2 -> LANGUAGE_FILE.getString("lCompletada");
+                            case 3 -> LANGUAGE_FILE.getString("lValidated");
+                            case 4 -> LANGUAGE_FILE.getString("lRejected");
+                            case 5 -> LANGUAGE_FILE.getString("lModificada");
+                            default -> "";
+                        };
 
                         cellEstado.setCellValue(stringEstado);
                         cellEstado.setCellStyle(setBackgroundStyle(stringEstado, workbook));
