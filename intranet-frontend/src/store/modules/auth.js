@@ -21,8 +21,7 @@ const state = {
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
     idAdmin: false,
-    justLoggedIn: false,
-    isLoggingOut: false,
+    justLoggedIn: false
 }
 const getters = {
     token: state => state.token,
@@ -64,9 +63,7 @@ const actions = {
         dispatch(CLEAR_TOKEN);
         dispatch(CLEAR_USER);
         commit('setJustLoggedIn', false);
-        if (!store.state.isLoggingOut) {
-            authService.logout();
-        }
+        authService.logout();
     },    
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
@@ -97,8 +94,8 @@ const mutations = {
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    SET_LOGGING_OUT(state, value) {
-        state.isLoggingOut = value;
+    activateSesionDialog(state, value) {
+        state.expiredSessionDialog = value
     },
     setJustLoggedIn(state, value) {
         state.justLoggedIn = value;
