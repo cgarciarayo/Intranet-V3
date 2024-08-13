@@ -18,7 +18,7 @@ AXIOS.interceptors.response.use((response) => {
     if (!error.response) {
         return Promise.reject(error);
     }
-    if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
+    if ((error.response.status === 401 || error.response.status === 403) && store.state.justLoggedIn) {
             await store.dispatch('AUTH_LOGOUT');
     }
     return Promise.reject(error);
