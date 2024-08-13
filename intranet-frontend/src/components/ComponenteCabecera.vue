@@ -38,6 +38,11 @@
                             :label="$t('lFilterCiaCode')"
                             @input="buscarInformacion(searchFinal)"></v-text-field>
       </v-row>
+      <v-row v-if="flagValidacionVacacionesRRHH">
+              <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilter')"
+                            @input="filterSearchFunction"></v-text-field>
+      </v-row>
 
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
@@ -1203,7 +1208,9 @@ export default {
     estadosImputaciones: {type: Array},
     //Gestión proyectos
     flagGestionProyectos: {type: Boolean},
-    flagExport: {type: Boolean}
+    flagExport: {type: Boolean},
+    //ValidaciónVacacionesRRHH
+    flagValidacionVacacionesRRHH:{type: Boolean}
   },
   data() {
     return {
@@ -1969,6 +1976,16 @@ export default {
   },
 
   computed: {
+    //searchComputed devuelve el valor de la prop que le pasa el componente padre sin tener que crear una variable 
+    //para igualar el valor de la variable del padre
+    searchComputed:{
+      get(){
+        return this.search
+      },
+      set(){
+        return
+      }
+    },
     sobreesfuerzoCase(){
       if(this.flagJustificacionSobreesfuerzo){
         return this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0;
