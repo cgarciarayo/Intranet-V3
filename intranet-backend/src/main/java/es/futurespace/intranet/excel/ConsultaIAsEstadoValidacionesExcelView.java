@@ -124,7 +124,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 //cabecera de la tabla empleados de manager
                 iRow++;
                 row = sheet.createRow(iRow);
-                iColumn = 0;
                 Cell cellCodigoEmp = row.createCell(iColumn);
                 cellCodigoEmp.setCellValue(LANGUAGE_FILE.getString("lEmployees"));
                 cellCodigoEmp.setCellStyle(headers);
@@ -170,7 +169,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             /**Si está vacia la lista imprimimos un msj indicandolo **/
             iRow++;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
             cellListaVacia.setCellValue(LANGUAGE_FILE.getString("lNoManagers"));
@@ -250,7 +248,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             /**Si está vacia la lista imprimimos un msj indicandolo **/
             iRow++;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
             cellListaVacia.setCellValue(LANGUAGE_FILE.getString("lNoRTs"));

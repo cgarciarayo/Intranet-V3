@@ -1,5 +1,8 @@
 package es.futurespace.intranet.email.templates;
 
+import lombok.Getter;
+
+@Getter
 public enum MailTags {
 
     CANCELA_VACACIONES("%CANCELA_VACACIONES%"),
@@ -69,7 +72,4 @@ public enum MailTags {
         this.value = value;
     }
 
-    public String getValue() {
-        return value;
-    }
 }

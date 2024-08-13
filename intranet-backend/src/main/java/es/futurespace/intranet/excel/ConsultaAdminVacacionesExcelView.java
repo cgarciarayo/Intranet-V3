@@ -36,7 +36,6 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
     private int iRow;
     private int iHeader;
-    private Sheet sheet;
     private Row headerRow;
     private String[] cFechas;
     private String[] cEmpleado;
@@ -46,6 +45,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        Sheet sheet;
         // Cabeceras
         cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
         cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
@@ -75,7 +75,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                 mapAuxiliar.put(PROYECTOS, null);
             }
 
-            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"),
+            crearCabeceras(sheet, listaSolicitudes, (String) mapAuxiliar.get("estado"),
                     (List<String>) mapAuxiliar.get(PROYECTOS), workbook);
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
@@ -147,10 +147,10 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         }
     }
 
-    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos, Workbook workbook) {
+    private void crearCabeceras(Sheet sheet, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos, Workbook workbook) {
         iRow = 0;
         iHeader = 0;
-        headerCellStyle = workbook.createCellStyle();
+        CellStyle headerCellStyle = workbook.createCellStyle();
 
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");

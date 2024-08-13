@@ -12,7 +12,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -126,7 +125,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 }
 
                 List<MesEjecucionDTO> meses = distribucionRentabilidadDTO.getMonths();
-                Collections.sort(meses, Comparator.comparing((MesEjecucionDTO mesEjecucionDTO) -> {
+                meses.sort(Comparator.comparing((MesEjecucionDTO mesEjecucionDTO) -> {
                     try {
                         return mesEjecucionDTO.getFecha();
                     } catch (ParseException e) {

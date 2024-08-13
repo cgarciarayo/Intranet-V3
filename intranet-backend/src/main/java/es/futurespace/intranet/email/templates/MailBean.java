@@ -1,6 +1,9 @@
 package es.futurespace.intranet.email.templates;
 
 
+import lombok.Getter;
+
+@Getter
 public class MailBean {
 
     private final String body;
@@ -9,14 +12,6 @@ public class MailBean {
     public MailBean(String body, String subject) {
         this.body = body;
         this.subject = subject;
-    }
-
-    public String getBody() {
-        return body;
-    }
-
-    public String getSubject() {
-        return subject;
     }
 
     @Override

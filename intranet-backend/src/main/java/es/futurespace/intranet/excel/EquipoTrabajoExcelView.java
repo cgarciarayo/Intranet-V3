@@ -12,8 +12,6 @@ import java.text.SimpleDateFormat;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
-
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
@@ -36,7 +34,7 @@ public class EquipoTrabajoExcelView extends AbstractXlsxView{
         headerCellStyle.setFont(headerFont);
 
         List<EmpleadoEquipoDTO> listaEquipoTrabajo = (List<EmpleadoEquipoDTO>) mapAuxiliar.get("contenido");
-        List<EmpleadoEquipoDTO> sortedListaEmpleados = listaEquipoTrabajo.stream().sorted(Comparator.comparingInt(EmpleadoEquipoDTO::getIdCiaEmpleado).reversed()).collect(Collectors.toList());
+        List<EmpleadoEquipoDTO> sortedListaEmpleados = listaEquipoTrabajo.stream().sorted(Comparator.comparingInt(EmpleadoEquipoDTO::getIdCiaEmpleado).reversed()).toList();
 
         // Row for Header
         Row headerRow = sheet.createRow(0);
