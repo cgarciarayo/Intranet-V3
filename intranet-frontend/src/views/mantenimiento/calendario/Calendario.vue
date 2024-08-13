@@ -628,7 +628,7 @@ export default {
           this.cancelCalendar()
           this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.$t('e' + error.response.data.errorKey), false, false)
         })
 
     },

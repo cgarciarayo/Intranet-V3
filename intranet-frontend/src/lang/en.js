@@ -1258,7 +1258,7 @@ const messages = {
   e1605: 'Alarm already exists',
   e1606: 'Thread of alarm is not found',
   e1608: 'Query type not allowed',
-  // ====== Calendario (1610 - 1619) ======
+  // ====== Calendario (1610 - 1620) ======
   e1610: 'Invalid selected office',
   e1611: 'Invalid selected year',
   e1612: 'Workday hours could not be saved/updated',
@@ -1268,6 +1268,7 @@ const messages = {
   e1617: 'Updating vacation days period has expired',
   e1618: 'Updating expiration date period has expired',
   e1619: 'Updating workday hours period has expired',
+  e1622: 'You must have an expiration day first',
   e1629: 'The days marked do not correspond to the type selected',
   
   // e1617: 'At least one day must be selected',
