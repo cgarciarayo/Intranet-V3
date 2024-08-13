@@ -911,8 +911,9 @@ export default {
       this.$router.push("/intranet/inicio");
     },
     logout() {
-      this.$store.dispatch('AUTH_LOGOUT');
-      this.$router.push('/');
+      this.$vuetify.theme.dark = false;
+      this.$router.push("/");
+      this.$store.dispatch(AUTH_LOGOUT, true);
     },
     getDocumentation() {
       for (let a of this.communications) {
