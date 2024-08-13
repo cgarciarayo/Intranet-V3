@@ -615,6 +615,7 @@ router.beforeEach((to, from, next) => {
     } 
     // Si la ruta requiere autenticación y no hay token
     else if (to.matched.some(record => record.meta.requiresAuth) && (!token || !user)) {
+        store.commit('SET_LOGGING_OUT', false);
         next({
             path: '/',
             query: { redirect: to.fullPath }
