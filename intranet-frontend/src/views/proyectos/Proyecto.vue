@@ -2761,14 +2761,12 @@ export default {
     },
     filteredWorkTeam() {
       return this.allWorkTeam.filter((element) => {
-      let toSearch = (element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido)
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
+        let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
 
-      return this.workTeamSearch ? !this.workTeamSearch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
-        p => !toSearch.includes(p)) : ' ';
-    });
+        return (this.workTeamSearch ? !this.workTeamSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+      })
     },
     filteredValidators() {
       return this.allValidators.filter((element) => {
