@@ -1535,6 +1535,14 @@ export default {
         });
     },
   },
+
+  watch:{
+    //Se añade el watch para que al cambiar de pestaña se limpie el filtro de búsqueda
+    selectedTab(newTab, oldTab){
+        this.searchRequest = ""     
+    }
+  },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title;
