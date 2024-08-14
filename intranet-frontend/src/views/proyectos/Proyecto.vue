@@ -1032,13 +1032,21 @@ export default {
         },
 
         maxLength100: (value) => {
-          value == null ? this.maxLength100 = false : this.maxLength100 = (value.name.length <= 100);
-          return (
-            this.maxLength100 || this.$t("lMaxLength100")
-          )
+         
+          // Comprobamos si 'value' es null o undefined
+          if (value == null) {
+            this.maxLength100 = false;
+          } else {
+            if (value.name == null) {
+              this.maxLength100 = false;
+            } else {
+            // Finalmente, si 'value.name' existe, verificamos la longitud
+              this.maxLength100 = (value.name.length <= 100);
+            }
+          }
+        // Devolvemos el resultado de la validación o el mensaje de error
+        return this.maxLength100 || this.$t("lMaxLength100");
         }
-
-
       },
 
       companiaDefault: {
