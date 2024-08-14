@@ -1671,6 +1671,20 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+    //Método para actualizar las ofertas y pedidos cuando se den de alta o de baja y no machacar lo ya existente especificado anteriormente
+    updateOfferList(){
+      proyectoService.retrieveProjectInfo(this.$route.params.id)
+        .then((response) => {
+          this.proyectoDTO.ofertas = response.data.ofertas
+          this.proyectoDTO.pedidos = response.data.pedidos
+          this.offers = this.proyectoDTO.ofertas
+          this.orders = this.proyectoDTO.pedidos
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
     getEstadosProyecto() {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
@@ -1913,6 +1927,7 @@ export default {
         this.proyectoDTO.empleadosEquipo = this.workTeamSelected
         this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
         this.closeSaveEquipoTrabajo()
+        console.log(this.proyectoDTO.empleadosEquipo);
       }
     },
     saveEditEmpleadoEquipo() {
@@ -2038,7 +2053,8 @@ export default {
         ofertasService.createOffers(offerDTO, this.offerFile).then(() => {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.closeOffer()
-          this.getProjectInfo()
+          this.updateOfferList();
+          console.log(this.proyectoDTO);
           this.setChanges = false
 
         }).catch((error) => {
@@ -2121,7 +2137,7 @@ export default {
             this.activarSpinner()
             ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
               this.offerDialog = false;
-              this.getProjectInfo()
+              this.updateOfferList()
 
               this.closeOffer()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -2154,7 +2170,7 @@ export default {
                 ofertasService.deleteOffers(idToDelete)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                    this.getProjectInfo()
+                    this.updateOfferList()
                   }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2185,7 +2201,7 @@ export default {
           this.activarSpinner()
           ofertasService.activateOffer(idActive)
             .then(() => {
-              this.getProjectInfo()
+              this.updateOfferList()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
             })
             .catch((error) => {
@@ -2233,7 +2249,7 @@ export default {
         pedidosService.createOrder(pedidoDTO, this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          this.getProjectInfo()
+          this.updateOfferList();
           this.closeOrder()
 
         }).catch((error) => {
@@ -2302,7 +2318,7 @@ export default {
             pedidosService.updateOrder(pedidoDTO, this.orderFile).then(() => {
               //pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
               this.ordersDialog = false;
-              this.getProjectInfo()
+              this.updateOfferList()
               this.closeOrder()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
@@ -2345,7 +2361,7 @@ export default {
               if (result.isConfirmed) {
                 pedidosService.deleteOrder(idToDelete).then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                  this.getProjectInfo()
+                  this.updateOfferList()
                 }).catch((error) => {
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2375,7 +2391,7 @@ export default {
           this.activarSpinner()
           pedidosService.activateOrder(idActive)
             .then(() => {
-              this.getProjectInfo()
+              this.updateOfferList()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
             })
             .catch((error) => {
@@ -2470,6 +2486,7 @@ export default {
         this.message = this.$t("lSavingProject");
 
         /** Actualizando los demás datos del proyecto.. **/
+        console.log(this.proyectoDTO);
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false, true)
