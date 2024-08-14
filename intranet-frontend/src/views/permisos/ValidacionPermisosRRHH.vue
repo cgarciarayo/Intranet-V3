@@ -518,8 +518,7 @@
                   :items="itemsPerPageList"
                   class="px-3 mx-3 mt-2 py-0"
                   style="max-width: 90px"
-                ></v-select
-                >s
+                ></v-select>
               </v-row>
             </v-col>
             <v-col cols="auto" class="d-flex justify-end">
