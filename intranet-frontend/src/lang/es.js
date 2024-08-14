@@ -519,6 +519,7 @@ const messages = {
     lRentabilityProgress: 'Cargando rentabilidad ...',
     lPlanningProgress: 'Cargando planning ...',
     lRequired: 'Campo obligatorio',
+    lRequiredAndLessThan101: 'El campo no puede estar vacío ni ser mayor a 100',
     lRequiredPlaceholder: 'Requerido',
     lRequest: 'Solicitud',
     lRequestHolidays: 'Solicitud de vacaciones',
