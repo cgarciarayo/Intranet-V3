@@ -491,7 +491,7 @@
                         <v-col>
                           <v-text-field outlined class="text-field-class" v-model="dedicationPorcentage"
                             append-icon="mdi-percent" @keypress="onlyForCurrency($event, dedicationPorcentage)"
-                            :rules="[rules.val.required]">
+                            :rules="[rules.val.requiredAndLessThan101]">
                             <template v-slot:label>
                               <div>
                                 {{ $t('lDedicationPercentage') }}

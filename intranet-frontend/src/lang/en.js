@@ -399,6 +399,7 @@ const messages = {
   lRentability: 'Rentability',
   lRentabilityProgress: 'Loading rentability table ...',
   lRequired: 'Required field',
+  lRequiredAndLessThan101: 'The field cannot be empty or higher than 100',
   lRequiredPlaceholder: 'Required',
   lRequest: 'Request',
   lRequestProcessing: 'Processing response',
