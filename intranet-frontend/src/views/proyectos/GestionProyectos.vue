@@ -327,14 +327,17 @@ export default {
           filterOferta: filterOferta,
           filterPedido: filterPedido,
         }
-
+        /**
+         * Modificacion: se quita el warning al no encontrar registros, ya que en la tabla ya aparece un mensaje indicando,
+         * lo mismo y es menos invasivo para el usuario
+         */
         gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
               if (this.projectsItems.length === 0) {
-                this.desactivarSpinner()
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
+                this.desactivarSpinner();
+               
               } else {
                 this.filteredElements = true;
               }
