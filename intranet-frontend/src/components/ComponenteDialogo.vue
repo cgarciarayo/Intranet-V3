@@ -670,7 +670,7 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                v-model="cuentBancariaRealDescifrada"
+                v-model="getDecryptedActualBankAccount"
                 :label="$t('lBankAccountNumber')"
                 append-icon="mdi-bank-outline"
               >
@@ -683,7 +683,7 @@
                     v-bind="attrs"
                     v-on="on"
                     type="button"
-                    v-clipboard:copy="cuentBancariaRealDescifrada"
+                    v-clipboard:copy="getDecryptedActualBankAccount"
                     v-clipboard:success="onCopy"
                     v-clipboard:error="onError"
                     style="margin-top: 4px"
@@ -1688,6 +1688,10 @@ export default {
       if (this.flagValor) {
         return "6";
       } else return "";
+    },
+    getDecryptedActualBankAccount: {
+      get () { return this.decryptedActualBankAccount },
+      set (value) { return },
     },
   },
   mounted() {
