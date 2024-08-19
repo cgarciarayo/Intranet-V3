@@ -1,5 +1,6 @@
 package es.futurespace.intranet.specification;
 
+import lombok.Getter;
 import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -7,8 +8,9 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 
+@Getter
 public class SpecificationImpl<T> implements Specification<T> {
-    private SearchCriteria criteria;
+    private final SearchCriteria criteria;
 
     public SpecificationImpl(final SearchCriteria criteria) {
         this.criteria = criteria;
@@ -25,13 +27,9 @@ public class SpecificationImpl<T> implements Specification<T> {
             case STARTS_WITH -> builder.like(root.get(criteria.getKey()), criteria.getValue() + "%");
             case ENDS_WITH -> builder.like(root.get(criteria.getKey()), "%" + criteria.getValue());
             case CONTAINS -> builder.like(root.get(criteria.getKey()), "%" + criteria.getValue() + "%");
-            default -> null;
         };
     }
 
-    public SearchCriteria getCriteria() {
-        return criteria;
-    }
 }
 
 
