@@ -590,11 +590,11 @@ export default {
             this.itemsEjecucion[1][
               date.getFullYear() + "-" + date.getMonth()
             ].cellValue = this.numberToString(
-              (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+              ((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
                 this.stringToNumber(this.itemsEjecucion[0][
                   date.getFullYear() + "-" + date.getMonth()
                 ].cellValue)) /
-                100
+                100).toFixed(2)
             );
           }
         }
