@@ -491,7 +491,7 @@
                         <v-col>
                           <v-text-field outlined class="text-field-class" v-model="dedicationPorcentage"
                             append-icon="mdi-percent" @keypress="onlyForCurrency($event, dedicationPorcentage)"
-                            :rules="[rules.val.required]">
+                            :rules="[rules.val.requiredAndLessThan101]">
                             <template v-slot:label>
                               <div>
                                 {{ $t('lDedicationPercentage') }}
@@ -1032,13 +1032,21 @@ export default {
         },
 
         maxLength100: (value) => {
-          value == null ? this.maxLength100 = false : this.maxLength100 = (value.name.length <= 100);
-          return (
-            this.maxLength100 || this.$t("lMaxLength100")
-          )
+         
+          // Comprobamos si 'value' es null o undefined
+          if (value == null) {
+            this.maxLength100 = false;
+          } else {
+            if (value.name == null) {
+              this.maxLength100 = false;
+            } else {
+            // Finalmente, si 'value.name' existe, verificamos la longitud
+              this.maxLength100 = (value.name.length <= 100);
+            }
+          }
+        // Devolvemos el resultado de la validación o el mensaje de error
+        return this.maxLength100 || this.$t("lMaxLength100");
         }
-
-
       },
 
       companiaDefault: {
@@ -1663,6 +1671,20 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+    //Método para actualizar las ofertas y pedidos cuando se den de alta o de baja y no machacar lo ya existente especificado anteriormente
+    updateOfferList(){
+      proyectoService.retrieveProjectInfo(this.$route.params.id)
+        .then((response) => {
+          this.proyectoDTO.ofertas = response.data.ofertas
+          this.proyectoDTO.pedidos = response.data.pedidos
+          this.offers = this.proyectoDTO.ofertas
+          this.orders = this.proyectoDTO.pedidos
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
     getEstadosProyecto() {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
@@ -1905,6 +1927,7 @@ export default {
         this.proyectoDTO.empleadosEquipo = this.workTeamSelected
         this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
         this.closeSaveEquipoTrabajo()
+        console.log(this.proyectoDTO.empleadosEquipo);
       }
     },
     saveEditEmpleadoEquipo() {
@@ -2030,7 +2053,8 @@ export default {
         ofertasService.createOffers(offerDTO, this.offerFile).then(() => {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.closeOffer()
-          this.getProjectInfo()
+          this.updateOfferList();
+          console.log(this.proyectoDTO);
           this.setChanges = false
 
         }).catch((error) => {
@@ -2113,7 +2137,7 @@ export default {
             this.activarSpinner()
             ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
               this.offerDialog = false;
-              this.getProjectInfo()
+              this.updateOfferList()
 
               this.closeOffer()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -2146,7 +2170,7 @@ export default {
                 ofertasService.deleteOffers(idToDelete)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                    this.getProjectInfo()
+                    this.updateOfferList()
                   }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2177,7 +2201,7 @@ export default {
           this.activarSpinner()
           ofertasService.activateOffer(idActive)
             .then(() => {
-              this.getProjectInfo()
+              this.updateOfferList()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
             })
             .catch((error) => {
@@ -2225,7 +2249,7 @@ export default {
         pedidosService.createOrder(pedidoDTO, this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          this.getProjectInfo()
+          this.updateOfferList();
           this.closeOrder()
 
         }).catch((error) => {
@@ -2294,7 +2318,7 @@ export default {
             pedidosService.updateOrder(pedidoDTO, this.orderFile).then(() => {
               //pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
               this.ordersDialog = false;
-              this.getProjectInfo()
+              this.updateOfferList()
               this.closeOrder()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
@@ -2337,7 +2361,7 @@ export default {
               if (result.isConfirmed) {
                 pedidosService.deleteOrder(idToDelete).then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                  this.getProjectInfo()
+                  this.updateOfferList()
                 }).catch((error) => {
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2367,7 +2391,7 @@ export default {
           this.activarSpinner()
           pedidosService.activateOrder(idActive)
             .then(() => {
-              this.getProjectInfo()
+              this.updateOfferList()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
             })
             .catch((error) => {
@@ -2462,6 +2486,7 @@ export default {
         this.message = this.$t("lSavingProject");
 
         /** Actualizando los demás datos del proyecto.. **/
+        console.log(this.proyectoDTO);
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false, true)
@@ -2761,14 +2786,12 @@ export default {
     },
     filteredWorkTeam() {
       return this.allWorkTeam.filter((element) => {
-      let toSearch = (element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido)
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
+        let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
 
-      return this.workTeamSearch ? !this.workTeamSearch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
-        p => !toSearch.includes(p)) : ' ';
-    });
+        return (this.workTeamSearch ? !this.workTeamSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+      })
     },
     filteredValidators() {
       return this.allValidators.filter((element) => {

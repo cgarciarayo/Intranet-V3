@@ -91,6 +91,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                            @Param("userTextFilter") String userTextFilter,
                                                                       @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
+    /*@Query(value="SELECT * FROM EM_EMPLEADOS", nativeQuery = true)
+    Page<EmEmpleados> getEmpleados(Pageable pageable);*/
     @Query("SELECT em FROM EmEmpleados em")
     Page<EmEmpleados> getEmpleados(Pageable pageable);
 
@@ -392,7 +394,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, \
             em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
             """)
-    void updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+    Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Actualiza el idCiaManager del empleado
     @Modifying
@@ -400,7 +402,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             UPDATE EmEmpleados em SET em.idCiaManager = :idCiaManager, em.fechaModi = :fechaModi, \
             em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
             """)
-    void updateIdCiaManagerEmpleado(@Param("idCiaManager") Integer idCiaManager, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+    Integer updateIdCiaManagerEmpleado(@Param("idCiaManager") Integer idCiaManager, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
     ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -528,8 +530,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     // Actualiza la cuenta bancaria del empleado que realiza la solicitud desde "Cambio Cuenta Bancaria"
     @Modifying
-    @Query("UPDATE EmEmpleados e SET e.cuentaBancaria = :cuentaBancaria WHERE e.idCiaEmpleado = :idEmpleadoCia")
-    void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("cuentaBancaria") String cuentaBancaria);
+    @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
+    void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
     ///////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     @Query("SELECT e.diasVacacionesPasado FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")

@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
@@ -31,7 +30,7 @@ public class ConsultaVacacionesRestantesExcelView extends AbstractXlsxView {
         headerCellStyle.setFont(headerFont);
 
         List<VacacionesRestantesDTO> listaVacacionesRestantes = (List<VacacionesRestantesDTO>) mapAuxiliar.get("vacaciones");
-        List<VacacionesRestantesDTO> sortedListaVacacionesRestantes = listaVacacionesRestantes.stream().sorted(Comparator.comparingInt(VacacionesRestantesDTO::getIdCiaEmpleado).reversed()).collect(Collectors.toList());
+        List<VacacionesRestantesDTO> sortedListaVacacionesRestantes = listaVacacionesRestantes.stream().sorted(Comparator.comparingInt(VacacionesRestantesDTO::getIdCiaEmpleado).reversed()).toList();
 
         // Row for Header
         Row headerRow = sheet.createRow(0);

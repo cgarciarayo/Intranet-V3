@@ -518,8 +518,7 @@
                   :items="itemsPerPageList"
                   class="px-3 mx-3 mt-2 py-0"
                   style="max-width: 90px"
-                ></v-select
-                >s
+                ></v-select>
               </v-row>
             </v-col>
             <v-col cols="auto" class="d-flex justify-end">
@@ -1536,6 +1535,14 @@ export default {
         });
     },
   },
+
+  watch:{
+    //Se añade el watch para que al cambiar de pestaña se limpie el filtro de búsqueda
+    selectedTab(newTab, oldTab){
+        this.searchRequest = ""     
+    }
+  },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title;

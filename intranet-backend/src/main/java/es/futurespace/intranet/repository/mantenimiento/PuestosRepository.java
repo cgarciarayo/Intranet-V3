@@ -26,8 +26,7 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     @Query("SELECT p FROM CtPuestos p ORDER BY p.nombre ASC")
     List<CtPuestos> findAllPuestos();
 
-    @Query("SELECT pu.costeHora FROM CtPuestos pu WHERE pu.idPuesto = :id AND pu.costeHora IS NOT NULL AND pu.periodo = :periodo ORDER BY pu.fechaModi DESC")
-    List <Double> findHistoricalPuestoByDate(@Param("id") Integer id, @Param("periodo") Integer periodo, Pageable primerElemento);
+
 
     boolean existsByNombre(String nombre);
 

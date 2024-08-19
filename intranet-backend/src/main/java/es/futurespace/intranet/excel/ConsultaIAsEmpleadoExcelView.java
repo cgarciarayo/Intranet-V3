@@ -46,7 +46,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
 
         List<ImputacionesEmpleadoDTO> imputaciones = (List<ImputacionesEmpleadoDTO>) mapAuxiliar.get("contenido");
-        Collections.sort(imputaciones, Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));
+        imputaciones.sort(Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaIAs")); // hoja de Excel
         Row row = null; // fila
@@ -60,12 +60,12 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             sheet.autoSizeColumn(iColumn);
 
             // Fecha inicio
-            setFechaInicio(row, sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
+            setFechaInicio(sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
 
 
             // Fecha fin
             iRow++;
-            setFechaFin(row, sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
+            setFechaFin(sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
 
 
             // Sin imputaciones en el rango de fechas
@@ -82,11 +82,11 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             int iColumn = 0;  // nº de columna
 
             // Fecha inicio
-            setFechaInicio(row, sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
+            setFechaInicio(sheet, iRow, iColumn, headerCellStyle, dateFechaInicio);
 
             // Fecha fin
             iRow++;
-            setFechaFin(row, sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
+            setFechaFin(sheet, iRow, iColumn, headerCellStyle, dateFechaFin);
 
 
             // Leyenda
@@ -96,7 +96,6 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             // Cabeceras
             iRow = iRow + 3;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
             iColumn = setCabeceraFija(headerCellStyle, row, iColumn);
 
@@ -202,7 +201,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         int j = 0;
         int k = 0;
 
-        Collections.sort(calendarios, Comparator.comparing(CaCalendarios::getFechaCalendario));
+        calendarios.sort(Comparator.comparing(CaCalendarios::getFechaCalendario));
         float horasEsperadasDia;
         while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
             if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
@@ -256,7 +255,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iColumn++;
             //Fecha puntero será la fecha iterativa desde fecha inicio hasta fecha fin
             ldFechaPuntero = ldFechaInicio;
-            Float horasTotales = 0.0f;
+            float horasTotales = 0.0f;
 
 
             //Tratamiento columnas dinámicas
@@ -378,9 +377,9 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
     }
 
 
-    private void setFechaInicio(Row row, Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaInicio){
+    private void setFechaInicio(Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaInicio){
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        row = sheet.createRow(iRow);
+        Row row = sheet.createRow(iRow);
         Cell cellCFIni = row.createCell(iColumn);
         cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
         cellCFIni.setCellStyle(headerCellStyle);
@@ -389,10 +388,10 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         cellFIni.setCellValue(formatter.format(dateFechaInicio));
     }
 
-    private void setFechaFin(Row row, Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaFin){
+    private void setFechaFin(Sheet sheet, Integer iRow, Integer iColumn, CellStyle headerCellStyle, Date dateFechaFin){
 
         SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        row = sheet.createRow(iRow);
+        Row row = sheet.createRow(iRow);
         Cell cellCFFin = row.createCell(iColumn);
         cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
         cellCFFin.setCellStyle(headerCellStyle);

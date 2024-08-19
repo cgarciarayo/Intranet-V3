@@ -132,7 +132,8 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * Query para obtener las solicitudes de vacaciones en un determinado estado
      * @return una lista con las solicitudes
      */
-    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones=:idEstadoVacaciones AND (CAST(vc.idCiaEmpleado as string) LIKE %:filter% OR concat(vc.empleado.nombre,' ',vc.empleado.primerApellido,' ',vc.empleado.segundoApellido) LIKE %:filter% ) ORDER BY vc.idSolicitudVacaciones DESC")
+//    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones=:idEstadoVacaciones AND (CAST(vc.idCiaEmpleado as string) LIKE %:filter% OR concat(vc.empleado.nombre,' ',vc.empleado.primerApellido,' ',vc.empleado.segundoApellido) LIKE %:filter% ) ORDER BY vc.idSolicitudVacaciones DESC")
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones=:idEstadoVacaciones AND concat(vc.empleado.nombre,' ',vc.empleado.primerApellido,' ',vc.empleado.segundoApellido) LIKE %:filter% ORDER BY vc.idSolicitudVacaciones DESC")
     Page<VcSolicitudesVacaciones> findSolicitudesByEstado(Pageable pageable, @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                                           @Param("filter") String filter);
     /**

@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.service.mantenimiento.PuestosHistoricoService;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
@@ -39,15 +40,18 @@ public class RentabilidadController {
 
     private final PuestosService puestosService;
 
+    private final PuestosHistoricoService puestosHistoricoService;
+
     public RentabilidadController(RentabilidadService rentabilidadService,
                                   EstadosRentabilidadService estadosRentabilidadService,
                                   EjecucionesService ejecucionesService, ProyectoService proyectoService,
-                                  PuestosService puestosService) {
+                                  PuestosService puestosService, PuestosHistoricoService puestosHistoricoService) {
         this.rentabilidadService = rentabilidadService;
         this.estadosRentabilidadService = estadosRentabilidadService;
         this.ejecucionesService = ejecucionesService;
         this.proyectoService = proyectoService;
         this.puestosService = puestosService;
+        this.puestosHistoricoService = puestosHistoricoService;
     }
 
     /**
@@ -228,7 +232,7 @@ public class RentabilidadController {
         ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
         Date fecha = proyecto.getProyecto().getFechaArranqueProyecto() != null ? proyecto.getProyecto().getFechaArranqueProyecto() :
                 proyecto.getProyecto().getFechaInicio();
-        Double costeHora = puestosService.obtenerCosteHora(idPuesto, fecha);
+        Double costeHora = puestosHistoricoService.obtenerCosteHora(idPuesto, fecha);
         return new ResponseEntity<>(costeHora, HttpStatus.OK);
     }
 

@@ -3,6 +3,8 @@ package es.futurespace.intranet.config;
 import es.futurespace.intranet.security.UserDetailsMapper;
 import es.futurespace.intranet.security.XAuthTokenFilter;
 import es.futurespace.intranet.utils.constants.Constants;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,6 +40,7 @@ public class SecurityConfig {
     private static final String LOGIN_URL = "/authentication";
     private static final String API_PATH = "/api";
     private static final String INTRANET_PATH = "/intranet";
+    private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
      * La instancia del servicio de detalles del usuario
@@ -114,53 +117,53 @@ public class SecurityConfig {
             } else {
                 http.csrf(withDefaults());
             }*/
-            http
-                    .csrf(AbstractHttpConfigurer::disable)
-                    .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                    .authorizeHttpRequests(authorize -> authorize
-                            .requestMatchers(config.getIgnoredPaths()).permitAll()
-                            .requestMatchers(API_PATH+LOGIN_URL).permitAll()
-                            .requestMatchers("/error/**").permitAll()
-                            .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
-                            .requestMatchers(API_PATH+"/communication/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/domicilios/empleado/*").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/ia/IAsPasadas/*").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/fichajesOnline/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/feedreader/getInternalBlogPosts2").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/fichaje/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/ia/semanal").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
-                            .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")
-                            .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_COMUNICACION", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                            .anyRequest().authenticated())
-                    .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
-                            UsernamePasswordAuthenticationFilter.class)
-                    .formLogin(form -> form
-                        .loginPage(LOGIN_URL)
-                        .defaultSuccessUrl(INTRANET_PATH+"/inicio", true)
-                        .permitAll())
-                    .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl(API_PATH+LOGIN_URL)
-                        .deleteCookies("JSESSIONID")
-                        .invalidateHttpSession(true)
-                        .clearAuthentication(true));
+                http
+                        .csrf(AbstractHttpConfigurer::disable)
+                        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .authorizeHttpRequests(authorize -> authorize
+                                .requestMatchers(config.getIgnoredPaths()).permitAll()
+                                .requestMatchers(API_PATH+LOGIN_URL).permitAll()
+                                .requestMatchers("/error/**").permitAll()
+                                .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
+                                .requestMatchers(API_PATH+"/communication/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/domicilios/empleado/*").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/ia/IAsPasadas/*").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/fichajesOnline/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/getInternalBlogPosts2").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(API_PATH+"/feedreader/getPublicBlogPosts").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/fichaje/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/ia/semanal").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")
+                                .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_COMUNICACION", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                                .anyRequest().authenticated())
+                        .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
+                                UsernamePasswordAuthenticationFilter.class)
+                        .formLogin(form -> form
+                            .loginPage(LOGIN_URL)
+                            .defaultSuccessUrl(INTRANET_PATH+"/inicio", true)
+                            .permitAll())
+                        .logout(logout -> logout
+                            .logoutUrl("/logout")
+                            .logoutSuccessUrl(API_PATH+LOGIN_URL)
+                            .deleteCookies("JSESSIONID")
+                            .invalidateHttpSession(true)
+                            .clearAuthentication(true));
             return http.build();
 
         } catch (Exception e) {
@@ -170,6 +173,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authManager(final BaseLdapPathContextSource source, final AuthenticationManagerBuilder authBuilder) throws SecurityException {
+        log.info("Configuring LDAP authentication");
+
         try {
             LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(source);
             factory.setUserSearchFilter(userSearchFilter);

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import store from '@/store';
-import { EventBus } from '../eventBus';
+import router from '@/router';
 
 export const AXIOS = axios.create();
 
@@ -19,11 +19,8 @@ AXIOS.interceptors.response.use((response) => {
     if (!error.response) {
         return Promise.reject(error);
     }
-    if ((error.response.status === 401 || error.response.status === 403) && !store.state.isLoggingOut) {
-            // Emitir el evento para abrir el diálogo de sesión caducada
-            EventBus.$emit('sessionExpired');
+    if ((error.response.status === 401 || error.response.status === 403) && store.state.justLoggedIn) {
             await store.dispatch('AUTH_LOGOUT');
-            return null
     }
     return Promise.reject(error);
 });

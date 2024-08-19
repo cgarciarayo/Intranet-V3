@@ -39,6 +39,7 @@ const messages = {
     lLow: 'Baja',
     lAlphabetic: 'Texto requerido',
     lAlphaNumeric: 'Valor numérico o texto requerido',
+    lApplicationDate: 'Fecha Aplicación',
     lArea: 'Área',
     lAssignAlert: 'Asignación completada correctamente',
     lAtItPermissions: 'Permisos por IT/AT',
@@ -518,6 +519,7 @@ const messages = {
     lRentabilityProgress: 'Cargando rentabilidad ...',
     lPlanningProgress: 'Cargando planning ...',
     lRequired: 'Campo obligatorio',
+    lRequiredAndLessThan101: 'El campo no puede estar vacío ni ser mayor a 100',
     lRequiredPlaceholder: 'Requerido',
     lRequest: 'Solicitud',
     lRequestHolidays: 'Solicitud de vacaciones',
@@ -1515,6 +1517,7 @@ const messages = {
     e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
     e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
     e1619: 'El periodo para actualizar las horas de la jornada ha expirado',
+    e1622: 'Debes de tener un día de caducidad primero',
     e1629: 'Los dias marcados no corresponden con el tipo seleccionado',
 
     // e1617: 'Debe seleccionar al menos un día en el calendario',

@@ -4,7 +4,8 @@ import lombok.Data;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.util.Date;
+import java.sql.Date;
+
 
 @Entity
 @Table(name = "CT_PUESTOS")
@@ -22,8 +23,8 @@ public class CtPuestos implements Serializable {
     @Column(name = "conRentabilidad",nullable = false)
     private Boolean conRentabilidad;
 
-    @Column(name = "periodo")
-    private Integer periodo;
+    @Column(name = "fechaInicioAplicacion")
+    private Date fechaInicioAplicacion;
 
     @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
     private Date fechaAlta;
