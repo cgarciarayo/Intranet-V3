@@ -31,7 +31,7 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
-import { decrypt } from '@/mixins/cryptoUtilsAES'
+import {Decrypt, Encrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES.js'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -229,16 +229,15 @@ export default {
         })
     },
     getActualAccount(idCiaEmpleado) {
-      solicitudCambioCuentaBancariaService.retrieveAccount(idCiaEmpleado)
+      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
         .then((response) => {
           if (response.data !== '' || null) {
             this.encryptedActualBankAccount = response.data
-            this.decryptedActualBankAccount =
-              decrypt(this.encryptedActualBankAccount)
+            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
           }
         })
-        .catch(() => {
+        .catch((error) => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })

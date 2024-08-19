@@ -2,7 +2,6 @@ import { AXIOS } from '@/plugins/axios'
 
 export const solicitudCambioCuentaBancariaService = {
   retrieveActualAccount,
-  retrieveAccount,
   updateAccount
 }
 
@@ -19,17 +18,6 @@ function retrieveActualAccount (idCiaEmpleado) {
   })
 }
 
-function retrieveAccount(idEmleado) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaFromEmpleado',
-    data: idEmleado,
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  });
-}
 
 /**
  * Actualiza la cuenta bancaria de un empleado.

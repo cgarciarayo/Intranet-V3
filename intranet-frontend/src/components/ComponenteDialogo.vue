@@ -1274,6 +1274,7 @@ export default {
     diasVacacionesFuturo: {type: Number, default: null},
     isEditable: {type: Boolean,default: true},
     years: {type:Array},
+    decryptedActualBankAccount : {type: String},
 
     // Flags
     flagAltaRoles: { type: Boolean },
