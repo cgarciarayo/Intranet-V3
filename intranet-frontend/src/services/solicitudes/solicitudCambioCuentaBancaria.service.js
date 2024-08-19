@@ -36,6 +36,7 @@ function retrieveAccount(idEmleado) {
  * @param {Object} newAccount - Objeto con la cuenta bancaria cifrada y sus metadatos.
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
+// executes the request to change the account of the employ for a new one
 function updateAccount(newAccount) {
   return AXIOS({
     method: 'post',
