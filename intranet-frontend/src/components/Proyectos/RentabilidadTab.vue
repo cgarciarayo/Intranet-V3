@@ -172,7 +172,7 @@
           <template v-slot:body="{ items, headers }">
             <tbody>
               <tr v-for="(item, idx) in items" :key="idx">
-                <td v-for="(header, key) in headers" :key="key">
+                <td v-for="(header, key) in headers" :key="key" >
                   <div class="d-flex align-center" >
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
@@ -186,6 +186,7 @@
                   </div>
                   <v-text-field
                       :rules="[ruleCell(item[header.value].cellValue)]"
+                      :key="idx == 1 ? key + textFieldKey : ''"
                       :readonly="itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
@@ -234,6 +235,7 @@ export default {
   data() {
     return {
       //Avisos
+      textFieldKey : 0,
       stringAviso: '',
       titleAviso: '',
       icon: '',
@@ -549,7 +551,7 @@ export default {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
           if (cell.idEjecucion === item[header.value].id && cell.editable)
-            cell.valor = this.numberToString(item[header.value].cellValue);
+            cell.valor = this.numberToString(this.stringToNumber(item[header.value].cellValue));
         }
       }
 
@@ -589,14 +591,15 @@ export default {
               date.getFullYear() + "-" + date.getMonth()
             ].cellValue = this.numberToString(
               (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                this.itemsEjecucion[0][
+                this.stringToNumber(this.itemsEjecucion[0][
                   date.getFullYear() + "-" + date.getMonth()
-                ].cellValue) /
+                ].cellValue)) /
                 100
             );
           }
         }
       }
+      this.textFieldKey++;
     },
     updateGradoAvance() {
       for (let month in this.ejecuciones) {
