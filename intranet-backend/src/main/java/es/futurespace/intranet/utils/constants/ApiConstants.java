@@ -716,6 +716,8 @@ public class ApiConstants {
      */
     public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH = PATH + "mostrarCuentaBancariaEmpleado";
 
+    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAFROMEMPLEADO_PATH = PATH + "mostrarCuentaBancariaFromEmpleado";
+
     /**
      * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH.
      */

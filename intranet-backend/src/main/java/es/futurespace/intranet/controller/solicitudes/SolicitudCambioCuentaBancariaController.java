@@ -70,14 +70,17 @@ public class SolicitudCambioCuentaBancariaController {
         }
     }
 
-    /**
-     * POST /api/Solicitudes/SolicitudCambioCuentaBancariaService/actualizarCuentaBancariaEmpleado
-     * Metodo para actualizar el número de cuenta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
-     *
-     * @param nCuenta Que el usuario quiere utilizar como nuevo número de cuenta.
-     *                El número de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
-     *                y que corresponde con el algoritmo de la clase java CryptographyUtils
-     */
+    @GetMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAFROMEMPLEADO_PATH)
+    public String getCuentaBancariaFromEmpleado(@RequestParam Integer idEmpleado) throws IntranetException {
+        EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idEmpleado);
+        try {
+            return empleado.getCuentaBancaria();
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
     public ResponseEntity<String> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
