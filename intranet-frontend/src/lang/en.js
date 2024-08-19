@@ -158,6 +158,7 @@ const messages = {
   lExClient: 'Ex-Client',
   lExcludeNotifications: 'Exclude from Notifications',
   lExecutionUnitFilter: 'Filter by Execution Unit',
+  lExecutionUnitRequired:'Select an Execution Unit to enable this option',
   lExecutionUnitsPerPage: 'Execution Units per page',
   lExpiration: 'Expiration',
   lExpirationInfo: 'The selected day is not the one corresponding to the expiration date',

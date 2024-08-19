@@ -23,6 +23,7 @@
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
                   :flagSelectorEmployee="true"
+                  :flagSingleSelection="true"
                   :flagUE="true"
                   :flagUE_IP="true"
                   :flagLN_IP="true"
