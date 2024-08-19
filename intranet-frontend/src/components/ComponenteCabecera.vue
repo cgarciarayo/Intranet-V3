@@ -582,7 +582,7 @@
         <v-col cols="12" sm="4" v-if="flagUE_IP">
           <!--    Filtro por unidades de ejecución para Informe de Productividad-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU2')" @click="openDialogUE"
                         @keydown.enter="find"
@@ -625,20 +625,45 @@
                 </template>
           </v-text-field>
         </v-col>
+        
         <!-- Modificación: Línea de negocio Informe de Productividad-->
         <v-col cols="8" md="4" v-if="flagLN_IP">
-          <v-autocomplete outlined class="text-field-class" v-model="idLineaNegocio"
-            :items="lineasNegocio" :item-text="(item) => item.lineaNegocio" item-value="idLineaNegocio"
-            :disabled="this.unidadesEjecucionSelectedIds == 0"
-            @click="openDialogLN"
-            auto-select-first>
-            <template v-slot:label>
-              <div>
-                {{ $t('lBL') }}
-              </div>
-            </template>
-          </v-autocomplete>
-      </v-col>                  
+        <v-tooltip v-if="unidadesEjecucionSelectedIds.length === 0" bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="idLineaNegocio"
+              :items="lineasNegocio"
+              :item-text="(item) => item.lineaNegocio"
+              item-value="idLineaNegocio"
+              :disabled="unidadesEjecucionSelectedIds.length === 0"
+              @click="openDialogLN"
+              :label="$t('lBL')"
+              auto-select-first
+              v-bind="attrs"
+              v-on="on"
+            ></v-autocomplete>
+          </template>
+          <span>{{this.$t('lExecutionUnitRequired')  }}</span>
+        </v-tooltip>
+
+        <v-autocomplete
+          v-else
+          outlined
+          class="text-field-class"
+          v-model="idLineaNegocio"
+          :items="lineasNegocio"
+          :item-text="(item) => item.lineaNegocio"
+          item-value="idLineaNegocio"
+          :disabled="unidadesEjecucionSelectedIds.length === 0"
+          @click="openDialogLN"
+          :label="$t('lBL')"
+          auto-select-first
+          no-data-text="No hay Líneas de Negocio para esa Unidad de Ejecucción"
+        ></v-autocomplete>
+      </v-col>
+               
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--Filtro por fecha Garantia desde-->
           <v-menu
@@ -1247,6 +1272,7 @@ export default {
       ue: 0,
       dialogEUSelector: false,
       unidadesEjecucionSelected: [],
+      unidadEjecucionSelected:[],
       unidadesEjecucionList: [],
       listaUE: [],
       idUE: 0,
@@ -1637,10 +1663,13 @@ export default {
      ***********************************************************************************/
     saveEUSelector(unidades) {
       this.unidadesEjecucionSelectedIds = []
-      this.unidadesEjecucionSelected = unidades
-
+      this.unidadEjecucionSelected=[]
+     
       let eu = unidades
       this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
+      this.unidadesEjecucionSelected.push(eu.idUnidadEjecucion)
+      this.unidadEjecucionSelected.push(`${eu.idUnidadEjecucion}  ${eu.nombre}`)
+
       this.dialogEUSelector = false
     },
 

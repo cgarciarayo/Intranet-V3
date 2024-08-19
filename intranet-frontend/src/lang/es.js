@@ -204,6 +204,7 @@ const messages = {
     lExClient: 'Ex-Cliente',
     lExcludeNotifications: 'Excluir de Notificaciones',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
+    lExecutionUnitRequired:'Seleccione una Unidad de Ejecución para habilitar esta opción',
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
