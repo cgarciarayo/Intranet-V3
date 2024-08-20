@@ -163,7 +163,7 @@ export default {
     }
   },
   mounted() {
-    this.getEU()
+    this.getEU(undefined, true)
     this.getEmpleadosPM()
     this.getDirectores()
   },
@@ -261,7 +261,6 @@ export default {
     },
     deleteEU() {
       this.message = this.$t('lDeleting')
-      this.activaSpinner()
       unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
           .then(() => {
             this.getEU()
@@ -278,7 +277,6 @@ export default {
     },
     activateUnidadEjecucion(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
       unidadesEjecucionService.activateUnidadEjecucion(item)
           .then(() => {
             this.getEU()
@@ -294,7 +292,6 @@ export default {
     },
     saveEU(editedItem) {
       this.editedItem = editedItem;
-      this.activaSpinner();
       this.message = this.$t('lSaving');
       const serviceMethod = this.editedIndex === -1 ? unidadesEjecucionService.addEU : unidadesEjecucionService.updateEU;
 
@@ -311,9 +308,10 @@ export default {
           this.desactivaSpinner();
         });
     },
-    getEU(pageOptions) {
+    getEU(pageOptions, showSpinner = false) {
       //activamos el LoadSpinner
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
@@ -342,12 +340,14 @@ export default {
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
-            this.desactivaSpinner()
           })
           .catch((error) => {
-            this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(()=>{
+            if (showSpinner)
+              this.desactivaSpinner();
           })
     },
     getEmpleadosPM() {

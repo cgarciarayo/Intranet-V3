@@ -166,10 +166,11 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-    actualizarTablaEmpleados(pageOptions) {
+    actualizarTablaEmpleados(pageOptions, showSpinner = false) {
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
-      this.activarSpinner()
+      if (showSpinner)
+        this.activarSpinner()
 
       this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
       this.optionsTable.page = pageOptions.page
@@ -179,21 +180,24 @@ export default {
 
       empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
         .then((response) => {
-          this.desactivarSpinner()
+          if (showSpinner)
+            this.desactivarSpinner()
           this.employees = response.data.content
           this.optionsTable.totalItems = response.data.totalElements
           this.optionsTable.totalPages = response.data.totalPages
         })
         .catch((error) => {
-          this.desactivarSpinner()
+          if (showSpinner)
+            this.desactivarSpinner()
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
     },
 
-    getEmployees(pageOptions) {
+    getEmployees(pageOptions, showSpinner = false) {
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
-      this.activarSpinner()
+      if (showSpinner)
+        this.activarSpinner()
 
       /*****************************************************************************************
        * Modificación: para que se quede guardado el número de items por página seleccionado,  *
@@ -205,7 +209,8 @@ export default {
 
       empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
         .then((response) => {
-          this.desactivarSpinner()
+          if (showSpinner)
+            this.desactivarSpinner()
           this.employees = response.data.content
           // Recorremos el array y agregamos la propiedad noMostrar si fechaBajaCia es null
           this.employees.forEach(employee => {
@@ -217,7 +222,8 @@ export default {
           this.optionsTable.totalPages = response.data.totalPages
         })
         .catch((error) => {
-          this.desactivarSpinner()
+          if (showSpinner)
+            this.desactivarSpinner()
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
     },
@@ -514,7 +520,7 @@ export default {
     }
   },
   mounted() {
-    this.getEmployees()
+    this.getEmployees(undefined, true)
     this.getManagers()
     this.getPositions()
     this.getOffices()

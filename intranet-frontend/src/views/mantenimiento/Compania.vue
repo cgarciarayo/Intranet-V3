@@ -290,10 +290,10 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-     actualizarTablaCompanias(pageOptions) {
-
+     actualizarTablaCompanias(pageOptions, showSpinner = false) {
         this.message = this.$t('lPerformingSearch')
-        this.activaSpinner()
+        if (showSpinner)
+          this.activaSpinner()
         this.filterActive = this.$refs.componenteCabecera.filterActive
 
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
@@ -316,14 +316,15 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
             .finally(() => {
-              this.desactivaSpinner()
+              if (showSpinner)
+                this.desactivaSpinner()
             })
     },
 
-    retrieveCompanias(pageOptions) {
-
+    retrieveCompanias(pageOptions, showSpinner = false) {
       this.message = this.$t('lPerformingSearch')
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.filterActive = this.$refs.componenteCabecera.filterActive
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
@@ -343,7 +344,8 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
     },
     retrieveSectores() {
@@ -371,7 +373,6 @@ export default {
       this.forceRerender(); //Se refresca el formulario para que no se muestren campos obligatorios en rojo al volver a entrar.
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
-      this.activaSpinner()
       if (this.editedItem.idCompania === -1) {
         companiaService.createCompania(this.editedItem)
             .then(() => {
@@ -386,9 +387,6 @@ export default {
                                                                          //...intentar guardar una compañia ya existente.
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
       } else {
         companiaService.updateCompania(this.editedItem)
             .then(() => {
@@ -400,9 +398,6 @@ export default {
               this.resetearEditedItem()
               this.gestionAvisos('warning', this.$t('tWarningCompania'))
             })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
       }
     },
     closeDelete() {
@@ -410,7 +405,6 @@ export default {
     },
     deleteCompania() {
       this.message = this.$t('lDeleting')
-      this.activaSpinner()
       companiaService.deleteCommitment(this.editedItem.idCompania)
           .then(() => {
             this.retrieveCompanias()
@@ -424,7 +418,6 @@ export default {
     },
     activateCompania(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
       companiaService.activateCommitment(item)
           .then(() => {
             this.retrieveCompanias()
@@ -433,9 +426,6 @@ export default {
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(() => {
-            this.desactivaSpinner()
           })
     },
 
@@ -465,7 +455,7 @@ export default {
   }
   ,
   mounted() {
-    this.retrieveCompanias()
+    this.retrieveCompanias(undefined, true)
   }
 }
 </script>

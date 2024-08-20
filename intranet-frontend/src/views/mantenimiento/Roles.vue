@@ -357,8 +357,9 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-    actualizarTablaRoles(pageOptions) {
-      this.activaSpinner()
+    actualizarTablaRoles(pageOptions,showSpinner = false) {
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
 
@@ -379,7 +380,8 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
     },
 
