@@ -205,6 +205,7 @@ const messages = {
     lExcludeNotifications: 'Excluir de Notificaciones',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lExecutionUnitRequired:'Seleccione una Unidad de Ejecución para habilitar esta opción',
+    
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
@@ -231,6 +232,7 @@ const messages = {
     lNoPermissionSelected: "Debe elegir un tipo de permiso",
     lNoPermission:"No existen peticiones de permisos para el empleado y año seleccionado",
     lNoPermissionDaysSelected: "Debe elegir como mínimo un día de permiso",
+    lNoBusinessLinesForUnit:"No hay Líneas de Negocio para esa Unidad de Ejecución",
     lVideoFilter: 'Filtre por nombre o url del vídeo',
     lVideoType: 'Tipo de vídeo',
     lFilterProjects: 'Filtre por nombre o código del proyecto',
