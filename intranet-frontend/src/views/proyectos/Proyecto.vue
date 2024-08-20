@@ -219,7 +219,7 @@
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)" persistent-hint
-                            append-icon="mdi-calendar-month-outline" @click:append="on.click"
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click" clearable
                             :rules="[rules.val.required]" readonly v-bind="attrs" v-on="on"
                             :disabled="proyectoDTO.fechaAlta > proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true">
                             <template v-slot:label>
@@ -242,7 +242,7 @@
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)" persistent-hint
-                            append-icon="mdi-calendar-month-outline" @click:append="on.click" readonly
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click" readonly clearable
                             :rules="[rules.val.required]" v-bind="attrs" v-on="on">
                             <template v-slot:label>
                               <div>
@@ -287,7 +287,7 @@
                               <v-text-field outlined class="text-field-class"
                                 :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
                                 :label="$t('lKickOffDate')" persistent-hint append-icon="mdi-calendar-month-outline"
-                                @click:append="on.click" readonly v-bind="attrs" v-on="on"
+                                @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
                                 :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ? [rules.val.required] : []"></v-text-field>
                             </template>
                             <v-date-picker v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
@@ -508,7 +508,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field outlined class="text-field-class"
                                 :value="setSeparatorToDatePickerDays(fechaInicioEm)" append-icon="mdi-calendar"
-                                @click:append="on.click" readonly :rules="[rules.val.required]" v-bind="attrs" v-on="on">
+                                @click:append="on.click" readonly clearable :rules="[rules.val.required]" v-bind="attrs" v-on="on">
                                 <template v-slot:label>
                                   <div>
                                     {{ $t('lStartDate') }}
