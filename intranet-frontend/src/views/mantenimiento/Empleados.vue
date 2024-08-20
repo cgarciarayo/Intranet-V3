@@ -235,6 +235,8 @@ export default {
             this.encryptedActualBankAccount = response.data
             this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
+          } else {
+            this.decryptedActualBankAccount = ''
           }
         })
         .catch((error) => {
