@@ -1004,7 +1004,7 @@ export default {
 
         //Valida que no se introduuzcan caracteres especiales
         noSpecialCharacters: (value) => {
-          this.validName = value != null && (/^[a-zA-Z0-9\s.]+$/i).test(value);
+          this.validName = value != null && (/^[a-zA-Z0-9\s.ñ]+$/i).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharacters")
           );
