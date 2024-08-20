@@ -234,7 +234,7 @@ export default {
     },
     filterSearchFunction(userTextFilter) {
       this.userTextFilter = userTextFilter
-      this.retrieveClientes()
+      this.retrieveClientes(undefined)
     },
     addItem() {
       this.nuevo = true
@@ -285,9 +285,10 @@ export default {
      * pulsa en el desplegable para cambiar items por página).                                       *
      *************************************************************************************************/
 
-    retrieveClientes(options) {
+    retrieveClientes(options, showSpinner = false) {
       //activamos el LoadSpinner
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       if (options === undefined) {
         options ={
@@ -322,7 +323,8 @@ export default {
                 this.$t('e' + error.response.data["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
     },
     retrieveSectores() {
@@ -399,7 +401,7 @@ export default {
     },
   },
   created() {
-    this.retrieveClientes()
+    this.retrieveClientes(undefined,true)
     this.retrieveSectores()
     this.retrieveTiposCliente()
     this.retrieveUbicaciones()

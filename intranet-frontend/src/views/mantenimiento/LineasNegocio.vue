@@ -164,7 +164,7 @@ export default {
     }
   },
   mounted() {
-    this.getLineasNegocio()
+    this.getLineasNegocio(undefined,true)
     this.getUnidadesEjecucion()
   },
   methods: {
@@ -266,7 +266,6 @@ export default {
     },
     deleteLineasNegocio() {
       this.message = this.$t('lDeleting')
-      this.activaSpinner()
       lineasNegocioService.deleteLineasNegocio(this.editedItem.idLineaNegocio)
           .then(() => {
             this.getLineasNegocio()
@@ -277,13 +276,9 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-          .finally(() => {
-            this.desactivaSpinner()
-          })
     },
     activateLineasNegocio(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
       lineasNegocioService.activateLineasNegocio(item.idLineaNegocio)
           .then(() => {
             this.getLineasNegocio()
@@ -293,13 +288,9 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-          .finally(() => {
-            this.desactivaSpinner()
-          })
     },
     saveLineasNegocio(editedItem) {
       this.message = this.$t('lSaving')
-      this.activaSpinner()
       this.editedItem = editedItem
       if (this.editedIndex === -1) {
         lineasNegocioService.addLineasNegocio(this.editedItem)
@@ -312,9 +303,6 @@ export default {
               this.gestionAvisos('warning', this.$t('tWarning'),
                   this.$t('lErrorOperationBusiness'), false, false)
             })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
       } else {
         lineasNegocioService.updateLineasNegocio(this.editedItem)
             .then(() => {
@@ -325,9 +313,6 @@ export default {
             .catch((error) => {
               this.gestionAvisos('warning', this.$t('tWarning'),
                   this.$t('lErrorOperationBusiness'), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
             })
       }
     },
@@ -340,8 +325,9 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-    actualizarTablaLineasNegocio(pageOptions) {
-      this.activaSpinner()
+    actualizarTablaLineasNegocio(pageOptions, showSpinner = false) {
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
@@ -357,17 +343,20 @@ export default {
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
           .catch((error) => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    getLineasNegocio(pageOptions) {
+    getLineasNegocio(pageOptions, showSpinner = false) {
       //activamos el LoadSpinner
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
@@ -380,10 +369,12 @@ export default {
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
           .catch((error) => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
