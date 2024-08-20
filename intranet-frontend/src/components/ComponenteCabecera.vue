@@ -628,41 +628,41 @@
         
         <!-- Modificación: Línea de negocio Informe de Productividad-->
         <v-col cols="8" md="4" v-if="flagLN_IP">
-        <v-tooltip v-if="unidadesEjecucionSelectedIds.length === 0" bottom>
-          <template v-slot:activator="{ on, attrs }">
-            <v-autocomplete
-              outlined
-              class="text-field-class"
-              v-model="idLineaNegocio"
-              :items="lineasNegocio"
-              :item-text="(item) => item.lineaNegocio"
-              item-value="idLineaNegocio"
-              :disabled="unidadesEjecucionSelectedIds.length === 0"
-              @click="openDialogLN"
-              :label="$t('lBL')"
-              auto-select-first
-              v-bind="attrs"
-              v-on="on"
-            ></v-autocomplete>
-          </template>
-          <span>{{this.$t('lExecutionUnitRequired')  }}</span>
-        </v-tooltip>
+          <v-tooltip v-if="unidadesEjecucionSelectedIds.length === 0" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-autocomplete
+                outlined
+                class="text-field-class"
+                v-model="idLineaNegocio"
+                :items="lineasNegocio"
+                :item-text="(item) => item.lineaNegocio"
+                item-value="idLineaNegocio"
+                :disabled="unidadesEjecucionSelectedIds.length === 0"
+                @click="openDialogLN"
+                :label="$t('lBL')"
+                auto-select-first
+                v-bind="attrs"
+                v-on="on"
+              ></v-autocomplete>
+            </template>
+            <span>{{this.$t('lExecutionUnitRequired')  }}</span>
+          </v-tooltip>
 
-        <v-autocomplete
-          v-else
-          outlined
-          class="text-field-class"
-          v-model="idLineaNegocio"
-          :items="lineasNegocio"
-          :item-text="(item) => item.lineaNegocio"
-          item-value="idLineaNegocio"
-          :disabled="unidadesEjecucionSelectedIds.length === 0"
-          @click="openDialogLN"
-          :label="$t('lBL')"
-          auto-select-first
-          no-data-text="No hay Líneas de Negocio para esa Unidad de Ejecucción"
-        ></v-autocomplete>
-      </v-col>
+          <v-autocomplete
+            v-else
+            outlined
+            class="text-field-class"
+            v-model="idLineaNegocio"
+            :items="lineasNegocio"
+            :item-text="(item) => item.lineaNegocio"
+            item-value="idLineaNegocio"
+            :disabled="unidadesEjecucionSelectedIds.length === 0"
+            @click="openDialogLN"
+            :label="$t('lBL')"
+            auto-select-first
+            :no-data-text="$t('lNoBusinessLinesForUnit')"
+          ></v-autocomplete>
+        </v-col>
                
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--Filtro por fecha Garantia desde-->
@@ -723,7 +723,7 @@
         <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU')" @click="openDialogUE"
                         @keydown.enter="find"
@@ -736,7 +736,7 @@
         <v-col cols="12" sm="3" v-if="flagUEGMI">
           <!--    Filtro por unidades de ejecución SIN BOTÓN MÁS en Gestión Mensual Ingresos-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU')" @click="openDialogUE"
                         @keydown.enter="find"

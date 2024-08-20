@@ -314,6 +314,7 @@ const messages = {
   lNoNegativeValue: 'Negative value not allowed',
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',
   lNoPermissionValidation:'There are no permission requests to validate',
+  lNoBusinessLinesForUnit:"There are no Business Lines for that Execution Unit",
   lNotEmpty: 'Not empty field required',
   lNotEmptyAndMaxLength200: 'The field cannot be empty or longer than 200 characters',
   lNoChangesAlert: 'No changes detected',
