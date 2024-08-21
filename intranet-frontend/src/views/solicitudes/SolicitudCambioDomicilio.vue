@@ -440,10 +440,12 @@ export default {
 
   methods: {
     getPais(idPais) {
+      if (this.paises.length === 0) return ''
       const pais = this.paises.find(element => element.idPais === idPais)
       return pais.nombre
     },
     getProvincia(idProvincia) {
+      if (this.provincias.length === 0) return ''
       const provincia = this.provincias.find(element => element.idProvincia === idProvincia)
       return provincia.nombre
     },
