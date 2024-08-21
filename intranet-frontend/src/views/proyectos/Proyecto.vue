@@ -219,7 +219,7 @@
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)" persistent-hint
-                            append-icon="mdi-calendar-month-outline" @click:append="on.click" clearable
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click"
                             :rules="[rules.val.required]" readonly v-bind="attrs" v-on="on"
                             :disabled="proyectoDTO.fechaAlta > proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true">
                             <template v-slot:label>
@@ -242,7 +242,7 @@
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)" persistent-hint
-                            append-icon="mdi-calendar-month-outline" @click:append="on.click" readonly clearable
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click" readonly 
                             :rules="[rules.val.required]" v-bind="attrs" v-on="on">
                             <template v-slot:label>
                               <div>
