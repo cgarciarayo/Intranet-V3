@@ -623,7 +623,6 @@
                   locale="es-ES"
                   first-day-of-week="1"
                   @change="emitFechaAltaCia"
-                  :disabled="!isEditable" 
                 >
                 </v-date-picker>
               </v-menu>
