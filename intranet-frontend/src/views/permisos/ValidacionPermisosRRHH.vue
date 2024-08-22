@@ -1348,7 +1348,6 @@ export default {
         .then((response) => {
           let blob = new Blob([response.data], { type: "application/*" });
           let name = response.headers.downloadfilename;
-          console.log(response.headers);
           // Se procesa la respuesta
           const url = window.URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -1356,9 +1355,9 @@ export default {
           link.setAttribute("download", name);
           document.body.appendChild(link);
           link.click();
-          document.parentNode.removeChild(link);
         })
         .catch((error) => {
+          console.log(error);
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
