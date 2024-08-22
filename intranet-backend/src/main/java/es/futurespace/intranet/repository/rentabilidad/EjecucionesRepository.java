@@ -94,6 +94,22 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
                                           @Param("idsUnit") List<Integer> idsUnit,
                                           @Param("idsCostumers") List<Integer> idsCostumers,
                                           @Param("filterActive") Boolean filterActive);
+    @Query(value = """
+        SELECT re FROM RtEjecuciones re JOIN re.proyecto p 
+        WHERE re.mes >= :fechaInicio 
+        AND re.mes <= :fechaFin 
+        AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) 
+        AND ( :#{#idsUnit.isEmpty()} = true OR p.idUnidadEjecucion IN (:idsUnit)) 
+        AND ( :#{#idsCostumers.isEmpty()} = true OR p.idCliente IN (:idsCostumers)) 
+        AND (:filterActive = false OR p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6)
+        """)
+    List<RtEjecuciones> getAllExecutionProjects(@Param("fechaInicio") Date fechaInicio,
+                                                @Param("fechaFin") Date fechaFin,
+                                                @Param("idsProjects") List<Integer> idsProjects,
+                                                @Param("idsUnit") List<Integer> idsUnit,
+                                                @Param("idsCostumers") List<Integer> idsCostumers,
+                                                @Param("filterActive") Boolean filterActive);
+
 
 }
 

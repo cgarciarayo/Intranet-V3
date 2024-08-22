@@ -170,7 +170,6 @@
                       <template v-slot:label>
                         <div>
                           {{ $t('lProvince') }}
-                          <span class="red-text">*</span>
                         </div>
                       </template>
                     </v-autocomplete>
@@ -288,7 +287,6 @@
                       <template v-slot:label>
                         <div>
                           {{ $t('lProvince') }}
-                          <span class="red-text">*</span>
                         </div>
                       </template>
                     </v-autocomplete>
@@ -403,9 +401,9 @@
       <v-row class="mt-1 justificacion-botonera">
         <v-btn class="mr-2" color="primary" @click="resetAmbos">{{ $t('bReset') }}</v-btn>
         <v-btn class="mr-2" color="primary" :disabled="tabs == 1 ? !editedProvisonal.direccion || !editedProvisonal.codigoPostal || 
-        !editedProvisonal.idPais || !editedProvisonal.idProvincia || !editedProvisonal.localidad || !editedProvisonal.fechaInicio
+        !editedProvisonal.idPais || !editedProvisonal.localidad || !editedProvisonal.fechaInicio
         : !editedHabitual.direccion || !editedHabitual.codigoPostal || 
-        !editedHabitual.idPais || !editedHabitual.idProvincia || !editedHabitual.localidad" @click="validateForm">{{ $t('bSave') }}</v-btn>
+        !editedHabitual.idPais || !editedHabitual.localidad" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
     </v-card>
   </div>
