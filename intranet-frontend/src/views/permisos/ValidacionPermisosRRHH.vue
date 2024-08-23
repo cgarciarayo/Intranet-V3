@@ -1357,7 +1357,6 @@ export default {
           link.click();
         })
         .catch((error) => {
-          console.log(error);
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
