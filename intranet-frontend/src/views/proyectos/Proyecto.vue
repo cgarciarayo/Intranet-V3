@@ -1927,7 +1927,6 @@ export default {
         this.proyectoDTO.empleadosEquipo = this.workTeamSelected
         this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
         this.closeSaveEquipoTrabajo()
-        console.log(this.proyectoDTO.empleadosEquipo);
       }
     },
     saveEditEmpleadoEquipo() {
@@ -1987,6 +1986,8 @@ export default {
       this.fechaFinEm = ''
       this.dedicationPorcentage = ''
       this.$refs.formWorkTeam.reset()
+      this.$refs.componenteTablaSelecableWorkTeam.page = 1;
+      this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5;
     },
     closeEditEmpleadoEquipo() {
       this.dialogEditEmployeeWorkTeam = false
