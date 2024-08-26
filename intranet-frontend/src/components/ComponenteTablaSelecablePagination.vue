@@ -93,7 +93,7 @@
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination">
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2"
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" :key="paginationkey" class="mt-n2" 
                         @input="updateData(true)"></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
@@ -137,7 +137,8 @@ export default {
       },
       objectsList: [],
       selectedObject: [],
-      allElementsSelected: false
+      allElementsSelected: false,
+      paginationkey:0
     }
   },
   methods: {
@@ -172,6 +173,10 @@ export default {
       let range = (start, stop, step) => Array.from({length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
+     //Metodo que fuerza que se refresque la paginación
+     updatePagination() {
+      this.paginationKey++;
+    },
   },
   watch: {
     selectedElements(newVal, oldVal) {
@@ -192,7 +197,27 @@ export default {
       },
       deep: true,
       immediate: true
-    }
+    },
+
+    //Ordena la actualización cuando ve un cambio en items por pagina
+    'pageOptions.itemsPerPage': function (newVal, oldVal) {
+      console.log("itemsPerPage");
+      if (newVal !== oldVal) {
+        this.updatePagination();
+        this.updateData();
+      }
+    },
+      //Ordena la actualización cuando ve un cambio en total de paginas, si el numero total de paginas es menor que el anterior se queda en la primera pagina
+      'totalPages':function (newVal, oldVal) {
+        console.log("totalpages");
+      if (newVal !== oldVal) {
+        if(newVal < oldVal){
+          this.pageOptions.page=1;
+        }
+        this.updatePagination();
+        this.updateData();
+      }
+    },
   },
   computed: {
     isDark() {
