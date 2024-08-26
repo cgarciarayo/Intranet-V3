@@ -243,9 +243,9 @@
               </td>
               <template v-for="(total, keyMes) in totalRow(report)">
                 <td
-                  v-if="(keyMes+1)%6 !== 0"
+                  v-if="isTotalIndex(keyMes)"
                   :key="keyMes"
-                  class="text-center font-weight-black"
+                  :class="isDark? 'headerTableColor text-center font-weight-black':'headerTableColor texto-total-light font-weight-black'"
                   style="z-index: 1"
                 >
                   {{
@@ -255,7 +255,7 @@
                 <td
                     v-else
                     :key="keyMes"
-                    :class="isDark? 'headerTableColor text-center font-weight-black':'headerTableColor texto-total-light font-weight-black'"
+                    class="text-center font-weight-black"
                     style="z-index: 1"
                 >
                   {{
@@ -273,12 +273,16 @@
 </template>
 
 <script>
+/***Modificacion: Esta variable sirve para guardar la posición en la que se encuentra la columna con el total,
+ *  Se crea la variable con var ya que la hace global y nos permite acceder a ella desde cualquier método y
+ *  evitamos que forme parte del componente y provoque el error al renderizar */
+var indexTotalColumna;
 import validations from "@/mixins/validations";
 export default {
   name: "ComponenteTablaInformeProductividad",
   props:{
     elements:{type:Array, required: true},
-    withActivity:{type:Boolean, required: true}
+    withActivity:{type:Boolean, required: true},
   },
   data() {
     return {
@@ -292,7 +296,8 @@ export default {
       fechaInicioAux: "",
       fechaFinAux: "",
       rules: validations,
-      totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
+     
+      
       colspanTotal: 15,
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
@@ -324,29 +329,7 @@ export default {
       }
       return apellidos;
     },
-    getEstadoClass(estado) {
-      let color;
-      switch (estado) {
-        case "Validada":
-          color = "green--text";
-          break;
-        case "Modificada":
-          color = "green--text";
-          break;
-        case "Pendiente":
-          color = "green--text";
-          break;
-        case "Rechazada":
-          color = "red--text";
-          break;
-        case "Completada":
-          color = "blue--text";
-          break;
-        default:
-          color = "";
-      }
-      return "text-center " + color;
-    },
+    
     sumaFilaMes(listaHoras) {
       let total = 0;
       listaHoras.forEach((horas) => {
@@ -354,97 +337,56 @@ export default {
       });
       return total;
     },
-    sumaColumna(col) {
-
-
-      if (this.elements.length === 0) {
-        return;
-      }
-      let div = this.$refs[0][0];
-      let tab = div.getElementsByTagName("TABLE")[0];
-      let n = tab.rows.length;
-      let i,
-          s = null,
-          tr,
-          td;
-
-      if (col < 0) {
-        return null;
-      }
-
-      s = 0;
-      for (i = 2; i < n - 1; i++) {
-        tr = tab.rows[i];
-        if (tr.cells.length > col + 7) {
-          td = tr.cells[col + 7];
-          s += parseFloat(td.innerText);
-        }
-      }
-      return s;
-    },
-    getColor (estado) {
-      if (estado === 'Baja') return 'red'
-      else if (estado === 'Media') return 'yellow'
-      else return 'green'
-    },
-
-    formatterEuro(value) {
-     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
-
-     return result.format(value)
-    },
-
-    colorStates(item){
-      switch (item.estadoImputacion.idEstadoImputacion) {
-        case 1:
-          return "#F5B7B1"
-        case 2:
-          return  "#2874A6"
-        case 3:
-          return  "#7DCEA0"
-        case 4:
-          return "#F5B7B1"
-        case 5:
-          return "#AED6F1"
-        case 6:
-          return "#F5B7B1"
-      }
-    },
     totalRow(report) {
-      if (this.elements.length === 0) {
-        return;
-      }
+      if (this.elements.length === 0) {return;}
+
       let totalColumnaAux = [];
-      let nSemana
-      let nMes
-      let primera = true
-      let totalMes
-      let nTotales
+      let totalMes;
+      let indexAuxTotalColumna = [];
+      let currentPosition = 0; 
+
+      // Recorre por cada actividad
       for (let imputacionSemanal of report.imputacionesSemanales) {
-        nMes = 0
-        nTotales = 0
+          currentPosition = 0; // Reiniciamos al comienzo para sumar en el mismo array
+
+        // Recorre por cada mes 
         for (let imputacionMes of imputacionSemanal.imputacionesMes) {
-          nSemana = 0
-          totalMes = 0
+            totalMes = 0;
+            
+          // Recorre cada semana 
           for (let imputacion of imputacionMes.imputaciones) {
-            if (primera) {
-              totalColumnaAux.push(0)
+              
+            if (!totalColumnaAux[currentPosition]) {
+                totalColumnaAux[currentPosition] = 0;
             }
-            totalColumnaAux[(nMes * 5) + nSemana + nTotales] += imputacionSemanal.imputacionesMes[nMes].imputaciones[nSemana].totalHoras
-            totalMes += totalColumnaAux[(nMes * 5) + nSemana + nTotales]
-            nSemana++
+              
+              totalColumnaAux[currentPosition] += imputacion.totalHoras;
+
+              totalMes += imputacion.totalHoras;
+
+              currentPosition++;
           }
-          if (primera) {
-            totalColumnaAux.push(0)
-          }
-          totalColumnaAux[(nMes * 5) + nSemana + nTotales] = totalMes
-          nTotales++
-          nMes++;
+         
+          if (!totalColumnaAux[currentPosition]) {
+               totalColumnaAux[currentPosition] = 0;
+            }
+          totalColumnaAux[currentPosition] += totalMes; // Almacena el total mensual justo después de las semanas del mes
+
+          // Guarda la posición del total de este mes
+          indexAuxTotalColumna.push(currentPosition);
+
+          currentPosition++; 
         }
-        primera = false
       }
-      return totalColumnaAux
+      indexTotalColumna=indexAuxTotalColumna;
+
+      return totalColumnaAux;
+    },
+    isTotalIndex(index){
+      return indexTotalColumna.includes(index)
     }
+
+
   },
   computed:{
     isDark(){
