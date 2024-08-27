@@ -38,4 +38,8 @@ public class PLEquipoDeTrabajoDTO {
     @Getter
     @Setter
     private Date fechaFin;
+
+    @Getter
+    @Setter
+    private Integer estado;
 }

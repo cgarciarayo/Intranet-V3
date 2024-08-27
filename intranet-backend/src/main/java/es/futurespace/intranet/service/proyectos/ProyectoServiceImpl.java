@@ -45,6 +45,8 @@ import org.springframework.util.CollectionUtils;
 
 import jakarta.mail.MessagingException;
 import jakarta.validation.constraints.NotNull;
+
+import java.sql.Array;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -67,6 +69,10 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @Log4j2
 @EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
+
+    private final Integer PlActivo = 1;
+    private final Integer PlAntiguo = 2;
+    private final Integer empleado = 0;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -93,6 +99,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final ValoresService valoresService;
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
+
 
     @Autowired
     public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
@@ -307,6 +314,12 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
 
+        for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
+            if(empleadoEquipoDTOS.getEstado()==3){
+                empleadoEquipoDTOS.setEstado(1);
+            }
+        }
+
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
@@ -315,7 +328,14 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
+        Date fechaFinNueva = proyecto.getFechaFin();
+        for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
+            equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
+            equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
+        }
+
         return proyectosDTO;
+
     }
 
     private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
@@ -425,6 +445,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             isolation = Isolation.SERIALIZABLE)
     @Override
     public ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         //Lista de roles del empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
@@ -437,6 +458,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_ID_IS_NULL);
             }
 
+
             PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
@@ -444,6 +466,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             LocalDate localDateFechaFinAntigua= proyectoBeforeUpdate.getFechaFin().toLocalDate();
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
+
 
             if(proyectoBeforeUpdate.getFechaGarantia() != null) {
                 LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
@@ -487,15 +510,15 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
 
-                proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
-                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
-                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
-                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
-                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
-                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
+                    proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                    proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                    proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                    proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                    proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                    proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
-                proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
@@ -534,6 +557,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             List<EmpleadoEquipoDTO> empleadosNuevos = proyectosDTO.getEmpleadosEquipo();
             List<Integer> idCiaEmpleados = new ArrayList<Integer>();
 
+
+
             for(int i=0; i<empleadosNuevos.size(); i++) //Relleno Nuevos
             {
                 idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
@@ -546,22 +571,62 @@ public class ProyectoServiceImpl implements ProyectoService {
                 emple.add(empleadosNuevos.get(i));
             }
 
+            /* Lista estados para recuperar los estados de cada empleado tal y como nos llega desde el front,
+            antes de realizar el equipo de trabajo en el caso Añadir*/
+            ArrayList<Integer> estados = new ArrayList<>();
+            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
+                estados.add(empleadoEquipoDTOS.getEstado());
+            }
+
             if(emple != null) //CASO AÑADIR
             {
                 equiposTrabajoService.nuevoPeriodoEmpleadoEquipoTrabajo(empleadosNuevos, emple , idProyecto);
+
             }
             else { //CASO EDITAR
-
                 equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
             }
+
+            /* De momento, no borrar este bloque de código ante posible futura implementación en Equipo de Trabajo (27/08/2024)
             for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
                 Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
                 Date fechaFinNueva = proyecto.getFechaFin();
                 if(fechaFinEquipo==null || fechaFinNueva.before(fechaFinEquipo)){
                     equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-
                 }
+            }*/
+
+            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
+
+                /******************************************************************************
+                 * Estados posibles de empleado que se reflejan en la BBDD:                   *
+                 * 0 => Empleado                                                              *
+                 * 1 => PL Actual (Responsable Técnico)                                       *
+                 * 2 => Fue PL del proyecto                                                   *
+                 * 3 => Estado temporal para identificar la entrada de un nuevo PL            *
+                 ******************************************************************************/
+
+                if(empleadoEquipoDTOS.getEstado() == null){
+                    empleadoEquipoDTOS.setEstado(empleado);
+                }
+
+                Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
+                Date fechaFinNueva = proyecto.getFechaFin();
+
+                //Modificaciones de estado y fecha de fin de proyecto si entra un nuevo Responsable Técnico (PL)
+                if(estados.contains(3)){
+                    if(empleadoEquipoDTOS.getEstado() == 1){
+                        equiposTrabajoRepository.updateEstado(PlAntiguo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(Date.valueOf(LocalDate.now()), empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
+                    }
+                    else if(empleadoEquipoDTOS.getEstado() == 3){
+                        equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
+                    }
+                }
+
             }
+
             //Gestionar Documentación
 
             //Enviar correos a los responsables si corresponde,PL
@@ -585,6 +650,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     emailService.avisoSegundoRC(userLoggedIn, rcOptional.get(), proyecto);
                 }
             }
+
             return proyectosDTO;
         }
         catch (IntranetException e){

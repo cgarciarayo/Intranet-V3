@@ -1152,7 +1152,8 @@ export default {
         puesto: null,
         fechaInicio: null,
         fechaFin: null,
-        dedicacion: 0
+        dedicacion: 0,
+        estado: 0
       },
       defaultEditItem: {
         idCiaEmpleado: null,
@@ -1854,7 +1855,8 @@ export default {
                 puesto: empleado.puesto,
                 dedicacion: 0,
                 fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                fechaFin: null
+                fechaFin: null,
+                estado: 3
               }
 
               this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
@@ -1920,6 +1922,7 @@ export default {
             emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
             emAux.fechaFin = this.parseDate(this.fechaFinEm)
             emAux.dedicacion = this.dedicationPorcentage
+            emAux.estado = 0
 
             this.proyectoDTO.empleadosEquipo.push(emAux)
           }
@@ -1939,6 +1942,7 @@ export default {
           empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
           empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
           empleadoEdit.dedicacion = this.dedicationPorcentageEdit
+          empleadoEdit.estado = 0
           this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
           this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
         }
@@ -2734,7 +2738,8 @@ export default {
           "puesto": puesto,
           "fechaInicio": this.proyectoDTO.empleadosEquipo[i].fechaInicio,
           "fechaFin": this.proyectoDTO.empleadosEquipo[i].fechaFin,
-          "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion
+          "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion, 
+          "estado": this.proyectoDTO.empleadosEquipo[i].estado
         }
 
         equipoTrabajo.push(empleadoEquipoTrabajo);
