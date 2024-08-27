@@ -838,7 +838,7 @@ export default {
       let addedDays = 0;
 
       let fechasDisponibles =
-        this.newRequest.dias;
+        this.newRequest.dias-1;
 
       while (addedDays < fechasDisponibles) {
         fecha.setDate(fecha.getDate() + 1);
