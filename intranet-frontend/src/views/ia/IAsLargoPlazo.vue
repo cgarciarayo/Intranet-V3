@@ -404,7 +404,6 @@ export default {
             } else {
               item.idProyecto = this.idProyectoInput;
             }
-            console.log(item);
           },
           () => {
             this.gestionAvisos("error",
@@ -444,12 +443,9 @@ export default {
       return item;
     },
     saveProyectoSelector(item) {
-      console.log(item[0].estadoProyecto);
       this.dialogProyectoSelector = false;
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto)
           .then((result) => {
-            console.log(result.data);
-            console.log(this.proyecto0);
             if (result.data.idProyecto === 0) {
               item[0].actividad = null;
               item[0].activities = this.proyecto0.activities;

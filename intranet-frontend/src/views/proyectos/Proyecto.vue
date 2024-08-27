@@ -520,7 +520,7 @@
                             <v-date-picker v-model="fechaInicioEm"
                               :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
-                              width="350" locale="es-ES" @input="fechaInicioEmDialog = false"></v-date-picker>
+                              width="350" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                         <!-- fecha fin empleado -->
@@ -542,7 +542,7 @@
                             <v-date-picker v-model="fechaFinEm" locale="es-ES"
                               :min="fechaInicioEm !== null ? fechaInicioEm : now"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
-                              width="350" @input="fechaFinEmDialog = false"></v-date-picker>
+                              width="350" first-day-of-week="1" @input="fechaFinEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                       </v-row>

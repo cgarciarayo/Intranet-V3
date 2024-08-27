@@ -347,6 +347,7 @@
                           @input="modalInit = false"
                           v-model="editedProvisonal.fechaInicio"
                           :max="editedProvisonal.fechaFin"
+                          first-day-of-week="1"
                           full-width
                           locale="es-ES"
                           clearable=true
@@ -384,6 +385,7 @@
                           v-model="editedProvisonal.fechaFin"
                           :min="editedProvisonal.fechaInicio"
                           full-width
+                          first-day-of-week="1"
                           locale="es-ES"
                           clearable=true
                       >
