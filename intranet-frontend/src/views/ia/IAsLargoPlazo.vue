@@ -404,6 +404,7 @@ export default {
             } else {
               item.idProyecto = this.idProyectoInput;
             }
+            console.log(item);
           },
           () => {
             this.gestionAvisos("error",
@@ -443,15 +444,24 @@ export default {
       return item;
     },
     saveProyectoSelector(item) {
+      console.log(item[0].estadoProyecto);
       this.dialogProyectoSelector = false;
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto)
           .then((result) => {
+            console.log(result.data);
+            console.log(this.proyecto0);
             if (result.data.idProyecto === 0) {
               item[0].actividad = null;
               item[0].activities = this.proyecto0.activities;
             } else {
-              item[0].actividad = this.proyecto0.activities[2];
-              item[0].activities = [this.proyecto0.activities[2]];
+              if (item[0].estadoProyecto == "PROPUESTA"){
+                item[0].actividad = this.proyecto0.activities[0];
+                item[0].activities = [this.proyecto0.activities[0]];
+              }
+              else{
+                item[0].actividad = this.proyecto0.activities[2];
+                item[0].activities = [this.proyecto0.activities[2]];
+              }
             }
             if (result.data.idCiaRT === this.user.idCiaEmpleado) {
               item[0].idEstado = 3;
@@ -464,7 +474,8 @@ export default {
                 this.addDefaultDayTime(item[0], true, true)
             );
           })
-          .catch(() => {
+          .catch((error) => {
+            console.log(error);
             this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false)
           });
     },
