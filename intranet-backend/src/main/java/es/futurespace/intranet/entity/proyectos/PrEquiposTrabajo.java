@@ -59,4 +59,7 @@ public class PrEquiposTrabajo implements Serializable {
 
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;
+
+    @Column(name = "estado", length = 3, nullable = false)
+    private Integer estado;
 }

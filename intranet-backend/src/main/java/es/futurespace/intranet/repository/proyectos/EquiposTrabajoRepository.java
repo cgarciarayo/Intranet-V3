@@ -60,6 +60,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
     void updateFechaFinEquipoTrabajo(@Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
+    @Modifying
+    @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.estado = :estado WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
+    void updateEstado(@Param("estado") Integer estado, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado" )
     List<PrEquiposTrabajo> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 

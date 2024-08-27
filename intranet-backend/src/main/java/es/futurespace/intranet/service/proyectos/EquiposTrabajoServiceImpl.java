@@ -213,6 +213,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
     private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
+
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         try {
@@ -227,6 +228,15 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
             equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
             equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
+
+            //Mantener este código comentado hasta comprobar que no es necesario en Equipo de Trabajo
+            /*if(Objects.equals(empleadoDTO.getIdCiaEmpleado(), proyecto.getIdCiaRT())){
+                empleadoDTO.setEstado(1);
+            }else{
+                empleadoDTO.setEstado(0);
+            }*/
+            equipoTrabajo.setEstado(empleadoDTO.getEstado());
+
 
             equiposTrabajoRepository.save(equipoTrabajo);
 
