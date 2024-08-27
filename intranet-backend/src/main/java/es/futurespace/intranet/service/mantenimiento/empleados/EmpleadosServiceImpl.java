@@ -1099,11 +1099,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             emEmpleados = this.getEmpleadosPorAdmin(userTextFilter, page, activos);
         }
 
-        if (emEmpleados.getContent().size() != 0) {
-            return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
-        } else {
-            throw new IntranetException(ErroresEnum.THERE_ARE_NOT_EMPLOYEES);
-        }
+        return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
+
 
 
     }
