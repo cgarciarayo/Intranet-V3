@@ -2243,7 +2243,6 @@ export default {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
         this.orderSelected.uri = this.uriOrder
-        this.currentOrderFile = []
         let pedidoDTO = {
           'idProyecto': this.orderSelected.idProyecto,
         }
