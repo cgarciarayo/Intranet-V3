@@ -698,7 +698,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI" cols="6"></v-col>
+        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI && !flagAlign" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
@@ -832,7 +832,7 @@
           >
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
+        <v-col cols="12" sm="4" v-if="flagEstadosVacaciones">
           <v-autocomplete
               outlined
               class="text-field-class"
@@ -1157,6 +1157,7 @@ export default {
     dialogAvisos
   },
   props: {
+    flagAlign: {type: Boolean},
     pageTitle: {type: String, required: true},
     search: {type: String},
     filterSearchFunction: {type: Function},
