@@ -22,6 +22,7 @@
                         :flagInitialMonth="true"
                         :flagFinalMonth="true"
                         :flagSelectorEmployee="true"
+                        :flagAlign="true"
                         :flagEstadosVacaciones="true"
                         :flagManagers="this.$route.params.originView === 'administraciónRRHH'"
                         :flagSelectorProject="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'validador'"
