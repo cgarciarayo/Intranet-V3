@@ -738,7 +738,7 @@
                               <v-text-field :value="autorOferta" class="text-field-class" outlined readonly
                                 :label="$t('lAuthor')" clearable append-icon="mdi-magnify"
                                 @click="dialogEmpleadoSelector = true" @click:clear="
-                                  selectedEmpleado = null;
+                                  selectedEmpleado = null ,autorOferta=null;
                                 ">
                               </v-text-field>
                             </v-col>
@@ -1620,6 +1620,7 @@ export default {
     },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined) {
+        
         this.selectedEmpleado = empleado[0]
         this.autorOferta = empleado[0].idCiaEmpleado + ' - ' +
           empleado[0].nombre + ' ' +
@@ -2029,7 +2030,7 @@ export default {
       this.desactivarSpinner()
       this.numeroRevision = null
       this.estadoOferta = null
-      this.autorOferta = null
+
     },
     createOffer() {
       if (this.showMoreBudgetOptions == true && this.estadoOferta.idEstadoOferta == 1) {
@@ -2059,7 +2060,6 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.closeOffer()
           this.updateOfferList();
-          console.log(this.proyectoDTO);
           this.setChanges = false
 
         }).catch((error) => {
@@ -2495,7 +2495,6 @@ export default {
         this.message = this.$t("lSavingProject");
 
         /** Actualizando los demás datos del proyecto.. **/
-        console.log(this.proyectoDTO);
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false, true)
