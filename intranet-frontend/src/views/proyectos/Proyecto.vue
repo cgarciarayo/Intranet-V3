@@ -224,7 +224,7 @@
                             :disabled="proyectoDTO.fechaAlta > proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true">
                             <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }}
+                                {{ $t('lStartDateShort') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -511,7 +511,7 @@
                                 @click:append="on.click" readonly clearable :rules="[rules.val.required]" v-bind="attrs" v-on="on">
                                 <template v-slot:label>
                                   <div>
-                                    {{ $t('lStartDate') }}
+                                    {{ $t('lStartDateShort') }}
                                     <span class="red-text">*</span>
                                   </div>
                                 </template>
@@ -595,7 +595,7 @@
                                 :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                                 <template v-slot:activator="{ on, attrs }">
                                   <v-text-field outlined class="text-field-class"
-                                    :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)" :label="$t('lStartDate')"
+                                    :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)" :label="$t('lStartDateShort')"
                                     append-icon="mdi-calendar" @click:append="on.click" readonly
                                     :rules="[rules.val.required]" v-bind="attrs" v-on="on"></v-text-field>
                                 </template>
@@ -1330,7 +1330,7 @@ export default {
           class: "headerTableColor"
         },
         { text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, class: "headerTableColor" },
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, class: "headerTableColor" },
+        { text: this.$t('lStartDateShort'), value: 'fechaInicio', align: 'left', sortable: false, class: "headerTableColor" },
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, class: "headerTableColor" },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, class: "headerTableColor" },
 
