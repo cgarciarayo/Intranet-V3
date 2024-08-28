@@ -1822,16 +1822,18 @@ export default {
       if (indexRT !== -1) {
         this.proyectoDTO.validadores.splice(indexRT, 1)
       }
+      /*
+      Queda comentada esta parte de código para solucionar el problema de que no guardaba los Jefe de proyecto y RT en el equipo de trabajo
       if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
 
         indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
           empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
 
         if (indexRT !== -1) {
-          this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
+          //this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
         }
 
-      }
+      }*/
       this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
       if (this.proyectoDTO.empleadosEquipo === null) {
         this.proyectoDTO.empleadosEquipo = []
