@@ -144,7 +144,7 @@
                                       v-bind="attrs" v-on="on">
                               <template v-slot:label>
                                 <div>
-                                  {{ $t('lStartDate') }} 
+                                  {{ $t('lStartDateShort') }} 
                                   <span class="red-text">*</span>
                                 </div>
                               </template>

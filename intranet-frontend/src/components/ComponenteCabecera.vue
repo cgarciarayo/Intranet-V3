@@ -203,7 +203,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(validationDate)"
-                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lStartDateShort')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="validationDate = ''">
               </v-text-field>
             </template>
@@ -354,7 +354,7 @@
                             >
                             <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }} 
+                                {{ $t('lStartDateShort') }} 
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -1319,7 +1319,7 @@ export default {
           width: '10%'
         },
         {
-          text: this.$t('lStartDate'),
+          text: this.$t('lStartDateShort'),
           value: 'proyecto.fechaInicio',
           align: 'left',
           sortable: true,
