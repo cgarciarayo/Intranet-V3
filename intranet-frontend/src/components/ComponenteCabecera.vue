@@ -1864,7 +1864,13 @@ export default {
       }
 
       this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
+
+      /********************************************************************************************
+       * Modificación: se ha comentado la línea 1873 debido a que provoca que el combo "Empleado" *
+       * se bloquee tras seleccionar mánager.                                                     *
+       ********************************************************************************************/
+
+      //this.empDisabled = managers.length !== 0;
       if ((this.flagInitialDate || this.flagInitialDateWorkteam) && (this.flagFinalDate || this.flagFinalDateWorkteam) && (this.flagSelectorEmployee || this.flagSelectorEmployeeWork) && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
         if (this.managerSelectedIds.length !== 0) {
           this.rtDisabled = true
