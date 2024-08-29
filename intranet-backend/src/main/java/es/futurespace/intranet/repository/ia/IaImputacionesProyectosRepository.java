@@ -169,6 +169,42 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
                                                                            @Param("fechaFin") Date fechaFin);
 
     /**
+     * Query para las imputaciones filtrando por manager/s y empleado/s
+     * @param idManagerList
+     * @param idEmpleadoList
+     * @param fechaInicio
+     * @param fechaFin
+     * @return List<IaImputacionesProyectos>
+     */
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.empleado.idCiaManager IN :idManagerList AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto\
+            """)
+    List<IaImputacionesProyectos> getActivityAllocationRequestByIdsManagerIdsEmployee(@Param("idManagerList") List<Integer> idManagerList,
+                                                                                      @Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                      @Param("fechaInicio") Date fechaInicio,
+                                                                                      @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para las imputaciones. Caso de haber seleccionado empleado/s, mananager/s y proyecto/s.
+     * @param idManagerList
+     * @param idEmpleadoList
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idProyectoList
+     * @return List<IaImputacionesProyectos>
+     */
+    @Query(value = """
+            SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) \
+            AND ia.periodoImputacion.empleado.idCiaManager IN :idManagerList AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList\
+            """)
+    List<IaImputacionesProyectos> getActivityAllocationRequestByIdsManagerIdsEmployeeIdsProyects(@Param("idManagerList") List<Integer> idManagerList,
+                                                                                                 @Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                                 @Param("fechaInicio") Date fechaInicio,
+                                                                                                 @Param("fechaFin") Date fechaFin,
+                                                                                                 @Param("idProyectoList") List<Integer> idProyectoList);
+
+    /**
      * Consulta dinámica que devolverá los resultados dependiendo de los parámetros que le pasemos
      *
      * @param fechaInicio   fecha donde comenzamos la búsqueda
