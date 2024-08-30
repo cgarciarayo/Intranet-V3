@@ -371,7 +371,9 @@
             $t("menu.others.projectLeader.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico">
+        <v-list-item link 
+        :to="{ name: 'consultaRentabilidad', params: { originView: 'responsableTécnico'} }"
+        exact>
           <v-list-item-title style="color: white">{{
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
