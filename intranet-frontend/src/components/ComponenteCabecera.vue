@@ -605,7 +605,7 @@
                 <template v-slot:label>
                   <div>
                     {{ $t('lEmployee') }} 
-                    <span class="red-text">*</span>
+                    <span v-if="!flagNotRequiredEmployee" class="red-text">*</span>
                   </div>
                 </template>
           </v-text-field>
@@ -948,7 +948,7 @@
                                                 || flagInitialMonth && !filterStartMonth
                                                 || flagInitialDate && !filterInitialDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
-                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)"
+                                                || flagSelectorEmployee && !flagNotRequiredEmployee && selectedIdsEmployees.length === 0)"
                class="mb-4 ml-3" right
                color="primary"
                @click="find">{{ $t('bSearch') }}
@@ -1236,7 +1236,8 @@ export default {
     flagGestionProyectos: {type: Boolean},
     flagExport: {type: Boolean},
     //ValidaciónVacacionesRRHH
-    flagValidacionVacacionesRRHH:{type: Boolean}
+    flagValidacionVacacionesRRHH:{type: Boolean},
+    flagNotRequiredEmployee:{type: Boolean}
   },
   data() {
     return {

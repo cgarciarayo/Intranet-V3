@@ -32,6 +32,7 @@
                         :exportFunction="confirmExport"
                         :exportFunctionHolidays="confirmExportVacacionesRestantes"
                         :flagExport="getFlagExport"
+                        :flagNotRequiredEmployee="true"
                         />
     <componente-tabla v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                       :elements="listaFinal"
@@ -146,6 +147,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+      console.log("AAAAAAAAAAAAAAAAAAAAAAa")
       vacacionesService.getVacationRequestQuery(this.$route.params.originView, this.selectedIdsEmployees.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(),
         this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
           .then((response) => {
