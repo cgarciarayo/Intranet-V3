@@ -153,7 +153,7 @@ export default {
         },
         {
           text: this.$t('lBL'),
-          value: 'LineaNegocio',
+          value: 'lineaNegocio',
           cellClass: 'text-truncate truncate-config',
           align: 'left',
           width: 100,
