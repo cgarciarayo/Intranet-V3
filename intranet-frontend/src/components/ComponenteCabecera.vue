@@ -29,7 +29,7 @@
       </v-row>
       <v-row v-if="flagSearchWithPaginationName">
               <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
-                            :label="$t('lFilter')"
+                            :label="flagWithCiaCode ? $t('lFilterCiaCode') : $t('lFilter')"
                             @input="buscarInformacion(searchFinal)"></v-text-field>
       </v-row>
 
@@ -1218,6 +1218,7 @@ export default {
     flagEmployeesManagers: {type: Boolean},
     flagSelectorActividad: {type: Boolean},
     flagConActividad: {type: Boolean},
+    flagWithCiaCode: {type: Boolean},
     flagEmpleadosVacacionesPasadas: {type: Boolean},
     estados: {type: Array},
     list: {type: Array},

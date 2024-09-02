@@ -17,7 +17,8 @@
     </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination-name="true">
+                         :flag-search-with-pagination-name="true"
+                         :flag-with-cia-code="true">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogoAlta"
                         :ancho="ajusteDialog"

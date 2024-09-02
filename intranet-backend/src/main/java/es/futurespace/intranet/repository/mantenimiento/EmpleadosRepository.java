@@ -496,7 +496,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("""
             SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)\
              AND (ea.idRol = :idRol) AND \
-            (e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)\
+            (e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter% OR e.idCiaEmpleado LIKE %:userTextFilter%)\
              ORDER BY e.idCiaEmpleado \
             """)
     Page<EmEmpleados> findPageEmpleadosWithIdRol(@Param("idRol") Integer idRol, Pageable pageable,
