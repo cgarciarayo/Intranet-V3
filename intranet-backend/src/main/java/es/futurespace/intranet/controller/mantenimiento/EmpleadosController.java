@@ -79,7 +79,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.EMPLEADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(required = false, defaultValue = "")
     String userTextFilter, Boolean activos) throws IntranetException {
         return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
@@ -505,6 +505,24 @@ public class EmpleadosController {
         try {
             log.info(LogConstants.LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR,userLoggedIn,RequestMethod.GET,idEmpleado);
             return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado,fechaBajaCia));
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+
+
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTIVAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public EmEmpleados active(@RequestBody EmEmpleados empleado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, empleado.getIdEmpleado());
+
+            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+            empleadosService.activarEmpleado(empleado.getIdCiaEmpleado());
+            return empleado;
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

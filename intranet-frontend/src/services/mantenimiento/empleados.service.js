@@ -19,6 +19,7 @@ export const empleadosService = {
   getSelectorEmpleados,
   bajaEmpleado,
   calculaDiasAPagar,
+  activateEmployee,
 }
 
 function getUserLoggedIn () {
@@ -298,6 +299,20 @@ function getRcs() {
     method: 'get',
     url: '/api/empleados/getRcs',
     headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function activateEmployee (empleado) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/activar',
+    data: JSON.stringify({
+      idCiaEmpleado: empleado.idCiaEmpleado
+     }),
+    headers: {
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
