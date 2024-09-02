@@ -43,7 +43,7 @@
                               scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
-                      class="class_tables_consultaIAs mt-10"
+                      class="mt-10"
     />
     <componente-tabla-consulta-vacaciones v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                                           :headersFinal="headerFinalTabla" :data-table="listaFinal"
@@ -51,11 +51,6 @@
                                           class="mt-10">                                                                          
     </componente-tabla-consulta-vacaciones> 
    
-    <componente-tabla-responsiva-consulta v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
-                                          :headers-final="headersFinal" :data-table="listaFinal"
-                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive mt-10" :flag-search="true">
-    </componente-tabla-responsiva-consulta>
   </div>
 </template>
 <script>
@@ -66,7 +61,6 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTabla from "@/components/ComponenteTabla";
-import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteTablaConsultaVacaciones from "@/components/Vacaciones/ComponenteTablaConsultaVacaciones";
 
@@ -88,7 +82,6 @@ export default {
     ComponenteTabla,
     ComponenteTablaConsultaVacaciones,
     LoadSpinner,
-    componenteTablaResponsivaConsulta,
     dialogAvisos
   },
   data() {
@@ -148,7 +141,6 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-      console.log("AAAAAAAAAAAAAAAAAAAAAAa")
       vacacionesService.getVacationRequestQuery(this.$route.params.originView, this.selectedIdsEmployees.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(),
         this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
           .then((response) => {
