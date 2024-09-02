@@ -32,6 +32,7 @@
                         :titulo="itemDialogTitle"
                         :flagNombre="true"
                         :key = "componentKey"
+                        :flagNoSpecialChar="true"
                         >
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" 
