@@ -366,7 +366,8 @@ export default {
       // Con esto se hace que solo la primera letra de cada uno sea mayuscula
       editedItem.nombre = editedItem.nombre.charAt(0).toUpperCase() + editedItem.nombre.slice(1).toLowerCase();
       editedItem.primerApellido = editedItem.primerApellido.charAt(0).toUpperCase() + editedItem.primerApellido.slice(1).toLowerCase();
-      editedItem.segundoApellido = editedItem.segundoApellido.charAt(0).toUpperCase() + editedItem.segundoApellido.slice(1).toLowerCase();
+      if (editedItem.segundoApellido)
+        editedItem.segundoApellido = editedItem.segundoApellido.charAt(0).toUpperCase() + editedItem.segundoApellido.slice(1).toLowerCase();
       empleadosService.newEmployee(editedItem)
         .then((response) => {
           if(response.data == '')
