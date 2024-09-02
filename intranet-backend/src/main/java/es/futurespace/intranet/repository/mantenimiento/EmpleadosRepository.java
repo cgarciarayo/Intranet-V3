@@ -782,4 +782,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Modifying
     @Query(value = "INSERT INTO EM_ROLES_EMPLEADO (idCiaEmpleado, idRol, fechaAlta) VALUES (:idCiaEmpleado, :idRol, CURRENT_TIMESTAMP)", nativeQuery = true)
     void insertDefaultRole(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idRol") Integer idRol);
+
+    // Activar el empleado
+    @Modifying
+    @Query(value = "UPDATE EmEmpleados em SET em.fechaBaja = null, em.fechaBajaCia = null  WHERE em.idCiaEmpleado = :idCiaEmpleado")
+    void activeEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

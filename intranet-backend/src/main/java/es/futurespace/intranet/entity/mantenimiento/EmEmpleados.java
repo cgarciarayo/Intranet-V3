@@ -103,6 +103,9 @@ public class EmEmpleados implements Serializable {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
+    @Column(name = "fechaBaja")
+    private java.util.Date fechaBaja;
+
     @ManyToOne
     @JoinColumn(name = "idCiaManager",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
@@ -193,5 +196,7 @@ public class EmEmpleados implements Serializable {
         this.accesoCPD = accesoCPD;
         this.accesoAlmacen = accesoAlmacen;
         this.excluidoNotificaciones = excluidoNotificaciones;
+        this.fechaAlta = fechaAlta != null ? new Date(fechaAlta.getTime()) : null;
+        this.fechaBaja = fechaBaja != null ? new Date(fechaBaja.getTime()) : null;
     }
 }

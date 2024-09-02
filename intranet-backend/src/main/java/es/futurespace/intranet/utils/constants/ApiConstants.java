@@ -1487,11 +1487,6 @@ public class ApiConstants {
     public static final String EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH = EMPLEADOS_PATH + "/loggedIn";
 
     /**
-     * The constant EMPLEADOSCONTROLLER_OBTENERTODOS_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENERTODOS_PATH = EMPLEADOS_PATH;
-
-    /**
      * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH = EMPLEADOS_PATH + "/idCia";
@@ -1570,6 +1565,12 @@ public class ApiConstants {
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
      */
     public static final String DIASAPAGAREMPLEADOBAJA_PATH = EMPLEADOS_PATH + GET_PATH + "DiasAPagar";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_ACTIVAREMPLEADO_PATH = EMPLEADO_PATH + ACTIVAR_PATH;
+
 
     /////////////////////////////DOMICILIOS EMPLEADO CONTROLLER///////////////////////////////
     /**

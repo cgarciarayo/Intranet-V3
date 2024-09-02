@@ -16,7 +16,7 @@
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable" :decrypted-actual-bank-account="decryptedActualBankAccount">
     </componente-dialogo>  
-    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"
+    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"  :call-active-item="activateItem"
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
@@ -194,6 +194,7 @@ export default {
     },
 
     getEmployees(pageOptions, showSpinner = false) {
+      console.log("getEmployeees");
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
       if (showSpinner)
@@ -445,7 +446,23 @@ export default {
           })
       }
     },
+
+    activateItem(editedItem) {
+      empleadosService.activateEmployee(editedItem)
+              .then(() => {
+                this.filterActive = this.$refs.componenteCabecera.filterActive
+                this.getEmployees()
+                this.resetearEditedItem()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+    },
+
     deleteItem(item) {
+      console.log("ENTRO DELETE ITEM");
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
 
@@ -486,6 +503,7 @@ export default {
       this.resetearEditedItem()
     },
     bajaEmpleado() {
+      console.log("baja de empleado");
       empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado)
         .then(() => {
           this.getEmployees()
@@ -520,6 +538,7 @@ export default {
       this.$refs.componenteDialogo.revisarCPDAlmacenDesactivado = !(this.$refs.componenteDialogo.editedItem.idOficina === 1 || this.$refs.componenteDialogo.editedItem.idOficina === 0)
     },
     resetearEditedItem() {
+      console.log("resetea edit item");
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEmployee)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }

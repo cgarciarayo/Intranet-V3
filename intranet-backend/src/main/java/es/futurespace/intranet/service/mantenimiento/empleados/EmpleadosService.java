@@ -59,4 +59,5 @@ public interface EmpleadosService {
 
     Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) throws IntranetException;
 
+    void activarEmpleado(Integer idCiaEmpleado) throws IntranetException;
 }

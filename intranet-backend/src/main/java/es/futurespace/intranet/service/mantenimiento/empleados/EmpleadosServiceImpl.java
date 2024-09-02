@@ -472,6 +472,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
             empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
+            empleado.setFechaBaja(new Date(System.currentTimeMillis()));
             empleadosRepository.save(empleado);
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
 
@@ -1418,5 +1419,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw new IntranetException(RESERVED_NAMES);
         }
     }
+
+    public void activarEmpleado(Integer idCiaEmpleado)  throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            empleadosRepository.activeEmpleado(idCiaEmpleado);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+
+    }
+
+
 
 }
