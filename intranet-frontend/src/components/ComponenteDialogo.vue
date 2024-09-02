@@ -98,7 +98,8 @@
                   rules.validations.required,
                   rules.validations.notEmptyText,
                   rules.maxLength50,
-                ]"
+                  flagNoSpecialChar ? rules.noSpecialCharacters : null,
+                ].filter(Boolean)"
                 :append-icon="iconNombre"
               >
                 <template v-slot:label>
@@ -1294,6 +1295,7 @@ export default {
     flagLN: { type: Boolean },
     flagVideo: { type: Boolean },
     flagValor: { type: Boolean },
+    flagNoSpecialChar: {type: Boolean},
   },
   data() {
     return {
@@ -1388,6 +1390,13 @@ export default {
             return this.$t('lNoNegativeValue');
           }
           return(true)
+        },
+          //Valida que no se introduuzcan caracteres especiales
+          noSpecialCharacters: (value) => {
+            this.validName = value != null && (/^[a-zA-Z0-9\s.ñ]+$/i).test(value);
+            return (
+              this.validName || this.$t("lNoSpecialCharacters")
+            );
         },
       },
       search: "",
