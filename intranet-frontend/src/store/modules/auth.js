@@ -36,7 +36,7 @@ const getters = {
 const actions = {
     [AUTH_REQUEST]: async ({ commit }, credentials) => {
         try {
-            const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt);
+            const response = await authService.authenticate(credentials.username, credentials.password);
             sessionStorage.setItem('token', response.data.token);
             localStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
