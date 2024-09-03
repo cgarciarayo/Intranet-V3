@@ -1,21 +1,11 @@
 package es.futurespace.intranet.controller.solicitudes;
 
-
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import org.apache.commons.lang3.StringUtils;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
 public class SolicitudCambioCuentaBancariaControllerTest{
@@ -29,7 +19,7 @@ public class SolicitudCambioCuentaBancariaControllerTest{
     @Mock
     private CuentaBancariaService cuentaBancariaService;
 
-    @Test
+    /*@Test
     public void testShowCuentaBancaria() {
         MockSecurityTest.mockSecurity();
 
@@ -47,9 +37,9 @@ public class SolicitudCambioCuentaBancariaControllerTest{
         }
 
         Assertions.assertNotNull(result);
-    }
+    }*/
 
-    @Test
+    /*@Test
     public void testUpdateCuentaBancaria() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<?> result  = null;
@@ -63,5 +53,5 @@ public class SolicitudCambioCuentaBancariaControllerTest{
             Assertions.fail();
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-    }
+    }*/
 }

@@ -14,7 +14,7 @@
       :flag-email-future="true"  @guardarDatos="actionSelection" :managers="managers"
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
-      :is-editable="isEditable" :decrypted-actual-bank-account="decryptedActualBankAccount">
+      :is-editable="isEditable">
     </componente-dialogo>  
     <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"  :call-active-item="activateItem"
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
@@ -31,7 +31,7 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
-import {Decrypt, Encrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES.js'
+import { decrypt } from '@/mixins/cryptoUtilsAES'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -166,11 +166,10 @@ export default {
      * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
      *************************************************************************************************/
 
-    actualizarTablaEmpleados(pageOptions, showSpinner = false) {
+    actualizarTablaEmpleados(pageOptions) {
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
-      if (showSpinner)
-        this.activarSpinner()
+      this.activarSpinner()
 
       this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
       this.optionsTable.page = pageOptions.page
@@ -180,25 +179,21 @@ export default {
 
       empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
         .then((response) => {
-          if (showSpinner)
-            this.desactivarSpinner()
+          this.desactivarSpinner()
           this.employees = response.data.content
           this.optionsTable.totalItems = response.data.totalElements
           this.optionsTable.totalPages = response.data.totalPages
         })
         .catch((error) => {
-          if (showSpinner)
-            this.desactivarSpinner()
+          this.desactivarSpinner()
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
     },
-
     getEmployees(pageOptions, showSpinner = false) {
       console.log("getEmployeees");
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
-      if (showSpinner)
-        this.activarSpinner()
+      this.activarSpinner()
 
       /*****************************************************************************************
        * Modificación: para que se quede guardado el número de items por página seleccionado,  *
@@ -210,8 +205,7 @@ export default {
 
       empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
         .then((response) => {
-          if (showSpinner)
-            this.desactivarSpinner()
+          this.desactivarSpinner()
           this.employees = response.data.content
           // Recorremos el array y agregamos la propiedad noMostrar si fechaBajaCia es null
           this.employees.forEach(employee => {
@@ -223,8 +217,7 @@ export default {
           this.optionsTable.totalPages = response.data.totalPages
         })
         .catch((error) => {
-          if (showSpinner)
-            this.desactivarSpinner()
+          this.desactivarSpinner()
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
     },
@@ -240,13 +233,12 @@ export default {
         .then((response) => {
           if (response.data !== '' || null) {
             this.encryptedActualBankAccount = response.data
-            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+            this.decryptedActualBankAccount =
+              decrypt(this.encryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
-          } else {
-            this.decryptedActualBankAccount = ''
           }
         })
-        .catch((error) => {
+        .catch(() => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -302,7 +294,6 @@ export default {
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
       this.editedItem.fechaAltaCia = nuevaFechaAlta;
-      //console.log(nuevaFechaAlta)
       this.calculaDiasVacaciones(nuevaFechaAlta);
 
     },
@@ -353,7 +344,6 @@ export default {
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
       this.getActualAccount(item.idCiaEmpleado)
-      console.log(item.idCiaEmpleado)
       this.$refs.componenteDialogo.idCiaEditable = false
     },
 
@@ -544,7 +534,7 @@ export default {
     }
   },
   mounted() {
-    this.getEmployees(undefined, true)
+    this.getEmployees()
     this.getManagers()
     this.getPositions()
     this.getOffices()
@@ -553,4 +543,3 @@ export default {
   }
 }
 </script>
-
