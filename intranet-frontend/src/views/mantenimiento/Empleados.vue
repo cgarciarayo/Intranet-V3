@@ -365,9 +365,10 @@ export default {
           {
             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lExistingEmployee'), false, false)
             this.$refs.componenteDialogo.limpiar = false
-          }
-          else
-          {
+          }else if(response.data.email == null || response.data.email == ''){
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lExistingEmployeeEmail'), false, false)
+            this.$refs.componenteDialogo.limpiar = false
+          }else{
             this.filterActive = this.$refs.componenteCabecera.filterActive
             this.getEmployees()
             this.resetearEditedItem()

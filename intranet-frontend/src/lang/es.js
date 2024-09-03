@@ -336,6 +336,7 @@ const messages = {
     lInfoRT: 'Responsable Técnico => Persona encargada de las decisiones técnicas del proyecto. Puede ser distinto al PL',
     lNoEmployees: 'No existen empleados para los filtros indicados',
     lExistingEmployee: 'Ya existe un empleado con el código introducido.',
+    lExistingEmployeeEmail: 'Ya existe un empleado en activo con el email introducido.',
     lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
     lNoStartAndEndSpaces: 'No puede empezar ni acabar en espacio',
     lNotEndPoint: 'No puede acabar en punto',

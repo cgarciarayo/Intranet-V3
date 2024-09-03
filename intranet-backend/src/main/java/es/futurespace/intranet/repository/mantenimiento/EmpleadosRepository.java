@@ -787,4 +787,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Modifying
     @Query(value = "UPDATE EmEmpleados em SET em.fechaBaja = null, em.fechaBajaCia = null  WHERE em.idCiaEmpleado = :idCiaEmpleado")
     void activeEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT em FROM EmEmpleados em WHERE em.email = :email AND  em.fechaBajaCia = null")
+    List<EmEmpleados> getEmpleadosActivosByEmail(@Param("email") String email);
 }
