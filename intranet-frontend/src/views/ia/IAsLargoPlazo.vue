@@ -450,8 +450,14 @@ export default {
               item[0].actividad = null;
               item[0].activities = this.proyecto0.activities;
             } else {
-              item[0].actividad = this.proyecto0.activities[2];
-              item[0].activities = [this.proyecto0.activities[2]];
+              if (item[0].estadoProyecto == "PROPUESTA"){
+                item[0].actividad = this.proyecto0.activities[0];
+                item[0].activities = [this.proyecto0.activities[0]];
+              }
+              else{
+                item[0].actividad = this.proyecto0.activities[2];
+                item[0].activities = [this.proyecto0.activities[2]];
+              }
             }
             if (result.data.idCiaRT === this.user.idCiaEmpleado) {
               item[0].idEstado = 3;
@@ -464,7 +470,8 @@ export default {
                 this.addDefaultDayTime(item[0], true, true)
             );
           })
-          .catch(() => {
+          .catch((error) => {
+            console.log(error);
             this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false)
           });
     },

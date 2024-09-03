@@ -63,6 +63,7 @@ public class EmpleadosUtil {
         empleadoEquipoDTO.setFechaInicio(prEquiposTrabajo.getFechaInicio() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaInicio()) : "");
         empleadoEquipoDTO.setFechaFin(prEquiposTrabajo.getFechaFin() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaFin()) : "");
         empleadoEquipoDTO.setDedicacion(prEquiposTrabajo.getDedicacion());
+        empleadoEquipoDTO.setEstado(prEquiposTrabajo.getEstado());
 
         return empleadoEquipoDTO;
     }

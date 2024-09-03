@@ -392,7 +392,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, \
             em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
             """)
-    void updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+    Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Actualiza el idCiaManager del empleado
     @Modifying

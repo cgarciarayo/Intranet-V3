@@ -244,12 +244,14 @@ export default {
     },
 
     toggleFilterCheckbox() {
+      this.optionsTable.page=1;
       this.retrieveProyectos(
         {
           //Mantiene el valor actualizado de la página y los elementos por página
           page: this.optionsTable.page,
           itemsPerPage: this.optionsTable.itemsPerPage // Mantener el valor actual
-        })
+        }),
+        updatePagination()
     },
     updateFilter() {
       clearTimeout(this.timer)
@@ -309,7 +311,6 @@ export default {
 
       gestionProyectosService.getSelectorProjects(params)
         .then((response) => {
-
           if (response.data.content.length !== 0) {
             this.elements = response.data.content
             this.optionsTable.totalPages = response.data.totalPages

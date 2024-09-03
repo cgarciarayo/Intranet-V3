@@ -136,6 +136,7 @@ function checkTime(time, date){
 
 const validations = {
     required: value => !!value || i18n.t('lRequired'),
+    requiredAndLessThan101: value => ((value && !!value.trim()) && (value < 101 && value > 0)) || i18n.t('lRequiredAndLessThan101'),
     minLength1: value =>  value.length>0 || i18n.t('lRequired'),
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),

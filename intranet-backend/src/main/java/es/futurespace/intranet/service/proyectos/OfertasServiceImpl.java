@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.OfertaDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -11,7 +13,9 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
+import jakarta.validation.constraints.Null;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -47,9 +51,12 @@ public class OfertasServiceImpl implements OfertasService {
 
     private final ProyectoRepository proyectoRepository;
 
-    public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository) {
+    private final EmpleadosRepository empleadosRepository;
+
+    public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository,EmpleadosRepository empleadosRepository ) {
         this.ofertasRepository = ofertasRepository;
         this.proyectoRepository = proyectoRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -104,7 +111,8 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
         nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
         nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
-        nuevaOferta.setAutor(oferta.getAutor());
+        nuevaOferta.setAutor(obtenerAutor(nuevaOferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
+
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
         Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
@@ -122,7 +130,7 @@ public class OfertasServiceImpl implements OfertasService {
             PrProyectos proyectoOferta = proyectoRepository.getProyectoById(oferta.getIdProyecto());
             Integer estadoProyecto= proyectoOferta.getIdEstadoProyecto();
 
-            if((estadoProyecto==3 | estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
+            if((estadoProyecto==3 || estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
                 List<PrOfertas> ofertas = ofertasRepository.findByProyecto(oferta.getIdProyecto());
 
                 for (PrOfertas o : ofertas) {
@@ -170,7 +178,7 @@ public class OfertasServiceImpl implements OfertasService {
         oferta2Update.setNumeroOferta(oferta.getNumeroOferta());
         oferta2Update.setNumeroVersion(oferta.getNumeroVersion());
         oferta2Update.setNumeroRevision(oferta.getNumeroRevision());
-        oferta2Update.setAutor(oferta.getAutor());
+        oferta2Update.setAutor(obtenerAutor(oferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
         oferta2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
         Path path = null;
@@ -467,6 +475,14 @@ public class OfertasServiceImpl implements OfertasService {
             log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
+    private String obtenerAutor(String autor, Integer idCia) {
+        if (autor == null) {
+            EmEmpleados empleado = empleadosRepository.getEmployeeByidCia(idCia);
+            return empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido()+ " " + empleado.getSegundoApellido();
+        } else {
+            return autor;
         }
     }
 

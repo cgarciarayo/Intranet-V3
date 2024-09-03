@@ -7,8 +7,7 @@ import {
     CLEAR_TOKEN,
     CLEAR_USER,
     REFRESH_TOKEN,
-    SET_ERROR,
-    SET_LOGGING_OUT,
+    SET_ERROR
 } from '@/store/actions/auth'
 import { authService } from '@/services/auth.service'
 import router from '@/router'
@@ -22,8 +21,7 @@ const state = {
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
     idAdmin: false,
-    justLoggedIn: false,
-    isLoggingOut: false,
+    justLoggedIn: false
 }
 const getters = {
     token: state => state.token,
@@ -36,15 +34,12 @@ const getters = {
 const actions = {
     [AUTH_REQUEST]: async ({ commit }, credentials) => {
         try {
-            // Asegúrate de que estás pasando 'iv' como parte de los 'credentials'
             const response = await authService.authenticate(credentials.username, credentials.password, credentials.salt, credentials.iv);
             sessionStorage.setItem('token', response.data.token);
-            localStorage.setItem('token', response.data.token);
             commit(AUTH_SUCCESS, response.data);
 
             const user = await empleadosService.getUserLoggedIn();
             sessionStorage.setItem('user', JSON.stringify(user.data));
-            localStorage.setItem('user', JSON.stringify(user.data));
             commit(AUTH_SUCCESS, response.data);
 
             let destination = sessionStorage.getItem('urlDestination');
@@ -59,6 +54,7 @@ const actions = {
             commit(AUTH_ERROR, error.response.data.error);
             sessionStorage.removeItem('token');
             localStorage.removeItem('token');
+            commit('setJustLoggedIn', false);
             throw error;
         }
     },
@@ -66,18 +62,12 @@ const actions = {
         dispatch(CLEAR_TOKEN);
         dispatch(CLEAR_USER);
         commit('setJustLoggedIn', false);
-        if (state.isLoggingOut) {
-            commit(SET_LOGGING_OUT, false);
-            authService.logout();
-        }
     },    
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
-        localStorage.removeItem('token');
     },
     [CLEAR_USER]() {
         sessionStorage.removeItem('user')
-        localStorage.removeItem('user');
     },
     [CLEAR_ERRORS]({ commit }) {
         commit(AUTH_ERROR, null)
@@ -100,8 +90,8 @@ const mutations = {
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    [SET_LOGGING_OUT]: (state, value) =>{
-        state.isLoggingOut = value;
+    activateSesionDialog(state, value) {
+        state.expiredSessionDialog = value
     },
     setJustLoggedIn(state, value) {
         state.justLoggedIn = value;

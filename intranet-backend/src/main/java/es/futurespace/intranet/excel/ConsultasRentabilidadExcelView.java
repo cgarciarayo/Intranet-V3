@@ -124,7 +124,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         ////////////////////// HEADERS DE TABLA PROYECTOS CON RENTABILIDAD  /////////////////////////
 
         iRow = iRow + 2;
-        iColumn = 0;
         row = sheet.createRow(iRow);
 
         Cell cellWithRent = row.createCell(iColumn);
@@ -259,7 +258,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             }
         } else {
             iRow = iRow + 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellNothing = row.createCell(iColumn);
@@ -362,7 +360,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             }
         } else {
             iRow = iRow + 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellWithOut = row.createCell(iColumn);

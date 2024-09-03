@@ -114,7 +114,7 @@ public class AuthenticationService {
             this.sessionRegistry.getAllSessions(authenticatedUserOptional.get(), false)
                     .forEach(SessionInformation::expireNow);
 
-            log.info("Session disconnected");
+            log.info("Session disconnected for user: {}", authenticatedUserOptional.get().getUsername());
         }
         // if the fingerprint is not the same, means that the user made a "take over" of the session
         // so, in that case, we cannot remove the user from the session registry nor the fingerprint from the db

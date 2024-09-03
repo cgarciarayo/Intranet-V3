@@ -1780,16 +1780,34 @@ public class VacacionesServiceImpl implements VacacionesService {
                 return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
             case RT:
             case VALIDADOR:
-                if(idProyectos.isEmpty()){
+                if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){ // AL NO SELECCIONAR EMPLEADO O PROYECTO, SE MUESTRAN TODOS LOS DE LOS PROYECTOS
                     idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
+
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else if (idProyectos.isEmpty()) { // SE DEVUELVEN LOS EMPLEADOS SELECCIONADOS
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else if (idEmpleadosList.isEmpty()){  // SE DEVUELVEN LOS PROYECTOS SELECCIONADOS
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else {    // SE DEVUELVEN LOS EMPLEADOS Y PROYECTOS SELECCIONADOS
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idEmpleadosList);
+                    idEmpleadosSet.addAll(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
                 }
 
-                List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                Set<Integer> idEmpleadosSet = new HashSet<>(idEmpleadosList);
-                idEmpleadosSet.addAll(idsEmpleadosPorProyectos);
-                idEmpleadosList = new ArrayList<>(idEmpleadosSet);
-
-                return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
             default:
                 return new ArrayList<>();
         }

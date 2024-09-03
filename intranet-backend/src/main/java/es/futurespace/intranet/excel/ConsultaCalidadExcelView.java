@@ -113,7 +113,6 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         if (map.containsKey(RT_NAMES) || map.containsKey(PRO_NAMES)) {
 
             iRow += 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
             Cell cellParametros = row.createCell(iColumn);
             cellParametros.setCellValue(LANGUAGE_FILE.getString("lConsultParameters"));
@@ -124,7 +123,6 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 List<String> rts = (List<String>) map.get(RT_NAMES);
 
                 iRow++;
-                iColumn = 0;
                 row = sheet.createRow(iRow);
                 Cell cellRts = row.createCell(iColumn);
                 cellRts.setCellValue(LANGUAGE_FILE.getString("lRoleFilter1s"));

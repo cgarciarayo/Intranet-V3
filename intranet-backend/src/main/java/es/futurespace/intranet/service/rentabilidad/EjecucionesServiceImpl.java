@@ -18,9 +18,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -95,10 +94,25 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                                                                      List<Integer> idsUnit, List<Integer> idsCostumers, Boolean filterActive) {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
-        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers, filterActive);
-        DistribucionRentabilidadDTO project;
+
+        // Obtener todos los proyectos de una sola vez
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idsProjects, idsUnit, idsCostumers, filterActive);
+
+        // Obtener todas las ejecuciones de proyectos en una consulta
+        List<RtEjecuciones> allExecutions = ejecucionesRepository.getAllExecutionProjects(new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idsProjects, idsUnit, idsCostumers, filterActive);
+
+        // Agrupar ejecuciones por proyecto
+        Map<Integer, List<RtEjecuciones>> executionsByProject = allExecutions.stream()
+                .collect(Collectors.groupingBy(RtEjecuciones::getIdProyecto));
+
+        Set<Integer> projectCodes = new HashSet<>();
+
         for (RtEjecuciones element : projects) {
-            project = new DistribucionRentabilidadDTO();
+            DistribucionRentabilidadDTO project = new DistribucionRentabilidadDTO();
 
             project.setCode(element.getIdProyecto());
             project.setName(element.getProyecto().getNombre());
@@ -108,37 +122,40 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
             project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
             project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? DateUtil.formatDate(element.getProyecto().getFechaGarantia()) : "");
-            //consultamos uno a uno los proyectos para tener sus ejecuciones
-            List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), element.getIdProyecto());
-            List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
-            //rellenamos la lista de meses con su estado de avance e ingreso mensual
-            for (RtEjecuciones meses : list) {
 
+            // Obtener ejecuciones para el proyecto actual
+            List<RtEjecuciones> list = executionsByProject.getOrDefault(element.getIdProyecto(), new ArrayList<>());
+            List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
+
+            for (RtEjecuciones meses : list) {
                 MesEjecucionDTO mes = new MesEjecucionDTO();
                 mes.setMonth(DateUtil.formatMonthDate(meses.getMes()));
-                    if (meses.getIdTipoCalculoRentabilidad() == 1) {
-                        mes.setProgress(meses.getValor().floatValue());
-                    }
-                    if (meses.getIdTipoCalculoRentabilidad() == 2) {
-                        mes.setEarnings(meses.getValor().floatValue());
-                    }
-
-                    if (mes.getProgress() != null || mes.getEarnings() != null) {
-                        if(mes.getEarnings() == null){
-                            mes.setEarnings(0.0F);
-                        }
-                        if(mes.getProgress() == null){
-                            mes.setEarnings(0.0F);
-                        }
-                        listMesDTO.add(mes);
-                    }
+                if (meses.getIdTipoCalculoRentabilidad() == 1) {
+                    mes.setProgress(meses.getValor().floatValue());
+                }
+                if (meses.getIdTipoCalculoRentabilidad() == 2) {
+                    mes.setEarnings(meses.getValor().floatValue());
                 }
 
+                if (mes.getProgress() != null || mes.getEarnings() != null) {
+                    if(mes.getEarnings() == null){
+                        mes.setEarnings(0.0F);
+                    }
+                    if(mes.getProgress() == null){
+                        mes.setProgress(0.0F);
+                    }
+                    listMesDTO.add(mes);
+                }
+            }
             project.setMonths(listMesDTO);
-            if (!result.contains(project) && !listMesDTO.isEmpty()) result.add(project);
 
+            if (projectCodes.add(project.getCode()) && !listMesDTO.isEmpty()) {
+                result.add(project);
+            }
         }
         return result;
     }
+
+
 
 }

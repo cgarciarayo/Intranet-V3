@@ -33,6 +33,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
+            log.info("Set Cuenta Bancaria: {}", encryptedAccount);
             empleadoLogeado.setCuentaBancaria(encryptedAccount);
             empleadosRepository.save(empleadoLogeado);
 

@@ -24,7 +24,7 @@
                                    :total-items="totalItems"
                                    :flag-rechazo-sobreesfuerzo-manager="true"
                                    :call-reject="confirmarRechazo"
-                                    @updateData="fetchSolicitudesSobreesfuerzoValidacion"
+                                    @updateData="fetchSolicitudesSobreesfuerzoValidacion(undefined,false)"
     ></ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -112,10 +112,9 @@ export default {
     },
     buscarInformacion(search) {
       this.search = search
-      this.fetchSolicitudesSobreesfuerzoValidacion()
+      this.fetchSolicitudesSobreesfuerzoValidacion(undefined,false)
     },
-    fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
-
+    fetchSolicitudesSobreesfuerzoValidacion(pageOptions, showSpinner = true) {
       /*****************************************************************************************
        * Modificación: para que se quede guardado el número de items por página seleccionado,  *
        * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
@@ -133,15 +132,17 @@ export default {
             itemsPerPage: pageOptions.itemsPerPage,
           }
       }
-      // Activamos el LoadSpinner
-      this.activarSpinner()
+      // Activamos el LoadSpinner salvo que se esté buscando en la barra
+      if(showSpinner)
+        this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search)
           .then((response) => {
             this.validacion = response.data.content
             this.totalPages = response.data.totalPages
             this.totalItems = response.data.totalElements
-            this.desactivarSpinner()
+            if (showSpinner)
+              this.desactivarSpinner()
             if (this.validacion.length === 0) {
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false

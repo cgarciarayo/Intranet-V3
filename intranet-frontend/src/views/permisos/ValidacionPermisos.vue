@@ -292,7 +292,7 @@ export default {
       this.requests = [];
 
       solicitudesPermisosService
-        .getRequestsValidaciones(1)
+        .getRequestsValidaciones(1,0)
         .then((response) => {
           this.requests = response.data;
           if (this.requests.length === 0) {

@@ -7,7 +7,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
 import java.util.Collection;
-import java.util.Objects;
 
 @Getter @Setter
 public class CurrentUser extends User {
@@ -28,18 +27,4 @@ public class CurrentUser extends User {
         this.uidEmpleadoCIA = uidEmpleadoCIA;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof CurrentUser that)) return false;
-        if (!super.equals(o)) return false;
-        return Objects.equals(uidEmpleadoCIA, that.uidEmpleadoCIA) &&
-                Objects.equals(empleado, that.empleado) &&
-                Objects.equals(error, that.error);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), uidEmpleadoCIA, empleado, error);
-    }
 }

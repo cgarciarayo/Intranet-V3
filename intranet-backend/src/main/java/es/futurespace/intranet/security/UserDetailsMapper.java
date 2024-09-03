@@ -72,6 +72,7 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
 
     @Override
     public UserDetails mapUserFromContext(DirContextOperations dirContextOperations, String username, Collection<? extends GrantedAuthority> collection) {
+        log.info("Authenticating {}", username);
         AuthenticatedUser user = loadByUsername(username);
         // comprobar si el perfil cargado es sin LDAP
         if (Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_NO_LDAP)) {
@@ -81,6 +82,8 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
         if (user.getUid() != Integer.parseInt(dirContextOperations.getStringAttribute("uid"))) {
             return new AuthenticatedUser(null, null, null, Collections.emptyList(), null);
         }
+        log.info("Authorities {}", StringUtils.join(user.getAuthorities().stream().map(GrantedAuthority::getAuthority), ", "));
+        // devolver usuario autenticado
         return user;
     }
 

@@ -24,7 +24,7 @@ public abstract class MailTagBuilder {
         Matcher m = p.matcher(text);
         boolean result = m.find();
         if (result) {
-            StringBuffer sb = new StringBuffer();
+            StringBuilder sb = new StringBuilder();
             do {
                 m.appendReplacement(sb, (tags.getOrDefault(m.group(0), "")));
                 result = m.find();

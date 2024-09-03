@@ -281,7 +281,9 @@ public class CalendarioServiceImpl implements CalendarioService {
         for (CaCalendarios calendarioItem : calendariosList) {
 
             CaCalendariosVacaciones calendariosVacacionesOld = calendarioVacacionesRepository.getCalendariosVacacionesPorAnio(calendarioItem.getTipoJornada().getPeriodoAplicacion());
-
+            if (calendariosVacacionesOld == null){
+                throw new IntranetException("No hay día de caducidad","CaCalendariosVacaciones","1622","No hay día de caducidad");
+            }
             CaTiposJornadas tipoJornada = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                     calendarioItem.getTipoJornada().getIdOficina(),
                     calendariosVacacionesOld.getPeriodoAplicacion(),

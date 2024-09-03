@@ -23,9 +23,9 @@
                       @input="filterSearchFunction"></v-text-field>
       </v-row>
       <v-row v-if="flagSearchWithPagination">
-        <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+        <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
                       :label="$t('lFilterCompania')" 
-                      @input="buscarInformacion(searchFinal)"></v-text-field>
+                      @input="filterActiveFunction"></v-text-field>
       </v-row>
       <v-row v-if="flagSearchWithPaginationName">
               <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
@@ -37,6 +37,11 @@
               <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
                             :label="$t('lFilterCiaCode')"
                             @input="buscarInformacion(searchFinal)"></v-text-field>
+      </v-row>
+      <v-row v-if="flagValidacionVacacionesRRHH">
+              <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilter')"
+                            @input="filterSearchFunction"></v-text-field>
       </v-row>
 
       <v-row v-if="flagNameEmployee" class="pb-5">
@@ -198,7 +203,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(validationDate)"
-                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lStartDateShort')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="validationDate = ''">
               </v-text-field>
             </template>
@@ -349,7 +354,7 @@
                             >
                             <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }} 
+                                {{ $t('lStartDateShort') }} 
                                 <span class="red-text">*</span>
                               </div>
                             </template>
@@ -577,7 +582,7 @@
         <v-col cols="12" sm="4" v-if="flagUE_IP">
           <!--    Filtro por unidades de ejecución para Informe de Productividad-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU2')" @click="openDialogUE"
                         @keydown.enter="find"
@@ -600,7 +605,7 @@
                 <template v-slot:label>
                   <div>
                     {{ $t('lEmployee') }} 
-                    <span class="red-text">*</span>
+                    <span v-if="!flagNotRequiredEmployee" class="red-text">*</span>
                   </div>
                 </template>
           </v-text-field>
@@ -620,20 +625,45 @@
                 </template>
           </v-text-field>
         </v-col>
+        
         <!-- Modificación: Línea de negocio Informe de Productividad-->
         <v-col cols="8" md="4" v-if="flagLN_IP">
-          <v-autocomplete outlined class="text-field-class" v-model="idLineaNegocio"
-            :items="lineasNegocio" :item-text="(item) => item.lineaNegocio" item-value="idLineaNegocio"
-            :disabled="this.unidadesEjecucionSelectedIds == 0"
-            @click="openDialogLN"
-            auto-select-first>
-            <template v-slot:label>
-              <div>
-                {{ $t('lBL') }}
-              </div>
+          <v-tooltip v-if="unidadesEjecucionSelectedIds.length === 0" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-autocomplete
+                outlined
+                class="text-field-class"
+                v-model="idLineaNegocio"
+                :items="lineasNegocio"
+                :item-text="(item) => item.lineaNegocio"
+                item-value="idLineaNegocio"
+                :disabled="unidadesEjecucionSelectedIds.length === 0"
+                @click="openDialogLN"
+                :label="$t('lBL')"
+                auto-select-first
+                v-bind="attrs"
+                v-on="on"
+              ></v-autocomplete>
             </template>
-          </v-autocomplete>
-      </v-col>                  
+            <span>{{this.$t('lExecutionUnitRequired')  }}</span>
+          </v-tooltip>
+
+          <v-autocomplete
+            v-else
+            outlined
+            class="text-field-class"
+            v-model="idLineaNegocio"
+            :items="lineasNegocio"
+            :item-text="(item) => item.lineaNegocio"
+            item-value="idLineaNegocio"
+            :disabled="unidadesEjecucionSelectedIds.length === 0"
+            @click="openDialogLN"
+            :label="$t('lBL')"
+            auto-select-first
+            :no-data-text="$t('lNoBusinessLinesForUnit')"
+          ></v-autocomplete>
+        </v-col>
+               
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--Filtro por fecha Garantia desde-->
           <v-menu
@@ -668,7 +698,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI" cols="6"></v-col>
+        <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI && !flagAlign" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
@@ -693,7 +723,7 @@
         <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU')" @click="openDialogUE"
                         @keydown.enter="find"
@@ -706,7 +736,7 @@
         <v-col cols="12" sm="3" v-if="flagUEGMI">
           <!--    Filtro por unidades de ejecución SIN BOTÓN MÁS en Gestión Mensual Ingresos-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text"
+                        :value="unidadEjecucionSelected" type="text"
                         :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
                         :label="$t('lEU')" @click="openDialogUE"
                         @keydown.enter="find"
@@ -802,7 +832,7 @@
           >
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
+        <v-col cols="12" sm="4" v-if="flagEstadosVacaciones">
           <v-autocomplete
               outlined
               class="text-field-class"
@@ -918,7 +948,7 @@
                                                 || flagInitialMonth && !filterStartMonth
                                                 || flagInitialDate && !filterInitialDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
-                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)"
+                                                || flagSelectorEmployee && !flagNotRequiredEmployee && selectedIdsEmployees.length === 0)"
                class="mb-4 ml-3" right
                color="primary"
                @click="find">{{ $t('bSearch') }}
@@ -1127,6 +1157,7 @@ export default {
     dialogAvisos
   },
   props: {
+    flagAlign: {type: Boolean},
     pageTitle: {type: String, required: true},
     search: {type: String},
     filterSearchFunction: {type: Function},
@@ -1203,7 +1234,10 @@ export default {
     estadosImputaciones: {type: Array},
     //Gestión proyectos
     flagGestionProyectos: {type: Boolean},
-    flagExport: {type: Boolean}
+    flagExport: {type: Boolean},
+    //ValidaciónVacacionesRRHH
+    flagValidacionVacacionesRRHH:{type: Boolean},
+    flagNotRequiredEmployee:{type: Boolean}
   },
   data() {
     return {
@@ -1240,6 +1274,7 @@ export default {
       ue: 0,
       dialogEUSelector: false,
       unidadesEjecucionSelected: [],
+      unidadEjecucionSelected:[],
       unidadesEjecucionList: [],
       listaUE: [],
       idUE: 0,
@@ -1286,7 +1321,7 @@ export default {
           width: '10%'
         },
         {
-          text: this.$t('lStartDate'),
+          text: this.$t('lStartDateShort'),
           value: 'proyecto.fechaInicio',
           align: 'left',
           sortable: true,
@@ -1630,10 +1665,13 @@ export default {
      ***********************************************************************************/
     saveEUSelector(unidades) {
       this.unidadesEjecucionSelectedIds = []
-      this.unidadesEjecucionSelected = unidades
-
+      this.unidadEjecucionSelected=[]
+     
       let eu = unidades
       this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
+      this.unidadesEjecucionSelected.push(eu.idUnidadEjecucion)
+      this.unidadEjecucionSelected.push(`${eu.idUnidadEjecucion}  ${eu.nombre}`)
+
       this.dialogEUSelector = false
     },
 
@@ -1827,7 +1865,13 @@ export default {
       }
 
       this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
+
+      /********************************************************************************************
+       * Modificación: se ha comentado la línea 1873 debido a que provoca que el combo "Empleado" *
+       * se bloquee tras seleccionar mánager.                                                     *
+       ********************************************************************************************/
+
+      //this.empDisabled = managers.length !== 0;
       if ((this.flagInitialDate || this.flagInitialDateWorkteam) && (this.flagFinalDate || this.flagFinalDateWorkteam) && (this.flagSelectorEmployee || this.flagSelectorEmployeeWork) && this.flagManagers && this.flagRT && this.flagEstadosImputaciones) {
         if (this.managerSelectedIds.length !== 0) {
           this.rtDisabled = true
@@ -1969,6 +2013,16 @@ export default {
   },
 
   computed: {
+    //searchComputed devuelve el valor de la prop que le pasa el componente padre sin tener que crear una variable 
+    //para igualar el valor de la variable del padre
+    searchComputed:{
+      get(){
+        return this.search
+      },
+      set(){
+        return
+      }
+    },
     sobreesfuerzoCase(){
       if(this.flagJustificacionSobreesfuerzo){
         return this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0;

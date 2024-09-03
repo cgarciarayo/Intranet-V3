@@ -106,9 +106,9 @@
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
+          <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length }} {{$t('lElementsFounded')}}</v-subheader>
           <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
 
@@ -132,6 +132,7 @@
             @page-count="pageCount = $event"
             :items-per-page="itemsPerPage"
             :page.sync="page"
+            :no-data-text="$t('tNoDataAvailable')"
         >
           <template v-slot:[`item.actividad`]="{item}">
             {{ getValue(item.actividad) }}

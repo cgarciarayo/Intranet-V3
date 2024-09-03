@@ -351,21 +351,14 @@ export default {
       }
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
-            if (response.data.content.length === 0) {
-              if (this.dialogEmpleadoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
-              }
-            } else {
+            if (response.data.content.length != 0) {
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
             }
-
             this.loadingData = true
-          
           })
           .catch((error) => {
-            console.log(error)
             this.loadingData=false
           })
     },
@@ -394,16 +387,9 @@ export default {
           .then((response) => {
             if (response.data.content.length !== 0) {
               this.$refs.componenteTablaSelecable.selectedObject = response.data.content
-             
-
-            } else {
-              if (this.dialogEmpleadoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
-              }
-            }
+            } 
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })

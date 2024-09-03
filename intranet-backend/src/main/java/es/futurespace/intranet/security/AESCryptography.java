@@ -12,8 +12,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 @Log4j2
 public class AESCryptography {
-    /*private static final String PASSPHRASE = System.getenv("PASSPHRASE") != null ? System.getenv("PASSPHRASE") : "intranetV32024";*/
-    private static final String PASSPHRASE = "intranetV32024";
+    private static final String PASSPHRASE = System.getenv("PASSPHRASE") != null ? System.getenv("PASSPHRASE") : "intranetV32024";
     private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS5Padding";
     private static final String KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
     private static final int ITERATION_COUNT = 1000;

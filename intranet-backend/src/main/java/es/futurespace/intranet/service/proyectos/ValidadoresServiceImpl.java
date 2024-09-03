@@ -104,14 +104,15 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         PrValidadores validador;
         try {
             log.info(LogConstants.VALIDATIONPROJECT4, userLogged, idProyecto);
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
             for (EmEmpleados empleado : empleadosList) {
                 validador = new PrValidadores();
                 validador.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                 validador.setIdProyecto(idProyecto);
                 validador.setIdCiaUsuarioAlta(userLoggedIdCia);
                 validador.setFechaInicio(currentDate);
+                validador.setFechaFin(proyecto.getFechaFin());
                 validadoresRepository.save(validador);
-                PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
                 emailService.avisoAsignacionValidador(userLogged, empleado, proyecto);
                 log.info(LogConstants.VALIDATIONPROJECT5, userLogged, empleado.getIdCiaEmpleado(), idProyecto);
             }
@@ -167,6 +168,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
                 validador.setIdProyecto(idProyecto);
                 validador.setIdCiaUsuarioAlta(userLoggedIdCia);
                 validador.setFechaInicio(currentDate);
+                validador.setFechaFin(currentDate);
                 validadoresRepository.save(validador);
                 PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
                 emailService.avisoAsignacionValidador(userLogged, empleado, proyecto);

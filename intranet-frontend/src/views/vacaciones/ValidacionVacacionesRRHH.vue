@@ -3,7 +3,7 @@
     <componente-cabecera :page-title="pageTitle"
                          :search="search"
                          :filter-search-function="filterSearchFunction"
-                         :flag-search="true"
+                         :flag-validacion-vacaciones-r-r-h-h="true"
                          class="pb-20 mb-40">
     </componente-cabecera>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
@@ -499,11 +499,26 @@ export default {
 			handler () {
 				// Si se esta visualizando la tabla de vacaciones disfrutadas
 				if(this.tab===3){
-					this.disfrutadasFilterEdited= true
+					// this.disfrutadasFilterEdited= true
+          this.getVacacionesDisfrutadas()
 				}
 			},
-			deep: true
+			deep: true,
 		},
+
+    tab(newTab, oldTab) {
+      this.search = ''
+      if (newTab == 0) {
+        this.getValidateByRRHH()
+      }else if(newTab == 1){
+        this.getSolicitudesVacacionesPendienteValidarPLManager()
+      }else if(newTab == 2){
+        this.getVacacionesValidadas()
+      }else if(newTab == 3){
+        this.getVacacionesDisfrutadas()
+      }
+    },
+    
 	},
 
   created() {
@@ -512,15 +527,6 @@ export default {
     this.getVacacionesValidadas()
     this.getSolicitudesVacacionesPendienteValidarPLManager();
 		
-	  window.addEventListener('keydown', (e) => {
-		  if (e.key === 'Enter') {
-			  //llamas a la función que quieras llamar
-			  if(this.tab===3){
-				  this.paginationDisfrutadas.page=0
-				  this.getVacacionesDisfrutadas()
-			  }
-		  }
-	  });
   }
 	
 }

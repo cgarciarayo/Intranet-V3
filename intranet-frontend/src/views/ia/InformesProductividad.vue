@@ -23,6 +23,7 @@
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
                   :flagSelectorEmployee="true"
+                  :flagSingleSelection="true"
                   :flagUE="true"
                   :flagUE_IP="true"
                   :flagLN_IP="true"
@@ -131,56 +132,6 @@ export default {
       this.flagTextArea = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
-    },
-    getEstadoClass(estado) {
-      let color;
-      switch (estado) {
-        case "Validada":
-          color = "green--text";
-          break;
-        case "Rechazada":
-          color = "red--text";
-          break;
-        case "Completada":
-          color = "blue--text";
-          break;
-        default:
-          color = "";
-      }
-      return "text-center " + color;
-    },
-    sumaFilaMes(listaHoras) {
-      let total = 0;
-      listaHoras.forEach((horas) => {
-        total += horas.totalHoras;
-      });
-      return total;
-    },
-    sumaColumna(tableId, col) {
-      if (this.productivityReports.length === 0) {
-        return;
-      }
-      let div = this.$refs[tableId][0];
-      let tab = div.getElementsByTagName("TABLE")[0];
-      let n = tab.rows.length;
-      let i,
-        s = null,
-        tr,
-        td;
-
-      if (col < 0) {
-        return null;
-      }
-
-      s = 0;
-      for (i = 2; i < n - 1; i++) {
-        tr = tab.rows[i];
-        if (tr.cells.length > col + 7) {
-          td = tr.cells[col + 7];
-          s += parseFloat(td.innerText);
-        }
-      }
-      return s;
     },
     confirmExport() {
         this.gestionAvisos(
@@ -295,16 +246,7 @@ export default {
     toggleCheckbox () {
       this.withActivity=this.$refs.componenteCabecera.withActivity
     },
-    getSurnames(empleado) {
-      let apellidos = empleado.primerApellido;
-      if (
-        empleado.segundoApellido !== null &&
-        empleado.segundoApellido !== ""
-      ) {
-        apellidos = empleado.primerApellido + " " + empleado.segundoApellido;
-      }
-      return apellidos;
-    },
+  
   },
   watch: {
     withActivity: function() {

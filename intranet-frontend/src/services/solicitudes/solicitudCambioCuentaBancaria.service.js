@@ -1,9 +1,9 @@
-import { AXIOS } from '@/plugins/axios';
+import { AXIOS } from '@/plugins/axios'
 
 export const solicitudCambioCuentaBancariaService = {
   retrieveActualAccount,
   updateAccount
-};
+}
 
 /**
  * Solicita la cuenta bancaria actual de un empleado específico.
@@ -14,7 +14,7 @@ function retrieveActualAccount() {
     method: 'get',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado',
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   });
@@ -26,6 +26,7 @@ function retrieveActualAccount() {
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
 function updateAccount(newAccount) {
+  console.log("Datos cifrados actualización:", newAccount);
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',

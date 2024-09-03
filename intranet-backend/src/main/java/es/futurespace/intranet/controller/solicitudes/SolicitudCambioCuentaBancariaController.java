@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -30,10 +32,17 @@ public class SolicitudCambioCuentaBancariaController {
     }
 
     @GetMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH)
-    public String getCuentaBancaria() throws IntranetException {
+    public Map<String, String> getCuentaBancaria() throws IntranetException {
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
         try {
-            return empleadoLogeado.getCuentaBancaria();
+            String encryptedAccountData = empleadoLogeado.getCuentaBancaria();
+            log.info("Devolver el número de la cuenta cifrada: {}", encryptedAccountData);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("encryptedAccount", encryptedAccountData);
+
+            return response;
+
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;

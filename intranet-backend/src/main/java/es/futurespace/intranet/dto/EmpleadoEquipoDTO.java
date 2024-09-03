@@ -25,6 +25,8 @@ public class EmpleadoEquipoDTO {
 
     private CtPuestos puesto;
 
+    //private boolean plActivo;
+
     @NotNull
     private String fechaInicio;
 
@@ -33,6 +35,10 @@ public class EmpleadoEquipoDTO {
 
     @NotNull
     private Integer dedicacion;
+
+    @NotNull
+    private Integer estado;
+
 
 
 
@@ -108,4 +114,14 @@ public class EmpleadoEquipoDTO {
     public void setDedicacion(Integer dedicacion) {
         this.dedicacion = dedicacion;
     }
+
+    public Integer getEstado() {
+        return estado;
+    }
+
+    public void setEstado(Integer estado) {
+        this.estado = estado;
+    }
 }
+
+

@@ -2156,7 +2156,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         List<IaImputacionesProyectos> ias;
 
-        if (!idManagerList.isEmpty()) {
+        /***********************************************************************************
+         * Modificación: se ha añadido el primer caso, ya que no existía la casuística     *
+         * de seleccionar empleado/s, manager/s y proyecto, y también                      *
+         * el segundo caso, que corresponde a seleccionar empleado/s y manager/s.          *
+         * También se han creado las nuevas consultas.                                     *
+         ***********************************************************************************/
+
+        if(!idManagerList.isEmpty() && !idEmpleadoList.isEmpty() && !idProyectoList.isEmpty()){
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManagerIdsEmployeeIdsProyects(idManagerList, idEmpleadoList,
+                    fechaInicio, fechaFin, idProyectoList);
+        } else if(!idManagerList.isEmpty() && !idEmpleadoList.isEmpty()){
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManagerIdsEmployee(idManagerList, idEmpleadoList,
+                    fechaInicio, fechaFin);
+        } else if (!idManagerList.isEmpty()) {
             ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
         } else if (!idRTList.isEmpty()) {
             ias = imputacionesProyectosRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);

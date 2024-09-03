@@ -204,6 +204,8 @@ const messages = {
     lExClient: 'Ex-Cliente',
     lExcludeNotifications: 'Excluir de Notificaciones',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
+    lExecutionUnitRequired:'Seleccione una Unidad de Ejecución para habilitar esta opción',
+    
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
@@ -230,6 +232,7 @@ const messages = {
     lNoPermissionSelected: "Debe elegir un tipo de permiso",
     lNoPermission:"No existen peticiones de permisos para el empleado y año seleccionado",
     lNoPermissionDaysSelected: "Debe elegir como mínimo un día de permiso",
+    lNoBusinessLinesForUnit:"No hay Líneas de Negocio para esa Unidad de Ejecución",
     lVideoFilter: 'Filtre por nombre o url del vídeo',
     lVideoType: 'Tipo de vídeo',
     lFilterProjects: 'Filtre por nombre o código del proyecto',
@@ -519,6 +522,7 @@ const messages = {
     lRentabilityProgress: 'Cargando rentabilidad ...',
     lPlanningProgress: 'Cargando planning ...',
     lRequired: 'Campo obligatorio',
+    lRequiredAndLessThan101: 'El campo no puede estar vacío ni ser mayor a 100',
     lRequiredPlaceholder: 'Requerido',
     lRequest: 'Solicitud',
     lRequestHolidays: 'Solicitud de vacaciones',
@@ -1516,6 +1520,7 @@ const messages = {
     e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
     e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
     e1619: 'El periodo para actualizar las horas de la jornada ha expirado',
+    e1622: 'Debes de tener un día de caducidad primero',
     e1629: 'Los dias marcados no corresponden con el tipo seleccionado',
 
     // e1617: 'Debe seleccionar al menos un día en el calendario',

@@ -11,15 +11,10 @@ services:
       SPRING_PROFILE: ${SPRING_PROFILE}
       IntranetV3File: /app/application-${SPRING_PROFILE}.properties
       TZ: Europe/Madrid
-      PASSPHRASE: ${PASSPHRASE}
     volumes:
       #TODO SOBRE, PROBAR
       - /var/run/docker.sock:/var/run/docker.sock
       - /data/documentos/Ofertas:/Ofertas
-    secrets:
-      - source: ssh_id_rsa
-        target: ssh_id_rsa
-        mode: 0600
 
   intranet-db:
     image: mysql:5.7.40

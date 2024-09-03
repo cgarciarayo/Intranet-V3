@@ -290,15 +290,17 @@
         </v-card>
         <v-row class="ml-3 mt-3 custom-pagination">
           <v-col cols="auto" class="d-flex align-center">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions1.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+            <v-row justify="end">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions1.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
           <v-col class="d-flex justify-center">
             <v-pagination
@@ -308,14 +310,16 @@
               class="mx-3 py-0"
             ></v-pagination>
           </v-col>
-          <v-col cols="auto" class="d-flex align-center justify-end">
-            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
-            <v-select
-              v-model="pageOptions1.page"
-              :items="getArrayNumPages(pageOptions1.pageCount)"
-              class="px-3 mr-1 mt-2 py-0"
-              style="max-width: 90px"
-            ></v-select>
+          <v-col cols="auto" class="mr-0" md="auto">
+            <v-row justify="end">
+              <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+              <v-select
+                v-model="pageOptions1.page"
+                :items="getArrayNumPages(pageOptions1.pageCount)"
+                class="px-3 mr-1 mt-2 py-0"
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
         </v-row>
       </v-tab-item>
@@ -471,15 +475,17 @@
         </v-card>
         <v-row class="ml-3 mt-3 custom-pagination">
           <v-col cols="auto" class="d-flex align-center">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions2.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+            <v-row justify="end">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions2.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
           <v-col class="d-flex justify-center">
             <v-pagination
@@ -489,14 +495,16 @@
               class="mx-3 py-0"
             ></v-pagination>
           </v-col>
-          <v-col cols="auto" class="d-flex align-center justify-end">
-            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
-            <v-select
-              v-model="pageOptions2.page"
-              :items="getArrayNumPages(pageOptions2.pageCount)"
-              class="px-3 mr-1 mt-2 py-0"
-              style="max-width: 90px"
-            ></v-select>
+          <v-col cols="auto" class="mr-0" md="auto">
+            <v-row justify="end">
+              <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+              <v-select
+                v-model="pageOptions2.page"
+                :items="getArrayNumPages(pageOptions2.pageCount)"
+                class="px-3 mr-1 mt-2 py-0"
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
         </v-row>
       </v-tab-item>
@@ -518,8 +526,7 @@
                   :items="itemsPerPageList"
                   class="px-3 mx-3 mt-2 py-0"
                   style="max-width: 90px"
-                ></v-select
-                >s
+                ></v-select>
               </v-row>
             </v-col>
             <v-col cols="auto" class="d-flex justify-end">
@@ -648,15 +655,17 @@
         </v-card>
         <v-row class="ml-3 mt-3 custom-pagination">
           <v-col cols="auto" class="d-flex align-center">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions3.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+            <v-row justify="end">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions3.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
           <v-col class="d-flex justify-center">
             <v-pagination
@@ -666,14 +675,16 @@
               class="mx-3 py-0"
             ></v-pagination>
           </v-col>
-          <v-col cols="auto" class="d-flex align-center justify-end">
-            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
-            <v-select
-              v-model="pageOptions3.page"
-              :items="getArrayNumPages(pageOptions3.pageCount)"
-              class="px-3 mr-1 mt-2 py-0"
-              style="max-width: 90px"
-            ></v-select>
+          <v-col cols="auto" class="mr-0" md="auto">
+            <v-row justify="end">
+              <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+              <v-select
+                v-model="pageOptions3.page"
+                :items="getArrayNumPages(pageOptions3.pageCount)"
+                class="px-3 mr-1 mt-2 py-0"
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
         </v-row>
       </v-tab-item>
@@ -824,15 +835,17 @@
 
         <v-row class="ml-3 mt-3 custom-pagination">
           <v-col cols="auto" class="d-flex align-center">
-            <v-subheader class="pr-0 hide_element1000px">{{
-              this.$t("lRowsPerPage")
-            }}</v-subheader>
-            <v-select
-              v-model="pageOptions4.itemsPerPage"
-              :items="itemsPerPageList"
-              class="px-3 mx-3 mt-2 py-0 "
-              style="max-width: 90px"
-            ></v-select>
+            <v-row justify="end">
+              <v-subheader class="pr-0 hide_element1000px">{{
+                this.$t("lRowsPerPage")
+              }}</v-subheader>
+              <v-select
+                v-model="pageOptions4.itemsPerPage"
+                :items="itemsPerPageList"
+                class="px-3 mx-3 mt-2 py-0 "
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
           <v-col class="d-flex justify-center">
             <v-pagination
@@ -842,14 +855,16 @@
               class="mx-3 py-0"
             ></v-pagination>
           </v-col>
-          <v-col cols="auto" class="d-flex align-center justify-end">
-            <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
-            <v-select
-              v-model="pageOptions4.page"
-              :items="getArrayNumPages(pageOptions4.pageCount)"
-              class="px-3 mr-1 mt-2 py-0"
-              style="max-width: 90px"
-            ></v-select>
+          <v-col cols="auto" class="mr-0" md="auto">
+            <v-row justify="end">
+              <p class="mb-0 mt-3 pr-0">{{ this.$t("lGoToPage") }}</p>
+              <v-select
+                v-model="pageOptions4.page"
+                :items="getArrayNumPages(pageOptions4.pageCount)"
+                class="px-3 mr-1 mt-2 py-0"
+                style="max-width: 90px"
+              ></v-select>
+            </v-row>
           </v-col>
         </v-row>
       </v-tab-item>
@@ -1349,7 +1364,6 @@ export default {
         .then((response) => {
           let blob = new Blob([response.data], { type: "application/*" });
           let name = response.headers.downloadfilename;
-          console.log(response.headers);
           // Se procesa la respuesta
           const url = window.URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -1357,7 +1371,6 @@ export default {
           link.setAttribute("download", name);
           document.body.appendChild(link);
           link.click();
-          document.parentNode.removeChild(link);
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -1457,6 +1470,9 @@ export default {
       this.user = JSON.parse(this.$store.getters.user);
     },
     getArrayNumPages(value) {
+      if (value <= 1){
+        return [1];
+      }
       let range = (start, stop, step) =>
         Array.from(
           { length: (stop - start) / step + 1 },
@@ -1536,6 +1552,14 @@ export default {
         });
     },
   },
+
+  watch:{
+    //Se añade el watch para que al cambiar de pestaña se limpie el filtro de búsqueda
+    selectedTab(newTab, oldTab){
+        this.searchRequest = ""     
+    }
+  },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title;

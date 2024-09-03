@@ -22,6 +22,7 @@
                         :flagInitialMonth="true"
                         :flagFinalMonth="true"
                         :flagSelectorEmployee="true"
+                        :flagAlign="true"
                         :flagEstadosVacaciones="true"
                         :flagManagers="this.$route.params.originView === 'administraciónRRHH'"
                         :flagSelectorProject="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'validador'"
@@ -31,6 +32,7 @@
                         :exportFunction="confirmExport"
                         :exportFunctionHolidays="confirmExportVacacionesRestantes"
                         :flagExport="getFlagExport"
+                        :flagNotRequiredEmployee="true"
                         />
     <componente-tabla v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                       :elements="listaFinal"
@@ -41,17 +43,18 @@
                               scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
-                      class="class_tables_consultaIAs"
+                      class="class_tables_consultaIAs mt-10"
     />
     <componente-tabla-consulta-vacaciones v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
-                                          :headersFinal="headerFinalTabla"
-                                          :injected-items="listaVacaciones">                                                                          
+                                          :headersFinal="headerFinalTabla" :data-table="listaFinal"
+                                          :injected-items="listaVacaciones"
+                                          class="mt-10">                                                                          
     </componente-tabla-consulta-vacaciones> 
    
     <componente-tabla-responsiva-consulta v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                                           :headers-final="headersFinal" :data-table="listaFinal"
                                           :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive" :flag-search="true">
+                                          class="class_tables_responsive mt-10" :flag-search="true">
     </componente-tabla-responsiva-consulta>
   </div>
 </template>
@@ -145,6 +148,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+      console.log("AAAAAAAAAAAAAAAAAAAAAAa")
       vacacionesService.getVacationRequestQuery(this.$route.params.originView, this.selectedIdsEmployees.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(),
         this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
           .then((response) => {
@@ -352,7 +356,7 @@ export default {
       let s = {
         text: this.$t('lPastDays'),
         value: 'diasPasados',
-        width: '400',
+        width: '100',
         class: ['headerTableColor'],
         align: 'left',
         sortable: false,
@@ -361,7 +365,7 @@ export default {
       let t = {
         text: this.$t('lPresentDays'),
         value: 'diasPresentes',
-        width: '400',
+        width: '100',
         class: ['headerTableColor'],
         align: 'left',
         sortable: false,
@@ -370,7 +374,7 @@ export default {
       let u = {
         text: this.$t('lFutureDays'),
         value: 'diasFuturos',
-        width: '400',
+        width: '100',
         class: ['headerTableColor'],
         align: 'left',
         sortable: false,
