@@ -36,8 +36,7 @@ export function encrypt(data) {
     return finalEncryptedPackage;
 
   } catch (error) {
-    console.error("Error al cifrar datos: ", error);
-    throw error;
+    throw new Error('Encryption failed');
   }
 }
 
@@ -63,7 +62,7 @@ export function decrypt(encryptedPackage) {
 
     return decryptedData.account;
   } catch (error) {
-    throw error;
+    throw new Error('Decryption failed');
   }
 }
 
@@ -95,7 +94,6 @@ export function encryptLogin(username, password) {
           iv: CryptoJS.enc.Base64.stringify(iv)
       };
   } catch (error) {
-      console.error("Encryption failed:", error);
       throw new Error('Encryption failed');
   }
 }
