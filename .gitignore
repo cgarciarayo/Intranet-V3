@@ -44,3 +44,6 @@ intranet-frontend/intranet-frontend.iml
 # Build output directories
 intranet-backend/target
 intranet-backend/src/main/resources/public/
+
+# Script to delete old branches
+eliminar_ramas.sh
