@@ -214,6 +214,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Comprueba que el correo sea extensión @futurespace.com/es
                 comprobarCorreo(empleado, userLoggedIn);
 
+                //Comprueba que no exista empleado con el mismo email que esté activo. Puede haber dos con mismo email si uno no está activo
+                List<EmEmpleados> listaEmpleados  = empleadosRepository.getEmpleadosActivosByEmail(empleado.getEmail());
+                if(listaEmpleados.size()!=0 ){
+                    empleado.setEmail("");
+                    return empleado;
+                }
+
                 /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
