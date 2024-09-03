@@ -118,18 +118,13 @@ export default {
         }
         this.expired = false
         this.loading = true
-        
-        const { encryptedUsername, encryptedPassword, salt, iv } = encryptLogin(this.username, this.password);
-
         this.$store.dispatch(AUTH_REQUEST, {
-          username: encryptedUsername,
-          password: encryptedPassword,
-          salt: salt,
-          iv: iv
+          username: this.username,
+          password: this.password
         }).catch(() => {
-          this.loading = false;
-          this.loginError = 'unauthorized';
-        });
+          this.loading = false
+          this.loginError = 'unauthorized'
+        })
       }
     },
     logout(){
