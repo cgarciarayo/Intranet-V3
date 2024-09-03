@@ -337,7 +337,9 @@
       </template>
       <v-list-item
         link
-        to="/intranet/gestionProyectos/responsableTécnico/proyectos"
+        :to="{ name: 'proyectos', params: { originView: 'responsableTécnico'} }"
+        exact
+      
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.projectLeader.projects")
@@ -369,7 +371,9 @@
             $t("menu.others.projectLeader.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico">
+        <v-list-item link 
+        :to="{ name: 'consultaRentabilidad', params: { originView: 'responsableTécnico'} }"
+        exact>
           <v-list-item-title style="color: white">{{
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
@@ -435,7 +439,8 @@
       </template>
       <v-list-item
         link
-        to="/intranet/gestionProyectos/responsableComercial/proyectos"
+        :to="{ name: 'proyectos', params: { originView: 'responsableComercial'} }"
+        exact
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.comercialResponsable.projects")
@@ -459,8 +464,9 @@
             $t("menu.others.comercialResponsable.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
-
-        <v-list-item link to="/intranet/gestionProyectos/responsableComercial">
+        <v-list-item link
+        :to="{ name: 'consultaRentabilidad', params: { originView: 'responsableComercial'} }"
+        exact>
           <v-list-item-title style="color: white">{{
             $t("menu.others.comercialResponsable.consults.costEffectiveness")
           }}</v-list-item-title>
@@ -556,7 +562,10 @@
             $t("menu.others.directors.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/director">
+        <v-list-item link 
+        :to="{ name: 'consultaRentabilidad', params: { originView: 'director'} }"
+        exact
+        >
           <v-list-item-title style="color: white">{{
             $t("menu.others.directors.consults.costEffectiveness")
           }}</v-list-item-title>
@@ -911,8 +920,9 @@ export default {
       this.$router.push("/intranet/inicio");
     },
     logout() {
-      this.$store.dispatch('AUTH_LOGOUT');
-      this.$router.push('/');
+      this.$vuetify.theme.dark = false;
+      this.$router.push("/");
+      this.$store.dispatch(AUTH_LOGOUT, true);
     },
     getDocumentation() {
       for (let a of this.communications) {

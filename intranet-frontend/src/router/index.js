@@ -73,12 +73,7 @@ import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
 Vue.use(VueRouter)
 
 function requireAuth(to, from, next) {
-    if (!store.getters.token && localStorage.getItem('token')){
-        sessionStorage.setItem('token', localStorage.getItem('token'));
-        sessionStorage.setItem('user', localStorage.getItem('user'));
-        next();
-    }
-    else if (!store.getters.token) {
+    if (!store.getters.token) {
         next('/')
     } else {
         next()
@@ -597,43 +592,20 @@ const router = new VueRouter({
     routes
 });
 
-
 router.beforeEach((to, from, next) => {
-    window.scrollTo(0, 0); // Desplaza la ventana a la parte superior
-
-    const token = localStorage.getItem('token');
-    const user = localStorage.getItem('user');
-
-    // Si hay un token y el usuario está intentando ir a la página de login, redirigir a /intranet/inicio
-    if (token && !sessionStorage.getItem('token') && user && !sessionStorage.getItem('user')){
-        sessionStorage.setItem('token', token);
-        sessionStorage.setItem('user', user);
-        localStorage.setItem('reload', 'true');
-    }
-    if (token && to.path === '/') {
-        next('/intranet/inicio');
-    } 
-    // Si la ruta requiere autenticación y no hay token
-    else if (to.matched.some(record => record.meta.requiresAuth) && (!token || !user)) {
-        next({
-            path: '/',
-            query: { redirect: to.fullPath }
-        });
-    } 
-    // Permitir navegación
-    else {
-        next();
-        sessionStorage.setItem('token', localStorage.getItem('token'));
-        sessionStorage.setItem('user', user);
-        if (localStorage.getItem('reload')){
-            localStorage.removeItem('reload');
-            location.reload();
+    window.scrollTo(0, 0)
+    if (to.matched.some((record) => record.meta.requiresAuth)) {
+        if (!sessionStorage.getItem('token')) {
+            next({
+                path: '/', 
+                query: { redirect: to.fullPath }
+            })
+        } else {
+            next()
         }
+    } else {
+        next()
     }
 });
-
-
-
-
 
 export default router;

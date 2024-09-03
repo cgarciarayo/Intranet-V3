@@ -1,6 +1,5 @@
 <template>
   <div class="fullHeigth">
-    <dialog-sesion-caducada :dialogActive.sync="sessionExpiredDialogActive"/>
     <v-container  fluid>
       <BarraHerramientas  :user="user" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
@@ -23,6 +22,9 @@
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view>
         </router-view>
+        <dialog-sesion-caducada :dialog-active="expiredSessionDialog">
+
+        </dialog-sesion-caducada>
         <app-footer id="ftr" class="ma-0 pa-0 mt-16 ml-n5"></app-footer>
       </main>
     </v-container>
@@ -37,8 +39,7 @@ import LateralMenuIcon from "@/components/LateralMenuIcons";
 import AppFooter from "@/components/AppFooter";
 import BarraHerramientas from "@/components/BarraHerramientas";
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
-import { EventBus } from "../eventBus";
-import DialogSesionCaducada from "../components/Avisos/DialogSesionCaducada.vue";
+import dialogSesionCaducada from "@/components/Avisos/DialogSesionCaducada";
 
 export default {
   name: 'dashboard',
@@ -46,7 +47,7 @@ export default {
     LateralMenuIcon,
     AppFooter,
     BarraHerramientas,
-    DialogSesionCaducada,
+    dialogSesionCaducada
   },
   props: {
     title: {
@@ -56,15 +57,18 @@ export default {
   },
   data() {
     return {
-      sessionExpiredDialogActive: false,
       drawer: true,
       mini: false,
       user: [],
       documents:[],
       fab: false,
+      expired: this.$store.getters.expiredSessionDialog
     }
   },
   computed: {
+    expiredSessionDialog(){
+      return this.$store.getters.expiredSessionDialog
+    },
     responsiveMargin() {
       return (this.mini || window.innerWidth < 1264) ? "70" : "300"
     },
@@ -76,9 +80,7 @@ export default {
     }
   },
   created() {
-    this.user = JSON.parse(this.$store.getters.user);
-    EventBus.$on('sessionExpired', this.openSessionExpiredDialog);
-    EventBus.$on('sessionExpiredDialogClosed', this.closeSessionExpiredDialog);
+    this.user = JSON.parse(this.$store.getters.user)
   },
   methods: {
     miniSwitch() {
@@ -91,12 +93,6 @@ export default {
     },
     toTop () {
       this.$vuetify.goTo(0)
-    },
-    openSessionExpiredDialog() {
-      this.sessionExpiredDialogActive = true;
-    },
-    closeSessionExpiredDialog() {
-      this.sessionExpiredDialogActive = false;
     }
   },
   mounted () {
