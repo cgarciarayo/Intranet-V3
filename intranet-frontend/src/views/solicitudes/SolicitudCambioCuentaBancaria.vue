@@ -270,18 +270,12 @@ export default {
         const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
 
         if (response && response.data && response.data.encryptedAccount) {
-          console.log("encryptedActualBankAccount Resultado:", JSON.stringify(response.data, null, 2));
-
           this.encryptedActualBankAccount = response.data.encryptedAccount;
-
           const decryptedData = decrypt(this.encryptedActualBankAccount);
-          console.log('DecryptedData:', decryptedData);
-
           this.decryptedActualBankAccount = decryptedData;
           this.splitAccountParts(this.decryptedActualBankAccount);
         }
       } catch (error) {
-        console.error('Error al obtener la cuenta bancaria:', error);
         this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
       }
     },
@@ -303,11 +297,9 @@ export default {
     async sendNewAccount() {
       try {
         this.joinAccountParts();
-        console.log(this.decryptedNewBankAccount);
         const encryptedAccountData = encrypt(this.decryptedNewBankAccount);
         this.message = this.$t('lSaving');
         this.activaSpinner();
-        console.log("Datos cifrados:", encryptedAccountData);
 
         await solicitudCambioCuentaBancariaService.updateAccount({ encryptedAccount: encryptedAccountData });
         await this.getActualAccount();

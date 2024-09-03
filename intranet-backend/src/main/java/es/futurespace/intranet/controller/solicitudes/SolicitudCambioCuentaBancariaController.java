@@ -36,7 +36,6 @@ public class SolicitudCambioCuentaBancariaController {
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
         try {
             String encryptedAccountData = empleadoLogeado.getCuentaBancaria();
-            log.info("Devolver el número de la cuenta cifrada: {}", encryptedAccountData);
 
             Map<String, String> response = new HashMap<>();
             response.put("encryptedAccount", encryptedAccountData);
@@ -56,7 +55,6 @@ public class SolicitudCambioCuentaBancariaController {
         String encryptedAccountData = requestEncrypted.get("encryptedAccount");
 
         try {
-            log.info("Actualizar cuenta bancaria con datos cifrados");
             cuentaBancariaService.updateCuentaBancaria(encryptedAccountData);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {

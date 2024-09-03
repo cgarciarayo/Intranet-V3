@@ -22,8 +22,6 @@ export function encrypt(data) {
     });
 
     const accountData = JSON.stringify({ account: data });
-    console.log(accountData);
-
     const encryptedAccount = CryptoJS.AES.encrypt(accountData, key, { iv: iv }).toString();
 
     const encryptedData = {
@@ -34,8 +32,6 @@ export function encrypt(data) {
 
     const encryptedDataString = JSON.stringify(encryptedData);
     const finalEncryptedPackage = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(encryptedDataString));
-
-    console.log("Datos cifrados y empaquetados: ", finalEncryptedPackage);
 
     return finalEncryptedPackage;
 
@@ -52,14 +48,8 @@ export function decrypt(encryptedPackage) {
       throw new Error("El paquete cifrado no es una cadena.");
     }
 
-    console.log("Paquete cifrado recibido:", encryptedPackage);
-
     const encryptedDataString = CryptoJS.enc.Base64.parse(encryptedPackage).toString(CryptoJS.enc.Utf8);
-    console.log("Cadena de datos cifrados decodificada:", encryptedDataString);
-
     const parsedPackage = JSON.parse(encryptedDataString);
-    console.log("Paquete parseado:", parsedPackage);
-
     const salt = CryptoJS.enc.Base64.parse(parsedPackage.salt);
     const iv = CryptoJS.enc.Base64.parse(parsedPackage.iv);
     const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
@@ -67,53 +57,36 @@ export function decrypt(encryptedPackage) {
       iterations: CONFIG.iterationCount
     });
 
-    console.log("Clave generada para el descifrado:", key.toString());
-
     const decrypted = CryptoJS.AES.decrypt(parsedPackage.encryptedAccount, key, { iv: iv });
-    console.log("Datos descifrados en bruto:", decrypted);
-
     const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
-    console.log("Texto descifrado:", decryptedText);
-
     const decryptedData = JSON.parse(decryptedText);
-    console.log("Datos descifrados y parseados:", decryptedData);
 
     return decryptedData.account;
   } catch (error) {
-    console.error("Error al descifrar datos: ", error);
     throw error;
   }
 }
 
 export function encryptLogin(username, password) {
-  try {
-      console.log("Starting encryption...");
-      
+  try {      
       const salt = CryptoJS.lib.WordArray.random(CONFIG.saltLength);
-      console.log("Generated salt:", salt.toString());
-
       const iv = CryptoJS.lib.WordArray.random(CONFIG.ivLength);
-      console.log("Generated iv:", iv.toString());
-
       const key = CryptoJS.PBKDF2(CONFIG.passphrase, salt, {
           keySize: CONFIG.keySize / 32,
           iterations: CONFIG.iterationCount
       });
-      console.log("Generated key:", key.toString());
 
       const encryptedUsername = CryptoJS.AES.encrypt(username, key, {
           iv: iv,
           mode: CONFIG.mode,
           padding: CONFIG.padding
       }).toString();
-      console.log("Encrypted username:", encryptedUsername);
 
       const encryptedPassword = CryptoJS.AES.encrypt(password, key, {
           iv: iv,
           mode: CONFIG.mode,
           padding: CONFIG.padding
       }).toString();
-      console.log("Encrypted password:", encryptedPassword);
 
       return { 
           encryptedUsername, 
