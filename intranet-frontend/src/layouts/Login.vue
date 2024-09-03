@@ -44,8 +44,7 @@
                       :disabled="loading"
                       solo
                       flat
-                      :rules="[rules.required]"
-                      autocomplete="off">
+                      :rules="[rules.required]">
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
                 </v-row>
@@ -57,8 +56,7 @@
                       v-model="password"
                       :disabled="loading"
                       :rules="[rules.required]"
-                      :type="showPassword ? 'text' : 'password'"
-                      autocomplete="off">
+                      :type="showPassword ? 'text' : 'password'">
                       <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'" > 
                       {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }} </v-icon>
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
@@ -86,7 +84,6 @@
 import {mapGetters} from 'vuex'
 import {AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR} from '@/store/actions/auth'
 import validations from '@/mixins/validations'
-import { encryptLogin } from '@/mixins/cryptoUtilsAES.js'
 
 export default {
     data () {
@@ -127,15 +124,17 @@ export default {
         })
       }
     },
+
     logout(){
       this.$vuetify.theme.dark=false
       this.$store.dispatch(AUTH_LOGOUT,true)
       this.$router.push('/')      
     },
+
     procesarURL(cadena) {
-      const subcadena = cadena.split('?redirect=')[1];
-      return decodeURIComponent(subcadena).replace(/%2F/g, '/');
-    },
+    const subcadena = cadena.split('?redirect=')[1];
+    return decodeURIComponent(subcadena).replace(/%2F/g, '/');
+  },
     created () {
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {
