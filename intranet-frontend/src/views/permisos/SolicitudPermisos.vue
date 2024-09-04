@@ -1436,6 +1436,11 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
+  watch: {
+    isDark(newVal) {
+      this.componentKey += 1;
+    }
+  },
   mounted() {
     this.getPermissionsTypes();
     this.getRequests();
