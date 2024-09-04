@@ -87,7 +87,6 @@ function addLineasNegocio(lineaNegocio) {
 }
 
 function updateLineasNegocio(lineaNegocio) {
-  console.log(lineaNegocio);
   return AXIOS({
     method: "put",
     url: "/api/lineasNegocio/update",

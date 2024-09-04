@@ -586,7 +586,6 @@ export default {
             .then((result) => {
               if (result.isConfirmed && this.$refs.formDomHabitual.validate()) {
                 this.$refs.formDomHabitual.reset()
-                console.log(this.editedHabitual)
                 this.saveDomicilio(this.editedHabitual)
               } else if (result.isDenied) {
                 Object.assign(this.editedHabitual, this.domHabitual)
@@ -645,8 +644,6 @@ export default {
     },
 
     saveDomicilio(domicilio) {
-      console.log(domicilio)
-      console.log(domicilio.idCiaEmpleado)
       this.message = this.$t('lOnlySaving')
       this.activaSpinner()
       if (domicilio.idCiaEmpleado === null) {
@@ -711,7 +708,6 @@ export default {
         this.editedProvisonal.idCiaEmpleado = null
       }
 
-      //console.log(typeof this.$refs.formDomProvisional)
       if (this.$refs.formDomProvisional !== undefined) {
         this.$refs.formDomProvisional.reset()
       }

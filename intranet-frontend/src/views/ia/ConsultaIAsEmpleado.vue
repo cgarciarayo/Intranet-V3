@@ -254,8 +254,6 @@ export default {
           suma[head.value] = 0
         }
       });
-
-      console.log(suma)
       this.horasJornada = suma;
     },
 

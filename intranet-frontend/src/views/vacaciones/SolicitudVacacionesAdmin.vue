@@ -478,7 +478,6 @@ export default {
         .then(() => {
           this.isCalendarLoaded = false
           this.dialogLoadSpinner = false
-          console.log(this.dialogLoadSpinner);
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.selectedDatesList = []
           this.fetchVacationRequests(idCiaEmpleado)

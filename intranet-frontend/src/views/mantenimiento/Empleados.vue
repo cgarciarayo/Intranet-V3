@@ -190,7 +190,6 @@ export default {
         })
     },
     getEmployees(pageOptions, showSpinner = false) {
-      console.log("getEmployeees");
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
@@ -453,7 +452,6 @@ export default {
     },
 
     deleteItem(item) {
-      console.log("ENTRO DELETE ITEM");
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
 
@@ -494,7 +492,6 @@ export default {
       this.resetearEditedItem()
     },
     bajaEmpleado() {
-      console.log("baja de empleado");
       empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado)
         .then(() => {
           this.getEmployees()
@@ -529,7 +526,6 @@ export default {
       this.$refs.componenteDialogo.revisarCPDAlmacenDesactivado = !(this.$refs.componenteDialogo.editedItem.idOficina === 1 || this.$refs.componenteDialogo.editedItem.idOficina === 0)
     },
     resetearEditedItem() {
-      console.log("resetea edit item");
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEmployee)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
