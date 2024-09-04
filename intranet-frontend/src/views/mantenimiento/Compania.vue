@@ -5,7 +5,7 @@
                          :search="userTextFilter"
                          :filter-active-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         @datosParaBuscar="buscarInformacion"
+                         :filter-search-function="buscarInformacion"
                          :add-function="addItem"
                          :flag-search-with-pagination="true">
     </componente-cabecera>

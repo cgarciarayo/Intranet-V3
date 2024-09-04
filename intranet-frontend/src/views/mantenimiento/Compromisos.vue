@@ -20,7 +20,7 @@
                          :page-title="pageTitle"
                          :flag-filter-active="true"
                          :filter-active-function="buscarInformacion"
-                         @datosParaBuscar="buscarInformacion"
+                         :filter-search-function="buscarInformacion"
                          :flag-search-with-pagination="true"
                          :add-function="addItem">
     </componente-cabecera>
