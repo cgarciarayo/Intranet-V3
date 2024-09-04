@@ -194,7 +194,6 @@ export default {
       gestionProyectosService
         .updateFechaBaja(this.editedItem.proyecto.idProyecto)
         .then(() => {
-          console.log("Log Then");
           this.desactivarSpinner();
           this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
@@ -246,7 +245,6 @@ export default {
       gestionProyectosService
         .borrarFechaBaja(this.editedItem.proyecto.idProyecto)
         .then(() => {
-          console.log("Log Then");
           this.desactivarSpinner();
           this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,

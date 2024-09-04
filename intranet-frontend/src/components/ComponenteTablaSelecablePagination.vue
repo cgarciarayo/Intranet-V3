@@ -201,7 +201,6 @@ export default {
 
     //Ordena la actualización cuando ve un cambio en items por pagina
     'pageOptions.itemsPerPage': function (newVal, oldVal) {
-      console.log("itemsPerPage");
       if (newVal !== oldVal) {
         this.updatePagination();
         this.updateData();
@@ -209,7 +208,6 @@ export default {
     },
       //Ordena la actualización cuando ve un cambio en total de paginas, si el numero total de paginas es menor que el anterior se queda en la primera pagina
       'totalPages':function (newVal, oldVal) {
-        console.log("totalpages");
       if (newVal !== oldVal) {
         if(newVal < oldVal){
           this.pageOptions.page=1;

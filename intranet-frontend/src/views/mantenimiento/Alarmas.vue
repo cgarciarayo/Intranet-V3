@@ -830,8 +830,7 @@ export default {
        * ***********************************************************/
 
 
-      console.log(this.editedAlarm.fechaInicio)
-      console.log(this.editedAlarm.tiempoInicio) //Construir un nuevo objeto de tipo "Date" con estos dos parámetros.
+ //Construir un nuevo objeto de tipo "Date" con estos dos parámetros.
 
       let fecha = this.fechaInicio
       let hora = this.tiempoInicio

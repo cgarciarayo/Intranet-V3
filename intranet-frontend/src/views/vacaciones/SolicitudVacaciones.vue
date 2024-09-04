@@ -223,7 +223,6 @@ export default {
       empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
         .then((response) => {
           this.empleado = response.data
-          console.log(this.empleado.idOficina)
           calendarioService.getWorkdayHoursByIdOfficeAndYear(this.empleado.idOficina, new Date().getFullYear() + 1)
             .then((responseCalendario) => {
               this.comprobarDatos = responseCalendario.data
