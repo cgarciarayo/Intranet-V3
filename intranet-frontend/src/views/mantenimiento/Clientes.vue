@@ -3,7 +3,7 @@
     <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
                          :flag-search-with-pagination="true"
-                         @datosParaBuscar="filterSearchFunction"
+                         :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos

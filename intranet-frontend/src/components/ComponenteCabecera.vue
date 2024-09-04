@@ -25,7 +25,7 @@
       <v-row v-if="flagSearchWithPagination">
         <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
                       :label="$t('lFilterCompania')" 
-                      @input="filterActiveFunction"></v-text-field>
+                      @input="filterSearchFunction"></v-text-field>
       </v-row>
       <v-row v-if="flagSearchWithPaginationName">
               <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
