@@ -580,7 +580,8 @@ export default {
     openCloseDialog() {
       this.editAlarm=false;
       this.dialog = !this.dialog
-      this.tab = 0;
+      if (!this.dialog)
+        this.tab = 0;
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
     },
@@ -595,6 +596,8 @@ export default {
 
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
+          console.log("0");
+          this.tab = 0;
           this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
           this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = item.plantilla
@@ -606,6 +609,10 @@ export default {
         
         this.dialogPeriodicEdit = true
       } else {
+        if (this.editAlarm){
+          console.log("1");
+          this.tab = 1;
+        }
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
