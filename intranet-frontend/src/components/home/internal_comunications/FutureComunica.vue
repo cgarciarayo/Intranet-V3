@@ -13,7 +13,7 @@
       <v-col cols="11">
         <v-row justify="center" class="mx-4">
         <v-tabs
-                class="pa-4 rounded-lg"
+                class="rounded-lg"
                 centered
                 hide-slider
                 background-color="background1"
@@ -45,8 +45,8 @@
     </v-row>
 
     <v-row justify="center" class="px-13 mt-5 mb-10">
-      <v-card  v-if="postPrincipal" color="backgroundMiEspacio" min-width="100%" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
-        <v-img :src="postPrincipal.img ? postPrincipal.img : null" height="320px"/>
+      <v-card  v-if="postPrincipal" color="backgroundMiEspacio" class="rounded-lg;" elevation="0">  
+        <v-img :src="postPrincipal.img ? postPrincipal.img : null" class="rounded-lg;"/>
         <div class="pa-2" style="height: auto">
           <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
             <div class="mr-5">
@@ -207,7 +207,6 @@ export default {
 </script>
 
 <style  lang="scss" scoped>
-
   .custom-link {
     text-decoration: none;
     color: inherit;
