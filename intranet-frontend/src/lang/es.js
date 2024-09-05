@@ -340,6 +340,7 @@ const messages = {
     lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
     lNoStartAndEndSpaces: 'No puede empezar ni acabar en espacio',
     lNotEndPoint: 'No puede acabar en punto',
+    lNoSpecialCharactersSimple: 'No puede contener caracteres especiales',
     lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con espacio o punto',
     lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
     lNoReservedNames: 'No puede tener un nombre reservado',

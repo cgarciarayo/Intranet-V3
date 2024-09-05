@@ -28,6 +28,7 @@
                         :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultPosition"
+                        :flagNoSpecialChar="true"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
                         :flagNombre="true"
