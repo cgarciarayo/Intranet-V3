@@ -28,6 +28,7 @@
                         :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultUE"
+                        :flagNoSpecialChar="true"
                         :flagLN="true"
                         :unidades-ejecucion="unidadesEjecucion"
                         @guardarDatos="saveItemConfirm"

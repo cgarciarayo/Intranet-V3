@@ -596,7 +596,6 @@ export default {
 
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
-          console.log("0");
           this.tab = 0;
           this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
           this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
@@ -610,7 +609,6 @@ export default {
         this.dialogPeriodicEdit = true
       } else {
         if (this.editAlarm){
-          console.log("1");
           this.tab = 1;
         }
         this.plantillaEventEdit = item.plantilla

@@ -29,6 +29,7 @@
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm"
+                        :flagNoSpecialChar="true"
                         :titulo="itemDialogTitle"
                         :flagPuestos="true"
                         :flagNombre="true"

@@ -251,6 +251,7 @@ const messages = {
   lNoEmployees: 'There are not employees for the indicated filters',
   lNoStartAndEndSpaces: 'Cannot start or end with an espace',
   lNotEndPoint: 'Cannot end with a point',
+  lNoSpecialCharactersSimple: 'Cannot contain special characters',
   lNoSpecialCharacters: 'Cannot contain special characters, start with a space, or end with a period',
   lNotEmptyNeitherSpecialCharacters: 'Cannot be empty neither contain special characters',
   lNoReservedNames: 'Cannot have a reserved name',

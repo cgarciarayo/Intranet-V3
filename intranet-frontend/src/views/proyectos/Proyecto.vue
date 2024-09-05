@@ -1006,7 +1006,7 @@ export default {
         noSpecialCharacters: (value) => {
           this.validName = value != null && (/^[a-zA-Z0-9\s.ñ]+$/i).test(value);
           return (
-            this.validName || this.$t("lNoSpecialCharacters")
+            this.validName || this.$t("lNoSpecialCharactersSimple")
           );
         },
 
