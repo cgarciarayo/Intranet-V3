@@ -30,7 +30,7 @@
         <td :class="{ 'iaRechazada': item.idEstado === 4 }">
          
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
-            :disabled="item.desplegableDeshabilitado"
+            :disabled="true"
             solo flat background-color="transparent" value="0" min="0"
             class="text-field-class inputCode pl-0 mr-3"
             @focus="setIdProyectoInput(item.idProyecto); $event.target.select();">
