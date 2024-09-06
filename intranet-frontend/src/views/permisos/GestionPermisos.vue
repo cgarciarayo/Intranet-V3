@@ -569,7 +569,7 @@ export default {
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lRegisterAlert"),
+            this.$t("lEditAlert"),
             false,
             false
           );

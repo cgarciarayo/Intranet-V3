@@ -293,9 +293,9 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
-
+            console.log(error.response);
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivaSpinner()
