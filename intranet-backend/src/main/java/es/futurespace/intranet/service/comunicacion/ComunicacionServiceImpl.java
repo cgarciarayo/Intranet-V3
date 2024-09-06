@@ -18,7 +18,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
-
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -189,7 +188,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     }
 
     public String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento) {
-
         try {
             switch (tipoDocumento) {
                 case ComunicacionConstants.TIPO_CHEQUE:
@@ -254,8 +252,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return null;
         }
     }
-    ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     /**
      * Método para obtener la lista de vídeos dependiendo de la vista desde la que se realice la petición
      *
@@ -264,7 +262,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      */
     public List<CmVideos> getAllVideos(String vistaOrigen, Integer idTipoVideo) {
-
         List<CmVideos> listVideos = new ArrayList<>();
 
         try {
@@ -314,7 +311,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción lanzada en las validaciones
      */
     public CmVideos updateVideo(CmVideos video, Integer userUidCia, String userLoggedIn) throws IntranetException {
-
         try {
             Integer idVideo = video.getIdVideo();
             CmVideos videoExist = getVideoByID(idVideo);
@@ -346,7 +342,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción lanzada cuando no se el id del vídeo es nulo
      */
     public CmVideos deleteVideo(Integer idVideo, String userLoggedIn) throws IntranetException {
-
         CmVideos videoToDelete;
 
         try {
@@ -405,7 +400,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción del campo que sea nulo
      */
     private void validateVideo(CmVideos video, String userLoggedIn) throws IntranetException {
-
         log.debug(LogConstants.LOG_VALIDATION_VIDEO, userLoggedIn, video);
 
         Date fechaPublicacion = video.getFechaPublicacion();
@@ -449,7 +443,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción del campo que sea nulo
      */
     private void validateDocument(CmDocumentos documento, String userLoggedIn) throws IntranetException {
-
         log.debug(LogConstants.LOG_VALIDATION_DOCUMENT, userLoggedIn, documento);
 
         Date fechaPublicacion = documento.getFechaPublicacion();
@@ -477,7 +470,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      */
     private void validateDocumentAndVideoCommonsCamps(Date fechaPublicacion, String nombre,
                                                       String url, String userLoggedIn) throws IntranetException {
-
         if (fechaPublicacion == null) {
             log.error(LogConstants.LOG_NULL_FECHA,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
@@ -517,12 +509,12 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             throw new IntranetException("No hay notificaciones activas disponibles.");
         }
 
-        int dayOfYear = LocalDate.now().getDayOfYear();// obtenemos el nº de día correpondiente al año
+        int dayOfYear = LocalDate.now().getDayOfYear(); // obtenemos el nº de día correpondiente al año
         int index = dayOfYear % allNotificationsActives.size(); //Con este cálculo nos aseguramos que el índice no sea mayor que la cantidad de registros activos
 
-        CmNotificaciones notificationForToday = allNotificationsActives.get(index);//escogemos la notificación correspondiente al día
+        CmNotificaciones notificationForToday = allNotificationsActives.get(index); //escogemos la notificación correspondiente al día
 
-        if (notificationForToday == null) {//En caso de que no haya una notificación para ese id
+        if (notificationForToday == null) { //En caso de que no haya una notificación para ese id
             Collections.shuffle(allNotificationsActives); // Baraja la lista para obtener una aleatoria y cogemos la primera que salga
             notificationForToday = allNotificationsActives.get(0);
         }

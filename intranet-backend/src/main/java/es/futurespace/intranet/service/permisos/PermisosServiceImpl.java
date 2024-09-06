@@ -1,24 +1,17 @@
 package es.futurespace.intranet.service.permisos;
 
-import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
 import es.futurespace.intranet.dto.permisos.TipoPermisoDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
-import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
-import es.futurespace.intranet.excel.PermisosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.ModelAndView;
 
-import jakarta.servlet.http.HttpServletResponse;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -29,16 +22,13 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 @Service
 @Log4j2
 public class PermisosServiceImpl implements PermisosService {
-
     private final PermisosRepository permisosRepository;
-
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
 
     public PermisosServiceImpl(PermisosRepository permisosRepository, SolicitudesPermisosRepository solicitudesPermisosRepository) {
         this.permisosRepository = permisosRepository;
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;
     }
-
 
     /**
      * Método para obtener todos los permisos
@@ -68,7 +58,6 @@ public class PermisosServiceImpl implements PermisosService {
         }
     }
 
-
     /**
      * Método para dar de alta un nuevo permiso
      *
@@ -97,7 +86,6 @@ public class PermisosServiceImpl implements PermisosService {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-
     }
 
     /**
@@ -189,10 +177,9 @@ public class PermisosServiceImpl implements PermisosService {
      * Método para activar un permiso
      *
      * @param idPermiso Identificador del permiso que se quiere activar
-     * @return El permiso activado
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    public CtTipoPermiso activarPermiso(Integer idPermiso) throws IntranetException {
+    public void activarPermiso(Integer idPermiso) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_FIND_PERMISO, userLogged,idPermiso);
@@ -204,7 +191,7 @@ public class PermisosServiceImpl implements PermisosService {
                 log.info(LogConstants.LOG_ACTIVAR_PERMISO_NOMBRE,userLogged,permisoConBajaNoNUll.getNombre());
                 //Pongo la fecha de baja a null
                 permisoConBajaNoNUll.setFechaBaja(null);
-                return permisosRepository.save(permisoConBajaNoNUll);
+                permisosRepository.save(permisoConBajaNoNUll);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());

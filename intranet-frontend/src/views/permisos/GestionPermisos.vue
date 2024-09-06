@@ -25,7 +25,7 @@
             v-model="permissionSearched" 
             class="text-field-class ml-3"
             append-icon="mdi-form-select" 
-            :label="$t('lFilterPermisos')" />
+            :label="$t('lFilterPermisos')"/>
         </v-col>
       </v-row>
       <v-row class="pt-0">
@@ -63,28 +63,27 @@
             class="px-3 mr-1 mt-2 py-0" style="max-width: 90px"></v-select>
         </v-row>
       </v-row>
+
       <!--Tabla-->
       <v-data-table 
-        :search="permissionSearched" 
+        :items="filteredElements" 
         @page-count="pageOptions.pageCount = $event"
         :header-props="{ sortIcon: null }" 
         :items-per-page="pageOptions.itemsPerPage" 
-        :disable-sort="true"
-        :items="permissions"
         :headers="headers" 
-        hide-default-footer fixed-header 
+        hide-default-footer 
+        fixed-header 
         class="elevation-0 table mt-3 mb-3"
         :loading-text="$t('lLoading')" 
         :options.sync="pageOptions" 
         :no-data-text="this.$t('tNoDataAvailable')"
-         :class="{
+        :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
           scrollBarHorizontal1_dark: isDark,
           scrollBarHorizontal1_light: !isDark,
         }">
-        >
-        <template v-slot:[`item.actions`]="{ item }">
+       <template v-slot:[`item.actions`]="{ item }">
           <v-menu v-if="item.fechaBaja === null" offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -121,9 +120,10 @@
             </v-list>
           </v-menu>
         </template>
-
       </v-data-table>
     </v-card>
+
+    <!--Paginación abajo-->
     <v-card color="transparent" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto">
@@ -153,11 +153,11 @@
       </v-row>
     </v-card>
 
-    <!--DIALOGO para dar de alta permiso-->
+    <!--Formulario de alta de permisos-->
     <v-dialog 
-      :max-width="width" 
-      @click:outside="closeDialog" 
-      v-model="dialog" persistent 
+      :max-width="width"
+      @click:outside="closeDialog"
+      v-model="dialog" persistent
       :key="componentKey">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-8">
@@ -170,7 +170,7 @@
             <v-col cols="12" sm="6">
               <v-text-field 
                 v-model="editedItem.nombre" 
-                class="text-field-class" 
+                class="text-field-class"
                 outlined append-icon="mdi-text"
                 :rules="[rules.val.required, rules.val.notEmptyText]">
                 <template v-slot:label>
@@ -191,13 +191,15 @@
             </v-col>
           </v-row>
           <v-row>
-            <!--Actividad-->
+             <!--Actividad-->
             <v-col cols="12" sm="6">
               <v-autocomplete 
                 outlined class="v-selector-class" 
                 append-icon="mdi-text" 
                 :label="$t('lActivityToAplicate')"
-                :items="activities.map((e) => e.nombre)" :rules="[rules.val.required]" v-model="editedItem.idActividad">
+                :items="activities.map((e) => e.nombre)" 
+                :rules="[rules.val.required]" 
+                v-model="editedItem.idActividad">
                 <template v-slot:label>
                   <div>
                     {{ $t('lActivityToAplicate') }}
@@ -208,10 +210,10 @@
             </v-col>
             <!--Check permiso por horas-->
             <v-col cols="12" sm="3">
-              <v-checkbox 
-                @change="permissionsByHour" 
+              <v-checkbox
+                @change="permissionsByHour"
                 v-model="editedItem.casoPorHoras"
-                class="my-0"
+                class="my-0" 
                 :label="$t('lPermissionHours')">
               </v-checkbox>
             </v-col>
@@ -226,9 +228,9 @@
                 append-icon="mdi-numeric" 
                 min="0"
                 max="99"
-                :label="daysOrHoursLabel" :rules="disableDays
-                  ? []
-                  : [rules.val.required, rules.val.numeric, rules.maxLength2]
+                :label="daysOrHoursLabel" :rules="disableDays 
+                ? [] 
+                : [rules.val.required, rules.val.numeric, rules.maxLength2]
                   ">
                 <template v-slot:label>
                   <div>
@@ -246,14 +248,16 @@
             </v-btn>
             <v-btn :class="{
               btn_selector_light: !isDark,
-              btn_selector_dark: isDark,
-            }" @click="closeDialog">{{ $t("bCancel") }}</v-btn>
+              btn_selector_dark: isDark}"
+              @click="closeDialog">{{ $t("bCancel") }}
+            </v-btn>
           </v-row>
         </v-card>
       </v-form>
     </v-dialog>
   </div>
 </template>
+
 <script>
 import { permisosService } from "@/services/permisos/permisos.service";
 import LoadSpinner from "../../components/LoadSpinner.vue";
@@ -286,7 +290,7 @@ export default {
         page: 1,
         itemsPerPage: 10,
         totalPages: 0,
-        pageCount: 0,
+        pageCount: 0
       },
       activities: [],
       //Edit
@@ -296,17 +300,16 @@ export default {
         nombre: "",
         dias: 0,
         descripcion: "",
-        casoPorHoras: false,
+        casoPorHoras: false
       },
       headers: [
         {
           text: this.$t("lName"),
           value: "nombre",
           class: "headerTableColor",
-          align: "left",
+          align: "left"
         },
         {
-          // text: this.$t("lDaysNumber"),
           text: "Nº Dias/Horas",
           value: "dias",
           class: "headerTableColor",
@@ -314,7 +317,6 @@ export default {
           filterable: false,
           align: "left",
         },
-
         {
           text: this.$t("lDescription"),
           value: "descripcion",
@@ -330,24 +332,13 @@ export default {
           filterable: false,
           align: "left",
         },
-
         { value: "actions", align: "right", class: "headerTableColor" },
       ],
-
       permissions: [],
-
       permissionSearched: "",
-
       rules: {
         val: validations,
-        maxLength2: (value) => {
-          const valueString = String(value);
-          return (
-            !valueString ||
-            (valueString && valueString.length <= 2) ||
-            this.$t("lMaxLengthDefault")
-          );
-        },
+        maxLength2: (value) => String(value).length <= 2 || this.$t("lMaxLengthDefault"),
       },
     };
   },
@@ -389,40 +380,35 @@ export default {
               this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]),
+                this.$t("e" + error.response.data.errorKey),
                 false,
                 false
               );
             })
-            .finally(() => {
-              this.desactiveSpinner();
-            });
+            .finally(() => this.desactiveSpinner());
         } else if (result.isDismissed) {
           this.editedIndex = -1;
         }
       });
     },
-
     activeSpinner() {
       this.dialogLoadSpinner = true;
     },
     desactiveSpinner() {
       this.dialogLoadSpinner = false;
     },
-
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
       this.titleAviso = title;
       this.stringAviso = message;
       this.isPersistent = persistent;
       this.buttonYesOrNo = buttons;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      if (!this.buttonYesOrNo) this.$refs.modalDialog.popUp();
     },
-
     addItem() {
-      this.forceRerender()
+      this.forceRerender();
       this.disableSpecialCondition = true;
-      this.editedItem = Object.assign({}, this.defaultPermission);
+      this.editedItem = { ...this.defaultPermission };
       this.dialog = true;
     },
     save() {
@@ -430,11 +416,9 @@ export default {
         if (this.editedIndex > -1) {
           //si ya existe
           this.updatePermission(this.editedItem);
-
         } else {
           this.savePermission(this.editedItem);
         }
-
         this.closeDialog();
         this.resetValidation();
       }
@@ -442,11 +426,10 @@ export default {
     editItem(item) {
       //busco el index del item para editar
       this.editedIndex = this.permissions.indexOf(item);
-      this.editedItem = Object.assign({}, item);
+      this.editedItem = { ...item };
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.idTipoActividad === item.idActividad
       )[0].nombre;
-
       this.dialog = true;
     },
     closeDialog() {
@@ -455,17 +438,17 @@ export default {
       this.resetValidation();
     },
     getActivities() {
-      tipoActividadService.retrieveActivitiesPermission().then((response) => {
+      tipoActividadService.retrieveActivitiesPermission()
+      .then((response) => {
         this.activities = response.data;
       });
     },
-
     getPermissions() {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.permissions = [];
       permisosService
-        .getPermissions()
+        .getAllPermissions()
         .then((response) => {
           if (this.filterActive) {
             this.permissions = response.data.filter(
@@ -477,17 +460,14 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos(
-            error,
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
         })
-        .finally(() => {
-          this.desactiveSpinner();
-        });
+        .finally(() => this.desactiveSpinner());
     },
     validar() {
       return this.$refs.form.validate();
@@ -509,13 +489,9 @@ export default {
      * - Asegura que el campo de "Número de días" está habilitado si "Permiso por horas" está activo.
      */
     permissionsByHour() {
-      if (this.editedItem.casoPorHoras) {
-        this.disableDays = false;
-      }
+      this.disableDays = !this.editedItem.casoPorHoras;
     },
- 
     savePermission(editedItem) {
-
       this.message = this.$t("lSaving");
       this.activeSpinner();
       this.editedItem = editedItem;
@@ -588,7 +564,6 @@ export default {
           this.resetValidation();
         });
     },
-
     filterPermissionsByActive() {
       this.permissions = this.permissions.filter(
         (item) => item.fechaBaja === null
@@ -664,7 +639,20 @@ export default {
   },
 
   computed: {
-    //Validación para que el formulario no deje pulsar el botón de Guardar hasta que no esten los campos obligatorios
+    filteredElements() {
+      if (!this.permissionSearched) {
+        return this.permissions;
+      }
+      const searchTerm = this.permissionSearched.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const filteredResults = this.permissions.filter((element) => {
+        const normalizedElementName = element.nombre
+          ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+          : '';
+        return normalizedElementName.includes(searchTerm);
+      });
+
+      return filteredResults;
+    },
     isFormValid() {
       return this.editedItem.nombre &&
              this.editedItem.idActividad &&

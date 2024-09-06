@@ -12,7 +12,8 @@
       :flagNombre="true" @guardarDatos="saveItemConfirm" :titulo="itemDialogTitle" :key="componentKey">
     </componente-dialogo>
     <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers"
-      :call-edit="editItem" :call-delete="deleteItem"></componente-tabla>
+      :call-edit="editItem" :call-delete="deleteItem">
+    </componente-tabla>
   </div>
 </template>
 
@@ -79,7 +80,7 @@ export default {
           cellClass: "text-truncate truncate-config",
           width: 100,
           align: "left",
-          class: "headerTableColor" /* TODO REVISAR , width: '15%' */,
+          class: "headerTableColor",
         },
         {
           text: this.$t("lOffice"),
@@ -113,7 +114,7 @@ export default {
           width: 100,
           align: "left",
           class:
-            "headerTableColor" /* TODO REVISAR , width: '10%',align:'left'*/,
+            "headerTableColor",
         },
         {
           value: "actions",
@@ -139,14 +140,10 @@ export default {
     },
     filteredElements() {
       return this.documents.filter((element) => {
-        let toSearch = element.nombre;
-
-        return this.search
-          ? !this.search
-            .toLowerCase()
-            .split(" ")
-            .some((p) => !toSearch.toLowerCase().includes(p))
-          : " ";
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        let searchTerm = this.search ? this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        return (this.search ? !searchTerm.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : true);
       });
     },
     isDark() {
@@ -176,7 +173,6 @@ export default {
       this.search = search;
     },
     getDocuments() {
-      //activamos el LoadSpinner
       this.activarSpinner();
       this.message = this.$t("lPerformingSearch");
       comunicacionService
@@ -194,9 +190,7 @@ export default {
           );
         });
     },
-
     actionSelection(editedItem) {
-      
       this.editedItem = editedItem;
       if (this.editedItem.idDocumento === undefined) {
         this.newDocument(this.editedItem);
@@ -204,8 +198,6 @@ export default {
         this.updateDocument(this.editedItem);
       }
     },
-
-
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
@@ -326,7 +318,7 @@ export default {
     },
     close() {
       if (this.dialogEdit) {
-        this.dialogEdit = false; // Cierra el diálogo de edición sin restablecer los valores
+        this.dialogEdit = false;
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
@@ -336,7 +328,6 @@ export default {
         this.dialogEdit = false;
       }
     },
-
     closeDelete() {
       this.resetearEditedItem();
     },

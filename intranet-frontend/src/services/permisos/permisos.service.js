@@ -5,7 +5,7 @@ export const permisosService={
     updatePermission,
     deletePermission,
     bajaPermission,
-    getPermissions,
+    getAllPermissions,
     activatePermission
 }
 
@@ -33,7 +33,7 @@ function updatePermission(permission){
     })
 }
 
-function deletePermission(id){//O dar de baja
+function deletePermission(id){
     return AXIOS({
         method:'put',
         url:'/api/permiso/deletePermission/'+id,
@@ -65,15 +65,14 @@ function activatePermission(id){
           }
     })
 }
-function getPermissions(){
+
+function getAllPermissions(){
     return AXIOS({
         method:'get',
         url:'/api/permiso',
-        
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
           }
     })
-}  
-
+}
