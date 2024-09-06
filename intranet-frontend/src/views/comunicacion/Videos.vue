@@ -34,7 +34,8 @@
                       :key="componentKey">
   </componente-dialogo>
   <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                    :call-delete="deleteItem"></componente-tabla>
+                    :call-delete="deleteItem">
+  </componente-tabla>
 </div>
 </template>
 
@@ -106,14 +107,14 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-    filteredElements(){
+    filteredElements() {
       return this.videos.filter((element) => {
-          let toSearch = element.nombre
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        let searchTerm = this.search ? this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
 
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-
-        })
+        return (this.search ? !searchTerm.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : true);
+      });
     },
     isDark(){
       return this.$vuetify.theme.dark;
