@@ -313,9 +313,9 @@ export default {
 
       serviceMethod(this.editedItem)
         .then(() => {
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
           this.getAllTipoCliente();
           this.resetearEditedItem();
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)

@@ -2198,7 +2198,7 @@ export default {
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lEditAlert"),
+            item.estado ? this.$t("lActiveAlarm") : this.$t("lNotActiveAlarm") ,
             false,
             false
           );

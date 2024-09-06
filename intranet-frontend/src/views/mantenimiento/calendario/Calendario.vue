@@ -622,7 +622,7 @@ export default {
           this.cancelCalendar()
           this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterCalendar'), false, false)
         })
         .catch((error) => {
           this.cancelCalendar()
@@ -639,7 +639,7 @@ export default {
     deleteCalendar(calendarItemsList) {
       calendarioService.deleteCalendar(calendarItemsList)
         .then(() => {
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert1'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lUnRegisterCalendar'), false, false)
           this.cancelCalendar()
           this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
