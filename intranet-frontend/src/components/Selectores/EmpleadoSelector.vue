@@ -434,6 +434,15 @@ export default {
       this.retrieveEmpleados()
     }
   },
+  watch:{
+    dialogEmpleadoSelector(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecable.pageOptions.page = 1
+        this.$refs.componenteTablaSelecable.pageOptions.itemsPerPage = 5
+        this.filterActive = true
+      }
+    }
+  },
 
   computed: {
     pageTitleFinal() {

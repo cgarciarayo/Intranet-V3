@@ -383,6 +383,10 @@ export default {
     dialogProyectoSelector(newValue) {
       if (!newValue) {
         this.$refs.componenteTableSelecable.selectedObject = []
+        this.$refs.componenteTableSelecable.pageOptions.page = 1
+        this.$refs.componenteTableSelecable.pageOptions.itemsPerPage = 5
+        this.filterActive = true
+        
       }
     },
     proyectoSelected: function () {
