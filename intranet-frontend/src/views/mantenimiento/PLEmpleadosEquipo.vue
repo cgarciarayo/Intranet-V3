@@ -189,16 +189,18 @@ export default {
      searchEquipoDeTrabajo(){
       /**Para acceder a variables del hijo */
       this.selectedId = this.$refs.componenteCabecera.selectedIdsEmployees[0]
+      this.selectedId = this.$refs.componenteCabecera.selectedIdsEmployees[0]
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
-      if(this.fechaInicio == ''){
-        this.fechaInicio = null
+
+      if (this.fechaInicio === '' || this.fechaInicio === null) {
+        this.fechaInicio = null;
       }
-      if(this.fechaFin == ''){
-        this.fechaFin = null
+      if (this.fechaFin === '' || this.fechaFin === null) {
+        this.fechaFin = null;
       }
 
-      if(this.$refs.form.validate()) {
+      if (this.$refs.form.validate()) {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')

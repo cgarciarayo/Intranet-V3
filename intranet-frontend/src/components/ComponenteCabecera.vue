@@ -260,84 +260,89 @@
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagInitialDateWorkteam">
-          <!--  Filtro por fecha para equipos de trabajo -->
-          <v-menu
-              class="px-4 ma-4"
-              v-model="calendarStartDate"
-              ref="menuWarrantyDateEnd"
-              :close-on-content-click="false"
-              transition="scale-transition"
-              offset-y 
-              min-width="350px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined readonly
-                            class="text-field-class"
-                            append-icon="mdi-calendar-month-outline"
-                            @keydown.enter="find"
-                            :value="setSeparatorToDatePickerDays(filterInitialDate)"                           
-                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''"
-                            >
-                            <template v-slot:label>
-                              <div>
-                                {{ $t('lStartDateShort') }} 
-                              </div>
-                            </template>
-              </v-text-field>
-            </template>
-            <v-date-picker
-                @input="calendarStartDate = false"
-                v-if="calendarStartDate"
-                v-model="filterInitialDate"
-                :max="filterFinalDate"
-                width="350px"
-                locale="es-ES"
-                first-day-of-week="1"
-            >
+  <!--  Filtro por fecha de inicio para equipos de trabajo -->
+  <v-menu
+    class="px-4 ma-4"
+    v-model="calendarStartDate"
+    ref="menuWarrantyDateEnd"
+    :close-on-content-click="false"
+    transition="scale-transition"
+    offset-y min-width="auto"
+  >
+    <template v-slot:activator="{ on, attrs }">
+      <v-text-field
+        outlined
+        readonly
+        clearable
+        class="text-field-class"
+        append-icon="mdi-calendar-month-outline"
+        @keydown.enter="find"
+        :value="setSeparatorToDatePickerDays(filterInitialDate)"
+        v-bind="attrs"
+        v-on="on"
+        @click:append="on.click"
+        @click:clear="clearDates"
+      >
+        <template v-slot:label>
+          <div>{{ $t('lStartDateShort') }}</div>
+        </template>
+      </v-text-field>
+    </template>
+    <v-date-picker
+      @input="calendarStartDate = false"
+      v-if="calendarStartDate"
+      v-model="filterInitialDate"
+      :max="filterFinalDate"
+      width="300"
+      locale="es-ES"
+      first-day-of-week="1"
+    />
+  </v-menu>
+</v-col>
 
-            </v-date-picker>
-          </v-menu>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagFinalDateWorkteam">
-          <!-- Filtro por fecha para equipos de trabajo-->
-          <v-menu
-              class="px-4 ma-4"
-              v-model="calendarFinalDate"
-              ref="menuWarrantyDateEnd"
-              :close-on-content-click="false"
-              transition="scale-transition"
-              offset-y 
-              min-width="350px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined readonly
-                            class="text-field-class"
-                            :disabled="filterInitialDate.length === 0"
-                            @keydown.enter="find"
-                            append-icon="mdi-calendar-month-outline"
-                            :value="setSeparatorToDatePickerDays(filterFinalDate)"
-                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
-                            <template v-slot:label>
-                              <div>
-                                {{ $t('lEndDate') }} 
-                              </div>
-                            </template>
-              </v-text-field>
-            </template>
-            <v-date-picker
-                @input="calendarFinalDate = false"
-                v-if="calendarFinalDate"
-                v-model="filterFinalDate"
-                :min="filterInitialDate"
-                :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
-                width="350px"
-                locale="es-ES"
-                first-day-of-week="1"
-            >
+<v-col cols="12" sm="3" v-if="flagFinalDateWorkteam">
+  <!-- Filtro por fecha de fin para equipos de trabajo-->
+  <v-menu
+    class="px-4 ma-4"
+    v-model="calendarFinalDate"
+    ref="menuWarrantyDateEnd"
+    :close-on-content-click="false"
+    transition="scale-transition"
+    offset-y min-width="auto"
+  >
+    <template v-slot:activator="{ on, attrs }">
+      <v-text-field
+        outlined
+        readonly
+        clearable
+        class="text-field-class"
+        append-icon="mdi-calendar-month-outline"
+        @keydown.enter="find"
+        :value="setSeparatorToDatePickerDays(filterFinalDate)"
+        v-bind="attrs"
+        v-on="on"
+        @click:append="on.click"
+        @click:clear="filterFinalDate = ''"
+        :disabled="filterInitialDate.length === 0"
+      >
+        <template v-slot:label>
+          <div>{{ $t('lEndDate') }}</div>
+        </template>
+      </v-text-field>
+    </template>
+    <v-date-picker
+      @input="calendarFinalDate = false"
+      v-if="calendarFinalDate"
+      v-model="filterFinalDate"
+      :min="filterInitialDate"
+      :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate)"
+      width="300"
+      locale="es-ES"
+      first-day-of-week="1"
+    />
+  </v-menu>
+</v-col>
 
-            </v-date-picker>
-          </v-menu>
-        </v-col>
         <v-col cols="12" sm="3" v-if="flagInitialDate">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -1560,6 +1565,10 @@ export default {
     }
   },
   methods: {
+    clearDates() {
+      this.filterInitialDate = '';
+      this.filterFinalDate = '';
+    },
     buscarInformacion(item) {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {

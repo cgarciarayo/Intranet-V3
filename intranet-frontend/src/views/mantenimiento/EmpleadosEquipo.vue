@@ -268,8 +268,6 @@ export default {
       
     },
   },
-
-  
   computed: {
     getFlagExport(){
       return this.equipoDeTrabajoEmpleadoList.length > 0
@@ -289,9 +287,8 @@ export default {
 </script>
 
 <style scoped>
-.card-consultas{
-  padding-right: 20px;
-  padding-left: 20px;
-}
-
+  .card-consultas{
+    padding-right: 20px;
+    padding-left: 20px;
+  }
 </style>
