@@ -549,7 +549,7 @@
                     </v-form>
                     <componente-tabla-selecable ref="componenteTablaSelecableWorkTeam" :headers="headers"
                       :elements="filteredWorkTeam" :item-key="itemKey" :selection="false"
-                      :selected-elements="workTeamSelected" @saveObjects="saveEquipo">
+                      :selected-elements="listaEquipoSeleccionado" @saveObjects="saveEquipo">
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
                       <v-btn color="primary" class="mr-2" @click="saveWorkTeam" :disabled="!this.dedicationPorcentage || !this.fechaInicioEm || !this.fechaFinEm">
@@ -566,7 +566,7 @@
                     <componente-tabla v-if="proyectoDTO.empleadosEquipo.length !== 0" :headers="workTeamHeaders"
                       :elements="proyectoDTO.empleadosEquipo"
                       :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
-                      :flag-validadores-y-equipo="true">
+                      :key="componentKey" :flag-validadores-y-equipo="true">
                     </componente-tabla>
                   </v-col>
                 </v-row>
@@ -1131,6 +1131,14 @@ export default {
       workTeamDialog: false,
       allWorkTeam: [],
       workTeamSelected: [],
+      listaEquipoSeleccionado: [],
+      listaVacia: [],
+      tamañoEquipo: [],
+      workTeamSelectedBackup: [], 
+      valDelete: [],
+      idPr: null,
+      aux : null,
+      componentKey: 0,
       workTeam: [],
       workTeamSearch: "",
       fechaInicioEmDialog: false,
@@ -1364,6 +1372,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     showMoreBudget(valor) {
       this.showMoreBudgetOptions = valor;
     },
@@ -1660,6 +1671,13 @@ export default {
           this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
           this.proyectoDTO = response.data
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+
+          // ---> Nota: para el equipo de trabajo se crea una copia de seguridad para el caso de cancelar edición, así 
+          //se vuelve a guardar el equipo de trabajo original del proyecto.
+          this.workTeamSelectedBackup = JSON.parse(JSON.stringify(this.proyectoDTO.empleadosEquipo))
+          
+          this.tamañoEquipo = this.workTeamSelected.length
+          this.idPr = response.data.proyecto.idProyecto
           this.offers = this.proyectoDTO.ofertas
           this.orders = this.proyectoDTO.pedidos
           this.validatorsSelected = this.proyectoDTO.validadores
@@ -1865,6 +1883,7 @@ export default {
               this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
 
               this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+              this.tamañoEquipo = this.workTeamSelected.length
             }
           }
         }
@@ -1892,9 +1911,26 @@ export default {
       this.validatorsSelected = this.proyectoDTO.validadores
     },
     deleteValidator(item) {
+
+      /*************************************************************************************************************
+       * Modificación: se guardan los validadores en una copia de seguridad para que cuando se de el caso de que   *
+       * el usuario cancele los cambios, se vuelvan a guardar los originales que tenía el proyecto.                *
+       *************************************************************************************************************/
+
+      let validatorDelete = item
+      this.valDelete.push(item.idCiaEmpleado) // ---> Nota: se crea una copia de seguridad con los validadores eliminados (por si el usuario cancela).
       let index = this.proyectoDTO.validadores.indexOf(item)
       this.proyectoDTO.validadores.splice(index, 1)
       this.validatorsSelected = this.proyectoDTO.validadores
+
+      proyectoService.deleteValidator(validatorDelete.idCiaEmpleado, this.idPr)
+              .then((response) => {
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
     },
 
     /*EQUIPO DE TRABAJO*/
@@ -1910,44 +1946,95 @@ export default {
         })
     },
     saveEquipo(equipo) {
-      this.workTeamSelected = equipo
+      //this.workTeamSelected = equipo
+      if(this.aux == null)
+      {
+        this.listaEquipoSeleccionado = equipo
 
+        //for(let i=0; i<this.listaEquipoSeleccionado.length; i++)
+        //{
+          this.workTeamSelected.push(this.listaEquipoSeleccionado[0])  
+        //}
+      }
+      else
+      {
+        this.aux = null
+      }    
     },
     saveWorkTeam() {
 
       if (this.$refs.formWorkTeam.validate()) {
-        for (const empleado of this.workTeamSelected) {
-          let emAux = empleado
+        for(let i=this.tamañoEquipo; i<this.tamañoEquipo+this.listaEquipoSeleccionado.length; i++)
+        {          
+            let emAux = this.workTeamSelected[i]
+            this.workTeamSelected[i] = null // ---> Nota: El nuevo empleado siempre en la última posición del array.
+            
+        //for (const empleado of this.workTeamSelected) {
+          //let emAux = empleado
+          /*this.listaEquipo.push(emAux)
           let indexEmSelected = this.proyectoDTO.empleadosEquipo.findIndex(empleadoE =>
             empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
           )
-          if (indexEmSelected === -1) {
+          if (indexEmSelected === -1) {*/
             emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
             emAux.fechaFin = this.parseDate(this.fechaFinEm)
             emAux.dedicacion = this.dedicationPorcentage
             emAux.estado = 0
 
-            this.proyectoDTO.empleadosEquipo.push(emAux)
-          }
-        }
-        this.proyectoDTO.empleadosEquipo = this.workTeamSelected
-        this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+            //this.proyectoDTO.empleadosEquipo.push(emAux)
+            this.workTeamSelected[i] = emAux
+            this.proyectoDTO.empleadosEquipo = this.workTeamSelected            
+            this.aux = 1            
+          }//}
+        //}
+        //this.listaEquipo.concat(this.workTeamSelected)
+        //this.proyectoDTO.empleadosEquipo = this.workTeamSelected
+        this.tamañoEquipo = this.workTeamSelected.length
+        //this.listaEquipoSeleccionado = this.workTeamSelected
+        //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
         this.closeSaveEquipoTrabajo()
+        this.forceRerender()
       }
     },
+
+    //Editar Empleado del Equipo de Trabajo.
     saveEditEmpleadoEquipo() {
+
+      const equipoAuxiliar = this.workTeamSelectedBackup
 
       if (this.$refs.formEmpleadoEquipo.validate()) {
         let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
           empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
-        if (empleadoEdit !== null) {
-          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
-          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
+        if (empleadoEdit !== null) {      
+         
+          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit) //Se guardan los datos nuevos para poder actualizar la tabla...
+          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)      //...ya que de no hacerlo aquí, no se actualiza.
           empleadoEdit.dedicacion = this.dedicationPorcentageEdit
           empleadoEdit.estado = 0
-          this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
-          this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
+
+          let indice = 0 // ---> Nota: dicha variable se utiliza para que no replique en la tabla el empleado editado y aparezca dos veces.
+          this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(empleadoEdit)
+          indice = this.editedIndex
+          this.workTeamSelectedBackup = equipoAuxiliar
+
+          // ---> Nota: en la petición al back, se realiza la conversión del formato de fecha DD/MM/AA a AA-MM-DD
+          proyectoService.editEmployeeOfWorkTeam(empleadoEdit.idCiaEmpleado, (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null, 
+                                                                             (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null, 
+                                                                              this.fechaInicioEmEdit, this.fechaFinEmEdit, this.dedicationPorcentageEdit, this.idPr)
+
+                .then((response) => {                                           
+
+                this.proyectoDTO.empleadosEquipo.splice(indice, 1) //Una vez actualizada la BBDD, se actualiza la tabla.
+                this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
         }
+
         this.closeEditEmpleadoEquipo()
       }
     },
@@ -1955,8 +2042,15 @@ export default {
       this.closeEditEmpleadoEquipo()
     },
     cancelWorkTeam() {
-      this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-      this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+      //this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+      //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+      
+
+      /*for(let i=this.tamañoEquipo-1; i<this.workTeamSelected.length; i++)
+      {
+        this.workTeamSelected.splice(i, 1)
+      }*/
+      this.workTeamSelected.splice(this.tamañoEquipo) // ---> Nota: A partir del índice pasado por parámetro, elimina lo restante. Así el equipo se mantiene.
       this.closeSaveEquipoTrabajo()
     },
     editEmployeeWorkTeam(item) {
@@ -1967,6 +2061,8 @@ export default {
       this.dedicationPorcentageEdit = this.editedItem.dedicacion
       this.dialogEditEmployeeWorkTeam = true
     },
+
+    //Borrar Empleado del Equipo de Trabajo.
     deleteWorkTeam(item) {
       if (this.proyectoDTO.proyecto.idCiaRT === item.idCiaEmpleado) {
         this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"))
@@ -1975,10 +2071,26 @@ export default {
         this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
-              this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
-              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-              this.resetEditedItem()
+
+              /********************************************************************************************
+               * Modificación: se ha habilitado la acción de eliminar al empleado del equipo de trabajo   *
+               * pasando como parámetro el objeto del empleado, de dónde se obtiene su "idCiaEmpleado",   *
+               * junto al proyecto al que pertenece y se está editando en tiempo real.                    *
+               ********************************************************************************************/
+
+              proyectoService.deleteEmployeeOfWorkTeam(item, this.idPr)
+              .then((response) => {
+        
+                this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item) //Cuando se recibe la respuesta del borrado desde...
+                this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)     //...el back, se elimina la fila de la tabla.
+                this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+                this.resetEditedItem()
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
             }
           })
 
@@ -1995,6 +2107,7 @@ export default {
       this.$refs.formWorkTeam.reset()
       this.$refs.componenteTablaSelecableWorkTeam.page = 1;
       this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5;
+      this.listaEquipoSeleccionado = []
     },
     closeEditEmpleadoEquipo() {
       this.dialogEditEmployeeWorkTeam = false
@@ -2641,6 +2754,32 @@ export default {
       }
     },
     cancel() {
+
+      /*************************************************************************************
+       * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
+       * y por tanto, mantener el equipo de trabajo original del proyecto.                 *
+       * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
+       * validadores originales del proyecto.                                              *
+       *************************************************************************************/
+
+      proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+              .then((response) => {    
+
+                proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+                .then((response) => {
+
+                })
+                .catch((error) => {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+                })
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+    
       this.$router.go(-1)
       this.clearValidations()
     },

@@ -10,7 +10,12 @@ export const proyectoService = {
     retrieveProjectWorkTeamInfo,
     pasarActividad,
     getNumDaysTeamWork,
-    exportWorkteam
+    exportWorkteam,
+    deleteEmployeeOfWorkTeam,
+    editEmployeeOfWorkTeam,
+    cancelWorkTeam,
+    deleteValidator,
+    addValidator
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -130,4 +135,82 @@ function exportWorkteam(workteam){
           Authorization: sessionStorage.getItem("token"),
         },
       });
+}
+
+function deleteEmployeeOfWorkTeam (deleteEmpleados, idProyecto) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/deleteEmployeeOfWorkteam/' + idProyecto,
+        params: {
+            idCiaEmpleado: deleteEmpleados.idCiaEmpleado
+        },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/editEmployeeOfWorkteam/' + idProyecto,
+        params: {
+            idCiaEmpleado: idCiaEmpleado,
+            fechaInicioOld: fechaInicioOld,
+            fechaFinOld: fechaFinOld,
+            fechaInicioNew: fechaInicioNew,
+            fechaFinNew: fechaFinNew,
+            dedicationPorcentageEdit: dedicationPorcentageEdit
+        },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function cancelWorkTeam (equipo, idProyecto) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/cancelWorkteam',
+        data: equipo,
+        params:{
+            idProyecto: idProyecto
+        },
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: sessionStorage.getItem("token"),
+        },
+    })
+}
+
+function deleteValidator (idCiaEmpleado, idProyecto) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/deleteValidator',
+        params:{
+            idCiaEmpleado: idCiaEmpleado,
+            idProyecto: idProyecto
+        },
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function addValidator (validadores, idProyecto) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/addValidator',
+        data: validadores,
+        params:{
+            idProyecto: idProyecto
+        },
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
