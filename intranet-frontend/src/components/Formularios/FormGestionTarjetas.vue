@@ -149,7 +149,7 @@
                     :nudge-right="40"
                     transition="scale-transition"
                     offset-y
-                    min-width="auto"
+                    min-width="350px"
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
@@ -171,7 +171,7 @@
                       @input="modalFechaInicio = false"
                       v-model="editedTarjeta.fechaAltaTarjeta"
                       :max="editedTarjeta.fechaBajaTarjeta"
-                      width="300"
+                      width="350px"
                       locale="es-ES"
                       :first-day-of-week="1"
                   >
@@ -186,7 +186,7 @@
                     :nudge-right="40"
                     transition="scale-transition"
                     offset-y
-                    min-width="auto"
+                    min-width="350px"
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
@@ -207,7 +207,7 @@
                       @input="modalFechaFin = false"
                       v-model="editedTarjeta.fechaBajaTarjeta"
                       :min="now > editedTarjeta.fechaAltaTarjeta ? now : editedTarjeta.fechaAltaTarjeta"
-                      width="300"
+                      width="350px"
                       locale="es-ES"
                       :first-day-of-week="1"
                   >
@@ -407,6 +407,14 @@ export default {
 </script>
 
 <style>
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
 
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
 </style>
 

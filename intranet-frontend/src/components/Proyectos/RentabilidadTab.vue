@@ -119,7 +119,7 @@
             :nude-right="40"
             transition="scale-transition"
             offset-y
-            min-width="auto"
+            min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
@@ -140,7 +140,7 @@
                 locale="es-ES"
                 @input="moreBudget.fechaFinDialog = false"
                 :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
-                width="300"
+                width="350px"
                 first-day-of-week="1"
               ></v-date-picker>
           </v-menu>
@@ -1129,3 +1129,14 @@ export default {
   },
 };
 </script>
+<style>
+  .v-date-picker-table .v-btn {
+    padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+  }
+
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
+</style>
