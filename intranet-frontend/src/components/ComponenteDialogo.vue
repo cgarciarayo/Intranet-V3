@@ -33,7 +33,7 @@
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
-                max-width="290px"
+                max-width="350px"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -59,6 +59,7 @@
                   v-model="editedItem.fechaPublicacion"
                   locale="es-ES"
                   :first-day-of-week="1"
+                  width="350px"
                   show-current
                   @input="
                     modalDate = false;
@@ -590,6 +591,7 @@
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
+                min-width="350px"
                
               >
                 <template v-slot:activator="{ on, attrs }">
@@ -620,7 +622,7 @@
                   v-if="calendarioFechaInicio"
                   v-model="editedItem.fechaAltaCia"
                   :max="editedItem.fechaBajaCia"
-                  width="300"
+                  width="350px"
                   locale="es-ES"
                   first-day-of-week="1"
                   @change="emitFechaAltaCia"
@@ -635,6 +637,7 @@
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
+                min-width="350px"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -659,7 +662,7 @@
                   v-if="calendarioFechaFin"
                   v-model="editedItem.fechaBajaCia"
                   :min="editedItem.fechaAltaCia"
-                  width="300"
+                  width="350px"
                   locale="es-ES"
                   first-day-of-week="1"
                 >
@@ -889,7 +892,7 @@
                 transition="scale-transition"
                 offset-y
                 :nudge-right="80"
-                max-width="300px"
+                min-width="350px"
                 >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -916,7 +919,7 @@
                 <v-date-picker
                   v-model="editedItem.fechaInicioAplicacion"
                   @input="calendarioPuestos = false"
-                  width="300"
+                  width="350px"
                   locale="es-ES"
                   first-day-of-week="1"
                 ></v-date-picker>
@@ -1709,3 +1712,14 @@ export default {
   },
 };
 </script>
+<style>
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
+
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
+</style>

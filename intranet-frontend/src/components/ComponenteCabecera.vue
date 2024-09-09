@@ -122,7 +122,7 @@
               v-model="calendarInitialMonth"
               ref="menuStartDateEnd"
               :close-on-content-click="false"
-              min-width="auto"
+              min-width="350px"
               transition="scale-transition"
               offset-y
           >
@@ -146,7 +146,7 @@
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
                 :max="filterFinalMonth || nowDate"
-                width="380" type="month"
+                width="350px" type="month"
                 locale="es-ES">
             </v-date-picker>
           </v-menu>
@@ -159,7 +159,8 @@
               ref="menuEndDateEnd"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y 
+              min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -183,7 +184,7 @@
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
                 :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
-                width="380"
+                width="350px"
                 locale="es-ES" type="month">
             </v-date-picker>
           </v-menu>
@@ -196,7 +197,8 @@
               ref="validationDatePîcker"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y 
+              min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -213,7 +215,7 @@
                 v-model="validationDate"
                 :max="periodOfValidation.last"
                 :min="periodOfValidation.first"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -349,7 +351,8 @@
               ref="menuWarrantyDateEnd"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y 
+              min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -372,7 +375,7 @@
                 v-if="calendarStartDate"
                 v-model="filterInitialDate"
                 :max="filterFinalDate"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -388,7 +391,8 @@
               ref="menuWarrantyDateEnd"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y 
+              min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -412,7 +416,7 @@
                 v-model="filterFinalDate"
                 :min="filterInitialDate"
                 :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -428,7 +432,7 @@
               ref="menuWarrantyDateEnd"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -451,7 +455,7 @@
                 v-model="filterInitialDate"
                 :max="filterFinalDate"
                 :allowed-dates="maxInitialLongTermDate"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -467,7 +471,7 @@
               ref="menuWarrantyDateEnd"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -491,7 +495,7 @@
                 v-model="filterFinalDate"
                 :min="filterInitialDate"
                 :allowed-dates="minFinalLongTermDate"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -503,7 +507,7 @@
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
                   ref="menuStartDateStart" :close-on-content-click="false" transition="scale-transition" offset-y
-                  min-width="auto">
+                  min-width="350px">
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly clearable
@@ -514,7 +518,7 @@
               </v-text-field>
             </template>
             <v-date-picker @input="calendarStartDateStartActive = false" v-if="calendarStartDateStartActive"
-                           v-model="filterStartDateDesde" :max="filterStartDateHasta" width="300" locale="es-ES"
+                           v-model="filterStartDateDesde" :max="filterStartDateHasta" width="350px" locale="es-ES"
                            first-day-of-week="1">
             </v-date-picker>
           </v-menu>
@@ -526,7 +530,7 @@
               v-model="calendarStartDateEndActive"
               ref="menuStartDateEnd"
               :close-on-content-click="false"
-              min-width="auto"
+              min-width="350px"
               transition="scale-transition"
               offset-y
           >
@@ -545,7 +549,7 @@
                 v-if="calendarStartDateEndActive"
                 v-model="filterStartDateHasta"
                 :min="filterStartDateDesde"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -560,7 +564,7 @@
               ref="menuEndDateStart"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined
@@ -578,7 +582,7 @@
                 v-if="calendarEndDateStartActive"
                 v-model="filterEndDateDesde"
                 :max="filterEndDateHasta"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -674,43 +678,48 @@
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--Filtro por fecha Garantia desde-->
           <v-menu
-              class="px-4 ma-4"
-              v-model="calendarWarrantyDateStartActive"
-              ref="menuWarrantyDateStart"
-              :close-on-content-click="false"
-              transition="scale-transition"
-              offset-y min-width="auto"
+            class="px-4 ma-4"
+            v-model="calendarWarrantyDateStartActive"
+            ref="menuWarrantyDateStart"
+            :close-on-content-click="false"
+            transition="scale-transition"
+            offset-y
+            min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
-                            class="text-field-class"
-                            append-icon="mdi-calendar-month-outline"
-                            @keydown.enter="find"
-                            :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)" readonly
-                            :label="headers[5].text  + ' ' + $t('lFrom') " clearable
-                            v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''" @click:append="on.click">
-
-              </v-text-field>
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-calendar-month-outline"
+                @keydown.enter="find"
+                :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)"
+                readonly
+                :label="headers[5].text + ' ' + $t('lFrom')"
+                clearable
+                v-bind="attrs"
+                v-on="on"
+                @click:clear="filterWarrantyDateDesde=''"
+                @click:append="on.click"
+              ></v-text-field>
             </template>
             <v-date-picker
-                @input="calendarWarrantyDateStartActive = false"
-                v-if="calendarWarrantyDateStartActive"
-                v-model="filterWarrantyDateDesde"
-                :max="filterWarrantyDateHasta"
-                width="300"
-                locale="es-ES"
-                first-day-of-week="1"
-            >
-
-            </v-date-picker>
+              @input="calendarWarrantyDateStartActive = false"
+              v-if="calendarWarrantyDateStartActive"
+              v-model="filterWarrantyDateDesde"
+              :max="filterWarrantyDateHasta"
+              width="350px"
+              locale="es-ES"
+              first-day-of-week="1"
+            ></v-date-picker>
           </v-menu>
         </v-col>
+
         <v-col v-if="multipleRows() && !flagGestionProyectos && !flagUEGMI && !flagAlign" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha Arranque Proyecto -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
                   ref="menuKickOffDate" :close-on-content-click="false" transition="scale-transition" offset-y
-                  min-width="auto">
+                  min-width="350px">
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterKickOffDate)" readonly clearable
@@ -721,7 +730,7 @@
               </v-text-field>
             </template>
             <v-date-picker @input="calendarKickOffDate = false" v-if="calendarKickOffDate"
-                           v-model="filterKickOffDate" :max="filterEndDateDesde" :min="filterStartDateDesde" width="300"
+                           v-model="filterKickOffDate" :max="filterEndDateDesde" :min="filterStartDateDesde" width="350px"
                            locale="es-ES" first-day-of-week="1">
             </v-date-picker>
           </v-menu>
@@ -2236,5 +2245,14 @@ export default {
 <style>
 .red-text {
     color: red;
+}
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
+
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
 }
 </style>

@@ -215,7 +215,8 @@
                     <!--fecha inicio-->
                     <v-col cols="12" md="3">
                       <v-menu class="px-4 ma-4" ref="fechaInicio" v-model="fechaInicioDialog"
-                        :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
+                        :close-on-content-click="false" transition="scale-transition" offset-y 
+                        min-width="350px">
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)" persistent-hint
@@ -232,13 +233,13 @@
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaInicio" :min="empleadoAdmin === null ? now : ''"
                           :max="proyectoDTO.proyecto.fechaFin" locale="es-ES" first-day-of-week="1"
-                          @input="fechaInicioDialog = false" width="300"></v-date-picker>
+                          @input="fechaInicioDialog = false" width="350px"></v-date-picker>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
                     <v-col cols="12" md="3">
                       <v-menu class="px-4 ma-4" ref="fechaFin" v-model="fechaFinDialog" :close-on-content-click="false"
-                        transition="scale-transition" min-width="auto" offset-y>
+                        transition="scale-transition" min-width="350px" offset-y>
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)" persistent-hint
@@ -254,14 +255,14 @@
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaFin" locale="es-ES"
                           :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                          @input="fechaFinDialog = false" width="300" first-day-of-week="1"></v-date-picker>
+                          @input="fechaFinDialog = false" width="350px" first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
                     <v-col cols="12" md="3">
                       <v-menu class="px-4 ma-4" ref="fechaGarantia" v-model="fechaGarantiaDialog"
                         :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
-                        min-width="auto">
+                        min-width="350px">
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
@@ -270,7 +271,7 @@
                             :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"></v-text-field>
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
-                          :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="300"
+                          :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="350px"
                           first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
@@ -282,7 +283,7 @@
                         <v-col cols="12" md="10">
                           <v-menu class="px-4 ma-4" ref="fechaArranqueProyecto" v-model="fechaArranqueProyectoDialog"
                             :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
-                            min-width="auto">
+                            min-width="350px">
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field outlined class="text-field-class"
                                 :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
@@ -293,7 +294,7 @@
                             <v-date-picker v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
                               :min="nextDay(proyectoDTO.proyecto.fechaInicio)" :max="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES" first-day-of-week="1" @input="fechaArranqueProyectoDialog = false"
-                              width="300"></v-date-picker>
+                              width="350px"></v-date-picker>
                           </v-menu>
                         </v-col>
                         <v-col cols="12" md="1">
@@ -504,7 +505,7 @@
                         <v-col cols="12" sm="3" md="3">
                           <v-menu class="px-4 ma-4" ref="fechaInicio" v-model="fechaInicioEmDialog"
                             :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
-                            min-width="auto">
+                            min-width="350px">
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field outlined class="text-field-class"
                                 :value="setSeparatorToDatePickerDays(fechaInicioEm)" append-icon="mdi-calendar"
@@ -520,13 +521,14 @@
                             <v-date-picker v-model="fechaInicioEm"
                               :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
-                              width="350" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
+                              width="350px" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                         <!-- fecha fin empleado -->
                         <v-col cols="12" sm="3" md="3">
                           <v-menu ref="fechaFin" v-model="fechaFinEmDialog" :close-on-content-click="false"
-                            :nude-right="40" transition="scale-transition" offset-y min-width="auto">
+                            :nude-right="40" transition="scale-transition" offset-y 
+                            min-width="350px">
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field outlined class="text-field-class"
                                 :value="setSeparatorToDatePickerDays(fechaFinEm)" append-icon="mdi-calendar"
@@ -542,7 +544,7 @@
                             <v-date-picker v-model="fechaFinEm" locale="es-ES"
                               :min="fechaInicioEm !== null ? fechaInicioEm : now"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
-                              width="350" first-day-of-week="1" @input="fechaFinEmDialog = false"></v-date-picker>
+                              width="350px" first-day-of-week="1" @input="fechaFinEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                       </v-row>
@@ -592,7 +594,8 @@
                             <!-- fecha inicio empleado -->
                             <v-col cols="12" sm="4" md="4">
                               <v-menu class="px-4 ma-4" v-model="fechaInicioEmDialogEdit" :close-on-content-click="false"
-                                :nude-right="40" transition="scale-transition" offset-y min-width="auto">
+                                :nude-right="40" transition="scale-transition" offset-y 
+                                min-width="350px">
                                 <template v-slot:activator="{ on, attrs }">
                                   <v-text-field outlined class="text-field-class"
                                     :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)" :label="$t('lStartDateShort')"
@@ -601,14 +604,15 @@
                                 </template>
                                 <v-date-picker v-model="fechaInicioEmEdit"
                                   :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                  :max="proyectoDTO.proyecto.fechaFin" width="350" locale="es-ES"
+                                  :max="proyectoDTO.proyecto.fechaFin" width="350px" locale="es-ES"
                                   @input="fechaInicioEmDialogEdit = false"></v-date-picker>
                               </v-menu>
                             </v-col>
                             <!-- fecha fin empleado -->
                             <v-col cols="12" sm="4" md="4">
                               <v-menu v-model="fechaFinEmDialogEdit" :close-on-content-click="false" :nude-right="40"
-                                transition="scale-transition" offset-y min-width="auto">
+                                transition="scale-transition" offset-y 
+                                min-width="350px">
                                 <template v-slot:activator="{ on, attrs }">
                                   <v-text-field outlined class="text-field-class"
                                     :value="setSeparatorToDatePickerDays(fechaFinEmEdit)" :label="$t('lEndDate')"
@@ -618,7 +622,7 @@
                                 <v-date-picker v-model="fechaFinEmEdit" locale="es-ES"
                                   :min="fechaInicioEmEdit !== null ? fechaInicioEmEdit : proyectoDTO.proyecto.fechaInicio"
                                   :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
-                                  width="350" @input="fechaFinEmDialogEdit = false"></v-date-picker>
+                                  width="350px" @input="fechaFinEmDialogEdit = false"></v-date-picker>
                               </v-menu>
                             </v-col>
                           </v-row>
@@ -2859,5 +2863,14 @@ export default {
   display: block;
   width: 100%;
   text-align: left;
+}
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
+
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
 }
 </style>
