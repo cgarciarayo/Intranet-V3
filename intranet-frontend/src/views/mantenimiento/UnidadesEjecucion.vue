@@ -39,7 +39,7 @@
                         :key="componentKey">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="elements"
+                                   :elements="filteredElements"
                                    :call-edit="editItem"
                                    :call-delete="deleteItem"
                                    :call-active-item="activateItem"
@@ -188,8 +188,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     filterSearchFunction(search) {
       this.search = search
@@ -204,7 +205,7 @@ export default {
 
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+        this.editedItem = { ...item };
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
@@ -213,7 +214,7 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      this.editedItem = { ...item };
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -242,7 +243,7 @@ export default {
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
+          this.editedItem = {};
         }
         this.nuevo = false;
         this.dialogSave = false;
@@ -269,7 +270,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivaSpinner()
@@ -284,7 +285,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivaSpinner()
@@ -336,32 +337,32 @@ export default {
       optionsAux.page = optionsAux.page - 1
 
       unidadesEjecucionService.getUnidadesEjecicion(this.filterActive, this.userTextFilter, optionsAux)
-          .then((response) => {
-            this.elements = response.data.content
-            this.optionsTable.totalItems = response.data.totalElements
-            this.optionsTable.totalPages = response.data.totalPages
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-          .finally(()=>{
-            if (showSpinner)
-              this.desactivaSpinner();
-          })
+        .then((response) => {
+          this.elements = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(()=>{
+          if (showSpinner)
+            this.desactivaSpinner();
+        })
     },
     getEmpleadosPM() {
       let idPuestoPM = 12
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
-          .then((response) => {
-            this.productManagers = response.data
-            this.desactivaSpinner()
-          })
-          .catch((error) => {
-            this.desactivaSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.productManagers = response.data
+          this.desactivaSpinner()
+        })
+        .catch((error) => {
+          this.desactivaSpinner()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+        })
     },
     getDirectores() {
       let idRolDirector = 4
@@ -373,12 +374,12 @@ export default {
           .catch((error) => {
             this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.editedItem = this.editedItem = { ...this.defaultPosition };
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
     }
   },
   computed: {
@@ -403,22 +404,32 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    filteredElements() {
+      if (!this.search) {
+        return this.elements;
+      }
+
+      let searchTerm = this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+      return this.elements.filter((element) => {
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
+        return searchTerm.split(' ').every(p => toSearch.includes(p));
+      });
+    }
   }
 }
 </script>
 
 <style>
-tbody tr:nth-of-type(odd) {
-  background-color: rgba(0, 0, 0, .03) !important;
-}
+  tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, .03) !important;
+  }
 
-.v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+  .v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+    font-size: 18px !important;
+  }
 
-  font-size: 18px !important;
-}
-
-:focus {
-  outline: none;
-}
-
+  :focus {
+    outline: none;
+  }
 </style>
