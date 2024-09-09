@@ -6,10 +6,9 @@ import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
 
@@ -20,8 +19,6 @@ import java.util.List;
 public class TiposActividadServiceImpl implements TiposActividadService {
 
     private final AuthenticationFacade principal;
-
-
     private final TiposActividadRepository tiposActividadRepository;
 
     public TiposActividadServiceImpl(TiposActividadRepository tiposActividadRepository, AuthenticationFacade principal) {
@@ -30,21 +27,22 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     }
 
     /**
-     * Método para dar de alta un nuevo ctTiposActividad
+     * Método para dar de alta un nuevo ctTiposActividad.
      *
-     * @param ctTiposActividad ctTiposActividad que se va a insertar en Base de Datos
-     * @return el ctTiposActividad que se da de alta
-     * @throws Exception en el caso de que no se pueda dar de alta (nombre nulo o repetido)
+     * @param ctTiposActividad ctTiposActividad que se va a insertar en la base de datos.
+     * @return el ctTiposActividad que se da de alta.
+     * @throws IntranetException en caso de violación de integridad de la base de datos (por ejemplo, si el nombre ya existe).
      */
     @Override
     public CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException {
-        // comprobar si ya existe un tipo de actividad con el nombre dado
-        if (tiposActividadRepository.existsByNombre(ctTiposActividad.getNombre())) {
+        try {
+            // Guardamos el nuevo tipo de actividad asignando como autor al usuario autenticado
+            ctTiposActividad.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            return tiposActividadRepository.save(ctTiposActividad);
+        } catch (DataIntegrityViolationException e) {
+            // Si la base de datos lanza una violación de integridad (nombre duplicado)
             throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
         }
-        // guardamos el nuevo tipo de actividad asignando como autor al usuario autenticado
-        ctTiposActividad.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return tiposActividadRepository.save(ctTiposActividad);
     }
 
     /**
@@ -56,18 +54,23 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      */
     @Override
     public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException {
-        CtTiposActividad oldTipoActividad = tiposActividadRepository.findById(ctTiposActividad.getIdTipoActividad())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND));
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (tiposActividadRepository.existsByNombre(ctTiposActividad.getNombre()) && !ctTiposActividad.getNombre().equals(oldTipoActividad.getNombre())) {
+        try {
+            // Obtener el tipo de actividad existente
+            CtTiposActividad oldTipoActividad = tiposActividadRepository.findById(ctTiposActividad.getIdTipoActividad())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND));
+
+            // Copiamos las propiedades modificadas
+            PropertyUtils.copyNonNullProperties(ctTiposActividad, oldTipoActividad);
+
+            // Insertamos el usuario que ha realizado la modificación
+            oldTipoActividad.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
+            // Guardamos el objeto en base de datos
+            return tiposActividadRepository.save(oldTipoActividad);
+        } catch (DataIntegrityViolationException e) {
+            // Si la base de datos lanza una violación de integridad (nombre duplicado)
             throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
         }
-        // copiamos las propiedades modificadas
-        PropertyUtils.copyNonNullProperties(ctTiposActividad, oldTipoActividad);
-        // insertamos el usuario que ha realizado la modificación
-        oldTipoActividad.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // guardamos el objeto en base de datos
-        return tiposActividadRepository.save(oldTipoActividad);
     }
 
     /**
@@ -164,5 +167,4 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             throw new IntranetException(CtTiposActividad.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
 }

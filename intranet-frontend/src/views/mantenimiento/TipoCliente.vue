@@ -151,7 +151,9 @@ export default {
       this.isPersistent = persistent;
       this.buttonYesOrNo = buttons;
       this.flagTextArea = false;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     filterSearchFunction(search) {
       this.search = search;
@@ -165,7 +167,7 @@ export default {
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item);
-        this.editedItem = Object.assign({}, item);
+        this.editedItem = { ...item };
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem;
@@ -174,7 +176,7 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item);
-      this.editedItem = Object.assign({}, item);
+      this.editedItem = { ...item };
       this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
@@ -212,7 +214,7 @@ export default {
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
+          this.editedItem = {};
         }
         this.nuevo = false;
         this.dialogSave = false;
@@ -245,7 +247,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -268,7 +270,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -296,7 +298,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -325,10 +327,7 @@ export default {
         });
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign(
-        {},
-        this.defaultPosition
-      );
+      this.$refs.componenteDialogo.editedItem = this.editedItem = { ...this.defaultPosition };
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
     },
   },
@@ -342,19 +341,20 @@ export default {
       return this.$route.meta.title;
     },
     filteredElements() {
+      if (!this.search) {
+        return this.elements;
+      }
+
+      let searchTerm = this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
       return this.elements.filter((element) => {
-        let toSearch = element.nombre;
-        return this.search
-          ? !this.search
-              .toLowerCase()
-              .split(" ")
-              .some((p) => !toSearch.toLowerCase().includes(p))
-          : " ";
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
+        return searchTerm.split(' ').every(p => toSearch.includes(p));
       });
     },
     isDark() {
       return this.$vuetify.theme.dark;
-    },
+    }
   },
   mounted() {
     this.getAllTipoCliente();
