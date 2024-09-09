@@ -1139,7 +1139,7 @@ export default {
       this.activeSpinner();
       this.permissions = [];
       permisosService
-        .getPermissions()
+        .getAllPermissions()
         .then((response) => {
           this.permissions = response.data.filter(
             (item) => item.fechaBaja === null
