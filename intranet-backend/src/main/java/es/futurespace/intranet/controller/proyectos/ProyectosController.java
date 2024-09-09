@@ -27,12 +27,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Date;
@@ -424,5 +425,136 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> getNumDaysToEditTeamWork() throws IntranetException {
         return new ResponseEntity<>(numDaysToEditTeamWork, HttpStatus.OK);
+    }
+
+    /**
+     * Método que elimina un empleado del equipo de trabajo de un proyecto.
+     * @param idCiaEmpleado
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_BORRAREMPLEADO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void deleteEmployeeOfWorkteam( @RequestParam(required = false) Integer idCiaEmpleado,
+                                          @PathVariable Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            proyectoService.deleteEmployeeOfWorkteam(idCiaEmpleado, idProyecto);
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método para editar un empleado del equipo de trabajo de un proyecto.
+     * @param idCiaEmpleado
+     * @param fechaInicioOld
+     * @param fechaFinOld
+     * @param fechaInicioNew
+     * @param fechaFinNew
+     * @param dedicationPorcentageEdit
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EDITAREMPLEADO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void editEmployeeOfWorkteam( @RequestParam(required = false) Integer idCiaEmpleado,
+                                        @RequestParam(required = false) Date fechaInicioOld,
+                                        @RequestParam(required = false) Date fechaFinOld,
+                                        @RequestParam(required = false) Date fechaInicioNew,
+                                        @RequestParam(required = false) Date fechaFinNew,
+                                        @RequestParam(required = false) Integer dedicationPorcentageEdit,
+                                        @PathVariable Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            proyectoService.editEmployeeOfWorkteam(idCiaEmpleado, fechaInicioOld, fechaFinOld,
+                    fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto);
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Mëtodo que vuelve a guardar el equipo de trabajo original del proyecto al cancelar la edición.
+     * @param equipoTrabajo
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CANCELEMPLEADO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void cancelWorkTeam( @RequestBody List<Object> equipoTrabajo,
+                                @RequestParam Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            List<EmpleadoEquipoDTO> equipo = new ArrayList<>();
+            ObjectMapper mapper = new ObjectMapper();
+
+            for (Object empleadoEquipoTrabajo : equipoTrabajo) {
+                equipo.add(mapper.convertValue(empleadoEquipoTrabajo, EmpleadoEquipoDTO.class));
+            }
+
+            proyectoService.cancelEquipoTrabajo(equipo, idProyecto);
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Método que da de baja un validador modificando su "fechaFin" a la fecha actual.
+     * @param idCiaEmpleado
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws ParseException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_DELETEVALIDATOR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void deletevalidador(@RequestParam(required = false) Integer idCiaEmpleado,
+                                @RequestParam(required = false) Integer idProyecto) throws IntranetException, ParseException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            proyectoService.deletevalidador(idCiaEmpleado, idProyecto);
+
+       } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que vuelve a dar de alta un validador ("fechaFin" a Null) en el caso de no guardar los cambios desde el front al editar un proyecto.
+     * @param validadores
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_ADDVALIDADOR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void addValidador( @RequestBody List<Integer> validadores,
+                              @RequestParam Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            proyectoService.addValidador(validadores, idProyecto);
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

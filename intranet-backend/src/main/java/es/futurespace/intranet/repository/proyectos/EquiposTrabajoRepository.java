@@ -46,6 +46,17 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     PrEquiposTrabajo findByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("idProyecto") Integer idProyecto);
 
+    @Query(value = """
+            SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
+            and pe.fechaInicio = :fechaInicioEmEdit \
+            and pe.fechaFin = :fechaFinEmEdit \
+            and pe.idProyecto = :idProyecto\
+            """)
+    PrEquiposTrabajo findByIdCiaEmpleadoIdProyectoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                          @Param("fechaInicioEmEdit") Date fechaInicioEmEdit,
+                                                          @Param("fechaFinEmEdit") Date fechaFinEmEdit,
+                                                          @Param("idProyecto") Integer idProyecto);
+
     @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= :fechaInicio AND pr.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 

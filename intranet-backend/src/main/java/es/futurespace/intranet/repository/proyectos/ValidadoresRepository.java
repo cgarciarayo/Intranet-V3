@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
+
+import java.sql.Date;
 import java.util.List;
 
 
@@ -22,7 +24,7 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
      * @param idProyecto el proyecto del que se quieren obtener los validadores
      * @return la lista con los validadores
      */
-    @Query("SELECT v FROM PrValidadores v WHERE v.idProyecto = :idProyecto AND (v.fechaFin IS NULL)")
+    @Query("SELECT v FROM PrValidadores v WHERE v.idProyecto = :idProyecto AND v.fechaFin = NULL")
     List<PrValidadores> findActiveValidadoresByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
     /**
@@ -45,6 +47,19 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
             "v.idCiaEmpleado = :idCiaEmpleado AND ISNULL(v.fechaFin)", nativeQuery = true)
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+
+    /**
+     * Query que modifica la "fechaFin" del validador a la fecha actual para darlo de baja.
+     * @param idCiaEmpleado
+     * @param idProyecto
+     * @param fechaFin
+     */
+    @Modifying
+    @Query(value = "UPDATE PR_VALIDADORES v SET v.fechaFin = :fechaFin WHERE v.idProyecto = :idProyecto AND " +
+            "v.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    void darDeBajaValidadorByIdProyectoAndIdCia(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                @Param("idProyecto") Integer idProyecto,
+                                                @Param("fechaFin") Date fechaFin);
     @Modifying
     @Query("""
             UPDATE PrValidadores v SET v.fechaFin = CURRENT_DATE WHERE v.idProyecto = :idProyecto \
@@ -52,6 +67,19 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
             """)
     void dischargeValidadorByIdProyectoAndIdCia(@Param("idProyecto") Integer idProyecto,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Query que modifica la "fechaFin" del validador a Null para volver a darlo de alta.
+     * @param idProyecto
+     * @param idCiaEmpleado
+     */
+    @Modifying
+    @Query("""
+            UPDATE PrValidadores v SET v.fechaFin = NULL WHERE v.idProyecto = :idProyecto \
+            AND v.idCiaEmpleado = :idCiaEmpleado\
+            """)
+    void addValidador(@Param("idProyecto") Integer idProyecto,
+                      @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
 }

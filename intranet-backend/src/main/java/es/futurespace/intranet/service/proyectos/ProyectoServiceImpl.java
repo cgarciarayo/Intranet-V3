@@ -20,10 +20,7 @@ import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
-import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
-import es.futurespace.intranet.repository.proyectos.OfertasRepository;
-import es.futurespace.intranet.repository.proyectos.PedidoRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.*;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
@@ -46,7 +43,6 @@ import org.springframework.util.CollectionUtils;
 import jakarta.mail.MessagingException;
 import jakarta.validation.constraints.NotNull;
 
-import java.sql.Array;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -86,6 +82,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final ValidadoresService validadoresService;
 
+    private final ValidadoresRepository validadoresRepository;
+
     private final ClienteRepository clienteRepository;
 
     private final PedidoRepository pedidoRepository;
@@ -106,7 +104,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                EquiposTrabajoService equiposTrabajoService,
                                OfertasRepository ofertasRepository,
-                               ValidadoresService validadoresService, ClienteRepository clienteRepository,
+                               ValidadoresService validadoresService, ValidadoresRepository validadoresRepository, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                ValoresService valoresService, IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository) {
@@ -117,6 +115,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.empleadosRepository = empleadosRepository;
         this.ofertasRepository = ofertasRepository;
         this.validadoresService = validadoresService;
+        this.validadoresRepository = validadoresRepository;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.emailService = emailService;
@@ -169,7 +168,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
         for (PrEquiposTrabajo et : result) {
             //if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
-                empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
+            empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
             //}
         }
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
@@ -561,14 +560,25 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             for(int i=0; i<empleadosNuevos.size(); i++) //Relleno Nuevos
             {
-                idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
+                if(!idCiaEmpleadosAntiguos.contains(empleadosNuevos.get(i).getIdCiaEmpleado()))
+                {
+                    idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
+                }
             }
 
             List<EmpleadoEquipoDTO> emple = new ArrayList<EmpleadoEquipoDTO>();
 
-            for(int i=idCiaEmpleadosAntiguos.size(); i < idCiaEmpleados.size(); i++) //Repetidos
+            /*******************************************************************************************************
+             * Modificación: se ha modificado el bucle "for" para evitar filas duplicadas en el equipo de trabajo  *
+             *******************************************************************************************************/
+
+            for(int i=/*idCiaEmpleadosAntiguos.size()*/0; i < /*dCiaEmpleados.size()*/empleadosNuevos.size(); i++) //Repetidos
             {
-                emple.add(empleadosNuevos.get(i));
+                for(int j=0; j<idCiaEmpleados.size(); j++)
+                {
+                    if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j))
+                        emple.add(empleadosNuevos.get(i));
+                }
             }
 
             /* Lista estados para recuperar los estados de cada empleado tal y como nos llega desde el front,
@@ -1226,6 +1236,142 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
+    /**
+     * Método que elimina un empleado del equipo de trabajo del proyecto pasado por parámetro (Eliminar).
+     * @param idCiaEmpleado
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    public void deleteEmployeeOfWorkteam(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException {
+        try {
+
+            equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(idCiaEmpleado, idProyecto);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método para actualizar los datos de un empleado del equipo de trabajo de un proyecto (Editar).
+     * @param idCiaEmpleado
+     * @param fechaInicioOld
+     * @param fechaFinOld
+     * @param fechaInicioNew
+     * @param fechaFinNew
+     * @param dedicationPorcentageEdit
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    public void editEmployeeOfWorkteam(Integer idCiaEmpleado, Date fechaInicioOld, Date fechaFinOld,
+                                       Date fechaInicioNew, Date fechaFinNew, Integer dedicationPorcentageEdit, Integer idProyecto) throws IntranetException {
+        try {
+
+            PrEquiposTrabajo preq = equiposTrabajoRepository.findByIdCiaEmpleadoIdProyectoAndDate(idCiaEmpleado, fechaInicioOld,
+                                                                                                  fechaFinOld, idProyecto);
+
+            preq.setFechaInicio(fechaInicioNew); //Tras conseguir el registro de la tabla, se actualiza...
+            preq.setFechaFin(fechaFinNew);
+            preq.setDedicacion(dedicationPorcentageEdit);
+
+            equiposTrabajoRepository.save(preq); //...y se guarda en la tabla.
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que guarda en BBDD el equipo de trabajo original del proyecto al cancelar la edición y no realizar ningún cambio.
+     * @param equipo
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws ParseException
+     */
+    public void cancelEquipoTrabajo(List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException {
+
+        try {
+            for(int i=0; i<equipo.size(); i++) //Borrado del anterior equipo de trabajo.
+            {
+                equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(equipo.get(i).getIdCiaEmpleado(), idProyecto);
+            }
+
+            for(int i=0; i<equipo.size(); i++) //Guardado del equipo de trabajo original.
+            {
+                PrEquiposTrabajo prEquiposTrabajo = new PrEquiposTrabajo();
+
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd");
+
+                prEquiposTrabajo.setIdCiaEmpleado(equipo.get(i).getIdCiaEmpleado());
+                prEquiposTrabajo.setIdProyecto(idProyecto);
+                prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
+                prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
+                prEquiposTrabajo.setFechaInicio(Date.valueOf(sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))));
+
+                if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
+                {
+                    prEquiposTrabajo.setFechaFin(null);
+                }
+                else
+                {
+                    prEquiposTrabajo.setFechaFin(Date.valueOf(sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))));
+                }
+                prEquiposTrabajo.setEstado(1);
+
+                equiposTrabajoRepository.save(prEquiposTrabajo);
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Mëtodo que da de baja un validador modificando su "fechaFin" a la fecha actual.
+     * @param idCiaEmpleado
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws ParseException
+     */
+    public void deletevalidador(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException, ParseException {
+
+        try {
+            java.sql.Date fechaFin = Date.valueOf(LocalDate.now());
+            validadoresRepository.darDeBajaValidadorByIdProyectoAndIdCia(idCiaEmpleado, idProyecto, fechaFin);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que vuelve a dar de alta un validador ("fechaFin" a Null) cuando el usuario cancela los cambios al editar un proyecto.
+     * @param validadores
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws ParseException
+     */
+    public void addValidador(List<Integer> validadores, Integer idProyecto) throws IntranetException, ParseException {
+
+        try {
+
+            for(int i=0; i<validadores.size(); i++)
+            {
+                validadoresRepository.addValidador(idProyecto, validadores.get(i));
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 }

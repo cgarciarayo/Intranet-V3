@@ -1062,6 +1062,32 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_CREARPROYECTOS_PATH.
      */
     public static final String PROYECTOCONTROLLER_CREARPROYECTOS_PATH = PROYECTO_PATH + "/creaproyectos";
+
+    /**
+     * The constant PROYECTOCONTROLLER_BORRAREMPLEADO_PATH
+     */
+    public static final String PROYECTOCONTROLLER_BORRAREMPLEADO_PATH = PROYECTO_PATH + "/deleteEmployeeOfWorkteam/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_EDITARREMPLEADO_PATH
+     */
+    public static final String PROYECTOCONTROLLER_EDITAREMPLEADO_PATH = PROYECTO_PATH + "/editEmployeeOfWorkteam/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_CANCELEMPLEADO_PATH
+     */
+    public static final String PROYECTOCONTROLLER_CANCELEMPLEADO_PATH = PROYECTO_PATH + "/cancelWorkteam";
+
+    /**
+     * The constant PROYECTOCONTROLLER_ADDVALIDADOR_PATH
+     */
+    public static final String PROYECTOCONTROLLER_ADDVALIDADOR_PATH = PROYECTO_PATH + "/addValidator";
+
+    /**
+     * The constant PROYECTOCONTROLLER_DELETEVALIDATOR_PATH
+     */
+    public static final String PROYECTOCONTROLLER_DELETEVALIDATOR_PATH = PROYECTO_PATH + "/deleteValidator";
+
     /**
      * The constant PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH.
      */

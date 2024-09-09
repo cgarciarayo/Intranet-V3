@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -9,6 +10,9 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import jakarta.mail.MessagingException;
+
+import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
 
 /**
@@ -31,6 +35,16 @@ public interface ProyectoService {
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
 
     List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException;
+
+    void deleteEmployeeOfWorkteam(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException;
+
+    void editEmployeeOfWorkteam(Integer idCiaEmpleado, Date fechaInicioOld, Date fechaFinOld,
+                                Date fechaInicioNew, Date fechaFinNew, Integer dedicationPorcentageEdit, Integer idProyecto) throws IntranetException;
+    void cancelEquipoTrabajo (List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException;
+
+    void deletevalidador (Integer idCiaEmpleado, Integer idProyecto) throws IntranetException, ParseException;
+
+    void addValidador (List<Integer> validadores, Integer idProyecto) throws IntranetException, ParseException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException;
 
