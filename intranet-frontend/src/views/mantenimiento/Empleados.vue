@@ -287,7 +287,6 @@ export default {
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
-
       this.revisarCPDAlmacenDesactivado()
     },
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
@@ -359,6 +358,9 @@ export default {
       editedItem.primerApellido = editedItem.primerApellido.charAt(0).toUpperCase() + editedItem.primerApellido.slice(1).toLowerCase();
       if (editedItem.segundoApellido)
         editedItem.segundoApellido = editedItem.segundoApellido.charAt(0).toUpperCase() + editedItem.segundoApellido.slice(1).toLowerCase();
+      
+      this.message = this.$t('lPerformingOperation');
+      this.activarSpinner();
       empleadosService.newEmployee(editedItem)
         .then((response) => {
           if(response.data == '')
@@ -381,10 +383,14 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
           this.$refs.componenteDialogo.limpiar = false
         })
+        .finally(()=>{
+          this.desactivarSpinner();
+        })
     },
     updateEmployee(editedItem) {
+      this.message = this.$t('lPerformingOperation');
+      this.activarSpinner();
       if (editedItem.fechaBajaCia != "" && editedItem.fechaBajaCia != null) {
-
         const getDiasAPagar = new Promise((resolve) => {
           empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia)
             .then((response) => {
@@ -392,6 +398,9 @@ export default {
             })
             .catch((error) => {
               console.log(error)
+            })
+            .finally(()=>{
+              this.desactivarSpinner();
             })
         })
 
