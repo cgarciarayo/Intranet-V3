@@ -41,7 +41,6 @@
         </v-row>
 
         <componente-tabla-selecable-pagination
-            ref="componenteTablaSelecable"
             :selection="singleSelect"
             :item-key="itemKey"
             :total-items="optionsTable.totalItems"
@@ -216,12 +215,6 @@ export default {
     },
   },
   watch: {
-    dialogListaCompanies(newValue){
-      if(!newValue){
-        this.$refs.componenteTablaSelecable.pageOptions.page = 1
-        this.$refs.componenteTablaSelecable.pageOptions.itemsPerPage = 5
-      }
-    },
     companySelected: function () {
       if (this.singleSelect) {
         this.beforeSelectedCompany[0] = this.selectedCompany[0] = this.companySelected
