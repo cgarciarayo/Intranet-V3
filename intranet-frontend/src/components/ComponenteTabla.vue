@@ -369,7 +369,6 @@
         </template>
 
         <!-- PUESTOS -->
-
         <template #[`item.fechaInicioAplicacion`]="{ item }">
           <span>{{formatDateFechaAlta( item.fechaInicioAplicacion) }} </span>
         </template>
@@ -2432,7 +2431,10 @@ export default {
 };
 </script>
 <style scoped>
-.v-data-table .v-data-table__wrapper table thead tr th {
-  font-size: 14px !important;
-}
+  .v-data-table .v-data-table__wrapper table thead tr th {
+    font-size: 14px !important;
+  }
+  .v-data-table .v-data-table__wrapper table td {
+    padding: 0 15px 0 0;
+  }
 </style>
