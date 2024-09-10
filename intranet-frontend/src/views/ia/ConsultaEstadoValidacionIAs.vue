@@ -87,7 +87,6 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: "consultaEstadoValidacion",
   mixins: [dateFormatting],
-
   components: {
     ComponenteCabecera,
     componenteTabla,
@@ -211,7 +210,6 @@ export default {
       return this.$vuetify.theme.dark
     }
   },
-
   methods: {
     activarSpinner() {
       this.dialogLoadSpinner = true
@@ -227,10 +225,10 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
-
     getPeriodoByDate(date) {
       let fecha = date !== "" ? new Date(date) : new Date()
       let fechas = []
@@ -243,7 +241,6 @@ export default {
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10);
       return fechas;
     },
-
     listaEmpleadosManager() {
       let lista = [];
       //creamos la lista a mostrar en la tabla de managers
@@ -270,7 +267,6 @@ export default {
       })
       this.listaFinalManagers = lista
     },
-
     listaProyectosRTs() {
       let listaRT = [];
       //creamos la lista a mostrar en la tabla de RT
@@ -297,17 +293,15 @@ export default {
       })
       this.listaFinalRTs = listaRT
     },
-
     getPeriodos() {
       imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]), (this.getPeriodoByDate(this.fechaFin)[6]))
         .then((response) => {
           this.periodosManagers = response.data
         })
         .catch((error) => {
-          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
         })
     },
-
     confirmExport() {
       this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
       this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
@@ -323,7 +317,6 @@ export default {
         this.exportFichajes()
       }
     },
-
     exportFichajes() {
       this.message = this.$t('lProcessingExcel')
       this.activarSpinner()
@@ -343,10 +336,9 @@ export default {
           })
           .catch((error) => {
             this.desactivaSpinner()
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
           })
     },
-
     searchStatusValidations() {
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
@@ -362,9 +354,8 @@ export default {
         // consultamos RT
         this.getRTStatusValidations().then((response) => {
           if (response === 0) {
-            +
-                this.desactivaSpinner()
-                this.flagExport = false;
+            this.desactivaSpinner()
+            this.flagExport = false;
             this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
           }
         })
@@ -382,7 +373,7 @@ export default {
             .catch((error) => {
               this.desactivaSpinner()
               this.flagExport = false;
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
             })
 
       } else {
@@ -422,7 +413,7 @@ export default {
             resolve(this.statusValidationsManagers.length)
           })
           .catch((error) => {
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
           })
       })
     },
@@ -441,7 +432,7 @@ export default {
             resolve(this.statusValidationsRTs.length)
           })
           .catch((error) => {
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
           })
       })
     },
