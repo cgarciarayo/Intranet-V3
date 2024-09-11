@@ -40,13 +40,14 @@ public class IaImputacionesHorasControllerTest{
         java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
         java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
 
+        Integer idCiaEmpleado = 0;
         List<Integer> idProyecto = new ArrayList<>();
         List<Integer> idunidad = new ArrayList<>();
         ResponseEntity<List<ImputacionesEmpleadoDTO>> result = null;
 
         try {
             Mockito.when(imputacionesHorasService.searchIasEmployee(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(imputacionesEmpleadoDTOS);
-            result=iaImputacionesHorasController.getAll(fecha1,fecha2,idProyecto,idunidad);
+            result=iaImputacionesHorasController.getAll(idCiaEmpleado, fecha1,fecha2,idProyecto,idunidad);
         } catch (Exception e){
             Assertions.fail();
         }
