@@ -200,11 +200,10 @@
                     <v-col cols="12" md="3">
                       <v-text-field outlined class="text-field-class" :value="nombreProyectoPadreCompuesto"
                         append-icon="mdi-account-outline" @click="dialogProyectoSelector = true" readonly
-                        :rules="[rules.val.required]" :disabled="this.$route.params.id !== undefined">
+                        :disabled="this.$route.params.id !== undefined">
                         <template v-slot:label>
                           <div>
                             {{ $t('lDadProyect') }}
-                            <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-text-field>
@@ -847,7 +846,7 @@
         <v-row class="justificacion-botonera mr-6 my-3">
           <v-btn left class="mr-3" color="primary" @click="saveCreateProyect" :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
             !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-            proyectoDTO.proyecto.idUnidadEjecucion == null || !nombreProyectoPadreCompuesto || proyectoDTO.proyecto.fechaInicio == null ||
+            proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
             proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
             proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
             (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))">
@@ -1944,15 +1943,15 @@ export default {
         })
     },
     saveEquipo(equipo) {
-      //this.workTeamSelected = equipo
+
       if(this.aux == null)
       {
-        this.listaEquipoSeleccionado = equipo
+        /*****************************************************************************************
+         * Modificación: el hijo (ComponenteTablaSelecable) envía los empleado/s                 *
+         * seleccionados. Se realiza el guardado de estos en la lista "listaEquipoSeleccionado"  *
+         *****************************************************************************************/
 
-        //for(let i=0; i<this.listaEquipoSeleccionado.length; i++)
-        //{
-          this.workTeamSelected.push(this.listaEquipoSeleccionado[0])  
-        //}
+        this.listaEquipoSeleccionado = equipo // ---> Nota: que únicamente almacene todos los empleados para luego guardarlos en "saveWorkTeam()".
       }
       else
       {
@@ -1962,10 +1961,9 @@ export default {
     saveWorkTeam() {
 
       if (this.$refs.formWorkTeam.validate()) {
-        for(let i=this.tamañoEquipo; i<this.tamañoEquipo+this.listaEquipoSeleccionado.length; i++)
+        for(let i=0; i<this.listaEquipoSeleccionado.length; i++) //Se recorre la lista de los empleados seleccionados...
         {          
-            let emAux = this.workTeamSelected[i]
-            this.workTeamSelected[i] = null // ---> Nota: El nuevo empleado siempre en la última posición del array.
+            let emAux = this.listaEquipoSeleccionado[i]
             
         //for (const empleado of this.workTeamSelected) {
           //let emAux = empleado
@@ -1977,10 +1975,9 @@ export default {
             emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
             emAux.fechaFin = this.parseDate(this.fechaFinEm)
             emAux.dedicacion = this.dedicationPorcentage
-            emAux.estado = 0
+            emAux.estado = 0 //...se crea el objeto con todos sus campos...
 
-            //this.proyectoDTO.empleadosEquipo.push(emAux)
-            this.workTeamSelected[i] = emAux
+            this.workTeamSelected.push(emAux) //...y se guarda en la lista definitiva.
             this.proyectoDTO.empleadosEquipo = this.workTeamSelected            
             this.aux = 1            
           }//}

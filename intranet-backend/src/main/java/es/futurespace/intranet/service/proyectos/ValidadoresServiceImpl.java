@@ -111,7 +111,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
                 validador.setIdProyecto(idProyecto);
                 validador.setIdCiaUsuarioAlta(userLoggedIdCia);
                 validador.setFechaInicio(currentDate);
-                validador.setFechaFin(proyecto.getFechaFin());
+                validador.setFechaFin(null);
                 validadoresRepository.save(validador);
                 emailService.avisoAsignacionValidador(userLogged, empleado, proyecto);
                 log.info(LogConstants.VALIDATIONPROJECT5, userLogged, empleado.getIdCiaEmpleado(), idProyecto);
