@@ -245,6 +245,7 @@ export default {
         bankAccountNumber: ''
       },
       isValid: true,
+      actualBankAccountCopy : "",
     }
   },
   methods: {
@@ -273,7 +274,9 @@ export default {
           this.encryptedActualBankAccount = response.data.encryptedAccount;
           const decryptedData = decrypt(this.encryptedActualBankAccount);
           this.decryptedActualBankAccount = decryptedData;
+          this.actualBankAccountCopy = JSON.parse(JSON.stringify(this.decryptedActualBankAccount));
           this.splitAccountParts(this.decryptedActualBankAccount);
+          console.log(this.actualBankAccountCopy);
         }
       } catch (error) {
         this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);
@@ -296,7 +299,12 @@ export default {
     },
     async sendNewAccount() {
       try {
+        if (this.actualBankAccount.countryCode)
         this.joinAccountParts();
+        if (this.actualBankAccountCopy == this.decryptedNewBankAccount){
+          this.gestionAvisos('error', this.$t('tErrorAlert'), "La nueva cuenta no puede ser igual que la anterior", false, false);
+          return;
+        }
         const encryptedAccountData = encrypt(this.decryptedNewBankAccount);
         this.message = this.$t('lSaving');
         this.activaSpinner();
