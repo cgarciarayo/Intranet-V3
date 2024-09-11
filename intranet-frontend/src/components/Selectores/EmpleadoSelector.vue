@@ -235,6 +235,9 @@ export default {
     dialogEmpleadoSelector(newValue) {
       if (!newValue) {
         this.$refs.componenteTablaSelecable.selectedObject = []
+        this.$refs.componenteTablaSelecable.pageOptions.page = 1
+        this.$refs.componenteTablaSelecable.pageOptions.itemsPerPage = 5
+        this.filterActive = true
       }
     },
     //En el caso en el que cambie la ruta, se resetean los parámetros

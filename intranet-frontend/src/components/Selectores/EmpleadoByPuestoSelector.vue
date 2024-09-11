@@ -159,8 +159,11 @@ export default {
     },
     dialogEmpleadoByPuestoSelector(){
       this.$refs.tablaSelecable.selectedObject = []
+      this.$refs.tablaSelecable.page = 1
+      this.$refs.tablaSelecable.itemsPerPage = 5
     }
   },
+  
   mounted () {
     this.retrieveEmpleadosByIdPuestoTamSdm()
   }

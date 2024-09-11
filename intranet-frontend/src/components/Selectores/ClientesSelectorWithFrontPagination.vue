@@ -201,6 +201,8 @@ export default {
     dialogListaClientes(newValue){
       if(!newValue){
         this.$refs.ComponenteTablaSelecable.selectedObject = []
+        this.$refs.ComponenteTablaSelecable.page = 1
+        this.$refs.ComponenteTablaSelecable.itemsPerPage = 5
       }
     },
     clientSelected: function(){

@@ -441,7 +441,7 @@
                           append-icon="mdi-magnify" :label="$t('lFilterCiaCode')" single-line hide-details></v-text-field>
                       </v-col>
                     </v-row>
-                    <componente-tabla-selecable :headers="headers" :elements="filteredValidators" :selection="false"
+                    <componente-tabla-selecable ref="componenteTablaSelecable" :headers="headers" :elements="filteredValidators" :selection="false"
                       :item-key="itemKey" :selected-elements="validatorsSelected" @saveObjects="saveVal">
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
@@ -1368,13 +1368,7 @@ export default {
       employeeIsAdmin: false,
     }
   },
-  watch: {
-    ordersDialog(newValue) {
-      if (!newValue) {
-        this.$refs.formOrder.currentOrderFile = ""
-      }
-    }
-  },
+
   methods: {
     forceRerender() {
       this.componentKey += 1;  
@@ -2966,6 +2960,27 @@ export default {
       return this.idProyecto === null || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA
     },
   },
+
+  watch: {
+    ordersDialog(newValue) {
+      if (!newValue) {
+        this.$refs.formOrder.currentOrderFile = ""
+      }
+    },
+    validatorDialog(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecable.page = 1
+        this.$refs.componenteTablaSelecable.itemsPerPage = 5
+      }
+    },
+    workTeamDialog(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecableWorkTeam.page = 1
+        this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5
+      }
+    },
+  },
+
   mounted() {
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
