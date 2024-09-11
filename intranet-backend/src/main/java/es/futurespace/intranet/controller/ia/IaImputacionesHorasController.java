@@ -30,11 +30,12 @@ public class IaImputacionesHorasController {
     }
 
     @GetMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_OBTENERIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Date fechaInicio,
+    ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Integer idCiaEmpleado,
+                                                         @RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam(required = false) List<Integer> idProyecto,
                                                          @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
-        return new ResponseEntity<>(imputacionesHorasService.searchIasEmployee(0, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion), HttpStatus.OK);
+        return new ResponseEntity<>(imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion), HttpStatus.OK);
     }
 
     /**

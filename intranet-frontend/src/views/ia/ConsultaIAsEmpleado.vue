@@ -33,11 +33,11 @@
 
     <ComponenteTablaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :headersFinal="headersFinal" :injected-items="listaFinal"
                                 :total="{total:0}" :flag-consulta-empleado="true" :flag-filtro="flagFiltro"
-                                class="mx-3 class_tables_consultaIAs">
+                                class="mx-3 class_tables_consultaIAs mt-10">
     </ComponenteTablaConsultaIAs>
 
     <ComponenteTablaResponsivaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :data-table="listaFinal" :headers-final="headersFinal"
-                                          :flag-consulta-empleado="true" :flag-filtro="flagFiltro" class="mx-3 class_tables_responsive">
+                                          :flag-consulta-empleado="true" :flag-filtro="flagFiltro" class="mx-3 class_tables_responsive mt-10">
     </ComponenteTablaResponsivaConsultaIAs>
 
 
@@ -447,7 +447,6 @@ export default {
     }
   },
   created() {
-    
     this.getIdEmpleado(-1);
   },
 };
