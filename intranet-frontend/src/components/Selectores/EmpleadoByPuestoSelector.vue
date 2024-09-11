@@ -40,15 +40,13 @@
             <v-btn
                 class="ml-3 mr-4"
                 color="primary"
-                @click="save"
-            >
+                @click="save">
               {{ $t('bSave') }}
             </v-btn>
             <v-btn
                 class="mr-2"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                @click="cancel"
-            >
+                @click="cancel">
               {{ $t('bCancel') }}
             </v-btn>
         </v-row>
@@ -81,6 +79,7 @@ export default {
   },
   data () {
     return {
+      selectedObject: [],
       empleados: [],
       search: '',
       itemKey: 'idCiaEmpleado',
@@ -113,7 +112,6 @@ export default {
               this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
             })
     },
-
     cancel(){
       this.$emit('cancel')
       this.search = '';
@@ -149,18 +147,19 @@ export default {
     },
   },
   watch: {
-    empleadoSelected: function(){
-      if(this.singleSelection) {
-        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected
-      }
-      else {
-        this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected
+    empleadoSelected(newVal) {
+      if (newVal) {
+        if (this.singleSelection) {
+          this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = newVal
+        } else {
+          this.afterSelectionEmpleado = this.selectedEmpleado = newVal
+        }
       }
     },
-    dialogEmpleadoByPuestoSelector(){
-      this.$refs.tablaSelecable.selectedObject = []
-      this.$refs.tablaSelecable.page = 1
-      this.$refs.tablaSelecable.itemsPerPage = 5
+    dialogEmpleadoByPuestoSelector(newVal) {
+      if (newVal && this.$refs.tablaSelecable) {
+        this.$refs.tablaSelecable.selectedObject = []
+      }
     }
   },
   

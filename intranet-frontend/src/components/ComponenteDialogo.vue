@@ -453,8 +453,7 @@
                 type="text"
                 readonly
                 append-icon="mdi-account-outline"
-                @click="dialogEmpleadoByPuestoSelector = true"
-              >
+                @click="dialogEmpleadoByPuestoSelector = true">
               </v-text-field>
             </v-col>
             <v-col v-if="flagCompania || flagCliente" cols="12">

@@ -40,8 +40,8 @@
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                   @updateData="retrieveClientes"
-    ></ComponenteTablaPaginacionBack>
+                                   @updateData="retrieveClientes">
+    </ComponenteTablaPaginacionBack>
   </div>
 </template>
 
@@ -96,7 +96,6 @@ export default {
       userTextFilter: '',
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       ancho: '900px',
-
       editedIndex: -1,
       editedItem: {
         idCliente: -1,
@@ -203,7 +202,6 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
-
   methods: {
 
     /**********************************************************************************************************
