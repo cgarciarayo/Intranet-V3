@@ -44,12 +44,12 @@
 
       <v-row class="mt-5" v-if="this.tabs === 1">
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Fecha inicio:</span>
-          <span>{{ domProvisional.fechaInicio }}</span>
+          <span class="font-weight-bold mr-3">Fecha Inicio:</span>
+          <span>{{ cambiarFormatoFecha(domProvisional.fechaInicio) }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Fecha fin</span>
-          <span>{{ domProvisional.fechaFin }}</span>
+          <span class="font-weight-bold mr-3">Fecha Fin:</span>
+          <span>{{ cambiarFormatoFecha(domProvisional.fechaFin) }}</span>
         </v-col>
       </v-row>
 
@@ -513,6 +513,16 @@ export default {
   },
 
   methods: {
+    cambiarFormatoFecha(fecha) {
+      // Divide la fecha en partes (Año, Mes, Día)
+      let partes = fecha.split("-");
+      
+      // Reorganiza las partes en el formato DD-MM-AAAA
+      let nuevaFecha = `${partes[2]}-${partes[1]}-${partes[0]}`;
+      
+      return nuevaFecha;
+    },
+
     getPais(idPais) {
       if (this.paises.length === 0) return ''
       const pais = this.paises.find(element => element.idPais === idPais)
