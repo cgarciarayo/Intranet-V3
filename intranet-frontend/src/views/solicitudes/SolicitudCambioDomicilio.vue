@@ -553,7 +553,6 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.getDomicilios()
     },
-
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
