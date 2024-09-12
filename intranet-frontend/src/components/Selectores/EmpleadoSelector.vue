@@ -155,8 +155,6 @@ export default {
 
       dialogLoadSpinner: false,
       message: '',
-
-
       optionsTable: {
         page: 1,
         itemsPerPage: 5,
@@ -176,10 +174,7 @@ export default {
         sortDesc: [true],
         sorting: 'idCiaEmpleado' + ',' + 'asc'
       },
-
       selectedAllElements: [],
-
-
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       elements: [],
@@ -192,7 +187,6 @@ export default {
       search: '',
       itemKey: 'idCiaEmpleado',
       loadingData: false,
-
       selectedEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
@@ -322,7 +316,6 @@ export default {
       optionsAux.page = optionsAux.page - 1
 
       if (this.$route.name !== GESTION_PROYECTOS) {
-
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
         } else if (this.$route.params.originView === CONSULTA_PL) {
@@ -353,21 +346,20 @@ export default {
         idCiaEmpleado: this.idCiaEmpleado
       }
       empleadosService.getSelectorEmpleados(params)
-          .then((response) => {
-            if (response.data.content.length != 0) {
-              this.elements = response.data.content
-              this.optionsTable.totalPages = response.data.totalPages
-              this.optionsTable.totalItems = response.data.totalElements
-            }
-            this.loadingData = true
-          })
-          .catch((error) => {
-            this.loadingData=false
-          })
+        .then((response) => {
+          if (response.data.content.length != 0) {
+            this.elements = response.data.content
+            this.optionsTable.totalPages = response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
+          }
+          this.loadingData = true
+        })
+        .catch((error) => {
+          this.loadingData=false
+        })
     },
 
     getAllElements: function () {
-
       this.message = 'Cargando empleados...'
       this.activaSpinner()
 
