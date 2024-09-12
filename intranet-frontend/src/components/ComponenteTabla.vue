@@ -342,8 +342,6 @@
           </div>
         </template>
 
-
-
         <template #[`item.fullName`]="{ item }">
           <tooltip-tabla
             v-if="item.tooltip != null"
@@ -370,7 +368,7 @@
 
         <!-- PUESTOS -->
         <template #[`item.fechaInicioAplicacion`]="{ item }">
-          <span>{{formatDateFechaAlta( item.fechaInicioAplicacion) }} </span>
+          <span>{{ formatDateFechaAlta(item.fechaInicioAplicacion) }}</span>
         </template>
         <template #[`item.costeHora`]="{ item }">
           <span>{{ item.costeHora }} </span>
@@ -379,6 +377,7 @@
           <span v-if="item.conRentabilidad">{{ "Si" }} </span>
           <span v-else>{{ "No" }} </span>
         </template>
+
         <!-- Sobreesfuerzo -->
         <template #[`item.emSolicitor`]="{ item }">
           <tooltip-tabla
@@ -401,7 +400,6 @@
           ></tooltip-tabla>
         </template>
          
-        
         <!-- Dias de sobreesfuerzo -->
         <template #[`item.estadoSolicitud`]="{ item }">
           <badge
