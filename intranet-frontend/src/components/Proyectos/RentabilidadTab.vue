@@ -19,8 +19,8 @@
     />
     <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
-      <v-row id="rentabilidad-estados" class="px-12">
-        <v-col xs="12" sm="6" md="2" class="px-6">
+      <v-row id="rentabilidad-estados">
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               type="number"
               class="boldCell"
@@ -35,7 +35,8 @@
               @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               type="number"
               class="boldCell"
@@ -48,7 +49,8 @@
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN')">
           <v-text-field
               type="number"
               class="boldCell"
@@ -61,7 +63,8 @@
               flat
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field v-if="showRentFechaFin"
               type="number"
               :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
@@ -74,7 +77,8 @@
               flat
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               type="number"
               :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
@@ -88,6 +92,7 @@
           />
         </v-col>
       </v-row>
+
       <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
@@ -100,7 +105,6 @@
           </v-btn>
         </v-col>
       <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
-     
         <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
           <v-text-field
              class="text-field-class"
@@ -177,7 +181,7 @@
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
                         <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
-                          <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
+                          <v-icon small style="margin-right:4px">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
                       <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
@@ -349,6 +353,14 @@ export default {
     },
   },
   methods: {
+    labelWidth(label) {
+      const text = this.$t(label);
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      context.font = '16px Roboto';
+      const textWidth = context.measureText(text).width;
+      return textWidth;
+    },
 	  moreBudgetBtn(){
 		  this.showMoreBudgetOptions = !this.showMoreBudgetOptions
 		  if(this.showMoreBudgetOptions===true){
@@ -1130,13 +1142,17 @@ export default {
 };
 </script>
 <style>
+  .custom-width {
+    width: 20% !important;
+  }
+
   .v-date-picker-table .v-btn {
     padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
   }
 
-.v-date-picker-table .v-btn:hover {
-  background-color: transparent !important; /* Elimina el fondo en hover */
-  box-shadow: none !important; /* Evita que haya sombra en hover */
-  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
-}
+  .v-date-picker-table .v-btn:hover {
+    background-color: transparent !important; /* Elimina el fondo en hover */
+    box-shadow: none !important; /* Evita que haya sombra en hover */
+    padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+  }
 </style>
