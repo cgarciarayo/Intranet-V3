@@ -214,7 +214,7 @@
 
       <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
                 <td :colspan="headers.length" >
-                  <v-data-table :items="listFinal(item.months)"
+                  <v-data-table :items="item.months"
                                 :headers="headersDatails"
                                 :hide-default-footer="(item.months.length < 10 ? true : false)"
                                 class="elevation-1 mb-5 mt-5"
@@ -322,58 +322,7 @@ export default {
      return result.format(value)
     },
 
-    listFinal(listMoths) {
-      let list = [];
-      for (let i = 0; i < listMoths.length / 2; i++){
-        let ob = {
-          month: listMoths[i].month,
-          progress: listMoths[i].progress,
-        }
-        if (i === listMoths.length / 2 - 1){
-          ob.earnings = listMoths[listMoths.length / 2].earnings
-        }
-        else {
-          ob.earnings = listMoths[i + (listMoths.length / 2) + 1].earnings
-        }
-        list.push(ob);
-      }
-
-      /* Comentado por posibles fallos
-      listMoths.forEach(function(mes) {
-        // Creamos un nuevo objeto vacío para cada mes, con copias independientes
-        let ob = {
-          month: mes.month,
-        };
-
-        let nombreMes = ob["month"];
-        
-        // Buscamos si ya existe el mes en la lista
-        let index = list.findIndex((element) => element.month === nombreMes);
-        ob.progress = 
-        if (index !== -1) {
-          // Si ya existe, hacemos una copia profunda del objeto existente
-          let existingObj = JSON.parse(JSON.stringify(list[index]));
-          
-          // Solo actualizamos progress si hay un nuevo valor
-          if (ob.progress !== undefined) {
-            existingObj.progress = ob.progress;
-          }
-          // Solo actualizamos earnings si hay un nuevo valor
-          if (ob.earnings !== undefined) {
-            existingObj.earnings = ob.earnings;
-          }
-
-          // Actualizamos el objeto en la lista con la versión fusionada
-          list[index] = existingObj;
-          
-        } else {
-          // Si no existe el mes, agregamos un nuevo objeto, evitando referencias compartidas
-          list.push(JSON.parse(JSON.stringify(ob)));
-        }
-      });*/
-
-      return list;
-    },    confirmarVerSolape(item){
+    confirmarVerSolape(item){
       this.callShowSolape(item)
     },
     confirmarRevisar(item){
