@@ -234,6 +234,12 @@ export default {
       });
     },
     newDocument() {
+      for (let document of this.documents){
+        if (document.nombre.trim().toUpperCase() == this.editedItem.nombre.trim().toUpperCase()){
+          this.gestionAvisos("error", this.$t("tErrorAlert"), "Ya existe un documento con ese nombre");
+          return;
+        }
+      }
       this.activarSpinner();
       this.message = this.$t("lSaving");
       this.editedItem.fechaPublicacion = new Date();
@@ -263,6 +269,14 @@ export default {
         });
     },
     updateDocument() {
+      for (let document of this.documents){
+        if (document.idDocumento != this.editedItem.idDocumento && document.nombre.trim().toUpperCase() == this.editedItem.nombre.trim().toUpperCase()){
+          this.gestionAvisos("error", this.$t("tErrorAlert"), "Ya existe un documento con ese nombre");
+          delete this.editedItem.editing;
+          return;
+        }
+      }
+      delete this.editedItem.editing;
       this.message = this.$t("lSaving");
       this.activarSpinner();
       comunicacionService.updateDocument(this.editedItem)
