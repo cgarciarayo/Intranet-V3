@@ -115,6 +115,7 @@ export default {
         }
         this.expired = false
         this.loading = true
+        this.loginError = "authorized";
         this.$store.dispatch(AUTH_REQUEST, {
           username: this.username,
           password: this.password
