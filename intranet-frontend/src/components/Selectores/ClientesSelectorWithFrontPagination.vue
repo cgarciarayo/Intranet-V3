@@ -160,6 +160,9 @@ export default {
         });
     },
     filteredClientes() {
+      if (!Array.isArray(this.clientes)) {
+        return [];
+      }
       const searchTerm = this.userTextFilter.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
       return this.clientes.filter((cliente) => {
         const toSearch = cliente.nombre

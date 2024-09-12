@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -12,8 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent">
     </dialog-avisos>
-    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"/>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -36,16 +35,21 @@
                         
                         :key="componentKey">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
+    <componente-tabla 
+      :elements="filteredElements" 
+      :headers="headers" 
+      :call-edit="editItem"
+      :call-delete="deleteItem" 
+      :call-active-item="activateItem">
+    </componente-tabla>
   </div>
 </template>
 
 <script>
-import {puestosService} from '@/services/mantenimiento/puestos.service'
-import componenteTabla from "@/components/ComponenteTabla"
-import ComponenteCabecera from "@/components/ComponenteCabecera"
-import LoadSpinner from '../../components/LoadSpinner.vue'
+import { puestosService } from '@/services/mantenimiento/puestos.service';
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import LoadSpinner from '../../components/LoadSpinner.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
@@ -59,7 +63,8 @@ export default {
   },
   data() {
     return {
-      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo puesto.
+      clientes: [],
+      componentKey: 0,
       nameValidation : false,
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -74,7 +79,6 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
       nuevo: false,
       filterActive: true,
       profitUpdate: false,
@@ -145,7 +149,7 @@ export default {
     }
   },
   methods: {
-    forceRerender() { //Metodo que sirve para resetear el dialog
+    forceRerender() {
       this.componentKey += 1;  
     },
     generateYears() {
@@ -157,71 +161,69 @@ export default {
       return years;
     },
     activaSpinner() {
-      this.dialogLoadSpinner = true
+      this.dialogLoadSpinner = true;
     },
     desactivaSpinner() {
-      this.dialogLoadSpinner = false
+      this.dialogLoadSpinner = false;
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
-      this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      this.flagTextArea = false;
+      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : '';
     },
     filterSearchFunction(search) {
-      this.search = search
+      this.search = search;
     },
     addItem() {
-      this.nuevo = true
-      this.editItem(this.editedItem)
-      this.forceRerender()
+      this.nuevo = true;
+      this.editItem(this.editedItem);
+      this.forceRerender();
     },
     editItem(item) {
-      this.nuevo = false
+      this.nuevo = false;
       if (item.conRentabilidad) {
-        this.profitUpdate = true
+        this.profitUpdate = true;
       }
       if (!this.nuevo) {
-        this.editedIndex = this.elements.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+        this.editedIndex = this.elements.indexOf(item);
+        this.editedItem = Object.assign({}, item);
       }
       this.nuevo = this.editedIndex === -1;
-      this.$refs.componenteDialogo.editedItem = this.editedItem
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex
-      this.dialogSave = true
-
+      this.$refs.componenteDialogo.editedItem = this.editedItem;
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex;
+      this.dialogSave = true;
     },
     deleteItem(item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'), true, true)
+      this.editedIndex = this.elements.indexOf(item);
+      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'), true, true);
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.editedItem = Object.assign({}, item) //Se cogen los datos del registro solo cuando se confirme el borrado...
-              this.deleteItemConfirm()                 //...así se evita que el formulario aparezca relleno al entrar en "Alta". 
+              this.editedItem = Object.assign({}, item);
+              this.deleteItemConfirm();
             } else if (result.isDismissed) {
-              this.closeDelete()
+              this.closeDelete();
             }
-          })
+          });
     },
     activateItem(item) {
-      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true);
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.activarPuesto(item)
+              this.activarPuesto(item);
             } else if (result.isDenied) {
-              this.isPersistent = false
+              this.isPersistent = false;
             }
-          })
+          });
     },
     close() {
       if (this.dialogSave) {
-        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+        this.dialogSave = false;
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
@@ -232,166 +234,171 @@ export default {
       }
     },
     closeDelete() {
-      this.resetearEditedItem()
+      this.resetearEditedItem();
     },
     deleteItemConfirm() {
-      this.eliminarPuesto()
-      this.closeDelete()
+      this.eliminarPuesto();
+      this.closeDelete();
     },
     saveItemConfirm(editedItem) {
       if (editedItem.conRentabilidad === true) {
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'), true, true)
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lProfitability'), true, true);
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
-                this.crearPuesto(editedItem)
-                this.close()
+                this.crearPuesto(editedItem);
+                this.close();
               } else if (result.isDismissed) {
-                this.close()
+                this.close();
               }
-            })
+            });
       } else {
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWithoutProfitability'), true, true)
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWithoutProfitability'), true, true);
       }
       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.crearPuesto(editedItem)
-              this.close()
-            } else if (result.isDismissed) {
-              this.close()
-            }
-          })
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.crearPuesto(editedItem);
+            this.close();
+          } else if (result.isDismissed) {
+            this.close();
+          }
+        });
     },
     getPuestos() {
-
-      this.activaSpinner()
-      this.message = this.$t('lPerformingSearch')
-      this.elements = []
-      this.filterActive = this.$refs.componenteCabecera.filterActive
+      this.activaSpinner();
+      this.message = this.$t('lPerformingSearch');
+      this.elements = [];
+      this.filterActive = this.$refs.componenteCabecera.filterActive;
       puestosService.retrievePositions(this.filterActive)
           .then((response) => {
-            this.elements = response.data
+            this.elements = response.data;
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           })
           .finally(() => {
-            this.desactivaSpinner()
-          })
+            this.desactivaSpinner();
+          });
     },
     eliminarPuesto() {
-      this.message = this.$t('lDeleting')
-      this.activaSpinner()
-      this.editedItem.conRentabilidad = false
-
+      this.message = this.$t('lDeleting');
+      this.activaSpinner();
+      this.editedItem.conRentabilidad = false;
       puestosService.eliminarPuesto(this.editedItem.idPuesto)
           .then(() => {
-
-            this.getPuestos()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+            this.getPuestos();
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false);
           })
           .catch((error) => {
-            console.log(error.response);
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.data.errorKey), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
           })
           .finally(() => {
-            this.desactivaSpinner()
-          })
+            this.desactivaSpinner();
+          });
     },
     activarPuesto(item) {
-      this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
+      this.message = this.$t('lActivatingItem');
+      this.activaSpinner();
       puestosService.activatePosition(item)
           .then(() => {
-            this.getPuestos()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+            this.getPuestos();
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false);
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           })
           .finally(() => {
-            this.desactivaSpinner()
-          })
+            this.desactivaSpinner();
+          });
     },
     crearPuesto(editedItem) {
-    this.nameValidation = false;
-    this.message = this.$t('lSaving')
-    this.activaSpinner()
-    this.editedItem = editedItem
-    if (this.editedItem.idPuesto === undefined) {
-        this.activaSpinner()
+      this.nameValidation = false;
+      this.message = this.$t('lSaving');
+      this.activaSpinner();
+      this.editedItem = editedItem;
+      if (this.editedItem.idPuesto === undefined) {
         puestosService.addPosition(this.editedItem)
             .then(() => {
-                this.getPuestos()
-                this.resetearEditedItem()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              this.getPuestos();
+              this.resetearEditedItem();
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false);
             })
             .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
             })
             .finally(() => {
-                this.desactivaSpinner()
+              this.desactivaSpinner();
+            });
+      } else {
+        puestosService.updatePosition(this.editedItem)
+            .then(() => {
+              this.getPuestos();
+              this.resetearEditedItem();
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false);
             })
-        } else {
-            puestosService.updatePosition(this.editedItem)
-                .then(() => {
-                    this.getPuestos()
-                    this.resetearEditedItem()
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                })
-                .catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
-                })
-                .finally(() => {
-                    this.desactivaSpinner()
-                })
-        }
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false);
+            })
+            .finally(() => {
+              this.desactivaSpinner();
+            });
+      }
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition);
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
     }
   },
   computed: {
     itemDialogTitle() {
-      return this.editedIndex === -1 ? this.$t('tNewPosition') : this.$t('tEditPosition')
+      return this.editedIndex === -1 ? this.$t('tNewPosition') : this.$t('tEditPosition');
     },
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     },
     filteredElements() {
+      if (!Array.isArray(this.elements)) {
+        return [];
+      }
+
+      if (!this.search) {
+        return this.elements;
+      }
+
+      const searchTerm = this.search
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
       return this.elements.filter((element) => {
-        let toSearch = element.nombre
-        return (this.search ? !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
-      })
+        return (element.nombre || "")
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .includes(searchTerm);
+      });
     },
     isDark() {
       return this.$vuetify.theme.dark;
     },
   },
   mounted() {
-    this.getPuestos()
+    this.getPuestos();
   }
 }
 </script>
 
 <style>
-tbody tr:nth-of-type(odd) {
-  background-color: rgba(0, 0, 0, .03) !important;
-}
+  tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, .03) !important;
+  }
 
-.v-data-table > .v-data-table__wrapper > table > thead > tr > th {
-  font-size: 18px !important;
-}
+  .v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+    font-size: 18px !important;
+  }
 
-
-:focus {
-  outline: none;
-}
-
+  :focus {
+    outline: none;
+  }
 </style>

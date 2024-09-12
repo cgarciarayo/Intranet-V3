@@ -310,7 +310,7 @@ const routes = [
                 path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo/:originView',
                 name: 'solicitudSobreesfuerzo',
                 component: SolicitudDiasSobreesfuerzo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER']),
                 meta: { requiresAuth: true, title: i18n.t('tOverexertionDays') }
             },
             {
@@ -596,7 +596,6 @@ const routes = [
 const router = new VueRouter({
     routes
 });
-
 
 router.beforeEach((to, from, next) => {
     window.scrollTo(0, 0); // Desplaza la ventana a la parte superior
