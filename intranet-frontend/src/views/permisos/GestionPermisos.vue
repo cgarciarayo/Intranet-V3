@@ -603,38 +603,48 @@ export default {
         });
     },
     bajaPermission(item) {
-      permisosService
-        .bajaPermission(item.idTipoPermiso)
-        .then(() => {
-          this.getPermissions();
-          if (item.enUso) {
+      this.gestionAvisos(
+        "question",
+        this.$t("tDeactivatePermission"),
+        this.$t("lDeletePermission"),
+        true,
+        true
+      );
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+        permisosService
+          .bajaPermission(item.idTipoPermiso)
+          .then(() => {
+            this.getPermissions();
+            if (item.enUso) {
+              this.gestionAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lDeactivateAlert"),
+                false,
+                false
+              );
+            } else {
+              this.gestionAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lDeleteAlert"),
+                false,
+                false
+              );
+            }
+          })
+          .catch((error) => {
             this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lDeactivateAlert"),
+              "error",
+              this.$t("tErrorAlert"),
+              this.$t("e" + error.response.headers["errorKey"]),
               false,
               false
             );
-          } else {
-            this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lDeleteAlert"),
-              false,
-              false
-            );
-          }
-        })
-        .catch((error) => {
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
-          );
-        });
-
+          });
+        }
+      })
     },
   },
 

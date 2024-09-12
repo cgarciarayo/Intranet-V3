@@ -130,6 +130,7 @@ const messages = {
     lDescriptionSpecialCondition: "Descripción condición especial",
     lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
+    lDeletePermission: "¿Está seguro que desea dar de baja el permiso?",
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
