@@ -353,6 +353,8 @@ export default {
      * guardará en BBDD y se mostrará el mensaje de error al usuario.                       *
      ****************************************************************************************/
     newEmployee(editedItem) {
+      if (!editedItem.diasVacacionesPasado)
+        editedItem.diasVacacionesPasado = "0";
       // Con esto se hace que solo la primera letra de cada uno sea mayuscula
       editedItem.nombre = editedItem.nombre.charAt(0).toUpperCase() + editedItem.nombre.slice(1).toLowerCase();
       editedItem.primerApellido = editedItem.primerApellido.charAt(0).toUpperCase() + editedItem.primerApellido.slice(1).toLowerCase();
