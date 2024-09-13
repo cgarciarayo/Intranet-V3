@@ -19,6 +19,7 @@
     </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
+                  :flagNotRequiredEmployee="true"
                   :pageTitle="this.pageTitle"
                   :flagSelectorEmployee="true"
                   :flagManagers="true"
