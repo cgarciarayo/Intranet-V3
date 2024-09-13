@@ -79,8 +79,8 @@
               }">
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field placeholder="0" v-model="item.L.hora" min="0" dense solo flat background-color="transparent"
-                  @input="sumaFila(item); checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L.hora)"
-                  @blur="valueOr0(item)" @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
+                  @input="valueOr0(item);sumaFila(item); checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L.hora)"
+                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
                   :disabled="item.L.deshabilitado">
 
                 </v-text-field>
@@ -97,7 +97,7 @@
                 'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark && item.idEstado !== 4
               }">
                 <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
-                <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()" @blur="valueOr0(item)"
+                <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   v-model="item.M.hora" :class="item.mClass" min="0" dense solo flat background-color="transparent"
                   @keypress="onlyForCurrency($event, item.M.hora)"
                   @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''" :disabled="item.M.deshabilitado">
@@ -115,9 +115,9 @@
                 'jornadaReducidaClassDark': item.X.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
-                <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()"
+                <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : ''"
-                  @keypress="onlyForCurrency($event, item.X.hora)" @blur="valueOr0(item)" v-model="item.X.hora"
+                  @keypress="onlyForCurrency($event, item.X.hora)" v-model="item.X.hora"
                   :class="item.xClass" min="0" dense solo flat background-color="transparent" value="0"
                   :disabled="item.X.deshabilitado">
                 </v-text-field>
@@ -134,9 +134,9 @@
                 'jornadaReducidaClassDark': item.J.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
-                <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()"
+                <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : ''"
-                  @keypress="onlyForCurrency($event, item.J.hora)" @blur="valueOr0(item)" v-model="item.J.hora"
+                  @keypress="onlyForCurrency($event, item.J.hora)" v-model="item.J.hora"
                   :class="item.jClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   :disabled="item.J.deshabilitado">
                 </v-text-field>
@@ -153,9 +153,9 @@
                 'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
-                <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()"
+                <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : ''"
-                  @keypress="onlyForCurrency($event, item.V.hora)" @blur="valueOr0(item)" v-model="item.V.hora"
+                  @keypress="onlyForCurrency($event, item.V.hora)" v-model="item.V.hora"
                   :class="item.vClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   :disabled="item.V.deshabilitado">
                 </v-text-field>
@@ -170,9 +170,9 @@
               }">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
-                  <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()"
+                  <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                     @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : ''"
-                    @keypress="onlyForCurrency($event, item.S.hora)" @blur="valueOr0(item)" v-model="item.S.hora"
+                    @keypress="onlyForCurrency($event, item.S.hora)" v-model="item.S.hora"
                     :class="item.sClass" min="0" dense solo flat background-color="transparent" value="0"
                     :disabled="item.S.deshabilitado">
                   </v-text-field>
@@ -187,9 +187,9 @@
               }">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
-                  <v-text-field placeholder="0" @input="sumaFila(item); checkActivityNotNull()"
+                  <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                     @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : ''"
-                    @keypress="onlyForCurrency($event, item.D.hora)" @blur="valueOr0(item)" v-model="item.D.hora"
+                    @keypress="onlyForCurrency($event, item.D.hora)" v-model="item.D.hora"
                     :class="item.dClass" background-color="transparent" min="0" dense solo flat value="0"
                     :disabled="item.D.deshabilitado">
 
