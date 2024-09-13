@@ -2947,7 +2947,7 @@ export default {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
         
-        return (this.validatorSearch ? !this.validatorSearch.toLowerCase().split(' ').some(
+        return (this.validatorSearch ? !this.validatorSearch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
 
       })
