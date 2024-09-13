@@ -1097,7 +1097,6 @@ export default {
           link.setAttribute("download", name);
           document.body.appendChild(link);
           link.click();
-          document.parentNode.removeChild(link);
         })
         .catch((error) => {
           this.gestionAvisos(
