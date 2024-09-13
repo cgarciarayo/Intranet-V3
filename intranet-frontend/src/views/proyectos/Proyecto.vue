@@ -1862,6 +1862,11 @@ export default {
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT === -1) {
 
+          /********************************************************************************************
+           * Modificación: se ha puesto por defecto que el Jefe de Proyecto y el Responsable Técnico  *
+           * tengan un 10% de dedicación y su fecha fin sea la de fin de proyecto.                    *
+           ********************************************************************************************/
+
           for (const empleado of this.responsablesTecnicos) {
             if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
               let empleadoEncontrado = {
@@ -1871,9 +1876,9 @@ export default {
                 segundoApellido: empleado.segundoApellido,
                 oficina: null,
                 puesto: empleado.puesto,
-                dedicacion: 0,
+                dedicacion: 10,
                 fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                fechaFin: null,
+                fechaFin:  this.parseDate(this.proyectoDTO.proyecto.fechaFin),
                 estado: 3
               }
 
