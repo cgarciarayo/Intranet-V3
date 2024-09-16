@@ -762,7 +762,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4" style="border: 1px solid red;">
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
               <v-text-field
                 outlined
                 class="text-field-class"
