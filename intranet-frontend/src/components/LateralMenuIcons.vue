@@ -308,7 +308,7 @@
     </v-list-item-group>
 
     <!-- OTROS -->
-    <v-list-item style="color: white" no-action>
+    <v-list-item style="color: white" no-action v-if="isAdmin || isPL || isValidator || isRC || isManager || isDirector || isComunicacion">
       <div>
         <v-list-item-icon class="mx-0"
           ><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white"
