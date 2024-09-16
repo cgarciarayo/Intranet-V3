@@ -15,7 +15,7 @@
     <v-data-table
         :id="!isDark ? 'tableSelecableLight' : 'tableSelecableDark'"
         :headers="headers"
-        :items="elements"
+        :items="filteredElements"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
         headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true }"
@@ -31,7 +31,7 @@
         :single-select="selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="elements.length===0"
+        :no-reults="filteredElements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         @input="saveObjects"
@@ -159,6 +159,19 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+    // Propiedad computada que filtra los elementos según el término de búsqueda
+    filteredElements() {
+      if (!this.search) {
+        return this.elements; // Si no hay búsqueda, devuelve todos los elementos
+      }
+      return this.elements.filter(item => {
+        // Aquí ajusta según los campos que quieras buscar
+        const searchLower = this.search.toLowerCase();
+        return Object.values(item).some(value =>
+          String(value).toLowerCase().includes(searchLower)
+        );
+      });
     }
   },
   mounted(){
