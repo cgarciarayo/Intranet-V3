@@ -24,10 +24,8 @@ import jakarta.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
-
 
 @Service
 @Log4j2
@@ -115,7 +113,6 @@ public class EmailService {
                 }
             }
 
-
             //Envío de correo a Validadores
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
@@ -150,7 +147,6 @@ public class EmailService {
         } catch (MessagingException e) {
             throw e;
         }
-
     }
 
     /**
@@ -179,9 +175,9 @@ public class EmailService {
                     validadoresAssigned2ProjectAux.addAll(validadoresAssigned2Project);
 
                 }
-
             }
         }
+
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
 
@@ -458,8 +454,6 @@ public class EmailService {
                         new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
 
             }
-
-
         }
     }
 
@@ -726,7 +720,6 @@ public class EmailService {
     }
 
     public void avisoManager(String trId, EmEmpleados emp, EmEmpleados man) throws MessagingException {
-
         List<String> to = Collections.singletonList(emp.getEmail());
         List<String> toManager = Collections.singletonList(man.getEmail());
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, toManager);
@@ -879,8 +872,6 @@ public class EmailService {
                 new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
-
-
     /**
      *
      * Envío de correos para el caso de IAs válidas tras edición en Intranet.
@@ -907,8 +898,6 @@ public class EmailService {
         enviarCorreo(to, null, null, trId,
                 new TagIAValidadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
-
-
 
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA), emp.getEmail());
@@ -971,7 +960,6 @@ public class EmailService {
         enviarCorreo(to, null, null, trId, new TagCronIaEndValidationsRT(nombreEmpleado, fechaInicio, fechaFin, path));
     }
 
-
     /**
      * Envía correos correspondientes al recordatorio semanal de rellenar una IA
      *
@@ -995,11 +983,36 @@ public class EmailService {
 
     }
 
+    /**
+     * Envía un correo electrónico de notificación para informar del rechazo de una solicitud de permiso.
+     * 
+     * @param trId        El ID de transacción relacionado con el envío del correo.
+     * @param destinatario El empleado que recibirá el correo de notificación. 
+     *                     Debe contener una dirección de correo electrónico válida.
+     * @param copia       El manager que recibirá una copia del correo (CC), si se proporciona. 
+     *                    Puede ser null si no se requiere enviar una copia.
+     * @param empleado    El empleado que realizó la solicitud de permiso.
+     * @param periodo     El periodo en el cual se solicitó el permiso.
+     * @param tipoPermiso El tipo de permiso solicitado (e.g., vacaciones, permiso personal, etc.).
+     * @param motivo      El motivo del rechazo de la solicitud, que se incluirá en el cuerpo del correo.
+     * @throws MessagingException Si el destinatario no tiene un correo electrónico válido 
+     *                            o si ocurre un error durante el envío del correo.
+     */
     public void rechazoSolicitudPermiso(String trId, EmEmpleados destinatario, EmManager copia,
                                         EmEmpleados empleado, String periodo, String tipoPermiso, String motivo) throws MessagingException {
+
+        if (destinatario == null || destinatario.getEmail() == null || destinatario.getEmail().isEmpty()) {
+            throw new MessagingException("El destinatario no tiene un correo electrónico válido.");
+        }
+
         List<String> to = Collections.singletonList(destinatario.getEmail());
-        List<String> cc = Collections.singletonList(copia.getEmail());
-        String empleadoSolicitante = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+
+        List<String> cc = null;
+
+        if (copia != null && copia.getEmail() != null && !copia.getEmail().isEmpty()) {
+            cc = Collections.singletonList(copia.getEmail());
+        }
+
         enviarCorreo(to, cc, null, trId, new TagRechazoSolicitudPermiso(tipoPermiso, periodo, motivo));
     }
 
@@ -1085,6 +1098,4 @@ public class EmailService {
         mailSender.send(to, cc, bcc, mailBean.getSubject(), mailBean.getBody());
         log.debug(LogConstants.LOG_MAIL_SENT, trId);
     }
-
 }
-

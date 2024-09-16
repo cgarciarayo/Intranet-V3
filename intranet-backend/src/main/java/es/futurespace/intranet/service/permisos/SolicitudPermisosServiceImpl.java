@@ -34,7 +34,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
-
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
@@ -52,7 +51,6 @@ import java.time.temporal.WeekFields;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
@@ -464,7 +462,6 @@ private List<PmSolicitudPermiso> fetchPermisosEmpleado(Integer idCiaEmpleado, In
         }
     }
 
-
     /**
      * Método que se encarga de modificar el estado de la solicitud, en función de la decisión del mánager.
      *
@@ -476,43 +473,52 @@ private List<PmSolicitudPermiso> fetchPermisosEmpleado(Integer idCiaEmpleado, In
     public void checkResponseValidationPermisoManager(Integer idSolicitud, Boolean isValidada, String motivo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_MANAGER_CHECK_PERMISSION, userLoggedIn);
+
         try {
-            //Obtengo el permiso
+            // Obtengo la solicitud de permiso
             PmSolicitudPermiso solicitudPermiso = solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-            //Se comprueba que existe la solicitud
+
             if (solicitudPermiso == null) {
-                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
+                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);                
                 throw new IntranetException(PERMISSION_REQUEST_NOT_FOUND);
             }
-            String tipoPermiso = solicitudPermiso.getPermiso().getNombre();
-            String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "]" + " - " + "[" + formateDate(solicitudPermiso.getFechaFin()) + "]";
-            //Según si se ha validado o rechazado
+
+            // Verificación del tipo de permiso
+            CtTipoPermiso tipoPermiso = solicitudPermiso.getPermiso();
+
+            if (tipoPermiso == null) {
+                throw new IntranetException(ErroresEnum.PERMISSION_TYPE_NOT_FOUND.getValue());
+            }
+
+            if (tipoPermiso.getFechaBaja() != null) {
+                throw new IntranetException(ErroresEnum.PERMISSION_TYPE_INACTIVE.getValue());
+            }
+
+            String nombreTipoPermiso = tipoPermiso.getNombre();
+            String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "] - [" + formateDate(solicitudPermiso.getFechaFin()) + "]";
+
+            // Validar o rechazar la solicitud según la entrada
             if (Boolean.TRUE.equals(isValidada)) {
                 log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD, userLoggedIn, ESTADO_PENDIENTE_RRHH);
-                //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_PENDIENTE_RRHH
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_PENDIENTE_RRHH, null);
-                /* Notificaciones */
+
                 EmEmpleados empleado = solicitudPermiso.getEmpleado();
-                //To: RRHH ; cc: empleado
-                notificacionManagerRRHH(null, empleado, empleado, periodo, tipoPermiso);
+                notificacionManagerRRHH(null, empleado, empleado, periodo, nombreTipoPermiso);
             } else {
                 log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD, userLoggedIn, ESTADO_RECHAZADA_MANAGER);
-                //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_RECHAZADA_MANAGER
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_RECHAZADA_MANAGER, motivo);
-                /* Notificaciones */
+
                 EmEmpleados empleado = solicitudPermiso.getEmpleado();
                 EmManager cc = new EmManager();
-                //To: empleado ; cc:nadie
-                notificacionRechazoPermiso(empleado, cc, empleado, periodo, tipoPermiso, motivo);
+                notificacionRechazoPermiso(empleado, cc, empleado, periodo, nombreTipoPermiso, motivo);
             }
         } catch (IntranetException e) {
-            log.error(e);
+            log.error("Error en la validación de permisos: {}", e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error("Error inesperado: {}", e.getMessage());
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
-
     }
 
     /**
@@ -1062,7 +1068,28 @@ private List<PmSolicitudPermiso> fetchPermisosEmpleado(Integer idCiaEmpleado, In
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_EMAIL_RECHAZO_SOLICITUD, userLoggedIn);
-            emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso, motivo);
+
+            log.info("EmEmpleados to:, EmManager cc:, EmEmpleados empleado:, String periodo, String tipoPermiso, String motivo {} {} {} {} {} {} ", to, cc, empleado, periodo, tipoPermiso, motivo);
+
+            // Validación para evitar NullPointerException
+            if (to == null || to.getEmail() == null || to.getEmail().isEmpty()) {
+                log.error("Destinatario o correo no válido.");
+                throw new IntranetException("El destinatario o el correo no son válidos.");
+            }
+            if (periodo == null || motivo == null || motivo.isEmpty()) {
+                log.error("El periodo o el motivo son nulos o vacíos.");
+                throw new IntranetException("El periodo o el motivo no pueden ser nulos o vacíos.");
+            }
+
+            // Verifica si el CC (copia) es válido, y procede a enviar el correo
+            if (cc != null && cc.getEmail() != null && !cc.getEmail().isEmpty()) {
+                // Enviar con CC
+                emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso, motivo);
+            } else {
+                // Enviar sin CC
+                emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, null, empleado, periodo, tipoPermiso, motivo);
+                log.warn("El EmManager cc es nulo o no tiene un email válido, no se incluirá en la copia del correo.");
+            }
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         } catch (Exception e) {

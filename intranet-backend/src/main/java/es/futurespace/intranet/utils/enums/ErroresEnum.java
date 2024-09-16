@@ -420,15 +420,15 @@ public enum ErroresEnum {
     PERMISSION_REQUEST_NOT_FOUND("2004","Permission request not found"),
     PERMISSION_REQUEST_ALREADY_EXIST("2005","Permission request already exists"),
     PERMISSION_ALREADY_USED("2006", "Permission type already in use"),
-    FILE_NOT_FOUND("8000", "Fichero no encontrado"),
+    PERMISSION_TYPE_NOT_FOUND("2007", "El tipo de permiso asociado no existe en la base de datos"),
+    PERMISSION_TYPE_INACTIVE("2008", "El tipo de permiso asociado está inactivo"),
 
+    FILE_NOT_FOUND("8000", "Fichero no encontrado"),
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),
     UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación."),
 
     // Lineas de negocio (2100 - 2199)
-
     LN_ALREADY_EXISTS("2100", "La línea de negocio ya existe"),
-
     LN_DOESNT_EXIST("2101", "La línea de negocio no existe");
 
     private final String code;
@@ -438,5 +438,4 @@ public enum ErroresEnum {
         this.code = code;
         this.value = value;
     }
-
 }
