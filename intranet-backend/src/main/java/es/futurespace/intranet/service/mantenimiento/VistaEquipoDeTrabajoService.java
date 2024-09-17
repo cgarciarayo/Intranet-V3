@@ -22,7 +22,7 @@ public interface VistaEquipoDeTrabajoService {
      * @return Una lista con los equipos de trabajo
      * @throws IntranetException
      */
-    List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException;
+    List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Boolean filterActive) throws IntranetException;
 
     /**
      * Método que devuelve un objeto ModelAndView necesario para la construcción de un excel

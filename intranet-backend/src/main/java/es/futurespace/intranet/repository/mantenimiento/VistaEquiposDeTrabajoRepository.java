@@ -50,6 +50,46 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
             @Param("fechaInicio")   java.sql.Date fechaInicio);
 
     /**
+     * Query para buscar a que equipos de trabajo pertenece un empleado
+     * @param idCiaEmpleado
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findByIdCiaEmpleadoActive(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Query para buscar a que equipos de trabajo pertenece un empleado donde el proyecto debe
+     * tener una fecha de inicio igual o superior y una fecha Fin igual o inferior a la indicada
+     *
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin AND p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findEquiposTrabajoByEmpleadoAndFechasInicioFinActive(
+            @Param("idCiaEmpleado")       Integer idCiaEmpleado,
+            @Param("fechaInicio")   java.sql.Date fechaInicio,
+            @Param("fechaFin")      java.sql.Date fechaFin);
+
+    /**
+     * Query para buscar a que equipos de trabajo pertenece un empleado donde el proyecto debe
+     * tener una fecha de inicio igual o superior a la incicada
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado AND et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findEquiposTrabajoByEmpleadoAndFechaInicioActive(
+            @Param("idCiaEmpleado")       Integer idCiaEmpleado,
+            @Param("fechaInicio")   java.sql.Date fechaInicio);
+
+
+
+
+
+
+    /**
      * Query para buscar los equipos de trabajo en los que un empleado es Proyect Leader
      * @param idCiaRT
      * @return Una lista con los equipos de trabajo
@@ -79,6 +119,41 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
      */
     @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin) order by et.idCiaEmpleado,et.idProyecto asc")
     List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTAndFechasInicioFin(
+            @Param("idCiaRT")             Integer idCiaRT,
+            @Param("fechaInicio")   java.sql.Date fechaInicio,
+            @Param("fechaFin")      java.sql.Date fechaFin);
+
+
+    /**
+     * Query para buscar los equipos de trabajo en los que un empleado es Proyect Leader
+     * @param idCiaRT
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTActive(@Param("idCiaRT") Integer idCiaRT);
+
+    /**
+     * Query para buscar los equipos de trabajo en los que un empleado es Proyect Leader y
+     * donde el proyecto tener una fecha de inicio igual o superior a la indicada
+     * @param idCiaRT
+     * @param fechaInicio
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio AND p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTAndFechaInicioActive(
+            @Param("idCiaRT")           Integer idCiaRT,
+            @Param("fechaInicio") java.sql.Date fechaInicio);
+
+    /**
+     * Query para buscar los equipos de trabajo en los que un empleado es Proyect Leader y donde el
+     * proyecto tener una fecha de inicio igual o superior y una fecha Fin igual o inferior a la indicada
+     * @param idCiaRT
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     */
+    @Query("SELECT et FROM PrEquiposTrabajo et WHERE et.idProyecto IN (SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT AND p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin AND p.fechaFin >= curdate()) order by et.idCiaEmpleado,et.idProyecto asc")
+    List<PrEquiposTrabajo> findPLEquiposTrabajoByIdCiaRTAndFechasInicioFinActive(
             @Param("idCiaRT")             Integer idCiaRT,
             @Param("fechaInicio")   java.sql.Date fechaInicio,
             @Param("fechaFin")      java.sql.Date fechaFin);

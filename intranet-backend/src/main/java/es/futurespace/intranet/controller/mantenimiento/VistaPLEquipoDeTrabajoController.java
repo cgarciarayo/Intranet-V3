@@ -37,10 +37,10 @@ public class VistaPLEquipoDeTrabajoController {
      */
     @GetMapping(value = ApiConstants.VISTAPLEQUIPOSDETRABAJOCONTROLLER_OBTENERPLEQUIPOSDETRABAJOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PLEquipoDeTrabajoDTO>> getAllPLEquiposDeTrabajoEmpleado(@RequestParam Integer idCiaEmpleado, @RequestParam(required = false) java.sql.Date fechaInicio, @RequestParam(required = false) java.sql.Date fechaFin) throws IntranetException {
+    public ResponseEntity<List<PLEquipoDeTrabajoDTO>> getAllPLEquiposDeTrabajoEmpleado(@RequestParam Integer idCiaEmpleado, @RequestParam(required = false) java.sql.Date fechaInicio, @RequestParam(required = false) java.sql.Date fechaFin, @RequestParam Boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            return new ResponseEntity<>(vistaPLEquipoDeTrabajoService.getAllPLEquiposDeTrabajoEmpleado(idCiaEmpleado,fechaInicio,fechaFin), HttpStatus.OK);
+            return new ResponseEntity<>(vistaPLEquipoDeTrabajoService.getAllPLEquiposDeTrabajoEmpleado(idCiaEmpleado,fechaInicio,fechaFin,filterActive), HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

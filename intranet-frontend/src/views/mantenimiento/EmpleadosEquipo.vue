@@ -25,7 +25,9 @@
                              :flagFinalDateWorkteam="true" 
                              :flagExport="getFlagExport"
                              :export-function="confirmExport"
-                             :searchFunctionWorkteam="searchEquipoDeTrabajo" />
+                             :searchFunctionWorkteam="searchEquipoDeTrabajo"
+                             :flag-filter-only-active="true"
+                             :filter-active-function="toggleFilterCheckbox" />
                              
           <componente-tabla v-if="mostrarLista" 
                             :elements="listaFinal"
@@ -67,6 +69,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
+      filterActive:true,
 
       page:1,
       pageCount:0,
@@ -196,7 +199,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.loading = true
 
-          equipoDeTrabajo.getAllEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin)
+          equipoDeTrabajo.getAllEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin, this.filterActive)
             .then((response) => {
               this.equipoDeTrabajoEmpleadoList = response.data
               if(this.equipoDeTrabajoEmpleadoList.length === 0){
@@ -267,6 +270,10 @@ export default {
       }
       
     },
+
+    toggleFilterCheckbox() {
+      this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
+    }
   },
   computed: {
     getFlagExport(){
