@@ -443,8 +443,13 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
+            if (error.response.data.errorKey == "9999" && error.response.data.message == "Employee can't be the manager of his manager")
+              error.response.data.errorKey = "1651";
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$t('e' + error.response.data.errorKey), false, false)
+          })
+          .finally(()=>{
+            this.desactivarSpinner();
           })
       }
     },
