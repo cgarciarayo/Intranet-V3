@@ -294,9 +294,12 @@ export default {
     filteredElements() {
       return this.elements.filter((element) => {
         let toSearch = element.nombre
-        return (this.search ? !this.search.toLowerCase().split(' ').some(
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
+        return (this.search ? !this.search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
             p => !toSearch.toLowerCase().includes(p)) : ' ')
-      })
+        })
     },
     isDark() {
       return this.$vuetify.theme.dark;
