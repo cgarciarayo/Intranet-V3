@@ -145,7 +145,7 @@ public class SecurityConfig {
                         .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(INTRANET_PATH+"/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo/*").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/sobreesfuerzo/**").hasAuthority("ROLE_MANAGER")
                         .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")

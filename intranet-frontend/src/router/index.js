@@ -324,7 +324,7 @@ const routes = [
                 path: '/intranet/solicitudes/sobreesfuerzo/consulta/:originView',
                 name: 'consultaSobreesfuerzo',
                 component: ConsultaSobreesfuerzo,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER']),
                 meta: { requiresAuth: true }
             },
             {
