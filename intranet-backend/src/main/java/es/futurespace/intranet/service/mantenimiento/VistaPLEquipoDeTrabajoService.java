@@ -19,7 +19,7 @@ public interface VistaPLEquipoDeTrabajoService {
      * @return Una lista con los equipos de trabajo
      * @throws IntranetException
      */
-    List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException;
+    List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Boolean filterActive) throws IntranetException;
 
     /**
      * Método que devuelve un objeto ModelAndView necesario para la construcción de un excel

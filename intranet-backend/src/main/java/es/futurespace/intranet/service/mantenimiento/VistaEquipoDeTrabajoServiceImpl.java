@@ -47,15 +47,25 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
      * @throws IntranetException
      */
     @Override
-    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+    if(filterActive){
+        if(fechaInicio == null && fechaFin == null ){
+            return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoActive(idCiaEmpleado);
+        }
+        if(fechaInicio != null && fechaFin == null){
+            return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioActive(idCiaEmpleado,fechaInicio);
+        }
+        return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFinActive(idCiaEmpleado,fechaInicio,fechaFin);
+    }
+    else{
         if(fechaInicio == null && fechaFin == null ){
             return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(idCiaEmpleado);
         }
         if(fechaInicio != null && fechaFin == null){
             return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(idCiaEmpleado,fechaInicio);
         }
+    }
         return getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(idCiaEmpleado,fechaInicio,fechaFin);
     }
 
@@ -96,6 +106,47 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
 
         List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
                 findEquiposTrabajoByEmpleadoAndFechasInicioFin(idCiaEmpleado, fechaInicio, fechaFin);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado cuyos proyectos estén activos pasando como parametro solo el idCiaEmpleado
+     * @param idCiaEmpleado
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoActive(Integer idCiaEmpleado){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findByIdCiaEmpleadoActive(idCiaEmpleado);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado cuyos proyectos estén activos pasando como parametro el idCiaEmpleado y la Fecha Inicio del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioActive(Integer idCiaEmpleado, Date fechaInicio){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findEquiposTrabajoByEmpleadoAndFechaInicioActive(idCiaEmpleado, fechaInicio);
+
+        return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    /**
+     * Método que devuelve los equipos de trabajo a los que pertenece un empleado cuyos proyectos estén activos pasando como parametro
+     * el idCiaEmpleado, la Fecha Inicio y de Fin del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFinActive(Integer idCiaEmpleado,Date fechaInicio,Date fechaFin){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
+                findEquiposTrabajoByEmpleadoAndFechasInicioFinActive(idCiaEmpleado, fechaInicio, fechaFin);
 
         return EquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
     }

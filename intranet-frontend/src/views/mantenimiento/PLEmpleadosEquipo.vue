@@ -25,7 +25,9 @@
                              :flagFinalDateWorkteam="true" 
                              :flagExport="getFlagExport"
                              :export-function="confirmExport"
-                             :searchFunctionWorkteam="searchEquipoDeTrabajo" />
+                             :searchFunctionWorkteam="searchEquipoDeTrabajo" 
+                             :flag-filter-only-active="true"
+                             :filter-active-function="toggleFilterCheckbox"/>
                              
           <componente-tabla v-if="mostrarLista" 
                             :elements="listaFinal"
@@ -67,6 +69,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
+      filterActive:true,
 
       page:1,
       pageCount:0,
@@ -206,7 +209,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.loading = true
 
-        plEquipoDeTrabajo.getAllPLEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin)
+        plEquipoDeTrabajo.getAllPLEquiposDeTrabajoEmpleado(this.selectedId, this.fechaInicio, this.fechaFin, this.filterActive,)
             .then((response) => {
               this.equipoDeTrabajoEmpleadoList = response.data
               if(this.equipoDeTrabajoEmpleadoList.length === 0){
@@ -247,7 +250,13 @@ export default {
       }
 
     },
-    
+    /**
+     * Método que cambia de valor al filtro de ver activos 
+     */
+    toggleFilterCheckbox() {
+      this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
+    },
+
     /**
      * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
      * y que este devuelve la exportación a excel

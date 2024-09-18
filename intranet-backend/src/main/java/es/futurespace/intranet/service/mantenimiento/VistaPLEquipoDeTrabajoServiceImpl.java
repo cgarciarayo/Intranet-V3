@@ -46,14 +46,25 @@ public class VistaPLEquipoDeTrabajoServiceImpl implements VistaPLEquipoDeTrabajo
      * @throws IntranetException
      */
     @Override
-    public List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
+    public List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleado(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if(fechaInicio == null && fechaFin == null ){
-            return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleado(idCiaEmpleado);
+        if(filterActive){
+            if(fechaInicio == null && fechaFin == null ){
+                return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoActive(idCiaEmpleado);
+            }
+            if(fechaInicio != null && fechaFin == null){
+                return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioActive(idCiaEmpleado,fechaInicio);
+            }
+            return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFinActive(idCiaEmpleado,fechaInicio,fechaFin);
         }
-        if(fechaInicio != null && fechaFin == null){
-            return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(idCiaEmpleado,fechaInicio);
+        else{
+            if(fechaInicio == null && fechaFin == null ){
+                return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleado(idCiaEmpleado);
+            }
+            if(fechaInicio != null && fechaFin == null){
+                return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicio(idCiaEmpleado,fechaInicio);
+            }
         }
         return getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFin(idCiaEmpleado,fechaInicio,fechaFin);
     }
@@ -97,6 +108,50 @@ public class VistaPLEquipoDeTrabajoServiceImpl implements VistaPLEquipoDeTrabajo
 
         List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
                 findPLEquiposTrabajoByIdCiaRTAndFechasInicioFin(idCiaEmpleado, fechaInicio, fechaFin);
+
+        return PLEquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+
+    /**
+     * Método que devuelve los equipos de trabajo que pertenecen a un Project Leader pasando como parámetro
+     * el idCiaEmpleado
+     * @param idCiaEmpleado
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoActive(Integer idCiaEmpleado){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findPLEquiposTrabajoByIdCiaRTActive(idCiaEmpleado);
+
+        return PLEquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    /**
+     * Método que devuelve los equipos de trabajo que pertenecen a un Project Leader pasando como parámetro
+     * el idCiaEmpleado y la Fecha Inicio del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioActive(Integer idCiaEmpleado, Date fechaInicio){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.findPLEquiposTrabajoByIdCiaRTAndFechaInicioActive(idCiaEmpleado, fechaInicio);
+
+        return PLEquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
+    }
+
+    /**
+     * Método que devuelve los equipos de trabajo que pertenecen a un Project Leader pasando como parámetro
+     * el idCiaEmpleado, la Fecha Inicio y de Fin del proyecto
+     * @param idCiaEmpleado
+     * @param fechaInicio
+     * @param fechaFin
+     * @return Una lista con los equipos de trabajo
+     */
+    public List<PLEquipoDeTrabajoDTO> getAllPLEquiposDeTrabajoEmpleadoByIdCiaEmpleadoAndFechaInicioFinActive(Integer idCiaEmpleado,Date fechaInicio,Date fechaFin){
+
+        List<PrEquiposTrabajo> empleadosEquiposDeTrabajo = equipoDeTrabajoRepository.
+                findPLEquiposTrabajoByIdCiaRTAndFechasInicioFinActive(idCiaEmpleado, fechaInicio, fechaFin);
 
         return PLEquiposDeTrabajoEmpleadoMapper(empleadosEquiposDeTrabajo);
     }

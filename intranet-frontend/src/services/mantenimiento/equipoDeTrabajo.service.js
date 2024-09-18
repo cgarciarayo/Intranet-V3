@@ -18,7 +18,7 @@ function exportEquiposDeTrabajoEmpleado(equipoDeTrabajoEmpleadoList){
     })
 }
 
-function getAllEquiposDeTrabajoEmpleado (idCiaEmpleado, fechaInicio, fechaFin) {
+function getAllEquiposDeTrabajoEmpleado (idCiaEmpleado, fechaInicio, fechaFin, filterActive) {
     return AXIOS({
         method: 'get',
         url: '/api/empleadosEquipo/getAllEquiposDeTrabajoEmpleado',
@@ -26,6 +26,7 @@ function getAllEquiposDeTrabajoEmpleado (idCiaEmpleado, fechaInicio, fechaFin) {
             idCiaEmpleado: idCiaEmpleado,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
+            filterActive:filterActive,
         },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
