@@ -266,6 +266,7 @@ const messages = {
     lPermissionValidacionAcceptAlert: "Solicitud validada correctamente",
     lPermissionValidationRejectAlert: "Solicitud rechazada correctamente",
     lPermissionDaysExceeded:"Número de días superior a los disponibles por dicho tipo de permiso",
+    lPermissionWithNoHours:"El permiso seleccionado es por horas, por favor cumplimenta la selección de horas",
     lFilterHour: 'Para filtrar escriba hora',
     lFilterOptions: 'Opciones de filtrado',
     lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
