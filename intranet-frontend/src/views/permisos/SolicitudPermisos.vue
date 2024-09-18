@@ -974,12 +974,22 @@ export default {
         this.solicitud.idCiaEmpleado = this.user.idCiaEmpleado;
         this.dateNow();
         if (this.newRequest.casoPorHoras || this.byHours) {
-          let [horaI, minI] = this.newRequest.horaInicio.split(":");
-          this.solicitud.fechaInicio.setHours(horaI);
-          this.solicitud.fechaInicio.setMinutes(minI);
-          let [horaF, minF] = this.newRequest.horaFin.split(":");
-          this.solicitud.fechaFin.setHours(horaF);
-          this.solicitud.fechaFin.setMinutes(minF);
+          if (this.newRequest.horaInicio && this.newRequest.horaFin){
+            let [horaI, minI] = this.newRequest.horaInicio.split(":");
+            this.solicitud.fechaInicio.setHours(horaI);
+            this.solicitud.fechaInicio.setMinutes(minI);
+            let [horaF, minF] = this.newRequest.horaFin.split(":");
+            this.solicitud.fechaFin.setHours(horaF);
+            this.solicitud.fechaFin.setMinutes(minF);
+          }
+          else{
+            this.gestionAvisos(
+              "warning",
+              "Faltan datos por rellenar",
+              this.$t('lPermissionWithNoHours')
+            );
+            return;
+          }
         }
         this.message = this.$t("lSaving");
         this.activeSpinner();
