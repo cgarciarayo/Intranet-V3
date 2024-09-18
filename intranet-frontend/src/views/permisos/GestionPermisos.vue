@@ -227,10 +227,11 @@
                 type="number" 
                 append-icon="mdi-numeric" 
                 min="0"
-                max="99"
                 :label="daysOrHoursLabel" :rules="disableDays 
                 ? [] 
-                : [rules.val.required, rules.val.numeric, rules.maxLength2]
+                //: [rules.val.required, rules.val.numeric, rules.val.maxLength2] 
+                //Comentada para eliminar el límite de días, ya que estos límites pueden cambiar por temas legales
+                : [rules.val.required, rules.val.numeric]
                   ">
                 <template v-slot:label>
                   <div>
@@ -338,7 +339,8 @@ export default {
       permissionSearched: "",
       rules: {
         val: validations,
-        maxLength2: (value) => String(value).length <= 2 || this.$t("lMaxLengthDefault"),
+        //maxLength2: (value) => String(value).length <= 2 || this.$t("lMaxLengthDefault"),
+        //Línea comentada para eliminar el límite de días. Antes tenía 99 días/horas como máximo.
       },
     };
   },
