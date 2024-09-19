@@ -939,7 +939,6 @@ export default {
     getIAsPendientes() {
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultIA) => {
-
             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
             
               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
@@ -1008,14 +1007,7 @@ export default {
      getIAsVacacionesPendientes() {
       imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
           .then((resultIA) => {
-
-            if (resultIA.data.length === 0) {
-
-              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
-              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
-              this.saveButton = true
-
-            } else {              
+            if (resultIA.data.length != 0) {              
 
               resultIA.data.forEach((ia) => {
 
@@ -1201,7 +1193,6 @@ export default {
     }
   },
   created() {
-
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
 
@@ -1249,12 +1240,10 @@ export default {
                         this.getIAsRechazadas();
                         /**Modificacion: añado esta comprobación y llamo al método getIasPendientes para que los datos correspondientes a la ia a editar aparezcan. */
                       } else if(this.estadoIA === ESTADO_PENDIENTE||this.estadoIA === ESTADO_COMPLETADA ||this.estadoIA === ESTADO_VALIDADA ||this.estadoIA === ESTADO_MODIFICADA){
-                        this.getIAsPendientes();    
-                      }
-                      else {                        
-                       this.getIAsVacacionesPendientes() 
-                      }
-                     
+                        this.getIAsPendientes();  
+                        console.log("getIAsPendientes") 
+                        this.getIAsVacacionesPendientes() 
+                      }                     
                     })
               })
              
