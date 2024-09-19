@@ -59,14 +59,14 @@ public enum ErroresEnum {
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205", "The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
-    ALREADY_REQUESTED_DATE("1206", "Date requested is already in a vacation request"),
-    VACATION_CALENDAR_NOT_FOUND("1206", "Vacation calendar associated not found"),
     SOLICITUD_NOT_FOUND("1207", "Holiday request not found in database"),
     USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE("1208", "Manager logged is not equals to manager of the employee that does the holiday request"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER("1209", "Holiday request is not pending of validation by manager"),
     DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST("1210", "Description can not be null when reject request"),
     CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211", "You can't request past and future days at once"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
+    ALREADY_REQUESTED_DATE("1213", "Date requested is already in a vacation request"),
+    VACATION_CALENDAR_NOT_FOUND("1214", "Vacation calendar associated not found"),
 
     //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),

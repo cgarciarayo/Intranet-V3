@@ -1429,7 +1429,8 @@ const messages = {
     e1210: 'Es necesario poner un comentario indicando la razón por la que se rechazan las vacaciones',
     e1211: 'No puedes solicitar días a pasado y a futuro en la misma solicitud',
     e1212: 'La solicitud no está pendiente de validar por el jefe de proyecto, recarga la página para actualizar el estado de las solicitudes',
-
+    e1213: 'La fecha solicitada ya se encuentra en otra solicitud',
+    e1214: 'El calendario elegido no está asociado a vacaciones',
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan días disponibles',
     e1250: 'No se pueden seleccionar más de 10 días anteriores a la fecha actual',
