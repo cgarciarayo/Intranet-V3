@@ -1575,7 +1575,9 @@
                   item.solicitudesVacaciones.estadoVacaciones.estado !==
                     'Pendiente' &&
                   item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Validada'
+                    'Validada' &&
+                  item.solicitudesVacaciones.estadoVacaciones.estado !==
+                    'Disfrutada'
                 "
                 v-bind="attrs"
                 v-on="on"
