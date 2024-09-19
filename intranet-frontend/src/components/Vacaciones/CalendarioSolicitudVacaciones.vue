@@ -375,8 +375,8 @@ export default {
         
         this.selectedDatesList = [];
     } catch (error) {        
-        const errorMessage = error.response && error.response.headers && error.response.headers["errorKey"]
-            ? this.$t('e' + error.response.headers["errorKey"])
+        const errorMessage = error.response && error.response.data && error.response.data["errorKey"]
+            ? this.$t('e' + error.response.data["errorKey"])
             : this.$t('tErrorAlert');
         
         this.gestionAvisos('error', this.$t('tErrorAlert'), errorMessage, false, false);
