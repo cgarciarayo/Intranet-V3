@@ -13,6 +13,7 @@
       :dias-vacaciones-presente="diasVacacionesCalculadas" :flagEmpleado="true" :flagApellidos="true" :flagNombre="true"
       :flag-email-future="true"  @guardarDatos="actionSelection" :managers="managers"
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
+      :decryptedActualBankAccount="decryptedActualBankAccount"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable">
     </componente-dialogo>  
@@ -231,7 +232,7 @@ export default {
       solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
         .then((response) => {
           if (response.data !== '' || null) {
-            this.encryptedActualBankAccount = response.data
+            this.encryptedActualBankAccount = response.data.encryptedAccount;
             this.decryptedActualBankAccount =
               decrypt(this.encryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
