@@ -853,7 +853,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
-        if (!CalendarioConstants.ID_OFICINA_MADRID.equals(idOficina) && !CalendarioConstants.ID_OFICINA_CUENCA.equals(idOficina)) {
+        if (!CalendarioConstants.ID_OFICINA_MADRID.equals(idOficina) && !CalendarioConstants.ID_OFICINA_CUENCA.equals(idOficina) && !idOficina.equals(0)) {
             log.error(LogConstants.LOG_OFFICE_ID_NOT_FOUND, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
