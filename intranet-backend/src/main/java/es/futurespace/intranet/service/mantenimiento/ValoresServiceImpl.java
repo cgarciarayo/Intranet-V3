@@ -1,23 +1,17 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import java.sql.Date;
+import java.util.Calendar;
+import java.util.List;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
+import org.springframework.stereotype.Service;
+
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.stereotype.Service;
-
-import java.sql.Date;
-import java.util.Calendar;
-import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Clase que implementa interfaz ValoresService para la gestion de operaciones relativas a Valores
@@ -121,9 +115,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     @Override
     public List<CtValores> getValoresFilteredActive() {
-
-        List<CtValores> v = valoresRepository.findAllActive();
-        return v;
+        return valoresRepository.findAllActive();
     }
 
     /**
@@ -182,7 +174,5 @@ public class ValoresServiceImpl implements ValoresService {
         calendar.setTime(fecha); // Configuramos la fecha que se recibe
         calendar.add(Calendar.DAY_OF_YEAR, 3);  // numero de días a añadir, o restar en caso de días<0
         return new Date(calendar.getTimeInMillis()); // Devuelve el objeto Date con los nuevos días añadidos
-
     }
-
 }
