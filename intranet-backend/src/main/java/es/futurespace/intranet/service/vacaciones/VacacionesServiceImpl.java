@@ -2022,7 +2022,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         CtEstadosVacaciones estado = vcSolicitudesVacaciones.getEstadoVacaciones();
 
-        if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)) {
+        if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)
+                && !estado.getEstado().equals(Constants.DISFRUTADA)) {
             log.error(LogConstants.LOG_ERROR_CANCEL_SOLICITUD_VACACIONES,
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
