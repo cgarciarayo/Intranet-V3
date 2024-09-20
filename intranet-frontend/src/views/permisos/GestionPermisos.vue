@@ -211,7 +211,6 @@
             <!--Check permiso por horas-->
             <v-col cols="12" sm="3">
               <v-checkbox
-                @change="permissionsByHour"
                 v-model="editedItem.casoPorHoras"
                 class="my-0" 
                 :label="$t('lPermissionHours')">
@@ -489,10 +488,12 @@ export default {
      * Modificación, el siguiente método tiene como objetivo:
      * - Desactiva el checkbox de "Condición especial" cuando "Permiso por horas" está activo.
      * - Asegura que el campo de "Número de días" está habilitado si "Permiso por horas" está activo.
+     * - *Método comentado/elimninado porque ya no hay condición especial y afectaba con un funcionamiento erróneo 
+     *   en el campo Nº Días / Nº Horas*
      */
-    permissionsByHour() {
-      this.disableDays = !this.editedItem.casoPorHoras;
-    },
+    //permissionsByHour() {
+      //this.disableDays = !this.editedItem.casoPorHoras;
+    //},
     savePermission(editedItem) {
       this.message = this.$t("lSaving");
       this.activeSpinner();
