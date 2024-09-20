@@ -783,6 +783,7 @@ const messages = {
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tWorkSpace: 'Work Space',
+    tfollowUp: 'SEGUIMIENTO',
     tFutureBites: 'Future Bites',
     tFutureComunicate: 'Future Comunica',
     tExploreMore: 'EXPLORA MÁS',

@@ -951,7 +951,7 @@ export default {
         this.$t("tPlanning"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
-        this.$t("tProyectCostEffectiveness"),
+        this.$t("tfollowUp"),
         this.$t("tProyectDocumentation"),
       ],
       rules: {
