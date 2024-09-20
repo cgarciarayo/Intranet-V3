@@ -445,7 +445,7 @@
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
                       <v-btn color="primary" class="mr-2" @click="saveValidators">
-                        {{ $t("bSave") }}
+                        {{ $t("ttAdd") }}
                       </v-btn>
                       <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
                         @click="cancelValidators">
@@ -554,7 +554,7 @@
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
                       <v-btn color="primary" class="mr-2" @click="saveWorkTeam" :disabled="!this.dedicationPorcentage || !this.fechaInicioEm || !this.fechaFinEm">
-                        {{ $t("bSave") }}
+                        {{ $t("ttAdd") }}
                       </v-btn>
                       <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancelWorkTeam">
                         {{ $t("bCancel") }}
