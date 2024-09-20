@@ -309,7 +309,7 @@
             <v-list-item>
               <v-list-item-content>
                 <v-list-item-title>
-                    <span><strong>Responsable técnico:</strong></span>
+                    <span><strong>Jefe Proyecto:</strong></span>
                 </v-list-item-title>
               </v-list-item-content>
             </v-list-item>
@@ -321,6 +321,27 @@
             <v-list-item>
               <v-list-item-content>
                 <span>{{item.proyecto.responsableTecnico.nombre +" "+item.proyecto.responsableTecnico.primerApellido+" "+item.proyecto.responsableTecnico.segundoApellido}}</span>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+          <v-divider></v-divider>
+
+           <v-list>
+            <v-list-item>
+              <v-list-item-content>
+                <v-list-item-title>
+                    <span><strong>Responsable técnico:</strong></span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+
+    
+
+          <v-list dense>
+            <v-list-item>
+              <v-list-item-content>
+                <span>{{item.proyecto.segundoResponsableTecnico.nombre +" "+item.proyecto.segundoResponsableTecnico.primerApellido+" "+item.proyecto.segundoResponsableTecnico.segundoApellido}}</span>
               </v-list-item-content>
             </v-list-item>
           </v-list>

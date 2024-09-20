@@ -101,6 +101,11 @@ public class PrProyectos {
     @Column(name = "idCiaSegundoRT")
     private Integer idCiaSegundoRT;
 
+    @ManyToOne
+    @JoinColumn(name = "idCiaSegundoRT",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados segundoResponsableTecnico;
+
     @Column(name = "idCiaRC")
     private Integer idCiaRC;
 
