@@ -566,7 +566,7 @@
                   <v-col cols="12">
                     <componente-tabla v-if="proyectoDTO.empleadosEquipo.length !== 0" :headers="workTeamHeaders"
                       :elements="proyectoDTO.empleadosEquipo"
-                      :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
+                      :call-edit="!this.empleadoPL && !this.empleadoAdmin ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
                       :key="componentKey" :flag-validadores-y-equipo="true">
                     </componente-tabla>
                   </v-col>
@@ -946,6 +946,7 @@ export default {
       creatingProject: false,
       now: null,
       empleadoAdmin: null,
+      empleadoPL: null,
       tabItems: [
         this.$t("tProyectData"),
         this.$t("tPlanning"),
@@ -1556,6 +1557,7 @@ export default {
       this.getUserRoles()
       this.checkUserRoles()
       this.checkAdmin()
+      this.checkPL();
     },
     checkAdmin() {
       if (this.roles.includes('ROLE_ADMIN')) {
@@ -1563,6 +1565,14 @@ export default {
       }
       else {
         this.empleadoAdmin = false
+      }
+    },
+    checkPL() {
+      if (this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.empleadoPL = true
+      }
+      else {
+        this.empleadoPL = false
       }
     },
     getUserRoles() {
