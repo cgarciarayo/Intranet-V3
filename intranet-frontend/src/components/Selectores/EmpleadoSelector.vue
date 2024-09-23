@@ -54,9 +54,10 @@
             :item-key="itemKey"
             :total-items="optionsTable.totalItems"
             :total-pages="optionsTable.totalPages"
-            :elements="elements"
+            :elements="flagAllEmployees ? allElements : elements"
             :headers="headers"
             :key="componenteKey"
+            :flag-all-employees="true"
             @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
@@ -107,6 +108,7 @@ export default {
   },
   name: 'empleadoSelector',
   props: {
+    flagAllEmployees: {type: Boolean},
     dialogEmpleadoSelector: {
       type: Boolean,
       default: false
@@ -152,7 +154,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      userTextFilter: '',
       dialogLoadSpinner: false,
       message: '',
       optionsTable: {
@@ -178,6 +180,7 @@ export default {
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       elements: [],
+      allElements: [],
       esAdmin: false,
       esRT: false,
       esManager: false,
@@ -345,7 +348,29 @@ export default {
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
       }
-      empleadosService.getSelectorEmpleados(params)
+      this.userTextFilter = this.search;
+      if (this.flagAllEmployees){
+        empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+        .then((response) => {
+          this.desactivarSpinner()
+          this.allElements = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
+          for(let empleado of this.allElements){
+          if (empleado.manager.nombre){
+            empleado.manNombre = empleado.manager.nombre;
+            empleado.manPrimerApellido = empleado.manager.primerApellido;
+          }
+        }
+        })
+
+        .catch((error) => {
+          this.desactivarSpinner()
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        })
+      }
+      else{
+        empleadosService.getSelectorEmpleados(params)
         .then((response) => {
           if (response.data.content.length != 0) {
             this.elements = response.data.content
@@ -357,6 +382,7 @@ export default {
         .catch((error) => {
           this.loadingData=false
         })
+      }
     },
 
     getAllElements: function () {

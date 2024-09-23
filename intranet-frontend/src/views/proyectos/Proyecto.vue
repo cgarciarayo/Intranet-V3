@@ -747,7 +747,7 @@
                             </v-col>
                           </v-row>
                           <empleado-selector ref="employeesSelector" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                            :empleadoSelected.sync="selectedEmpleado" :singleSelection="true"
+                            :empleadoSelected.sync="selectedEmpleado" :singleSelection="true" :flag-all-employees="true"
                             @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector" class="elevation-2">
                           </empleado-selector>
                         </v-container>
