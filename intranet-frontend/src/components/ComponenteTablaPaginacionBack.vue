@@ -78,13 +78,13 @@
                       <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                     </v-list-item-content>
                 </v-list-item>
-                <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagIsAdmin">
                   <v-list-item-content>
                     <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null || item.activo">{{ $t('ttDeactivate') }}</v-list-item-title>
                     <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
-                <v-list-item  @click="activeItem(item)" v-if="callActiveItem && (item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                <v-list-item  @click="activeItem(item)" v-if="callActiveItem && (item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagIsAdmin">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
                   </v-list-item-content>
@@ -475,6 +475,7 @@ export default {
     TooltipTabla
   },
   props:{
+    flagIsAdmin: {type: Boolean},
     flagSearch: {type: Boolean},
     cardTitle: {type: String},
     flagTitle: {type: Boolean},
