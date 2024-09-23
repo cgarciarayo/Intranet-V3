@@ -32,7 +32,8 @@
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
-              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
+              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta)"
+              @input="updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
 
@@ -202,7 +203,8 @@
                       dense
                       :suffix="getSuffix(item, header)"
                       @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
-                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      @input="updateTable(item, header)"
                   >
                   </v-text-field>
                 </td>
