@@ -50,7 +50,7 @@
         <template v-slot:[`item.nombreCompletoEmpleado`]="{ item }">
           {{ item.nombre + " " + item.primerApellido + " " + item.segundoApellido }}
         </template>
-
+        
         <template v-slot:[`item.nombreCompletoManager`]="{ item }">
           {{ item.manNombre + ' ' + item.manPrimerApellido }}
         </template>
@@ -116,6 +116,7 @@ export default {
   name: "componenteTablaSelecable.vue",
   mixins: [dateFormatting],
   props: {
+    flagAllEmployees: {type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},
     selectedElements: {type: Array},
