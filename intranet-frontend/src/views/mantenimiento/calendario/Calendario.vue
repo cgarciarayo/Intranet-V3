@@ -188,6 +188,8 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      diasYaseleccionados: [],
+      alertSave: false,
 
       calendarKey: 0,
       selectedOffice: null,
@@ -399,6 +401,40 @@ export default {
 
           selectedItem.fechaCalendario = new Date(fechaPuntero)
           this.selectedCalendarItemsList.push(Object.assign({}, selectedItem))
+
+          /*******************************************************************************************
+           * Modificación: se ha creado la variable "alertSave" para el caso de que se intente       *
+           * guardar días que ya estaban marcados como future, festivo o especial y días nuevos,     *
+           * por lo que tanto para el caso de eliminar como guardar, se mostrará un mensaje          *
+           * de error porque no se han seleccionado días iguales (o todos marcados, o todos nuevos). *
+           *******************************************************************************************/
+
+          if(this.diasYaseleccionados.find(item => item.fechaCalendario.setHours(0) === fechaPuntero.setHours(0)))
+          {
+            this.alertSave = true
+          }
+          else
+          {
+            this.diasYaseleccionados.push(Object.assign({}, selectedItem))
+          }
+        }
+        else 
+        {
+          /****************************************************************************
+           * Modificación: si el día escogido ya estaba seleccionado, es el caso      *
+           * de unclick, por lo que se realiza el borrado de ese día de la lista      *
+           * "selectedCalendarItemsList".                                             *
+           ****************************************************************************/
+
+          if(this.selectedCalendarItemsList.find(item =>
+            item.fechaCalendario.setHours(0) === fechaFin.setHours(0))){
+
+            const el = (item) => item.fechaCalendario.setHours(0) === fechaFin.setHours(0)
+            let j = this.selectedCalendarItemsList.findIndex(el)
+
+            this.selectedCalendarItemsList.splice(j, 1)
+            this.diasYaseleccionados.splice(j, 1)
+          }
         }
         fechaPuntero.setDate(fechaPuntero.getDate() + 1)
       }
@@ -465,7 +501,20 @@ export default {
                   periodoAplicacion: this.selectedYear,
                   fechaCaducidad: this.fechaCaducidad.currentValue,
                 })
-              } else {
+              } 
+
+              /******************************************************************************************************
+               * Modificación: se mostrará un mensaje de error cuando se hayan seleccionado días nuevos             *
+               * junto a días que ya estaban seleccionados previamente como día future, festivo o jornada especial  *
+               * y se intente guardar. Recordar que al eliminar ocurre lo mismo.                                    *
+               ******************************************************************************************************/
+
+              if(this.alertSave == true){            
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lCalendarError'), false, false)
+                this.alertSave = false
+                this.diasYaseleccionados = [] //Se debe limpiar la lista de días ya seleccionados para que se permita volver a clicar sobre ellos.
+              }     
+              else {
                 this.saveCalendar(this.selectedCalendarItemsList)
               }
             } else if (result.isDismissed) {
@@ -619,10 +668,24 @@ export default {
     saveCalendar(calendarItemsList) {
       calendarioService.updateCalendar(calendarItemsList)
         .then(() => {
-          this.cancelCalendar()
-          this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-          this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterCalendar'), false, false)
+
+          /**********************************************************************************************
+           * Modificación: esta sección del código corresponde concretamente al guardado de los días    *
+           * de jornada especial. Se realiza el mismo procedimiento de comprobar el valor de la         *
+           * variable "alertSave".                                                                      *
+           **********************************************************************************************/
+
+          if(this.alertSave == true){            
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lCalendarError'), false, false)
+              this.alertSave = false
+              this.diasYaseleccionados = []
+          }  
+          else{          
+            this.cancelCalendar()
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchVacationData(this.selectedOffice.id, this.selectedYear)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterCalendar'), false, false)
+          }
         })
         .catch((error) => {
           this.cancelCalendar()
@@ -688,7 +751,7 @@ export default {
       let isDateSelected = this.selectedCalendarItemsList.find(item =>
         item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined
 
-      element.style.color = '#000000';
+      //element.style.color = '#000000';
 
 
       if (calendarItem !== undefined && !isDateWeekend) {
@@ -701,12 +764,10 @@ export default {
           if (calendarItem.tipoDia.nombre === 'Dia Future') {
             element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
             element.style.color = '#026fc1';
-            element.parentElement.className = 'day bold'
           }
           if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
             element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
             element.style.color = '#F5207C';
-            element.parentElement.className = 'day bold'
           }
         }
       }
@@ -714,15 +775,22 @@ export default {
       if (isExpirationDate) {
         element.parentElement.style.backgroundColor = '#909090'
         element.parentElement.style.color = '#000000'
-        element.parentElement.className = 'day bold'
       }
       if (isDateSelected) {
-        element.parentElement.style.backgroundColor = 'rgb(7, 16, 33, 0.6)'
-        element.parentElement.className = 'day bold disabled'
+
+        /******************************************************************************
+         * Modificación: los días que estén guardados en "selectedCalendarItemsList"  *
+         * son los que se deben marcar en gris porque son los que han                 *
+         * sido seleccionados por el usuario.                                         *
+         ******************************************************************************/
+
+        //element.parentElement.style.backgroundColor = 'rgb(7, 16, 33, 0.6)'
+        //element.parentElement.className = 'day bold disabled'
+        element.parentElement.style.backgroundColor = '#9E9E9E'
+        element.parentElement.style.color = '#000000'
       }
       if (isDateWeekend) {
         element.parentElement.style.backgroundColor = '#D6D6D6'
-        element.parentElement.className = 'day disabled'
       }
       if (date <= new Date()) {
         element.parentElement.className = 'day disabled'
@@ -735,12 +803,10 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
               element.style.color = '#026fc1';
-              element.parentElement.className = 'day bold disabled'
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
               element.style.color = '#F5207C';
-              element.parentElement.className = 'day bold disabled'
             }
           }
         }
@@ -758,7 +824,7 @@ export default {
       let isDateSelected = this.selectedCalendarItemsList.find(item =>
         item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined
 
-      element.style.color = '#FFFFFF';
+      //element.style.color = '#FFFFFF';
 
 
       if (calendarItem !== undefined && !isDateWeekend) {
@@ -770,31 +836,34 @@ export default {
           if (calendarItem.tipoDia.nombre === 'Dia Future') {
             element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
             element.style.color = '#C2E5FF';
-            element.parentElement.className = 'day bold'
           }
           if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
             element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
             element.style.color = 'rgb(245, 32, 124)'
-            element.parentElement.className = 'day bold'
 
           }
         }
       }
 
       if (isExpirationDate) {
-        element.parentElement.style.backgroundColor = '#909090'
+        element.parentElement.style.backgroundColor = '#9E9E9E'
         element.parentElement.style.color = '#000000'
-        element.parentElement.className = 'day bold'
       }
       if (isDateSelected) {
+
+        /******************************************************************************
+         * Modificación: los días que estén guardados en "selectedCalendarItemsList"  *
+         * son los que se deben marcar en gris porque son los que han                 *
+         * sido seleccionados por el usuario.                                         *
+         ******************************************************************************/
+
         element.parentElement.style.backgroundColor = '#9E9E9E'
-        element.parentElement.className = 'day bold disabled'
+        element.parentElement.style.color = '#000000'
       }
       if (isDateWeekend) {
         element.parentElement.style.backgroundColor = '#0A1A26'
       }
       if (date <= new Date()) {
-        element.parentElement.className = 'day disabled'
         if (calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
@@ -804,13 +873,11 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
               element.style.color = '#C2E5FF';
-              element.parentElement.className = 'day bold disabled'
 
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
               element.style.color = 'rgb(245, 32, 124)'
-              element.parentElement.className = 'day bold disabled'
 
             }
           }

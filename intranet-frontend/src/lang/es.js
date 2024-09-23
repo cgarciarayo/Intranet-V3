@@ -56,6 +56,7 @@ const messages = {
     lBL: 'Línea de Negocio',
     lNumeroEntero: 'Debe ser un numero entero',
     lCalculationAlert: 'Operación de calculo realizada correctamente',
+    lCalendarError: 'Los días marcados no corresponden con el tipo seleccionado',
     lCancelled: 'Cancelada',
     lCancelRequest: '¿Desea cancelar esta solicitud?',
     lCard: 'Tarjeta',
