@@ -22,7 +22,6 @@
       <v-row id="rentabilidad-estados">
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
-              type="number"
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
