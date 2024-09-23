@@ -42,6 +42,7 @@
         class="mt-5"
         ref="componenteTabla"
         :flag-proyectos="true"
+        :flag-is-admin="empleadoAdmin"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
@@ -117,9 +118,12 @@ export default {
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,
+      roles: [],
+      empleadoAdmin: null,
       editedItem: {proyecto: {idProyecto: -1,},},
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
+      userLoggedInRoles: null,
       estadosProyecto: [],
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
@@ -141,6 +145,25 @@ export default {
     }
   },
   methods: {
+    getUserLoggedInRolesAndIdCia() {
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedInRoles = user.roles
+      this.getUserRoles()
+      this.checkAdmin()
+    },
+    getUserRoles() {
+      this.userLoggedInRoles.forEach((rol, index) => {
+        this.roles[index] = this.userLoggedInRoles[index].nombre;
+      });
+    },
+    checkAdmin() {
+      if (this.roles.includes('ROLE_ADMIN')) {
+        this.empleadoAdmin = true
+      }
+      else {
+        this.empleadoAdmin = false
+      }
+    },
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -560,6 +583,7 @@ export default {
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
         '',
         '','','','','', false,false,false)
+    this.getUserLoggedInRolesAndIdCia();
   }
 }
 </script>
