@@ -211,7 +211,7 @@ export default {
           width: 'auto',
           class: 'headerTableColor'
         },
-        {
+        /*{
           text: this.$t('lManager'),
           value: 'nombreCompletoManager',
           align: 'left',
@@ -219,7 +219,7 @@ export default {
           filterable: true,
           width: 'auto',
           class: 'headerTableColor'
-        }
+        }*/
       ],
 
       filterActive: true,
