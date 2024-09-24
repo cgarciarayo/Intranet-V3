@@ -276,7 +276,6 @@ export default {
           this.decryptedActualBankAccount = decryptedData;
           this.actualBankAccountCopy = JSON.parse(JSON.stringify(this.decryptedActualBankAccount));
           this.splitAccountParts(this.decryptedActualBankAccount);
-          console.log(this.actualBankAccountCopy);
         }
       } catch (error) {
         this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response?.data?.errorKey), false, false);

@@ -546,7 +546,6 @@ export default {
         }
       }
       this.itemsEjecucion = items;
-      console.log(this.itemsEjecucion)
     },
     /**
      * Cell configuration
