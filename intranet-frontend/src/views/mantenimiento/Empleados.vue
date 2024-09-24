@@ -1,7 +1,12 @@
 <template>
   <div>
-    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-filter-active="true"
-      @datosParaBuscar="buscarInformacion" :filter-active-function="getEmployees" :flag-search-with-pagination-cia-code="true"
+    <componente-cabecera
+      ref="componenteCabecera"
+      :page-title="pageTitle"
+      :flag-filter-active="true"
+      @datosParaBuscar="buscarInformacion"
+      :filter-active-function="getEmployees"
+      :flag-search-with-pagination-cia-code="true"
       :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
@@ -13,7 +18,7 @@
       :dias-vacaciones-presente="diasVacacionesCalculadas" :flagEmpleado="true" :flagApellidos="true" :flagNombre="true"
       :flag-email-future="true"  @guardarDatos="actionSelection" :managers="managers"
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
-      :decryptedActualBankAccount="decryptedActualBankAccount"
+      :decryptedActualBankAccount.sync="decryptedActualBankAccount"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable">
     </componente-dialogo>  
@@ -231,17 +236,16 @@ export default {
     getActualAccount(idCiaEmpleado) {
       solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
         .then((response) => {
-          if (response.data !== '' || null) {
+          if (response.data.encryptedAccount && response.data.encryptedAccount !== '') {
             this.encryptedActualBankAccount = response.data.encryptedAccount;
-            this.decryptedActualBankAccount =
-              decrypt(this.encryptedActualBankAccount)
-            this.splitAccountParts(this.decryptedActualBankAccount)
+            this.decryptedActualBankAccount = decrypt(this.encryptedActualBankAccount);
+            this.splitAccountParts(this.decryptedActualBankAccount);
           }
         })
         .catch(() => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+        });
     },
     getPositions() {
       puestosService.retrievePositions(true)
@@ -282,13 +286,13 @@ export default {
     },
 
     addItem() {
-      this.forceRerender() //Se refresca el formulario al pulsar alta de empleado 
-      this.nuevo = true
-      this.isEditable = true
-      this.editedItem = this.defaultEmployee
-      this.$refs.componenteDialogo.idCiaEditable = true
-      this.dialog = true
-      this.revisarCPDAlmacenDesactivado()
+      this.forceRerender();
+      this.nuevo = true;
+      this.isEditable = true;
+      this.editedItem = this.defaultEmployee;
+      this.$refs.componenteDialogo.idCiaEditable = true;
+      this.dialog = true;
+      this.revisarCPDAlmacenDesactivado();
     },
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
@@ -331,20 +335,27 @@ export default {
     },
     
     editItem (item) {
-      if(!this.nuevo){
-        this.editedIndex = this.employees.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+      if (!this.nuevo) {
+        this.editedIndex = this.employees.indexOf(item);
+        this.editedItem = Object.assign({}, item);
+      }
+
+      // Descifrar la cuenta bancaria
+      if (this.editedItem.cuentaBancaria) {
+        this.editedItem.cuentaBancaria = decrypt(this.editedItem.cuentaBancaria);
       }
 
       // Llama al método para actualizar la editabilidad
       this.updateEditability(this.editedItem.fechaAltaCia);
       this.nuevo = this.editedIndex === -1;
-      this.$refs.componenteDialogo.editedItem = this.editedItem
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex
-      this.dialog = true
-      this.revisarCPDAlmacenDesactivado()
-      this.getActualAccount(item.idCiaEmpleado)
-      this.$refs.componenteDialogo.idCiaEditable = false
+      this.$refs.componenteDialogo.editedItem = this.editedItem;
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex;
+      this.dialog = true;
+      this.revisarCPDAlmacenDesactivado();
+      this.getActualAccount(item.idCiaEmpleado);
+      this.$refs.componenteDialogo.idCiaEditable = false;
+
+      console.log("Número de la cuenta: " + this.editedItem.cuentaBancaria);
     },
 
 

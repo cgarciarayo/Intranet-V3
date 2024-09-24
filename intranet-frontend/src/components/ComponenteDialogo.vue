@@ -638,11 +638,11 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                v-model="getDecryptedActualBankAccount"
+                v-model="editedItem.cuentaBancaria"
                 :label="$t('lBankAccountNumber')"
+                readonly
                 append-icon="mdi-bank-outline"
-              >
-              </v-text-field>
+              />
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="2" md="1">
               <v-tooltip content-class="custom-tooltip" top>
@@ -651,9 +651,7 @@
                     v-bind="attrs"
                     v-on="on"
                     type="button"
-                    v-clipboard:copy="getDecryptedActualBankAccount"
-                    v-clipboard:success="onCopy"
-                    v-clipboard:error="onError"
+                    @click="copiarCuentaAlPortapapeles"
                     style="margin-top: 4px"
                   >
                     mdi-content-copy
@@ -661,8 +659,10 @@
                 </template>
                 <span>{{ $t("ttCopyBankAccountNumber") }}</span>
               </v-tooltip>
+              <v-snackbar v-model="mensajeCopiado" timeout="2000">
+                Número de cuenta copiado
+              </v-snackbar>
             </v-col>
-
             <v-checkbox
               v-if="flagEmpleado"
               v-model="editedItem.excluidoNotificaciones"
@@ -1243,7 +1243,7 @@ export default {
     diasVacacionesFuturo: {type: Number, default: null},
     isEditable: {type: Boolean,default: true},
     years: {type:Array},
-    decryptedActualBankAccount : {type: String},
+    decryptedActualBankAccount: String,
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1268,12 +1268,12 @@ export default {
   },
   data() {
     return {
+      mensajeCopiado: false,
       componentKey: 0,
       // Fechas
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
       calendarioPuestos:false,
-      cuentBancariaRealDescifrada: "",
       dialogListaClientes: false,
       dialogEmpleadoByPuestoSelector: false,
       editedItem: this.flagPuestos ? {conRentabilidad: false} : {},
@@ -1388,6 +1388,15 @@ export default {
     };
   },
   methods: {
+    copiarCuentaAlPortapapeles() {
+      navigator.clipboard.writeText(this.editedItem.cuentaBancaria)
+        .then(() => {
+          this.mensajeCopiado = true;
+        })
+        .catch(err => {
+          console.error('Error al copiar el número de cuenta: ', err);
+        });
+    },
     forceRerender() {
       this.componentKey += 1;  
     },
@@ -1665,10 +1674,6 @@ export default {
       if (this.flagValor) {
         return "6";
       } else return "";
-    },
-    getDecryptedActualBankAccount: {
-      get () { return this.decryptedActualBankAccount },
-      set (value) { return },
     },
   },
   mounted() {
