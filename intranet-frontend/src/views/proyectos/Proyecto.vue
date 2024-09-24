@@ -1874,6 +1874,21 @@ export default {
            * Modificación: se ha puesto por defecto que el Jefe de Proyecto y el Responsable Técnico  *
            * tengan un 10% de dedicación y su fecha fin sea la de fin de proyecto.                    *
            ********************************************************************************************/
+          /********************************************************************************************
+           * Modificación: se actualiza que la fecha fin sea la de garantia, en caso de que no haya   *
+           * fecha de garantía, se asignará la de fin de proyecto.                                    *
+           ********************************************************************************************/
+
+          let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+          if(this.proyectoDTO.proyecto.fechaGarantia == null)
+          {
+              f = this.proyectoDTO.proyecto.fechaFin
+          }
+          else
+          {
+              f = this.proyectoDTO.proyecto.fechaGarantia
+          }
 
           for (const empleado of this.responsablesTecnicos) {
             if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
@@ -1886,7 +1901,7 @@ export default {
                 puesto: empleado.puesto,
                 dedicacion: 10,
                 fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                fechaFin:  this.parseDate(this.proyectoDTO.proyecto.fechaFin),
+                fechaFin:  this.parseDate(f),
                 estado: 3
               }
 
