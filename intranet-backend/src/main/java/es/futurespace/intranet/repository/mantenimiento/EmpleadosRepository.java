@@ -709,10 +709,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @return una lista con los empleados, que según los criterios actuales, pueden ser validadores de un proyecto
      */
     @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM " +
-            "EmEmpleados  e WHERE (e.idPuesto in ("+ EmpleadoConstants.BECARIO +","+EmpleadoConstants.DESIGNER+","+EmpleadoConstants.RRHH+","+EmpleadoConstants.DIRECTOR+","+EmpleadoConstants.PM+","+EmpleadoConstants.PL+","+EmpleadoConstants.SPECIALIST+","+EmpleadoConstants.TAM+","+EmpleadoConstants.ANALISTA_INTELIGENCIA+","+EmpleadoConstants.VICEPRESIDENTE+","+EmpleadoConstants.PRESIDENTE+","+EmpleadoConstants.SDM+") or "+EmpleadoConstants.DIRECTOR+" in (SELECT r.idRol FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in ("+EmpleadoConstants.RRHH+","+EmpleadoConstants.DIRECTOR+","+EmpleadoConstants.PM+","+EmpleadoConstants.PL+","+EmpleadoConstants.SPECIALIST+","+EmpleadoConstants.TAM+","+EmpleadoConstants.ANALISTA_INTELIGENCIA+","+EmpleadoConstants.VICEPRESIDENTE+","+EmpleadoConstants.PRESIDENTE+","+EmpleadoConstants.SDM+") or "+EmpleadoConstants.DIRECTOR+" in (SELECT r.idRol FROM " +
             "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
             ">= current_date) ORDER BY e.idCiaEmpleado ")
     List<EmEmpleados> findEmpleadosCanBeValidators();
+
 
     //////////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
 
