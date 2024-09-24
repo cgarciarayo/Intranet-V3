@@ -663,52 +663,65 @@
                 Número de cuenta copiado
               </v-snackbar>
             </v-col>
-            <v-checkbox
-              v-if="flagEmpleado"
-              v-model="editedItem.excluidoNotificaciones"
-              :label="$t('lExcludeNotifications')"
-              style="width: fit-content"
-              class="mr-8 ml-3"
-            >
-            </v-checkbox>
-            <v-tooltip
-              content-class="custom-tooltip"
-              top
-              :disabled="!revisarCPDAlmacenDesactivado"
-            >
-              <template v-slot:activator="{ on }">
-                <div v-if="flagEmpleado" v-on="on" class="my-0">
-                  <v-checkbox
-                    v-model="editedItem.accesoAlmacen"
-                    :label="$t('lAccessAlmacen')"
-                    :disabled="revisarCPDAlmacenDesactivado"
-                    style="width: fit-content"
-                    class="mr-8"
-                  >
-                  </v-checkbox>
-                </div>
-              </template>
-              <span>{{ $t("tAccessAlmacenOnlyMadrid") }}</span>
-            </v-tooltip>
-            <v-tooltip
-              content-class="custom-tooltip"
-              top
-              :disabled="!revisarCPDAlmacenDesactivado"
-            >
-              <template v-slot:activator="{ on }">
-                <div v-if="flagEmpleado" v-on="on">
-                  <v-checkbox
-                    v-model="editedItem.accesoCPD"
-                    :label="$t('lAccessCPD')"
-                    :disabled="revisarCPDAlmacenDesactivado"
-                    style="width: fit-content"
-                    class="ml-3 mr-8"
-                  >
-                  </v-checkbox>
-                </div>
-              </template>
-              <span>{{ $t("tAccessCPDOnlyMadrid") }}</span>
-            </v-tooltip>
+            
+            <v-row class="pl-2">
+              <v-checkbox
+                v-if="flagEmpleado"
+                v-model="editedItem.excluidoNotificaciones"
+                :label="$t('lExcludeNotifications')"
+                style="width: fit-content"
+                class="mr-8 ml-3"
+              >
+              </v-checkbox>
+              <v-tooltip
+                content-class="custom-tooltip"
+                top
+                :disabled="!revisarCPDAlmacenDesactivado"
+              >
+                <template v-slot:activator="{ on }">
+                  <div v-if="flagEmpleado" v-on="on" class="my-0">
+                    <v-checkbox
+                      v-model="editedItem.accesoAlmacen"
+                      :label="$t('lAccessAlmacen')"
+                      :disabled="revisarCPDAlmacenDesactivado"
+                      style="width: fit-content"
+                      class="mr-8"
+                    >
+                    </v-checkbox>
+                  </div>
+                </template>
+                <span>{{ $t("tAccessAlmacenOnlyMadrid") }}</span>
+              </v-tooltip>
+              <v-tooltip
+                content-class="custom-tooltip"
+                top
+                :disabled="!revisarCPDAlmacenDesactivado"
+              >
+                <template v-slot:activator="{ on }">
+                  <div v-if="flagEmpleado" v-on="on">
+                    <v-checkbox
+                      v-model="editedItem.accesoCPD"
+                      :label="$t('lAccessCPD')"
+                      :disabled="revisarCPDAlmacenDesactivado"
+                      style="width: fit-content"
+                      class="ml-3 mr-8"
+                    >
+                    </v-checkbox>
+                  </div>
+                </template>
+                <span>{{ $t("tAccessCPDOnlyMadrid") }}</span>
+              </v-tooltip>
+  
+              <!-- checkbox "es Manager" -->
+              <v-checkbox
+                v-if="flagEmpleado"
+                v-model="editedItem.esManager"
+                :label="$t('lIsManager')"
+                style="width: fit-content"
+                class="mr-8 ml-3"
+              >
+              </v-checkbox>
+            </v-row>
 
             <v-col v-if="flagEmpleado" cols="12">
               <h3>{{ $t("tVacations") }}</h3>
@@ -1403,6 +1416,7 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
+        console.log(this.editedItem)
       } else {
         this.gestionAvisos(
                 "error",

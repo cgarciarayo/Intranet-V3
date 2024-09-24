@@ -224,6 +224,7 @@ const messages = {
   lInitialDateAterFinalDate: 'Initial date can\'t be after final date',
   lInitialHour: 'Initial Hour',
   lInitialMonth: 'Intial Month',
+  lIsManager: 'Is Manager',
   lMonth: 'Month',
   lMonthJanuary: 'January',
   lMonthFebruary: 'February',

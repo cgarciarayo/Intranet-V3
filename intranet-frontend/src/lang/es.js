@@ -316,6 +316,7 @@ const messages = {
     lInitialDateAterFinalDate: 'Fecha de inicio no puede ser posterior a fecha final',
     lInitialHour: 'Hora Inicio',
     lInitialMonth: 'Mes Inicio',
+    lIsManager: 'Es Mánager',
     lMonth: 'Mes',
     lMonthJanuary: 'Enero',
     lMonthFebruary: 'Febrero',

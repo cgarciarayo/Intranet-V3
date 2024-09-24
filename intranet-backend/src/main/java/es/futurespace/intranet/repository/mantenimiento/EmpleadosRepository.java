@@ -401,7 +401,43 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                         @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
                         @Param("diasVacacionesTotales") Integer diasVacacionesTotales,
                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
+    // Actualiza los datos de un empleado con el campo esManager
+    @Modifying
+    @Query(value = """
+            UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales,\
+             e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre,\
+             e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.idUnidadEjecucion = :idUnidadEjecucion, e.email = :email,\
+             e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones,\
+             e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado,\
+             e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente, e.diasSobreesfuerzo = :diasSobreesfuerzo,\
+             e.diasVacacionesFuturo = :diasVacacionesFuturo, e.diasVacacionesTotal = :diasVacacionesTotales, e.idCiaUsuarioModi = :idCiaUsuarioModi,\
+            e.accesoCPD = :accesoCPD, e.accesoAlmacen = :accesoAlmacen, e.esManager = :esManager\
+             WHERE e.idCiaEmpleado = :idCiaEmpleado\
+            """)
+    void updateEmployeeEsManager(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                        @Param("tarjeta") String tarjeta,
+                        @Param("accesoCPD") boolean accesoCPD,
+                        @Param("accesoAlmacen") boolean accesoAlmacen,
+                        @Param("horasSemanales") BigDecimal horasSemanales,
+                        @Param("fechaAltaCia") Date fechaAltaCia,
+                        @Param("fechaBajaCia") Date fechaBajaCia,
+                        @Param("nombre") String nombre,
+                        @Param("primerApellido") String primerApellido,
+                        @Param("segundoApellido") String segundoApellido,
+                        @Param("idUnidadEjecucion") Integer idUnidadEjecucion,
+                        @Param("email") String email,
+                        @Param("idPuesto") Integer idPuesto,
+                        @Param("idOficina") Integer idOficina,
+                        @Param("excluidoNotificaciones") boolean excluidoNotificaciones,
+                        @Param("esManager") boolean esManager,
+                        @Param("idCiaManager") Integer idCiaManager,
+                        @Param("diasVacacionesPasado") Integer diasVacacionesPasado,
+                        @Param("vacacionesPasadoNoCaducan") boolean vacacionesPasadoNoCaducan,
+                        @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
+                        @Param("diasSobreesfuerzo") Integer diasSobreesfuerzo,
+                        @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
+                        @Param("diasVacacionesTotales") Integer diasVacacionesTotales,
+                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
     // Actualiza los dias de sobreesfuerzo del empleado
     @Modifying
     @Query(value = """
