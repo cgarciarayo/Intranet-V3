@@ -293,6 +293,9 @@ export default {
       this.$refs.componenteDialogo.idCiaEditable = true;
       this.dialog = true;
       this.revisarCPDAlmacenDesactivado();
+
+      this.decryptedActualBankAccount = '';
+      this.encryptedActualBankAccount = '';
     },
     // Maneja el evento 'update-fecha-alta-cia' y actualiza la fecha en el estado, y llama al calculo de dias de vacaciones
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
@@ -547,6 +550,10 @@ export default {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
+
+      this.decryptedActualBankAccount = '';
+      this.encryptedActualBankAccount = '';
+
       this.nuevo = false
       this.dialog = false
       this.diasVacacionesCalculadas = null
