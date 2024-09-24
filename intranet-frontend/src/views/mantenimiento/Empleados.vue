@@ -357,8 +357,6 @@ export default {
       this.revisarCPDAlmacenDesactivado();
       this.getActualAccount(item.idCiaEmpleado);
       this.$refs.componenteDialogo.idCiaEditable = false;
-
-      console.log("Número de la cuenta: " + this.editedItem.cuentaBancaria);
     },
 
 
