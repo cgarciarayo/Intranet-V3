@@ -165,6 +165,7 @@ function newEmployee (empleado) {
       diasSobreesfuerzo: empleado.diasSobreesfuerzo,
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
+      esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
@@ -213,6 +214,7 @@ function updateEmployee (empleado) {
       diasSobreesfuerzo: empleado.diasSobreesfuerzo,
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
+      esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
