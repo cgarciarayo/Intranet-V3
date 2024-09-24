@@ -258,6 +258,7 @@
                     ></v-time-picker>
                   </v-menu>
                 </v-col>
+
                 <v-col cols="12" sm="3" class="ma-5 mt-0">
                   <v-menu
                     ref="dialogTiempo"
@@ -308,7 +309,7 @@
                 btn_selector_light: !isDark,
                 btn_selector_dark: isDark,
               }"
-              @click="closeFormulario"
+              @click="closeFormulario(true)"
               >{{ $t("bCancel") }}</v-btn
             >
           </v-row>
@@ -684,6 +685,11 @@ export default {
     };
   },
   methods: {
+    closeHourMenu() {
+      this.newRequest.horaInicio = null;
+      this.newRequest.horaFin = null;      
+      this.timePickers = false;
+    },
     fetchVacationCalendar(idCiaEmpleado) {
       vacacionesService
         .getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
@@ -1087,12 +1093,17 @@ export default {
         );
       return range(1, value, 1);
     },
-    closeFormulario() {
+    closeFormulario(cancel = false) {
       this.showForm = false;
       this.newRequest = {};
       this.disableSelector = false;
       this.calendar = false;
       this.$refs.form.resetValidation();
+      this.closeHourMenu();
+      if (cancel){
+        this.getPermissionsTypes();
+        this.getRequests()
+      }
     },
     downloadJustificante(idSolicitudPermiso) {
       solicitudesPermisosService
