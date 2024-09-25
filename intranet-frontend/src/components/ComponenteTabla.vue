@@ -1451,6 +1451,12 @@
             :type="'solicitudRechazada'"
           >
           </badge>
+          <badge
+            v-if="item.nombreEstado === 'Modificada'"
+            :title="item.nombreEstado"
+            :type="'solicitudModificada'"
+          >
+          </badge>
         </template>
         <template #[`item.fechaJornada`]="{ item }">
           {{
