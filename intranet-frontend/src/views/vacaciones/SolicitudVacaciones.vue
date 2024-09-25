@@ -11,7 +11,7 @@
       :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null" :page-title="pageTitle"
       :fecha-caducidad="this.fechaCaducidad" :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
     <componente-tabla ref="componenteTabla" class="mb-8" :flag-search-by-state="true"
-      :flag-historial-solicitudes-vacaciones="true" :elements="dataTable" :headers="headers"
+      :flag-historial-solicitudes-vacaciones="true" :elements="vacationRequestsList" :headers="headers"
       :searchFunction="searchVacations" :itemsEstadoVacaciones="estadosArray" :call-delete="cancelVacationRequestDialog"
       :flag-title="true" :card-title="this.$t('lRecordHolidays')" :flag-historial-vacaciones="true">
     </componente-tabla>
