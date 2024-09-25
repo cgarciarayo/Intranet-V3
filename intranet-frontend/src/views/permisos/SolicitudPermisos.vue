@@ -688,6 +688,8 @@ export default {
     closeHourMenu() {
       this.newRequest.horaInicio = null;
       this.newRequest.horaFin = null;      
+      this.menuHoraInicio = false;
+      this.menuHoraFin = false;
       this.timePickers = false;
     },
     fetchVacationCalendar(idCiaEmpleado) {
