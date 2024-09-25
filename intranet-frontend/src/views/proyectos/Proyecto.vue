@@ -844,30 +844,7 @@
           </v-form>
         </v-tabs-items>
         <v-row class="justificacion-botonera mr-6 my-3">
-          <template>
-            <v-tooltip top v-if="proyectoDTO.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null">
-              <template v-slot:activator="{ on, attrs }">
-                <div v-bind="attrs" v-on="on" style="display: inline-block">
-                  <v-btn 
-                    left 
-                    class="mr-3" 
-                    color="primary" 
-                    @click="saveCreateProyect"
-                    :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-                      !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-                      proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
-                      proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-                      proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
-                      (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
-                  >
-                    {{ $t("bSave") }}
-                  </v-btn>
-                </div>
-              </template>
-              <span>Se deben de cumplimentar los campos obligatorios de los apartados "Responsables" y "Datos del Proyecto"</span>
-            </v-tooltip>
             <v-btn 
-              v-else
               left 
               class="mr-3" 
               color="primary" 
@@ -881,10 +858,19 @@
             >
               {{ $t("bSave") }}
             </v-btn>
-          </template>
           <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
             {{ $t("bCancel") }}
           </v-btn>
+        </v-row>
+        <v-row v-if="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null">
+          <v-col cols="5"></v-col>
+          <v-col>            
+            <span style="color: red">Se deben de cumplimentar los campos de los apartados "Responsables" y "Datos del Proyecto" *</span>
+          </v-col>
         </v-row>
       </v-card>
     </template>
