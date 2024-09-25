@@ -347,7 +347,6 @@ export default {
   },
   
   created() {
-    
     let fecha = new Date();
     let fechas = [];
     fechas[0] = new Date(
