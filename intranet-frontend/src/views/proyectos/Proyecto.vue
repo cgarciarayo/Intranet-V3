@@ -2209,10 +2209,10 @@ export default {
           'autor': this.offerSelected.autor
         }
         ofertasService.createOffers(offerDTO, this.offerFile).then(() => {
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.closeOffer()
           this.updateOfferList();
           this.setChanges = false
-
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.data.errorKey), false, false)
@@ -2294,8 +2294,8 @@ export default {
             ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
               this.offerDialog = false;
               this.updateOfferList()
-
               this.closeOffer()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             }).catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2323,6 +2323,7 @@ export default {
                 this.activarSpinner()
                 ofertasService.deleteOffers(idToDelete)
                   .then(() => {
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                     this.updateOfferList()
                   }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2355,6 +2356,7 @@ export default {
           ofertasService.activateOffer(idActive)
             .then(() => {
               this.updateOfferList()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2399,6 +2401,7 @@ export default {
         }
         pedidosService.createOrder(pedidoDTO, this.orderFile).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           this.updateOfferList();
           this.closeOrder()
 
@@ -2472,6 +2475,7 @@ export default {
               this.ordersDialog = false;
               this.updateOfferList()
               this.closeOrder()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -2514,6 +2518,7 @@ export default {
             .then((result) => {
               if (result.isConfirmed) {
                 pedidosService.deleteOrder(idToDelete).then(() => {
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                   this.updateOfferList()
                 }).catch((error) => {
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
