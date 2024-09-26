@@ -32,6 +32,7 @@
 <script>
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
+import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
@@ -86,6 +87,7 @@ export default {
       isAdmin: false,
       rolesEmployee: null,
       decryptedActualBankAccountSliced: '',
+      diasVacacionesCalendario:0,
       defaultEmployee: {
         diasVacacionesPasado: 0,
         vacacionesPasadoNoCaducan: 0,
@@ -301,6 +303,7 @@ export default {
     handleFechaAltaCiaUpdate(nuevaFechaAlta) {
       this.editedItem.fechaAltaCia = nuevaFechaAlta;
       this.calculaDiasVacaciones(nuevaFechaAlta);
+      this.calculaDiasVacaciones(nuevaFechaAlta);
 
     },
     //Calcula el numero de dias de vacaciones que le correspondan 
@@ -309,9 +312,10 @@ export default {
       //Numero de días medio por año menos el dia del año
       const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(fAlta))
       //Numero de vacaciones medio por mes * díasRestantes / Número de días medio por mes
-      if (fAlta.getFullYear() == new Date().getFullYear())
-        this.diasVacacionesCalculadas = Math.trunc((numDiasVacacionesMedioPorMes * diasRestantes) / numDiasMedioPorMes)
-      },
+      if (fAlta.getFullYear() == new Date().getFullYear()){
+        this.diasVacacionesCalculadas = Math.trunc((this.diasVacacionesCalendario * diasRestantes) / numDiasMedioPorAnio)
+      }
+    },
 
     /*Función que devuelve el día del año , por ejemplo en caso de que se le pase el 31 de Diciembre
      en caso de que el año tenga 365 días, devolverá 365 */
@@ -562,6 +566,17 @@ export default {
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEmployee)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    },
+    
+    getDiasDeVacacionesCalendario(){
+      calendarioService.getVacationDataByIdOfficeAndYear(1, new Date().getFullYear())
+        .then((response) => {
+          this.diasVacacionesCalendario = response.data.diasVacaciones
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     }
   },
   mounted() {
@@ -569,6 +584,7 @@ export default {
     this.getManagers()
     this.getPositions()
     this.getOffices()
+    this.getDiasDeVacacionesCalendario()
     this.getUEs()
     this.getUserLoggedRoles()
   }
