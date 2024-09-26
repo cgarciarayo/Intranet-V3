@@ -799,8 +799,7 @@ export default {
     clickDay(event) {
       let startDate = new Date(event.startDate);
       let finishDate = new Date(event.endDate);
-
-      
+     
       //Si es solo un dia
       if (this.fechaPrimera === null) {
         this.fechaPrimera = startDate;
@@ -813,14 +812,13 @@ export default {
           finishDate = this.dataSourceItem.endDate;
         }
       }
-
+      
       this.dataSourceItem = {
         startDate: this.fechaPrimera,
         endDate: finishDate,
         name: DIA_SELECCIONADO,
       };
-
-
+      
       // Operacion de SELECCION
       this.selectedDatesList.push(this.fechaPrimera, finishDate);
       this.dataSourceCalendar.push(this.dataSourceItem);
@@ -842,9 +840,7 @@ export default {
 
       let fecha = new Date(this.fechaPrimera);
       let addedDays = 0;
-
-      let fechasDisponibles =
-        this.newRequest.dias-1;
+      let fechasDisponibles = this.newRequest.dias-1;
 
       while (addedDays < fechasDisponibles) {
         fecha.setDate(fecha.getDate() + 1);
@@ -853,10 +849,9 @@ export default {
         }
       }
 
-
       //Comportamiento y estilo al seleccionar y deseleccionar un rango de fechas
       if(this.fechaElegida.getTime() >= event.startDate.getTime() && this.fechaElegida.getTime() <= this.dataSourceItem.endDate.getTime()){
-        
+    
         //Reinicialización de array y variables
         this.selectedDatesList = [];
         this.fechaElegida = new Date();
@@ -864,15 +859,15 @@ export default {
         this.fechaInicio = null;
         this.fechaPrimera = null;
         finishDate = null;
-
+        
         //Aplicación de estilo a días que han sido seleccionados y después deseleccionados
         this.dataSourceItem.name = DIA_DESELECCIONADO;
         
         //Reinicialización del objeto
         this.dataSourceItem = {
-        startDate: this.fechaPrimera,
-        endDate: finishDate,
-        name: DIA_SELECCIONADO,
+          startDate: this.fechaPrimera,
+          endDate: finishDate,
+          name: DIA_SELECCIONADO,
         };
 
         //Renderizado del calendario
@@ -882,9 +877,6 @@ export default {
         this.fechaElegida = event.endDate;
       }
       
-
-      
-
       if (event.endDate > fecha) {
         this.gestionAvisos(
           "warning",
@@ -892,15 +884,21 @@ export default {
           this.$t("lPermissionDaysExceeded"),
           false,
           false
-        );
-        this.fechaPrimera = null;
-        this.fechaInicio = new Date(this.now);
-        this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
-        this.dataSourceCalendar.pop();
-        this.selectedDatesList = [];
-      } else {
-        this.fechaFin = fecha;
+          );
+          this.fechaPrimera = null;
+          this.fechaInicio = new Date(this.now);
+          this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
+          this.dataSourceCalendar.pop();
+          this.selectedDatesList = [];
+        } else {
+          this.fechaFin = fecha;
       }
+
+    //Resetear `fechaFin` si se deselecciona el rango
+    if (this.fechaPrimera === null) {
+      //Restablecer la fecha máxima
+      this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
+  }
     },
     esFinDeSemana(fecha) {
       const dia = fecha.getDay();
@@ -1276,6 +1274,7 @@ export default {
         this.fechaFin = new Date(new Date().getFullYear(), 11, 31);
         this.disableSelector = true;
         this.showForm = true;
+        this.dataSourceItem = {} 
         this.loadVacationCalendar();
       }
     },
