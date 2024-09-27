@@ -711,7 +711,12 @@ export default {
           element.parentElement.style.border = 'solid #546E7A'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+
+          //Se ha modificado el color cada vez que se selecciona un día en el calendario.
+
+          //element.parentElement.style.backgroundColor = '#9E9E9E';
+          element.parentElement.style.backgroundColor = '#F0F0F0';
+          element.style.color = '#026fc1';
         }
       }
 
@@ -777,7 +782,12 @@ export default {
           element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.style.backgroundColor = '#9E9E9E';
+
+          //Se ha modificado el color cada vez que se selecciona un día en el calendario.
+
+          //element.style.backgroundColor = '#9E9E9E';
+          element.parentElement.style.backgroundColor = '#F0F0F0';
+          element.style.color = '#026fc1';
         }
       }
 

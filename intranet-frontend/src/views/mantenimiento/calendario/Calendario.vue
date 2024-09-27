@@ -121,6 +121,9 @@
                 :placeholder="$t('lType')" :label="$t('lTypeOfDay')" required append-icon="mdi-calendar"
                 @change="changeTypeOfDay">
               </v-autocomplete>
+              <v-btn class="ma-3" color="primary" @click="activateCalendar">
+                  {{ $t('bActivateCalendar') }}
+          </v-btn>
             </v-form>
           </v-col>
         </v-row>
@@ -198,6 +201,8 @@ export default {
         defaultValue: null,
       },
       selectedYear: new Date().getFullYear(),
+      year: 0,
+      nextYear: new Date().getFullYear(),
       selectedCalendarItemsList: [],
       fetchedCalendarItemsList: [],
       isCalendarLoaded: false,
@@ -478,6 +483,24 @@ export default {
 
 
     },
+
+    /*************************************************************
+     * Modificación: método para activar los calendarios de los  *
+     * años sucesivos al actual. Se mostrará un aviso del        *
+     * año que se ha activado. Se podrán realizar gestiones      *
+     * en los calendarios desde el año actual hasta el           *
+     * seleccionado (ambos inclusive).                           *
+     *************************************************************/
+
+    activateCalendar()
+    {
+      this.year = this.year + 1
+      this.nextYear = new Date().getFullYear() + this.year; //El año máximo es el actual más las veces que se ha pulsado el botón.
+
+      this.gestionAvisos('success', this.$t('tInfoAlert'), 
+        this.$t('lChangeYearCalendar').toString().replace('%1', this.nextYear), false, false)
+    },
+
     validateSaveCalendar() {
 
       if (this.selectedTypeOfDay.currentValue === "Día Festivo" || this.selectedTypeOfDay.currentValue === "Días Future") {
@@ -792,8 +815,29 @@ export default {
       if (isDateWeekend) {
         element.parentElement.style.backgroundColor = '#D6D6D6'
       }
+
+      /*****************************************************************************
+       * Modificación: si el año seleccionado es mayor que el actual, no se podrá  *
+       * realizar ninguna gestión en el calendario hasta que no esté habilitado,   *
+       * es decir, que se debe pulsar el botón de activación. Se podrán realizar   *
+       * gestiones desde el calendario del año actual hasta el último año que      *
+       * se haya indicado al pulsar el botón.                                      *
+       *****************************************************************************/
+
+       if(this.selectedYear > new Date().getFullYear())
+      {
+        if(!(this.nextYear > new Date().getFullYear() && this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.nextYear))
+        {
+          element.parentElement.className = 'day disabled'
+        }
+        else 
+        {          
+          element.parentElement.className = 'day bold'
+        }
+      }
+
       if (date <= new Date()) {
-        element.parentElement.className = 'day disabled'
+        //element.parentElement.className = 'day disabled'
         if (calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_ESPECIAL) {
@@ -863,6 +907,27 @@ export default {
       if (isDateWeekend) {
         element.parentElement.style.backgroundColor = '#0A1A26'
       }
+
+      /*****************************************************************************
+       * Modificación: si el año seleccionado es mayor que el actual, no se podrá  *
+       * realizar ninguna gestión en el calendario hasta que no esté habilitado,   *
+       * es decir, que se debe pulsar el botón de activación. Se podrán realizar   *
+       * gestiones desde el calendario del año actual hasta el último año que      *
+       * se haya indicado al pulsar el botón.                                      *
+       *****************************************************************************/
+
+      if(this.selectedYear > new Date().getFullYear())
+      {
+        if(!(this.nextYear > new Date().getFullYear() && this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.nextYear))
+        {
+          element.parentElement.className = 'day disabled'
+        }
+        else 
+        {          
+          element.parentElement.className = 'day bold'
+        }
+      }
+
       if (date <= new Date()) {
         if (calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
