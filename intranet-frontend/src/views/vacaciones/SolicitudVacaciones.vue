@@ -153,6 +153,7 @@ export default {
     }
   },
   methods: {
+    
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -444,7 +445,7 @@ export default {
         element.parentElement.className = 'day disabled'
       }
 
-      if (workdayDaysBetweenToday > 10) {
+      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
         element.parentElement.className = "day disabled"
       }
 
@@ -523,7 +524,7 @@ export default {
         element.style.backgroundColor = '#0A1A26'
       }
 
-      if (workdayDaysBetweenToday > 10) {
+      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
         element.parentElement.className = "day disabled"
       }
 
@@ -557,7 +558,7 @@ export default {
       }
     },
     getAdminUser() {
-      this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN") ? true : null
+      this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN").length > 0 ? true : null
     },
     cancelCalendarSelection() {
       this.isCalendarLoaded = false
