@@ -450,7 +450,7 @@ export default {
         element.parentElement.className = 'day disabled'
       }
 
-      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
+      if (workdayDaysBetweenToday > 10) {
         element.parentElement.className = "day disabled"
       }
 
@@ -533,7 +533,7 @@ export default {
         element.style.backgroundColor = '#0A1A26'
       }
 
-      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
+      if (workdayDaysBetweenToday > 10) {
         element.parentElement.className = "day disabled"
       }
 

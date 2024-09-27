@@ -456,7 +456,7 @@ export default {
       this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
     getAdminUser() {
-      this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN") ? true : null
+      this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN").length > 0 ? true : null
     },
 
     saveEmpleadoSelector(empleados) {
@@ -797,6 +797,9 @@ export default {
         element.parentElement.className = 'day disabled'
       }
 
+      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
+        element.parentElement.className = "day disabled"
+      }
 
       if (globalThis.isDaySelectedPast) {
         if (date > today) {
@@ -866,7 +869,7 @@ export default {
         element.style.backgroundColor = '#0A1A26'
       }
 
-      if (workdayDaysBetweenToday > 10) {
+      if (workdayDaysBetweenToday > 10 && !this.empleadoAdmin) {
         element.parentElement.className = "day disabled"
       }
 
