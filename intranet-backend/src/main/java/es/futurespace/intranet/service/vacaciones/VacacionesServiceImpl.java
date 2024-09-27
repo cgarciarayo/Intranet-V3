@@ -26,6 +26,7 @@ import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepositor
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
@@ -36,6 +37,7 @@ import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -76,7 +78,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     private static final String VACACIONES_RESTANTES = Constants.VACACIONES_RESTANTES;
 
-
     private static final String CONTENT_DISPOSITION = Constants.CONTENT_DISPOSITION;
     private static final String ADMINISTRACION = Constants.ADMINISTRACION;
     private static final String DIRECTOR = Constants.DIRECTOR;
@@ -103,6 +104,8 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final Integer RESPONSE_REJECTED_BY_PL = 5;
 
     private final EmpleadosService empleadosService;
+    private final RolesService rolesService;
+
     private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
     private final CalendarioService calendarioService;
@@ -119,7 +122,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
 
-    public VacacionesServiceImpl(EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
+    public VacacionesServiceImpl(EmpleadosService empleadosService, RolesService rolesService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
@@ -128,7 +131,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
                                  EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes) {
 
-
+        this.rolesService = rolesService;
         this.mailService = mailService;
         this.empleadosService = empleadosService;
         this.empleadosRepository = empleadosRepository;
@@ -2052,14 +2055,22 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     private void validateDatesRequested(List<Date> diasSolicitados, EmEmpleados empleadoSolicitante, CaCalendariosVacaciones calendariosVacaciones,
                                         String userLoggedIn) throws IntranetException {
-
+        Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
+        EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
+        Boolean isAdmin= false;
+        for (Integer rol:empleado.getIdRoles()){
+            if(RolesEnum.ROLE_ADMIN.getIdRol()==rol){
+                isAdmin=true;
+                break;
+            }
+        }
         LocalDate fechaActual = LocalDate.now();
         Date fechaCaducidad = calendariosVacaciones.getFechaCaducidad();
         List<VcPeriodosVacaciones> solicitudesExistentes = periodosVacacionesRepository.findByIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
 
         for (Date fechaSolicitada : diasSolicitados) {
             List<Date> diasJornada = calendarioService.getWorkdaysBetweenDates(fechaSolicitada, Date.valueOf(fechaActual), empleadoSolicitante.getIdOficina());
-            if (diasJornada.size() > 10) {
+            if (diasJornada.size() > 10 && Boolean.FALSE.equals(isAdmin)) {
                 log.error(LogConstants.LOG_ERROR_FECHA_DEBE_SER_DIEZ_DIAS_ANTERIOR,
                         userLoggedIn, fechaSolicitada.toLocalDate(), fechaActual, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
