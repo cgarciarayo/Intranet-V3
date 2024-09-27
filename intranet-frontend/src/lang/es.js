@@ -56,6 +56,7 @@ const messages = {
     lBL: 'Línea de Negocio',
     lNumeroEntero: 'Debe ser un numero entero',
     lCalculationAlert: 'Operación de calculo realizada correctamente',
+    lChangeYearCalendar: 'Se ha activado el calendario del año "%1"',
     lCalendarError: 'Los días marcados no corresponden con el tipo seleccionado',
     lCancelled: 'Cancelada',
     lCancelRequest: '¿Desea cancelar esta solicitud?',
@@ -1000,6 +1001,7 @@ const messages = {
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
+    bActivateCalendar: 'Activar Calendarios Años Sucesivos',
     bReset: 'Resetear',
     bConsult: 'Consultar',
     bAdd: 'Alta',
