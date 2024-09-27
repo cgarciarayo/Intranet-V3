@@ -154,8 +154,8 @@
               </v-tooltip>
             </v-row>
             <v-row class="justify-center mt-4">
-              <v-progress-circular v-show="infoVacaciones.vacacionesTotal < 0 || infoVacaciones.vacacionesTotal < (infoVacaciones.vacacionesPresente
-                + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo)" justify="center"
+              <v-progress-circular v-show="infoVacaciones.vacacionesTotal < 0 || 0 > (infoVacaciones.vacacionesTotal < (infoVacaciones.vacacionesPresente
+                + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo))" justify="center"
                 :size="30" color="primary" indeterminate>
               </v-progress-circular>
             </v-row>
