@@ -264,7 +264,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     // Le asigna el rol por defecto "ROLE_USER"
                     rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
                 }
-
+                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
+                if (vacacionesPasadoNoCaducan){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
+                }
                 log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE,USER_LOGGED);
             }
             if(empleadoExiste == true) //Cuando el codigo introducido en el formulario ya existe para otro empleado, no se guardará en BBDD...
@@ -274,7 +280,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -440,6 +446,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 if(!empleadoSinActualizar.getIdCiaManager().equals(idCiaManager)){
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                }
+                if (vacacionesPasadoNoCaducan){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
                 }
 
                 if(actualizarTarjetaRaspberry == true) /*Solo actualizará si se ha borrado la antigua previamente.*/
