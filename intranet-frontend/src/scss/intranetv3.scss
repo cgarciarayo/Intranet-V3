@@ -646,6 +646,21 @@ status*/
   border-color: $blue-mouse-over !important;
   border: 1px solid !important;
 }
+.btn_selector_light_volver{
+  margin-left: 7%;
+  background-color: $backgroundLight4 !important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_light_volver:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  border-color: $blue-mouse-over !important;
+  border: 1px solid !important;
+}
 
 .btn_selector_dark{
   background-color: transparent !important;
@@ -656,6 +671,20 @@ status*/
   box-shadow: none !important;
 }
 .btn_selector_dark:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  border: none !important;
+}
+.btn_selector_dark_volver{
+  margin-left: 7%;
+  background-color: transparent !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_dark_volver:hover{
   color: $text-button-white !important;
   background-color: $blue-mouse-over !important;
   border: none !important;
