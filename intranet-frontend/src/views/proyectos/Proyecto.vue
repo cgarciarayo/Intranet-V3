@@ -844,8 +844,8 @@
           </v-form>
         </v-tabs-items>
         <v-row>
-          <v-col class="mr-6 my-3">
-            <v-btn  :class="{ btn_selector_light_volver: !isDark, btn_selector_dark_volver: isDark } " @click="cancelBack">
+          <v-col class="my-3">
+            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancelBack">
               Volver
             </v-btn>
           </v-col>
