@@ -843,24 +843,31 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-row class="justificacion-botonera mr-6 my-3">
-            <v-btn 
-              left 
-              class="mr-3" 
-              color="primary" 
-              @click="saveCreateProyect"
-              :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-                !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-                proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
-                proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-                proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
-                (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
-            >
-              {{ $t("bSave") }}
+        <v-row>
+          <v-col class="mr-6 my-3">
+            <v-btn  :class="{ btn_selector_light_volver: !isDark, btn_selector_dark_volver: isDark } " @click="cancelBack">
+              Volver
             </v-btn>
-          <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
-            {{ $t("bCancel") }}
-          </v-btn>
+          </v-col>
+          <v-col class="justificacion-botonera mr-6 my-3">
+              <v-btn 
+                left 
+                class="mr-3" 
+                color="primary" 
+                @click="saveCreateProyect"
+                :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                  !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                  proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                  proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                  proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
+                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
+              >
+                {{ $t("bSave") }}
+              </v-btn>
+            <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
+              {{ $t("bCancel") }}
+            </v-btn>
+          </v-col>
         </v-row>
         <v-row v-if="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
                 !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
@@ -929,6 +936,7 @@ export default {
   },
   data() {
     return {
+      margin_left: "ml-3",
       masPresupuesto: false,
       showMoreBudgetOptions: false,
       disabledSaveOffer: true,
@@ -2646,7 +2654,7 @@ export default {
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false, true)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
 
@@ -2688,7 +2696,7 @@ export default {
             if (result.data.length === 0) {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
-                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false,true)
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                 })
                 .catch((error) => {
                   if (error.response.data.errorKey == "9999")
@@ -2704,7 +2712,7 @@ export default {
               if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                   })
                   .catch((error) => {
                     if (error.response.data.errorKey == "9999")
@@ -2722,7 +2730,7 @@ export default {
                       this.activarSpinner()
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                         })
                         .catch((error) => {
                           if (error.response.data.errorKey == "9999")
@@ -2740,7 +2748,7 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2755,7 +2763,7 @@ export default {
                             this.activarSpinner()
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false, true)
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2813,9 +2821,50 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
-    
+              
       this.$router.go(-1)
       this.clearValidations()
+    },
+    cancelBack() {
+
+      /*************************************************************************************
+       * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
+       * y por tanto, mantener el equipo de trabajo original del proyecto.                 *
+       * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
+       * validadores originales del proyecto.                                              *
+       *************************************************************************************/
+      this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningGoingBack'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.save();
+              setTimeout(()=>{
+                this.$router.go(-1)
+                this.clearValidations()
+              },3000);
+            } else {
+              proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+              .then((response) => {    
+
+                proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+                .then((response) => {
+
+                })
+                .catch((error) => {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+                })
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+                  
+              this.$router.go(-1)
+              this.clearValidations()
+            }
+          })
     },
     saveCreateProyect() {
       //if (this.validate()) {
