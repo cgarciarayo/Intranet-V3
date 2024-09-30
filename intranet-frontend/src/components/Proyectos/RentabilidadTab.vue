@@ -191,7 +191,7 @@
                   <v-text-field
                       :rules="[ruleCell(item[header.value].cellValue)]"
                       :key="idx == 1 ? key + textFieldKey : ''"
-                      :readonly="header.value == 'total' || item.idRow == 16 || item.idRow == 15 || item.idRow == 14 || itemFijo(item[header.value].cellValue)"
+                      :readonly="header.value == 'total' || item.idRow == 16 || item.idRow == 15 || item.idRow == 14 || item.idRow == 12 || itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
