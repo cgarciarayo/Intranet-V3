@@ -726,6 +726,15 @@ public class EmailService {
         enviarCorreo(to, toManager, null, trId, new TagEmpleadoAsignacionManager(man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
 
     }
+    public void avisoVacacionesNoCaducan(String trId, EmEmpleados emp, EmEmpleados man) throws MessagingException {
+        List<String> to = Collections.singletonList(emp.getEmail());
+
+        List<String> carbonCopy = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), man.getEmail());
+
+        log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, carbonCopy);
+        enviarCorreo(to, carbonCopy, null, trId, new TagEmpleadoManagerVacacionesNoCaducan(emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+
+    }
 
     /**
      * Envia correos correspondientes a la solicitud de sobreesfuerzo
