@@ -434,11 +434,31 @@
           </badge>
         </template>
 
-        <!-- Validacion sobreesfuerzo -->
+        <template #[`item.estadoValidada`]="{ item }">
+          <div class="d-flex justify-center">
+            <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    color="red"
+                    @click="confirmarRechazo(item)"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <v-icon>mdi-close-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("bReject") }}</span>
+              </v-tooltip>
+          </div> 
+        </template>
+
         <template #[`item.validarSobreesfuerzo`]="{ item }">
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
-              <v-btn
+              <v-btn v-if="flagValidacionSobreesfuerzo"
+                :disabled="item.estadoSolicitud.estado === 'Cancelada' || item.estadoSolicitud.estado === 'Validada' || item.estadoSolicitud.estado === 'Rechazada'"
                 icon
                 small
                 color="green"
@@ -451,6 +471,7 @@
             </template>
             <span>{{ $t("tValidate") }}</span>
           </v-tooltip>
+         
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
               <v-btn
@@ -1929,6 +1950,7 @@ export default {
     callEmail: { type: Function },
     flagValidacionVacacionesPL: { Type: Boolean },
     flagValidacionSobreesfuerzo: { Type: Boolean },
+    flagSobreesfuerzoValidadas: { Type: Boolean },
     flagValidacionVacacionesManager: { Type: Boolean },
     flagHistorialVacaciones: { Type: Boolean },
     flagOfertas: { type: Boolean },

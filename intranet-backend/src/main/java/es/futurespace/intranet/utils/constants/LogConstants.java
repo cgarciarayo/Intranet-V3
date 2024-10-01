@@ -987,6 +987,7 @@ public class LogConstants {
     //////////////////////Solicitudes controller//////////////////////
     public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Obtener solicitudes de sobreesfuerzo";
     public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Actualizar el estado de la solicitud con id:{}";
+    public static final String LOG_GET_OVEREXERTIONREQUESTSTATEVALIDATION = "[{}] {} -  Obtener solicitudes de sobreesfuerzo en estado validación";
 
     //////////////////////Vacaciones controller//////////////////////
     public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Obtener calendario de vacaciones del año: {} y del empleado con id:{}";

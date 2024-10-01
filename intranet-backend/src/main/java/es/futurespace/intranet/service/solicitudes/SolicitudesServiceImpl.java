@@ -40,6 +40,31 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     /**
+     * Este método devuelve una lista de solicitudes de sobreesfuerzo en estado validadas con datos del empleado que las
+     * solicita y del empleado que posiblemente las disfrutará
+     * @return Devuelve una lista de solicitudes de sobreesfuerzo en estado validadas
+     * @throws IntranetException
+     */
+    @Override
+    public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoValidadas() throws IntranetException {
+        List<EmDiasSobreesfuerzo> listSobreesfuerzoPendiente = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_VALIDADA);
+
+        for(EmDiasSobreesfuerzo solicitud : listSobreesfuerzoPendiente) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+            empleado.setManager(null);
+            EmEmpleados emSolicitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+            empleado.setManager(null);
+
+            solicitud.setEmpleado(empleado);
+            solicitud.setEmSolicitor(emSolicitor);
+        }
+
+        return listSobreesfuerzoPendiente;
+    }
+
+    /**
      * Este método devuelve todas las solicitudes de sobreesfuerzo pendientes de validar por RRHH, de tal forma que
      * las solicitudes más antiguas son las que llegan antes que las más nuevas.
      *
@@ -133,7 +158,19 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()));
+                //Si la solicitud es rechazada
             } else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)) {
+                //Si la solicitud previamente ha sido validada
+                if(sobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)){
+                    EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
+                            .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
+                    // Restar los días de sobreesfuerzo del empleado
+                    emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() - solicitudSobreesfuerzo.getNumeroDias());
+                    empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(),
+                            emp.getDiasVacacionesTotal() + emp.getDiasSobreesfuerzo() + emp.getDiasVacacionesPasado(),
+                            solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
+                }
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()), motivoRechazo);

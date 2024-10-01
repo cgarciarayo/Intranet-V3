@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface SolicitudesService {
 
+    List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoValidadas() throws IntranetException;
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException;
 
     Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable, String textFilter) throws IntranetException;

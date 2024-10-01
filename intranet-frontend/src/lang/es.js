@@ -449,6 +449,8 @@ const messages = {
     lOverexertionValidationReject: '¿Está de acuerdo en rechazar la solicitud de sobreesfuerzo?',
     lOverexertionDaysCompensation: 'Días compensación por sobreesfuerzo extras',
     lOverexertionDaysCompensationDescription: 'Días que el Mánager da a sus equipos por sobreesfuerzos justificados y recurrentes o por viaje de trabajo en fin semana o festivo.',
+    lOverexertionPendingValidation: 'Pendientes',
+    lOverexertionValidated: 'Validadas',
     lPassword: 'Contraseña',
     lPaternityMaternity: 'Paternidad/Maternidad',
     lPauseHours: 'Inicio Pausa',
