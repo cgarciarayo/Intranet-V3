@@ -736,6 +736,10 @@ public class ApiConstants {
     public static final String SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH = VALIDACION_PATH;
 
     /**
+     * The constant SOLICITUDESCONTROLLER_OBTENERVALIDADAS_PATH
+     */
+    public  static  final String SOLICITUDESCONTROLLER_OBTENERVALIDADAS_PATH = "/estadoValidadas";
+    /**
      * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH = CONSULTA_PATH + ORIGIN_VIEW_PATH;

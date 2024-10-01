@@ -43,6 +43,11 @@
                             :label="$t('lFilter')"
                             @input="filterSearchFunction"></v-text-field>
       </v-row>
+      <v-row v-if="flagValidacionDiasSobreesfuerzo">
+              <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                            :label="$t('lFilter')"
+                            @input="filterSearchFunction"></v-text-field>
+      </v-row>
 
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
@@ -1234,6 +1239,7 @@ export default {
     flagEmployeesManagers: {type: Boolean},
     flagSelectorActividad: {type: Boolean},
     flagConActividad: {type: Boolean},
+    flagValidacionDiasSobreesfuerzo: {type: Boolean},
     flagWithCiaCode: {type: Boolean},
     flagEmpleadosVacacionesPasadas: {type: Boolean},
     estados: {type: Array},
@@ -2044,6 +2050,8 @@ export default {
         return
       }
     },
+
+
     sobreesfuerzoCase(){
       if(this.flagJustificacionSobreesfuerzo){
         return this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0;
