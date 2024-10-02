@@ -845,7 +845,7 @@
         </v-tabs-items>
         <v-row>
           <v-col class="my-3">
-            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancelBack">
+            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancel">
               Volver
             </v-btn>
           </v-col>
@@ -2697,6 +2697,7 @@ export default {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                  this.disabledTabs = [false, true, false, false, true, false]
                 })
                 .catch((error) => {
                   if (error.response.data.errorKey == "9999")
@@ -2713,6 +2714,7 @@ export default {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    this.disabledTabs = [false, true, false, false, true, false]
                   })
                   .catch((error) => {
                     if (error.response.data.errorKey == "9999")
@@ -2731,6 +2733,7 @@ export default {
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                          this.disabledTabs = [false, true, false, false, true, false]
                         })
                         .catch((error) => {
                           if (error.response.data.errorKey == "9999")
@@ -2749,6 +2752,7 @@ export default {
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.disabledTabs = [false, true, false, false, true, false]
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2764,6 +2768,7 @@ export default {
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.disabledTabs = [false, true, false, false, true, false]
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2825,7 +2830,7 @@ export default {
       this.$router.go(-1)
       this.clearValidations()
     },
-    cancelBack() {
+    //cancelBack() {
 
       /*************************************************************************************
        * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
@@ -2833,15 +2838,14 @@ export default {
        * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
        * validadores originales del proyecto.                                              *
        *************************************************************************************/
-      this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningGoingBack'), true, true)
-        this.$refs.modalDialog.popUpPromise()
+      /*this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningGoingBack'), true, true)
+        //this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.save();
-              setTimeout(()=>{
-                this.$router.go(-1)
-                this.clearValidations()
-              },3000);
+
+              this.$router.go(-1)
+              this.clearValidations()
+
             } else {
               proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
               .then((response) => {    
@@ -2864,8 +2868,8 @@ export default {
               this.$router.go(-1)
               this.clearValidations()
             }
-          })
-    },
+          })*/
+    //},
     saveCreateProyect() {
       //if (this.validate()) {
       this.save()
