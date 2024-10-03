@@ -18,13 +18,14 @@
                         :flag-search-with-pagination-cia-code="true"
                          @datosParaBuscar="buscarInformacion"
                         />
-    <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="validacion"
-                                   :total-pages="totalPages"
-                                   :total-items="totalItems"
-                                   :flag-rechazo-sobreesfuerzo-manager="true"
-                                   :call-reject="confirmarRechazo"
-                                    @updateData="fetchSolicitudesSobreesfuerzoValidacion(undefined,false)"
+    <ComponenteTablaPaginacionBack 
+      :headers="headers"
+      :elements="validacion"
+      :total-pages="totalPages"
+      :total-items="totalItems"
+      :flag-rechazo-sobreesfuerzo-manager="true"
+      :call-reject="confirmarRechazo"
+      @updateData="(pageOptions) => fetchSolicitudesSobreesfuerzoValidacion(pageOptions, false)"
     ></ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -240,5 +241,4 @@ export default {
     )
   }
 }
-
 </script>
