@@ -369,7 +369,7 @@
                       :items="responsablesComerciales"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]"
-                      :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'">
+                      :disabled="!empleadoAdmin && !empleadoPL || empleadoRC === true || empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'">
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleFilter2') }}
@@ -384,7 +384,7 @@
                       :items="responsablesTecnicos"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]" @change="selectRT"
-                      :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'">
+                      :disabled="empleadoRC != true && !empleadoAdmin /*&& creatingProject == false*/ || this.$route.params.originView === 'responsableTécnico'">
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleJefeProyecto') }}
@@ -397,10 +397,11 @@
 
                   <v-col cols="12" md="3">
                     <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idCiaSegundoRT"
-                      :items="proyectoDTO.empleadosEquipo"
+                      :items="responsablesTecnicos"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
-                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT2">
+                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
+                      :disabled="empleadoPL === true && !editandoProyecto">
                     </v-autocomplete>
 
                   </v-col>
@@ -566,7 +567,7 @@
                   <v-col cols="12">
                     <componente-tabla v-if="proyectoDTO.empleadosEquipo.length !== 0" :headers="workTeamHeaders"
                       :elements="proyectoDTO.empleadosEquipo"
-                      :call-edit="!this.empleadoPL && !this.empleadoAdmin ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
+                      :call-edit="!this.empleadoPL && !this.empleadoAdmin && !this.empleadoRC ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
                       :key="componentKey" :flag-validadores-y-equipo="true">
                     </componente-tabla>
                   </v-col>
@@ -843,29 +844,20 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-row>
-          <v-col class="my-3">
-            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancel">
-              Volver
-            </v-btn>
-          </v-col>
-          <v-col class="justificacion-botonera mr-6 my-3">
-              <v-btn 
-                left 
-                class="mr-3" 
-                color="primary" 
-                @click="saveCreateProyect"
-                :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-                  !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-                  proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
-                  proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-                  proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
-                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
-              >
-                {{ $t("bSave") }}
-              </v-btn>
-            <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
-              {{ $t("bCancel") }}
+        <v-row class="justificacion-botonera mr-6 my-3">
+            <v-btn 
+              left 
+              class="mr-3" 
+              color="primary" 
+              @click="saveCreateProyect"
+              :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                proyectoDTO.proyecto.fechaFin == null || /*proyectoDTO.proyecto.idCiaRC === null ||*/ proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
+                (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
+            >
+              {{ $t("bSave") }}
             </v-btn>
           </v-col>
         </v-row>
@@ -971,6 +963,10 @@ export default {
       now: null,
       empleadoAdmin: null,
       empleadoPL: null,
+      empleadoRC: null,
+      nombreEmpleadoLoggin: null,
+      userLogging: null,
+      editandoProyecto: false,
       tabItems: [
         this.$t("tProyectData"),
         this.$t("tPlanning"),
@@ -1575,12 +1571,20 @@ export default {
         })
     },
     getUserLoggedInRolesAndIdCia() {
+
+      /*********************************************************************************
+       * Modificación: en "userLogging" se guarda el usuario que se ha conectado y se  *
+       * añade a las comprobaciones el método "checkRC" para comprobar si es RC.       *
+       *********************************************************************************/
+
       let user = JSON.parse(this.$store.getters.user)
+      this.userLogging = user 
       this.userLoggedInRoles = user.roles
       this.userLoggedInIdCia = user.idCiaEmpleado
       this.getUserRoles()
       this.checkUserRoles()
       this.checkAdmin()
+      this.checkRC();
       this.checkPL();
     },
     checkAdmin() {
@@ -1597,6 +1601,19 @@ export default {
       }
       else {
         this.empleadoPL = false
+      }
+    },
+
+    /*****************************************************************************
+     * Modificación: método que comprueba si el usuario se ha conectado como RC  *
+     *****************************************************************************/
+
+    checkRC() {
+      if (this.roles.includes('ROLE_RESP_COMERCIAL')) {
+        this.empleadoRC = true
+      }
+      else {
+        this.empleadoRC = false
       }
     },
     getUserRoles() {
@@ -1693,6 +1710,8 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
         .then((response) => {
 
+          this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
+
           /************************************************************************************************************
            * Modificación: se ha optado por dejar de utilizar la función "verificarSiTieneRentabilidad" debido a que  *
            * se estaban mezclando indevidamente los contenidos de las pestañas.                                       *
@@ -1770,8 +1789,32 @@ export default {
       this.responsablesComerciales = []
       empleadosService.getRcs()
         .then((response) => {
-          this.responsablesComerciales = response.data
+          //this.responsablesComerciales = response.data
 
+          /************************************************************************
+           * Modificación: para conseguir precargar el empleado en el combo de RC *
+           * se comprueba si es RC, en caso contrario, el combo tendrá el         *
+           * funcionamiento habitual de pulsar y desplegar la lista.              *
+           ************************************************************************/
+
+          if(this.empleadoRC == true && !this.empleadoPL && !this.empleadoAdmin)
+          {
+            for(let i=0; i<response.data.length; i++)
+            {
+              if(response.data[i].nombre == this.userLogging.nombre
+                 && response.data[i].primerApellido == this.userLogging.primerApellido
+                 && response.data[i].segundoApellido == this.userLogging.segundoApellido)
+              {
+                this.responsablesComerciales = response.data[i]
+                this.proyectoDTO.proyecto.idCiaRC = response.data[i].idCiaEmpleado //Se coge aquí el "idCiaRC" para que permita crear el proyecto,...
+                                                                                  //...porque sino, avisa de que no hay RC.
+              }
+            }
+          }
+          else
+          {
+            this.responsablesComerciales = response.data
+          }
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -1782,8 +1825,64 @@ export default {
       this.responsablesTecnicos = []
       empleadosService.getRts()
         .then((response) => {
-          this.responsablesTecnicos = response.data
+          //this.responsablesTecnicos = response.data
 
+          /*******************************************************************
+           * Modificación: se comprueba si el usuario es RT y se registra su *
+           * fecha fin junto al objeto para guardarlo en la lista de equipos *
+           * de trabajo. En caso contrario, al no ser RC, el combo tendrá su *
+           * funcionamiento habitual de pulsar y desplegar la lista.         *
+           *******************************************************************/
+
+          if(this.empleadoPL == true && !this.empleadoRC && !this.empleadoAdmin)
+          {
+            for(let i=0; i<response.data.length; i++)
+            {
+              if(response.data[i].nombre == this.userLogging.nombre
+                 && response.data[i].primerApellido == this.userLogging.primerApellido
+                 && response.data[i].segundoApellido == this.userLogging.segundoApellido)
+              {
+                this.responsablesTecnicos = response.data[i]
+                this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado
+                this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado
+
+                let date = new Date()
+                let day = date.getDate()
+                let month = date.getMonth() + 1
+                let year = date.getFullYear()
+
+                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+                if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                {
+                    f = this.proyectoDTO.proyecto.fechaFin
+                }
+                else
+                {
+                    f = this.proyectoDTO.proyecto.fechaGarantia
+                }
+
+                let empleadoEncontrado = {
+                idCiaEmpleado: response.data[i].idCiaEmpleado,
+                nombre: response.data[i].nombre,
+                primerApellido: response.data[i].primerApellido,
+                segundoApellido: response.data[i].segundoApellido,
+                oficina: null,
+                puesto: response.data[i].puesto,
+                dedicacion: 10,
+                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                fechaFin:  this.parseDate(f),
+                estado: 3
+              }
+
+              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+              }
+            }
+          }
+          else
+          {
+            this.responsablesTecnicos = response.data
+          }
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -3084,8 +3183,6 @@ export default {
     this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
-    this.getAllResponsablesComerciales()
-    this.getAllResponsablesTecnicos()
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllTiposGestorDocumentacion()
@@ -3094,6 +3191,8 @@ export default {
     this.getOffersStatus()
     this.getSonsProjects()
     this.getUserLoggedInRolesAndIdCia()
+    this.getAllResponsablesComerciales()
+    this.getAllResponsablesTecnicos()
     this.getAllWorkTeam()
     this.isOnlyRT()
 
