@@ -217,7 +217,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranetv3-dev.futurespace.es/", "https://intranetv3-pre.futurespace.es/", "https://intranetv3-pro.futurespace.es/"));
+        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranetv3-dev.futurespace.es/", "https://intranetv3-pre.futurespace.es/", "https://intranetv3-pro.futurespace.es/", "https://intranetv3.futurespace.es/"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
         config.setMaxAge(3600L); // 1 hora

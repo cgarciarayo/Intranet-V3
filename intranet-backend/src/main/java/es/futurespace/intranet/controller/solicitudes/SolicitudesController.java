@@ -32,6 +32,25 @@ public class SolicitudesController {
         this.solicitudesService = solicitudesService;
     }
 
+    /**
+     * Método envía una respuesta a una solicitud get envíando un listado de solicitudes de sobreesfuerzo en estado validadas
+     * @return Devuelve una lista de objetos
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudSobreesfuerzoEstadoValidadas() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTSTATEVALIDATION, userLoggedIn, RequestMethod.GET);
+            List<EmDiasSobreesfuerzo> solicitudSobreesfuerzoValidadas = solicitudesService.getSolicitudesSobreesfuerzoValidadas();
+            return new ResponseEntity<>(solicitudSobreesfuerzoValidadas, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
 
