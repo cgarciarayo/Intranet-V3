@@ -52,6 +52,8 @@ public interface ProyectoService {
 
     List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
+    Integer getIdProjectByName(String nombre) throws IntranetException;
+
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
     List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException;
@@ -67,4 +69,6 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
 
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
+
+
 }

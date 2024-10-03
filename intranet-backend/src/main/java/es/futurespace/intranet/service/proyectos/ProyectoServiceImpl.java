@@ -836,6 +836,16 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    public Integer getIdProjectByName(String nombre) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            return proyectoRepository.getIdProjectByName(nombre);
+        }catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     /**
      * Método para obtener la lista de ids de los empleados asociados a unos proyectos determinados
      *

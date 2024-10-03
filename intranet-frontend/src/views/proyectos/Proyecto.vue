@@ -846,7 +846,7 @@
         <v-row>
           <v-col class="my-3">
             <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancel">
-              Volver
+              {{ $t("bReturn") }}
             </v-btn>
           </v-col>
           <v-col class="justificacion-botonera mr-6 my-3">
@@ -1540,7 +1540,7 @@ export default {
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
+      //this.buttonYesOrNo = buttons
       this.outside = outside
       this.flagTextArea = false
       !this.buttonYesOrNo ?
@@ -1724,7 +1724,7 @@ export default {
     },
     //Método para actualizar las ofertas y pedidos cuando se den de alta o de baja y no machacar lo ya existente especificado anteriormente
     updateOfferList(){
-      proyectoService.retrieveProjectInfo(this.$route.params.id)
+      proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto)
         .then((response) => {
           this.proyectoDTO.ofertas = response.data.ofertas
           this.proyectoDTO.pedidos = response.data.pedidos
@@ -2169,6 +2169,13 @@ export default {
     altaOferta() {
       this.setChanges = true
       this.offerDialog = true
+      proyectoService.getProjectIdByName(this.proyectoDTO.proyecto.nombre).then((response) => {
+          this.proyectoDTO.proyecto.idProyecto = response.data;
+        }).catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.data.errorKey), false, false)
+        })
+
       ofertasService.emptyOffer().then((response) => {
         this.offerSelected = response.data
         this.offerSelected.idOferta = -1
@@ -2203,7 +2210,7 @@ export default {
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
-
+        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.numeroOferta = 1
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
 
@@ -2275,6 +2282,7 @@ export default {
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
+        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
 
@@ -2574,7 +2582,6 @@ export default {
       this.message = this.$t("lSavingProject");
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
-
         /***************************************************************************************
         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
         * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
@@ -2791,14 +2798,12 @@ export default {
                   });
 
 
-
-
-
               }
 
             }
           })
       }
+
     },
     cancel() {
 
