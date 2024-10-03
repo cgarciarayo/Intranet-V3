@@ -842,6 +842,7 @@ const messages = {
   bRejectPermiso: 'Reject Permission',
   bRejectJustificante: 'Reject Proof',
   bRequest: 'Request',
+  bReturn: 'Return',
   bSave: 'Save',
   bSaveRentability: 'Save Rentability',
   bSend: 'Send',

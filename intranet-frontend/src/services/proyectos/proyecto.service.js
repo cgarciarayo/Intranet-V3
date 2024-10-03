@@ -15,7 +15,22 @@ export const proyectoService = {
     editEmployeeOfWorkTeam,
     cancelWorkTeam,
     deleteValidator,
-    addValidator
+    addValidator,
+    getProjectIdByName
+}
+
+function getProjectIdByName (nombre){
+    return AXIOS({
+        method: 'get',
+        url: '/api/idProjectByName/' + nombre,
+        params:{
+            nombre: nombre
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
+    })
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -50,6 +65,7 @@ function retrieveProjectInfoIA (idProyecto) {
         }
     })
 }
+
 
 function pasarActividad (idProyectoPadre) {
     return AXIOS({
@@ -150,6 +166,8 @@ function deleteEmployeeOfWorkTeam (deleteEmpleados, idProyecto) {
         }
     })
 }
+
+
 
 function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto) {
     return AXIOS({

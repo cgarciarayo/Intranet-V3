@@ -70,6 +70,8 @@ public class ProyectosController {
         }
     }
 
+
+
     @GetMapping(value = ApiConstants.PROYECTOEQUIPOCONTROLLER_OBTENER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrEquiposTrabajo>> getEquipoDeTrabajoProyecto(@PathVariable Integer idProyecto) throws IntranetException {
@@ -155,6 +157,20 @@ public class ProyectosController {
         try{
             return new ResponseEntity<>(proyectoService.borrarFechaBaja(idProyecto), HttpStatus.OK);
         }catch(IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @GetMapping(value = "/idProjectByName/{nombre}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<Integer> getIdProjectByName(@PathVariable String nombre) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            System.out.println("Proyecto Service Back: " + proyectoService.getIdProjectByName(nombre));
+            return new ResponseEntity<>(proyectoService.getIdProjectByName(nombre), HttpStatus.OK);
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
