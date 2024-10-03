@@ -162,7 +162,6 @@ const messages = {
     lDirector: 'Director',
     lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
     lDisabledProposedProjectState: 'Esta pestaña es accesible después de crear el proyecto y en estado distinto a propuesta',
-    lDisabledResponsables: 'Esta pestaña no está habilitada al haberse accedido como RC',
     lDisease: 'Enfermedad',
     lRegisterCalendar: 'Se ha guardado el día o los días seleccionados en  el calendario',
     lUnRegisterCalendar: 'Se ha eliminado el día seleccionado del calendario',
