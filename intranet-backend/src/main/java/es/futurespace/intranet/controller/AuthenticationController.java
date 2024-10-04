@@ -29,4 +29,10 @@ public class AuthenticationController {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/token/renew")
+    public ResponseEntity<Token> renewToken(@RequestHeader("x-auth-token") String token) throws IntranetException {
+        Token newToken = authenticationService.renewToken(token);
+        return ResponseEntity.ok(newToken);
+    }
 }

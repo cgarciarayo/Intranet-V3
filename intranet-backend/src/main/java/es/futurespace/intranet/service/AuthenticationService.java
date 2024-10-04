@@ -123,7 +123,7 @@ public class AuthenticationService {
     /**
      * Comprueba los usuarios cuyo token ha caducado y los desconecta de la aplicación
      */
-    @Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 120000)
     void timeout() {
         // find the online users and, for those whose token has expired, logout from the app
         this.sessionRegistry.getAllPrincipals().stream().map(AuthenticatedUser.class::cast)
@@ -136,4 +136,24 @@ public class AuthenticationService {
                 user.setToken(null);
             });
     }
+
+    public Token renewToken(String token) throws IntranetException {
+        if (SecurityUtils.tokenExpired(token)) {
+            log.info("Intentó renovar el token caducado para el usuario: {}", SecurityUtils.getUsernameFromToken(token));
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        AuthenticatedUser user = SecurityUtils.getCurrentUser();
+        String seed = String.valueOf(new Date().getTime());
+        Token newToken = SecurityUtils.createToken(user, seed);
+
+        user.setToken(newToken.getTokenString());
+        user.setFingerprint(SecurityUtils.getFingerprintFromToken(newToken.getTokenString()));
+        sessionRegistry.registerNewSession(seed, user);
+
+        log.info("Token renovado para el usuario: {}", user.getUsername());
+        return newToken;
+    }
+
+
 }
