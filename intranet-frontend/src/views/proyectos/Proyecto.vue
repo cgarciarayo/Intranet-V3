@@ -1545,7 +1545,7 @@ export default {
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
-      //this.buttonYesOrNo = buttons
+      this.buttonYesOrNo = buttons
       this.outside = outside
       this.flagTextArea = false
       !this.buttonYesOrNo ?
