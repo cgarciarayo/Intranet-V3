@@ -207,17 +207,12 @@ public final class SecurityUtils {
      * @return <code>true</code> si el token es válido, <code>false</code> si no lo es, <code>null</code> si no se da el token
      */
     public static boolean tokenExpired(String authToken) {
-        // if the token is null, return true
         if (null == authToken) {
             return true;
         }
-        // decrypt the auth token
         String decrypted = decrypt(authToken);
-        // split the token in parts
         String[] parts = decrypted.split(":");
-        // get the timestamp
         long expires = Long.parseLong(parts[1]);
-        // check if it's expired or not
         return expires < System.currentTimeMillis();
     }
 
