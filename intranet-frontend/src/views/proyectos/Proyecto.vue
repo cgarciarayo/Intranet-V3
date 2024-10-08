@@ -393,11 +393,11 @@
                       </template>
                     </v-autocomplete>
                   </v-col>
+                 
                   <!--Responsable técnico-->
-
                   <v-col cols="12" md="3">
                     <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idCiaSegundoRT"
-                      :items="responsablesTecnicos"
+                      :items="proyectoDTO.empleadosEquipo"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
