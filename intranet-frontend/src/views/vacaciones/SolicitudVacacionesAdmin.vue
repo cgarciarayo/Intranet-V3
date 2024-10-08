@@ -777,23 +777,23 @@ export default {
           element.parentElement.className = "day disabled bold"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#909090'
-          element.parentElement.style.color = '#000000'
+          element.parentElement.style.backgroundColor = '#001021'
+          element.style.color = '#FFFFFF'
           element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
 
           //Se ha modificado el color cada vez que se selecciona un día en el calendario.
 
-          //element.style.backgroundColor = '#9E9E9E';
-          element.parentElement.style.backgroundColor = '#F0F0F0';
-          element.style.color = '#026fc1';
+          element.parentElement.style.backgroundColor = '#C4C4C4';
+          element.parentElement.style.borderRadius = '5px'
+          element.style.color = '#000000';
         }
       }
 
 
       if (isWeekend) {
-        element.style.backgroundColor = '#D6D6D6'
+        element.style.backgroundColor = '#F9F9F9'
         element.parentElement.className = 'day disabled'
       }
 
@@ -855,12 +855,17 @@ export default {
           element.parentElement.className = "day disabled bold"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#909090'
-          element.parentElement.style.color = '#000000'
-          element.className = 'bold'
+          element.parentElement.style.backgroundColor = '#001021'
+          element.style.color = '#FFFFFF'
+          element.className = 'semibold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+
+          //Se ha modificado el color cada vez que se selecciona un día en el calendario.
+
+          element.parentElement.style.backgroundColor = '#F0F0F0';
+          element.parentElement.style.borderRadius = '5px'       
+          element.style.color = '#026fc1';
         }
       }
 

@@ -613,6 +613,7 @@ export default {
     },
     cancelCalendar() {
       this.selectedCalendarItemsList = []
+      this.diasYaseleccionados = []
       this.fechaCaducidad.currentValue = this.fechaCaducidad.defaultValue
       this.calendarKey = this.calendarKey + 1
       this.$refs.formDaySelector.reset()
