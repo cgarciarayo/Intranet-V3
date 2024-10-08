@@ -5,6 +5,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -24,25 +25,33 @@ public final class ProyectosFilesUtils {
      * @param multipartFile fichero a guardar
      */
     public static void guardadoFichero(Path path, MultipartFile multipartFile, String userLoggedIn) throws IntranetException {
-        //El fichero se va a guardar en este directorio
         boolean newFile = false;
-        try{
-            if (!Files.exists(path)){
+        try {
+            if (multipartFile == null || multipartFile.isEmpty()) {
+                throw new IntranetException(FILE_IS_EMPTY);
+            }
+
+            // Crear directorios si no existen
+            if (!Files.exists(path)) {
                 Files.createDirectories(path.getParent());
                 Files.createFile(path);
                 newFile = true;
                 log.info(LOG_NUEVO_FICHERO, userLoggedIn, path);
             }
-            escribirSobreFichero(path,multipartFile,userLoggedIn);
 
-        }catch (IntranetException e){
-            if (newFile){
-                deleteFichero(path,userLoggedIn);
+            // Escribir el archivo
+            escribirSobreFichero(path, multipartFile, userLoggedIn);
+
+        } catch (IntranetException e) {
+            if (newFile) {
+                deleteFichero(path, userLoggedIn);
             }
             throw e;
-        }
-        catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+        } catch (IOException e) {
+            log.error("Error de IO al escribir el archivo. Usuario: " + userLoggedIn + ". Error: " + e.getMessage());
+            throw new IntranetException(FILE_WRITE_ERROR);
+        } catch (Exception e) {
+            log.error("Error inesperado al guardar el archivo. Usuario: " + userLoggedIn + ". Error: " + e.getMessage());
             throw new IntranetException(FILE_WRITE_ERROR);
         }
     }

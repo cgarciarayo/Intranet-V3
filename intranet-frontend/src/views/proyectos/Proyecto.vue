@@ -105,12 +105,28 @@
                     </v-col>
                     <!--estado proyecto-->
                     <v-col cols="12" md="3" v-show="disableEstadoProyecto">
-                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                        :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)" :item-text="item => item.nombre"
-                        item-value="idEstadoProyecto" append-icon="mdi-history" :label="$t('lState')"
-                        :disabled="employeeIsOnlyRT" :placeholder="$t('lRequiredPlaceholder')"
+                      <!--<v-autocomplete outlined class="text-field-class" 
+                        v-model="proyectoDTO.proyecto.idEstadoProyecto"
+                        :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)" 
+                        :item-text="item => item.nombre"
+                        item-value="idEstadoProyecto" 
+                        append-icon="mdi-history" 
+                        :label="$t('lState')"
+                        :disabled="employeeIsOnlyRT" 
+                        :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]">
-                      </v-autocomplete>
+                      </v-autocomplete>-->
+                      <v-autocomplete outlined class="text-field-class" 
+                        v-model="proyectoDTO.proyecto.idEstadoProyecto"
+                        :items="Array.isArray(estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)) ? estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto) : []" 
+                        :item-text="item => item.nombre"
+                        item-value="idEstadoProyecto"
+                        append-icon="mdi-history"
+                        :label="$t('lState')"
+                        :disabled="employeeIsOnlyRT"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.val.required]"
+                      ></v-autocomplete>
                     </v-col>
                     <!--Lugar-->
                     <v-col cols="12" md="2">
