@@ -142,27 +142,27 @@
                         @save="saveCompaniaSelector" class="elevation-2">
                       </company-selector>
                     </v-col>
-                    <!--tipo proyecto-->
+                    <!--Categoría de proyecto-->
                     <v-col cols="12" md="3">
                       <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idTipoProyecto"
                         :items="tiposProyecto" :item-text="(item) => item.nombre" item-value="idTipoProyecto"
                         :rules="[rules.val.required]">
                         <template v-slot:label>
                           <div>
-                            {{ $t('lProyectType') }}
+                            {{ $t('lCategoryProject') }}
                             <span class="red-text">*</span>
                           </div>
                         </template>
                       </v-autocomplete>
                     </v-col>
-                    <!--tipo desarrollo-->
+                    <!--tipo proyecto-->
                     <v-col cols="12" md="3">
                       <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idTipoDesarrollo"
                         :items="tiposDesarrollo" :item-text="(item) => item.nombre" item-value="idTipoDesarrollo"
                         :rules="[rules.val.required]">
                         <template v-slot:label>
                           <div>
-                            {{ $t('lDevelopmentType') }}
+                            {{ $t('lProyectType') }}
                             <span class="red-text">*</span>
                           </div>
                         </template>

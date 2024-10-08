@@ -836,9 +836,14 @@
           $t("menu.others.maintenance.clientsType")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }">
+        <v-list-item-title style="color: white">{{
+          $t("menu.others.maintenance.categoryProject")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }">
         <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.developmentType")
+          $t("menu.others.maintenance.projectType")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }">
