@@ -2782,16 +2782,16 @@ export default {
              ***************************************************************************************************/
 
             this.getProjectInfo() /*Se obtiene la información del proyecto*/
-
             if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
 
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
             }
             else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
               ((this.proyectoDTO.proyecto.ofertas != null && this.proyectoDTO.pedidos == null) ||
-                (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null))) {
-
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('1928'), false, false)
+                (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos != null)
+              )) {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
             }
             else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
