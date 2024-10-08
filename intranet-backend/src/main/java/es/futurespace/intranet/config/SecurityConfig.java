@@ -151,7 +151,7 @@ public class SecurityConfig {
                         .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN", "ROLE_COMUNICACION", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
-                        .requestMatchers(INTRANET_PATH+"/gestionProyectos/proyecto/responsableTécnico/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(INTRANET_PATH+"/gestionProyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
                         .anyRequest().authenticated())
                 .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
                         UsernamePasswordAuthenticationFilter.class)
