@@ -1,87 +1,72 @@
-import { AXIOS } from '@/plugins/axios';
+import { AXIOS } from '@/plugins/axios'
 
 export const tipoDesarrolloService = {
     getAllTiposDesarrollo,
     createTipoDesarrollo,
-    updateTipoDesarrollo,
     dischargeTipoDesarrollo,
+    updateTipoDesarrollo,
     activateTipoDesarrollo
-};
-
-/**
- * Obtiene todos los Tipos de Desarrollo, filtrando por activos si se indica.
- * @param {Boolean} filterActive - Si es verdadero, filtra solo los activos.
- * @returns {Promise} - Promesa con la respuesta de la API.
- */
-function getAllTiposDesarrollo(filterActive) {
-    return AXIOS.get('/api/tipoDesarrollo', {
-        params: { filtroActivos: filterActive }
-    });
 }
 
-/**
- * Crea un nuevo Tipo de Desarrollo.
- * @param {Object} tipoDesarrollo - Objeto con los datos del Tipo de Desarrollo.
- * @returns {Promise} - Promesa con la respuesta de la API.
- */
-function createTipoDesarrollo(tipoDesarrollo) {
+// executes the request to get all tipos de desarrollo
+function getAllTiposDesarrollo (filtroActivos) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/tipoDesarrollo',
+        params: { filtroActivos: filtroActivos },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to add a new tipo de desarrollo
+function createTipoDesarrollo (tipoDesarrollo) {
     return AXIOS({
         method: 'post',
         url: '/api/tipoDesarrollo',
-        data: JSON.stringify(tipoDesarrollo),
+        data: JSON.stringify({ nombre: tipoDesarrollo.nombre }),
         headers: {
-          'Content-Type': 'application/json',
-          Authorization: sessionStorage.getItem('token')
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
         }
-    });
+    })
+}
+function activateTipoDesarrollo (tipoDesarrollo) {
+
+    return AXIOS({
+        method: 'put',
+        url: '/api/activarTipoDesarrollo',
+        data: tipoDesarrollo,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
 
-/**
- * Actualiza un Tipo de Desarrollo existente.
- * @param {Object} tipoDesarrollo - Objeto con los datos actualizados del Tipo de Desarrollo.
- * @returns {Promise} - Promesa con la respuesta de la API.
- */
-function updateTipoDesarrollo(tipoDesarrollo) {
+// executes the request to delete a tipo de desarrollo
+function dischargeTipoDesarrollo (idTipoDesarrollo) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/tipoDesarrollo/' + idTipoDesarrollo,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to update a tipo de desarrollo
+function updateTipoDesarrollo (tipoDesarrollo) {
     return AXIOS({
         method: 'put',
         url: '/api/tipoDesarrollo',
-        data: JSON.stringify(tipoDesarrollo),
+        data: JSON.stringify({ idTipoDesarrollo: tipoDesarrollo.idTipoDesarrollo, nombre: tipoDesarrollo.nombre }),
         headers: {
-          'Content-Type': 'application/json',
-          Authorization: sessionStorage.getItem('token')
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
         }
-    });
-}
-
-/**
- * Da de baja (desactiva) un Tipo de Desarrollo.
- * @param {Integer} idTipoDesarrollo - ID del Tipo de Desarrollo a desactivar.
- * @returns {Promise} - Promesa con la respuesta de la API.
- */
-function dischargeTipoDesarrollo(idTipoDesarrollo) {
-    return AXIOS({
-        method: 'put',
-        url: `/api/tipoDesarrollo/${idTipoDesarrollo}`,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: sessionStorage.getItem('token')
-        }
-    });
-}
-
-/**
- * Activa un Tipo de Desarrollo previamente desactivado.
- * @param {Object} tipoDesarrollo - Objeto con los datos del Tipo de Desarrollo a activar.
- * @returns {Promise} - Promesa con la respuesta de la API.
- */
-function activateTipoDesarrollo(tipoDesarrollo) {
-    return AXIOS({
-        method: 'put',
-        url: '/api/tipoDesarrollo/activar',
-        data: JSON.stringify(tipoDesarrollo),
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: sessionStorage.getItem('token')
-        }
-    });
+    })
 }

@@ -8,7 +8,7 @@ module.exports = {
     public: 'localhost',
     host: '0.0.0.0',
     port: 8081,
-    allowedHosts: ['localhost'],
+    disableHostCheck: true,
     proxy: {
       '/*': {
         //target: 'http://intranetv3.futurespace.es:8080',

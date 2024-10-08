@@ -149,7 +149,7 @@
                         :rules="[rules.val.required]">
                         <template v-slot:label>
                           <div>
-                            {{ $t('lProjectType') }}
+                            {{ $t('lProyectType') }}
                             <span class="red-text">*</span>
                           </div>
                         </template>
@@ -1899,7 +1899,7 @@ export default {
         })
     },
 
-    getAllProjectTypes() {
+    getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
       tiposProyectosService.retrieveTiposProyectos(filterActive)
@@ -3197,7 +3197,7 @@ export default {
     this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
-    this.getAllProjectTypes()
+    this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllTiposGestorDocumentacion()
     this.getAllValidators()

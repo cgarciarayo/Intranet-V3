@@ -45,7 +45,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | saveItemConfirm | Método que valida si los parámetros del formulario son válidos para a continuación llamar a los métodos que invoca al servicio de alta/edición y cierran la ventana dialog. | |
 | getAllTiposDesarrollo | Método que llama al servicio de recuperar tipos de desarrollo. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | dischargeTipoDesarrollo | Método que llama al servicio de dar de baja un tipo de desarrollo. Dependiendo del resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
-| createTipoDesarrollo | Método que llama al servicio de alta o de edición de untipo de desarrollo dependiendo de la opción seleccionada. Según el resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
+| addTipoDesarrollo | Método que llama al servicio de alta o de edición de untipo de desarrollo dependiendo de la opción seleccionada. Según el resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
 | validate | Método que valida el formulario ||
 | clearValidations | Método que elimina las validaciones del formulario ||
 

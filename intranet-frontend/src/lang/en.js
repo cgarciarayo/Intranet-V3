@@ -376,8 +376,7 @@ const messages = {
   lProcedence: 'Procedence',
   lProcessingExcel: 'Processing Excel',
   lProyectDocumentation: 'Documentation',
-  lProjectType: 'Project Category',
-  lDevelopmentType: 'Development Type',
+  lProyectType: 'Proyect type',
   lProjectDevelopment: 'Development of the project/product',
   lProjectDevelopmentDescription: 'Hours dedicated to the development of the project or product by the technical team.',
   lProject0: 'Project 0',
@@ -1081,16 +1080,11 @@ const messages = {
         sections: 'Sections',
         activityTypes: 'Activity type',
         clientsType: 'Clients type',
-        developmentType: "Development Type",
-        projectType: "Project Category",
-        projectTypes: "Project Types",
+        developmentType: 'Development type',
         units: 'Execution units',
         businessLines: 'Business lines',
         values: 'Values'
       },
-      // Diálogos y Formularios
-      tNewProjectType: 'New Project Type',
-      tEditProjectType: 'Edit Project Type',
     },
   },
     //login

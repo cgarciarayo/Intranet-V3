@@ -19,6 +19,7 @@ import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
 import Sectores from '@/views/mantenimiento/Sectores'
+import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
@@ -36,7 +37,6 @@ import SolicitudCambioDomicilio from "@/views/solicitudes/SolicitudCambioDomicil
 import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
 import Compromisos from '@/views/mantenimiento/Compromisos'
 import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
-import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo.vue';
 import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
@@ -485,13 +485,6 @@ const routes = [
                 meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo') }
             },
             {
-                path: '/intranet/mantenimiento/tipoProyectos',
-                name: 'tipoProyectos',
-                component: TipoProyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
-                meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto') }
-            },            
-            {
                 path: '/intranet/mantenimiento/empleadosDeManager',
                 name: 'empleadosDeManager',
                 component: EmpleadosManager,
@@ -637,5 +630,9 @@ router.beforeEach((to, from, next) => {
         }
     }
 });
+
+
+
+
 
 export default router;
