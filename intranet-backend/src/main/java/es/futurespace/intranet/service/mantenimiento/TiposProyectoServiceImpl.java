@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;

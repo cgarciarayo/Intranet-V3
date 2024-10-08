@@ -45,7 +45,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | closeDelete | Método que cierra la ventana de dialog de baja, carga en el editedProbVentas el parámetro por defecto y resetea las validaciones que se hubieran hecho | |
 | deleteItemConfirm | Método que llama al método que invoca al servicio para dar de baja el tipo de puesto y al de cerrar la ventana de dialog de baja. | |
 | saveItemConfirm | Método que valida si los parámetros del formulario son válidos para a continuación llamar a los métodos que invoca al servicio de alta/edición y cierran la ventana dialog. | |
-| getProjectTypes | Método que llama al servicio de recuperar probabilidades de ventass. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
+| getAllProjectTypes | Método que llama al servicio de recuperar probabilidades de ventass. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | deleteProjectType | Método que llama al servicio de dar de baja un probabilidad de ventas. Dependiendo del resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
 | sendProjectType | Método que llama al servicio de alta o de edición de una probabilidad de ventas dependiendo de la opción seleccionada. Según el resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
 | validate | Método que valida el formulario ||

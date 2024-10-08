@@ -13,6 +13,7 @@
           {{ $t("menu.personalSpace.title") }}
         </v-list-item-title>
       </template>
+
       <!-- IAs -->
       <v-list-item-group>
         <v-list-group style="color: white" sub-group no-action>
@@ -57,9 +58,6 @@
           $t("menu.personalSpace.permissions")
         }}</v-list-item-title>
     </v-list-item>
-
-
-
       <!-- Consultas-->
       <v-list-item-group>
         <v-list-group style="color: white" sub-group no-action>
@@ -742,7 +740,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion">
+    <v-list-group style="color: white" no-action v-if="isAdmin">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
@@ -836,11 +834,21 @@
           $t("menu.others.maintenance.clientsType")
         }}</v-list-item-title>
       </v-list-item>
+
+      <!-- Enlace para Tipos de Desarrollo -->
       <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.developmentType")
-        }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.maintenance.developmentType") }}
+          </v-list-item-title>
       </v-list-item>
+      
+      <!-- Enlace para Tipos de Proyecto -->
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyectos' }">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.projectTypes") }}
+        </v-list-item-title>
+      </v-list-item>
+
       <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.units")

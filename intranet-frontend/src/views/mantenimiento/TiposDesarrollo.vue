@@ -35,7 +35,8 @@
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
                       :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item="activateItem">
+    </componente-tabla>
   </div>
 </template>
 
@@ -186,7 +187,7 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm(editedItem) {
-      this.addTipoDesarrollo(editedItem)
+      this.createTipoDesarrollo(editedItem)
       this.close()
     },
     getAllTiposDesarrollo() {
@@ -237,7 +238,7 @@ export default {
      * Modificación: se asignan los nuevos valores para el objeto "editedItem". Solo es  *
      * necesario el nombre, ya que fechas y el id del usuario se asignan en el back.     *
      *************************************************************************************/
-    addTipoDesarrollo(editedItem) {
+    createTipoDesarrollo(editedItem) {
     this.editedItem.nombre = editedItem.nombre;
     this.message = this.$t('lSaving');
     this.activaSpinner();

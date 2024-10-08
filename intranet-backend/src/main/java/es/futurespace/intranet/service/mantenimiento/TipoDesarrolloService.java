@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -28,6 +27,5 @@ public interface TipoDesarrolloService {
 
     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
     CtTiposDesarrollo bajaTipoDesarrollo(Integer idTipoDesarrollo) throws IntranetException;
-
     CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 }

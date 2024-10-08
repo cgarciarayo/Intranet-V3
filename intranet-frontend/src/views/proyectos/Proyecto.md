@@ -50,7 +50,7 @@ Todos ellos son obligatorios salvo la fecha de garantía, que solo es obligatori
 | saveProyectoSelector | Se ejecuta cuando se guarda el proyecto padre seleccionado en el selector de proyectos | vacío
 | getEstadosProyecto |Obtiene la lista de los estados de los proyectos| vacío
 | getEU |Obtiene la lista de las unidades de ejecución| vacío
-| getProjectTypes | Obtiene la lista de los tipos de proyectos | vacío
+| getAllProjectTypes | Obtiene la lista de los tipos de proyectos | vacío
 | getAllTiposDesarrollo | Obtiene la lista de los tipos de desarrollo| vacío
 | save | Se ejecuta cuando se desea guardar un proyecto con todos sus datos | vacío
 | createProyectDefaultValue | Se ejecuta cuando se pulsa deseas dar de alta un proyecto| vacío
