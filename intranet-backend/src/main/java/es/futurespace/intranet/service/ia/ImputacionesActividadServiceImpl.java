@@ -2251,7 +2251,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 nombreUE = NOMBRE_UE;
             }
             else {
-                log.info("Estoy en metodo getMap dentro del else");
+                log.info("Estoy en metodo getMap dentro del else y");
                 nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
             }
 
