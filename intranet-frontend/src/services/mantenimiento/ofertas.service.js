@@ -43,6 +43,7 @@ function createOffers (offerDTO,file) {
         url: '/api/ofertas/crearOferta',
         data: formData,
         headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
@@ -56,6 +57,7 @@ function updateOffer (offerDTO,file) {
         url: '/api/ofertas/editarOferta',
         data: formData,
         headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
