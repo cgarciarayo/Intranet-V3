@@ -369,7 +369,7 @@
                       :items="responsablesComerciales"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]"
-                      :disabled="!empleadoAdmin && !empleadoPL || empleadoRC === true || empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'">
+                      :disabled="empleadoRC || (empleadoPL && editandoProyecto)">
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleFilter2') }}
@@ -384,7 +384,7 @@
                       :items="responsablesTecnicos"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]" @change="selectRT"
-                      :disabled="empleadoRC != true && !empleadoAdmin /*&& creatingProject == false*/ || this.$route.params.originView === 'responsableTécnico'">
+                      :disabled="empleadoPL">
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleJefeProyecto') }}
@@ -401,7 +401,7 @@
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="empleadoPL === true && !editandoProyecto">
+                      :disabled="empleadoPL && creatingProject">
                     </v-autocomplete>
 
                   </v-col>
