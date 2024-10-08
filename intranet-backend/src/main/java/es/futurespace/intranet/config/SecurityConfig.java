@@ -133,6 +133,7 @@ public class SecurityConfig {
                         .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAnyAuthority( "ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(API_PATH+"/feedreader/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(API_PATH+"/empleados/getSelectorEmpleados/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(API_PATH+"/ofertas/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
                         .requestMatchers(INTRANET_PATH+"/fichaje/**").hasAnyAuthority("ROLE_USER", "ROLE_COMUNICACION", "ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
                         .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
