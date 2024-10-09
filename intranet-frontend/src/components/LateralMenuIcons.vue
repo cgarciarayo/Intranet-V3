@@ -51,12 +51,6 @@
           $t("menu.personalSpace.holidays")
         }}</v-list-item-title>
       </v-list-item>
-    <!-- Solicitud de permisos-->
-    <v-list-item link :to="{ name: 'solicitudPermisosEmpleado' }">
-      <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.permissions")
-        }}</v-list-item-title>
-    </v-list-item>
 
 
 
@@ -495,11 +489,6 @@
         }}</v-list-item-title>
       </v-list-item>
       
-      <v-list-item link to="/intranet/permisos/validacionPermisos/manager">
-        <v-list-item-title style="color:white">
-          {{ $t("menu.others.projectLeader.PermissionValidation")}}
-        </v-list-item-title>
-      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -676,14 +665,7 @@
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
           }}</v-list-item-title>
              
-      </v-list-item>    
-      <!--Validacion Permisos-->
-           <v-list-item link to="/intranet/permisos/validacionPermisos/administraciónRRHH">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.validationPermissions")
-        }}</v-list-item-title>
-
-      </v-list-item>  
+      </v-list-item>     
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -808,11 +790,6 @@
       <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.stalls")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'permisos' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.permissions")
         }}</v-list-item-title>
       </v-list-item>
 

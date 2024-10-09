@@ -1422,8 +1422,7 @@ export default {
 
                 if (proyecto.idProyecto == 0) {
                   if (
-                    ia.actividad.nombre === "Vacaciones" ||
-                    ia.actividad.nombre.includes("Permiso")
+                    ia.actividad.nombre === "Vacaciones" 
                   ) {
                     proyecto.activities = this.activitiesNoFilter;
                   } else {
@@ -1599,8 +1598,7 @@ export default {
 
                           if (proyecto.idProyecto == 0) {
                             if (
-                              ia.actividad.nombre === "Vacaciones" ||
-                              ia.actividad.nombre.includes("Permiso")
+                              ia.actividad.nombre === "Vacaciones"
                             ) {
                               proyecto.activities = this.activitiesNoFilter;
                             } else {
@@ -1755,8 +1753,7 @@ export default {
 
                       if (proyecto.idProyecto == 0) {
                         if (
-                          ia.actividad.nombre === "Vacaciones" ||
-                          ia.actividad.nombre.includes("Permiso")
+                          ia.actividad.nombre === "Vacaciones"
                         ) {
                           proyecto.activities = this.activitiesNoFilter;
                         } else {
@@ -1894,8 +1891,7 @@ export default {
 
                   if (proyecto.idProyecto == 0) {
                     if (
-                      ia.actividad.nombre === "Vacaciones" ||
-                      ia.actividad.nombre.includes("Permiso")
+                      ia.actividad.nombre === "Vacaciones"
                     ) {
                       proyecto.activities = this.activitiesNoFilter;
                     } else {
@@ -2041,8 +2037,7 @@ export default {
     filtrarActividades(data) {
       return data.filter(
         (proyecto) =>
-          proyecto.nombre !== "Vacaciones" &&
-          !proyecto.nombre.includes("Permiso")
+          proyecto.nombre !== "Vacaciones"
       );
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
@@ -2230,8 +2225,7 @@ export default {
           this.rowsToDelete.forEach((i) => {
             const { actividad } = this.rows[i];
             if (
-              actividad.nombre == "Vacaciones" ||
-              actividad.nombre.includes("Permiso")
+              actividad.nombre == "Vacaciones" 
             ) {
               this.gestionAvisos(
                 "error",
@@ -2661,8 +2655,7 @@ export default {
     deshabilitarEdicion(proyecto) {
       /**  Verifica si la actividad es vacaciones o algún permiso */
       if (
-        proyecto.actividad.nombre === "Vacaciones" ||
-        proyecto.actividad.nombre.includes("Permiso")
+        proyecto.actividad.nombre === "Vacaciones"
       ) {
         const dias = ["L", "M", "X", "J", "V", "S", "D"];
         dias.forEach((dia) => {
@@ -2711,8 +2704,7 @@ export default {
               let proyecto = { ...ia.proyecto };
               if (proyecto.idProyecto == 0) {
                 if (
-                  ia.actividad.nombre === "Vacaciones" ||
-                  ia.actividad.nombre.includes("Permiso")
+                  ia.actividad.nombre === "Vacaciones"
                 ) {
                   proyecto.activities = this.activitiesNoFilter;
                 } else {
@@ -2889,8 +2881,7 @@ export default {
 
               if (proyecto.idProyecto == 0) {
                 if (
-                  ia.actividad.nombre === "Vacaciones" ||
-                  ia.actividad.nombre.includes("Permiso")
+                  ia.actividad.nombre === "Vacaciones"
                 ) {
                   proyecto.activities = this.activitiesNoFilter;
                 } else {
