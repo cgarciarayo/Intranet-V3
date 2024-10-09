@@ -44,6 +44,7 @@ function createOffers (offerDTO,file) {
         data: formData,
         headers: {
             'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
         }
     })
 }
