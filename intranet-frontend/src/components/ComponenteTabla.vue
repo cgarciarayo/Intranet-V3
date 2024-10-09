@@ -257,9 +257,7 @@
         </table>
       </v-row>
       <v-row v-if="messageOverlaps" class="ml-4">
-        <span
-          >Coincidencias de periodos de vacaciones con el resto del equipo</span
-        >
+        <span>Coincidencias de periodos de vacaciones con el resto del equipo</span>
       </v-row>
 
       <v-row
@@ -279,11 +277,8 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex"
-            >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader
-          >
-          <p
-            class="mb-0 mt-3 pr-0 hide_element1000px"
-          >
+            >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">
             {{ $t("lGoToPage") }}
           </p>
           <v-select
