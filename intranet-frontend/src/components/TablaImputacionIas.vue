@@ -944,8 +944,7 @@ export default {
 	    filtrarActividades(data) {
 	      return data.filter(
 	        (proyecto) =>
-	          proyecto.nombre !== "Vacaciones" &&
-	          !proyecto.nombre.includes("Permiso")
+	          proyecto.nombre !== "Vacaciones"
 	      );
 	    },
     addDefaultDayTime(item, horasDefault, actual) {
