@@ -363,24 +363,12 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private IaImputacionesProyectos createNewImputationProject(IaImputacionesProyectos parentImputation, Integer newProjectId, Integer currentUserId) {
         IaImputacionesProyectos newImputationProject = new IaImputacionesProyectos();
-
-        /*Comprobación para evitar la inconsistencia de datos presente en la BBDD entre
-        * los Ids de Empleado y los idCiaValidador.
-        * */
-        if(parentImputation.getIdCiaValidador()==null){
-            newImputationProject.setIdCiaValidador(null);
-        }else if (parentImputation.getIdCiaValidador()<1000){
-            newImputationProject.setIdCiaValidador(null);
-        }else{
-            newImputationProject.setIdCiaValidador(parentImputation.getIdCiaValidador());
-        }
-        /********************************************************************************/
-
         newImputationProject.setProyectoId(newProjectId);
         newImputationProject.setIdPeriodoImputacion(parentImputation.getIdPeriodoImputacion());
         newImputationProject.setIdTipoActividad(parentImputation.getIdTipoActividad());
         newImputationProject.setIdEstadoImputacion(parentImputation.getIdEstadoImputacion());
         newImputationProject.setObservaciones(parentImputation.getObservaciones());
+        newImputationProject.setIdCiaValidador(parentImputation.getIdCiaValidador());
         newImputationProject.setIdCiaUsuarioAlta(currentUserId);
         return newImputationProject;
     }
