@@ -48,9 +48,9 @@ const DIA_FESTIVO = "Dia Festivo"
 const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
-const PAST = "Pasado"
+/*const PAST = "Pasado"
 const PRESENT = "Presnte"
-const DAY_SELECTED = "Seleccionado"
+const DAY_SELECTED = "Seleccionado"*/
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_PENDIENTE_PL = "Pendiente PL"
@@ -585,13 +585,10 @@ export default {
     fetchVacationRequests(idCiaEmpleado) {
       vacacionesService.getVacationRequest(idCiaEmpleado)
         .then((response) => {
-          try {
-            this.vacationRequestsList = response.data
-            this.calculateDays()
-            this.isVacationRequestListLoaded = true
-          } catch (e) {
-            console.log(e)
-          }
+          this.vacationRequestsList = response.data
+            .sort((a, b) => new Date(b.solicitudesVacaciones.fechaAlta) - new Date(a.solicitudesVacaciones.fechaAlta));
+          this.calculateDays()
+          this.isVacationRequestListLoaded = true
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.*;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -16,7 +15,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
-import java.util.Objects;
 
 public interface VacacionesService {
 
