@@ -2927,7 +2927,7 @@ export default {
             }
           })
       }
-
+      this.rentabilidadKey++ //Para cargar automáticamente los datos de rentabilidad al Guardar el proyecto.
     },
     cancel() {
 
