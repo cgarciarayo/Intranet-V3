@@ -385,7 +385,10 @@
                       :items="responsablesComerciales"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]"
-                      :disabled="empleadoRC || (empleadoPL && editandoProyecto)">
+                      :disabled="roleEmpleado === 'R' || (roleEmpleado === 'RP' && menuRC) || (roleEmpleado === 'AR' && menuRC)
+                      || (roleEmpleado === 'ARP' && menuRC) || 
+                      (roleEmpleado === 'P' && !creatingProject)|| (roleEmpleado === 'RP' && menuPL && !creatingProject) || (roleEmpleado === 'AP' && menuPL && !creatingProject)
+                      || (roleEmpleado === 'ARP' && menuPL && !creatingProject)">                      
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleFilter2') }}
@@ -400,7 +403,8 @@
                       :items="responsablesTecnicos"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]" @change="selectRT"
-                      :disabled="empleadoPL">
+                      :disabled="roleEmpleado === 'P' || (roleEmpleado === 'RP' && menuPL) || (roleEmpleado === 'AP' && menuPL)
+                      || (roleEmpleado === 'ARP' && menuPL)">
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleJefeProyecto') }}
@@ -417,7 +421,7 @@
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="empleadoPL && creatingProject">
+                      :disabled="creatingProject">
                     </v-autocomplete>
 
                   </v-col>
@@ -989,6 +993,10 @@ export default {
       empleadoAdmin: null,
       empleadoPL: null,
       empleadoRC: null,
+      menuRC: null,
+      menuPL: null,
+      menuAD: null,
+      roleEmpleado: null,
       nombreEmpleadoLoggin: null,
       userLogging: null,
       editandoProyecto: false,
@@ -1736,6 +1744,7 @@ export default {
         .then((response) => {
 
           this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
+          this.creatingProject = false
 
           /************************************************************************************************************
            * Modificación: se ha optado por dejar de utilizar la función "verificarSiTieneRentabilidad" debido a que  *
@@ -1822,7 +1831,7 @@ export default {
            * funcionamiento habitual de pulsar y desplegar la lista.              *
            ************************************************************************/
 
-          if(this.empleadoRC == true && !this.empleadoPL && !this.empleadoAdmin)
+          if((this.menuRC))
           {
             for(let i=0; i<response.data.length; i++)
             {
@@ -1859,7 +1868,7 @@ export default {
            * funcionamiento habitual de pulsar y desplegar la lista.         *
            *******************************************************************/
 
-          if(this.empleadoPL == true && !this.empleadoRC && !this.empleadoAdmin)
+          if((this.menuPL)) 
           {
             for(let i=0; i<response.data.length; i++)
             {
@@ -1867,9 +1876,17 @@ export default {
                  && response.data[i].primerApellido == this.userLogging.primerApellido
                  && response.data[i].segundoApellido == this.userLogging.segundoApellido)
               {
-                this.responsablesTecnicos = response.data[i]
-                this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado
-                this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado
+
+                if(this.creatingProject)
+                {
+                  this.responsablesTecnicos = response.data[i]
+                  this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado
+                  this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado
+                }
+                else
+                {
+                  this.responsablesTecnicos = response.data
+                }
 
                 let date = new Date()
                 let day = date.getDate()
@@ -3226,6 +3243,93 @@ export default {
     this.getAllWorkTeam()
     this.isOnlyRT()
 
+    /******************************************************************************
+     * Modificación: se han realizado las diferentes casuísticas para los combos  *
+     * de Responsables.                                                           *
+     ******************************************************************************/
+
+  if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = false;
+        this.roleEmpleado = '0';
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = true;
+        this.roleEmpleado = 'P';
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = true;
+        this.menuPL = false;
+        this.roleEmpleado = 'R';
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+
+      if(sessionStorage.getItem('responsableComercial')) 
+      {       
+          this.menuRC = true;
+          this.menuRC = false;
+      }else {
+          this.menuPL = true;
+          this.menuRC = false;
+      } 
+      this.roleEmpleado = 'RP';
+
+    } else if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+          this.menuAD = true;
+          this.menuRC = false;
+          this.menuPL = false;
+          this.roleEmpleado = 'A';
+
+    } else if (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {      
+        this.menuRC = false;
+
+        if(sessionStorage.getItem('admin')) 
+        {       
+            this.menuAD = true;
+            this.menuPL = false;
+        }else {
+            this.menuPL = true;
+            this.menuAD = false;
+        } 
+        this.roleEmpleado = 'AP';
+        
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuPL = false;
+
+      if(sessionStorage.getItem('admin')) {       
+        this.menuAD = true;
+        this.menuRC = false;
+      }else {
+        this.menuRC = true;
+        this.menuAD = false;
+      } 
+      this.roleEmpleado = 'AR';
+
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+
+      if(sessionStorage.getItem('admin')) 
+      {       
+        this.menuAD = true
+        this.menuRC = false;
+        this.menuPL = false;  
+
+      } else if(sessionStorage.getItem('responsableComercial')) { 
+        this.menuAD = false;
+        this.menuRC = true;
+        this.menuPL = false;  
+        
+      } else {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = true; 
+      } 
+      this.roleEmpleado = 'ARP';
+    }
   }
 }
 </script>

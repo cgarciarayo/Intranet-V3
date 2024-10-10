@@ -330,8 +330,7 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        link
-        to="/intranet/gestionProyectos/responsableTécnico/proyectos"
+        @click = saveAndRedirectPL()
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.projectLeader.projects")
@@ -428,8 +427,7 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        link
-        to="/intranet/gestionProyectos/responsableComercial/proyectos"
+        @click = saveAndRedirectRC()
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.comercialResponsable.projects")
@@ -645,7 +643,7 @@
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-item link to="/intranet/gestionProyectos/rrhh/proyectos">
+      <v-list-item @click = saveAndRedirectAdmin()>
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
@@ -879,6 +877,34 @@ export default {
     };
   },
   methods: {
+    
+    /*********************************************************************
+     * Modificación: se han implementado los métodos para identificar    *
+     * de que URL se proviene para diferenciar los roles de RC y PL      *
+     *********************************************************************/
+
+    saveAndRedirectRC() {
+        this.limpiarVariablesSesion(); //Limpia variable de sesión
+        sessionStorage.setItem('responsableComercial', true) //Selecciona opción del menú lateral y guarda la opción.
+        this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');        
+    },
+    saveAndRedirectPL() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('responsableTecnico', true)
+        this.$router.push('/intranet/gestionProyectos/responsableTécnico/proyectos');        
+    },
+    saveAndRedirectAdmin() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('admin', true)
+        this.$router.push('/intranet/gestionProyectos/rrhh/proyectos');        
+    },
+
+    limpiarVariablesSesion(){
+        sessionStorage.removeItem('responsableTecnico')
+        sessionStorage.removeItem('responsableComercial')
+        sessionStorage.removeItem('admin')
+    },
+
     getUserLoggedIn() {
       this.madrid = this.user.oficina.idOficina === 1;
       this.cuenca = this.user.oficina.idOficina === 2;
