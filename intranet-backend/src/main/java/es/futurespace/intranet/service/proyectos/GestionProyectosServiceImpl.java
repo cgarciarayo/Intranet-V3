@@ -160,7 +160,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on \
                     p.idEstadoProyecto=ep.idEstadoProyecto\
                     """);
-
+            isTheFirstFilterUe = false;
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
