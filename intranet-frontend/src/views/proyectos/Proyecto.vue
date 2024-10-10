@@ -3272,7 +3272,7 @@ export default {
       if(sessionStorage.getItem('responsableComercial')) 
       {       
           this.menuRC = true;
-          this.menuRC = false;
+          this.menuPL = false;
       }else {
           this.menuPL = true;
           this.menuRC = false;
