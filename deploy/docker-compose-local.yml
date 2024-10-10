@@ -1,4 +1,3 @@
-version: '3'
 services:
   intranet:
     image: intranetv3-intranet

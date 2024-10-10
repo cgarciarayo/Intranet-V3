@@ -130,7 +130,7 @@ public class SecurityConfig {
                         .requestMatchers(API_PATH+"/domicilios/empleado/*").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/ia/IAsPasadas/*").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/fichajesOnline/**").hasAuthority("ROLE_USER")
-                        .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAuthority( "ROLE_USER")
+                        .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/feedreader/**").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/empleados/getSelectorEmpleados/**").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/ofertas/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")

@@ -1007,6 +1007,7 @@ public class LogConstants {
     public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Obtener todas las solicitudes de los empleado consultado desde: {}";
     public static final String LOG_GET_VACATIONVALIDADAS = "[{}] {} - Obtener todas las solicitudes validadas del empleado con id: {}";
     public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
+    public static final String LOG_ERROR_UNAUTHORIZED_VACATION_REQUEST = "[{}] - Solo puede solicitar vacaciones el mismo empleado o un ADMIN";
 
     ////////////////////Mail/////////////////////////
     public static final String LOG_SENDEMAIL = "Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}";

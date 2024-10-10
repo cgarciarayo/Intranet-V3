@@ -140,12 +140,10 @@ public class VacacionesController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
-                && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES, userLoggedIn, RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
-            throw new IntranetException(
-                    "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
+            throw new IntranetException(LogConstants.LOG_ERROR_UNAUTHORIZED_VACATION_REQUEST + " " + ErroresEnum.UNAUTHORIZED);
         } else {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
             userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
@@ -181,8 +179,7 @@ public class VacacionesController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
-                && userUidCia != idCiaEmpleado.intValue()) {
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,userLoggedIn,RequestMethod.GET,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(

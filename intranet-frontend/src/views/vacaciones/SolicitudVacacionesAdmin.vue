@@ -45,16 +45,16 @@
 </template>
 
 <script>
+import dialogAvisos from "@/components/Avisos/Dialog";
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
-
 import componenteTabla from "@/components/ComponenteTabla";
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
-import dialogAvisos from "@/components/Avisos/Dialog";
+
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -558,13 +558,15 @@ export default {
     fetchVacationRequests(idCiaEmpleado) {
       vacacionesService.getVacationRequest(idCiaEmpleado)
         .then((response) => {
-          this.vacationRequestsList = response.data
-          this.isVacationRequestListLoaded = true
+          this.vacationRequestsList = response.data.sort((a, b) => {
+            return new Date(b.solicitudesVacaciones.fechaAlta) - new Date(a.solicitudesVacaciones.fechaAlta);
+          });
+          this.isVacationRequestListLoaded = true;
         })
         .catch((error) => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
+        });
     },
 
     fetchUserVacationData(idCiaEmpleado) {
