@@ -145,14 +145,11 @@
                 v-model.trim="editedItem.email"
                 type="text"
                 :rules="[
-                  rules.validations.required,
                   rules.maxLength40,
-                  rules.validations.email,
                 ]" >
                 <template v-slot:label>
                   <div>
                     {{ $t('lEmail') }} 
-                    <span class="red-text">*</span>
                   </div>
                 </template>
               </v-text-field>
@@ -176,15 +173,13 @@
                 outlined
                 v-model.trim="editedItem.cif"
                 :rules="
-                    [rules.validations.cif, 
-                    rules.validations.required]
+                    [rules.validations.cif]
                 "
                 append-icon="mdi-smart-card-outline"
                 type="text">
                 <template v-slot:label>
                   <div>
                     {{ $t('lCif') }} 
-                    <span class="red-text">*</span>
                   </div>
                 </template>
               </v-text-field>
@@ -217,11 +212,6 @@
                 item-text="nombre"
                 v-model="editedItem.pais"
                 :items="paises"
-                :rules="
-                  !flagCompania && !flagContacto
-                    ? [rules.validations.required]
-                    : []
-                "
                 append-icon="mdi-map-marker-outline"
                 @change="
                   editedItem.pais.idPais !== 79
@@ -232,7 +222,6 @@
                 <template v-slot:label>
                                 <div>
                                   {{ $t('lCountry') }} 
-                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
                                 </div>
                 </template>
               </v-autocomplete>
@@ -247,7 +236,7 @@
                 item-text="nombre"
                 v-model="editedItem.provincia"
                 :items="provincias"
-                :rules="editedItem.pais == null || editedItem.pais.idPais !== 79 ? [] : [rules.validations.required]"
+                :rules="editedItem.pais == null || editedItem.pais.idPais !== 79 ? [] : []"
                 append-icon="mdi-map-marker-outline"
                 :disabled="
                   editedItem.pais == null || editedItem.pais.idPais !== 79
@@ -260,7 +249,6 @@
                 <template v-slot:label>
                                 <div>
                                   {{ $t('lProvince') }} 
-                                  <span v-if="pageTitle==='Clientes'" class="red-text">*</span>
                                 </div>
                 </template>   
               </v-autocomplete>
@@ -276,7 +264,6 @@
                 :rules="
                   !flagCompania && !flagContacto
                     ? [
-                        rules.validations.required,
                         rules.validations.numeric,
                         rules.maxLength5,
                       ]
@@ -286,7 +273,7 @@
                 type="text"
               >
                 <template v-slot:label>
-                  <div>{{ $t('lPostalCode') }} <span v-if="pageTitle==='Clientes'" class="red-text">*</span></div>
+                  <div>{{ $t('lPostalCode') }}</div>
                 </template>
               </v-text-field>
             </v-col>
@@ -297,13 +284,13 @@
                 v-model.trim="editedItem.localidad"
                 :rules="
                   !flagCompania && !flagContacto
-                    ? [rules.validations.required]
+                    ? []
                     : [rules.maxLength30]
                 "
                 append-icon="mdi-map-marker-outline"
                 type="text">
                 <template v-slot:label>
-                  <div>{{ $t('lCity') }} <span v-if="pageTitle==='Clientes'"  class="red-text">*</span></div>
+                  <div>{{ $t('lCity') }}</div>
                 </template>
               </v-text-field>
             </v-col>
@@ -1536,8 +1523,8 @@ export default {
   computed: {
     isValidForm(){
       if (this.flagCliente){
-          return !this.editedItem.nombre || !this.editedItem.email ||
-           !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif;
+          return !this.editedItem.nombre /*|| !this.editedItem.email ||
+           !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif*/;
         }
       else if(this.flagCompania || this.flagContacto /*|| this.flagCliente*/){
         if (!this.flagCompania && !this.flagContacto){

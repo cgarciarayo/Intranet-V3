@@ -3254,11 +3254,24 @@ export default {
         this.menuPL = false;
         this.roleEmpleado = '0';
 
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'A'
+        }
+
     } else if (!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
         this.menuAD = false;
         this.menuRC = false;
         this.menuPL = true;
         this.roleEmpleado = 'P';
+
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AP'
+          this.menuPL = false;
+        }
 
     } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
         this.menuAD = false;
@@ -3266,8 +3279,15 @@ export default {
         this.menuPL = false;
         this.roleEmpleado = 'R';
 
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AR';
+          this.menuRC = false;
+        }        
+
     } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
-        this.menuAD = false;
+      this.menuAD = false;
 
       if(sessionStorage.getItem('responsableComercial')) 
       {       
@@ -3279,7 +3299,16 @@ export default {
       } 
       this.roleEmpleado = 'RP';
 
-    } else if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+      if(sessionStorage.getItem('admin')) 
+      {
+        this.roleEmpleado = 'ARP';
+        this.menuAD = true;
+        this.menuRC = false;
+        this.menuPL = false;
+      }
+
+    } else if((this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) 
+               || (this.roles.includes('ROLE_DIRECTOR') && (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')))) {
           this.menuAD = true;
           this.menuRC = false;
           this.menuPL = false;
@@ -3330,6 +3359,7 @@ export default {
       } 
       this.roleEmpleado = 'ARP';
     }
+    console.log(this.roleEmpleado +' '+ this.menuAD +' '+ this.menuRC +' '+  this.menuPL);
   }
 }
 </script>
