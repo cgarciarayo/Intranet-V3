@@ -1,4 +1,3 @@
-version: '3'
 services:
   intranet:
     image: ${REPO_URL}intranet-v3:${SPRING_PROFILE}
