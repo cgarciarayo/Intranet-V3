@@ -269,14 +269,20 @@ public class ClientesServiceImpl implements ClientesService {
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
+        /*******************************************************************************
+         * Modificación: se ha pedido que solo sea obligatorio el campo nombre, se     *
+         * deja comentado el código anterior por si se vuelve a solicitar hacer        *
+         * obligatorios los campos que antes lo eran.                                  *
+         *******************************************************************************/
+
         // Validación de país
-        if (pais == null) {
+        /*if (pais == null) {
             log.error(LogConstants.LOG_PAIS_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
         } else if (pais.getIdPais() == 79 && provincia == null) { // Simplificado
             log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
-        }
+        }*/
 
         // Validación de nombre
         if (nombre == null) {
@@ -291,13 +297,13 @@ public class ClientesServiceImpl implements ClientesService {
         }
 
         // Validación de CIF
-        if (cliente.getCif() != null) {
+        //if (cliente.getCif() != null) {
             List<ClClientes> clientesConMismoCif = clienteRepository.findByCifAndNotId(cliente.getCif(), cliente.getIdCliente());
             if (!clientesConMismoCif.isEmpty()) {
                 log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), cliente.getCif(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
-        }
+        //}
 
         // Validaciones comunes adicionales
         validateClientes2(cliente);

@@ -3254,11 +3254,24 @@ export default {
         this.menuPL = false;
         this.roleEmpleado = '0';
 
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'A'
+        }
+
     } else if (!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
         this.menuAD = false;
         this.menuRC = false;
         this.menuPL = true;
         this.roleEmpleado = 'P';
+
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AP'
+          this.menuPL = false;
+        }
 
     } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
         this.menuAD = false;
@@ -3266,20 +3279,36 @@ export default {
         this.menuPL = false;
         this.roleEmpleado = 'R';
 
-    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
-        this.menuAD = false;
-
-      if(sessionStorage.getItem('responsableComercial')) 
-      {       
-          this.menuRC = true;
-          this.menuPL = false;
-      }else {
-          this.menuPL = true;
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AR';
           this.menuRC = false;
-      } 
-      this.roleEmpleado = 'RP';
+        }        
 
-    } else if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+      this.menuAD = false;
+
+        if(sessionStorage.getItem('responsableComercial')) 
+        {       
+            this.menuRC = true;
+            this.menuPL = false;
+        }else {
+            this.menuPL = true;
+            this.menuRC = false;
+        } 
+        this.roleEmpleado = 'RP';
+
+        if(sessionStorage.getItem('admin')) 
+        {
+          this.roleEmpleado = 'ARP';
+          this.menuAD = true;
+          this.menuRC = false;
+          this.menuPL = false;
+        }
+
+    } else if((this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) 
+               || (this.roles.includes('ROLE_DIRECTOR') && (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')))) {
           this.menuAD = true;
           this.menuRC = false;
           this.menuPL = false;
@@ -3296,6 +3325,7 @@ export default {
             this.menuPL = true;
             this.menuAD = false;
         } 
+
         this.roleEmpleado = 'AP';
         
     } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
@@ -3308,6 +3338,7 @@ export default {
         this.menuRC = true;
         this.menuAD = false;
       } 
+      
       this.roleEmpleado = 'AR';
 
     } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {

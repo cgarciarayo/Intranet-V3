@@ -522,7 +522,7 @@
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link to="/intranet/gestionProyectos/director/proyectos">
+      <v-list-item @click = saveAndRedirectDirector()>
         <v-list-item-title style="color: white">{{
           $t("menu.others.directors.projects")
         }}</v-list-item-title>
@@ -897,6 +897,12 @@ export default {
         this.limpiarVariablesSesion();
         sessionStorage.setItem('admin', true)
         this.$router.push('/intranet/gestionProyectos/rrhh/proyectos');        
+    },
+
+    saveAndRedirectDirector() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('admin', true)
+        this.$router.push('/intranet/gestionProyectos/director/proyectos');        
     },
 
     limpiarVariablesSesion(){
