@@ -408,15 +408,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
+        LocalDate fechaFin;
         LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
-        LocalDate fechaFin = proyecto.getFechaFin() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
-        //Se comprueba que nos encontremos dentro de la fecha de garantía. En caso afirmativo, modificar la fechafin = fechaGarantía.
-        LocalDate fechaFinExacta = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime()));
-        LocalDate fechaActual = LocalDate.now();
-        int compare = fechaActual.compareTo(fechaFinExacta);
-        if(compare > 0){
+        if (proyecto.getFechaGarantia() != null){
             fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1);
+
         }
+        else {
+            fechaFin = proyecto.getFechaFin() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaFin().getTime())).withDayOfMonth(1);
+        }
+        //Se comprueba que nos encontremos dentro de la fecha de garantía. En caso afirmativo, modificar la fechafin = fechaGarantía.
         long meses = ChronoUnit.MONTHS.between(fechaArranque, fechaFin);
 
         for (int i = 0; i <= meses; i++) {
