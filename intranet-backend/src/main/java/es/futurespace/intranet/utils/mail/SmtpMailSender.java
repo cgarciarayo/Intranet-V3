@@ -50,6 +50,13 @@ public class SmtpMailSender implements MailSender {
         this.javaMailSender = javaMailSender;
     }
 
+    /**************************************************************************************************************
+     * Modificación: en esta clase se han comentado los "throw" que se lanzan al producirse "MessagingException"  *
+     * debido a que el funcionamiento de la Intranet se ve afectado al escalar la excepción hacia arriba, porque  *
+     * bloquea el resto de funcionalidades. De ahí que simplemente se muestre un mensaje informativo por la       *
+     * consola y no se lance la excepción.                                                                        *
+     **************************************************************************************************************/
+
     @Override
     public void send(List<String> to, List<String> cc, List<String> bcc, String subject, String body) throws MessagingException {
         try {
@@ -58,10 +65,10 @@ public class SmtpMailSender implements MailSender {
             javaMailSender.send(montarEmail(to, cc, bcc, subject, body));
         } catch (MessagingException me) {
             log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
-            throw me;
+            //throw me;
         } catch (Exception e) {
             log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
-            throw e;
+            //throw e;
         }
     }
 
@@ -116,7 +123,8 @@ public class SmtpMailSender implements MailSender {
 
 
         } else {
-            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
+            log.error(CorreoConstants.EXCEPTION_MAILSENDER);
+            //throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -130,10 +138,10 @@ public class SmtpMailSender implements MailSender {
         } catch (MessagingException me) {
             log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
             log.error(me.getCause());
-            throw me;
+            //throw me;
         } catch (Exception e) {
             log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
-            throw e;
+            //throw e;
         }
     }
 
@@ -145,10 +153,10 @@ public class SmtpMailSender implements MailSender {
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
             log.error(LogConstants.LOG_MAILSENDER_ERROR1.concat(me.getMessage() + "\n"), me);
-            throw me;
+            //throw me;
         } catch (Exception e) {
             log.error(LogConstants.LOG_MAILSENDER_ERROR2.concat(e.getMessage() + "\n"), e);
-            throw e;
+            //throw e;
         }
     }
 
@@ -167,7 +175,7 @@ public class SmtpMailSender implements MailSender {
             log.info(LogConstants.LOG_INFO_MAILSENDER1 + listTo.size() + LogConstants.LOG_INFO_MAILSENDER2);
         } catch (Exception e) {
             log.error(LogConstants.LOG_MAILSENDER_ERRORMASA.concat(e.getMessage() + "\n"), e);
-            throw e;
+            //throw e;
         }
     }
 
@@ -205,7 +213,8 @@ public class SmtpMailSender implements MailSender {
             helper.setFrom(env.getProperty(CorreoConstants.HELPER_MAILSENDER));
 
         } else {
-            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
+            log.error(CorreoConstants.EXCEPTION_MAILSENDER);
+            //throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -226,7 +235,8 @@ public class SmtpMailSender implements MailSender {
             helper.setText(body, true); // true indicates html
             helper.setFrom(env.getProperty(CorreoConstants.HELPER_MAILSENDER));
         } else {
-            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
+            log.error(CorreoConstants.EXCEPTION_MAILSENDER);
+            //throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -248,7 +258,8 @@ public class SmtpMailSender implements MailSender {
             helper.setFrom(env.getProperty((CorreoConstants.HELPER_MAILSENDER)));
 
         } else {
-            throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
+            log.error(CorreoConstants.EXCEPTION_MAILSENDER);
+            //throw new MessagingException(CorreoConstants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
