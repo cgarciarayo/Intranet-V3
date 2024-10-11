@@ -253,7 +253,7 @@ export default {
                 let fechaFin = new Date(solicitud.periodosVacaciones[j].fechaFin)
                 let diferenciaTiempo = fechaFin - fechaInicio
                 let diferenciaDias = diferenciaTiempo / (1000 * 60 * 60 * 24) + 1
-                diasPeriodo += diferenciaDias
+                diasPeriodo = diferenciaDias
               }
               solicitud['diasTotalesConsumidos'] = diasPeriodo
               solicitudes.push(solicitud)
