@@ -3289,23 +3289,23 @@ export default {
     } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
       this.menuAD = false;
 
-      if(sessionStorage.getItem('responsableComercial')) 
-      {       
-          this.menuRC = true;
-          this.menuPL = false;
-      }else {
-          this.menuPL = true;
-          this.menuRC = false;
-      } 
-      this.roleEmpleado = 'RP';
+        if(sessionStorage.getItem('responsableComercial')) 
+        {       
+            this.menuRC = true;
+            this.menuPL = false;
+        }else {
+            this.menuPL = true;
+            this.menuRC = false;
+        } 
+        this.roleEmpleado = 'RP';
 
-      if(sessionStorage.getItem('admin')) 
-      {
-        this.roleEmpleado = 'ARP';
-        this.menuAD = true;
-        this.menuRC = false;
-        this.menuPL = false;
-      }
+        if(sessionStorage.getItem('admin')) 
+        {
+          this.roleEmpleado = 'ARP';
+          this.menuAD = true;
+          this.menuRC = false;
+          this.menuPL = false;
+        }
 
     } else if((this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) 
                || (this.roles.includes('ROLE_DIRECTOR') && (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')))) {
@@ -3325,6 +3325,7 @@ export default {
             this.menuPL = true;
             this.menuAD = false;
         } 
+
         this.roleEmpleado = 'AP';
         
     } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
@@ -3337,6 +3338,7 @@ export default {
         this.menuRC = true;
         this.menuAD = false;
       } 
+      
       this.roleEmpleado = 'AR';
 
     } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
@@ -3359,7 +3361,6 @@ export default {
       } 
       this.roleEmpleado = 'ARP';
     }
-    console.log(this.roleEmpleado +' '+ this.menuAD +' '+ this.menuRC +' '+  this.menuPL);
   }
 }
 </script>
