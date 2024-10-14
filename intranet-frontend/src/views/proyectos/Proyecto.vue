@@ -2845,7 +2845,7 @@ export default {
               proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                  this.disabledTabs = [false, true, false, false, true, false]
+                  this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
                 })
                 .catch((error) => {
                   if (error.response.data.errorKey == "9999")
@@ -2862,7 +2862,7 @@ export default {
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                    this.disabledTabs = [false, true, false, false, true, false]
+                    this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
                   })
                   .catch((error) => {
                     if (error.response.data.errorKey == "9999")
@@ -2881,7 +2881,7 @@ export default {
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                          this.disabledTabs = [false, true, false, false, true, false]
+                          this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
                         })
                         .catch((error) => {
                           if (error.response.data.errorKey == "9999")
@@ -2900,7 +2900,7 @@ export default {
                             proyectoService.saveNewProject(this.proyectoDTO, true, true)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                                this.disabledTabs = [false, true, false, false, true, false]
+                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2916,7 +2916,7 @@ export default {
                             proyectoService.saveNewProject(this.proyectoDTO, false, false)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                                this.disabledTabs = [false, true, false, false, true, false]
+                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
                               })
                               .catch((error) => {
                                 if (error.response.data.errorKey == "9999")
@@ -2946,6 +2946,26 @@ export default {
       }
       this.rentabilidadKey++ //Para cargar automáticamente los datos de rentabilidad al Guardar el proyecto.
     },
+
+    altaRedireccionEditar(nombreProyecto){
+      let idProyecto = '';
+      proyectoService.getProjectIdByName(nombreProyecto).then((response) => {
+        idProyecto = response.data;
+        if(sessionStorage.getItem('responsableTecnico')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/responsableTécnico/' + idProyecto);
+        } else if (sessionStorage.getItem('responsableComercial')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/responsableComercial/' + idProyecto);
+        } else if (sessionStorage.getItem('director')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/director/' + idProyecto);
+        } else if (sessionStorage.getItem('admin')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/rrhh/' + idProyecto); 
+        }
+      }).catch((error) => {
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+        this.$t('e' + error.response.data.errorKey), false, false)
+      })
+    },
+
     cancel() {
 
       /*************************************************************************************
@@ -2972,10 +2992,25 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
-              
-      this.$router.go(-1)
+      this.redirectGestionProyectosRol();        
       this.clearValidations()
     },
+
+    //Método que redirecciona a la ruta del rol con el que se ha entrado al dar al botón cancelar y/o volver
+    redirectGestionProyectosRol(){
+        if(sessionStorage.getItem('responsableTecnico')) { 
+          this.$router.push('/intranet/gestionProyectos/responsableTécnico/proyectos');
+        } else if (sessionStorage.getItem('responsableComercial')) { 
+          this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');
+        } else if (sessionStorage.getItem('director')) { 
+          this.$router.push('/intranet/gestionProyectos/director/proyectos');
+        } else if (sessionStorage.getItem('admin')) { 
+          this.$router.push('/intranet/gestionProyectos/rrhh/proyectos'); 
+        }else{
+          this.$router.go(-1)
+        }    
+    },
+
     //cancelBack() {
 
       /*************************************************************************************
