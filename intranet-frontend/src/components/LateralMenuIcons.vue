@@ -920,7 +920,6 @@ export default {
     },
     logout() {
       this.$store.dispatch('AUTH_LOGOUT');
-      this.$router.push('/');
     },
     getDocumentation() {
       for (let a of this.communications) {

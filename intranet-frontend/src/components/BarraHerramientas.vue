@@ -111,7 +111,7 @@ import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
 import Perfil from "@/components/Perfil";
 import FichajeMenu from "@/components/FichajeMenu";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import { AUTH_LOGOUT } from "@/store/actions/auth";
+
 export default {
   components: {
     Perfil,
@@ -163,7 +163,6 @@ export default {
     },
     logout() {
       this.$store.dispatch('AUTH_LOGOUT');
-      this.$router.push('/');
     },
     miniSwitch(){
       this.$emit('miniSwitch')
@@ -248,7 +247,7 @@ export default {
     },
   },
   mounted(){
-    this.getEstadoFichaje()
+    this.getEstadoFichaje();
   }
 }
 </script>

@@ -77,13 +77,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     /**
      * Método para dar de alta una fichaje de cualquiera de los 3 tipos (conexión 0, desconexión 1 y pausa 2)
      *
+     * @param idCiaEmpleado id de la compañía del empleado
      * @param connectionType tipo de fichaje
      * @return el accessFichaje que se da de alta
      * @throws IntranetException cuando se intenta hacer un fichaje con el mismo estado que el del último registro
      */
     public AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException {
-
-        //Datos para el objeto de fichajes
+        // Datos para el objeto de fichajes
         AcFichajes acFichajes = new AcFichajes();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         acFichajes.setIdCiaEmpleado(idCiaEmpleado);
@@ -93,60 +93,57 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         acFichajes.setAcTipoProcedencia(acTipoProcedencia);
         acFichajes.setHoraFichaje(new Date());
 
-
+        // Establecer tipo de fichaje
         AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
-        if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
-            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje());
-        } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes())) {
-            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
-        } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
-            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
-        } else {
-            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED,userLoggedIn,connectionType);
-            throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
+        switch (connectionType.toUpperCase()) {
+            case "CONEXION":
+                acTipoFichaje.setTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje());
+                break;
+            case "DESCONEXION":
+                acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
+                break;
+            case "PAUSA":
+                acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
+                break;
+            default:
+                log.error(LogConstants.LOG_ERROR_UNRECOGNIZED, userLoggedIn, connectionType);
+                throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
         acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         try {
             Pageable primerElemento = PageRequest.of(0, 1);
-            AcFichajes ultimoFichajeOnline;
-            List <AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+            List<AcFichajes> ultimosFichajesOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                     idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(), primerElemento);
-            ultimoFichajeOnline = ultimosFichajesOnline.isEmpty() ? null : ultimosFichajesOnline.get(0);
-            if (ultimoFichajeOnline == null) {
+
+            if (ultimosFichajesOnline.isEmpty()) {
                 return acFichajesRepository.save(acFichajes);
             }
-            //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
-            //2 conexiones consecutivas
-            if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes()) &&
+
+            AcFichajes ultimoFichajeOnline = ultimosFichajesOnline.get(0);
+            
+            // Verificar si el usuario ya está conectado
+            if (connectionType.equals("CONEXION") &&
                     ultimoFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_CONNECT,
-                        userLoggedIn, idCiaEmpleado);
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_CONNECT, userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
-
-            } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes()) &&
+            } else if (connectionType.equals("DESCONEXION") &&
                     ultimoFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
-                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_DISCONNECT,
-                        userLoggedIn, idCiaEmpleado);
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_DISCONNECT, userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
-
-            } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes()) &&
+            } else if (connectionType.equals("PAUSA") &&
                     ultimoFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
-                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_PAUSED,
-                        userLoggedIn, idCiaEmpleado);
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_PAUSED, userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
-
-            } else {
-                acFichajes = acFichajesRepository.save(acFichajes);
             }
+
+            // Guardar el nuevo fichaje si no hay conflictos
+            return acFichajesRepository.save(acFichajes);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, idCiaEmpleado, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-
-        return acFichajes;
     }
-
 
     /**
      * Método para obtener la ultima conexión del empleado
