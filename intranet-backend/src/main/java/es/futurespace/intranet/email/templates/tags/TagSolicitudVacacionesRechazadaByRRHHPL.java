@@ -4,7 +4,7 @@ import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagSolicitudVacacionesRechazadaByRRHHPL extends MailTagBuilder {
-    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_VACACIONES_RECHAZADA_BY_RRHH_PL;
+    private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_VACACIONES_RECHAZADA_POR_RRHH_PL;
 
     public TagSolicitudVacacionesRechazadaByRRHHPL(String empleado, String proyecto, String periodos, String rechazo) {
         super(HTML_FILE_ENUM);
