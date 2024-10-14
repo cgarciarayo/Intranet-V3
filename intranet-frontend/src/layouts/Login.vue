@@ -2,15 +2,19 @@
   <div class="fill-height login-bg" style="overflow: hidden">
     <v-row class="my-10 mx-10">
       <v-img
-          :src="require('../assets/logo_fs_sinfondo_blanco.png')" min-width="150px" max-width="180px"
-          :aspect-ratio="27/9" class="logoFull">
+        :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+        min-width="150px"
+        max-width="180px"
+        :aspect-ratio="27/9"
+        class="logoFull"
+      >
       </v-img>
     </v-row>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="10" md="10" lg="10" xl="12">
         <div class="justify-lg-start">
           <v-row class="mx-5" align="center" justify="center">
-            <v-col class= "my-0 py-0" justify="center" align="center">
+            <v-col class="my-0 py-0" justify="center" align="center">
               <h2 style="color: white" class="mb-6 title-login">
                 {{ $t('login.title') }}
               </h2>
@@ -21,44 +25,47 @@
           </v-row>
         </div>
         <div class="justify-center">
-          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0" >
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0">
             <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
                 <div class="mt-10 mb-8">
-                    <v-row class="justify-center px-6">
+                  <v-row class="justify-center px-6">
                     <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
-                            class="transition-swing" transition="scale-transition">
+                             class="transition-swing" transition="scale-transition">
                       <span>{{ $t('lLoginError') }}</span>
                     </v-alert>
                     <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                            class="transition-swing justify-center" transition="scale-transition">
+                             class="transition-swing justify-center" transition="scale-transition">
                       <span>{{ $t('login.expired') }}</span>
                     </v-alert>
                   </v-row>
-                </div>  
+                </div>
                 <v-row class="justify-center px-6">
                   <v-text-field
-                      autofocus
-                      :placeholder="$t('lUser')"
-                      v-model="username"
-                      :disabled="loading"
-                      solo
-                      flat
-                      :rules="[rules.required]">
+                    autofocus
+                    :placeholder="$t('lUser')"
+                    v-model="username"
+                    :disabled="loading"
+                    solo
+                    flat
+                    :rules="[rules.required]"
+                  >
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
                 </v-row>
                 <v-row class="justify-center px-6">
                   <v-text-field
-                      :placeholder="$t('lPassword')"
-                      solo
-                      flat
-                      v-model="password"
-                      :disabled="loading"
-                      :rules="[rules.required]"
-                      :type="showPassword ? 'text' : 'password'">
-                      <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'" > 
-                      {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }} </v-icon>
+                    :placeholder="$t('lPassword')"
+                    solo
+                    flat
+                    v-model="password"
+                    :disabled="loading"
+                    :rules="[rules.required]"
+                    :type="showPassword ? 'text' : 'password'"
+                  >
+                    <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'">
+                      {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }}
+                    </v-icon>
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
                   </v-text-field>
                 </v-row>
@@ -81,84 +88,81 @@
 </template>
 
 <script>
-import {mapGetters} from 'vuex'
-import {AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR} from '@/store/actions/auth'
-import validations from '@/mixins/validations'
+import { mapGetters } from 'vuex';
+import { AUTH_LOGOUT, AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth';
+import validations from '@/mixins/validations';
 
 export default {
-    data () {
-      return {
-        expired: false,
-        loading: false,
-        formValid: false,
-        username: null,
-        password: null,
-        rules: validations,
-        showPassword: false,
+  data() {
+    return {
+      expired: false,
+      loading: false,
+      formValid: false,
+      username: null,
+      password: null,
+      rules: validations,
+      showPassword: false,
+    };
+  },
+  computed: {
+    ...mapGetters(["getLoginError"]),
+    loginError: {
+      get() {
+        return this.getLoginError;
+      },
+      set(error) {
+        return this.$store.dispatch(SET_ERROR, error);
       }
-    },
-    computed: {
-      ...mapGetters(["getLoginError"]),
-      loginError: {
-        get() {
-          return this.getLoginError
-        },
-        set(error) {
-          return this.$store.dispatch(SET_ERROR, error)
-        }
+    }
+  },
+  methods: {
+    executeLogin() {
+      if (!this.$refs.form.validate()) {
+        return;
       }
-    },
-    methods: {
-      executeLogin () {
-        if (!this.$refs.form.validate()) {
-          return
-        }
-        this.expired = false
-        this.loading = true
-        this.loginError = "authorized";
-        this.$store.dispatch(AUTH_REQUEST, {
-          username: this.username,
-          password: this.password
-        }).catch(() => {
+      this.expired = false;
+      this.loading = true;
+      this.loginError = "authorized";
+      this.$store.dispatch(AUTH_REQUEST, {
+        username: this.username,
+        password: this.password
+      }).catch(() => {
           this.loading = false
           this.loginError = 'unauthorized'
-        })
-      }
+      })
     },
-
-    logout(){
-      this.$vuetify.theme.dark=false
-      this.$store.dispatch(AUTH_LOGOUT,true)
-      this.$router.push('/')      
+    logout() {
+      console.log('Cerrar el sesión');
+      this.$vuetify.theme.dark = false;
+      this.$store.dispatch(AUTH_LOGOUT, true);
     },
-
     procesarURL(cadena) {
-    const subcadena = cadena.split('?redirect=')[1];
-    return decodeURIComponent(subcadena).replace(/%2F/g, '/');
-  },
-    created () {
+      const subcadena = cadena.split('?redirect=')[1];
+      return decodeURIComponent(subcadena).replace(/%2F/g, '/');
+    },
+    created() {
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {
           if (this.$route.params.expired) {
-              this.expired = this.$route.params.expired
+            this.expired = this.$route.params.expired;
           }
-        })
+        });
     },
-    mounted () {
-      const subcadena =  window.location.href.split('?redirect=')[1];
+    mounted() {
+      const subcadena = window.location.href.split('?redirect=')[1];
       const ruta = decodeURIComponent(subcadena).replace(/%2F/g, '/');
-
-      sessionStorage.setItem('urlDestination', ruta)
-      document.getElementsByTagName('html')[0].classList.add('no-scroll')
+      sessionStorage.setItem('urlDestination', ruta);
+      document.getElementsByTagName('html')[0].classList.add('no-scroll');
     },
-    beforeDestroy () {
-      document.getElementsByTagName('html')[0].classList.remove('no-scroll')
+    beforeDestroy() {
+      document.getElementsByTagName('html')[0].classList.remove('no-scroll');
     }
   }
+};
 </script>
 
-<style lang="scss" >
-  .v-text-field__details{
+<style lang="scss">
+  .v-text-field__details {
     margin-top: 6px !important;
   }
   .login-bg {
@@ -170,16 +174,16 @@ export default {
     background-attachment: fixed;
     background-size: cover;
   }
-  .title-login{
+  .title-login {
     position: relative;
     top: 0;
     padding: 40px 0px 0px 0px;
     font-size: 45px !important;
   }
-  .subtitle-login{
+  .subtitle-login {
     font-size: 20px !important;
   }
-  .button-rounded{
+  .button-rounded {
     border-radius: 60px !important;
     text-transform: uppercase !important;
     font-weight: 900 !important;

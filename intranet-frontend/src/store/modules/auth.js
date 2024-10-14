@@ -8,11 +8,11 @@ import {
     CLEAR_USER,
     REFRESH_TOKEN,
     SET_ERROR,
-    SET_LOGGING_OUT,
 } from '@/store/actions/auth'
 import { authService } from '@/services/auth.service'
 import router from '@/router'
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
+import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
 
 const state = {
     token: sessionStorage.getItem('token'),
@@ -22,8 +22,6 @@ const state = {
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
     idAdmin: false,
-    justLoggedIn: false,
-    isLoggingOut: false,
 }
 const getters = {
     token: state => state.token,
@@ -53,8 +51,10 @@ const actions = {
                 await router.push('/intranet/inicio');
             }
 
-            commit('setJustLoggedIn', true);
+            await fichajesOnlineService.newFichajeConexion();
+
         } catch (error) {
+            console.error("Error en AUTH_REQUEST:", error);
             commit(AUTH_ERROR, error.response.data.error);
             sessionStorage.removeItem('token');
             localStorage.removeItem('token')
@@ -64,12 +64,12 @@ const actions = {
     [AUTH_LOGOUT]({ dispatch, commit }) {
         dispatch(CLEAR_TOKEN);
         dispatch(CLEAR_USER);
-        commit('setJustLoggedIn', false);
-        if (state.isLoggingOut) {
-            commit(SET_LOGGING_OUT, false);
+    
+        if (router.currentRoute.path !== '/') {
             authService.logout();
+            router.push('/');
         }
-    },    
+    },        
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
         localStorage.removeItem('token');
@@ -99,12 +99,6 @@ const mutations = {
         state.token = token
         sessionStorage.setItem('token', token)
     },
-    [SET_LOGGING_OUT]: (state, value) =>{
-        state.isLoggingOut = value;
-    },
-    setJustLoggedIn(state, value) {
-        state.justLoggedIn = value;
-    }
 }
 
 export default {

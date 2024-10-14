@@ -101,7 +101,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import { consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
+import { consultasFichajes } from '@/services/fichaje/consultasFichajes.service'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
@@ -198,8 +198,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     searchFichajes(){
       this.dialogLoadSpinner = true
@@ -231,7 +232,6 @@ export default {
           else
             this.flagExport = false;
         })
-
     },
     searchWrongs(){
       consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-31')

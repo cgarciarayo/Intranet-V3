@@ -165,13 +165,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                     .loginPage(LOGIN_URL)
                     .defaultSuccessUrl(INTRANET_PATH+"/inicio", true)
-                    .permitAll())
-                .logout(logout -> logout
-                    .logoutUrl("/logout")
-                    .logoutSuccessUrl(API_PATH+LOGIN_URL)
-                    .deleteCookies("JSESSIONID")
-                    .invalidateHttpSession(true)
-                    .clearAuthentication(true));
+                    .permitAll());
             return http.build();
 
         } catch (Exception e) {

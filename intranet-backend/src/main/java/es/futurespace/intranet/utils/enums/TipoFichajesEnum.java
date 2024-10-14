@@ -14,5 +14,4 @@ public enum TipoFichajesEnum {
 
     private int idTipoFichaje;
     private String nombreTipoFichajes;
-
 }
