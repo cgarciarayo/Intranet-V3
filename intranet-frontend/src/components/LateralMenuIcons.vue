@@ -902,6 +902,7 @@ export default {
     saveAndRedirectDirector() {
         this.limpiarVariablesSesion();
         sessionStorage.setItem('admin', true)
+        sessionStorage.setItem('director', true)
         this.$router.push('/intranet/gestionProyectos/director/proyectos');        
     },
 
@@ -909,6 +910,7 @@ export default {
         sessionStorage.removeItem('responsableTecnico')
         sessionStorage.removeItem('responsableComercial')
         sessionStorage.removeItem('admin')
+        sessionStorage.removeItem('director')
     },
 
     getUserLoggedIn() {
