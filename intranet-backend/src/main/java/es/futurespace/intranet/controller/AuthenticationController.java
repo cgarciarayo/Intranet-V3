@@ -33,13 +33,9 @@ public class AuthenticationController {
 
     @PostMapping(value = "/logout")
 public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) throws IntranetException {
-    try {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();
-    } catch (IntranetException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al desconectar");
     }
-}
 
 
     @PostMapping("/token/renew")
