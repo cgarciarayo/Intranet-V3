@@ -12,7 +12,6 @@ import {
 import { authService } from '@/services/auth.service'
 import router from '@/router'
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
-import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
 
 const state = {
     token: sessionStorage.getItem('token'),
@@ -50,8 +49,6 @@ const actions = {
             } else {
                 await router.push('/intranet/inicio');
             }
-
-            await fichajesOnlineService.newFichajeConexion();
 
         } catch (error) {
             console.error("Error en AUTH_REQUEST:", error);
