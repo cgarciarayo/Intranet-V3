@@ -1489,6 +1489,8 @@ public class ApiConstants {
      */
     public static final String ESTADOSOFERTACONTROLLER_PATH = "/estado" + OFERTA;
 
+    public static final String ESTADOSOFERTAALTACONTROLLER_PATH = ESTADOSOFERTACONTROLLER_PATH + "Alta";
+
     /**
      * The constant ESTADOSOFERTACONTROLLER_OBTENERESTADOOFERTAID_PATH.
      */

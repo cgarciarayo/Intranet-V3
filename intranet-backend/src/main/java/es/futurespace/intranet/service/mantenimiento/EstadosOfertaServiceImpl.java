@@ -42,6 +42,10 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         return estadoOfertaRepository.findAllActive();
     }
 
+    public List<CtEstadosOferta> getAllEstadosOfertaAlta() {
+        return estadoOfertaRepository.findAllActiveAlta();
+    }
+
     @Override
     public CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException {
         return estadoOfertaRepository.findById(idEstadoOferta)

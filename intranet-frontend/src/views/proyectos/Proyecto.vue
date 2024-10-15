@@ -1991,6 +1991,17 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+    getOffersStatusAlta() {
+      this.offersStatus = []
+      estadosOfertaService.getAllEstadosOfertaAlta()
+        .then((response) => {
+          this.offersStatus = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
     getSonsProjects() {
       if (this.$route.params.id === undefined) {
         this.sonProject = []
@@ -2380,6 +2391,7 @@ export default {
       }
     },
     editOffer(item) {
+      //this.getOffersStatus() //Línea para recuperar los estados de oferta antiguos en la edición de oferta(PENDIENTE, NO ENVIADA, ETC...)
       this.setChanges = false
       this.offerSelected = Object.assign({}, item)
       this.autorOferta = this.offerSelected.autor
@@ -3270,7 +3282,7 @@ export default {
     this.getAllTiposGestorDocumentacion()
     this.getAllValidators()
     this.dateNow()
-    this.getOffersStatus()
+    this.getOffersStatusAlta()
     this.getSonsProjects()
     this.getUserLoggedInRolesAndIdCia()
     this.getAllResponsablesComerciales()
