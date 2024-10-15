@@ -539,7 +539,7 @@
                               </v-text-field>
                             </template>
                             <v-date-picker v-model="fechaInicioEm"
-                              :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                              :min="proyectoDTO.proyecto.fechaArranqueProyecto !== null ? proyectoDTO.proyecto.fechaArranqueProyecto : proyectoDTO.proyecto.fechaInicio"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
                               width="350px" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
