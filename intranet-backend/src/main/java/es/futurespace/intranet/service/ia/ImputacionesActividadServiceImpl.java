@@ -794,6 +794,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 Integer estadoImputacion = 0;
                 if (controlVista == 2) {
                     estadoImputacion = VALIDADA;
+                    enviarCorreoRRHHyEmpleado(imputacionActividadDTO);
                 } else {
                     estadoImputacion = this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos);
                 }
@@ -1040,6 +1041,91 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionActividadDTO.getFechaFin().toString()
                     );
                 }
+
+
+
+                }
+            } catch (MessagingException e) {
+                log.error(e);
+                throw new IntranetException(e);
+            }
+        }
+    }
+
+    public void enviarCorreoRRHHyEmpleado(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+
+
+        AtomicBoolean managerAvisado = new AtomicBoolean(false);
+
+        //Obtengo el mánager del empleado que imputa
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
+        log.info("Enviando correos a RRHH y Empleado...");
+
+        SimpleDateFormat f = new SimpleDateFormat("dd-MM-yyyy");
+        // Obtener el calendario actual
+        Calendar calendar = Calendar.getInstance();
+
+        // Establecer el primer día de la semana como lunes
+        calendar.setFirstDayOfWeek(Calendar.MONDAY);
+
+        // Obtener el número de día de la semana actual
+        int diaSemanaActual = calendar.get(Calendar.DAY_OF_WEEK);
+
+        // Calcular la diferencia de días para llegar al lunes de esta semana
+        int diferenciaDias = diaSemanaActual - Calendar.MONDAY;
+
+
+        // Establecer el lunes de esta semana
+        if (diferenciaDias < 0) {
+            // Si es domingo, ajustar la diferencia para obtener el lunes anterior
+            diferenciaDias = 7 + diferenciaDias;
+        }
+        // Restar la diferencia de días al calendario actual para obtener el lunes de esta semana
+        calendar.add(Calendar.DAY_OF_MONTH, -diferenciaDias);
+        // Obtener el objeto Date correspondiente al lunes de esta semana
+        java.util.Date lunesDeEstaSemana =  calendar.getTime();
+
+        String fechaAcutalString = f.format(lunesDeEstaSemana);
+        String fechaInicoString = f.format(imputacionActividadDTO.getFechaInicio());
+        //Recorro los proyectos para realizar el envío de correos
+        for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
+
+            try {
+                //Si la imputación se encuentra modificada
+                if(!fechaInicoString.equals(fechaAcutalString)) {
+
+                    if (Constants.ESTADO_IA_MODIFICADA.equals(imputacion.getIdEstado())) {
+                            managerAvisado.set(true);
+                            emailService.emailAvisoRRHHRtIARechazadaEditada(
+                                    empleado.getEmail().split("@")[0],
+                                    proyectoRepository.findProyectoById(imputacion.getIdProyecto()),
+                                    imputacionActividadDTO.getFechaInicio().toString(),
+                                    imputacionActividadDTO.getFechaFin().toString(),
+                                    empleado);
+
+                    }
+
+
+
+                    /*****************************************************************
+                     * Se ha añadido el siguiente "else" para poder enviar el email  *
+                     * cuando la IA es válida (los anteriores envíos son para los    *
+                     * casos en los que se rechaza). En principio solo debe recibir  *
+                     * el correo el Responsable Tëcnico, el Manager no.              *
+                     *****************************************************************/
+
+                    else
+                    {
+                        emailService.emailAvisoRRHHRtIAEditada(
+                                empleado.getEmail().split("@")[0],
+                                proyectosRepository.findProyectoById(imputacion.getIdProyecto()),
+                                imputacionActividadDTO.getFechaInicio().toString(),
+                                imputacionActividadDTO.getFechaFin().toString(),
+                                empleado
+                        );
+                    }
 
 
 
