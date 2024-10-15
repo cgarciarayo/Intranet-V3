@@ -11,7 +11,6 @@ import java.util.Date;
 import java.util.List;
 
 public interface FichajeOnlineService {
-
     AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException;
     AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException;
     Date getLastConnectionDateByType(Integer idCiaEmpleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;

@@ -141,9 +141,7 @@ public class FichajesController {
 
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -227,7 +225,6 @@ public class FichajesController {
     public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
                                          @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
                                          HttpServletResponse response) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {

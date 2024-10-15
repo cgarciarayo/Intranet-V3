@@ -61,7 +61,7 @@
                   </v-badge>
                 </v-list-item-avatar>
                 <v-list-item-content style="max-width:250px" class="userData">
-                  <v-list-item-title class="mx-2 pa-0">{{user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
+                  <v-list-item-title class="mx-2 pa-0">{{ user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
                   <v-list-item-subtitle  class="mx-2 pa-0">{{ user.email }}</v-list-item-subtitle>
                 </v-list-item-content>
               </v-list-item>
