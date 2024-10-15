@@ -93,7 +93,7 @@
         </v-col>
       </v-row>
 
-      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
+      <v-row v-if="proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
               left
@@ -862,7 +862,22 @@ export default {
         });
     },
     rentabilidadFechaFin(idEstadoProyecto) {
-      if (idEstadoProyecto == 351) {
+
+      /**********************************************************************************************
+       * Modificación: el campo "Rent. Fecha Final" se mostrará cuando el estado del proyecto sea   *
+       * Garantía y además su fecha fin sea menor que la fecha actual.                              *
+       **********************************************************************************************/
+
+      let today = new Date();
+      let currentDate;
+
+      if (today.getMonth() > 8) {
+        currentDate = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + (today.getDate());
+      } else {
+        currentDate = today.getFullYear() + "-0" + (today.getMonth() + 1) + "-" + (today.getDate());
+      }
+
+      if ((idEstadoProyecto == /*351*/352)&&(currentDate > this.proyecto.proyecto.fechaFin)) {
         this.showRentFechaFin = true;
         //Proyectos con rentabilidad Tipo proyecto = cliente
       } else {
@@ -894,18 +909,48 @@ export default {
               this.proyecto.proyecto.fechaGarantia
             );
 
-            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+            /****************************************************************************************
+             * Modificación: al intentar modificar la fecha de fin cuando se añade presupuesto en   *
+             * la pestaña de Seguimiento, se debe tener en cuenta si la fecha fin del presupuesto   *
+             * es menor que alguna de las fechas de los empleados de Equipos de Trabajo, de ser     *
+             * así, se cogerá como fecha fin para el proyecto la fecha del empleado más tardía.     *
+             * Para la fecha de garantía del proyecto, se tiene en cuenta la diferencia de días     *
+             * que hubiera en las fechas previas (fin y garantia del proyecto) antes de añadir      *
+             * el presupuesto para conservar dicha diferencia.                                      *
+             ****************************************************************************************/
 
-            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+            let fechaProyectoActualizada = '';
+
+            for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
+            {
+              let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
+              let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+
+              if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo.
+              {
+                fechaProyectoActualizada = fechaEquipo;
+              }              
+            }
+
+            if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
+            {                                 //se coge la del presupuesto.
+              this.proyecto.proyecto.fechaFin = fechaProyectoActualizada
+            }
+            else
+            {
+              this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+            }
 
             const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
-            const fechaGarantiaFinal = new Date(
-              fechaFinFinal.getTime() + diferenciaDiasMs
+            const fechaGarantiaActualizada = new Date(
+              fechaFinFinal.getTime() + diferenciaDiasMs //Se suma la diferencia de días para la fecha de garantía.
             );
 
-            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal
-              .toISOString()
-              .toString(0, 10);
+            let fechaGarantiaActualizadaProyecto = fechaGarantiaActualizada.toISOString();
+            let fGAP = fechaGarantiaActualizadaProyecto.split('T'); //Se coge solo la parte de la cadena correspondiente a la fecha
+                                                                   //para mostrarla en el combo.
+             this.proyecto.proyecto.fechaGarantia = fGAP[0]
           }
 
           this.gestionAvisos(

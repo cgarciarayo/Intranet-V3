@@ -2820,9 +2820,9 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
             }
             else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
-              ((this.proyectoDTO.proyecto.ofertas != null && this.proyectoDTO.pedidos == null) ||
-                (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos == null)|| 
-                (this.proyectoDTO.proyecto.ofertas == null && this.proyectoDTO.pedidos != null)
+              ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
               )) {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
             }
