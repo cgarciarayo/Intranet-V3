@@ -69,6 +69,14 @@ public class EstadosOfertaController {
         return ResponseEntity.ok(estadosOfertaList);
     }
 
+    @GetMapping(value = ApiConstants.ESTADOSOFERTAALTACONTROLLER_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOfertaAlta() throws IntranetException {
+        List<CtEstadosOferta> estadosOfertaList = estadosOfertaService.getAllEstadosOfertaAlta();
+
+        return ResponseEntity.ok(estadosOfertaList);
+    }
+
     /**
      * PUT  /estadoOferta/{id} : Actualiza un estado de oferta.
      *
