@@ -217,7 +217,7 @@ public class EmailService {
 
         // Confirmación al empleado de cancelación de solicitud de vacaciones
         log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(2));
-        enviarCorreo(to.subList(2, 3), null, null, trId,
+        enviarCorreo(to, null, null, trId,
                 new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString(), empleado));
     }
 
