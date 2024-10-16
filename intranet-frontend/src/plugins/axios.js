@@ -1,6 +1,7 @@
 import axios from 'axios';
 import store from '@/store';
 import { EventBus } from '../eventBus';
+import { CLEAR_TOKEN, CLEAR_USER } from '@/store/actions/auth';
 
 export const AXIOS = axios.create();
 
@@ -20,10 +21,17 @@ AXIOS.interceptors.response.use((response) => {
         return Promise.reject(error);
     }
     if ((error.response.status === 401 || error.response.status === 403)) {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+
+        if (token && user){
             // Emitir el evento para abrir el diálogo de sesión caducada
+            store.dispatch(CLEAR_TOKEN);
+            store.dispatch(CLEAR_USER);
             EventBus.$emit('sessionExpired');
-            await store.dispatch('AUTH_LOGOUT');
-            return null
+        }
+
+        return null;
     }
     return Promise.reject(error);
 });

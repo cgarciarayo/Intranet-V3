@@ -4,7 +4,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
-import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

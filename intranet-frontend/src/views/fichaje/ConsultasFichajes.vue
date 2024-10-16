@@ -247,7 +247,6 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-
     confirmExport(){
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
@@ -262,9 +261,7 @@ export default {
       }else{
         this.exportFichajes()
       }
-
     },
-
     exportFichajes(){
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
@@ -285,7 +282,6 @@ export default {
         this.gestionAvisos( 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-
     },
     removeEmpleado(empleado){
       let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)
