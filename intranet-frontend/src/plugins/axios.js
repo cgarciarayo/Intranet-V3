@@ -2,6 +2,7 @@ import axios from 'axios';
 import store from '@/store';
 import { EventBus } from '../eventBus';
 import { CLEAR_TOKEN, CLEAR_USER } from '@/store/actions/auth';
+import router from '@/router';
 
 export const AXIOS = axios.create();
 
@@ -20,11 +21,12 @@ AXIOS.interceptors.response.use((response) => {
     if (!error.response) {
         return Promise.reject(error);
     }
-    if ((error.response.status === 401 || error.response.status === 403)) {
+
+    if (error.response.status === 401) {
         const token = localStorage.getItem('token');
         const user = localStorage.getItem('user');
 
-        if (token && user){
+        if (token && user) {
             // Emitir el evento para abrir el diálogo de sesión caducada
             store.dispatch(CLEAR_TOKEN);
             store.dispatch(CLEAR_USER);
@@ -32,6 +34,9 @@ AXIOS.interceptors.response.use((response) => {
         }
 
         return null;
+    } else if (error.response.status === 403) {
+        await router.push('/error/403');
     }
+
     return Promise.reject(error);
 });

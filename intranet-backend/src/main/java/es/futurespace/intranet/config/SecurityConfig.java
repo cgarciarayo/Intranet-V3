@@ -135,7 +135,7 @@ public class SecurityConfig {
                         .requestMatchers(API_PATH+"/empleados/getSelectorEmpleados/**").hasAuthority("ROLE_USER")
                         .requestMatchers(API_PATH+"/ofertas/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
                         .requestMatchers(API_PATH+"/proyecto/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
-                        .requestMatchers(API_PATH+"/proyecto/getSelectorProjects/**").hasAnyAuthority("ROLE_USER", "ROLE_MANAGER")
+                        .requestMatchers(API_PATH+"/proyecto/getSelectorProjects/**").hasAnyAuthority("ROLE_MANAGER", "ROLE_VALIDADOR")
                         .requestMatchers(INTRANET_PATH+"/fichaje/**").hasAuthority("ROLE_USER")
                         .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_COMUNICACION")
                         .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
