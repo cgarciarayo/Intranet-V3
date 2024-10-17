@@ -271,7 +271,8 @@
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
                             :label="$t('lWarrantyDate')" persistent-hint append-icon="mdi-calendar-month-outline"
                             @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
-                            :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"></v-text-field>
+                            :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"
+                            @click:clear="clearFechaGarantia"></v-text-field>
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
                           :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="350px"
@@ -292,7 +293,8 @@
                                 :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
                                 :label="$t('lKickOffDate')" persistent-hint append-icon="mdi-calendar-month-outline"
                                 @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
-                                :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ? [rules.val.required] : []"></v-text-field>
+                                :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ? [rules.val.required] : []" 
+                                @click:clear="clearFechaArranqueProyecto"></v-text-field>
                             </template>
                             <v-date-picker v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
                               :min="nextDay(proyectoDTO.proyecto.fechaInicio)" :max="proyectoDTO.proyecto.fechaFin"
@@ -2451,6 +2453,12 @@ export default {
         type: 'application/*',
       });
       this.offerDialog = true
+    },
+    clearFechaArranqueProyecto(){
+      this.proyectoDTO.proyecto.fechaArranqueProyecto = null
+    },
+    clearFechaGarantia(){
+      this.proyectoDTO.proyecto.fechaGarantia = null
     },
     getOfferFromLocal(idOferta) {
       ofertasService.downloadOffer(idOferta)
