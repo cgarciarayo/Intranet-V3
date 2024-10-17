@@ -493,21 +493,69 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
-            if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
-                // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
+//            if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
+//                // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es null
+//
+//                if (ACUERDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto() && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+//                        && CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
+//                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+//                    throw new IntranetException(OFFER_VALUE_IS_NULL);
+//                }
+//                // Si el estado del proyecto se cambia a pedido compruebo si el valor de la oferta es null
+//                else if (PEDIDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto() && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
+//                        || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
+//                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+//                    throw new IntranetException(OFFER_VALUE_PEDIDO_IS_NULL);
+//                }
+//            }
 
-                if (ACUERDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto() && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
-                        && CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
-                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
-                    throw new IntranetException(OFFER_VALUE_IS_NULL);
-                }
-                // Si el estado del proyecto se cambia a pedido compruebo si el valor de la oferta es null
-                else if (PEDIDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto() && (CollectionUtils.isEmpty(proyectosDTO.getOfertas())
-                        || CollectionUtils.isEmpty(proyectosDTO.getPedidos()))) {
-                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
-                    throw new IntranetException(OFFER_VALUE_PEDIDO_IS_NULL);
+            if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
+                // Si el estado del proyecto se cambia a ACUERDO, compruebo si el valor de la oferta es null o no aceptada
+                if (ACUERDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
+                    if (CollectionUtils.isEmpty(proyectosDTO.getOfertas()) && CollectionUtils.isEmpty(proyectosDTO.getPedidos())) {
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                        throw new IntranetException(OFFER_VALUE_IS_NULL);
+                    } else {
+                        // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
+                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
+                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
+                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                            if (!ofertaAceptada) {
+                                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                                throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
+                            }
+                        }
+                    }
+                }             // Si el estado del proyecto se cambia a PEDIDO, compruebo si el valor de la oferta es null o no aceptada
+                else if (PEDIDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
+                    if (CollectionUtils.isEmpty(proyectosDTO.getOfertas()) || CollectionUtils.isEmpty(proyectosDTO.getPedidos())) {
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                        throw new IntranetException(OFFER_VALUE_PEDIDO_IS_NULL);
+                    } else {
+                        // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
+                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
+                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
+                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                            if (!ofertaAceptada) {
+                                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                                throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
+                            }
+                        }
+                    }
                 }
             }
+
+            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
+            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
+                validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
+            }
+
+            //Guardar Proyecto
+            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
+            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                comprobarDocumentacion(proyectosDTO, proyecto);
+            }
+
 
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
@@ -520,16 +568,16 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
-            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
-            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
-                validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
-            }
-
-            //Guardar Proyecto
-            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
-            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
-                comprobarDocumentacion(proyectosDTO, proyecto);
-            }
+//            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
+//            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
+//                validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
+//            }
+//
+//            //Guardar Proyecto
+//            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
+//            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+//                comprobarDocumentacion(proyectosDTO, proyecto);
+//            }
 
             //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);

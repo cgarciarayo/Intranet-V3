@@ -105,28 +105,16 @@
                     </v-col>
                     <!--estado proyecto-->
                     <v-col cols="12" md="3" v-show="disableEstadoProyecto">
-                      <!--<v-autocomplete outlined class="text-field-class" 
+                      <v-autocomplete outlined class="text-field-class" 
                         v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                        :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)" 
+                        :items="estadosFiltrados" 
                         :item-text="item => item.nombre"
                         item-value="idEstadoProyecto" 
                         append-icon="mdi-history" 
                         :label="$t('lState')"
-                        :disabled="employeeIsOnlyRT" 
                         :placeholder="$t('lRequiredPlaceholder')"
                         :rules="[rules.val.required]">
-                      </v-autocomplete>-->
-                      <v-autocomplete outlined class="text-field-class" 
-                        v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                        :items="Array.isArray(estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)) ? estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto) : []" 
-                        :item-text="item => item.nombre"
-                        item-value="idEstadoProyecto"
-                        append-icon="mdi-history"
-                        :label="$t('lState')"
-                        :disabled="employeeIsOnlyRT"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.val.required]"
-                      ></v-autocomplete>
+                      </v-autocomplete>
                     </v-col>
                     <!--Lugar-->
                     <v-col cols="12" md="2">
@@ -684,7 +672,7 @@
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
                   <v-btn
-                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto && !showMoreBudgetOptions"
+                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && getOffers().length > 0 && !masPresupuesto && !showMoreBudgetOptions"
                     class="mr-3" right color="primary" @click="altaOferta">{{ $t("bAddOffert") }}
                   </v-btn>
                 </v-row>
@@ -803,8 +791,8 @@
                 <v-row class="mx-3 my-3 mt-5 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOrders") }}</h3>
                   <v-btn class="mr-3" right color="primary" @click="altaPedido"
-                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT ? !showMoreBudgetOptions : false">{{
-                      $t("bAddOrder") }}
+                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && (this.orders != null && this.orders.length > 0) || getOffers() <= 0">
+                    {{ $t("bAddOrder") }}
                   </v-btn>
                 </v-row>
                 <!--Dialogo Pedido-->
@@ -957,6 +945,9 @@ export default {
   },
   data() {
     return {
+      estadoAnterior: '',
+      accedePrimeraVez: true,
+      seHaGuardado: false,
       margin_left: "ml-3",
       masPresupuesto: false,
       showMoreBudgetOptions: false,
@@ -1417,7 +1408,7 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      employeeIsOnlyRT: false,
+      // employeeIsOnlyRT: false,
       employeeIsAdmin: false,
     }
   },
@@ -1654,39 +1645,73 @@ export default {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
     },
-    isOnlyRT() {
-      if (this.roles !== undefined) {
-        //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
-        this.employeeIsOnlyRT = this.roles.includes("ROLE_JEFE_PROYECTO") &&
-          !this.roles.includes("ROLE_ADMIN") &&
-          !this.roles.includes("ROLE_RESP_COMERCIAL") &&
-          !this.roles.includes("ROLE_DIRECTOR");
-      } else {
-        this.employeeIsOnlyRT = false
-      }
-    },
+    // isOnlyRT() {
+    //   if (this.roles !== undefined) {
+    //     //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
+    //     this.employeeIsOnlyRT = this.roles.includes("ROLE_JEFE_PROYECTO") &&
+    //       !this.roles.includes("ROLE_ADMIN") &&
+    //       !this.roles.includes("ROLE_RESP_COMERCIAL") &&
+    //       !this.roles.includes("ROLE_DIRECTOR");
+    //   } else {
+    //     this.employeeIsOnlyRT = false
+    //   }
+    // },
     checkUserRoles() {
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
         this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRC) {
         this.showRentabilidad = true
       }
     },
-    estadosProyectoSinRentabilidadRC(proyecto) {
 
-      /****************************************************************************************************************
-       * En este método se encontró un error debido a que en el desplegable que muestra los estados de un proyecto    *
-       * no se mostraba correctamente el estado "pedido", había que seleccionar otro cualquiera para que se mostrara, *
-       * ahora al desplegar el combo se muestran todos los estados del diagrama de flujo correctamente.               *
-       ****************************************************************************************************************/
+    //Método que muestra los estados de los proyectos según el rol de empleado y el estado actual del proyecto
+    estadosProyectoRoles(estadoActual) {
+      //Estados siguientes al actual que se pueden ver en el combo de estados
+      const estadosSiguientes = {
+        3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
+        4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
+        6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
+        352: [351]        // GARANTIA -> FINALIZADO
+      };
 
-      /*const valueToRemove = this.estadosProyecto[3]; 
-      const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
-      if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
-          return estadosProyectoRcSinRentabilidad
+      //Verificar si el usuario es Administración y/o RRHH solo
+      if(sessionStorage.getItem('admin') && !sessionStorage.getItem('director')){
+        const estadoAnterior = this.getEstadoAnterior(estadoActual)
+        if(estadoAnterior && estadosSiguientes[estadoActual]){
+          //Devuelve el estado actual, los siguientes y anteriores
+          return this.estadosProyecto.filter(estado => 
+                [estadoActual, ...estadoAnterior, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else if(estadoAnterior == undefined && estadosSiguientes[estadoActual]){
+          //Si no hay anteriores, devuelve el estado actual y siguientes
+          return this.estadosProyecto.filter(estado => 
+                                    [estadoActual, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else {
+          //Si no hay siguientes, devuelve el estado actual y anteriores
+          return this.estadosProyecto.filter(estado => [estadoActual, ...estadoAnterior].includes(estado.idEstadoProyecto));
+        }
+      } else if(sessionStorage.getItem('responsableTecnico') || sessionStorage.getItem('responsableComercial') 
+              || sessionStorage.getItem('director')){
+        //Si no es rol admin devuelve el estado actual y los siguientes
+        if(estadosSiguientes[estadoActual]){
+          return this.estadosProyecto.filter(estado => 
+                [estadoActual, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else {
+          //Si no hay estado siguientes devolvemos solo el estado actual
+          return this.estadosProyecto.filter(estado => estado.idEstadoProyecto === estadoActual);
+        }
       }
-      else{*/
-      return this.estadosProyecto /*Se devuelve directamente el array con todos los estados.*/
-      //}
+    },
+
+    //Método que devuelve los estados anteriores dependiendo del estado actual en el cual se encuentra el proyecto
+    getEstadoAnterior(estadoActual){
+      const estadosInversos = {
+        4: [3],         //ACUERDO -> PROPUESTA
+        6: [4, 7],      //PEDIDO -> PROPUESTA, ACUERDO
+        351: [352],     //FINALIZADO -> GARANTIA
+        7: [3],         //CIERRE -> PROPUESTA
+        5: [4],         //PERDIDA -> ACUERDO
+        352: [6]        //GARANTIA -> PEDIDO
+      };
+      return estadosInversos[estadoActual];
     },
 
     saveClienteSelector(cliente) {
@@ -1739,6 +1764,7 @@ export default {
         this.nombreProyectoPadreCompuesto = ''
       }
     },
+
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
         .then((response) => {
@@ -1772,24 +1798,11 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
-    },
-    //Método para actualizar las ofertas y pedidos cuando se den de alta o de baja y no machacar lo ya existente especificado anteriormente
-    updateOfferList(){
-      proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto)
-        .then((response) => {
-          this.proyectoDTO.ofertas = response.data.ofertas
-          this.proyectoDTO.pedidos = response.data.pedidos
-          this.offers = this.proyectoDTO.ofertas
-          this.orders = this.proyectoDTO.pedidos
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-    },
-    getEstadosProyecto() {
+      },
+
+      getEstadosProyecto() {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
         .then((response) => {
@@ -1807,6 +1820,25 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+
+    updateOfferList(){
+      return new Promise((resolve, reject) => {
+        proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto)
+          .then((response) => {
+          this.proyectoDTO.ofertas = response.data.ofertas
+          this.proyectoDTO.pedidos = response.data.pedidos
+          this.offers = this.proyectoDTO.ofertas
+          this.orders = this.proyectoDTO.pedidos
+          resolve(); // Resuelve la promesa cuando se haya completado la actualización
+          })
+          .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          reject(error); // Rechaza la promesa en caso de error
+          })
+        })
+		},
+
     getEU() {
       this.unidadesEjecucion = [];
       let filteredActive = true;
@@ -2351,20 +2383,22 @@ export default {
       this.estadoOferta = null
 
     },
+
     createOffer() {
       if (this.showMoreBudgetOptions == true && this.estadoOferta.idEstadoOferta == 1) {
-        this.disabledSaveOffer = false
+        this.disabledSaveOffer = false;
       }
+
       if (this.$refs.formOffer.validate()) {
-        this.message = this.$t("lOnlySaving")
-        this.activarSpinner()
-        this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
-        this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
-        this.offerSelected.url = this.urlOffer
-        this.offerSelected.autor = this.autorOferta
-        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
-        this.offerSelected.numeroOferta = 1
-        this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
+        this.message = this.$t("lOnlySaving");
+        this.activarSpinner();
+        this.offerSelected.numeroVersion = parseInt(this.numeroVersion);
+        this.offerSelected.numeroRevision = parseInt(this.numeroRevision);
+        this.offerSelected.url = this.urlOffer;
+        this.offerSelected.autor = this.autorOferta;
+        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto;
+        this.offerSelected.numeroOferta = 1;
+        this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC;
 
         let offerDTO = {
           'numeroOferta': this.offerSelected.numeroOferta,
@@ -2374,22 +2408,31 @@ export default {
           'idResponsableComercial': this.offerSelected.idResponsableComercial,
           'idProyecto': this.offerSelected.idProyecto,
           'autor': this.offerSelected.autor
-        }
-        ofertasService.createOffers(offerDTO, this.offerFile).then(() => {
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          this.closeOffer()
-          this.updateOfferList();
-          this.setChanges = false
-        }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.data.errorKey), false, false)
-          this.desactivarSpinner()
-        })
+        };
 
-
-
+        // Creación de la oferta
+        ofertasService.createOffers(offerDTO, this.offerFile)
+          .then(() => {
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            // Llamar a updateOfferList y esperar a que se resuelva
+            return this.updateOfferList();
+          })
+          .then(() => {
+            // Verificar si hay ofertas después de actualizar la lista
+            if (this.getOffers().length > 0) {
+              this.proyectoDTO.proyecto.idEstadoProyecto = 4;
+            }
+            this.setChanges = false;
+            this.closeOffer();  // Cerrar la oferta solo después de que todo esté actualizado
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false);
+            this.desactivarSpinner();
+          });
       }
     },
+
     editOffer(item) {
       //this.getOffersStatus() //Línea para recuperar los estados de oferta antiguos en la edición de oferta(PENDIENTE, NO ENVIADA, ETC...)
       this.setChanges = false
@@ -2537,9 +2580,12 @@ export default {
         }
       }
     },
+  
     getOffers() {
-      return this.offers
+      let acceptedOffers = this.offers ? this.offers.filter(offer => offer.idEstadoOferta  === 1) : [];
+      return acceptedOffers
     },
+
     altaPedido() {
       this.setChanges = true
       pedidosService.emptyOrder().then((response) => {
@@ -2557,6 +2603,7 @@ export default {
       this.ordersDialog = false
       this.uriOrder = null
     },
+    
     createOrder() {
       if (this.showMoreBudgetOptions == true) {
         this.disabledSaveOrder = false;
@@ -2568,26 +2615,29 @@ export default {
         let pedidoDTO = {
           'idProyecto': this.orderSelected.idProyecto,
         }
-        pedidosService.createOrder(pedidoDTO, this.orderFile).then(() => {
-          // Se llama al endpoint y guarda el archivo con el nombre del pedido
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          this.updateOfferList();
-          this.closeOrder()
-
-        }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.data.errorKey), false, false)
-        })
-        .finally(()=>{
-          this.$refs.formOrder.reset();
-        })
+        pedidosService.createOrder(pedidoDTO, this.orderFile)
+          .then(() => {
+            // Se llama al endpoint y guarda el archivo con el nombre del pedido
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterDocumentOfferOrder'), false, false)
+            return this.updateOfferList();
+          })
+          .then(() => {
+            if(this.getOffers().length > 0){
+              this.proyectoDTO.proyecto.idEstadoProyecto = 6;
+            }
+            this.closeOrder()        
+          }).catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+          })
+          .finally(()=>{
+            this.$refs.formOrder.reset();
+          })
         this.setChanges = false
         this.desactivarSpinner()
-
-
-
       }
     },
+
     editOrder(item) {
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
@@ -2810,21 +2860,22 @@ export default {
         }
 
         this.message = this.$t("lSavingProject");
+        
+      /** Actualizando los demás datos del proyecto.. **/
+      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
+      .then(() => {
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false);
+        this.seHaGuardado = true;
+      })
+      .catch((error) => {
 
-        /** Actualizando los demás datos del proyecto.. **/
-        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-          .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
-
-            /***************************************************************************************************
-             * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
-             * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
-             * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
-             * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
-             * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
-             ***************************************************************************************************/
+                /***************************************************************************************************
+                 * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+                 * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+                 * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+                 * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+                 * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+                 ***************************************************************************************************/
 
             this.getProjectInfo() /*Se obtiene la información del proyecto*/
             if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
@@ -2845,7 +2896,6 @@ export default {
             else {
               this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
             }
-
           })
           .finally(() => {
             this.desactivarSpinner()
@@ -3194,8 +3244,32 @@ export default {
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
         });
     },
+
+    modificarVariablesEstados(proyecto){
+      this.seHaGuardado = false;
+      this.estadoAnterior = proyecto.idEstadoProyecto;
+      this.accedePrimeraVez = false;
+    }
+
   },
+
   computed: {
+    //Propiedad computada para asegurarse de tener un proyecto y un estado antes de obtener la lista de estado permitidos 
+    // y así evitar realizar llamadas innecesarias al método.
+    estadosFiltrados() {
+      const currentProyecto = this.proyectoDTO.proyecto;
+      // Evita recalcular si el proyecto no ha cambiado
+      if (!currentProyecto || currentProyecto.idEstadoProyecto === undefined) {
+        return [];
+      } 
+
+      if(this.seHaGuardado || this.accedePrimeraVez){
+        this.modificarVariablesEstados(currentProyecto);
+      }
+      // Llama al método de filtrado solo si los datos son válidos
+      return this.estadosProyectoRoles(this.estadoAnterior);
+    },
+
     isNewProject() {
       return this.$route.params.id === undefined;
     },
@@ -3267,6 +3341,9 @@ export default {
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
 
+    this.accedePrimeraVez = true;
+    this.seHaGuardado = false;
+
     if (this.$route.params.id !== undefined) {
       this.getProjectInfo(this.$route.params.id)
     } else {
@@ -3288,7 +3365,7 @@ export default {
     this.getAllResponsablesComerciales()
     this.getAllResponsablesTecnicos()
     this.getAllWorkTeam()
-    this.isOnlyRT()
+    // this.isOnlyRT()
 
     /******************************************************************************
      * Modificación: se han realizado las diferentes casuísticas para los combos  *
