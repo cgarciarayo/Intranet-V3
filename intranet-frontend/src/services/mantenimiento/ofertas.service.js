@@ -13,7 +13,7 @@ function deleteOffers (idOferta) {
     return AXIOS({
         method: 'put',
         url: '/api/ofertas/bajaOferta',
-        data: { idOferta },
+        params: { idOferta: idOferta },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
