@@ -2413,7 +2413,7 @@ export default {
         // Creación de la oferta
         ofertasService.createOffers(offerDTO, this.offerFile)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
             // Llamar a updateOfferList y esperar a que se resuelva
             return this.updateOfferList();
           })
@@ -2618,7 +2618,7 @@ export default {
         pedidosService.createOrder(pedidoDTO, this.orderFile)
           .then(() => {
             // Se llama al endpoint y guarda el archivo con el nombre del pedido
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterDocumentOfferOrder'), false, false)
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false)
             return this.updateOfferList();
           })
           .then(() => {
