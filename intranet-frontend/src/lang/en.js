@@ -397,6 +397,7 @@ const messages = {
   lRegisterAlert1: 'Deactivate operation successful',
   lRegisterBankAccount: 'Bank Account Change operation successful',
   lRegisterAddress: 'Address change operation carried out correctly',
+  lRegisterDocumentOfferOrder:'La operación de adjuntar documento se realizó correctamente. Recuerde guardar el proyecto para que el cambio de estado del proyecto surta efecto.',
   lRechazado: 'Rejected',
   lRejected: 'Rejected',
   lRejectedIA: 'Rejected IA',
