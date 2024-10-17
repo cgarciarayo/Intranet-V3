@@ -18,7 +18,6 @@ export const gestionProyectosService = {
 
 }
 
-// executes the request to get all contacts
 function retrieveProjects (params, vistaOrigen) {
     return AXIOS({
         method: 'get',
@@ -56,7 +55,6 @@ function retrieveProjects (params, vistaOrigen) {
 }
 
 
-// Get all active projects
 function getAllActiveProjects(){
     return AXIOS({
         method: 'get',
@@ -68,7 +66,6 @@ function getAllActiveProjects(){
     })
 }
 
-//Get parent proyects of active or all proyectos
 function getParentProjectsLimitedFromProjects(fromActiveProjects) {
     return AXIOS({
         method: 'get',
@@ -130,6 +127,7 @@ function getProjectsIdsByIdRT (idRT) {
         }
     })
 }
+
 function getProjectsByIdRT (idRT) {
     return AXIOS({
         method: 'get',
@@ -153,6 +151,7 @@ function getProjectsByIdRC (idRC) {
       }
   })
 }
+
 function getProjectsByIdsUE (idsUE) {
   return AXIOS({
     method: 'get',
@@ -166,6 +165,7 @@ function getProjectsByIdsUE (idsUE) {
     }
   })
 }
+
 function getProjectsByIdValidador (idValidador) {
   return AXIOS({
     method: 'get',
@@ -206,15 +206,14 @@ function getAllEmployeesIdsByProjects (projectsIds) {
     })
 }
 
-// Get all projects
 function getSelectorProjects(params){
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getSelectorProjects',
-        params:{
-            page:params.pageOptions.page,
-            size:params.pageOptions.itemsPerPage,
-            sort:params.pageOptions.sorting,
+        params: {
+            page: params.pageOptions.page,
+            size: params.pageOptions.itemsPerPage,
+            sort: params.pageOptions.sorting,
             userTextFilter: params.userTextFilter,
             activos: params.filterActive,
             originView: params.originView,
@@ -224,7 +223,7 @@ function getSelectorProjects(params){
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
-    })
+    });
 }
 
 function updateFechaBaja (idProyecto) {
@@ -250,5 +249,3 @@ function borrarFechaBaja (idProyecto){
         }
     })
 }
-
-
