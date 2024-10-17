@@ -23,12 +23,11 @@ public class AuthenticationController {
         return authenticationService.authenticate(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getPassword());
     }
 
-    @PostMapping(value = "/logout")
+    @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) throws IntranetException {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();
     }
-
 
     @PostMapping("/token/renew")
     public ResponseEntity<Token> renewToken(@RequestHeader("x-auth-token") String token) throws IntranetException {

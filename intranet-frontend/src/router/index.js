@@ -348,7 +348,7 @@ const routes = [
                 path: '/intranet/gestionProyectos/proyecto/',
                 name: 'proyectoNew',
                 component: Proyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto') }
             },
             {
