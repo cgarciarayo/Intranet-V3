@@ -32,12 +32,26 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             """)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
     @Query(value = """
-            SELECT co FROM CoCompania co WHERE co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or 
-                                               co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or
+            SELECT co FROM CoCompania co WHERE co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or
                                                co.nombre LIKE %:userTextFilter% and co.fechaBaja is not null or
+                                               co.cif LIKE %:userTextFilter% and co.fechaBaja is not null or
                                                co.cif LIKE %:userTextFilter% and co.fechaBaja is null ORDER BY co.nombre ASC
             """)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    /**
+     * Query que selecciona las compañías con fecha de baja null por el texto que se introduce en el filtro de búsqueda,
+     * que puede ser el nombre o el cif de la compañía
+     *
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter parámetro que almacena los caracteres introducidos en la barra de búsqueda
+     * */
+    @Query(value = """
+            SELECT co FROM CoCompania co WHERE co.nombre LIKE %:userTextFilter% and co.fechaBaja is null or
+                                               co.cif LIKE %:userTextFilter% and co.fechaBaja is null ORDER BY co.nombre ASC
+            """)
+    Page<CoCompania> findCoCompaniaPageableActive(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
 
     /*@Query(value = """
             SELECT co FROM CoCompania co\

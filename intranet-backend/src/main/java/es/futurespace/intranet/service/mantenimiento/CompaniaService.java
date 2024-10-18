@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 public interface CompaniaService {
 
+    Page<CoCompania> getCompaniaPageableActive(Pageable pageable, String userTextFilter) throws IntranetException;
     Page<CoCompania> getCompaniaPageable(Pageable pageable, String userTextFilter) throws IntranetException;
     Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) throws IntranetException;
     CoCompania createCompania(CoCompania compania) throws IntranetException;
