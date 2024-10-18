@@ -1227,7 +1227,7 @@ const messages = {
                     overexertion: "Solicitud Sobreesfuerzo",
                     consultoverexertion: "Sobreesfuerzo",
                 },
-
+                "IaValidation": "Validación IA",
             },
             directors: {
                 title: 'Directores',

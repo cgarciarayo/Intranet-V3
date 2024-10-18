@@ -944,30 +944,14 @@ export default {
     },
     getRoles() {
       for (let i of this.user.roles) {
-        if (i.nombre === "ROLE_ADMIN") {
-          this.isAdmin = true;
-        }
-        if (i.nombre === "ROLE_RESP_COMERCIAL") {
-          this.isRC = true;
-        }
-        if (i.nombre === "ROLE_VALIDADOR") {
-          this.isValidator = true;
-        }
-        if (i.nombre === "ROLE_COMUNICACION") {
-          this.isComunicacion = true;
-        }
-        if (i.nombre === "ROLE_ADMINIQA") {
-          this.isAdminQA = true;
-        }
-        if (i.nombre === "ROLE_DIRECTOR") {
-          this.isDirector = true;
-        }
-        if (i.nombre === "ROLE_JEFE_PROYECTO") {
-          this.isPL = true;
-        }
-        if (i.nombre === "ROLE_MANAGER") {
-          this.isManager = true;
-        }
+        if (i.nombre === "ROLE_ADMIN") this.isAdmin = true;
+        if (i.nombre === "ROLE_RESP_COMERCIAL") this.isRC = true;
+        if (i.nombre === "ROLE_VALIDADOR") this.isValidator = true;
+        if (i.nombre === "ROLE_COMUNICACION") this.isComunicacion = true;
+        if (i.nombre === "ROLE_ADMINIQA") this.isAdminQA = true;
+        if (i.nombre === "ROLE_DIRECTOR") this.isDirector = true;
+        if (i.nombre === "ROLE_JEFE_PROYECTO") this.isPL = true;
+        if (i.nombre === "ROLE_MANAGER") this.isManager = true;
       }
     },
     linkToDocument(tipoDocumento) {
