@@ -59,6 +59,28 @@ public class CompaniaServiceImpl implements CompaniaService {
         }
     }
 
+
+    /**
+     * Método que devuelve una lista de compañías con paginación y filtra la lista según el texto introducido en el
+     * filtro de busqueda.
+     *
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Nombre o CIF. Input de busqueda.
+     *
+     * @return Devuelve la lista de clientes con paginación dependiendo del filtro de búsqueda
+     *
+     * @throws IntranetException IntranetException
+     */
+    @Override
+    public  Page<CoCompania> getCompaniaPageableActive(Pageable pageable, String userTextFilter) throws IntranetException {
+        try {
+            return companiaRepository.findCoCompaniaPageableActive(pageable, userTextFilter);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     /**
      * Método que devuelve una lista de los cientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda

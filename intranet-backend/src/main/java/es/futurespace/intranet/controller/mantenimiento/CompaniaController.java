@@ -70,7 +70,7 @@ public class CompaniaController {
             }
             else { //Buscador con Contenido.
                 if(filtroActivo){ //Ver Activas ON
-                    compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+                    compania = companiaService.getCompaniaPageableActive(pageable, userTextFilter);
                 }
                 else { //Ver Activas OFF
                     compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
