@@ -110,7 +110,7 @@
                                       v-on="on" v-bind="attrs"
                                       v-model="editedAlarm.columnasEmail" type="number"
                                       
-                                      :rules="[(v) => (Number(v) >= 0 ) || 'Campo obligatorio']"
+                                      :rules="[(v) => (Number(v) >= 1 ) || 'Campo debe ser mayor o igual a 1']"
                                       
                         >
                           <template v-slot:label>
