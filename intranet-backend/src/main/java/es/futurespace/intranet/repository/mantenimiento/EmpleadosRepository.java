@@ -529,10 +529,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    // Obtiene una lista de empleados en función del id del puesto
+    // Obtiene una lista de empleados en función del id del puesto. Obtiene los PM activos actualmente en la empresa.
     @Query("""
             SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
-             FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado\
+             FROM EmEmpleados e WHERE e.idPuesto = :idPuesto AND e.fechaBajaCia IS NULL ORDER BY e.idCiaEmpleado\
             """)
     List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
