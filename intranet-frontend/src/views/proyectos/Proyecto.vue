@@ -2922,15 +2922,7 @@ export default {
 
         this.message = this.$t("lSavingProject");
         
-      /** Actualizando los demás datos del proyecto.. **/
-      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-      .then(() => {
-        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false);
-        this.seHaGuardado = true;
-      })
-      .catch((error) => {
 
-<<<<<<< intranet-frontend/src/views/proyectos/Proyecto.vue
         /**************************************************************
          * Modificación: antes de actualizar el proyecto en BBDD, se  *
          * actualiza la fecha de garantía para el PL del proyecto.    *
@@ -2960,15 +2952,6 @@ export default {
              * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
              * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
              ***************************************************************************************************/
-=======
-                /***************************************************************************************************
-                 * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
-                 * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
-                 * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
-                 * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
-                 * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
-                 ***************************************************************************************************/
->>>>>>> intranet-frontend/src/views/proyectos/Proyecto.vue
 
             this.getProjectInfo() /*Se obtiene la información del proyecto*/
             if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
