@@ -413,7 +413,7 @@ export default {
               item.solicitudesVacaciones.descripcion = result.value;
               this.activarSpinner()
               this.message = 'Procesando rechazo de vacaciones'
-              vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item)
+              vacacionesService.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, item.solicitudesVacaciones.idCiaEmpleado)
               .then(() => {
                 this.getSolicitudesVacacionesPendienteValidarPLManager();
                 this.getVacacionesValidadas();
