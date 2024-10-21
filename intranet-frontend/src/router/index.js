@@ -431,7 +431,7 @@ const routes = [
             {
                 path: '/intranet/mantenimiento/clientes',
                 name: 'clientes',
-                beforeEnter: requireRoles(['ROLE_ADMIN']),
+                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_RESP_COMERCIAL']),
                 component: Clientes,
                 meta: { requiresAuth: true, title: i18n.t('tMantenimientoClientes') }
             },
