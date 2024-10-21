@@ -709,7 +709,7 @@ const messages = {
     tCurrentAddress: 'Domicilio Habitual',
     tConfirm: 'Confirmación',
     tDaysConsumed: 'Días consumidos',
-    tDaysEnjoyed:'Días disfrutados',
+    tDaysEnjoyed:'Días Validados/Disfrutados',
     tDeactivateItem: 'Dar de baja el registro',
     tActivateItem: 'Activar el registro',
     tEditOffert:'Editar oferta',
