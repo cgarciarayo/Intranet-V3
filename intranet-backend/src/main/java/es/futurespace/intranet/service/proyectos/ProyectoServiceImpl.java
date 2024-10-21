@@ -1371,7 +1371,26 @@ public class ProyectoServiceImpl implements ProyectoService {
                 prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
                 prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
-                prEquiposTrabajo.setFechaInicio(Date.valueOf(sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))));
+
+                /**********************************************************************
+                 * Modificación: si las fechas de inicio y fin llegan con el formato  *
+                 * de DD/MM/AAAA, se convertirán al formato AAAA-MM-DD, si ocurre     *
+                 * el caso contrario, no se realizará ninguna conversión.             *
+                 **********************************************************************/
+
+                String[] parts;
+                String fechaDeInicio = null;
+                parts = equipo.get(i).getFechaInicio().split("/");
+                if(parts.length > 1)
+                {
+                    fechaDeInicio = parts[2] + "-" + parts[1] + "-" + parts[0];
+                }
+                else
+                {
+                    fechaDeInicio = equipo.get(i).getFechaInicio();
+                }
+
+                prEquiposTrabajo.setFechaInicio(Date.valueOf(fechaDeInicio/*equipo.get(i).getFechaInicio()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))*/));
 
                 if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
                 {
@@ -1379,7 +1398,19 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
                 else
                 {
-                    prEquiposTrabajo.setFechaFin(Date.valueOf(sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))));
+                    String[] parts2;
+                    String fechaDeFin = null;
+                    parts2 = equipo.get(i).getFechaFin().split("/");
+                    if(parts2.length > 1)
+                    {
+                        fechaDeFin = parts2[2] + "-" + parts2[1] + "-" + parts2[0];
+                    }
+                    else
+                    {
+                        fechaDeFin = equipo.get(i).getFechaFin();
+                    }
+
+                    prEquiposTrabajo.setFechaFin(Date.valueOf(fechaDeFin/*equipo.get(i).getFechaFin()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))*/));
                 }
                 prEquiposTrabajo.setEstado(1);
 

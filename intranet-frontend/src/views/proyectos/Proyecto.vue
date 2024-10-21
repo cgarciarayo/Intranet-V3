@@ -856,7 +856,7 @@
         </v-tabs-items>
         <v-row>
           <v-col class="my-3">
-            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="cancel">
+            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="volver">
               {{ $t("bReturn") }}
             </v-btn>
           </v-col>
@@ -1019,10 +1019,22 @@ export default {
           );
         },
 
+        /********************************************************************
+         * Modificación: se comprueba que el número no empiece por cero y   *
+         * que esté entre 0 y 100.                                          *
+         ********************************************************************/
+
         dedicationPorcentage: (value) => {
-          return (
-            value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
-          )
+          if(/^(0\d+\d)$/.test(value))
+          {
+            return (this.$t('lNumeroSinCeroIzquierda'));
+          }  
+          else
+          {
+            return (
+              value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
+            )
+          }
         },
         valorEntero: (value) => {
           if (/[.,]/.test(value)) {
@@ -1136,6 +1148,7 @@ export default {
       },
 
       //Variables de DATOS DEL PROYECTO
+      numDedicacion: null,
       dialogListaClientes: false,
       dialogListaCompanias: false,
       disableEstadoProyecto: true,
@@ -1178,6 +1191,7 @@ export default {
       RTDisabled: true,
 
       //Variables de EQUIPO DE TRABAJO
+      proyectoEditado: false,
       workTeamDialog: false,
       allWorkTeam: [],
       workTeamSelected: [],
@@ -1436,9 +1450,27 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+
+    /************************************************
+     * Modificación: si se introduce un número que  *
+     * empiece por cero, no se permitirá escribir   *
+     * hasta borrar dicho número. Se mostrará un    *
+     * mensaje informativo en rojo.                 *
+     ************************************************/
+
     onlyForCurrency($event, item) {
-      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+    
+      if(/^(0\d+)$/.test(item + $event.key))
+      {
         $event.preventDefault();
+      }
+      else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+      }
+      else{
+        if(item + $event.key > 100 || /^(100.)$/.test(item + $event.key)){
+          $event.preventDefault();
+        }
       }
     },
     onlyForCurrencyMenos($event, item) {
@@ -1782,6 +1814,21 @@ export default {
           //this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto)
           this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
           this.proyectoDTO = response.data
+
+          let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+          if(this.proyectoDTO.proyecto.fechaGarantia == null)
+          {
+              f = this.proyectoDTO.proyecto.fechaFin
+          }
+          else
+          {
+              f = this.proyectoDTO.proyecto.fechaGarantia
+          }
+
+          this.proyectoDTO.empleadosEquipo[0].fechaFin = f
+          this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
+
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
 
           // ---> Nota: para el equipo de trabajo se crea una copia de seguridad para el caso de cancelar edición, así 
@@ -1959,6 +2006,11 @@ export default {
           {
             this.responsablesTecnicos = response.data
           }
+          if(this.editandoProyecto) // Para evitar que salga doble el RT en la tabla del Equipo de Trabajo.
+          {
+            this.cancelWorkTeam()
+          }
+          this.forceRerender()
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2215,13 +2267,14 @@ export default {
             emAux.dedicacion = this.dedicationPorcentage
             emAux.estado = 0 //...se crea el objeto con todos sus campos...
 
-            this.workTeamSelected.push(emAux) //...y se guarda en la lista definitiva.
+            this.workTeamSelected.push(emAux) //...y se guarda en la lista definitiva.            
             this.proyectoDTO.empleadosEquipo = this.workTeamSelected            
             this.aux = 1            
           }//}
         //}
         //this.listaEquipo.concat(this.workTeamSelected)
         //this.proyectoDTO.empleadosEquipo = this.workTeamSelected
+        this.workTeamSelectedBackup = this.workTeamSelected
         this.tamañoEquipo = this.workTeamSelected.length
         //this.listaEquipoSeleccionado = this.workTeamSelected
         //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
@@ -2877,6 +2930,37 @@ export default {
       })
       .catch((error) => {
 
+<<<<<<< intranet-frontend/src/views/proyectos/Proyecto.vue
+        /**************************************************************
+         * Modificación: antes de actualizar el proyecto en BBDD, se  *
+         * actualiza la fecha de garantía para el PL del proyecto.    *
+         **************************************************************/
+
+        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
+        {
+          if(this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto == 13)
+          {
+            this.proyectoDTO.empleadosEquipo[i].fechaFin = this.proyectoDTO.proyecto.fechaGarantia
+          }
+        }
+
+        /** Actualizando los demás datos del proyecto.. **/
+        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
+          .then(() => {
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            this.seHaGuardado = true;
+            this.proyectoEditado = true
+          })
+          .catch((error) => {
+
+            /***************************************************************************************************
+             * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+             * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+             * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+             * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+             * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+             ***************************************************************************************************/
+=======
                 /***************************************************************************************************
                  * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
                  * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
@@ -2884,6 +2968,7 @@ export default {
                  * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
                  * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
                  ***************************************************************************************************/
+>>>>>>> intranet-frontend/src/views/proyectos/Proyecto.vue
 
             this.getProjectInfo() /*Se obtiene la información del proyecto*/
             if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
@@ -2929,6 +3014,28 @@ export default {
             } else {
 
               if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
+
+                /*********************************************************************
+                 * Modificación: se controlan los envíos de las fechas de inicio y   *
+                 * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
+                 *********************************************************************/
+
+                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+                if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                {
+                    f = this.proyectoDTO.proyecto.fechaFin
+                }
+                else
+                {
+                    f = this.proyectoDTO.proyecto.fechaGarantia
+                }
+                let fechaDeFin = f.split('-')
+                let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
+                let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
+                let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
+
+                this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
+                this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
                 proyectoService.saveNewProject(this.proyectoDTO, false, false)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -2948,6 +3055,28 @@ export default {
                   .then(totalHoras => {
                     if (totalHoras == '0' || totalHoras == 0) {
                       this.activarSpinner()
+
+                    /*********************************************************************
+                     * Modificación: se controlan los envíos de las fechas de inicio y   *
+                     * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
+                     *********************************************************************/
+
+                      let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+                      if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                      {
+                          f = this.proyectoDTO.proyecto.fechaFin
+                      }
+                      else
+                      {
+                          f = this.proyectoDTO.proyecto.fechaGarantia
+                      }
+                      let fechaDeFin = f.split('-')
+                      let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
+                      let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
+                      let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
+
+                      this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
+                      this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
                       proyectoService.saveNewProject(this.proyectoDTO, false, false)
                         .then(() => {
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -3034,6 +3163,49 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
         this.$t('e' + error.response.data.errorKey), false, false)
       })
+    },
+
+    /******************************************************************
+     * Modificación: se ha diferenciado el funcionamiento del botón   *
+     * Volver del botón Cancelar. Ahora se guardará lo editado si     *
+     * se ha pulsado previamente en Guardar, en caso contrario,       *
+     * su funcionamiento será como si se hubiera pulsado en           *
+     * Cancelar, es decir, no se guarda lo editado.                   *
+     ******************************************************************/
+
+    volver() {
+
+      if(this.proyectoEditado) //Si se ha editado el proyecto y se pulsa en Volver, se guarda todo y se vuelve a la página principal...
+      {
+        this.redirectGestionProyectosRol();        
+        this.clearValidations()
+      }
+      else //...en caso de que no se hayan guardado los cambios, se hará como si se hubiera pulsado en Cancelar.
+      {
+        proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+            .then((response) => {    
+
+              proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+              .then((response) => {
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+
+            this.redirectGestionProyectosRol();        
+            his.clearValidations()
+      }
+
+      this.proyectoEditado = false
+
     },
 
     cancel() {

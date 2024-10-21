@@ -722,7 +722,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion">
+    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion || isRC">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
@@ -738,7 +738,7 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'clientes' }">
+      <v-list-item link  v-if="isAdmin || isRC" :to="{ name: 'clientes' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.clients")
         }}</v-list-item-title>
@@ -904,6 +904,10 @@ export default {
         sessionStorage.setItem('admin', true)
         sessionStorage.setItem('director', true)
         this.$router.push('/intranet/gestionProyectos/director/proyectos');        
+    },
+
+    saveAndRedirectMantenimientoClientesRC() {
+        this.$router.push('/intranet/mantenimiento/clientes');        
     },
 
     limpiarVariablesSesion(){
