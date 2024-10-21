@@ -4,7 +4,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.service.AuthenticationService;
-import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,12 +23,11 @@ public class AuthenticationController {
         return authenticationService.authenticate(usernamePasswordDTO.getUsername(), usernamePasswordDTO.getPassword());
     }
 
-    @PostMapping(value = "/logout")
+    @PostMapping("/logout")
     public ResponseEntity<String> logout(@RequestHeader("x-auth-token") String token) throws IntranetException {
         authenticationService.disconnect(token);
         return ResponseEntity.ok().build();
     }
-
 
     @PostMapping("/token/renew")
     public ResponseEntity<Token> renewToken(@RequestHeader("x-auth-token") String token) throws IntranetException {

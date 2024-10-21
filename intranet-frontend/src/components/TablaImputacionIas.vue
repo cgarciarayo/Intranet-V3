@@ -80,7 +80,7 @@
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field placeholder="0" v-model="item.L.hora" min="0" dense solo flat background-color="transparent"
                   @input="valueOr0(item);sumaFila(item); checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L.hora)"
-                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''"
+                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''" @blur="checkMultipleOfHalf(item)"
                   :disabled="item.L.deshabilitado">
 
                 </v-text-field>
@@ -100,7 +100,8 @@
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   v-model="item.M.hora" :class="item.mClass" min="0" dense solo flat background-color="transparent"
                   @keypress="onlyForCurrency($event, item.M.hora)"
-                  @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''" :disabled="item.M.deshabilitado">
+                  @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''" @blur="checkMultipleOfHalf(item)"
+                  :disabled="item.M.deshabilitado">
                 </v-text-field>
               </td>
             </template>
@@ -119,6 +120,7 @@
                   @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : ''"
                   @keypress="onlyForCurrency($event, item.X.hora)" v-model="item.X.hora"
                   :class="item.xClass" min="0" dense solo flat background-color="transparent" value="0"
+                  @blur="checkMultipleOfHalf(item)"
                   :disabled="item.X.deshabilitado">
                 </v-text-field>
               </td>
@@ -138,6 +140,7 @@
                   @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : ''"
                   @keypress="onlyForCurrency($event, item.J.hora)" v-model="item.J.hora"
                   :class="item.jClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
+                  @blur="checkMultipleOfHalf(item)"
                   :disabled="item.J.deshabilitado">
                 </v-text-field>
               </td>
@@ -157,6 +160,7 @@
                   @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : ''"
                   @keypress="onlyForCurrency($event, item.V.hora)" v-model="item.V.hora"
                   :class="item.vClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
+                  @blur="checkMultipleOfHalf(item)"
                   :disabled="item.V.deshabilitado">
                 </v-text-field>
               </td>
@@ -174,6 +178,7 @@
                     @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : ''"
                     @keypress="onlyForCurrency($event, item.S.hora)" v-model="item.S.hora"
                     :class="item.sClass" min="0" dense solo flat background-color="transparent" value="0"
+                    @blur="checkMultipleOfHalf(item)"
                     :disabled="item.S.deshabilitado">
                   </v-text-field>
                 </div>
@@ -191,6 +196,7 @@
                     @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : ''"
                     @keypress="onlyForCurrency($event, item.D.hora)" v-model="item.D.hora"
                     :class="item.dClass" background-color="transparent" min="0" dense solo flat value="0"
+                    @blur="checkMultipleOfHalf(item)"
                     :disabled="item.D.deshabilitado">
 
                   </v-text-field>
@@ -264,7 +270,7 @@
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
                 <v-text-field v-model="item.sumaFila"
-                  :class="{ 'text-red': parseFloat(item.sumaFila.replace(',', '.')) > 40 }" readonly dense
+                  :class="{ 'text-red': parseFloat(item.sumaFila.replace(',', '.')) > horasSemanales }" readonly dense
                   solo flat background-color="transparent">
                 </v-text-field>
               </template>
@@ -292,7 +298,7 @@ import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service"
 import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
-
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
 
 
@@ -362,7 +368,8 @@ export default {
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete: [],
-
+      idCiaEmpleado: 0,
+      horasContrato: '',
       imputaciones: [],
       infoHelp: false, //Modal para v-dialog con la información,
       actividadDesarrollo: null,
@@ -661,7 +668,7 @@ export default {
           null : this.rows[this.indexItemSelected].actividad.idTipoActividad
       });
     },
- 
+
 
     /**
      * Recupera la información del proyecto desde el servicio.
@@ -940,6 +947,38 @@ export default {
         ? 'warnColor'
         : ''
     },
+
+    //Método para comprobar que el número introducido es múltiplo de 0,5
+    checkMultipleOfHalf(item){
+      let l = parseFloat(item.L.hora.replace(",", "."))
+      let m = parseFloat(item.M.hora.replace(",", "."))
+      let x = parseFloat(item.X.hora.replace(",", "."))
+      let j = parseFloat(item.J.hora.replace(",", "."))
+      let v = parseFloat(item.V.hora.replace(",", "."))
+      let s = parseFloat(item.S.hora.replace(",", "."))
+      let d = parseFloat(item.D.hora.replace(",", "."))
+      if(l % 0.5 !== 0 && !isNaN(l)){
+        item.L.hora = ((Math.round((l*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(m % 0.5 !== 0 && !isNaN(m)){
+        item.M.hora = ((Math.round((m*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(x % 0.5 !== 0 && !isNaN(x)){
+        item.X.hora = ((Math.round((x*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(j % 0.5 !== 0 && !isNaN(j)){
+        item.J.hora = ((Math.round((j*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(v % 0.5 !== 0 && !isNaN(v)){
+        item.V.hora = ((Math.round((v*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(s % 0.5 !== 0 && !isNaN(s)){
+        item.S.hora = ((Math.round((s*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+      if(d % 0.5 !== 0 && !isNaN(d)){
+        item.D.hora = ((Math.round((d*2))/2).toFixed(1)).toString().replace(".", ",")
+      }
+    },
     	//Método que devuelve un objeto sin las actividades que contengan la palabra Permiso y la actividad Vacaciones
 	    filtrarActividades(data) {
 	      return data.filter(
@@ -1036,8 +1075,9 @@ export default {
     },
 
     created() {
-      this.rowsBeginning = this.rows
-    }
+      this.rowsBeginning = this.rows;
+    },
+    
   }
 }
 </script>

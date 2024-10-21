@@ -217,7 +217,7 @@ public class EmailService {
 
         // Confirmación al empleado de cancelación de solicitud de vacaciones
         log.debug(LogConstants.LOG_MAIL_VACATION_CANCELED, trId, to.get(2));
-        enviarCorreo(to.subList(2, 3), null, null, trId,
+        enviarCorreo(to, null, null, trId,
                 new TagSolicitudVacacionesCanceladaEmpleado(periodos.toString(), empleado));
     }
 
@@ -880,6 +880,19 @@ public class EmailService {
         enviarCorreo(to, null, null, trId,
                 new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
+    public void emailAvisoRRHHRtIARechazadaEditada(String trId, PrProyectos proyecto,
+                                                      String fechaInicio, String fechaFin, EmEmpleados emp) throws MessagingException {
+        List<String> to;
+        if (proyecto.getIdProyecto() != 0){
+            to = Arrays.asList(emp.getEmail(), env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        }
+        else{
+            to = Arrays.asList(emp.getEmail(), emp.getManager().getEmail());
+        }
+        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
+        enviarCorreo(to, null, null, trId,
+                new TagIAValidadaEditadaEmpRRHH(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+    }
 
     /**
      *
@@ -906,6 +919,20 @@ public class EmailService {
         }
         enviarCorreo(to, null, null, trId,
                 new TagIAValidadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+    }
+    public void emailAvisoRRHHRtIAEditada(String trId, PrProyectos proyecto,
+                                          String fechaInicio, String fechaFin, EmEmpleados emp) throws MessagingException {
+
+        List<String> to;
+        if (proyecto.getIdProyecto() != 0){
+            to = Arrays.asList(emp.getEmail(), env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        }
+        else{
+            to = Arrays.asList(emp.getEmail(), emp.getManager().getEmail());
+        }
+        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
+        enviarCorreo(to, null, null, trId,
+                new TagIAValidadaEditadaEmpRRHH(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException {

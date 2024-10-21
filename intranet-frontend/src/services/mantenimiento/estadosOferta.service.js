@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const estadosOfertaService = {
     getAllEstadosOferta,
+    getAllEstadosOfertaAlta,
     createEstadoOferta,
     dischargeEstadoOferta,
     updateEstadoOferta,
@@ -14,6 +15,16 @@ function getAllEstadosOferta(filtroActivos) {
         method: 'get',
         url: '/api/estadoOferta',
         params: { filtroActivos: filtroActivos },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getAllEstadosOfertaAlta() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/estadoOfertaAlta',
         headers: {
             Authorization: sessionStorage.getItem('token')
         }

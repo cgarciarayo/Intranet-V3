@@ -1244,7 +1244,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         Page<PrProyectos> projects = null;
         List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
-                .getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
+                .getRoles().stream().map(CtRoles::getNombre).toList();
 
         /**
          * Se evaluará por roles y por procedencia de la petición para saber a qué query llamar

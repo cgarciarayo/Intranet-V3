@@ -22,6 +22,10 @@ public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, I
     @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null and td.idCiaUsuarioBaja is null ORDER BY td.nombre ASC")
     List<CtEstadosOferta> findAllActive();
 
+    @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null and td.idCiaUsuarioBaja is null" +
+            " AND (td.idEstadoOferta = 1 OR td.idEstadoOferta = 2 OR td.idEstadoOferta = 3) ORDER BY td.nombre ASC")
+    List<CtEstadosOferta> findAllActiveAlta();
+
     Optional<CtEstadosOferta> findByNombre(String nombre);
 
     boolean existsByNombre(String nombre);

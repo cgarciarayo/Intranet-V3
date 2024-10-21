@@ -530,6 +530,7 @@ const messages = {
     lRegisterAlert2: 'Operación de edicion realizada correctamente',
     lRegisterBankAccount: 'Operación de cambio de cuenta bancaria realizada correctamente',
     lRegisterAddress: 'Operación de cambio de domicilio realizada correctamente',
+    lRegisterDocumentOfferOrder:'Operación realizada correctamente. Recuerde guardar el proyecto para que el cambio de estado del proyecto surta efecto.',
     lRechazado: 'Rechazado',
     lRejected: 'Rechazada',
     lRejectedIA: 'IA Rechazada',
@@ -1227,7 +1228,7 @@ const messages = {
                     overexertion: "Solicitud Sobreesfuerzo",
                     consultoverexertion: "Sobreesfuerzo",
                 },
-
+                "IaValidation": "Validación IA",
             },
             directors: {
                 title: 'Directores',

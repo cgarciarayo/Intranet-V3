@@ -155,7 +155,7 @@ public enum ErroresEnum {
     OFFER_NOT_FOUND("1374", "Oferta no encontrada en base de datos"),
     ORDER_NOT_FOUND("1375", "Pedido no encontrado en base de datos"),
     OFFER_DISABLE_GENERAL_ERROR("1376", "Error durante el guardado, No ha sido posible dar de baja la oferta asociada"),
-
+    OFFER_STATUS_MUST_BE_ACCEPTED("1377", "El estado de la oferta debe ser '1' (aceptada) para cambiar el estado del proyecto a pedido."),
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),

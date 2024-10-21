@@ -12,6 +12,8 @@ public interface EstadosOfertaService {
     /* Devuelve una lista con los estados de oferta activos */
     List<CtEstadosOferta> getAllEstadosOfertaActivas() throws IntranetException;
 
+    List<CtEstadosOferta> getAllEstadosOfertaAlta() throws IntranetException;
+
     /* Devuelve estado de oferta con el idEstadoOferta asociado */
     CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException;
 
