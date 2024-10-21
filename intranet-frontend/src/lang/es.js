@@ -160,7 +160,7 @@ const messages = {
     lAdvenceLevel: 'Grado de Avance',
     lAttention: 'Atención:',
     lDifferentCalculatedHours: 'Diferencia de horas calculadas',
-    lDirector: 'Director',
+    lDirector: 'Responsable',
     lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
     lDisabledProposedProjectState: 'Esta pestaña es accesible después de crear el proyecto y en estado distinto a propuesta',
     lDisease: 'Enfermedad',

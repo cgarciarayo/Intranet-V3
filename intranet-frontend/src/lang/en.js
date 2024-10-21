@@ -122,7 +122,7 @@ const messages = {
   lEarnings: 'Earnings',
   lAdvenceLevel: 'Advence Level',
   lDifferentCalculatedHours: 'Different calculated hours',
-  lDirector: 'Director',
+  lDirector: 'Responsible',
   lDisabledTabNewProyect: 'This tab can be accessed after the project is created',
   lDisabledProposedProjectState: 'This tab can be accessed if the project state is not proposed',
   lDisease: 'Disease',
