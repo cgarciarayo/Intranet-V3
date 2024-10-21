@@ -106,7 +106,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                <v-btn color="secondary" :disabled="disableDeleteButton" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
                        v-on="on" @click="removeRowRechazada()">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
@@ -182,7 +182,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                <v-btn color="secondary"  :disabled="disableDeleteButton" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
                        v-on="on" @click="removeRow()">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
@@ -297,6 +297,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      disableDeleteButton:false,
       semana:  { //Objeto para mostrar las filas.
         idEstado: null,
         actividad: null,
@@ -417,9 +418,18 @@ export default {
     },
     deleteRows(rowsDelete) {
       this.rowsToDelete = rowsDelete
+      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones */
+      const selectedRows = this.rowsToDelete.map(index => this.rows[index]);
+      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1);
+      this.disableDeleteButton = hasSpecificType;
+
     },
     deleteRowsRechazada(rowsDelete) {
-      this.rowsToDeleteRechazada = rowsDelete
+      this.rowsToDelete = rowsDelete
+      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones */
+      const selectedRows = this.rowsToDelete.map(index => this.rows[index]);
+      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1);
+      this.disableDeleteButton = hasSpecificType;
     },
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13

@@ -17,7 +17,7 @@
 
     <v-data-table class="form" :headers="headers" :items="idRows" :items-per-page="idRows.length" hide-default-footer
       :single-select="false" item-key="subId" show-select :checkbox-color="'iconColor'" v-model="rowsToDelete"
-      :class="isDark ? 'headerTablaDark' : 'headerTablaLight'" @input="deleteRows()" id="tabla-principal"
+      :class="isDark ? 'headerTablaDark' : 'headerTablaLight'" @input="deleteRows" id="tabla-principal"
       :key="componenteKey">
 
       <template v-slot:[`header.actividad`]="{ header }">
@@ -877,11 +877,8 @@ export default {
     },
     //borra fila
     deleteRows() {
-      let rowsToDeleteIndex = []
-      for (let i in this.rowsToDelete) {
-        rowsToDeleteIndex.push(this.rowsToDelete[i].subId)
-      }
-      this.$emit('delete-rows', rowsToDeleteIndex)
+      const rowsToDeleteIndex = this.rowsToDelete.map(row => row.subId);
+      this.$emit('delete-rows', rowsToDeleteIndex);
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
