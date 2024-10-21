@@ -1,5 +1,5 @@
 <template>
-  <div>HOLAAAAAAAAAAAAAA
+  <div>
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"

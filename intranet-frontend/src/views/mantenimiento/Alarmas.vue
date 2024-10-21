@@ -480,7 +480,7 @@ export default {
           return (value && value >= 0) || this.$t("lMinValue")
         },
         minNumeroPeriodicidad: (value) => {
-          return (value && value > 0 ) || this.$t("lMinValuePeriodicidad")
+          return (value && value >= 1 ) || this.$t("lMinValuePeriodicidad")
         },
         maxLengthAsunto: (value) => {
           return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
@@ -954,7 +954,7 @@ export default {
   },
 };
 </script>
-<style>
+<style scoped>
 .active-tab-alarm {
   background-color: white;
   border-radius: 10px;
@@ -971,4 +971,23 @@ export default {
   box-shadow: none !important; /* Evita que haya sombra en hover */
   padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
 }
+.si{color:black;
+    background-color: rgb(255, 255, 255);}
+/* Iconos SVG en la barra de herramientas */ 
+.ql-toolbar .ql-formats svg { stroke: red !important; fill: red !important; } 
+/* Iconos en botones personalizados (textos como "H1", "H2") */ 
+.ql-toolbar .ql-picker-label { color: red !important; } 
+/* Para los iconos de color y fondo (quill usa pseudoelementos) */ 
+.ql-toolbar .ql-color-picker .ql-picker-item::before, 
+.ql-toolbar .ql-background .ql-picker-item::before { color: red !important; } 
+/* Para asegurarnos de que las opciones de las listas también se ven en rojo */ 
+.ql-toolbar .ql-picker-item { color: red !important; } 
+/* Iconos específicos para asegurar cobertura */ 
+.ql-toolbar .ql-bold .ql-stroke, 
+.ql-toolbar .ql-italic .ql-stroke, 
+.ql-toolbar .ql-underline .ql-stroke, 
+.ql-toolbar .ql-strike .ql-stroke, 
+.ql-toolbar .ql-blockquote .ql-fill, 
+.ql-toolbar .ql-code-block .ql-fill, 
+.ql-toolbar .ql-link .ql-fill { stroke: red !important; fill: red !important; }   
 </style>
