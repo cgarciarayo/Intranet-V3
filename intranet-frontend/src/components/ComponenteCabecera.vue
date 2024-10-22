@@ -890,6 +890,9 @@
         </v-col>
       </v-row>
       <v-row>
+          <v-col>            
+            <span v-if="flagJustificacionSobreesfuerzo" style="color: red">Por favor, incluir en la justificación los proyectos sobre los que se realiza la solicitud. *</span>
+          </v-col>
         <v-col cols="12" v-if="flagJustificacionSobreesfuerzo">
           <v-textarea
               class="text-field-class"
@@ -1081,6 +1084,7 @@
                        :solicitud-sobreesfuerzo="flagJustificacionSobreesfuerzo"
                        :dialog-proyecto-selector.sync="dialogProyectoSelector"
                        :proyecto-selected.sync="selectedProyecto"
+                       :singleSelection="flagSingleSelection"
                        @cancel="dialogProyectoSelector = false"
                        @save="saveProyectoSelector"
     />
