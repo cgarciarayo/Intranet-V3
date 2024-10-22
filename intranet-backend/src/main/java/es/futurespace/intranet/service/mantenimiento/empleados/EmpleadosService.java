@@ -30,7 +30,7 @@ public interface EmpleadosService {
     EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
-    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
+//    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
 

@@ -22,7 +22,7 @@
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
       :is-editable="isEditable">
     </componente-dialogo>  
-    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" :call-delete="deleteItem"  :call-active-item="activateItem"
+    <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" 
       :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
@@ -444,6 +444,10 @@ export default {
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               })
               .catch((error) => {
+                if(error.response.data.errorKey == "1009" || error.response.data.message == 'email already exists'){
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["e1009"]), false, false)
+                }
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
@@ -460,10 +464,17 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            if (error.response.data.errorKey == "9999" && error.response.data.message == "Employee can't be the manager of his manager")
-              error.response.data.errorKey = "1651";
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.data.errorKey), false, false)
+            if(error.response.data.errorKey == "9999" && error.response.data.message == 'email already exists'){
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e1791'), false, false)
+                }
+            else if (error.response.data.errorKey == "9999" && error.response.data.message == "Employee can't be the manager of his manager"){
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e1651'), false, false)
+            }else{
+              this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('e' + error.response.data.errorKey), false, false)
+            }
+              
           })
           .finally(()=>{
             this.desactivarSpinner();
@@ -471,19 +482,20 @@ export default {
       }
     },
 
-    activateItem(editedItem) {
-      empleadosService.activateEmployee(editedItem)
-              .then(() => {
-                this.filterActive = this.$refs.componenteCabecera.filterActive
-                this.getEmployees()
-                this.resetearEditedItem()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-    },
+    //Este método deja de funcionar porque se elimina la posibilidad de activar o desactivar a un empleado
+    // activateItem(editedItem) {
+    //   empleadosService.activateEmployee(editedItem)
+    //           .then(() => {
+    //             this.filterActive = this.$refs.componenteCabecera.filterActive
+    //             this.getEmployees()
+    //             this.resetearEditedItem()
+    //             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+    //           })
+    //           .catch((error) => {
+    //             this.gestionAvisos('error', this.$t('tErrorAlert'),
+    //               this.$t('e' + error.response.headers["errorKey"]), false, false)
+    //           })
+    // },
 
     deleteItem(item) {
       this.editedIndex = this.employees.indexOf(item)

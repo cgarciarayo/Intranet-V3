@@ -264,6 +264,7 @@ public class LogConstants {
     public static final String LOG_MANID_NOT_VALID = "[{}] manager id is not valid. Throwing {}";
     public static final String LOG_NOT_ROLE = "[{}] - User has not PL role or validator role or admin role";
     public static final String LOG_EXT_CORREO_FUTURE = "[{}] Correo debe ser extension @futurespace.com/es. Lanzando{}";
+    public static final String LOG_MAIL_EXIST = "[{}] Correo already exixsts";
     public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of employees {}";
     public static final String LOG_ERROR_GET_LIST2 = "[{}] Error getting list of employees";
     public static final String LOG_ERROR_GET_LIST3 = "[{}] Error getting list of employees with role id: [{}]";

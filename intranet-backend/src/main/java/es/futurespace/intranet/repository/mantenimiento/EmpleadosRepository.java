@@ -350,6 +350,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // Obtiene un empleado por su email
     Optional<EmEmpleados> findByEmail(String email);
 
+    List<EmEmpleados> findAllByEmail(String email);
+
+    // Método que devuelve una lista de empleados con el mismo email, excluyendo el empleado con el id especificado
+    List<EmEmpleados> findAllByEmailAndIdCiaEmpleadoNot(String email, Integer idCiaEmpleado);
+
     Optional<EmEmpleados> findByEmailAndFechaBajaCiaNull(String email);
 
     //Obtiene una lista de empleados por su idCiaManager
