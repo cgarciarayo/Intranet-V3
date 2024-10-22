@@ -1996,10 +1996,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
             if((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)){
                 diasPasado--;
-            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
-                diasSobreEsfuerzo--;
             } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
+            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
+                diasSobreEsfuerzo--;
             } else if (diasFuturo > 0) {
                 diasFuturo--;
             }
