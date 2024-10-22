@@ -35,19 +35,19 @@
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-2 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
                 <v-img class="social-network-icon" contain max-height="45"
-                       v-on:click= "goTo('https://wekan.futurespace.es/', '_blank')"
-                       :src="require('@/assets/future_space_tools_icons/wekan.png')">
+                       v-on:click= "goTo('https://dev.azure.com/futurespace-es/', '_blank')"
+                       :src="require('@/assets/future_space_tools_icons/azure-devops.svg')">
                 </v-img>
                 </v-card>
                 <v-card class="pt-2 pr-6 logo-card rounded-lg" color="background1" elevation="0" v-else>
                   <v-img class="social-network-icon" contain max-height="45"
-                         v-on:click= "goTo('https://wekan.futurespace.es/', '_blank')"
-                         :src="require('@/assets/future_space_tools_icons/wekan_blanco.png')">
+                         v-on:click= "goTo('https://dev.azure.com/futurespace-es/', '_blank')"
+                         :src="require('@/assets/future_space_tools_icons/azure-devops-white.svg')">
                   </v-img>
                 </v-card>
               </span>
             </template>
-            <span>{{ $t('lLinkWekan')}}</span>
+            <span>{{ $t('tLinkAzureBoards')}}</span>
           </v-tooltip>
         </v-col>
         <v-col cols="12" sm="6" md="4" lg="2">
@@ -127,6 +127,7 @@ export default {
     }
   },
   methods: {
+    //
     goTo (link) {
       window.open(link)
     }

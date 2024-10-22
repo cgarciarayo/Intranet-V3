@@ -105,9 +105,9 @@
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Azure Boards')" target="_blank">
         <v-list-item-title style="color: white">{{
-          $t("menu.tools.wekan")
+          $t("menu.tools.azureBoards")
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
@@ -124,7 +124,7 @@
           $t("menu.rrhh.title")
         }}</v-list-item-title>
       </template>
-      <!-- Asesoria Madrid -->
+      <!-- Asesoria -->
       <v-list-item @click="linkToDocumentNoOfi('Asesoria')" target="_blank">
         <v-list-item-title style="color: white">{{
           $t("menu.rrhh.advisory")

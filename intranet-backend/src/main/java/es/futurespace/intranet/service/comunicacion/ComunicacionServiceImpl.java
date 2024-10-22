@@ -214,8 +214,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.NEXUS).get(0);
                 case ComunicacionConstants.TIPO_SONAR:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.SONAR).get(0);
-                case ComunicacionConstants.TIPO_WEKAN:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.WEKAN).get(0);
+                case ComunicacionConstants.TIPO_AZURE_BOARDS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.AZURE_BOARDS).get(0);
                 case ComunicacionConstants.TIPO_CORPORATE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.CORPORATE).get(0);
                 case ComunicacionConstants.TIPO_ASESORIA:

@@ -815,7 +815,7 @@ const messages = {
     tCircularDependenceES: 'El proyecto padre seleccionado tiene a su vez este como proyecto padre',
     tListRequests: 'Listado solicitudes',
     lLinkJenkins: 'Ir a Jenkins',
-    lLinkWekan: 'Ir a Wekan',
+    tLinkAzureBoards: 'Ir a Azure DevOps',
     lLinkNexus: 'Ir a Nexus',
     lLinkSonarQube: 'Ir a SonarQube',
     lLinkGitLab: 'Ir a GitLab',
@@ -1103,7 +1103,7 @@ const messages = {
         tools: {
             title: 'Herramientas',
             jenkins: 'Jenkins',
-            wekan: 'Wekan',
+            azureBoards: 'Azure DevOps',
             nexus: 'Nexus',
             sonarQube: 'SonarQube',
             gitLab: 'gitLab',
@@ -1138,7 +1138,7 @@ const messages = {
             corporateBenefits: 'Corporate Benefits',
             comeWithFriend: 'Trae a un Amigo',
             blog: 'Blog',
-            advisory: 'Asesoría Madrid'
+            advisory: 'Asesoría'
         },
         system: {
             title: 'Sistemas',
