@@ -310,6 +310,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
             for (IaImputacionesProyectos ia : ias) {
                 imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+                imputacionesProyectosRepository.delete(ia);
             }
         }
 
@@ -349,6 +350,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 imputacionesHorasRepository.save(nuevaHora);
                 imputacionesHorasRepository.delete(horaPadre);
             }
+
         }
     }
 
