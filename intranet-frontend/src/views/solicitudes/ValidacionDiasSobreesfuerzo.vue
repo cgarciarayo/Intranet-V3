@@ -149,6 +149,13 @@ export default {
           class: "headerTableColor",
         },
         {
+          text: this.$t("lProject"),
+          value: "idProyecto",
+          align: "left",
+          sortable: true,
+          class: "headerTableColor",
+        },
+        {
           text: this.$t("hJustification"),
           value: "justificacion",
           align: "left",
@@ -196,6 +203,13 @@ export default {
         {
           text: this.$t("lDaysNumber"),
           value: "numeroDias",
+          align: "left",
+          sortable: true,
+          class: "headerTableColor",
+        },
+        {
+          text: this.$t("lProject"),
+          value: "idProyecto",
           align: "left",
           sortable: true,
           class: "headerTableColor",
