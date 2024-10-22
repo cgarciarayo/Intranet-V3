@@ -163,30 +163,30 @@ public class EmpleadosController {
         }
     }
 
-    /**
-     * Método para dar de alta un nuevo empleado
-     *
-     * @param id idCia del empleado
-     * @return devuelve el resultado de la operación
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                           o su sesión ha caducado
-     */
-    @DeleteMapping(value = ApiConstants.EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaEmpleado(@PathVariable Integer id) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-            log.info(LogConstants.LOG_UNSUBSCRIBE_EMPLOYEE,userLoggedIn,RequestMethod.DELETE,id);
-            empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(),
-                    StringUtils.EMPTY)).build();
-        } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
+//    /**
+//     * Método para dar de alta un nuevo empleado
+//     *
+//     * @param id idCia del empleado
+//     * @return devuelve el resultado de la operación
+//     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+//     *                           o su sesión ha caducado
+//     */
+//    @DeleteMapping(value = ApiConstants.EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH,
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Void> bajaEmpleado(@PathVariable Integer id) throws IntranetException {
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//
+//        try {
+//            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+//            log.info(LogConstants.LOG_UNSUBSCRIBE_EMPLOYEE,userLoggedIn,RequestMethod.DELETE,id);
+//            empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
+//            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(),
+//                    StringUtils.EMPTY)).build();
+//        } catch (IntranetException e) {
+//            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            throw e;
+//        }
+//    }
 
     /**
      * Método para actualizar los datos de un empleado

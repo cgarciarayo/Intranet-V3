@@ -57,8 +57,7 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_IDCIA_NOT_FOUND;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
@@ -215,11 +214,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 comprobarCorreo(empleado, userLoggedIn);
 
                 //Comprueba que no exista empleado con el mismo email que esté activo. Puede haber dos con mismo email si uno no está activo
-                List<EmEmpleados> listaEmpleados  = empleadosRepository.getEmpleadosActivosByEmail(empleado.getEmail());
-                if(listaEmpleados.size()!=0 ){
-                    empleado.setEmail("");
-                    return empleado;
-                }
+                isValidMail(empleado);
 
                 /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
                  de ser así, se suman al contador "diasVacacionesTotal"
@@ -352,6 +347,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Comprueba que el correo sea extension @futurespace.com/es
                 comprobarCorreo(empleado, userLoggedIn);
 
+                //Comprueba si el email del empleado ya existe
+                isValidMail(empleado);
+
                 /*************************************************************************************************
                  * Modificación: variable con la que se comprueba si la tarjeta se ha cambiado en el formulario. *
                  *************************************************************************************************/
@@ -396,11 +394,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                 Integer diasVacacionesTotales;
 
-                if(empleadoSinActualizar.getDiasVacacionesPresente().equals(empleado.getDiasVacacionesPresente())){
+                Integer diasVacionesPresentesSinActualizar = empleadoSinActualizar.getDiasVacacionesPresente() != null ? empleadoSinActualizar.getDiasVacacionesPresente() : 0;
+
+                if(diasVacionesPresentesSinActualizar.equals(diasVacacionesPresente)){
                     diasVacacionesTotales  = 22;
                 }
                 else{
-                    diasVacacionesTotales = empleado.getDiasVacacionesPresente() + empleado.getDiasVacacionesPasado();
+                    diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
 
                 }
 
@@ -483,27 +483,27 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-
-    public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException {
-        try {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id)
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            if (empleado == null) {
-                log.error(LOG_EMPLEADO_IDCIA_NOT_FOUND, userLoggedIn, id, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
-            }
-            empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
-            empleado.setFechaBaja(new Date(System.currentTimeMillis()));
-            empleadosRepository.save(empleado);
-            log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
-
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-        return 0;
-    }
+//
+//    public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException {
+//        try {
+//            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id)
+//                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+//            if (empleado == null) {
+//                log.error(LOG_EMPLEADO_IDCIA_NOT_FOUND, userLoggedIn, id, IntranetException.class.getSimpleName());
+//                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+//            }
+//            empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
+//            empleado.setFechaBaja(new Date(System.currentTimeMillis()));
+//            empleadosRepository.save(empleado);
+//            log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
+//
+//
+//        } catch (Exception e) {
+//            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            throw e;
+//        }
+//        return 0;
+//    }
 
     private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) throws MessagingException, IntranetException {
         log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar", empleado.getIdCiaEmpleado());
@@ -1453,6 +1453,22 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     }
 
+    public void isValidMail (EmEmpleados empleado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        // Buscar empleados con el mismo email, excluyendo el que se está actualizando
+        List<EmEmpleados> empleadosMailExiste = empleadosRepository.findAllByEmailAndIdCiaEmpleadoNot(empleado.getEmail(), empleado.getIdCiaEmpleado());
+
+        // Si hay empleados con ese email, iterar sobre ellos
+        if(!empleadosMailExiste.isEmpty()){
+            for(EmEmpleados empleadoMail : empleadosMailExiste){
+                // Comprobar la fecha de baja y la fecha de alta
+                if(empleadoMail.getFechaBajaCia() == null || !empleado.getFechaAltaCia().after(empleadoMail.getFechaBajaCia())) {
+                    log.error(LogConstants.LOG_MAIL_EXIST, userLoggedIn);
+                    throw new IntranetException(EMAIL_ALREADY_EXISTS);
+                }
+            }
+        }
+    }
 
 
 }
