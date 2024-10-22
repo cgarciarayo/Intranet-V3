@@ -16,7 +16,57 @@ export default new Vuetify({
         }
     },
     icons: {
-        iconfont: 'md'
+        iconfont: 'md',
+        values: {
+            customX: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Logo-x.svg'),
+                      alt: 'x-icon',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            },
+            customXInteligencia: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Logo-x-inteligencia.svg'),
+                      alt: 'x-icon-inteligencia',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            },
+            customC1b3rt4cks: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Cubo.svg'),
+                      alt: 'custom-icon',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            }
+          }
     },
     theme: {
         // TODO:

@@ -21,7 +21,7 @@ public class ComunicacionConstants {
     public static final String TIPO_MANTIS = "Mantis";
     public static final String TIPO_NEXUS = "Nexus";
     public static final String TIPO_SONAR = "Sonar";
-    public static final String TIPO_WEKAN = "Wekan";
+    public static final String TIPO_AZURE_BOARDS = "Azure Boards";
     public static final String TIPO_CORPORATE = "Corporate";
     public static final String TIPO_ASESORIA = "Asesoria";
     public static final String TIPO_RECURSOS = "Recursos";
@@ -51,7 +51,7 @@ public class ComunicacionConstants {
     public static final String NEXUS = "%Nexus%";
     public static final String JENKINS = "%Jenkins%";
     public static final String SONAR = "%Sonar%";
-    public static final String WEKAN = "%Wekan%";
+    public static final String AZURE_BOARDS = "%AzureBoards%";
     public static final String SMAX = "%SMAX%";
     public static final String RGPD = "%RGPD%";
     public static final String ISO = "%Normas ISO%";

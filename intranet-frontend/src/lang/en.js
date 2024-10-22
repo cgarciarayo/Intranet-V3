@@ -640,7 +640,7 @@ const messages = {
   tLegendProfitabilityProject: 'Legend of the Profitability of a project',
   tListRequests: 'List of requests',
   lLinkJenkins: 'Go to Jenkins',
-  lLinkWekan: 'Go to Wekan',
+  tLinkAzureBoards: 'Go to Azure DevOps',
   lLinkNexus: 'Ir a Nexus',
   lLinkSonarQube: 'Go to SonarQube',
   lLinkGitLab: 'Go to GitLab',
@@ -901,7 +901,7 @@ const messages = {
     tools: {
       title: 'Tools',
       jenkins: 'Jenkins',
-      wekan: 'Wekan',
+      azureBoards: 'Azure DevOps',
       nexus: 'Nexus',
       sonarQube: 'SonarQube',
       gitLab: 'gitLab',
@@ -926,7 +926,7 @@ const messages = {
       corporateBenefits: 'Corporate Benefits',
       comeWithFriend: 'Bring a friend',
       blog: 'Blog',
-      advisory: 'Advisory Madrid'
+      advisory: 'Advisory'
     },
     system: {
       title: 'Systems',
