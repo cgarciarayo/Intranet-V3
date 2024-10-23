@@ -1252,6 +1252,11 @@ public class ApiConstants {
      */
     public static final String TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH = TIPOSPROYECTOCONTROLLER_PATH + ID_TIPO_PROYECTO_PATH;
 
+    /**
+     * The constant TIPOSPROYECTO_ACTIVAR_PATH.
+     */
+    public static final String TIPOSPROYECTO_ACTIVAR_PATH = ACTIVAR_PATH + "TiposProyecto";
+
     /////////////////////////////TIPOS ACTIVIDAD CONTROLLER///////////////////////////////
 
     /**

@@ -118,4 +118,24 @@ public class TiposProyectoController {
             throw e;
         }
     }
+
+    /**
+     * Método que devuelve Ok al activar una categoría de proyecto(tipo de proyecto)
+     * @param tiposProyecto Categoría de proyecto(tipo de proyecto) seleccionada
+     * @return ResponseEntity con la categoría de proyecto(tipo de proyecto) activada y/o la respuesta pertinente
+     * @throws IntranetException
+     */
+    @PutMapping(value = ApiConstants.TIPOSPROYECTO_ACTIVAR_PATH,
+                produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposProyecto> activarTipoProyectos(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_ACTIVATE_TIPOPROYECTO, userLoggedIn, RequestMethod.PUT, tiposProyecto.getIdTipoProyecto());
+            return ResponseEntity.ok(tiposProyectoService.ActivarTipoProyecto(tiposProyecto));
+        }catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
 }
