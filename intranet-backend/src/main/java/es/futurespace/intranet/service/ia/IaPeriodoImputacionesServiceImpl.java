@@ -773,16 +773,20 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
         // Este método se utiliza para comprobar que todas las imputaciones de un periodo han sido validadas o no
         // En caso de que hayan sido validadas, hace un post y pasa el estado de la imputacion del periodo a VALIDADA
         try {
             Integer numeroRegistros;
+
             if (idImputacionProyecto != null) {
                 if (estado) {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null);
+
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null, userUidCia);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
                 } else {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario, userUidCia);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
                     iaPeriodoImputacionesRepository.actualizarEstadoImputacion(IasConstants.RECHAZADA, idPeriodoImputacion);
                   // Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);

@@ -484,11 +484,12 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     @Modifying
     @Query(value = """
             UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion, \
-            ia.observaciones = :comentario WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)\
+            ia.observaciones = :comentario, ia.idCiaValidador = :idCiaValidador WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)\
             """)
     Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                            @Param("idEstadoImputacion") Integer idEstadoImputacion,
-                                           @Param("comentario") String comentario);
+                                           @Param("comentario") String comentario,
+                                           @Param("idCiaValidador") Integer userUidCia);
 
     /**
      * Query para obtener una lista con los id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto
