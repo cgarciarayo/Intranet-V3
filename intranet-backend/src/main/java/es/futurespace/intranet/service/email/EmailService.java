@@ -58,7 +58,7 @@ public class EmailService {
         String urlEntorno = env.getProperty(url);
         String path;
         List<Integer> idProyectos = new ArrayList<>();
-
+        String showActions = "Esta acción requiere de su validación en la web de la intranet.";
 
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
@@ -79,14 +79,15 @@ public class EmailService {
             // Correo para RRHH y el Manager
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
             path = urlEntorno + RouterEnum.validacionVacacionesPL;
-            enviarCorreo(to.subList(0, 2), emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            showActions = "";
+            enviarCorreo(to.subList(0, 2), emailPLs, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path,showActions));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante sin proyecto
         else if (proyectosEmpleadoList.isEmpty()) {
             // Correo para Manager
             path = urlEntorno + RouterEnum.validacionVacacionesManager;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path,showActions));
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante con proyecto
         else {
@@ -135,7 +136,7 @@ public class EmailService {
             if (!emailsManager.isEmpty() && listaMails.isEmpty()) {
                 path = urlEntorno + RouterEnum.validacionVacacionesManager;
                 log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-                enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+                enviarCorreo(emailsManager, null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path,showActions));
             }
         }
 
@@ -308,7 +309,8 @@ public class EmailService {
             // Aviso a RRHH para validar
             path = urlEntorno + RouterEnum.validacionVacacionesRRHH;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(0));
-            enviarCorreo(to.subList(0, 1), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            String showActions = "Esta acción requiere de su validación en la web de la intranet.";
+            enviarCorreo(to.subList(0, 1), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path,showActions));
         }
         // Validado por PL
         else if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
@@ -318,7 +320,8 @@ public class EmailService {
             // Aviso a manager para validar
             path = urlEntorno + RouterEnum.validacionVacacionesManager;
             log.debug(LogConstants.LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
-            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path));
+            String showActions = "Esta acción requiere de su validación en la web de la intranet.";
+            enviarCorreo(to.subList(1, 2), null, null, trId, new TagSolicitudVacaciones(empleado, periodos.toString(), path,showActions));
         }
         // Validada por RRHH
         else if (estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones()) || estadoSolicitud.equals(DISFRUTADA.getIdEstadoVacaciones())) {
