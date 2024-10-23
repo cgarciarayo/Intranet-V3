@@ -69,6 +69,8 @@ public enum MailTags {
     TIPO_PERMISO("%TIPO_PERMISO%"),
     PERMISO_PERIODO("%PERMISO_PERIODO%"),
     FECHA_SOLICITUD("%FECHA_SOLICITUD%"),
+
+    SHOW_ACTIONS("%SHOW_ACTIONS%"),
     ;
 
     private final String value;
