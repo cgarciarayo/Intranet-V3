@@ -33,16 +33,16 @@
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
-                <v-card class="pt-2 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
-                <v-img class="social-network-icon" contain max-height="45"
+                <v-card class="logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
+                <v-img class="social-network-icon" contain max-height="70"
                        v-on:click= "goTo('https://dev.azure.com/futurespace-es/', '_blank')"
-                       :src="require('@/assets/future_space_tools_icons/azure-devops.svg')">
+                       :src="require('@/assets/future_space_tools_icons/Azure-DevOps-Blue.png')">
                 </v-img>
                 </v-card>
-                <v-card class="pt-2 pr-6 logo-card rounded-lg" color="background1" elevation="0" v-else>
-                  <v-img class="social-network-icon" contain max-height="45"
+                <v-card class="logo-card rounded-lg" color="background1" elevation="0" v-else>
+                  <v-img class="social-network-icon" contain max-height="70"
                          v-on:click= "goTo('https://dev.azure.com/futurespace-es/', '_blank')"
-                         :src="require('@/assets/future_space_tools_icons/azure-devops-white.svg')">
+                         :src="require('@/assets/future_space_tools_icons/Azure-DevOps-white.png')">
                   </v-img>
                 </v-card>
               </span>
