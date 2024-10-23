@@ -220,8 +220,7 @@ export default {
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultCategoriaProyecto);
-      this.editedIndex = -1;
+      this.resetearEditedItem();
     },
 
     /**
@@ -291,6 +290,7 @@ export default {
         .then(() => {
           this.getProjectTypes();
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false);
+          this.resetearEditedItem();
         })
         .catch((error) => {     
           if(error.response.data.errorKey == "1740" && error.response.data.message == "Activity already exists"){
@@ -306,11 +306,11 @@ export default {
         })
 
       } else {
-        console.log('entrando en editar')
         tiposProyectosService.updateTipoProyecto(this.editedItem)
         .then(() => {
           this.getProjectTypes();
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false);
+          this.resetearEditedItem();
         })
         .catch((error) => {
           if(error.response.data.errorKey == "1740" && error.response.data.message == "Activity already exists"){
@@ -374,7 +374,15 @@ export default {
     filterSearchFunction(search) {
       this.search = search;
     },
+
+    resetearEditedItem() {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultCategoriaProyecto)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
+  
   },
+
+  
 
   computed: {
 
