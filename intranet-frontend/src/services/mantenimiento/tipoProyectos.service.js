@@ -1,10 +1,26 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const tiposProyectosService = {
+  activarTiposProyecto,
   retrieveTiposProyectos,
   addTipoProyecto,
   deleteTipoProyecto,
   updateTipoProyecto
+}
+
+/**
+ * Ejecuta la solicitud que activa un tipo de proyecto
+ */
+function activarTiposProyecto (tiposProyecto) {
+  return AXIOS({
+      method: 'put',
+      url: '/api/activarTiposProyecto',
+      data: tiposProyecto,
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 
 // executes the request to get all projectTypes

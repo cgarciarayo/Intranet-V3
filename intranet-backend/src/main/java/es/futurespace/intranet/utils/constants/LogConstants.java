@@ -896,6 +896,11 @@ public class LogConstants {
     public static final String LOG_CREATE_TIPOPROYECTO = "[{}] {} - crear CtTiposProyecto con nombre:{}";
     public static final String LOG_UPDATE_TIPOPROYECTO = "[{}] {} - actualizar CtTiposProyecto con id:{}";
     public static final String LOG_BAJA_TIPOPROYECTO = "[{}] {} - baja CtTiposProyecto con id:{}";
+    /**
+     * Activar categoría de proyecto (tipo proyecto)
+     */
+    public static final String LOG_ACTIVATE_TIPOPROYECTO = "[{}] {} - activar CtTiposProyecto con id:{}";
+
     //////////////////////UbicacionesController controller//////////////////////
     public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  obtener todos CtProvincias";
 

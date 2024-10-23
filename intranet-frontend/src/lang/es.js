@@ -1634,8 +1634,9 @@ const messages = {
     e1760: 'Tipo de desarrollo no encontrado',
     e1761: 'El tipo de desarrollo ya existe',
     e1762: 'El id del tipo de desarrollo no puede ser nulo',
-    // ====== Tipos de Proyecto (1770 - 1779) ======
-    e1770: 'El tipo de proyecto ya existe',
+    // ====== Tipos de Proyecto (categoría de proyecto) (1770 - 1779) ======
+    // e1770: 'El tipo de proyecto ya existe',
+    e1770: 'La categoría de proyecto ya existe',
     e1771: 'El tipo de proyecto no se ha encontrado',
     e1772: 'Modificación del tipo de proyecto no existente',
     e1773: 'Nombre de tipo de proyecto nulo',

@@ -3,6 +3,8 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -20,4 +22,8 @@ public interface TiposProyectoService {
     CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto) throws IntranetException;
 
     CtTiposProyecto bajaTipoProyectos(Integer idTipoProyecto) throws IntranetException;
+
+    CtTiposProyecto ActivarTipoProyecto(CtTiposProyecto tiposProyecto) throws IntranetException;
+
+
 }
