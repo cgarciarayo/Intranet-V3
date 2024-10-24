@@ -1,4 +1,3 @@
-//FichajeMenu.vue
 <template>
   <div>
     <dialog-avisos

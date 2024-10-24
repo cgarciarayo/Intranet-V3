@@ -158,9 +158,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        // Log de inicio del método
-        log.info("Iniciando getLastConnexion para empleado: {} y procedencia: {}", idCiaEmpleado, idProcedencia);
-
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
@@ -168,17 +165,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try {
             Pageable primerElemento = PageRequest.of(0, 1);
 
-            log.info("XXXXXXX   Consultando los últimos fichajes para empleado ID: {}", idCiaEmpleado);
             List<AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia, primerElemento);
-
-            log.info("Número de fichajes encontrados: {}", lastFichajes.size());
 
             if (lastFichajes.isEmpty()) { // primera conexión
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
                 log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
-                log.info("No se encontraron fichajes previos para el empleado ID: {}", idCiaEmpleado);
                 return null;
             } else {
                 lastFichaje = lastFichajes.get(0);

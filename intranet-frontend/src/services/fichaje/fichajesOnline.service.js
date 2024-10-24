@@ -1,4 +1,3 @@
-// fichajeOnline.service.js
 import { AXIOS } from '@/plugins/axios'
 
 export const fichajesOnlineService = {
