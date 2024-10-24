@@ -252,6 +252,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 VcSolicitudesVacaciones vcSolicitudesVacaciones = solicitudesVacacionesRepository
                         .findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
 
+
                 empleadosService.updateVacationDaysEmployee(
                         idCiaEmpleado,
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPasadoConsumidos()).orElse(0),
@@ -261,13 +262,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
-                    if(diasSolicitados.get(0).before(new java.util.Date())) {
-                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),DISFRUTADA.getIdEstadoVacaciones(),
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),PENDIENTE_RRHH.getIdEstadoVacaciones(),
                                 vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
-                    } else{
-                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), VALIDADA.getIdEstadoVacaciones(),
-                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
-                    }
                 }else{
                     /* Save projects of employee */
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
@@ -283,6 +279,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 Integer idSolicitudVacaciones= generatedRequest.get(0).getIdSolicitudVacaciones();
                 VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
                 SolicitudesVacacionesDTO solVacDto = new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+
+
 
                 try {
                     vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia, false);
