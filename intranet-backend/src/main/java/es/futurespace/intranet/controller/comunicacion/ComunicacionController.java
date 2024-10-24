@@ -247,6 +247,7 @@ public class ComunicacionController {
         try {
             log.info(LOG_GET_VIDEOS,userLoggedIn,getClass().getSimpleName(),RequestMethod.GET);
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
+            log.info("TIPOS VIDEO: " +tiposVideo);
             return new ResponseEntity<>(tiposVideo, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

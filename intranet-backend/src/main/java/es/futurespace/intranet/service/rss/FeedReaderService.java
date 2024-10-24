@@ -134,6 +134,9 @@ public class FeedReaderService {
         } else {
             urlFinal = url + "category/" + category + "/feed/";
         }
+
+        log.info("URL FINAL: " +urlFinal);
+
         try {
             CloseableHttpResponse response = makeSecureRequest(urlFinal);
             InputStream stream = null;

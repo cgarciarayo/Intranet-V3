@@ -274,6 +274,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             log.error(LogConstants.LOG_ERROR_GET_LIST_VIDEOS, vistaOrigen, e);
             throw e;
         }
+        log.info("LISTA DE VIDEOS: " +listVideos);
         return listVideos;
     }
 

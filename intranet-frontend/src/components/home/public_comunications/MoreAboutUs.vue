@@ -113,8 +113,6 @@ methods: {
               id: this.tiposVideo[i].idTipoVideo
             }
 
-            console.log(tipoVideo)
-
             this.menuCanalEnVivo.push(tipoVideo);            
         }
 

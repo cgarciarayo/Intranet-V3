@@ -49,8 +49,10 @@ public class FeedReaderController {
             Page<RssPosts> posts;
             if (pageable.getPageNumber() == 0) {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category);
+                log.info("INFO POSTS BLOG: " +posts);
             } else {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category, pageable);
+                log.info("INFO POSTS BLOG: " +posts);
             }
             return new ResponseEntity<>(posts,
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
