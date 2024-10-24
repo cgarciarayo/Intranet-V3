@@ -262,7 +262,8 @@ export default {
         })
     },
     getUEs() {
-      unidadesEjecucionService.getAllUnidadesEjecucion(originView)
+      let filterActive = true;
+      unidadesEjecucionService.getEU(filterActive)
         .then((response) => {
           this.units = response.data
         })

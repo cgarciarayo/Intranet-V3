@@ -254,9 +254,11 @@ export default {
       this.resetearEditedItem();
       })
       .catch((error) => {
-        const errorMessageKey = error.response && error.response.data && error.response.data.errorKey 
-          ? 'e' + error.response.data.errorKey : 'lTypeDevelopmentAlreadyExists';
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t(errorMessageKey), false, false);
+        if(error.response.data.errorKey == "1761" && error.response.data.message == "Development type already exist"){
+            this.gestionAvisos('warning',this.$t('tWarning'), this.$t("lTypeDevelopmentAlreadyExists"), false, false);
+          } else {
+            this.gestionAvisos('error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          }
       })
       .finally(() => {
         this.desactivaSpinner();
