@@ -92,10 +92,7 @@ export default {
       type: String,
       default: null
     },
-    unidadesEjecucionList:{
-      type: Array,
-      default: null
-    },
+
     // Multi-selection enable
     singleSelection: {
       type: Boolean,
@@ -150,11 +147,12 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     retrieveUnidades () {
-      this.loadingData = true
-      unidadesEjecucionService.getEU(false)
+      this.loadingData = true;
+      let filterActive = true;
+      unidadesEjecucionService.getEU(filterActive)
           .then((response) => {
-            this.unidadesEjecucion = response.data
-            this.loadingData = false
+            this.unidadesEjecucion = response.data;
+            this.loadingData = false;
           })
           .catch((error) => {
             this.gestionAvisos( 'error',this.$t('tErrorAlert'),
@@ -216,9 +214,7 @@ export default {
         this.afterSelectionUnidad = this.selectedUnidad = this.unidadesSelected
       }
     },
-    unidadesEjecucionList: function (){
-      this.unidadesEjecucion = this.unidadesEjecucionList
-    },
+
     '$route.params.originView': {
       handler: function (search) {
         if (this.vistaSelector !== search) {
@@ -231,11 +227,7 @@ export default {
     }
   },
   mounted () {
-    if (this.unidadesEjecucionList==null){
       this.retrieveUnidades()
-    }else {
-      this.unidadesEjecucion = this.unidadesEjecucionList
-    }
   }
 }
 </script>
