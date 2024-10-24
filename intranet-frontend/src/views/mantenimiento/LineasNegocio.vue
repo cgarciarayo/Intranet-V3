@@ -172,16 +172,19 @@ export default {
     forceRerender(){
       this.componentKey += 1;
     },
+ 
     getUnidadesEjecucion() {
-      unidadesEjecucionService.getAllUnits()
+      let filterActive = true;
+      unidadesEjecucionService.getEU(filterActive)
           .then((response) => {
-            this.unidadesEjecucion = response.data
+            this.unidadesEjecucion = response.data;
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false);
           })
     },
+
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.getLineasNegocio()
