@@ -58,6 +58,7 @@
             :headers="headers"
             :key="componenteKey"
             :flag-all-employees="true"
+            @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
         </componente-tabla-selecable-pagination>
