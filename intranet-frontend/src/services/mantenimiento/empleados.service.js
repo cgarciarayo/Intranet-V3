@@ -17,6 +17,7 @@ export const empleadosService = {
   getRcs,
   getRts,
   getSelectorEmpleados,
+  getEmployeesPlsMngsDirs,
   bajaEmpleado,
   calculaDiasAPagar,
   activateEmployee,
@@ -80,6 +81,25 @@ function  getSelectorEmpleados (params) {
       Authorization: sessionStorage.getItem('token')
     }
   })
+}
+
+function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions){
+  return AXIOS({
+    method: 'get',
+    url: 'api/empleados/findEmployeesPlMngDir',
+    params: {
+      activos: activos,
+      userTextFilter: userTextFilter,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+
 }
 
 function getAllManagers (activeManagers) {

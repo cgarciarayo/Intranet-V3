@@ -663,6 +663,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
+
     /**
      * Metodo para obtener el número de empleados asignados a los managers
      *
@@ -1293,6 +1294,16 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleadosPage = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
         } else {
             empleadosPage = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
+        }
+        return empleadosPage;
+    }
+
+    public Page<EmEmpleados> findEmployeesPlMngDir(Pageable pageable, Boolean activos, String userTextFilter){
+        Page<EmEmpleados> empleadosPage;
+        if (Boolean.TRUE.equals(activos)) {
+            empleadosPage = empleadosRepository.findActiveEmployeesPlMngDir(pageable, userTextFilter);
+        } else {
+            empleadosPage = empleadosRepository.findEmployeesPlMngDir(pageable, userTextFilter);
         }
         return empleadosPage;
     }

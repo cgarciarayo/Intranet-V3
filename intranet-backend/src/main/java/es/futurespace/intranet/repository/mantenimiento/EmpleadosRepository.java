@@ -485,6 +485,39 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "(e.idCiaManager IS null OR (e.idCiaEmpleado != e.idCiaManager)) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> findAllActiveManagers();
 
+
+    /*
+    * Se obtienen todos los empleados que tienen roles 4, 5 ó 6 (Director, Jefe de Proyecto o Manager)
+    * teniendo en cuenta que no se repitan las líneas si tienen varios de esos roles,
+    * añadiendo el filtro de búsqueda por nombre y/o apellidos y teniendo en cuenta si están activos en la empresa
+    * */
+    @Query(value= "SELECT e FROM EmEmpleados e WHERE (e.idCiaEmpleado IN (SELECT DISTINCT eRol.idCiaEmpleado " +
+            "FROM EmRolesEmpleado eRol WHERE eRol.idRol IN (4, 5, 6))) " +
+            "AND (CAST(e.idCiaEmpleado AS string) LIKE %:userTextFilter% " +
+            "     OR e.nombre LIKE %:userTextFilter% " +
+            "     OR e.primerApellido LIKE %:userTextFilter% " +
+            "     OR e.segundoApellido LIKE %:userTextFilter% " +
+            "     OR CONCAT(e.nombre, ' ', e.primerApellido, ' ', e.segundoApellido) LIKE %:userTextFilter%) " +
+            "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    Page<EmEmpleados> findActiveEmployeesPlMngDir(Pageable pageable,
+                                            @Param("userTextFilter") String userTextFilter);
+
+
+    /*
+     * Se obtienen todos los empleados que tienen roles 4, 5 ó 6 (Director, Jefe de Proyecto o Manager)
+     * teniendo en cuenta que no se repitan las líneas si tienen varios de esos roles,
+     * añadiendo el filtro de búsqueda por nombre y/o apellidos, estén o no activos en la empresa.
+     * */
+    @Query(value= "SELECT e FROM EmEmpleados e WHERE (e.idCiaEmpleado IN (SELECT DISTINCT eRol.idCiaEmpleado " +
+            "FROM EmRolesEmpleado eRol WHERE eRol.idRol IN (4, 5, 6))) " +
+            "AND (CAST(e.idCiaEmpleado AS string) LIKE %:userTextFilter% " +
+            "     OR e.nombre LIKE %:userTextFilter% " +
+            "     OR e.primerApellido LIKE %:userTextFilter% " +
+            "     OR e.segundoApellido LIKE %:userTextFilter% " +
+            "     OR CONCAT(e.nombre, ' ', e.primerApellido, ' ', e.segundoApellido) LIKE %:userTextFilter%)")
+    Page<EmEmpleados> findEmployeesPlMngDir(Pageable pageable,
+                                                  @Param("userTextFilter") String userTextFilter);
+
     //Devuelve una lista con todos los responsables tecnicos de los proyectos que hay activos
     @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
             "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p WHERE " +

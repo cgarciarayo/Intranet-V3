@@ -85,6 +85,14 @@ public class EmpleadosController {
         return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
+    @GetMapping(value = "/empleados/findEmployeesPlMngDir",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> findEmployeesPlMngDir(Pageable pageable, @RequestParam(required = false, defaultValue = "")
+    String userTextFilter, Boolean activos) throws IntranetException{
+
+        return new ResponseEntity<>(empleadosService.findEmployeesPlMngDir(pageable, activos, userTextFilter), HttpStatus.OK);
+    }
+
     /**
      * Método get para el selector de proyectos
      *
