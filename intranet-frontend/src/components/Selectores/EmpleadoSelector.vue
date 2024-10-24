@@ -58,7 +58,6 @@
             :headers="headers"
             :key="componenteKey"
             :flag-all-employees="true"
-            @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
         </componente-tabla-selecable-pagination>
@@ -90,6 +89,7 @@ import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagin
 import loadSpinner from "@/components/LoadSpinner";
 
 const GESTION_PROYECTOS = 'proyectos';
+const PL_EMPLEADOS_EQUIPO = 'PLEmpleadosEquipo';
 
 const CONSULTA_IAS = 'consultaIAs';
 const CONSULTA_PL = 'responsableTécnico';
@@ -109,6 +109,7 @@ export default {
   name: 'empleadoSelector',
   props: {
     flagAllEmployees: {type: Boolean},
+    flagPLMngDir: {type: Boolean},
     dialogEmpleadoSelector: {
       type: Boolean,
       default: false
@@ -323,6 +324,8 @@ export default {
           this.originView = GET_MANAGERS
         } else if (this.$route.params.originView === CONSULTA_PL) {
           this.originView = this.$route.params.originView
+        }else if(this.$route.name === PL_EMPLEADOS_EQUIPO){
+          this.flagPLMngDir = true
         } else {
           if (this.$route.params.originView === undefined) {
             this.originView = this.$route.name
@@ -341,12 +344,14 @@ export default {
      if(this.filterActive===null){
       this.filterActive=false
      }
+
+
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search,
         filterActive: this.filterActive,
         originView: this.originView,
-        idCiaEmpleado: this.idCiaEmpleado
+        idCiaEmpleado: this.idCiaEmpleado,
       }
       this.userTextFilter = this.search;
       if (this.flagAllEmployees){
@@ -367,6 +372,19 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        })
+      }else if(this.flagPLMngDir){
+        empleadosService.getEmployeesPlsMngsDirs(this.filterActive, this.userTextFilter, optionsAux)
+        .then((response) => {
+          if (response.data.content.length != 0) {
+            this.elements = response.data.content
+            this.optionsTable.totalPages = response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
+          }
+          this.loadingData = true
+        })
+        .catch((error) => {
+          this.loadingData=false
         })
       }
       else{

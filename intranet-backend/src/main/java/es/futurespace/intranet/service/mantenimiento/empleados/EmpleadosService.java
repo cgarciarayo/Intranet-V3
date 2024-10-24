@@ -34,6 +34,8 @@ public interface EmpleadosService {
 
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
 
+    Page<EmEmpleados> findEmployeesPlMngDir(Pageable pageable, Boolean activos, String userTextFilter);
+
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
     List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
