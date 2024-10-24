@@ -157,20 +157,32 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        // Log de inicio del método
+        log.info("Iniciando getLastConnexion para empleado: {} y procedencia: {}", idCiaEmpleado, idProcedencia);
+
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
         try {
             Pageable primerElemento = PageRequest.of(0, 1);
-            List <AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
+
+            log.info("XXXXXXX   Consultando los últimos fichajes para empleado ID: {}", idCiaEmpleado);
+            List<AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia, primerElemento);
-            if(lastFichajes.isEmpty()){ //primera conexion
+
+            log.info("Número de fichajes encontrados: {}", lastFichajes.size());
+
+            if (lastFichajes.isEmpty()) { // primera conexión
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
                 log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
+                log.info("No se encontraron fichajes previos para el empleado ID: {}", idCiaEmpleado);
                 return null;
             } else {
                 lastFichaje = lastFichajes.get(0);
+                log.info("Último fichaje encontrado: {}", lastFichaje);
                 return lastFichaje;
             }
 
@@ -233,7 +245,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     public Long getConnectionTimestamp(Integer idCiaEmpleado) {
-
         List<AcFichajes> horasConexionDelDia = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado);
         Date primeraHoraConexion = null;
 
@@ -241,8 +252,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             primeraHoraConexion = horasConexionDelDia.get(0).getHoraFichaje();
         }
 
-        /* Si hay una desconexión, la nueva hora de conexión será la última hora de desconexión */
-
+        // Si hay una desconexión, la nueva hora de conexión será la última hora de desconexión
         List<AcFichajes> horasDesconexionDelDia = acFichajesRepository.obtenerUltimoFichajeDesconexionHoy(idCiaEmpleado);
         Date ultimaHoraDesconexion = null;
 
@@ -252,10 +262,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         Date inicioConexion = primeraHoraConexion;
 
-        // En el caso de que se haya desconecado en el dia
+        // En el caso de que se haya desconectado en el día
         if(!horasDesconexionDelDia.isEmpty() && primeraHoraConexion != null){
-            /* En el caso de que la primera conexión sea posterior a la ultima desconexión se devolverá un valor mayor que 0
-             * en el caso contrario, menos. En caso de que sean igual, un 0.*/
+            /* En el caso de que la primera conexión sea posterior a la última desconexión se devolverá un valor mayor que 0
+             * en caso contrario, menos. En caso de que sean igual, un 0.*/
 
             Integer comparacion = primeraHoraConexion.compareTo(ultimaHoraDesconexion);
             if (comparacion < 0) {
@@ -263,27 +273,26 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }else {
                 inicioConexion = primeraHoraConexion;
             }
-        }else{
+        } else {
             inicioConexion = ultimaHoraDesconexion;
         }
 
         Long total = 0L;
 
-        //En el caso de que se haya quedado conectado desde el día de ayer, este parámetro será nulo y no entrará en el if
+        // En el caso de que se haya quedado conectado desde el día de ayer, este parámetro será nulo y no entrará en el if
         if(inicioConexion != null){
-            //Se recogen todos los fichajes posteriores al inicio de conexion para el empleado
+            // Se recogen todos los fichajes posteriores al inicio de conexión para el empleado
             List<AcFichajes> listaFichajes = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioConexion);
 
-
             for(int i = 0; i < listaFichajes.size(); i++){
-                if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i+1){
-                    Long conexion = listaFichajes.get(i+1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
-                    total = total + conexion;
+                if(listaFichajes.get(i).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje()) && listaFichajes.size() != i + 1){
+                    Long conexion = listaFichajes.get(i + 1).getHoraFichaje().getTime() - listaFichajes.get(i).getHoraFichaje().getTime();
+                    total += conexion;
                 }
             }
 
-            if(listaFichajes.get(listaFichajes.size()-1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
-                Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size()-1).getHoraFichaje().getTime();
+            if(listaFichajes.get(listaFichajes.size() - 1).getAcTipoFichaje().getTipoFichaje().equals(TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
+                Long conexion = new Date().getTime() - listaFichajes.get(listaFichajes.size() - 1).getHoraFichaje().getTime();
                 total += conexion;
             }
         }
@@ -540,7 +549,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             log.error(LogConstants.LOG_LIST_REPEAT_ITEMS,userLoggedIn,IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
-
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
@@ -557,6 +565,26 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
+    }
 
+    @Override
+    public AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException {
+        List<AcFichajes> fichajes;
+
+        if (connectionType == 1 || connectionType == 2) {
+            // Obtener la última pausa y el último fichaje del día
+            fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado, connectionType);
+        } else {
+            // Obtener el primer fichaje del día para otros tipos de fichajes (0, 3 u otros)
+            fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
+        }
+
+        // Verificamos si se encontraron fichajes
+        if (fichajes != null && !fichajes.isEmpty()) {
+            // Retornamos el primer resultado, que es el último fichaje del tipo correspondiente
+            return fichajes.get(0);
+        } else {
+            return null; // Si no hay resultados
+        }
     }
 }

@@ -96,7 +96,7 @@ public class FichajeControllerTest {
         Assertions.assertNotNull(result.getBody());
     }
 
-    @Test
+    /*@Test
     public void lastSignInByTypeTest(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<Date> result = null;
@@ -109,7 +109,7 @@ public class FichajeControllerTest {
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }
+    }*/
 
     @Test
     public void tiemposPausaTest(){

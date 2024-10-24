@@ -3,7 +3,6 @@ package es.futurespace.intranet.repository.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -25,10 +24,29 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idProcedencia el id de la oficina
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);*/
     @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia ORDER BY a.idFichaje DESC")
     List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, Pageable primerElemento);
+
+    /**
+     * Query para obtener el primer fichaje del día de un empleado
+     *
+     * @param idCiaEmpleado el idCia del empleado
+     * @param tipoFichaje el tipo de fichaje (entrada, salida, etc.)
+     * @return una lista con el primer fichaje del día del tipo indicado
+     */
+    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND tipoFichaje = :tipoFichaje AND horaFichaje >= CURDATE() ORDER BY horaFichaje ASC LIMIT 1", nativeQuery = true)
+    List<AcFichajes> obtenerPrimerFichajeDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
+
+    /**
+     * Query para obtener la última pausa y el último fichaje del día
+     *
+     * @param idCiaEmpleado el idCia del empleado
+     * @param tipoFichaje el tipo de fichaje (pausa, etc.)
+     * @return una lista con la última hora del día del tipo indicado
+     */
+    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND tipoFichaje = :tipoFichaje AND horaFichaje >= CURDATE() ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    List<AcFichajes> obtenerUltimaHoraDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
+
     /**
      * Query para obtener el último fichaje de una determinada procedencia y tipo
      *
@@ -42,9 +60,6 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
             AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1\
             """, nativeQuery = true)
     AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
-    /*
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
-    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);*/
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
      * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones
@@ -106,5 +121,4 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     AcFichajes obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia.idProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
     List<AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
-
 }

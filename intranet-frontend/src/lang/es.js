@@ -1720,6 +1720,8 @@ const messages = {
 
     //Error genérico
     eundefined: 'Se ha producido un error',
+    eUnknownError: 'Ha ocurrido un error desconocido. Por favor, inténtelo de nuevo más tarde.',
+    eNoResponse: "No se recibió una respuesta del servidor",
     e9999: 'Se ha producido un error',
 }
 
