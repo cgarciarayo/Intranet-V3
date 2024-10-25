@@ -135,13 +135,20 @@ public class FeedReaderService {
             urlFinal = url + "category/" + category + "/feed/";
         }
 
-        log.info("URL FINAL: " +urlFinal);
-
         try {
             CloseableHttpResponse response = makeSecureRequest(urlFinal);
             InputStream stream = null;
             if (response != null) {
+
+                //LOGS:
+                log.info("readWithCategory2: URL FINAL: " +urlFinal);
+                log.info("readWithCategory2: STATUS " +response.getStatusLine().getStatusCode());
+
                 stream = response.getEntity().getContent();
+            }
+            else
+            {
+                log.info("readWithCategory2: RESPONSE NULL:");
             }
             SyndFeedInput input = new SyndFeedInput();
             SyndFeed syndFeed = input.build(new XmlReader(stream));
@@ -224,7 +231,17 @@ public class FeedReaderService {
                 response = makeSecureRequest(urlFinal + "?paged=" + i);
                 InputStream stream = null;
                 if (response != null) {
+
+                    //LOGS:
+                    log.info("readWithCategory3: URL FINAL: " +urlFinal + "?paged=" + i);
+                    log.info("readWithCategory3: STATUS " +response.getStatusLine().getStatusCode());
+
                     stream = response.getEntity().getContent();
+                }
+
+                else
+                {
+                    log.info("readWithCategory3: RESPONSE NULL:");
                 }
                 SyndFeedInput input = new SyndFeedInput();
                 SyndFeed syndFeed = input.build(new XmlReader(stream));
@@ -296,7 +313,16 @@ public class FeedReaderService {
                 InputStream stream = null;
 
                 if (response != null) {
+
+                    //LOGS:
+                    log.info("readEventosYNoticias: URL FINAL: " +url + "?paged=" + page);
+                    log.info("readEventosYNoticias: STATUS " +response.getStatusLine().getStatusCode());
+
                     stream = response.getEntity().getContent();
+                }
+                else
+                {
+                    log.info("readEventosYNoticias: RESPONSE NULL:");
                 }
                 SyndFeedInput input = new SyndFeedInput();
 
