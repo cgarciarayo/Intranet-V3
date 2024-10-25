@@ -218,10 +218,14 @@ export default {
       this.userTextFilter = search
       this.retrieveCompanias()
     },
+
     addItem() {
-      this.nuevo = true
-      this.editItem(this.editedItem)
+      this.nuevo = true;
+      this.editedItem = Object.assign({}, this.defaultItem); // Usa un objeto vacío o predeterminado.
+      this.editedIndex = -1; // Reinicia el índice, indicando que no estamos editando nada.
+      this.editItem(this.editedItem); // Llama a editItem con el nuevo objeto.
     },
+
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
@@ -258,18 +262,18 @@ export default {
             }
           })
     },
+
     close() {
       if (this.dialogSave) {
-        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+        this.dialogSave = false; // Cierra el diálogo de guardado.
       } else {
-        if (!this.nuevo) {
-          this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
-        }
+        // Restablece el estado de "nuevo" y los datos de edición.
+        this.editedIndex = -1;
+        this.editedItem = Object.assign({}, this.defaultItem);
         this.nuevo = false;
-        this.dialogSave = false;
       }
     },
+
     cancelEmpleadoSelector() {
       this.dialogEmpleadoByPuestoSelector = false
     },
@@ -277,9 +281,11 @@ export default {
       this.dialogEmpleadoByPuestoSelector = false
       this.editedItem.empleadoTAM = empleado != null ? empleado : null
     },
+
     saveItemConfirm(editedItem) {
-      this.saveCompania(editedItem)
-      this.close()
+      this.saveCompania(editedItem); // Llama al servicio para guardar la compañía.
+      this.resetearEditedItem(); // Limpia el estado de edición después de guardar.
+      this.close(); // Cierra el diálogo.
     },
 
     /*************************************************************************************************
@@ -375,19 +381,19 @@ export default {
       this.message = this.$t('lSaving')
       if (this.editedItem.idCompania === -1) {
         companiaService.createCompania(this.editedItem)
-            .then(() => {
-              this.retrieveCompanias()
-              this.resetearEditedItem()
-              this.buscarInformacion(null) //Para que se muestre de nuevo la tabla completa.
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
+        .then(() => {
+          this.retrieveCompanias()
+          this.resetearEditedItem()
+          this.buscarInformacion(null) //Para que se muestre de nuevo la tabla completa.
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+        })
             .catch((error) => {
               this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlertCompania'), //Se ha modificado el texto de aviso en el caso de...
-                                                                         //...intentar guardar una compañia ya existente.
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              //...intentar guardar una compañia ya existente.
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
-      } else {
+          } else {
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
@@ -396,7 +402,7 @@ export default {
             })
             .catch((error) => {
               this.resetearEditedItem()
-              this.gestionAvisos('warning', this.$t('tWarningCompania'))
+              this.gestionAvisos('warning', this.$t('tWarning'),  this.$t('tWarningCompania'), false, false)
             })
       }
     },
