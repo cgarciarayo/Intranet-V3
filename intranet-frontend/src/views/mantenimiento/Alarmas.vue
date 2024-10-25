@@ -35,8 +35,8 @@
                 centered
                 background-color="background1"
                 active-class="active-tab-alarm">
-          <v-tab class="mx-3">{{ $t("lPeriodicAlarm") }}</v-tab>
-          <v-tab class="mx-3">{{ $t("lEventAlarm") }}</v-tab>
+          <v-tab class="mx-3" :disabled="disablePeriodic">{{ $t("lPeriodicAlarm") }}</v-tab>
+          <v-tab class="mx-3" :disabled="disableEvent">{{ $t("lEventAlarm") }}</v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
           <!-- Tabulacion de alarma Periodica -->
@@ -110,7 +110,7 @@
                                       v-on="on" v-bind="attrs"
                                       v-model="editedAlarm.columnasEmail" type="number"
                                       
-                                      :rules="[(v) => (Number(v) >= 0 ) || 'Campo obligatorio']"
+                                      :rules="[(v) => (Number(v) >= 1 ) || 'Campo obligatorio']"
                                       
                         >
                           <template v-slot:label>
@@ -403,6 +403,8 @@ export default {
       plantillaPeriodicEdit: "",
       plantillaEvent: "",
       plantillaEventEdit: "",
+      disableEvent:false,
+      disablePeriodic:false,
       elements: [],
       search: "",
       editedIndex: -1,
@@ -480,7 +482,7 @@ export default {
           return (value && value >= 0) || this.$t("lMinValue")
         },
         minNumeroPeriodicidad: (value) => {
-          return (value && value > 0 ) || this.$t("lMinValuePeriodicidad")
+          return (value && value >= 1 ) || this.$t("lMinValuePeriodicidad")
         },
         maxLengthAsunto: (value) => {
           return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
@@ -582,8 +584,12 @@ export default {
     openCloseDialog() {
       this.editAlarm=false;
       this.dialog = !this.dialog
-      if (!this.dialog)
+      if (!this.dialog){
         this.tab = 0;
+        this.disableEvent=false;
+        this.disablePeriodic=false;
+      }
+        
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
     },
@@ -599,12 +605,12 @@ export default {
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
           this.tab = 0;
+          this.disableEvent=true;
           this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
           this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = item.plantilla
-        }else{
-          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
-          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
+        }
+        else{
           this.plantillaPeriodicEdit = "";
         }
         
@@ -612,7 +618,10 @@ export default {
       } else {
         if (this.editAlarm){
           this.tab = 1;
+          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
+          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
         }
+        this.disablePeriodic=true;
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
@@ -846,12 +855,14 @@ export default {
 
       this.editedAlarm.fechaInicio = date
 
-      //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
+      //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria. 
 
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
       if (!this.editedAlarm.columnasEmail || this.editedAlarm.columnasEmail == "")
         this.editedAlarm.columnasEmail = "0";
+      if (!this.editedAlarm.periodicidad || this.editedAlarm.periodicidad == "")
+        this.editedAlarm.periodicidad= "0";
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
@@ -954,7 +965,7 @@ export default {
   },
 };
 </script>
-<style>
+<style scoped>
 .active-tab-alarm {
   background-color: white;
   border-radius: 10px;
@@ -971,4 +982,23 @@ export default {
   box-shadow: none !important; /* Evita que haya sombra en hover */
   padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
 }
+.si{color:black;
+    background-color: rgb(255, 255, 255);}
+/* Iconos SVG en la barra de herramientas */ 
+.ql-toolbar .ql-formats svg { stroke: red !important; fill: red !important; } 
+/* Iconos en botones personalizados (textos como "H1", "H2") */ 
+.ql-toolbar .ql-picker-label { color: red !important; } 
+/* Para los iconos de color y fondo (quill usa pseudoelementos) */ 
+.ql-toolbar .ql-color-picker .ql-picker-item::before, 
+.ql-toolbar .ql-background .ql-picker-item::before { color: red !important; } 
+/* Para asegurarnos de que las opciones de las listas también se ven en rojo */ 
+.ql-toolbar .ql-picker-item { color: red !important; } 
+/* Iconos específicos para asegurar cobertura */ 
+.ql-toolbar .ql-bold .ql-stroke, 
+.ql-toolbar .ql-italic .ql-stroke, 
+.ql-toolbar .ql-underline .ql-stroke, 
+.ql-toolbar .ql-strike .ql-stroke, 
+.ql-toolbar .ql-blockquote .ql-fill, 
+.ql-toolbar .ql-code-block .ql-fill, 
+.ql-toolbar .ql-link .ql-fill { stroke: red !important; fill: red !important; }   
 </style>
