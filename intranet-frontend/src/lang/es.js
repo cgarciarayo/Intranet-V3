@@ -525,6 +525,7 @@ const messages = {
     tPermissionRejectJutificante: "Rechazo de permiso o justificante",
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
+    tRequestJustificationMessage: 'Por favor, en caso de que el empleado este adherido a más de un proyecto, incluir en la justificación los proyectos sobre los que se realiza la solicitud',
     tDeactivatePermission: "Dar de baja el permiso",
     lRegisterAlert: 'Operación de alta realizada correctamente',
     lRegisterAlert1: 'Operación de baja realizada correctamente',
@@ -1058,6 +1059,7 @@ const messages = {
     bYes: 'Sí',
     bMoreBudget: '+ Presupuesto',
     bSaveBudget: 'Añadir presupuesto',
+    
     //menu
     menu: {
         signingMenu: {
