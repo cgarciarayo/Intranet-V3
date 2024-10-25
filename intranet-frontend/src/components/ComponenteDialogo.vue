@@ -173,14 +173,12 @@
                 outlined
                 v-model.trim="editedItem.cif"
                 :rules="
-                    [rules.validations.cif]
-                "
+                    [rules.validations.cif,  
+                    pageTitle === 'Compañías' ? rules.validations.required : null].filter(Boolean)"
                 append-icon="mdi-smart-card-outline"
                 type="text">
                 <template v-slot:label>
-                  <div>
-                    {{ $t('lCif') }} 
-                  </div>
+                  <div > {{ $t('lCif') }} <span v-if="pageTitle == 'Compañías'" class="red-text">*</span> </div>
                 </template>
               </v-text-field>
             </v-col>
