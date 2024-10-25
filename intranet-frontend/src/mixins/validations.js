@@ -47,7 +47,7 @@ const probabilityRegex = /^[0-9]+%$/
  * Spanish CIF regex (Codigo de Identificacion Fiscal)
  * @type {RegExp}
  */
-const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
+const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-Z])$/
 
 /**
  * Phone number and fax regex. Accepts '+', ' ', '-'
