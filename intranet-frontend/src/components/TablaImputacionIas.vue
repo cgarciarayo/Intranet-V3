@@ -526,11 +526,11 @@ export default {
         }
         //En caso de que este validada la IA no permito enviarla
         if (this.idEstadoImputacion === 3) {
-          this.$emit("save-button", true)
+          //this.$emit("save-button", true)
         } else {
           this.$emit("save-button", false)
         }
-
+        
       }
       return isNotNull
     },
@@ -755,7 +755,7 @@ export default {
         this.$emit("save-button", true)
       } else {
         if (this.idEstadoImputacion === 3) {
-          this.$emit("save-button", true)
+          //this.$emit("save-button", true)
         } else {
           this.$emit("save-button", false)
         }

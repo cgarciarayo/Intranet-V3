@@ -35,8 +35,8 @@
                 centered
                 background-color="background1"
                 active-class="active-tab-alarm">
-          <v-tab class="mx-3">{{ $t("lPeriodicAlarm") }}</v-tab>
-          <v-tab class="mx-3">{{ $t("lEventAlarm") }}</v-tab>
+          <v-tab class="mx-3" :disabled="disablePeriodic">{{ $t("lPeriodicAlarm") }}</v-tab>
+          <v-tab class="mx-3" :disabled="disableEvent">{{ $t("lEventAlarm") }}</v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
           <!-- Tabulacion de alarma Periodica -->
@@ -110,7 +110,7 @@
                                       v-on="on" v-bind="attrs"
                                       v-model="editedAlarm.columnasEmail" type="number"
                                       
-                                      :rules="[(v) => (Number(v) >= 1 ) || 'Campo debe ser mayor o igual a 1']"
+                                      :rules="[(v) => (Number(v) >= 1 ) || 'Campo obligatorio']"
                                       
                         >
                           <template v-slot:label>
@@ -403,6 +403,8 @@ export default {
       plantillaPeriodicEdit: "",
       plantillaEvent: "",
       plantillaEventEdit: "",
+      disableEvent:false,
+      disablePeriodic:false,
       elements: [],
       search: "",
       editedIndex: -1,
@@ -582,8 +584,12 @@ export default {
     openCloseDialog() {
       this.editAlarm=false;
       this.dialog = !this.dialog
-      if (!this.dialog)
+      if (!this.dialog){
         this.tab = 0;
+        this.disableEvent=false;
+        this.disablePeriodic=false;
+      }
+        
       if (this.editedAlarm.idAlarma)
         this.getAlarms(this.filterActive)
     },
@@ -599,12 +605,12 @@ export default {
       if (this.editedAlarm.tipoAlarma) {
         if(this.editAlarm){
           this.tab = 0;
+          this.disableEvent=true;
           this.editedAlarmPeriodica.nombre = this.editedAlarm.nombre;
           this.editedAlarmPeriodica.descripcion = this.editedAlarm.descripcion;
           this.plantillaPeriodicEdit = item.plantilla
-        }else{
-          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
-          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
+        }
+        else{
           this.plantillaPeriodicEdit = "";
         }
         
@@ -612,7 +618,10 @@ export default {
       } else {
         if (this.editAlarm){
           this.tab = 1;
+          this.editedAlarmEvent.nombre = this.editedAlarm.nombre;
+          this.editedAlarmEvent.descripcion = this.editedAlarm.descripcion;
         }
+        this.disablePeriodic=true;
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
@@ -846,12 +855,14 @@ export default {
 
       this.editedAlarm.fechaInicio = date
 
-      //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria.
+      //this.editedAlarm.fechaInicio = date.getTime() --> Al hacer lo anterior, esta línea ya no es necesaria. 
 
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
       if (!this.editedAlarm.columnasEmail || this.editedAlarm.columnasEmail == "")
         this.editedAlarm.columnasEmail = "0";
+      if (!this.editedAlarm.periodicidad || this.editedAlarm.periodicidad == "")
+        this.editedAlarm.periodicidad= "0";
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {

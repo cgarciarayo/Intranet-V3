@@ -1681,7 +1681,7 @@ export default {
                         resultIA.data.estadoImputacion.idEstadoImputacion;
                       this.estadoIA = resultIA.data.estadoImputacion.nombre;
 
-                      if (!actual) this.proveIsValidated();
+                     if (!actual) this.proveIsValidated();
                     })
                     .catch(() => {
                       this.rows = [];
@@ -2205,7 +2205,7 @@ export default {
 
     proveIsValidated() {
       if (this.idEstadoImputacion !== null) {
-        this.saveButton = this.idEstadoImputacion === ESTADO_VALIDADA;
+       // this.saveButton = this.idEstadoImputacion === ESTADO_VALIDADA;
       }
     },
     removeRow() {

@@ -1597,9 +1597,8 @@
                   item.solicitudesVacaciones.estadoVacaciones.estado !==
                     'Pendiente' &&
                   item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Validada' &&
-                  item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Disfrutada'
+                    'Disfrutada' || (item.solicitudesVacaciones.estadoVacaciones.estado == 'Validada' && 
+                  isDatePastOneMonth(item.periodosVacaciones.fechaFin))
                 "
                 v-bind="attrs"
                 v-on="on"
@@ -2169,7 +2168,15 @@ export default {
 
       return result.format(value);
     },
+    isDatePastOneMonth(date){
+    
+    let today = new Date();
+    let mesEnMilis = 30*24*60*60*1000;
+    let fechaUnMesAntes = new Date(date.getTime() - mesEnMilis);
 
+    // Comparar si la fecha está en el rango de hace un mes hasta hoy
+    return today - fechaUnMesAntes > mesEnMilis;
+    },
     colorStates(item) {
       switch (item.estadoImputacion.idEstadoImputacion) {
         case 1:
