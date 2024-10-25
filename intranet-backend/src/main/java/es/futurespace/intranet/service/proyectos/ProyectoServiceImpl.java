@@ -299,8 +299,20 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
-        if (!migrarImputaciones) {
+
+        if(parentProject.getIdProyecto() == 0){
             proyectoCreado.setIdProyectoPadre(0);
+        }
+        else if (parentProject.getIdProyectoPadre() == 0) {
+            proyectoCreado.setIdProyectoPadre(parentProject.getIdProyecto());
+
+        }else if(parentProject.getIdProyecto() != 0){
+            if(!migrarImputaciones){
+                proyectoCreado.setIdProyectoPadre(0);
+            }else{
+                migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
+                proyectoCreado.setIdProyectoPadre(parentProject.getIdProyecto());
+            }
         } else if (proyectoCreado.getIdProyectoPadre() != null) {
             migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
             proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
