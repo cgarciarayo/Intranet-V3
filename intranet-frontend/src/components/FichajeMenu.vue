@@ -142,7 +142,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-      isPause: true,
+      isPause: false,
       disabledConnect: false,
       disabledDisconnect: false,
       disabledPause: false,
@@ -233,7 +233,8 @@ export default {
           }
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'), 
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
     },               
     // Obtener la última conexión (hora de salida)
@@ -296,16 +297,12 @@ export default {
         });
     },
     getFormatTimeElapsedPause() {
-
-      // Verificamos si la hora de pausa está definida
       if (!this.horaPausa || isNaN(this.horaPausa.getTime())) {
-        // Si la hora de pausa no está definida o es inválida, simplemente salimos de la función sin mostrar advertencia.
         this.tiempoPausaString = "Sin pausa";
         this.horaPausaString = "Sin hora de pausa";
-        return; // Salir de la función sin hacer nada más
+        return;
       }
 
-      // Si la hora de pausa está definida, procedemos a calcular el tiempo transcurrido
       let tiempoAux = new Date();
       let diffDateTime = this.currentDateTime - this.horaPausa;
       
@@ -397,14 +394,14 @@ export default {
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
           this.estadoFichaje = 0;
-          this.refresh();
-          this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
         })
         .finally(() => {
           this.overlay = false;
+          this.refresh();
+          this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
         });
     },
     /**
@@ -420,7 +417,6 @@ export default {
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh();
-            this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'), false, false);
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -428,6 +424,7 @@ export default {
           })
           .finally(() => {
             this.overlay = false;
+            this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
           });
     },
     /**
@@ -439,25 +436,31 @@ export default {
       this.disabledConnect = true;
       this.disabledPause = false;
       this.disabledDisconnect = false;
+      this.isPause = true;
+
+      console.log("isPause ", this.isPause);
 
       if (this.polling) {
         clearInterval(this.polling);
       }
 
       const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000);
-      this.tiempoAcumuladoConexion += tiempoActual;
+      this.tiempoAcumuladoConexion = tiempoActual;
 
       console.log("tiempoActual: ", tiempoActual);
 
       fichajesOnlineService.newFichajePausa()
         .then((response) => {
           this.estadoFichaje = 2;
-          this.refresh();
-
+          
           // Actualiza la hora de pausa
           if (response && response.data) {
+            console.log("saveFichajePause : " , response)
             this.horaPausa = new Date(response.data.horaFichaje);
             this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'));
+
+            
+
           } else {
             this.horaPausa = new Date();
             this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'));
@@ -468,6 +471,7 @@ export default {
         })
         .finally(() => {
           this.overlay = false;
+          this.getEstadoFichaje();
         });
     },
     refresh(){

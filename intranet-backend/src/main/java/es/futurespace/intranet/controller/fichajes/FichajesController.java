@@ -16,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -118,26 +117,6 @@ public class FichajesController {
             throw e;
         }
     }
-    /**
-     * GET  /fichajesOnline/tiemposPausa: Método que obtiene las horas de las pausas de la jornada como Strings
-     *
-     * @return ResponseEntity with status 200 (Correcto)
-     * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
-
-    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, userLoggedIn, RequestMethod.GET);
-            List<Date> tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
-            return new ResponseEntity<>(tiemposPausa, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }*/
 
     /* FUNCIONES CONSULTA DE FICHAJES */
     /**
