@@ -136,6 +136,8 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.editedIndex = -1;
+      this.editedItem = Object.assign({}, this.defaultPosition)
       this.forceRerender()
     },
     editItem(item) {
