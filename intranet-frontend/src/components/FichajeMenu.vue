@@ -1,4 +1,3 @@
-//FihajeMenu.vue
 <template>
   <div>
     <dialog-avisos
@@ -414,9 +413,14 @@ export default {
       this.disabledPause = true;
       this.disabledDisconnect = true;
 
+      if (this.polling) {
+        clearInterval(this.polling);
+      }
+
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
-            this.refresh();
+            this.getEstadoFichaje();
+
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -438,8 +442,6 @@ export default {
       this.disabledDisconnect = false;
       this.isPause = true;
 
-      console.log("isPause ", this.isPause);
-
       if (this.polling) {
         clearInterval(this.polling);
       }
@@ -447,19 +449,14 @@ export default {
       const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000);
       this.tiempoAcumuladoConexion = tiempoActual;
 
-      console.log("tiempoActual: ", tiempoActual);
-
       fichajesOnlineService.newFichajePausa()
         .then((response) => {
           this.estadoFichaje = 2;
           
           // Actualiza la hora de pausa
           if (response && response.data) {
-            console.log("saveFichajePause : " , response)
             this.horaPausa = new Date(response.data.horaFichaje);
             this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'));
-
-            
 
           } else {
             this.horaPausa = new Date();
