@@ -1,8 +1,6 @@
 package es.futurespace.intranet.entity.fichajes;
 
-
 import lombok.Data;
-
 import jakarta.persistence.*;
 
 /**

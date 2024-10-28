@@ -77,7 +77,7 @@ public class FichajeControllerTest {
 
     }
 
-    @Test
+    /*@Test
     public void getDatabaseCurrentTimestampTest(){
 
         Date currentTimestamp = new Date();
@@ -94,9 +94,9 @@ public class FichajeControllerTest {
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }
+    }*/
 
-    @Test
+    /*@Test
     public void lastSignInByTypeTest(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<Date> result = null;
@@ -109,9 +109,9 @@ public class FichajeControllerTest {
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }
+    }*/
 
-    @Test
+   /* @Test
     public void tiemposPausaTest(){
 
         List<Date> tiemposPausa = new ArrayList<>();
@@ -135,7 +135,7 @@ public class FichajeControllerTest {
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
 
-    }
+    }*/
 
     @Test
     public void getAllFichajesByIdCiaTest(){

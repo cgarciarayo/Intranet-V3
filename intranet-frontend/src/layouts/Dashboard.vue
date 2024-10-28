@@ -36,7 +36,7 @@
 import LateralMenuIcon from "@/components/LateralMenuIcons";
 import AppFooter from "@/components/AppFooter";
 import BarraHerramientas from "@/components/BarraHerramientas";
-import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
+import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js';
 import { EventBus } from "../eventBus";
 import DialogSesionCaducada from "../components/Avisos/DialogSesionCaducada.vue";
 
