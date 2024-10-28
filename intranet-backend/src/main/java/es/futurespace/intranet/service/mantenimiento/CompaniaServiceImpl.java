@@ -248,8 +248,12 @@ public class CompaniaServiceImpl implements CompaniaService {
             existeCif = companiaRepository.existsByCifAndFechaBajaNull(compania.getCif());
             existeNombre = companiaRepository.existsByNombreAndFechaBajaNull(nombre);
 
-            if(existeNombre || existeCif){
+            if(existeNombre && existeCif){
                 throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+            } else if (existeCif) {
+                throw new IntranetException(ErroresEnum.COMPANY_CIF_ALREADY_EXISTS);
+            } else if (existeNombre) {
+                throw new IntranetException(ErroresEnum.COMPANY_NAME_ALREADY_EXISTS);
             }
         }
     }

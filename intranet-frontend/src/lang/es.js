@@ -757,7 +757,7 @@ const messages = {
     tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
     tErrorAlert: 'Error',
     tErrorAlarmasAdd: "Hay campos vacíos en el formulario",
-    tErrorAlertCompania: 'El nombre o el cif de la compañía ya existe',
+    tErrorAlertCompania: 'El nombre y el cif de la compañía ya existen',
     tErrorCamposAlarmas: "Por favor, debe cumplimentar los campos del formulario debidamente",
     tErrorCamposFormulario: "Por favor, debe cumplimentar los campos del formulario debidamente",
     tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
@@ -1711,6 +1711,8 @@ const messages = {
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',
     e1919: 'La provincia de la compañía es nula',
+    e1920: 'El nombre de la compañía ya existe',
+    e1921: 'El CIF de la compañía ya existe',
 
 
     // ====== Rentabilidad  ======

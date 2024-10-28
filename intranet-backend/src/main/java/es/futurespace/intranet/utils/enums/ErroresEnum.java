@@ -397,13 +397,15 @@ public enum ErroresEnum {
     RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
     INICIAL_RENTABILITY_CANNOT_BE_NULL("1914", "Inicial Rentability value cannot be null"),
 
-    //Compañia (1915 - 1919)
+    //Compañia (1915 - 1925)
 
     COMPANY_NOT_FOUND("1915", "Company not found"),
     COMPANY_ALREADY_EXISTS("1916", "Company already exists"),
     INVALID_ID_COMPANY("1917", "Invalid company id"),
     COMPANY_COUNTRY_NULL("1918", "Company country is null"),
     COMPANY_REGION_NULL("1919", "Company region is null"),
+    COMPANY_NAME_ALREADY_EXISTS("1920", "Company name already exists"),
+    COMPANY_CIF_ALREADY_EXISTS("1921", "Company CIF already exists"),
 
     //Rentabilidad 2 (1926 - 1999)
     RENTABILITY_CALCULATION_TYPE_NOT_FOUND("1926", "Rentability calculation type not found"),
