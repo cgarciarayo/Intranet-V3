@@ -198,7 +198,6 @@ export default {
     // My accounts Settings
     openMyAccount() {
       this.isMyAccountOpened = true
-
     },
     // Close my accounts Settings
     closeMyAccount() {
@@ -259,7 +258,7 @@ export default {
             if (response !== null && response !== undefined && response.data.acTipoFichaje) {
                 fichaje = response.data.acTipoFichaje.tipoFichaje;
             } else {
-                fichaje = 3;
+                fichaje = 4;
             }
 
             this.changeStatusColor(fichaje);

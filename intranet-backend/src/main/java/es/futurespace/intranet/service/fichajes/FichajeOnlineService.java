@@ -14,9 +14,7 @@ public interface FichajeOnlineService {
     AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException;
     AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException;
     Date getLastConnectionDateByType(Integer idCiaEmpleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
-    Date getDatabaseCurrentTimestamp();
-    Long getConnectionTimestamp(Integer idCiaEmpleado);
-    List<Date> getTimesPause(Integer id) throws IntranetException;
+    Long getConnectionTimestamp(Integer idCiaEmpleado) throws IntranetException;
     AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException;
 
     /*CONSULTAS*/

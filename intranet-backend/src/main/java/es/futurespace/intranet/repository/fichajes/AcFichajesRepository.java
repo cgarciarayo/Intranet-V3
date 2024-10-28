@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
@@ -24,7 +23,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idProcedencia el id de la oficina
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia ORDER BY a.idFichaje DESC")
+    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia AND a.horaFichaje >= CURRENT_DATE ORDER BY a.idFichaje DESC")
     List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, Pageable primerElemento);
 
     /**
@@ -46,6 +45,9 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND tipoFichaje = :tipoFichaje AND horaFichaje >= CURDATE() ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     List<AcFichajes> obtenerUltimaHoraDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
+
+    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.horaFichaje >= CURRENT_DATE() ORDER BY a.horaFichaje ASC")
+    List<AcFichajes> findFichajesDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * Query para obtener el último fichaje de una determinada procedencia y tipo

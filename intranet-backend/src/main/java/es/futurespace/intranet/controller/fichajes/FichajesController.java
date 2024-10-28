@@ -72,26 +72,12 @@ public class FichajesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), 0);
-        if (ultimoFichaje == null) {
+        /*if (ultimoFichaje == null) {
             ultimoFichaje = new AcFichajes();
-        }
+        }*/
+
+        log.info("UltimoFichaje: {}", ultimoFichaje);
         return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
-    }
-
-    /**
-     * GET  /fichajesOnline/horaActualBBDD: obtiene el current_timestap de BBDD como un string
-     *
-     * @return ResponseEntity with status 200 (OK)
-     * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
-     */
-    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Date> getDatabaseCurrentTimestamp() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
-        return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
     }
 
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOCONEXION_PATH,
@@ -99,8 +85,14 @@ public class FichajesController {
     public ResponseEntity<Long> getConnectionTimestamp() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        Long tiempoConexion = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
-        return new ResponseEntity<>(tiempoConexion, HttpStatus.OK);
+        try {
+            Long tiempoTotal = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
+            log.info("Tiempo total de conexión para el usuario {}: {} ms", userLoggedIn, tiempoTotal);
+            return ResponseEntity.ok(tiempoTotal);
+        } catch (IntranetException e) {
+            log.error("Error al obtener el tiempo de conexión para el usuario {}: {}", userLoggedIn, e.getMessage(), e);
+            throw e;
+        }
     }
 
     /**
@@ -126,13 +118,12 @@ public class FichajesController {
             throw e;
         }
     }
-
     /**
      * GET  /fichajesOnline/tiemposPausa: Método que obtiene las horas de las pausas de la jornada como Strings
      *
      * @return ResponseEntity with status 200 (Correcto)
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
-     */
+
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
@@ -146,7 +137,7 @@ public class FichajesController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-    }
+    }*/
 
     /* FUNCIONES CONSULTA DE FICHAJES */
     /**
@@ -273,7 +264,6 @@ public class FichajesController {
                                                      @RequestParam java.sql.Date fechaFin,
                                                      @RequestParam Boolean desglose,
                                                      HttpServletResponse response) throws IntranetException {
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
     }

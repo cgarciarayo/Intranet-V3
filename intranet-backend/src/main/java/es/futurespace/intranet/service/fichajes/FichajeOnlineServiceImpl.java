@@ -46,15 +46,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final AcFichajesRepository acFichajesRepository;
     private final AcFichajesErroneosRepository acFichajesErroneosRepository;
-
     private final AcHorasTotalesRepository acHorasTotalesRepository;
-
     private final ConsultaFichajesExcelView consultaFichajesExcelView;
-
     private final ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView;
-
     private final DesgloseMensualExcelView desgloseMensualExcelView;
-
     private final EmpleadosService empleadosService;
     private final EmpleadosRepository empleadosRepository;
 
@@ -225,6 +220,36 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
     }
 
+    @Override
+    public Long getConnectionTimestamp(Integer idCiaEmpleado) throws IntranetException {
+        List<AcFichajes> fichajesDelDia = acFichajesRepository.findFichajesDelDia(idCiaEmpleado);
+
+        long tiempoTotal = 0;
+        Date horaInicio = null;
+
+        for (AcFichajes fichaje : fichajesDelDia) {
+            int tipoFichaje = fichaje.getAcTipoFichaje().getTipoFichaje();
+
+            if (tipoFichaje == TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje()) {
+                // Reinicia el conteo con la desconexión forzosa
+                tiempoTotal = 0;
+                horaInicio = null;
+            } else if (tipoFichaje == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
+                // Marca el inicio de la pausa
+                horaInicio = fichaje.getHoraFichaje();
+            } else if ((tipoFichaje == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
+                    tipoFichaje == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) && horaInicio != null) {
+                // Calcula el tiempo entre pausa y conexión/desconexión
+                tiempoTotal += fichaje.getHoraFichaje().getTime() - horaInicio.getTime();
+                horaInicio = null;
+            }
+        }
+
+        log.info("Total ms: {}", fichajesDelDia);
+
+        return tiempoTotal;
+    }
+
     /**
      * Consulta para obtener la hora y fecha actual del servidor de la base de datos como un String (al usar un string
      * no se ve afectado por los datos de zonas horarias)
@@ -232,12 +257,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return String en formato YYYY-MM-DD hh:mm:ss
      */
 
-    public Date getDatabaseCurrentTimestamp() {
+    /*public Date getDatabaseCurrentTimestamp() {
         log.info(LogConstants.LOG_GETTIN_BBDD_TS);
         return acFichajesRepository.obtenerFechaActualServidor();
-    }
+    }*/
 
-    public Long getConnectionTimestamp(Integer idCiaEmpleado) {
+    /*public Long getConnectionTimestamp(Integer idCiaEmpleado) {
         List<AcFichajes> horasConexionDelDia = acFichajesRepository.obtenerPrimerFichajeConexionHoy(idCiaEmpleado);
         Date primeraHoraConexion = null;
 
@@ -253,14 +278,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             ultimaHoraDesconexion = horasDesconexionDelDia.get(0).getHoraFichaje();
         }
 
-        Date inicioConexion = primeraHoraConexion;
+        Date inicioConexion = primeraHoraConexion;*/
 
         // En el caso de que se haya desconectado en el día
-        if(!horasDesconexionDelDia.isEmpty() && primeraHoraConexion != null){
+        /*if(!horasDesconexionDelDia.isEmpty() && primeraHoraConexion != null){*/
             /* En el caso de que la primera conexión sea posterior a la última desconexión se devolverá un valor mayor que 0
              * en caso contrario, menos. En caso de que sean igual, un 0.*/
 
-            Integer comparacion = primeraHoraConexion.compareTo(ultimaHoraDesconexion);
+            /*Integer comparacion = primeraHoraConexion.compareTo(ultimaHoraDesconexion);
             if (comparacion < 0) {
                 inicioConexion = ultimaHoraDesconexion;
             }else {
@@ -291,58 +316,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
 
         return inicioConexion != null ? total : null;
-    }
-
-    /**
-     * Método para obtener registros con las pausas del empleado en el dia actual
-     *
-     * @param id idCia del empelado del que se van a consultar las pausas
-     * @return la lista con las fechas como un String de las pausas y conexiones del dia actual en formato
-     * YYYY-MM-DD hh:mm:ss
-     */
-
-    public List<Date> getTimesPause(Integer id) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_TIME_PAUSED, userLoggedIn);
-
-        List<Date> fichajesPausa = new ArrayList<>();
-        List<AcFichajes> fichajesList;
-
-        AcFichajes fichajePausa = new AcFichajes();
-
-        int idProcedencia = 0;
-
-        boolean fichajeAnteriorPausa = false;
-
-        try {
-            fichajesList = acFichajesRepository.obtenerFichajeHoy(id, idProcedencia);
-            if (!fichajesList.isEmpty()) {
-                for (AcFichajes fichajes : fichajesList) {
-                    if (fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()
-                            && !fichajeAnteriorPausa) {
-                        fichajePausa = fichajes;
-                        fichajeAnteriorPausa = true;
-                    }
-                    if (fichajeAnteriorPausa) {
-                        if (fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                            fichajesPausa.add(fichajePausa.getHoraFichaje());
-                            fichajesPausa.add(fichajes.getHoraFichaje());
-                            fichajeAnteriorPausa = false;
-                        }
-                        if (fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
-                            fichajeAnteriorPausa = false;
-                        }
-                    }
-
-                }
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-        return fichajesPausa;
-    }
+    }*/
 
     /*SERVICIOS DE CONSULTA FICHAJES*/
 
@@ -565,19 +539,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajes> fichajes;
 
         if (connectionType == 1 || connectionType == 2) {
-            // Obtener la última pausa y el último fichaje del día
             fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado, connectionType);
         } else {
-            // Obtener el primer fichaje del día para otros tipos de fichajes (0, 3 u otros)
             fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
         }
 
-        // Verificamos si se encontraron fichajes
         if (fichajes != null && !fichajes.isEmpty()) {
-            // Retornamos el primer resultado, que es el último fichaje del tipo correspondiente
             return fichajes.get(0);
         } else {
-            return null; // Si no hay resultados
+            return null;
         }
     }
 }

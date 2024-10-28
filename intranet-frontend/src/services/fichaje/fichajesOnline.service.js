@@ -8,8 +8,6 @@ export const fichajesOnlineService = {
     firstConnection,
     lastConnection,
     lastPausa,
-    tiemposPausa,
-    getDatabaseCurrentTimestamp,
     getConnectionTimestamp
 }
 
@@ -42,7 +40,7 @@ function newFichajePausa () {
     })
 }
 
-function statusEmpleado() {
+function statusEmpleado () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/estadoConexion'
@@ -79,23 +77,9 @@ function lastPausa () {
     })
 }
 
-function tiemposPausa () {
+function getConnectionTimestamp (){
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/tiemposPausa'
-    })
-}
-
-function getDatabaseCurrentTimestamp(){
-    return AXIOS({
-        method: 'get',
-        url: '/api/fichajesOnline/horaActualBBDD'
-    })
-}
-
-function getConnectionTimestamp () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/fichajesOnline/tiempoConexion'
+        url: '/api/fichajesOnline/connectionTimestamp'
     })
 }
