@@ -160,6 +160,8 @@ export default {
      */
     addItem () {
       this.nuevo = true;
+      this.editedIndex = - 1
+      this.editedItem = Object.assign({}, this.defaultCategoriaProyecto)
       this.editItem(this.editedItem);
       this.forceRerender();
     },
