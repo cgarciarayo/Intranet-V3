@@ -35,6 +35,7 @@
                       :headers="headers"
                       :flag-search="true"
                       :flag-vacaciones-pasadas="true"
+                      class="mt-10"
     />
   </div>
 </template>
