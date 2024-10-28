@@ -389,9 +389,15 @@ export default {
         })
             .catch((error) => {
               this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlertCompania'), //Se ha modificado el texto de aviso en el caso de...
-              //...intentar guardar una compañia ya existente.
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              if(error.response.data.errorKey == "1916" && error.response.data.message == "Company already exists"){
+                this.gestionAvisos('error',this.$t('tErrorAlert'), this.$t("tErrorAlertCompania"), false, false);
+              } else if(error.response.data.errorKey == "1920" && error.response.data.message == 'Company name already exists'){
+                this.gestionAvisos('error',this.$t('tErrorAlert'), this.$t("e1920"), false, false);
+              } else if(error.response.data.errorKey == "1921" && error.response.data.message == 'Company CIF already exists'){
+                this.gestionAvisos('error',this.$t('tErrorAlert'), this.$t("e1921"), false, false);
+              } else {
+                this.gestionAvisos('error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+              }
             })
           } else {
         companiaService.updateCompania(this.editedItem)
