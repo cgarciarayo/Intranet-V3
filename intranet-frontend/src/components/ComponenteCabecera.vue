@@ -626,12 +626,12 @@
                 </template>
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="4" v-if="flagSelectorProject">
+        <v-col cols="12" sm="4" v-if="flagSelectorProject">        
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                         :label="$t('tGestionProyectosProyecto')" type="text" readonly
                         :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
-                        :disabled="sobreesfuerzoCase"
+                        :disabled="pageTitle === 'Solicitud días Sobreesfuerzo' && this.selectedEmpleados.length === 0"
                         @click:clear="selectedProyectoId=[], selectedProyecto = []">                
                 <template v-slot:label>
                   <div>
@@ -641,7 +641,7 @@
                 </template>
           </v-text-field>
         </v-col>
-        
+
         <!-- Modificación: Línea de negocio Informe de Productividad-->
         <v-col cols="8" md="4" v-if="flagLN_IP">
           <v-tooltip v-if="unidadesEjecucionSelectedIds.length === 0" bottom>
@@ -1678,8 +1678,8 @@ export default {
      */
     saveProyectoSelector(proyectos) {
       this.selectedProyectoId = [];
-      this.selectedProyecto = proyectos;
-
+      // Aplana y asigna el proyecto
+      this.selectedProyecto = JSON.parse(JSON.stringify(proyectos));
       this.selectedProName = proyectos.map(function (pro) {
         return `${pro.idProyecto} - ${pro.nombre}`
       })
@@ -2054,14 +2054,6 @@ export default {
       }
     },
 
-
-    sobreesfuerzoCase(){
-      if(this.flagJustificacionSobreesfuerzo){
-        return this.selectedEmpleados.length === 0 && this.selectedIdsEmployees.length === 0;
-      }else{
-        return false
-      }
-    },
     periodOfValidation() {
       //Fecha actual
       let now = new Date()
