@@ -952,10 +952,10 @@
         <v-checkbox v-if="flagDesglose" v-model="desglose" hide-details :label="$t('tDailyBreakdown')"
                     class="ml-3 mb-4 mt-n3">
         </v-checkbox>
-        <v-col cols="12" sm="12" v-if="flagEmpleadosVacacionesPasadas">
-          <v-checkbox v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details
-                      :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6"></v-checkbox>
-        </v-col>
+
+        <v-checkbox v-if="flagEmpleadosVacacionesPasadas" v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details
+                      :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6">
+        </v-checkbox>
       </v-row>
       <v-row class="justificacion-botonera pr-3">
         <v-btn class="ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo"
