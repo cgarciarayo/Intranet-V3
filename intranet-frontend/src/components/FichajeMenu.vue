@@ -268,7 +268,7 @@ export default {
     },
     getHoraPausa() {
       fichajesOnlineService.lastPausa()
-        .then((response) => {  
+        .then((response) => { 
             if (response && response.data.horaFichaje) {
                 const horaPausa = new Date(response.data.horaFichaje);
                 
@@ -395,7 +395,8 @@ export default {
           this.estadoFichaje = 0;
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'), 
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
         })
         .finally(() => {
           this.overlay = false;

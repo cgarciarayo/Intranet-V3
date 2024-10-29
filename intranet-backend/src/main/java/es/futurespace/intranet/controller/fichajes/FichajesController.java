@@ -86,13 +86,22 @@ public class FichajesController {
 
         try {
             Long tiempoTotal = fichajeOnlineService.getConnectionTimestamp(SecurityUtils.getCurrentUser().getUid());
-            log.info("Tiempo total de conexión para el usuario {}: {} ms", userLoggedIn, tiempoTotal);
+
+            // Conversión a horas, minutos y segundos
+            /*long hours = (tiempoTotal / (1000 * 60 * 60)) % 24;
+            long minutes = (tiempoTotal / (1000 * 60)) % 60;
+            long seconds = (tiempoTotal / 1000) % 60;
+
+            log.info("Tiempo total de conexión para el usuario {}: {}h {}m {}s ({} ms)",
+                    userLoggedIn, hours, minutes, seconds, tiempoTotal);*/
+
             return ResponseEntity.ok(tiempoTotal);
         } catch (IntranetException e) {
             log.error("Error al obtener el tiempo de conexión para el usuario {}: {}", userLoggedIn, e.getMessage(), e);
             throw e;
         }
     }
+
 
     /**
      * GET  /fichajesOnline/ultimoFichajePorTipo: obtiene la fecha y hora del último registro de fichaje del empleado

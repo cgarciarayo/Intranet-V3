@@ -230,22 +230,27 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         for (AcFichajes fichaje : fichajesDelDia) {
             int tipoFichaje = fichaje.getAcTipoFichaje().getTipoFichaje();
 
-            if (tipoFichaje == TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje()) {
+            if (tipoFichaje == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
+                // Marca el inicio del periodo de conexión
+                horaInicio = fichaje.getHoraFichaje();
+            } else if ((tipoFichaje == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje() ||
+                    tipoFichaje == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) && horaInicio != null) {
+                // Calcula el tiempo entre conexión y desconexión/pausa
+                tiempoTotal += fichaje.getHoraFichaje().getTime() - horaInicio.getTime();
+                horaInicio = null;
+            } else if (tipoFichaje == TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje()) {
                 // Reinicia el conteo con la desconexión forzosa
                 tiempoTotal = 0;
-                horaInicio = null;
-            } else if (tipoFichaje == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
-                // Marca el inicio de la pausa
-                horaInicio = fichaje.getHoraFichaje();
-            } else if ((tipoFichaje == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
-                    tipoFichaje == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) && horaInicio != null) {
-                // Calcula el tiempo entre pausa y conexión/desconexión
-                tiempoTotal += fichaje.getHoraFichaje().getTime() - horaInicio.getTime();
                 horaInicio = null;
             }
         }
 
-        log.info("Total ms: {}", fichajesDelDia);
+        // Convertir a horas, minutos y segundos
+        /*long hours = (tiempoTotal / (1000 * 60 * 60)) % 24;
+        long minutes = (tiempoTotal / (1000 * 60)) % 60;
+        long seconds = (tiempoTotal / 1000) % 60;
+
+        log.info("Tiempo total entre conexión y desconexión/pausa: {}h {}m {}s", hours, minutes, seconds);*/
 
         return tiempoTotal;
     }
@@ -539,7 +544,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajes> fichajes;
 
         if (connectionType == 1 || connectionType == 2) {
-            fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado, connectionType);
+            fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado);
         } else {
             fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
         }
