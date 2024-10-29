@@ -245,6 +245,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         }
 
+        // Si el usuario sigue conectado, suma el tiempo hasta la hora actual
+        if (horaInicio != null) {
+            tiempoTotal += new Date().getTime() - horaInicio.getTime();
+        }
+
         // Convertir a horas, minutos y segundos
         /*long hours = (tiempoTotal / (1000 * 60 * 60)) % 24;
         long minutes = (tiempoTotal / (1000 * 60)) % 60;

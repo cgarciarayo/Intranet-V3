@@ -478,12 +478,12 @@ export default {
       this.getHoraPausa();
       this.getFirstConnection();
       this.getLastConnection();
+      this.pollData();
       this.obtenerTiempoConexion();
     },
   },
   mounted() {
     this.refresh();
-    this.pollData();
   }
 }
 </script>
