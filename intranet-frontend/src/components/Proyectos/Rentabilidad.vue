@@ -487,7 +487,7 @@ const CIERRE = 7
           });
 
           if (sum !== 0 && isFinite(sum)){
-            return sum.toString().replace(".", ",")
+            return sum.toFixed(2).toString().replace(".", ",")
           }
           else{
             return null
