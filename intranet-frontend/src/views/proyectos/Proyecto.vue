@@ -2970,7 +2970,7 @@ export default {
                 this.$t('tLackOfData3CreateAProject'), false, false)
             }
             else {
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
             }
           })
           .finally(() => {
