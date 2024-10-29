@@ -927,10 +927,14 @@ export default {
               let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
               let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
 
-              if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo.
+              if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
               {
                 fechaProyectoActualizada = fechaEquipo;
-              }              
+              }     
+              else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+              {
+                fechaProyectoActualizada = this.moreBudget.fechaFin
+              }     
             }
 
             if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
