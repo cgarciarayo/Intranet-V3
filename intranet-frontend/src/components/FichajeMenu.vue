@@ -470,6 +470,7 @@ export default {
         .finally(() => {
           this.overlay = false;
           this.getEstadoFichaje();
+          this.getHoraPausa();
         });
     },
     refresh(){
