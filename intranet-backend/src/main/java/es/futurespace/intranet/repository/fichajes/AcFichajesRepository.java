@@ -37,14 +37,13 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     List<AcFichajes> obtenerPrimerFichajeDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
 
     /**
-     * Query para obtener la última pausa y el último fichaje del día
+     * Query para obtener la última pausa o el último fichaje del día
      *
      * @param idCiaEmpleado el idCia del empleado
-     * @param tipoFichaje el tipo de fichaje (pausa, etc.)
      * @return una lista con la última hora del día del tipo indicado
      */
-    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND tipoFichaje = :tipoFichaje AND horaFichaje >= CURDATE() ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
-    List<AcFichajes> obtenerUltimaHoraDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
+    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND (tipoFichaje = 1 OR tipoFichaje = 2) AND horaFichaje >= CURDATE() ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    List<AcFichajes> obtenerUltimaHoraDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.horaFichaje >= CURRENT_DATE() ORDER BY a.horaFichaje ASC")
     List<AcFichajes> findFichajesDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
