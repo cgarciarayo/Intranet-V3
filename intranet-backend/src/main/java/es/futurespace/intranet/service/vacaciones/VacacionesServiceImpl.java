@@ -21,6 +21,7 @@ import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
@@ -59,6 +60,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -105,7 +107,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     private final EmpleadosService empleadosService;
     private final RolesService rolesService;
-
     private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
     private final CalendarioService calendarioService;
@@ -117,10 +118,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
-
     private final ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes;
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
     public VacacionesServiceImpl(EmpleadosService empleadosService, RolesService rolesService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
@@ -129,7 +130,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
                                  IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes) {
+                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository) {
 
         this.rolesService = rolesService;
         this.mailService = mailService;
@@ -147,6 +148,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.consultaAdminVacaciones = consultaAdminVacaciones;
         this.consultaDiasVacacionesPasadas = consultaDiasVacacionesPasadas;
         this.consultaVacacionesRestantes = consultaVacacionesRestantes;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -2007,8 +2009,8 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Valida que una solicitud de vacaciones es apta para ser cancelada
-     *
+     * Valida que una solicitud de vacaciones es apta para ser cancelada, si eres admin puedes cancelar cualquier fecha,
+     * en caso contrario solo puedes cancelar un periodo que sea inferior a 30 días desde la fecha de alta de la solicitud.
      * @param solicitudVacaciones solicitud de vacaciones a validar
      * @param userUidCia          idCia del usuario que va a cancelar las vacaciones
      * @throws IntranetException: INVALID_VACATION_STATE
@@ -2018,10 +2020,32 @@ public class VacacionesServiceImpl implements VacacionesService {
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
+        //Obtenemos al empleado que está logeado y está realizando la operación para luego evaluar si es admin
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia())
+                                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
         VcSolicitudesVacaciones vcSolicitudesVacaciones;
         vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
 
+        //Se crea un array de los periodos de vacaciones seleccionados
+        List <VcPeriodosVacaciones> vcPeriodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacacionesEntityList(solicitudVacaciones.getIdSolicitudVacaciones());
+
         CtEstadosVacaciones estado = vcSolicitudesVacaciones.getEstadoVacaciones();
+
+        // Comprobar si el usuario no es administrador
+        if(rolesEmpleadoRepository.isAdmin(empleado.getIdCiaEmpleado())==0){
+            for(VcPeriodosVacaciones periodo : vcPeriodosVacaciones){
+                //Guardamos en la variable la diferencia de días entre la fecha de inicio del periodo de vacaciones y el
+                //día de hoy
+                long diferenciaDias = DAYS.between(periodo.getFechaInicio().toLocalDate(), LocalDate.now());
+                //Comprueba si hay más de 30 días desde la fecha de inicio a la de hoy
+                if(diferenciaDias > 30){
+                    log.error(LogConstants.LOG_ERROR_UNAUTHORIZED_PERIOD_CANCELLATION,
+                            userLoggedIn, diferenciaDias, IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.UNAUTHORIZED_PERIOD_CANCELLATION);
+                }
+            }
+        }
 
         if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)
                 && !estado.getEstado().equals(Constants.DISFRUTADA)) {
@@ -2036,8 +2060,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
-
-
     /**
      * Método encargado de validar los dias solicitados con los parámetros de entrada. En caso de no cumplir con alguna
      * validación se lanzará la exception correspondiente. Las fechas solicitadas son validadas si:

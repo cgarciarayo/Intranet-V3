@@ -296,8 +296,12 @@ export default {
           this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          console.log(error.response.data)
+          if(error.response.data.errorKey == '1215' && error.response.data.message == 'Unauthorized cancellation of vacation period'){
+            this.gestionAvisos('error', this.$t('e1215'), this.$t('lCancelVacationRequest'), false, false);
+          } else{
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          }
           this.fetchVacationRequests(idCiaEmpleado)
           this.fetchUserVacationData(idCiaEmpleado)
           this.fetchVacationCalendar(idCiaEmpleado)

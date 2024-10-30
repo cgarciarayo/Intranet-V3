@@ -1594,13 +1594,9 @@
                 @click="callDelete(item)"
                 style="color: red"
                 :disabled="
-                  item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Pendiente' &&
-                  item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Disfrutada' && 
-                    item.solicitudesVacaciones.estadoVacaciones.estado !== 
-                    'Validada' || (item.solicitudesVacaciones.estadoVacaciones.estado === 'Disfrutada' && 
-                  isDatePastOneMonth(item.periodosVacaciones.fechaFin))
+                  item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                  item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada' && 
+                  item.solicitudesVacaciones.estadoVacaciones.estado !==    'Validada' 
                 "
                 v-bind="attrs"
                 v-on="on"

@@ -399,9 +399,12 @@ export default {
           }
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-          this.$refs.componenteDialogo.limpiar = false
+          if(error.response.data.errorKey == "9999" && error.response.data.message == 'email already exists'){
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e1791'), false, false)
+            }else{
+              this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('e' + error.response.data.errorKey), false, false)
+            }
         })
         .finally(()=>{
           this.desactivarSpinner();
@@ -413,10 +416,10 @@ export default {
       if (editedItem.fechaBajaCia != "" && editedItem.fechaBajaCia != null) {
         const getDiasAPagar = new Promise((resolve) => {
           empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia)
-            .then((response) => {
-              resolve(response.data)
-            })
-            .catch((error) => {
+          .then((response) => {
+            resolve(response.data)
+          })
+          .catch((error) => {
               console.log(error)
             })
             .finally(()=>{
@@ -438,13 +441,13 @@ export default {
             }
             
             empleadosService.updateEmployee(editedItem)
-              .then(() => {
-                this.filterActive = this.$refs.componenteCabecera.filterActive
-                this.getEmployees()
-                this.resetearEditedItem()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              })
-              .catch((error) => {
+            .then(() => {
+              this.filterActive = this.$refs.componenteCabecera.filterActive
+              this.getEmployees()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            })
+            .catch((error) => {
                 if(error.response.data.errorKey == "1009" || error.response.data.message == 'email already exists'){
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["e1009"]), false, false)
@@ -458,13 +461,13 @@ export default {
       }
       else {
         empleadosService.updateEmployee(editedItem)
-          .then(() => {
-            this.filterActive = this.$refs.componenteCabecera.filterActive
-            this.getEmployees()
-            this.resetearEditedItem()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
+        .then(() => {
+          this.filterActive = this.$refs.componenteCabecera.filterActive
+          this.getEmployees()
+          this.resetearEditedItem()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+        })
+        .catch((error) => {
             if(error.response.data.errorKey == "9999" && error.response.data.message == 'email already exists'){
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e1791'), false, false)

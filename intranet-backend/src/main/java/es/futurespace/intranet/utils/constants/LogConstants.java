@@ -647,6 +647,7 @@ public class LogConstants {
     public static final String LOG_ENVIANDO_MAILS_VACACIONES = "[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}";
     public static final String LOG_OPERACION_NO_EXISTE = "[{}] The operation [{}] does not exists";
     public static final String LOG_ERROR_ENVIO_MAIL_VACACIONES = "[{}] Unexpected error occurred during vacation mail sending";
+    public static final String LOG_ERROR_UNAUTHORIZED_PERIOD_CANCELLATION = "El usuario {} intentó cancelar un período de vacaciones iniciado hace más de 30 días: {} días. Throwing {}";
     //////////////////////Permisos service//////////////////////
     public static final String LOG_EXIST_PERMISO = "[{}] - Comprobando que existe el tipo de permiso con nombre: {}";
     public static final String LOG_BAJA_PERMISO_NOMBRE = "[{}] - Dando de baja permiso con nombre: {} a fecha: {}";
