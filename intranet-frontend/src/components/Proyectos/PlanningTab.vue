@@ -41,76 +41,6 @@
         <v-col xs="16" sm="8" md="2" class="px-6">
         </v-col>
       </v-row>
-      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
-        <v-col cols="12" md="2" class="px-6" >
-        <v-btn
-              left
-              class="mr-3"
-              color="primary"
-              @click="moreBudgetBtn()"
-          >
-            {{ $t('bMoreBudget') }}
-          </v-btn>
-        </v-col>
-      <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
-     
-        <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
-          <v-text-field
-             class="text-field-class"
-            v-model="moreBudget.presupuesto"
-            outlined
-            :label="$t('lBudget')"
-            append-icon="mdi-currency-eur"
-          />
-        </v-col>
-        <v-col  v-if="showMoreBudgetOptions" cols="12"  md="2" class="px-6" >
-          <v-menu
-            class="px-4 ma-4"
-            ref="fechaGarantia"
-            v-model="moreBudget.fechaFinDialog"
-            :close-on-content-click="false"
-            :nude-right="40"
-            transition="scale-transition"
-            offset-y
-            min-width="350px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field
-                outlined
-                class="text-field-class"
-                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
-                :label="$t('lEndDate')"
-                persistent-hint
-                append-icon="mdi-calendar-month-outline"
-                @click:append="on.click"
-                readonly
-                v-bind="attrs"
-                v-on="on"
-              ></v-text-field>
-            </template>
-              <v-date-picker
-                v-model="moreBudget.fechaFin"
-                locale="es-ES"
-                @input="moreBudget.fechaFinDialog = false"
-                :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
-                width="350px"
-                first-day-of-week="1"
-              ></v-date-picker>
-          </v-menu>
-        </v-col>
-        <v-col cols="12"  md="2"  v-if="showMoreBudgetOptions"  class="px-6" >
-          <v-btn
-              left
-              class="mr-3"
-              color="primary"
-              @click="checkBudget()"
-          >
-            {{ $t('bAccept') }}
-          </v-btn>
-        </v-col>
-  
-        
-      </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
@@ -797,14 +727,6 @@ export default {
             false
           );
         });
-    },
-    rentabilidadFechaFin(idEstadoProyecto) {
-      if (idEstadoProyecto == 351) {
-        this.showRentFechaFin = true;
-        //Proyectos con rentabilidad Tipo proyecto = cliente
-      } else {
-        this.ShowRentFechaFin = false;
-      }
     },
     saveMoreBudget() {
       this.showMoreBudgetOptions=false
