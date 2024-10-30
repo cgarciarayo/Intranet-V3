@@ -116,46 +116,43 @@ export default {
       this.fetchSolicitudesSobreesfuerzoValidacion(undefined,false)
     },
     fetchSolicitudesSobreesfuerzoValidacion(pageOptions, showSpinner = true) {
-      /*****************************************************************************************
-       * Modificación: para que se quede guardado el número de items por página seleccionado,  *
-       * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
-       *****************************************************************************************/
       if (pageOptions === undefined) {
-        pageOptions ={
-          page: this.previousPage,
-          itemsPerPage: this.itemsPage,
-        }
+          pageOptions = {
+              page: this.previousPage,
+              itemsPerPage: this.itemsPage,
+          };
       } else {
-          this.itemsPage = pageOptions.itemsPerPage
+          this.itemsPage = pageOptions.itemsPerPage;
           this.previousPage = pageOptions.page;
-          pageOptions={
-            page: pageOptions.page,
-            itemsPerPage: pageOptions.itemsPerPage,
-          }
+          pageOptions = {
+              page: pageOptions.page,
+              itemsPerPage: pageOptions.itemsPerPage,
+          };
       }
-      // Activamos el LoadSpinner salvo que se esté buscando en la barra
-      if(showSpinner)
-        this.activarSpinner()
-      this.message = this.$t('lPerformingSearch')
+
+      if (showSpinner) this.activarSpinner();
+      this.message = this.$t('lPerformingSearch');
+      
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search)
           .then((response) => {
-            this.validacion = response.data.content
-            this.totalPages = response.data.totalPages
-            this.totalItems = response.data.totalElements
-            if (showSpinner)
-              this.desactivarSpinner()
-            if (this.validacion.length === 0) {
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
-              this.vistaSolicitudes = false
-            } else{
-              this.vistaSolicitudes = true
-            }
+              // Ordenar de forma descendente para que el más reciente aparezca primero
+              this.validacion = response.data.content.sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
+              this.totalPages = response.data.totalPages;
+              this.totalItems = response.data.totalElements;
+
+              if (showSpinner) this.desactivarSpinner();
+
+              if (this.validacion.length === 0) {
+                  this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false);
+                  this.vistaSolicitudes = false;
+              } else {
+                  this.vistaSolicitudes = true;
+              }
           })
           .catch((error) => {
-            this.desactivarSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+              this.desactivarSpinner();
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
     },
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
       this.buttonYesOrNo = false
