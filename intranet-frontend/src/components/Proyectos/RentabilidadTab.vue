@@ -196,7 +196,7 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "isMonthPast(header.value) || item.idRow == 16 || item.idRow == 15"
+                      :disabled= "/*isMonthPast(header.value) ||*/ item.idRow /*== 16 || item.idRow == 15*/"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
