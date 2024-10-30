@@ -44,6 +44,7 @@ const messages = {
   lCalculationAlert: 'Calculation operation successful',
   lCancelled: 'Cancelled',
   lCancelRequest: 'Do you want to cancel this request?',
+  lCancelVacationRequest: 'It is not possible to cancel a vacation period whose start date exceeds the current date by 30 days',
   lCard: 'Card',
   lCardAccessControl: 'Access Control Card',
   lCardType: 'Card Type',
@@ -1202,6 +1203,7 @@ const messages = {
   e1212: 'The request is not pending validation by the project leader, reload the page to update the status of the requests',
   e1213: 'Date requested is already in a vacation request',
   e1214: 'Vacation calendar associated not found',
+  e1215: 'Unauthorized cancellation of vacation period',
 
   // Errores front de vacaciones (no validaciones)
   e1249: 'There aren`t available vacation days',

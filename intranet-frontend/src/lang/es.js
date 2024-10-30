@@ -62,6 +62,7 @@ const messages = {
     lCalendarError: 'Los días marcados no corresponden con el tipo seleccionado',
     lCancelled: 'Cancelada',
     lCancelRequest: '¿Desea cancelar esta solicitud?',
+    lCancelVacationRequest: 'No es posible cancelar un periodo de vacaciones cuya fecha de inicio supere en 30 días la fecha actual',
     lCard: 'Tarjeta',
     lCardAccessControl: 'Tarjeta Control Acceso',
     lCardType: 'Tipo Tarjeta',
@@ -1453,6 +1454,7 @@ const messages = {
     e1212: 'La solicitud no está pendiente de validar por el jefe de proyecto, recarga la página para actualizar el estado de las solicitudes',
     e1213: 'La fecha solicitada ya se encuentra en otra solicitud',
     e1214: 'El calendario elegido no está asociado a vacaciones',
+    e1215: 'El periodo de vacaciones cancelado está desautorizado',
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan días disponibles',
     e1250: 'No se pueden seleccionar más de 10 días anteriores a la fecha actual',
@@ -1658,7 +1660,7 @@ const messages = {
     e1786: 'Modificación del tipo de proyecto no existente',
     // ====== Contactos (1790 - 1799) ======
     e1790: 'Contacto no encontrado',
-    e1791: 'Ya existe un contacto con este Email',
+    e1791: 'Ya existe un empleado con este Email',
     e1792: 'Modificación de contacto no existente',
     e1793: 'Id de contacto no válido',
     e1794: 'Id de cliente no válida en contacto',

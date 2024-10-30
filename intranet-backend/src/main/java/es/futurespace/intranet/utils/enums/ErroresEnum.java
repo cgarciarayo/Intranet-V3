@@ -68,6 +68,7 @@ public enum ErroresEnum {
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
     ALREADY_REQUESTED_DATE("1213", "Date requested is already in a vacation request"),
     VACATION_CALENDAR_NOT_FOUND("1214", "Vacation calendar associated not found"),
+    UNAUTHORIZED_PERIOD_CANCELLATION("1215", "Unauthorized cancellation of vacation period"),
 
     //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),
