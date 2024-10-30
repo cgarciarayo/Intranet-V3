@@ -314,71 +314,74 @@ export default {
       this.search = search;
     },
     //Obtener la lista de solicitudes sobreesfuerzo en estado validadas
-    getSolicitudSobreesfuerzoEstadoValidacion(){
+    getSolicitudSobreesfuerzoEstadoValidacion() {
       this.activarSpinner();
       this.messageLoadSpinner = this.$t("lPerformingSearch");
 
       solicitudesService
-        .retrieveSolicitudSobreesfuerzoEstadoValidadas()
-        .then((response) => {
-          this.estadoValidadas = response.data.map(solicitud => {
-            solicitud.empleado.nombreCompleto = `${solicitud.empleado.nombre} ${solicitud.empleado.primerApellido} ${solicitud.empleado.segundoApellido}`;
-            return solicitud;})
-          // this.estadoValidadas = response.data;// Verifica los datos aquí
-        })
+          .retrieveSolicitudSobreesfuerzoEstadoValidadas()
+          .then((response) => {
+              this.estadoValidadas = response.data
+                  .map((solicitud) => {
+                      solicitud.empleado.nombreCompleto = `${solicitud.empleado.nombre} ${solicitud.empleado.primerApellido} ${solicitud.empleado.segundoApellido}`;
+                      return solicitud;
+                  })
+                  // Ordenar la respuesta por fechaAlta de forma descendente
+                  .sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
+          })
           .catch((error) => {
-            this.gestionAvisos(
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["errorKey"]),
-              false,
-              false
-              );
-            })
-            .finally(() => {
-              this.desactivarSpinner();
-        });
-        
-        
-      },
-      fetchSolicitudesSobreesfuerzoValidacion(montado = false) {
-        //activamos el LoadSpinner
-        this.activarSpinner();
-        this.messageLoadSpinner = this.$t("lPerformingSearch");
-        
-        solicitudesService
-        .retrieveSolicitudesSobreesfuerzoValidacion()
-        .then((response) => {
-          this.validacion = response.data;
-          if (this.validacion.length === 0) {
-            this.desactivarSpinner();
-            if (montado)
               this.gestionAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoSobreesfuerzoValidation"),
-                false,
-                false
+                  "error",
+                  this.$t("tErrorAlert"),
+                  this.$t("e" + error.response.headers["errorKey"]),
+                  false,
+                  false
               );
-            this.vistaSolicitudes = false;
-          } else {
-            this.vistaSolicitudes = true;
-          }
-        })
-        .catch((error) => {
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
-          );
-        })
-        .finally(() => {
-          this.desactivarSpinner();
-        });
+          })
+          .finally(() => {
+              this.desactivarSpinner();
+          });
     },
+    fetchSolicitudesSobreesfuerzoValidacion(montado = false) {
+      // Activamos el LoadSpinner
+      this.activarSpinner();
+      this.messageLoadSpinner = this.$t("lPerformingSearch");
 
+      solicitudesService
+          .retrieveSolicitudesSobreesfuerzoValidacion()
+          .then((response) => {
+              // Ordenar la respuesta por fechaAlta de forma descendente
+              this.validacion = response.data.sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
+              
+              if (this.validacion.length === 0) {
+                  this.desactivarSpinner();
+                  if (montado) {
+                      this.gestionAvisos(
+                          "warning",
+                          this.$t("tInfoAlert"),
+                          this.$t("lNoSobreesfuerzoValidation"),
+                          false,
+                          false
+                      );
+                  }
+                  this.vistaSolicitudes = false;
+              } else {
+                  this.vistaSolicitudes = true;
+              }
+          })
+          .catch((error) => {
+              this.gestionAvisos(
+                  "error",
+                  this.$t("tErrorAlert"),
+                  this.$t("e" + error.response.headers["errorKey"]),
+                  false,
+                  false
+              );
+          })
+          .finally(() => {
+              this.desactivarSpinner();
+          });
+    },
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
       this.activarSpinner();
       this.buttonYesOrNo = false;
