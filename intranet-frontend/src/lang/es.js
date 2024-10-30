@@ -62,7 +62,7 @@ const messages = {
     lCalendarError: 'Los días marcados no corresponden con el tipo seleccionado',
     lCancelled: 'Cancelada',
     lCancelRequest: '¿Desea cancelar esta solicitud?',
-    lCancelVacationRequest: 'No es posible cancelar un periodo de vacaciones cuya fecha de inicio supere en 30 días la fecha actual',
+    lCancelVacationRequest: 'No es posible cancelar un periodo de vacaciones si su fecha inicial es anterior a 30 días respecto a la fecha actual',
     lCard: 'Tarjeta',
     lCardAccessControl: 'Tarjeta Control Acceso',
     lCardType: 'Tipo Tarjeta',
