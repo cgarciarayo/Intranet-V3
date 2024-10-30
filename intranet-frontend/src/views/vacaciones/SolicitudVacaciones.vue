@@ -296,7 +296,6 @@ export default {
           this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          console.log(error.response.data)
           if(error.response.data.errorKey == '1215' && error.response.data.message == 'Unauthorized cancellation of vacation period'){
             this.gestionAvisos('error', this.$t('e1215'), this.$t('lCancelVacationRequest'), false, false);
           } else{
