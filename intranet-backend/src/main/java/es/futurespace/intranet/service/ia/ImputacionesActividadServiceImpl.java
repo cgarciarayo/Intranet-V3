@@ -417,16 +417,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     public IAPorSemanaDTO getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
         try {
             IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
-            IaPeriodoImputaciones periodoImputaciones =
-                    periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            List<IaPeriodoImputaciones> periodoImputaciones =
+                    periodoImputacionesRepository.getImputationPeriodBetweenDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
             if (null == periodoImputaciones) {
                 return null;
             }
-            iaPorSemanaDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
-            iaPorSemanaDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion());
+            List<Integer> idsPeriodosImp = new ArrayList<>();
+            for (IaPeriodoImputaciones periodo : periodoImputaciones){
+                if(periodo.getObservaciones()== null){
+                    iaPorSemanaDTO.setIdPeriodoImputacion(periodo.getIdPeriodoImputacion());
+                    iaPorSemanaDTO.setEstadoImputacion(periodo.getEstadoImputacion());
+                }
+                idsPeriodosImp.add(periodo.getIdPeriodoImputacion());
+            }
+
 
             List<IaImputacionesProyectos> imputacionesProyectos =
-                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
+                    imputacionesProyectosRepository.getImputedProjectsByIdsPeriodosImputaciones(idsPeriodosImp);
             IaImputacionesProyectosDTO iaImputacionesProyectosDTO;
 
             List<IaImputacionesProyectosDTO> iaImputacionesProyectosDTOS = new ArrayList<>();

@@ -37,6 +37,24 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                         @Param("fechaInicio") Date fechaInicio,
                                                                         @Param("fechaFin") Date fechaFin);
 
+
+    /**
+     * Query para el periodo de imputaciones de un empleado entre dos fechas
+     *
+     * @param idCiaEmpleado id del empleado a obtener
+     * @param fechaInicio   fecha con la que se determina el primer día
+     * @param fechaFin      fecha con la que se determina el último día
+     * @return periodo de imputaciones correspondiente.
+     */
+    @Query(value = """
+            SELECT ia FROM IaPeriodoImputaciones ia \
+            WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            """)
+    List<IaPeriodoImputaciones> getImputationPeriodBetweenDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                        @Param("fechaInicio") Date fechaInicio,
+                                                                        @Param("fechaFin") Date fechaFin);
+
     /**
      * Query para la tabla IaPeriodoImputaciones. Se consiguen los periodos de imputaciones que sean vacaciones con las fechas de inicio y fin,
      * el id del empleado y en observaciones debe poner vacaciones.

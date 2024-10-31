@@ -314,7 +314,7 @@ export default {
       const diasRestantes = Math.trunc(numDiasMedioPorAnio - this.getDayOfYear(fAlta))
       //Numero de vacaciones medio por mes * díasRestantes / Número de días medio por mes
       if (fAlta.getFullYear() == new Date().getFullYear()){
-        this.diasVacacionesCalculadas = Math.trunc((this.diasVacacionesCalendario * diasRestantes) / numDiasMedioPorAnio)
+        this.diasVacacionesCalculadas = Math.round((this.diasVacacionesCalendario * diasRestantes) / numDiasMedioPorAnio)
       }
     },
 
