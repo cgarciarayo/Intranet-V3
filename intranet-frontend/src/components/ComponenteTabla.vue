@@ -2167,10 +2167,11 @@ export default {
       return result.format(value);
     },
     isDatePastOneMonth(date){
-    
+    let date2 = new Date(date)
     let today = new Date();
     let mesEnMilis = 30*24*60*60*1000;
-    let fechaUnMesAntes = new Date(date.getTime() - mesEnMilis);
+    console.log(date.getTime())
+    let fechaUnMesAntes = new Date(date2.getTime() - mesEnMilis);
 
     // Comparar si la fecha está en el rango de hace un mes hasta hoy
     return (today - fechaUnMesAntes) > mesEnMilis;

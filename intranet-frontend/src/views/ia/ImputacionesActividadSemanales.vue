@@ -851,7 +851,8 @@ export default {
       let imputacion = {};
       let horas = [];
       this.filas.forEach((row) => {
-        imputacion = {};
+        if(row.actividad.idTipoActividad != 1){
+          imputacion = {};
         imputacion.idProyecto = row.idProyecto;
         imputacion.idTipoActividad = row.actividad.idTipoActividad;
         if (row.idEstado !== 3 && rechazada) {
@@ -872,6 +873,8 @@ export default {
         );
         imputacion.horas = horas;
         this.imputacionActividad.imputaciones.push(imputacion);
+        }
+        
       });
     },
     saveIA() {
